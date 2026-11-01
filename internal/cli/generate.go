@@ -20,35 +20,55 @@ func (a *App) generateCommand(lang string) *cobra.Command {
 	if a.deps.Generator == nil {
 		return a.stubCommand(lang, "generate")
 	}
-	var path, ref string
+	var opts generateOptions
 	cmd := &cobra.Command{
 		Use:   "generate",
 		Short: a.tr.T(lang, keyCmdPrefix+"generate"+keyShortSuffix),
 		Args:  noArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			return a.runGenerate(cmd.Context(), cmd.OutOrStdout(), lang, path, ref)
+			return a.runGenerate(cmd.Context(), cmd.OutOrStdout(), lang, opts)
 		},
 	}
-	cmd.Flags().StringVar(&path, pathFlag, ".", a.tr.T(lang, keyFlagPath))
-	cmd.Flags().StringVar(&ref, refFlag, "", a.tr.T(lang, keyFlagRef))
+	cmd.Flags().StringVar(&opts.path, pathFlag, ".", a.tr.T(lang, keyFlagPath))
+	cmd.Flags().StringVar(&opts.ref, refFlag, "", a.tr.T(lang, keyFlagRef))
+	cmd.Flags().BoolVar(&opts.json, jsonFlag, false, a.tr.T(lang, keyFlagJSON))
 	return cmd
 }
 
+// generateOptions are the flags of generate.
+type generateOptions struct {
+	path, ref string
+	json      bool
+}
+
 // runGenerate loads config.yml before anything else, so an invalid file starts no stage
-// (CA-CLI-04.2); its warnings are printed and the run continues (CA-CLI-04.3, CA-CLI-04.4).
-func (a *App) runGenerate(ctx context.Context, out io.Writer, lang, path, ref string) error {
-	cfgPath := config.Path(path)
+// (CA-CLI-04.2); its warnings are printed and the run continues (CA-CLI-04.3, CA-CLI-04.4). Questions
+// of the assisted flow are asked in the terminal; with --json or without a terminal the run ends with
+// exit code 2 and the question in the JSON output (CA-EJE-04.3).
+func (a *App) runGenerate(ctx context.Context, out io.Writer, lang string, opts generateOptions) error {
+	cfgPath := config.Path(opts.path)
 	loaded, err := config.Load(cfgPath)
 	if err != nil {
 		return a.configError(lang, cfgPath, err)
 	}
 	a.printWarnings(lang, cfgPath, loaded.Warnings)
-	progress := NewProgress(a.deps.Err, a.deps.Interactive, a.tr, lang)
-	res, err := a.deps.Generator.Generate(ctx, GenerateRequest{
-		Path: path, Ref: ref, Config: loaded.Config, Events: pipeline.EventFunc(progress.Handle),
-	})
+	progress := NewProgress(a.deps.Err, a.deps.Interactive && !opts.json, a.tr, lang)
+	req := GenerateRequest{Path: opts.path, Ref: opts.ref, Config: loaded.Config,
+		Events: pipeline.EventFunc(progress.Handle)}
+	if a.deps.Prompt && !opts.json {
+		req.Asker = a.newTerminalAsker(lang)
+	}
+	res, err := a.deps.Generator.Generate(ctx, req)
+	if opts.json {
+		if jerr := writeJSON(out, generateReport(res, err)); jerr != nil {
+			return errors.Join(err, jerr)
+		}
+	}
 	if err != nil {
-		return generateError(path, ref, err)
+		return generateError(opts.path, opts.ref, res.Workspace, err)
+	}
+	if opts.json {
+		return nil
 	}
 	var text lines
 	key := keyGenerateDone
@@ -91,7 +111,10 @@ func (a *App) printWarnings(lang, path string, warnings []config.Warning) {
 }
 
 // generateError gives a translated message to the errors the dev can act on.
-func generateError(path, ref string, err error) error {
+func generateError(path, ref, workspace string, err error) error {
+	if target := targetError(workspace, err); target != nil {
+		return target
+	}
 	invalidRef := errors.Is(err, ingest.ErrInvalidSource) && ref != ""
 	switch {
 	case errors.Is(err, ingest.ErrUnknownRef), invalidRef:

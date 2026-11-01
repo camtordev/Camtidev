@@ -1,0 +1,5 @@
+[
+  {"id": "T-EJE-04.1", "ca": "CA-EJE-04.1", "tipo": "I", "resultado": "pasa", "duracion_ms": 8690, "evidencia": "internal/execution TestEJE04_1_QuestionNamesVariableWithError (-tags integration). F-INC con SUPPORT_EMAIL vacía: pregunta env.SUPPORT_EMAIL (variable) con 'Error: missing required environment variable SUPPORT_EMAIL'; logs guardados. U extra: cascade TestEJE04_QuestionNamesVariableAndError."},
+  {"id": "T-EJE-04.2", "ca": "CA-EJE-04.2", "tipo": "I", "resultado": "pasa", "duracion_ms": 12980, "evidencia": "internal/execution TestEJE04_2_AnswerStaysInRecipe (-tags integration). Respuesta en answers de la receta; segunda ejecución con la receta: 0 preguntas, reused=true. U extra: cascade TestEJE04_AnswerKeptInRecipe."},
+  {"id": "T-EJE-04.3", "ca": "CA-EJE-04.3", "tipo": "I", "resultado": "pasa", "duracion_ms": 8440, "evidencia": "internal/cli TestEJE04_3_NonInteractiveExitCode2 (-tags integration). generate --json sin terminal: código 2, status needs_answer y la pregunta env.SUPPORT_EMAIL en el JSON. U extra: TestEJE04_JSONQuestionExitCode2, TestEJE04_TerminalQuestion."}
+]

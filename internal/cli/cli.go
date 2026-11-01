@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"strings"
 
 	"github.com/camtordev/camtidev/internal/pipeline"
 	"github.com/camtordev/camtidev/internal/telemetry"
@@ -77,6 +78,10 @@ type Deps struct {
 	Generator Generator
 	// Interactive tells whether Err is a terminal, so generate prints its progress (CA-CLI-05.4).
 	Interactive bool
+	// In is the standard input, read for the answers of the assisted flow.
+	In io.Reader
+	// Prompt tells whether In is a terminal, so generate may ask questions (HU-EJE-04).
+	Prompt bool
 	// Logger receives diagnostic logs; nil discards them.
 	Logger *slog.Logger
 }
@@ -95,6 +100,9 @@ func New(deps Deps) *App {
 	}
 	if deps.Err == nil {
 		deps.Err = io.Discard
+	}
+	if deps.In == nil {
+		deps.In = strings.NewReader("")
 	}
 	logger := deps.Logger
 	if logger == nil {

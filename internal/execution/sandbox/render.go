@@ -1,0 +1,202 @@
+package sandbox
+
+import (
+	"fmt"
+	"maps"
+	"slices"
+	"strings"
+
+	"go.yaml.in/yaml/v3"
+
+	"github.com/camtordev/camtidev/internal/execution/recipe"
+)
+
+// RunLabel is the label that marks every container, network and volume of a run.
+const RunLabel = "camtidev.run"
+
+// localhostPort publishes a container port on a random port of the loopback interface only.
+func localhostPort(port int) string { return fmt.Sprintf("127.0.0.1::%d", port) }
+
+type composeFile struct {
+	Name     string                    `yaml:"name,omitempty"`
+	Services map[string]composeService `yaml:"services"`
+}
+
+type composeService struct {
+	Image       string                `yaml:"image,omitempty"`
+	Command     any                   `yaml:"command,omitempty"`
+	Environment map[string]string     `yaml:"environment,omitempty"`
+	Ports       any                   `yaml:"ports,omitempty"`
+	Labels      map[string]string     `yaml:"labels,omitempty"`
+	DependsOn   map[string]dependency `yaml:"depends_on,omitempty"`
+	Healthcheck *healthcheck          `yaml:"healthcheck,omitempty"`
+}
+
+type dependency struct {
+	Condition string `yaml:"condition"`
+}
+
+type healthcheck struct {
+	Test        []string `yaml:"test"`
+	Interval    string   `yaml:"interval"`
+	Timeout     string   `yaml:"timeout"`
+	Retries     int      `yaml:"retries"`
+	StartPeriod string   `yaml:"start_period"`
+}
+
+// RenderRecipe renders the compose file that runs a Railpack recipe: its services, then each
+// component with the generated environment env[component].
+func RenderRecipe(project, runID string, rc recipe.Recipe, env map[string]map[string]string) ([]byte, error) {
+	cf := composeFile{Name: project, Services: map[string]composeService{}}
+	labels := map[string]string{RunLabel: runID}
+	deps := map[string]dependency{}
+	for _, s := range rc.Services {
+		svc := composeService{Image: s.Image, Environment: escape(s.Env), Labels: labels}
+		if len(s.Command) > 0 {
+			svc.Command = s.Command
+		}
+		cond := "service_started"
+		if len(s.Healthcheck) > 0 {
+			svc.Healthcheck = &healthcheck{Test: s.Healthcheck, Interval: "2s", Timeout: "5s", Retries: 60,
+				StartPeriod: "5s"}
+			cond = "service_healthy"
+		}
+		cf.Services[s.Name] = svc
+		deps[s.Name] = dependency{Condition: cond}
+	}
+	for _, c := range rc.Components {
+		svc := composeService{Image: c.Image, Environment: escape(env[c.Name]), Labels: labels,
+			Ports: []string{localhostPort(c.Port)}}
+		if len(deps) > 0 {
+			svc.DependsOn = deps
+		}
+		if c.Command != "" {
+			svc.Command = []string{"sh", "-c", c.Command}
+		}
+		cf.Services[c.Name] = svc
+	}
+	out, err := yaml.Marshal(cf)
+	if err != nil {
+		return nil, fmt.Errorf("sandbox: render compose: %w", err)
+	}
+	return out, nil
+}
+
+// escape doubles every $ so compose does not interpolate the values.
+func escape(env map[string]string) map[string]string {
+	if len(env) == 0 {
+		return nil
+	}
+	out := make(map[string]string, len(env))
+	for k, v := range env {
+		out[k] = strings.ReplaceAll(v, "$", "$$")
+	}
+	return out
+}
+
+// ProjectCompose is what the sandbox reads from the compose file of the project.
+type ProjectCompose struct {
+	// Services maps each service to the container ports it publishes.
+	Services map[string][]int
+}
+
+// ParseProjectCompose reads the services of a compose file and the container ports they publish.
+func ParseProjectCompose(data []byte) (ProjectCompose, error) {
+	var raw struct {
+		Services map[string]struct {
+			Ports []any `yaml:"ports"`
+		} `yaml:"services"`
+	}
+	if err := yaml.Unmarshal(data, &raw); err != nil {
+		return ProjectCompose{}, fmt.Errorf("sandbox: parse compose: %w", err)
+	}
+	if len(raw.Services) == 0 {
+		return ProjectCompose{}, fmt.Errorf("sandbox: compose file declares no services")
+	}
+	pc := ProjectCompose{Services: map[string][]int{}}
+	for name, s := range raw.Services {
+		var ports []int
+		for _, p := range s.Ports {
+			if port := containerPort(p); port > 0 {
+				ports = append(ports, port)
+			}
+		}
+		pc.Services[name] = ports
+	}
+	return pc, nil
+}
+
+// containerPort returns the container port of a short ("8080:80/tcp") or long ({target: 80}) entry.
+func containerPort(entry any) int {
+	switch v := entry.(type) {
+	case map[string]any:
+		if t, ok := v["target"].(int); ok {
+			return t
+		}
+		return 0
+	case int:
+		return v
+	case string:
+		spec, _, _ := strings.Cut(v, "/")
+		parts := strings.Split(spec, ":")
+		var port int
+		if _, err := fmt.Sscanf(parts[len(parts)-1], "%d", &port); err != nil {
+			return 0
+		}
+		return port
+	default:
+		return 0
+	}
+}
+
+// webNames are service names that usually serve the web interface, in order of preference.
+var webNames = []string{"web", "app", "frontend", "nginx", "server", "api"}
+
+// httpPorts are container ports that usually serve HTTP, in order of preference.
+var httpPorts = []int{80, 8080, 8000, 3000, 5000, 4200, 5173, 8081, 9000}
+
+// WebService identifies the service that serves the web interface and its container port
+// (CA-EJE-01.2): among the services that publish a port, the best known name, then the best known
+// HTTP port, then the first by name.
+func (pc ProjectCompose) WebService() (string, int, bool) {
+	names := slices.Sorted(maps.Keys(pc.Services))
+	best, bestScore, bestPort := "", -1, 0
+	for _, name := range names {
+		ports := pc.Services[name]
+		if len(ports) == 0 {
+			continue
+		}
+		port, score := ports[0], 0
+		for _, p := range ports {
+			if i := slices.Index(httpPorts, p); i >= 0 {
+				port, score = p, 100-i
+				break
+			}
+		}
+		if i := slices.Index(webNames, name); i >= 0 {
+			score += 1000 - 10*i
+		}
+		if score > bestScore {
+			best, bestScore, bestPort = name, score, port
+		}
+	}
+	return best, bestPort, best != ""
+}
+
+// RenderOverride renders the override file for the compose file of the project: the web service
+// publishes its port on a random loopback port, other services publish none, and every service
+// carries the run label. The original file stays untouched (CA-EJE-01.1).
+func RenderOverride(pc ProjectCompose, web string, port int, runID string) ([]byte, error) {
+	var b strings.Builder
+	b.WriteString("services:\n")
+	for _, name := range slices.Sorted(maps.Keys(pc.Services)) {
+		fmt.Fprintf(&b, "  %q:\n    labels:\n      %s: %q\n", name, RunLabel, runID)
+		switch {
+		case name == web:
+			fmt.Fprintf(&b, "    ports: !override\n      - %q\n", localhostPort(port))
+		case len(pc.Services[name]) > 0:
+			b.WriteString("    ports: !reset []\n")
+		}
+	}
+	return []byte(b.String()), nil
+}

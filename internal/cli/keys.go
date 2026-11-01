@@ -56,6 +56,12 @@ const (
 	keyGenerateDone     = "cli.generate.done"
 	keyGenerateDirty    = "cli.generate.done_dirty"
 	keyGenerateWS       = "cli.generate.workspace"
+	keyQuestionPrefix   = "cli.question."
+	keyQuestionFormat   = "cli.question.format"
+	keyNeedsAnswer      = "cli.error.needs_answer"
+	keyNotStarted       = "cli.error.not_started"
+	keySeedFailed       = "cli.error.seed_failed"
+	keyRecipeInvalid    = "cli.error.recipe_invalid"
 )
 
 // Flag and command names.

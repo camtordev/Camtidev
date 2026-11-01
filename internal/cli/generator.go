@@ -8,8 +8,10 @@ import (
 	"os"
 
 	"github.com/camtordev/camtidev/internal/config"
+	"github.com/camtordev/camtidev/internal/execution"
 	"github.com/camtordev/camtidev/internal/ingest"
 	"github.com/camtordev/camtidev/internal/pipeline"
+	"github.com/camtordev/camtidev/internal/seed"
 	"github.com/camtordev/camtidev/internal/telemetry"
 )
 
@@ -29,6 +31,8 @@ type GenerateRequest struct {
 	Config config.Config
 	// Events receives the orchestrator events, for the progress printer. Optional.
 	Events pipeline.EventSink
+	// Asker answers the questions of the assisted flow; nil means non-interactive (CA-EJE-04.3).
+	Asker execution.Asker
 }
 
 // GenerateResult describes a finished run.
@@ -55,9 +59,14 @@ type GeneratorDeps struct {
 	// LogHandler builds the handler of each stage log file; defaults to the telemetry logger, which masks
 	// secrets (HU-ORQ-04).
 	LogHandler pipeline.HandlerFactory
+	// Runner starts the system in the sandbox; nil runs only the ingest stage.
+	Runner execution.Runner
+	// Seeder prepares the data; nil skips the seed stage.
+	Seeder seed.Seeder
 }
 
-// LocalGenerator generates from a local repository: ingest, then the later stages as they are built.
+// LocalGenerator generates from a local repository: ingest, execution and seed. The system started by
+// the execution stage is stopped when the run ends.
 type LocalGenerator struct {
 	deps GeneratorDeps
 }
@@ -95,9 +104,13 @@ func (g *LocalGenerator) Generate(ctx context.Context, req GenerateRequest) (Gen
 	if err != nil {
 		return GenerateResult{}, fmt.Errorf("cli: workspace: %w", err)
 	}
+	stages, exec := g.stages(req, src, id)
+	if exec != nil {
+		defer g.stop(ctx, exec)
+	}
 	orch, err := pipeline.New(pipeline.Config{
 		Workspace:  ws,
-		Stages:     []pipeline.Stage{ingest.NewStage(g.deps.Ingestor, src, id)},
+		Stages:     stages,
 		Clock:      g.deps.Clock,
 		Events:     req.Events,
 		Logger:     g.deps.Logger,
@@ -112,4 +125,40 @@ func (g *LocalGenerator) Generate(ctx context.Context, req GenerateRequest) (Gen
 		return res, fmt.Errorf("cli: run pipeline: %w", err)
 	}
 	return res, nil
+}
+
+// stages returns the stages of the run and the execution stage, when there is one.
+func (g *LocalGenerator) stages(req GenerateRequest, src ingest.Source, id ingest.Identity) (
+	[]pipeline.Stage, *execution.Stage) {
+	stages := []pipeline.Stage{ingest.NewStage(g.deps.Ingestor, src, id)}
+	if g.deps.Runner == nil {
+		return stages, nil
+	}
+	exec := execution.NewStage(g.deps.Runner, execution.StageOptions{Env: req.Config.Env, Asker: req.Asker})
+	stages = append(stages, exec)
+	if g.deps.Seeder != nil {
+		stages = append(stages, seed.NewStage(g.deps.Seeder, seed.StageOptions{
+			Commands: req.Config.Seed.Commands, Roles: seedRoles(req.Config.Roles), Asker: req.Asker,
+		}))
+	}
+	return stages, exec
+}
+
+// stop removes the containers of the run, also when the context was cancelled.
+func (g *LocalGenerator) stop(ctx context.Context, exec *execution.Stage) {
+	if err := exec.Stop(context.WithoutCancel(ctx)); err != nil && g.deps.Logger != nil {
+		g.deps.Logger.WarnContext(ctx, "stop sandbox", "error", err)
+	}
+}
+
+func seedRoles(roles []config.Role) []seed.Role {
+	out := make([]seed.Role, 0, len(roles))
+	for _, r := range roles {
+		role := seed.Role{Name: r.Name}
+		for _, u := range r.Users {
+			role.Users = append(role.Users, seed.User{Login: u.Login, Password: u.Password})
+		}
+		out = append(out, role)
+	}
+	return out
 }

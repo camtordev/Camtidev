@@ -75,6 +75,13 @@ jobs:
           go-version-file: go.mod
       - name: Docker available
         run: docker version
+      - name: Install Railpack 0.43.0
+        run: |
+          curl -fsSL -o /tmp/railpack.tar.gz https://github.com/railwayapp/railpack/releases/download/v0.43.0/railpack-v0.43.0-x86_64-unknown-linux-musl.tar.gz
+          echo "248a8f60f36854aabed6124113631078a802de3461660855fc4de9c26065c1fb  /tmp/railpack.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/railpack.tar.gz -C /tmp railpack
+          sudo install -m 0755 /tmp/railpack /usr/local/bin/railpack
+          railpack --version
       - name: Generate widget
         if: hashFiles('web/widget/**') != ''
         run: go generate ./web/widget/...
@@ -92,6 +99,13 @@ jobs:
           go-version-file: go.mod
       - name: Docker available
         run: docker version
+      - name: Install Railpack 0.43.0
+        run: |
+          curl -fsSL -o /tmp/railpack.tar.gz https://github.com/railwayapp/railpack/releases/download/v0.43.0/railpack-v0.43.0-x86_64-unknown-linux-musl.tar.gz
+          echo "248a8f60f36854aabed6124113631078a802de3461660855fc4de9c26065c1fb  /tmp/railpack.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/railpack.tar.gz -C /tmp railpack
+          sudo install -m 0755 /tmp/railpack /usr/local/bin/railpack
+          railpack --version
       - name: Generate widget
         if: hashFiles('web/widget/**') != ''
         run: go generate ./web/widget/...

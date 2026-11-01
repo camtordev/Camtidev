@@ -1,0 +1,193 @@
+package recipe
+
+import (
+	"errors"
+	"maps"
+	"slices"
+)
+
+// FormatVersion is the only version accepted in the version field.
+const FormatVersion = 1
+
+// FileName is the name of the recipe file, in the workspace and in the .camtidev folder of the dev.
+const FileName = "recipe.yml"
+
+// Default values applied by Normalize.
+const (
+	// DefaultHealthPath is the health path used when the recipe declares none (CA-EJE-06.2).
+	DefaultHealthPath = "/"
+	// DefaultHealthTimeout is the health timeout in seconds used when the recipe declares none.
+	DefaultHealthTimeout = 180
+)
+
+// Sentinel errors of the package. Callers match them with errors.Is.
+var (
+	// ErrInvalid reports a recipe that does not satisfy the schema.
+	ErrInvalid = errors.New("recipe: invalid recipe")
+	// ErrStale reports a recipe whose dependency files changed since it was saved (CA-EJE-05.3).
+	ErrStale = errors.New("recipe: stale, dependency files changed")
+	// ErrRead reports a recipe file that exists but cannot be read.
+	ErrRead = errors.New("recipe: cannot read recipe")
+)
+
+// Method is the step of the cascade that started the system.
+type Method string
+
+// Methods of the cascade, in order (ADR-007).
+const (
+	// MethodCompose uses the compose file of the project (HU-EJE-01).
+	MethodCompose Method = "compose"
+	// MethodRailpack builds each component with Railpack (HU-EJE-02).
+	MethodRailpack Method = "railpack"
+)
+
+// Recipe is the saved result of a successful start, editable by the dev.
+type Recipe struct {
+	Version    int               `yaml:"version" json:"version"`
+	Key        string            `yaml:"key,omitempty" json:"key,omitempty"`
+	LockHash   string            `yaml:"lock_hash,omitempty" json:"lock_hash,omitempty"`
+	Method     Method            `yaml:"method,omitempty" json:"method,omitempty"`
+	Compose    *Compose          `yaml:"compose,omitempty" json:"compose,omitempty"`
+	Components []Component       `yaml:"components,omitempty" json:"components,omitempty"`
+	Services   []Service         `yaml:"services,omitempty" json:"services,omitempty"`
+	Health     Health            `yaml:"health,omitempty" json:"health,omitempty"`
+	Answers    map[string]string `yaml:"answers,omitempty" json:"answers,omitempty"`
+}
+
+// Compose points to the compose file of the project and its web service.
+type Compose struct {
+	File       string `yaml:"file" json:"file"`
+	WebService string `yaml:"web_service" json:"web_service"`
+	Port       int    `yaml:"port" json:"port"`
+}
+
+// Component is a buildable part of the project.
+type Component struct {
+	Name      string            `yaml:"name" json:"name"`
+	Path      string            `yaml:"path" json:"path"`
+	Language  string            `yaml:"language,omitempty" json:"language,omitempty"`
+	Framework string            `yaml:"framework,omitempty" json:"framework,omitempty"`
+	Image     string            `yaml:"image,omitempty" json:"image,omitempty"`
+	Command   string            `yaml:"command,omitempty" json:"command,omitempty"`
+	Port      int               `yaml:"port" json:"port"`
+	Env       map[string]string `yaml:"env,omitempty" json:"env,omitempty"`
+	BuildEnv  map[string]string `yaml:"build_env,omitempty" json:"build_env,omitempty"`
+}
+
+// ServiceKind classifies a service.
+type ServiceKind string
+
+// Service kinds.
+const (
+	// KindDatabase is the database of the sandbox.
+	KindDatabase ServiceKind = "database"
+	// KindMail is the mail catcher.
+	KindMail ServiceKind = "mail"
+	// KindOther is any other service, e.g. one declared by the dev.
+	KindOther ServiceKind = "other"
+)
+
+// Service is a dependency started from an official image pinned by digest.
+type Service struct {
+	Name        string            `yaml:"name" json:"name"`
+	Kind        ServiceKind       `yaml:"kind,omitempty" json:"kind,omitempty"`
+	Engine      string            `yaml:"engine,omitempty" json:"engine,omitempty"`
+	Image       string            `yaml:"image" json:"image"`
+	Port        int               `yaml:"port,omitempty" json:"port,omitempty"`
+	Env         map[string]string `yaml:"env,omitempty" json:"env,omitempty"`
+	Command     []string          `yaml:"command,omitempty" json:"command,omitempty"`
+	Healthcheck []string          `yaml:"healthcheck,omitempty" json:"healthcheck,omitempty"`
+}
+
+// Health tells how to decide that the system is up.
+type Health struct {
+	Component      string `yaml:"component,omitempty" json:"component,omitempty"`
+	Path           string `yaml:"path,omitempty" json:"path,omitempty"`
+	TimeoutSeconds int    `yaml:"timeout_seconds,omitempty" json:"timeout_seconds,omitempty"`
+}
+
+// Runnable reports whether the recipe describes how to start the system; a recipe with only
+// answers is not runnable and only feeds the cascade.
+func (r Recipe) Runnable() bool {
+	switch r.Method {
+	case MethodCompose:
+		return r.Compose != nil
+	case MethodRailpack:
+		return len(r.Components) > 0
+	default:
+		return false
+	}
+}
+
+// Normalize fills the defaults: version, health path, timeout and component.
+func (r *Recipe) Normalize() {
+	r.Version = FormatVersion
+	if r.Health.Path == "" {
+		r.Health.Path = DefaultHealthPath
+	}
+	if r.Health.TimeoutSeconds == 0 {
+		r.Health.TimeoutSeconds = DefaultHealthTimeout
+	}
+	if r.Health.Component == "" {
+		r.Health.Component = r.WebName()
+	}
+}
+
+// WebName returns the compose service or component that serves the web interface.
+func (r Recipe) WebName() string {
+	if r.Health.Component != "" {
+		return r.Health.Component
+	}
+	if r.Compose != nil {
+		return r.Compose.WebService
+	}
+	if len(r.Components) > 0 {
+		return r.Components[0].Name
+	}
+	return ""
+}
+
+// WebPort returns the container port of the web service or component, or 0.
+func (r Recipe) WebPort() int {
+	name := r.WebName()
+	if r.Compose != nil && r.Compose.WebService == name {
+		return r.Compose.Port
+	}
+	if c, ok := r.Component(name); ok {
+		return c.Port
+	}
+	return 0
+}
+
+// Component returns the component called name.
+func (r Recipe) Component(name string) (Component, bool) {
+	i := slices.IndexFunc(r.Components, func(c Component) bool { return c.Name == name })
+	if i < 0 {
+		return Component{}, false
+	}
+	return r.Components[i], true
+}
+
+// Clone returns a deep copy, so a draft can change without touching the original.
+func (r Recipe) Clone() Recipe {
+	out := r
+	if r.Compose != nil {
+		c := *r.Compose
+		out.Compose = &c
+	}
+	out.Components = make([]Component, len(r.Components))
+	for i, c := range r.Components {
+		c.Env = maps.Clone(c.Env)
+		c.BuildEnv = maps.Clone(c.BuildEnv)
+		out.Components[i] = c
+	}
+	out.Services = make([]Service, len(r.Services))
+	for i, s := range r.Services {
+		s.Env = maps.Clone(s.Env)
+		s.Command = slices.Clone(s.Command)
+		s.Healthcheck = slices.Clone(s.Healthcheck)
+		out.Services[i] = s
+	}
+	out.Answers = maps.Clone(r.Answers)
+	return out
+}

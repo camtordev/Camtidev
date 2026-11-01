@@ -1,0 +1,73 @@
+package cli
+
+import (
+	"errors"
+	"fmt"
+	"path/filepath"
+
+	"github.com/camtordev/camtidev/internal/execution"
+	"github.com/camtordev/camtidev/internal/seed"
+)
+
+// Values of the status field of the generate --json output.
+const (
+	statusOK          = "ok"
+	statusNeedsAnswer = "needs_answer"
+	statusFailed      = "failed"
+)
+
+// generateJSON is the output of generate --json.
+type generateJSON struct {
+	Status       string               `json:"status"`
+	Key          string               `json:"key,omitempty"`
+	SHA          string               `json:"sha,omitempty"`
+	Reproducible bool                 `json:"reproducible"`
+	Workspace    string               `json:"workspace,omitempty"`
+	Error        string               `json:"error,omitempty"`
+	Questions    []execution.Question `json:"questions,omitempty"`
+	Logs         string               `json:"logs,omitempty"`
+}
+
+// generateReport describes the result of generate for --json.
+func generateReport(res GenerateResult, err error) generateJSON {
+	out := generateJSON{Status: statusOK, Key: res.Identity.Key, SHA: res.Identity.SHA,
+		Reproducible: res.Identity.Reproducible, Workspace: res.Workspace}
+	if err == nil {
+		return out
+	}
+	out.Status, out.Error = statusFailed, err.Error()
+	var qe *execution.QuestionError
+	if errors.As(err, &qe) {
+		out.Status = statusNeedsAnswer
+		out.Questions = []execution.Question{qe.Question}
+	}
+	if res.Workspace != "" && errors.Is(err, execution.ErrNotStarted) {
+		out.Logs = logsDir(res.Workspace)
+	}
+	return out
+}
+
+func logsDir(workspace string) string {
+	return filepath.Join(workspace, execution.StageName, "logs")
+}
+
+// targetError classifies the failures of the analyzed system as ErrTargetSystem (exit code 2): an
+// unanswered question, a system that did not start or a failed seeder. It returns nil for others.
+func targetError(workspace string, err error) error {
+	var qe *execution.QuestionError
+	switch {
+	case errors.As(err, &qe):
+		q := qe.Question
+		return &UserError{Key: keyNeedsAnswer, Args: []any{q.ID, q.Error},
+			Err: fmt.Errorf("%w: %w", ErrTargetSystem, err)}
+	case errors.Is(err, execution.ErrNotStarted):
+		return &UserError{Key: keyNotStarted, Args: []any{logsDir(workspace)},
+			Err: fmt.Errorf("%w: %w", ErrTargetSystem, err)}
+	case errors.Is(err, seed.ErrSeedFailed), errors.Is(err, seed.ErrUserFailed):
+		return &UserError{Key: keySeedFailed, Args: []any{err.Error()}, Err: fmt.Errorf("%w: %w", ErrTargetSystem, err)}
+	case errors.Is(err, execution.ErrInvalidRecipe):
+		return usageError(keyRecipeInvalid, err, err.Error())
+	default:
+		return nil
+	}
+}

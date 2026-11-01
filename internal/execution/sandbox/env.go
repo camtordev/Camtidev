@@ -1,0 +1,164 @@
+package sandbox
+
+import (
+	"encoding/base64"
+	"encoding/hex"
+	"fmt"
+	"io"
+	"maps"
+	"regexp"
+	"slices"
+	"strconv"
+
+	"github.com/camtordev/camtidev/internal/execution/recipe"
+)
+
+// appKeys are application keys that always get a new random value (CA-EJE-06.1).
+var appKeys = []string{"APP_KEY", "APP_SECRET", "SECRET_KEY", "SECRET_KEY_BASE", "JWT_SECRET", "SESSION_SECRET"}
+
+// secretName matches variables that hold a secret; an empty one gets a random value.
+var secretName = regexp.MustCompile(`(?i)(SECRET|PASSWORD|TOKEN|SALT|PRIVATE_KEY|_KEY$)`)
+
+// EnvInput is what GenerateEnv combines, from lowest to highest precedence.
+type EnvInput struct {
+	// Example holds the variables of .env.example.
+	Example []Var
+	// Language of the component, e.g. php or java.
+	Language string
+	// Port is the port the component must listen on.
+	Port int
+	// Recipe gives the database and mail services of the sandbox.
+	Recipe recipe.Recipe
+	// Config holds the non-secret variables of config.yml.
+	Config map[string]string
+	// Component holds the variables of the component in the recipe: dev edits and answers.
+	Component map[string]string
+}
+
+// Env is a generated environment.
+type Env struct {
+	// Vars are the variables of the component.
+	Vars map[string]string
+	// Generated lists the variables that got a new random value, sorted.
+	Generated []string
+	// Missing lists the variables of .env.example still without a value, sorted.
+	Missing []string
+}
+
+// GenerateEnv builds the environment of a component from .env.example: sandbox database
+// credentials, new application keys from random (crypto/rand in production) and mail pointing to the
+// catcher (CA-EJE-06.1). Variables of config.yml and of the recipe win.
+func GenerateEnv(in EnvInput, random io.Reader) (Env, error) {
+	vars := map[string]string{}
+	for _, v := range in.Example {
+		vars[v.Key] = v.Value
+	}
+	env := Env{Vars: vars}
+	fresh, err := env.secrets(random)
+	if err != nil {
+		return Env{}, err
+	}
+	if db, ok := serviceOf(in.Recipe, recipe.KindDatabase); ok {
+		databaseVars(vars, db, in.Language)
+	}
+	if _, ok := serviceOf(in.Recipe, recipe.KindMail); ok {
+		mailVars(vars, in.Language)
+	}
+	if in.Port > 0 {
+		vars["PORT"] = strconv.Itoa(in.Port)
+	}
+	maps.Copy(vars, in.Config)
+	maps.Copy(vars, in.Component)
+	for _, k := range slices.Sorted(maps.Keys(vars)) {
+		if vars[k] == "" {
+			env.Missing = append(env.Missing, k)
+		}
+		if v, ok := fresh[k]; ok && vars[k] == v {
+			env.Generated = append(env.Generated, k)
+		}
+	}
+	return env, nil
+}
+
+// secrets gives a random value to the application keys and the empty secrets, and returns them.
+func (e *Env) secrets(random io.Reader) (map[string]string, error) {
+	fresh := map[string]string{}
+	for _, k := range slices.Sorted(maps.Keys(e.Vars)) {
+		isAppKey := slices.Contains(appKeys, k)
+		if !isAppKey && (e.Vars[k] != "" || !secretName.MatchString(k)) {
+			continue
+		}
+		buf := make([]byte, 32)
+		if _, err := io.ReadFull(random, buf); err != nil {
+			return nil, fmt.Errorf("sandbox: random key: %w", err)
+		}
+		if k == "APP_KEY" {
+			e.Vars[k] = "base64:" + base64.StdEncoding.EncodeToString(buf)
+		} else {
+			e.Vars[k] = hex.EncodeToString(buf)
+		}
+		fresh[k] = e.Vars[k]
+	}
+	return fresh, nil
+}
+
+func databaseVars(vars map[string]string, db recipe.Service, language string) {
+	port := strconv.Itoa(db.Port)
+	scheme, laravel, jdbc := "mysql", "mysql", "mysql"
+	if db.Engine == EnginePostgres {
+		scheme, laravel, jdbc = "postgresql", "pgsql", "postgresql"
+	}
+	set := map[string]string{
+		"DB_HOST": db.Name, "DB_PORT": port, "DB_DATABASE": DBName, "DB_USERNAME": DBUser, "DB_PASSWORD": DBPassword,
+	}
+	if language == "php" || has(vars, "DB_CONNECTION") {
+		set["DB_CONNECTION"] = laravel
+	}
+	if has(vars, "DATABASE_URL") {
+		set["DATABASE_URL"] = fmt.Sprintf("%s://%s:%s@%s:%s/%s", scheme, DBUser, DBPassword, db.Name, port, DBName)
+	}
+	if language == "java" {
+		set["SPRING_DATASOURCE_URL"] = fmt.Sprintf("jdbc:%s://%s:%s/%s", jdbc, db.Name, port, DBName)
+		set["SPRING_DATASOURCE_USERNAME"] = DBUser
+		set["SPRING_DATASOURCE_PASSWORD"] = DBPassword
+	}
+	maps.Copy(vars, set)
+}
+
+func mailVars(vars map[string]string, language string) {
+	port := strconv.Itoa(MailSMTPPort)
+	for _, k := range []string{"MAIL_HOST", "SMTP_HOST", "EMAIL_HOST"} {
+		if has(vars, k) {
+			vars[k] = MailService
+		}
+	}
+	for _, k := range []string{"MAIL_PORT", "SMTP_PORT", "EMAIL_PORT"} {
+		if has(vars, k) {
+			vars[k] = port
+		}
+	}
+	if has(vars, "MAIL_MAILER") {
+		vars["MAIL_MAILER"] = "smtp"
+	}
+	for _, k := range []string{"MAIL_SCHEME", "MAIL_ENCRYPTION", "MAIL_USERNAME", "MAIL_PASSWORD"} {
+		if has(vars, k) {
+			vars[k] = "null"
+		}
+	}
+	if language == "java" {
+		vars["SPRING_MAIL_HOST"] = MailService
+		vars["SPRING_MAIL_PORT"] = port
+	}
+}
+
+// HasMail reports whether the variables of .env.example configure outgoing mail.
+func HasMail(example []Var) bool {
+	return slices.ContainsFunc(example, func(v Var) bool {
+		return slices.Contains([]string{"MAIL_HOST", "MAIL_MAILER", "SMTP_HOST", "EMAIL_HOST"}, v.Key)
+	})
+}
+
+func has(vars map[string]string, k string) bool {
+	_, ok := vars[k]
+	return ok
+}

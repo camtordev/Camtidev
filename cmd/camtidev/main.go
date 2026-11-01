@@ -11,8 +11,10 @@ import (
 
 	i18nfiles "github.com/camtordev/camtidev/i18n"
 	"github.com/camtordev/camtidev/internal/cli"
+	"github.com/camtordev/camtidev/internal/execution"
 	"github.com/camtordev/camtidev/internal/i18n"
 	"github.com/camtordev/camtidev/internal/ingest"
+	"github.com/camtordev/camtidev/internal/seed"
 	"github.com/camtordev/camtidev/internal/telemetry"
 )
 
@@ -42,13 +44,17 @@ func run(args []string, stdout, stderr io.Writer) cli.ExitCode {
 		return cli.ExitUsage
 	}
 	logger := telemetry.NewLogger(stderr, telemetry.LoggerOptions{Level: slog.LevelWarn})
+	generator := cli.NewGenerator(cli.GeneratorDeps{Ingestor: ing, CacheDir: os.UserCacheDir, Logger: logger,
+		Runner: execution.New(execution.Deps{Logger: logger}), Seeder: seed.New(seed.Deps{Logger: logger})})
 	app := cli.New(cli.Deps{
 		Out:         stdout,
 		Err:         stderr,
+		In:          os.Stdin,
+		Prompt:      isTerminal(os.Stdin),
 		Translator:  catalog,
 		Lang:        defaultLang,
 		Logger:      logger,
-		Generator:   cli.NewGenerator(cli.GeneratorDeps{Ingestor: ing, CacheDir: os.UserCacheDir, Logger: logger}),
+		Generator:   generator,
 		Status:      cli.WorkspaceStatus{CacheDir: os.UserCacheDir},
 		Cost:        cli.WorkspaceCost{CacheDir: os.UserCacheDir},
 		Interactive: isTerminal(stderr),

@@ -1,0 +1,198 @@
+package cascade
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"maps"
+	"regexp"
+	"slices"
+	"strings"
+
+	"github.com/camtordev/camtidev/internal/execution/recipe"
+	"github.com/camtordev/camtidev/internal/execution/sandbox"
+)
+
+// railpack builds and starts rc, going through the repair agent and the assisted flow until the
+// system starts, a question has no answer or the same question would be asked twice.
+func (c Cascade) railpack(ctx context.Context, in Input, rc recipe.Recipe, res *Result) error {
+	for {
+		err := c.start(ctx, in, rc, string(recipe.MethodRailpack), res)
+		if err == nil {
+			return nil
+		}
+		var f *sandbox.Failure
+		if !errors.As(err, &f) {
+			return err
+		}
+		if c.Repairer != nil && res.RepairIterations < c.MaxRepairs {
+			res.RepairIterations++
+			next, rerr := c.Repairer.Repair(ctx, rc, f)
+			if rerr != nil {
+				return fmt.Errorf("cascade: repair agent: %w", rerr)
+			}
+			rc = next
+			continue
+		}
+		q, ok := questionFor(f, rc, in.Target)
+		if _, asked := rc.Answers[q.ID]; !ok || asked {
+			return fmt.Errorf("%w: %w", ErrNotStarted, f)
+		}
+		if err := c.ask(ctx, &rc, q, res); err != nil {
+			return errors.Join(err, fmt.Errorf("%w: %w", ErrNotStarted, f))
+		}
+	}
+}
+
+// ask asks q, records the answer in the recipe (CA-EJE-04.2) and applies it.
+func (c Cascade) ask(ctx context.Context, rc *recipe.Recipe, q Question, res *Result) error {
+	res.Questions = append(res.Questions, q)
+	answer, err := c.asker().Ask(ctx, q)
+	if err != nil {
+		return fmt.Errorf("cascade: ask %s: %w", q.ID, err)
+	}
+	if rc.Answers == nil {
+		rc.Answers = map[string]string{}
+	}
+	rc.Answers[q.ID] = answer
+	if strings.TrimSpace(answer) == NoAnswer {
+		return fmt.Errorf("%w: %s", errDeclined, q.ID)
+	}
+	return apply(rc, q, answer)
+}
+
+// reapply applies the answers saved in the recipe to a fresh draft, then asks about the variables
+// that point to a local service no dependency declares (P1-H01).
+func (c Cascade) reapply(ctx context.Context, rc *recipe.Recipe, rep Report, in Input, res *Result) error {
+	for _, id := range slices.Sorted(maps.Keys(rc.Answers)) {
+		q, ok := questionFromID(id)
+		if !ok {
+			continue
+		}
+		if err := apply(rc, q, rc.Answers[id]); err != nil {
+			return err
+		}
+	}
+	for _, h := range rep.ServiceHints {
+		id := "service." + h.Variable
+		if _, set := in.Target.Config[h.Variable]; set {
+			continue
+		}
+		if _, answered := rc.Answers[id]; answered {
+			continue
+		}
+		q := Question{ID: id, Kind: KindService, Subject: h.Variable, Error: h.Default + " (" + h.File + ")"}
+		// A declined service question starts the system without the service.
+		if err := c.ask(ctx, rc, q, res); err != nil && !errors.Is(err, errDeclined) {
+			return err
+		}
+	}
+	return nil
+}
+
+// questionFromID rebuilds the question of a saved answer from its ID.
+func questionFromID(id string) (Question, bool) {
+	prefix, rest, ok := strings.Cut(id, ".")
+	if !ok {
+		return Question{}, false
+	}
+	kinds := map[string]Kind{"env": KindVariable, "build": KindBuildVariable, "version": KindVersion,
+		"command": KindCommand, "service": KindService}
+	kind, ok := kinds[prefix]
+	if !ok {
+		return Question{}, false
+	}
+	q := Question{ID: id, Kind: kind, Subject: rest}
+	if kind != KindVariable && kind != KindService {
+		q.Component = rest
+	}
+	return q, true
+}
+
+// errDeclined reports a question answered with NoAnswer.
+var errDeclined = errors.New("cascade: question declined")
+
+var versionError = regexp.MustCompile(`(?i)requires (php|node|java)\b`)
+
+// questionFor returns the question that can unblock failure f, when there is one.
+func questionFor(f *sandbox.Failure, rc recipe.Recipe, t sandbox.Target) (Question, bool) {
+	comp, ok := rc.Component(f.Component)
+	if !ok {
+		return Question{}, false
+	}
+	line := errorLine(f.Log)
+	switch f.Stage {
+	case sandbox.StageStart:
+		if v, l, found := missingVariable(f.Log, comp, rc, t); found {
+			return Question{ID: "env." + v, Kind: KindVariable, Component: comp.Name, Subject: v, Error: l}, true
+		}
+	case sandbox.StagePrepare:
+		if strings.Contains(strings.ToLower(f.Log), "start command") {
+			return Question{ID: "command." + comp.Name, Kind: KindCommand, Component: comp.Name, Subject: comp.Name,
+				Error: line}, true
+		}
+	case sandbox.StageBuild:
+		if m := versionError.FindStringSubmatch(f.Log); m != nil {
+			return Question{ID: "version." + comp.Name, Kind: KindVersion, Component: comp.Name,
+				Subject: strings.ToLower(m[1]), Error: lineWith(f.Log, m[0])}, true
+		}
+	}
+	return Question{ID: "build." + comp.Name, Kind: KindBuildVariable, Component: comp.Name, Subject: comp.Name,
+		Error: line}, true
+}
+
+// missingVariable finds a variable of .env.example still without value that the logs name.
+func missingVariable(log string, comp recipe.Component, rc recipe.Recipe, t sandbox.Target) (string, string, bool) {
+	example, err := sandbox.ReadExample(t.SrcDir, comp.Path)
+	if err != nil {
+		return "", "", false
+	}
+	env, err := sandbox.GenerateEnv(sandbox.EnvInput{Example: example, Language: comp.Language, Port: comp.Port,
+		Recipe: rc, Config: t.Config, Component: comp.Env}, zeros{})
+	if err != nil {
+		return "", "", false
+	}
+	for _, v := range env.Missing {
+		if regexp.MustCompile(`\b` + regexp.QuoteMeta(v) + `\b`).MatchString(log) {
+			return v, lineWith(log, v), true
+		}
+	}
+	return "", "", false
+}
+
+// errorLine returns the last line that mentions an error, or the last non-empty line.
+func errorLine(log string) string {
+	lines := strings.Split(strings.TrimSpace(log), "\n")
+	last := ""
+	for i := len(lines) - 1; i >= 0; i-- {
+		l := strings.TrimSpace(lines[i])
+		if l == "" || strings.HasPrefix(l, "---") {
+			continue
+		}
+		if last == "" {
+			last = l
+		}
+		if strings.Contains(strings.ToLower(l), "error") {
+			return l
+		}
+	}
+	return last
+}
+
+// lineWith returns the first line of log that contains s.
+func lineWith(log, s string) string {
+	for _, l := range strings.Split(log, "\n") {
+		if strings.Contains(l, s) {
+			return strings.TrimSpace(l)
+		}
+	}
+	return s
+}
+
+// zeros is a reader of zero bytes: missingVariable only needs the names of the variables.
+type zeros struct{}
+
+func (zeros) Read(p []byte) (int, error) {
+	clear(p)
+	return len(p), nil
+}

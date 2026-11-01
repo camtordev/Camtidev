@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://camtidev.dev/schemas/recipe.schema.json",
+  "title": "Camtidev recipe (.camtidev/recipe.yml)",
+  "description": "How the project is built and started in the sandbox (HU-EJE-05). Saved after a successful start; the dev may edit it and the next run respects the edits. Only version is required, so a file with just answers is valid.",
+  "type": "object",
+  "required": ["version"],
+  "additionalProperties": false,
+  "$defs": {
+    "name": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$", "maxLength": 63},
+    "port": {"type": "integer", "minimum": 1, "maximum": 65535},
+    "env": {
+      "type": "object",
+      "propertyNames": {"pattern": "^[A-Za-z_][A-Za-z0-9_]*$"},
+      "additionalProperties": {"type": "string"}
+    }
+  },
+  "properties": {
+    "version": {"description": "Format version of this file.", "type": "integer", "const": 1},
+    "key": {"description": "Analysis key of the run that saved the recipe.", "type": "string"},
+    "lock_hash": {"description": "SHA-256 of the dependency files; a change makes the recipe stale.", "type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "method": {"description": "Step of the cascade that started the system.", "type": "string", "enum": ["compose", "railpack"]},
+    "compose": {
+      "description": "The project's own compose file (HU-EJE-01).",
+      "type": "object",
+      "required": ["file", "web_service", "port"],
+      "additionalProperties": false,
+      "properties": {
+        "file": {"description": "Compose file relative to the project root.", "type": "string", "minLength": 1},
+        "web_service": {"description": "Service that serves the web interface.", "type": "string", "minLength": 1},
+        "port": {"description": "Container port of the web service.", "$ref": "#/$defs/port"}
+      }
+    },
+    "components": {
+      "description": "Buildable parts of the project (HU-EJE-02).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "path", "port"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"$ref": "#/$defs/name"},
+          "path": {"description": "Directory relative to the project root.", "type": "string", "minLength": 1},
+          "language": {"type": "string"},
+          "framework": {"type": "string"},
+          "image": {"description": "Local tag of the built image.", "type": "string"},
+          "command": {"description": "Start command that replaces the image default.", "type": "string"},
+          "port": {"description": "Port the component listens on inside its container.", "$ref": "#/$defs/port"},
+          "env": {"description": "Runtime variables; they win over the generated environment.", "$ref": "#/$defs/env"},
+          "build_env": {"description": "Railpack variables passed to the build.", "$ref": "#/$defs/env"}
+        }
+      }
+    },
+    "services": {
+      "description": "Dependencies started from official images pinned by digest, such as the database.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "image"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"$ref": "#/$defs/name"},
+          "kind": {"type": "string", "enum": ["database", "mail", "other"]},
+          "engine": {"type": "string"},
+          "image": {"type": "string", "minLength": 1},
+          "port": {"$ref": "#/$defs/port"},
+          "env": {"$ref": "#/$defs/env"},
+          "command": {"type": "array", "items": {"type": "string"}},
+          "healthcheck": {"description": "Command that succeeds once the service accepts work.", "type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "health": {
+      "description": "How to decide that the system is up (CA-EJE-06.2).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "component": {"description": "Component or compose service checked.", "type": "string"},
+        "path": {"description": "HTTP path; defaults to /.", "type": "string", "pattern": "^/"},
+        "timeout_seconds": {"type": "integer", "minimum": 1, "maximum": 3600}
+      }
+    },
+    "answers": {
+      "description": "Answers of the dev in the assisted flow, by question ID (HU-EJE-04).",
+      "type": "object",
+      "additionalProperties": {"type": "string"}
+    }
+  }
+}

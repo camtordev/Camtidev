@@ -1,0 +1,97 @@
+package sandbox
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+
+	"github.com/camtordev/camtidev/internal/execution/recipe"
+)
+
+// Generated file names inside the work directory.
+const (
+	generatedCompose = "compose.yml"
+	overrideCompose  = "compose.override.yml"
+)
+
+// composeOf returns the compose driver of the recipe, without writing anything.
+func (s *Sandbox) composeOf(t Target, rc recipe.Recipe) (*Compose, error) {
+	if rc.Method == recipe.MethodCompose {
+		if rc.Compose == nil {
+			return nil, fmt.Errorf("sandbox: compose recipe without compose section")
+		}
+		original := filepath.Join(t.SrcDir, filepath.FromSlash(rc.Compose.File))
+		return NewCompose(s.cmd, t.Project, filepath.Dir(original), original,
+			filepath.Join(t.WorkDir, overrideCompose)), nil
+	}
+	return NewCompose(s.cmd, t.Project, "", filepath.Join(t.WorkDir, generatedCompose)), nil
+}
+
+// render writes the generated compose files of the recipe and returns its driver. For a Railpack
+// recipe it also generates the environment of each component into envs.
+func (s *Sandbox) render(t Target, rc recipe.Recipe, envs map[string]Env) (*Compose, error) {
+	c, err := s.composeOf(t, rc)
+	if err != nil {
+		return nil, err
+	}
+	if err := os.MkdirAll(t.WorkDir, 0o750); err != nil {
+		return nil, fmt.Errorf("sandbox: work dir: %w", err)
+	}
+	var data []byte
+	if rc.Method == recipe.MethodCompose {
+		data, err = s.renderOverride(c.Files[0], rc, t.RunID)
+	} else {
+		data, err = s.renderGenerated(t, rc, envs)
+	}
+	if err != nil {
+		return nil, err
+	}
+	if err := os.WriteFile(c.Files[len(c.Files)-1], data, 0o600); err != nil {
+		return nil, fmt.Errorf("sandbox: write compose: %w", err)
+	}
+	return c, nil
+}
+
+func (s *Sandbox) renderOverride(original string, rc recipe.Recipe, runID string) ([]byte, error) {
+	raw, err := os.ReadFile(original)
+	if err != nil {
+		return nil, fmt.Errorf("sandbox: read compose: %w", err)
+	}
+	pc, err := ParseProjectCompose(raw)
+	if err != nil {
+		return nil, err
+	}
+	return RenderOverride(pc, rc.Compose.WebService, rc.Compose.Port, runID)
+}
+
+func (s *Sandbox) renderGenerated(t Target, rc recipe.Recipe, envs map[string]Env) ([]byte, error) {
+	vars := map[string]map[string]string{}
+	for _, c := range rc.Components {
+		example, err := ReadExample(t.SrcDir, c.Path)
+		if err != nil {
+			return nil, err
+		}
+		env, err := GenerateEnv(EnvInput{Example: example, Language: c.Language, Port: c.Port, Recipe: rc,
+			Config: t.Config, Component: c.Env}, s.random)
+		if err != nil {
+			return nil, err
+		}
+		envs[c.Name] = env
+		vars[c.Name] = env.Vars
+	}
+	return RenderRecipe(t.Project, t.RunID, rc, vars)
+}
+
+// ReadExample reads .env.example of the component directory, or of the project root, or none.
+func ReadExample(src, dir string) ([]Var, error) {
+	for _, d := range []string{filepath.Join(src, dir), src} {
+		data, err := os.ReadFile(filepath.Join(d, ".env.example"))
+		if err == nil {
+			return ParseDotenv(data), nil
+		}
+		if !os.IsNotExist(err) {
+			return nil, fmt.Errorf("sandbox: read .env.example: %w", err)
+		}
+	}
+	return nil, nil
+}

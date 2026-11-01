@@ -66,3 +66,28 @@ Para admin la ruta es la misma con `trn_10349e04ac9a`, `trn_d690219251fe` y `trn
   `trn_0effd05bc688`, `trn_3a0209e1a376`).
 - Con `/customers/create` oculta: sin ruta.
 - staff de inicio a usuarios: sin ruta; admin: un paso (`trn_8f66097afee2`).
+
+## Aplicación Laravel (pruebas de ejecución y datos)
+
+Además del modelo hecho a mano, la carpeta es una aplicación Laravel mínima para las pruebas de
+HU-EJE-02, HU-EJE-05, HU-EJE-06, HU-DAT-02 y HU-DAT-04. Datos de prueba, no código del producto.
+
+- **Origen:** esqueleto oficial `laravel/laravel` en la etiqueta `v13.11.0` (commit `06d016a`),
+  obtenido con `git clone` anónimo. Se quitaron el frontend con Vite, las pruebas y los archivos de
+  herramientas del esqueleto; se agregaron las piezas de abajo.
+- **Base de datos:** MySQL en `.env.example` (`DB_CONNECTION=mysql`); cola, caché y sesiones en la
+  base. Correo por SMTP (la cascada lo apunta al capturador).
+- **Login propio:** `LoginController` (`/login`, `/logout`), sin paquetes de autenticación.
+- **Roles:** columna `users.role` (`admin`, `staff`) y middleware `role:admin` en `/users`.
+- **CRUD de clientes:** `/customers` con `StoreCustomerRequest` y `UpdateCustomerRequest`
+  (`required`, `email`, `unique:customers,email`); mensajes en español en `lang/es/`.
+- **Cola:** el trabajo `RecordCustomerActivity` (cola `database`) escribe en `activity_log` al crear o
+  editar un cliente.
+- **Tarea programada cada minuto:** `routes/console.php` inserta una fila en `scheduled_ticks`
+  (D-05: Camtidev invoca `schedule:run` en cada tick de su reloj).
+- **Seeders:** `DatabaseSeeder` crea `admin@f-lar.test` y `staff@f-lar.test` (contraseña
+  `password`) y llama a `CustomerSeeder` (5 clientes); `DemoSeeder` es el seeder alternativo de
+  T-DAT-02.2.
+
+`composer install` descarga paquetes de GitHub: en la sesión en la nube no se puede construir
+(BL-001); las pruebas que construyen F-LAR corren en CI.
