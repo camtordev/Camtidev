@@ -1,0 +1,18 @@
+[
+ {
+  "id": "T-AGE-10.1",
+  "ca": "CA-AGE-10.1",
+  "tipo": "A",
+  "resultado": "pasa",
+  "duracion_ms": 150,
+  "evidencia": "internal/replica (-tags integration,acceptance) TestReplicaFDemo sobre F-DEMO (D-13; F-LAR no se construye en la sesión, BL-001), LLM simulado (llmtest) con la petición calculada por agent.Guide.Request; respuesta con <script>, enlace javascript: e <img onerror>: no se ejecuta nada (window.__pwned sin definir), no hay script, img ni href javascript: y el texto se ve escapado. Mutación verificada: con markdown-it html:true y sin DOMPurify la prueba falla."
+ },
+ {
+  "id": "T-AGE-10.2",
+  "ca": "CA-AGE-10.2",
+  "tipo": "U",
+  "resultado": "pasa",
+  "duracion_ms": 50,
+  "evidencia": "internal/replica TestAGE10_2_WidgetResourceHasRestrictiveCSP: widget.js y widget.css con Content-Security-Policy default-src 'none'; script-src 'self' sin unsafe-inline ni unsafe-eval, y nosniff. TestAGE_AskStreamsEvents: respuestas SSE con la misma CSP."
+ }
+]

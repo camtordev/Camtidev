@@ -1,0 +1,26 @@
+[
+ {
+  "id": "T-AGE-01.1",
+  "ca": "CA-AGE-01.1",
+  "tipo": "A",
+  "resultado": "pasa",
+  "duracion_ms": 290,
+  "evidencia": "internal/replica (-tags integration,acceptance) TestReplicaFDemo sobre F-DEMO (D-13; F-LAR no se construye en la sesión, BL-001), LLM simulado (llmtest) con la petición calculada por agent.Guide.Request; «¿cómo creo un cliente?» en /clientes: los pasos son la ruta más corta del grafo (model.Query.ShortestPath) hacia /clientes/nuevo; al hacer clic en el elemento resaltado se llega al formulario. En F-DEMO el destino es el formulario: la exploración no envía formularios (HU-EXP-03 fuera del MVP), así que no hay estado «cliente creado». U extra con F-LAR: TestAGE01_1_GuideStepsAreTheGraphPath (3 pasos Clientes, Nuevo cliente, Guardar hasta «cliente creado»), TestAGE01_GuideWithoutRouteOrCurrentScreen."
+ },
+ {
+  "id": "T-AGE-01.2",
+  "ca": "CA-AGE-01.2",
+  "tipo": "A",
+  "resultado": "pasa",
+  "duracion_ms": 290,
+  "evidencia": "internal/replica (-tags integration,acceptance) TestReplicaFDemo sobre F-DEMO (D-13; F-LAR no se construye en la sesión, BL-001), LLM simulado (llmtest) con la petición calculada por agent.Guide.Request; el elemento con .driver-active-element (Driver.js) es «Nuevo cliente» y su ID (data-step-element) existe en el modelo y es el del primer paso del grafo. U extra: TestAGE01_2_EveryStepHighlightsAModelElement."
+ },
+ {
+  "id": "T-AGE-01.3",
+  "ca": "CA-AGE-01.3",
+  "tipo": "A",
+  "resultado": "pasa",
+  "duracion_ms": 200,
+  "evidencia": "internal/replica (-tags integration,acceptance) TestReplicaFDemo sobre F-DEMO (D-13; F-LAR no se construye en la sesión, BL-001), LLM simulado (llmtest) con la petición calculada por agent.Guide.Request; se quita del DOM el enlace «Nuevo cliente» antes del paso: aparece «No encuentro «Nuevo cliente» en esta pantalla…» y no hay ningún elemento resaltado."
+ }
+]

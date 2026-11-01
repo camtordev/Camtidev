@@ -5,11 +5,13 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"path/filepath"
 	"strings"
 
 	"github.com/spf13/cobra"
 
 	"github.com/camtordev/camtidev/internal/config"
+	"github.com/camtordev/camtidev/internal/execution"
 	"github.com/camtordev/camtidev/internal/explore"
 	"github.com/camtordev/camtidev/internal/ingest"
 	"github.com/camtordev/camtidev/internal/pipeline"
@@ -33,13 +35,15 @@ func (a *App) generateCommand(lang string) *cobra.Command {
 	cmd.Flags().StringVar(&opts.path, pathFlag, ".", a.tr.T(lang, keyFlagPath))
 	cmd.Flags().StringVar(&opts.ref, refFlag, "", a.tr.T(lang, keyFlagRef))
 	cmd.Flags().BoolVar(&opts.json, jsonFlag, false, a.tr.T(lang, keyFlagJSON))
+	cmd.Flags().BoolVar(&opts.keepRunning, keepFlag, false, a.tr.T(lang, keyFlagKeepRunning))
 	return cmd
 }
 
 // generateOptions are the flags of generate.
 type generateOptions struct {
-	path, ref string
-	json      bool
+	path, ref   string
+	json        bool
+	keepRunning bool
 }
 
 // runGenerate loads config.yml before anything else, so an invalid file starts no stage
@@ -55,7 +59,7 @@ func (a *App) runGenerate(ctx context.Context, out io.Writer, lang string, opts 
 	a.printWarnings(lang, cfgPath, loaded.Warnings)
 	progress := NewProgress(a.deps.Err, a.deps.Interactive && !opts.json, a.tr, lang)
 	req := GenerateRequest{Path: opts.path, Ref: opts.ref, Config: loaded.Config,
-		Events: pipeline.EventFunc(progress.Handle)}
+		Events: pipeline.EventFunc(progress.Handle), KeepRunning: opts.keepRunning}
 	if a.deps.Prompt && !opts.json {
 		req.Asker = a.newTerminalAsker(lang)
 	}
@@ -78,6 +82,12 @@ func (a *App) runGenerate(ctx context.Context, out io.Writer, lang string, opts 
 	}
 	text.add("%s", a.tr.T(lang, key, res.Identity.Key, res.Identity.SHA))
 	text.add("%s", a.tr.T(lang, keyGenerateWS, res.Workspace))
+	if opts.keepRunning {
+		if sys, err := execution.LoadSystem(filepath.Join(res.Workspace, execution.StageName, execution.SystemFile),
+			nil); err == nil {
+			text.add("%s", a.tr.T(lang, keyGenerateRunning, sys.URL, sys.Project))
+		}
+	}
 	return text.flush(out)
 }
 

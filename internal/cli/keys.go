@@ -45,6 +45,8 @@ const (
 	keyProgressFailed   = "cli.progress.failed"
 	keyFlagPath         = "cli.flag.path"
 	keyFlagRef          = "cli.flag.ref"
+	keyFlagKeepRunning  = "cli.flag.keep_running"
+	keyGenerateRunning  = "cli.generate.running"
 	keyNotGitRepo       = "cli.error.not_git_repo"
 	keyUnknownRef       = "cli.error.unknown_ref"
 	keyConfigInvalid    = "cli.error.config_invalid"
@@ -71,6 +73,7 @@ const (
 	jsonFlag   = "json"
 	pathFlag   = "path"
 	refFlag    = "ref"
+	keepFlag   = "keep-running"
 	helpName   = "help"
 	endOfFlags = "--"
 )

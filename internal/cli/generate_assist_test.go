@@ -94,3 +94,17 @@ func TestEJE04_TerminalQuestion(t *testing.T) {
 	assert.Equal(t, cli.ExitTargetSystem, h.run("generate", "--path", projectWithConfig(t, validConfig), "--json"),
 		"--json never asks")
 }
+
+// TestGenerateKeepRunningFlag: --keep-running reaches the generator, so the sandbox stays up for
+// camtidev-replica (reduced MVP).
+func TestGenerateKeepRunningFlag(t *testing.T) {
+	h := newHarness(t)
+	stub := &clitest.GeneratorStub{Result: cli.GenerateResult{Workspace: t.TempDir()}}
+	h.deps.Generator = stub
+	path := projectWithConfig(t, validConfig)
+	require.Equal(t, cli.ExitOK, h.run("generate", "--path", path, "--keep-running"), h.stderr.String())
+	require.Equal(t, cli.ExitOK, h.run("generate", "--path", path))
+	require.Len(t, stub.Requests, 2)
+	assert.True(t, stub.Requests[0].KeepRunning)
+	assert.False(t, stub.Requests[1].KeepRunning)
+}

@@ -1,0 +1,34 @@
+[
+ {
+  "id": "T-REP-10.1",
+  "ca": "CA-REP-10.1",
+  "tipo": "I",
+  "resultado": "pasa",
+  "duracion_ms": 70,
+  "evidencia": "internal/replica (-tags integration) TestREP10_1_NoTokenOrFakeTokenIs403: sin token, token vacío, token falso y cookie falsificada → 403; widget también protegido; 0 sesiones en SQLite (modernc.org/sqlite). Extra: TestREP10_TokenIsExchangedForCookie (303, cookie HttpOnly firmada sin el token, sin redirección abierta). Extra U: cmd/camtidev-replica TestTokenCommands (token create/list/revoke con el enlace), TestServeWithoutKey (serve sin API key: réplica con widget y agente «no disponible»; el log nombra la variable), TestServeRejectsBadInput (configuración con secreto rechazada por el esquema)."
+ },
+ {
+  "id": "T-REP-10.2",
+  "ca": "CA-REP-10.2",
+  "tipo": "I",
+  "resultado": "pasa",
+  "duracion_ms": 40,
+  "evidencia": "TestREP10_2_RevokedTokenIs403AndClosesSessions: RevokeToken cierra 1 sesión; la siguiente petición responde 403 «Este enlace fue revocado.»; el enlace ya no abre sesión; otro token sigue funcionando."
+ },
+ {
+  "id": "T-REP-10.3",
+  "ca": "CA-REP-10.3",
+  "tipo": "I",
+  "resultado": "pasa",
+  "duracion_ms": 30,
+  "evidencia": "TestREP10_3_RateLimitPerToken: límite 10 por minuto con reloj controlable; 15 peticiones (canje + 14) → 10 aceptadas y 5 con 429; el límite es por token; tras 6 s se repone una."
+ },
+ {
+  "id": "T-REP-10.4",
+  "ca": "CA-REP-10.4",
+  "tipo": "I",
+  "resultado": "pasa",
+  "duracion_ms": 20,
+  "evidencia": "TestREP10_4_BasicAuth: 401 sin credenciales y con contraseña errónea (y sin crear sesión); acceso con credenciales y token; la cookie sola no basta. TestREP10_BasicAuthNeedsPassword: sin la variable de la contraseña el servidor no arranca."
+ }
+]

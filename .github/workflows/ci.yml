@@ -25,10 +25,21 @@ jobs:
       - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
-      # The widget bundle is generated with the esbuild Go API; skipped until web/widget exists.
+      # The widget bundle is generated with the esbuild Go API from the npm packages pinned in
+      # web/widget/package-lock.json.
+      - name: Install widget dependencies
+        if: hashFiles('web/widget/**') != ''
+        working-directory: web/widget
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Generate widget
         if: hashFiles('web/widget/**') != ''
         run: go generate ./web/widget/...
+      # The committed bundle must be what the sources produce, so go build works without Node.
+      - name: Widget bundle is up to date
+        if: hashFiles('web/widget/**') != ''
+        run: |
+          git diff --exit-code -- internal/replica/assets
+          test -z "$(git status --porcelain -- internal/replica/assets)"
       - name: gofmt
         run: |
           unformatted="$(gofmt -l .)"
@@ -57,6 +68,10 @@ jobs:
       - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
+      - name: Install widget dependencies
+        if: hashFiles('web/widget/**') != ''
+        working-directory: web/widget
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Generate widget
         if: hashFiles('web/widget/**') != ''
         run: go generate ./web/widget/...
@@ -83,6 +98,10 @@ jobs:
           sudo install -m 0755 /tmp/railpack-dl/railpack /usr/local/bin/railpack
           rm -rf /tmp/railpack-dl /tmp/railpack.tar.gz
           railpack --version
+      - name: Install widget dependencies
+        if: hashFiles('web/widget/**') != ''
+        working-directory: web/widget
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Generate widget
         if: hashFiles('web/widget/**') != ''
         run: go generate ./web/widget/...
@@ -108,6 +127,10 @@ jobs:
           sudo install -m 0755 /tmp/railpack-dl/railpack /usr/local/bin/railpack
           rm -rf /tmp/railpack-dl /tmp/railpack.tar.gz
           railpack --version
+      - name: Install widget dependencies
+        if: hashFiles('web/widget/**') != ''
+        working-directory: web/widget
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Generate widget
         if: hashFiles('web/widget/**') != ''
         run: go generate ./web/widget/...

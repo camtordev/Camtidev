@@ -35,6 +35,9 @@ type GenerateRequest struct {
 	Events pipeline.EventSink
 	// Asker answers the questions of the assisted flow; nil means non-interactive (CA-EJE-04.3).
 	Asker execution.Asker
+	// KeepRunning leaves the system of the sandbox running after the run, so camtidev-replica can
+	// serve it (reduced MVP, D-09). The dev stops it with docker compose down.
+	KeepRunning bool
 }
 
 // GenerateResult describes a finished run.
@@ -111,7 +114,7 @@ func (g *LocalGenerator) Generate(ctx context.Context, req GenerateRequest) (Gen
 		return GenerateResult{}, fmt.Errorf("cli: workspace: %w", err)
 	}
 	stages, exec := g.stages(req, src, id)
-	if exec != nil {
+	if exec != nil && !req.KeepRunning {
 		defer g.stop(ctx, exec)
 	}
 	orch, err := pipeline.New(pipeline.Config{

@@ -11,6 +11,7 @@ cli.cmd.status.short: Muestra el estado de la última ejecución
 cli.cmd.cost.short: Muestra el consumo de tokens y su costo
 cli.cmd.help.short: Muestra la ayuda de cualquier comando
 cli.flag.lang: "`idioma` de los mensajes (%s)"
+cli.flag.keep_running: deja el sistema en ejecución al terminar, para servirlo con camtidev-replica
 cli.flag.json: salida en JSON legible por máquina
 cli.flag.help: muestra esta ayuda
 cli.help.usage: "Uso:"
@@ -61,6 +62,7 @@ cli.config.warn_unknown: "Advertencia: %s, línea %d: campo desconocido %q; se i
 cli.config.warn_secret: "Advertencia: %s, línea %d, campo %s: el valor parece un secreto; no lo versiones, usa una variable de entorno"
 cli.generate.done: "Análisis %s · commit %s · reproducible"
 cli.generate.done_dirty: "Análisis %s · commit %s · no reproducible: incluye cambios sin commitear"
+cli.generate.running: "El sistema sigue en ejecución en %s; detenlo con: docker compose -p %s down"
 cli.generate.workspace: "Espacio de trabajo: %s"
 cli.error.needs_answer: "falta una respuesta del dev para %q (motivo: %s); responde en la terminal o agrega la respuesta en .camtidev/recipe.yml, en answers"
 cli.error.not_started: "el sistema no arrancó; los logs de los contenedores están en %s"

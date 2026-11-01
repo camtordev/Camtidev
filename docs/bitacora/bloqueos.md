@@ -32,3 +32,15 @@ hizo mientras tanto.
   máquina del dev; (3) usar proyectos cuyas dependencias se descarguen sin Java (npm, PyPI).
 - **Mientras tanto:** se revirtió el cambio del truststore; se conservan la detección de `server.port`, la
   pregunta por fallo de construcción y el paso de variables a Railpack como secrets de BuildKit.
+
+## BL-003 — El servidor de réplica no puede usar el paquete raíz `i18n`
+
+- **Historia afectada:** HU-REP-07, HU-REP-08, HU-AGE-06 (textos es/en del servidor de réplica y del agente).
+- **Descripción:** la regla de dependencia de `cmd/camtidev-replica` (D-01) permite `internal/i18n`, pero no el
+  paquete raíz `i18n/`, que embebe los archivos de traducción. `internal/archtest` lo rechaza.
+- **Análisis:** D-01 separó el cargador (`internal/i18n`) de los datos (`i18n/`) y no previó que los datos
+  también son un paquete Go.
+- **Opciones:** (1) agregar `i18n` (datos) a la lista permitida de D-01; (2) mover el `go:embed` de los
+  archivos a `internal/i18n`; (3) mantener textos propios de la réplica.
+- **Mientras tanto:** los textos de la réplica, el agente y el widget viven en `internal/replica/locales`, con
+  una prueba de paridad de claves es/en. Requiere decisión del dueño.
