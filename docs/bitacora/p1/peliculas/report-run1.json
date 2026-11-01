@@ -1,0 +1,42 @@
+{
+  "project": "peliculas",
+  "source": {
+    "dir": "/tmp/claude-0/-home-user-Camtidev/971a8ebc-9e70-5a9a-af84-3c1dc7ef537b/scratchpad/p1run/dc68a336216f7c99/src",
+    "sha": "06b8acdcf528754b995631bdd348344911c53243",
+    "ref": "06b8acd",
+    "key": "dc68a336216f7c99",
+    "reproducible": true
+  },
+  "outcome": {
+    "method": "railpack",
+    "attempts": [
+      {
+        "method": "railpack",
+        "ok": true
+      }
+    ],
+    "repairIterations": 0,
+    "questions": [
+      {
+        "id": "service.FUSEKI_URL",
+        "text": "La variable FUSEKI_URL apunta por defecto a http://localhost:3030/peliculas/query (archivo backend/src/sparql/client.ts). ¿Qué servicio es? Responde con YAML (services, seed, url) o con 'none'.",
+        "reason": "ninguna dependencia ni archivo de contenedores declara ese servicio"
+      },
+      {
+        "id": "health.path",
+        "text": "¿Qué ruta de backend confirma que el sistema funciona? (por defecto /)",
+        "reason": "la ruta / puede responder 404 aunque falte un servicio, lo que daría un falso positivo"
+      }
+    ],
+    "tokens": {
+      "input": 0,
+      "output": 0
+    },
+    "duration": "23s",
+    "healthUrl": "http://127.0.0.1:32770/api/peliculas",
+    "recipePath": "/tmp/claude-0/-home-user-Camtidev/971a8ebc-9e70-5a9a-af84-3c1dc7ef537b/scratchpad/p1run/dc68a336216f7c99/recipe.yml",
+    "up": true,
+    "usedLlm": false,
+    "recipeReused": false
+  }
+}

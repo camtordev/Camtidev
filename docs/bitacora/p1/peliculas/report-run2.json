@@ -1,0 +1,31 @@
+{
+  "project": "peliculas",
+  "source": {
+    "dir": "/tmp/claude-0/-home-user-Camtidev/971a8ebc-9e70-5a9a-af84-3c1dc7ef537b/scratchpad/p1run/dc68a336216f7c99/src",
+    "sha": "06b8acdcf528754b995631bdd348344911c53243",
+    "ref": "06b8acd",
+    "key": "dc68a336216f7c99",
+    "reproducible": true
+  },
+  "outcome": {
+    "method": "recipe",
+    "attempts": [
+      {
+        "method": "recipe",
+        "ok": true
+      }
+    ],
+    "repairIterations": 0,
+    "questions": null,
+    "tokens": {
+      "input": 0,
+      "output": 0
+    },
+    "duration": "1m10s",
+    "healthUrl": "http://127.0.0.1:32774/api/peliculas",
+    "recipePath": "/tmp/claude-0/-home-user-Camtidev/971a8ebc-9e70-5a9a-af84-3c1dc7ef537b/scratchpad/p1run/dc68a336216f7c99/recipe.yml",
+    "up": true,
+    "usedLlm": false,
+    "recipeReused": true
+  }
+}

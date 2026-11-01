@@ -1,0 +1,147 @@
+@import "driver.js/dist/driver.css";
+
+/* Widget styles. They apply inside the shadow root of #camtidev-root; the prefix keeps them away
+   from the page too, since this file is also linked from the page for the Driver.js popover. */
+.ctd-root {
+  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #1b1f24;
+}
+.ctd-banner,
+.ctd-notice,
+.ctd-integration,
+.ctd-open,
+.ctd-panel {
+  position: fixed;
+  z-index: 2147483000;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 25%);
+}
+.ctd-banner {
+  left: 12px;
+  bottom: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #5b2a86;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+}
+.ctd-notice,
+.ctd-integration {
+  left: 12px;
+  max-width: 360px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #fff4ce;
+  border: 1px solid #c79500;
+}
+.ctd-notice {
+  bottom: 48px;
+}
+.ctd-notice-in_development {
+  background: #e7f0ff;
+  border-color: #3a6fd8;
+}
+.ctd-integration {
+  bottom: 110px;
+  background: #ffe8e6;
+  border-color: #c4362a;
+}
+.ctd-open {
+  right: 16px;
+  bottom: 16px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #5b2a86;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ctd-panel {
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  width: min(360px, calc(100vw - 32px));
+  max-height: min(520px, calc(100vh - 32px));
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid #d0d7de;
+}
+.ctd-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-bottom: 1px solid #d0d7de;
+}
+.ctd-head h2 {
+  margin: 0;
+  font-size: 15px;
+}
+.ctd-x {
+  border: 0;
+  background: transparent;
+  font-size: 18px;
+  cursor: pointer;
+}
+.ctd-log {
+  flex: 1;
+  overflow: auto;
+  padding: 8px 12px;
+}
+.ctd-user {
+  margin: 6px 0;
+  text-align: right;
+  color: #5b2a86;
+}
+.ctd-agent {
+  margin: 6px 0;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: #f3f4f6;
+  overflow-wrap: anywhere;
+}
+.ctd-agent p {
+  margin: 0 0 6px;
+}
+.ctd-status,
+.ctd-selected {
+  margin: 4px 12px;
+  color: #57606a;
+  font-size: 12px;
+}
+.ctd-steps {
+  margin: 0;
+  padding: 6px 12px 6px 32px;
+  border-top: 1px solid #d0d7de;
+}
+.ctd-steps .ctd-current {
+  font-weight: 600;
+}
+.ctd-steps .ctd-done {
+  color: #57606a;
+  text-decoration: line-through;
+}
+.ctd-missing {
+  margin: 4px 12px;
+  color: #a40e26;
+}
+.ctd-form {
+  display: flex;
+  gap: 4px;
+  padding: 8px;
+  border-top: 1px solid #d0d7de;
+}
+.ctd-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px;
+  font: inherit;
+}
+.ctd-form button {
+  font: inherit;
+  cursor: pointer;
+}

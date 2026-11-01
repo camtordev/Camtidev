@@ -1,0 +1,78 @@
+# English translations. Flat keys; every key must also exist in es.yaml (CA-CLI-06.2).
+cli.root.short: Generates navigable replicas of web applications
+cli.root.long: >-
+  Camtidev analyzes a web repository, runs it in containers with fake data and generates a
+  navigable replica with an agent that guides the end customer inside it.
+cli.cmd.init.short: Creates the project configuration in .camtidev/
+cli.cmd.generate.short: Generates the project replica
+cli.cmd.review.short: Reviews and approves what the customer will see
+cli.cmd.package.short: Packages the replica for deployment
+cli.cmd.status.short: Shows the status of the last run
+cli.cmd.cost.short: Shows token usage and its cost
+cli.cmd.help.short: Shows help for any command
+cli.flag.lang: "language `code` of the messages (%s)"
+cli.flag.keep_running: leaves the system running at the end, to serve it with camtidev-replica
+cli.flag.json: machine-readable JSON output
+cli.flag.help: shows this help
+cli.help.usage: "Usage:"
+cli.help.command_arg: command
+cli.help.commands: "Commands:"
+cli.help.flags: "Flags:"
+cli.help.global_flags: "Global flags:"
+cli.help.more: "Use \"%s [command] --help\" for help about a command."
+cli.error.prefix: "Error: %s"
+cli.error.usage: "usage error: %s"
+cli.error.target_system: "the target system failed: %s"
+cli.error.budget_exhausted: "budget exhausted: %s"
+cli.error.not_implemented: "the %q command is not implemented yet"
+cli.error.unknown_command: "unknown command %q"
+cli.error.unknown_command_suggest: "unknown command %q; did you mean %s?"
+cli.error.unexpected_args: "unexpected arguments: %s"
+cli.error.unknown_language: "unknown language %q; available: %s"
+cli.error.no_run: no run has been recorded
+cli.error.no_cost: no usage has been recorded
+cli.state.pending: pending
+cli.state.running: running
+cli.state.completed: completed
+cli.state.failed: failed
+cli.status.header: "Run %s · analysis key %s"
+cli.status.started: "Started: %s"
+cli.status.finished: "Finished: %s"
+cli.status.reason: "reason: %s"
+cli.status.log: "log: %s"
+cli.status.warning: "Warning: %s"
+cli.cost.total: "Total: %d calls, %d input tokens, %d output tokens, %.4f USD"
+cli.cost.by_stage: "By stage:"
+cli.cost.by_session: "By session:"
+cli.cost.by_day: "By day (UTC):"
+cli.cost.row: "%d calls, %d input, %d output, %.4f USD"
+cli.progress.started: "▶ %s…"
+cli.progress.finished: "✓ %s (%d ms) · %d done"
+cli.progress.skipped: "↷ %s (cached) · %d done"
+cli.progress.failed: "✗ %s: %s"
+cli.flag.path: path of the local git repository (its root)
+cli.flag.ref: "commit, branch or tag to analyze; without a value the current state is used"
+cli.error.not_git_repo: "%s is not the root of a git repository"
+cli.error.unknown_ref: "the reference %q does not exist in the repository"
+cli.error.config_invalid: "%s has errors; no stage was started: %s"
+cli.error.source_changed: "the project changed during ingest; run generate again"
+cli.config.issue: "line %d, field %s: %s"
+cli.config.issue_nofield: "line %d: %s"
+cli.config.warn_unknown: "Warning: %s, line %d: unknown field %q; it is ignored"
+cli.config.warn_secret: "Warning: %s, line %d, field %s: the value looks like a secret; do not commit it, use an environment variable"
+cli.generate.done: "Analysis %s · commit %s · reproducible"
+cli.generate.done_dirty: "Analysis %s · commit %s · not reproducible: includes uncommitted changes"
+cli.generate.running: "The system keeps running at %s; stop it with: docker compose -p %s down"
+cli.generate.workspace: "Workspace: %s"
+cli.error.needs_answer: "an answer from the dev is needed for %q (reason: %s); answer in the terminal or add it to .camtidev/recipe.yml, under answers"
+cli.error.not_started: "the system did not start; the container logs are in %s"
+cli.error.seed_failed: "data preparation failed: %s"
+cli.error.recipe_invalid: ".camtidev/recipe.yml is not valid: %s"
+cli.error.browser_failed: "the exploration browser failed: %s"
+cli.question.format: "? [%[1]s] %[2]s\n  Triggering error: %[3]s"
+cli.question.variable: "Which value must the variable %[1]s have? It has no value in .env.example."
+cli.question.version: "Which %[1]s version does the component %[2]s need?"
+cli.question.command: "Which command starts the component %[2]s?"
+cli.question.build_variable: "The build or start of %[2]s failed. Which Railpack variables does it need? One per line (NAME=value), or none."
+cli.question.service: "The variable %[1]s points to a local service that no dependency declares. Answer in YAML (image, port, url) or none."
+cli.question.choice: "%[1]s failed. How should I go on? (%[3]s)"

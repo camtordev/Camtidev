@@ -1,0 +1,18 @@
+[
+  {
+    "id": "T-LLM-02.1",
+    "ca": "CA-LLM-02.1",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestLLM02_1_InvalidThenValid: --- PASS"
+  },
+  {
+    "id": "T-LLM-02.2",
+    "ca": "CA-LLM-02.2",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestLLM02_2_AlwaysInvalid: --- PASS"
+  }
+]

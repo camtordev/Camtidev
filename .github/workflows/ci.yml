@@ -1,0 +1,152 @@
+# Camtidev continuous integration (ADR-030).
+# U, I and A tests run on every push and pull request; the GitHub-hosted ubuntu runner provides Docker.
+# E tests (build tag "eval") use a real LLM and cost money: they never run here, and this workflow uses no secrets.
+# spikes/p1 is a separate, disposable Go module: the ./... patterns below do not include it.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint (gofmt, go vet, golangci-lint)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      # The widget bundle is generated with the esbuild Go API from the npm packages pinned in
+      # web/widget/package-lock.json.
+      - name: Install widget dependencies
+        if: hashFiles('web/widget/**') != ''
+        working-directory: web/widget
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Generate widget
+        if: hashFiles('web/widget/**') != ''
+        run: go generate ./web/widget/...
+      # The committed bundle must be what the sources produce, so go build works without Node.
+      - name: Widget bundle is up to date
+        if: hashFiles('web/widget/**') != ''
+        run: |
+          git diff --exit-code -- internal/replica/assets
+          test -z "$(git status --porcelain -- internal/replica/assets)"
+      - name: gofmt
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "Files not formatted with gofmt:"
+            echo "$unformatted"
+            exit 1
+          fi
+      - name: go build
+        run: go build ./...
+      - name: go vet
+        run: go vet ./...
+      # T-COD-01.1: golangci-lint pinned to v2.15.0 with the limits in .golangci.yml.
+      - name: golangci-lint
+        uses: golangci/golangci-lint-action@v8
+        with:
+          version: v2.15.0
+          args: ./...
+
+  unit:
+    name: Unit tests (U)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - name: Install widget dependencies
+        if: hashFiles('web/widget/**') != ''
+        working-directory: web/widget
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Generate widget
+        if: hashFiles('web/widget/**') != ''
+        run: go generate ./web/widget/...
+      # Includes internal/archtest: dependency rules and the 500-line limit for .ts, .tsx and .yaml.
+      - name: go test
+        run: go test ./...
+
+  integration:
+    name: Integration tests (I)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - name: Docker available
+        run: docker version
+      - name: Enable containerd image store (Railpack needs mergeop)
+        run: |
+          sudo mkdir -p /etc/docker
+          [ -f /etc/docker/daemon.json ] || echo '{}' | sudo tee /etc/docker/daemon.json >/dev/null
+          sudo python3 -c "import json;p='/etc/docker/daemon.json';d=json.load(open(p));d.setdefault('features',{})['containerd-snapshotter']=True;json.dump(d,open(p,'w'))"
+          sudo systemctl restart docker
+          docker info -f '{{.DriverStatus}}'
+      - name: Install Railpack 0.43.0
+        run: |
+          curl -fsSL -o /tmp/railpack.tar.gz https://github.com/railwayapp/railpack/releases/download/v0.43.0/railpack-v0.43.0-x86_64-unknown-linux-musl.tar.gz
+          echo "248a8f60f36854aabed6124113631078a802de3461660855fc4de9c26065c1fb  /tmp/railpack.tar.gz" | sha256sum -c -
+          mkdir -p /tmp/railpack-dl && tar -xzf /tmp/railpack.tar.gz -C /tmp/railpack-dl railpack
+          sudo install -m 0755 /tmp/railpack-dl/railpack /usr/local/bin/railpack
+          rm -rf /tmp/railpack-dl /tmp/railpack.tar.gz
+          railpack --version
+      - name: Install widget dependencies
+        if: hashFiles('web/widget/**') != ''
+        working-directory: web/widget
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Generate widget
+        if: hashFiles('web/widget/**') != ''
+        run: go generate ./web/widget/...
+      - name: go test -tags integration
+        run: go test -tags integration ./...
+
+  acceptance:
+    name: Acceptance tests (A)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - name: Docker available
+        run: docker version
+      - name: Enable containerd image store (Railpack needs mergeop)
+        run: |
+          sudo mkdir -p /etc/docker
+          [ -f /etc/docker/daemon.json ] || echo '{}' | sudo tee /etc/docker/daemon.json >/dev/null
+          sudo python3 -c "import json;p='/etc/docker/daemon.json';d=json.load(open(p));d.setdefault('features',{})['containerd-snapshotter']=True;json.dump(d,open(p,'w'))"
+          sudo systemctl restart docker
+          docker info -f '{{.DriverStatus}}'
+      - name: Install Railpack 0.43.0
+        run: |
+          curl -fsSL -o /tmp/railpack.tar.gz https://github.com/railwayapp/railpack/releases/download/v0.43.0/railpack-v0.43.0-x86_64-unknown-linux-musl.tar.gz
+          echo "248a8f60f36854aabed6124113631078a802de3461660855fc4de9c26065c1fb  /tmp/railpack.tar.gz" | sha256sum -c -
+          mkdir -p /tmp/railpack-dl && tar -xzf /tmp/railpack.tar.gz -C /tmp/railpack-dl railpack
+          sudo install -m 0755 /tmp/railpack-dl/railpack /usr/local/bin/railpack
+          rm -rf /tmp/railpack-dl /tmp/railpack.tar.gz
+          railpack --version
+      - name: Install widget dependencies
+        if: hashFiles('web/widget/**') != ''
+        working-directory: web/widget
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Generate widget
+        if: hashFiles('web/widget/**') != ''
+        run: go generate ./web/widget/...
+      - name: go test -tags integration,acceptance
+        run: go test -tags integration,acceptance ./...

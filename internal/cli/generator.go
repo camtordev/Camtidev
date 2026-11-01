@@ -1,0 +1,183 @@
+package cli
+
+import (
+	"context"
+	"fmt"
+	"io"
+	"log/slog"
+	"os"
+	"time"
+
+	"github.com/camtordev/camtidev/internal/config"
+	"github.com/camtordev/camtidev/internal/execution"
+	"github.com/camtordev/camtidev/internal/explore"
+	"github.com/camtordev/camtidev/internal/ingest"
+	"github.com/camtordev/camtidev/internal/pipeline"
+	"github.com/camtordev/camtidev/internal/seed"
+	"github.com/camtordev/camtidev/internal/telemetry"
+)
+
+// Generator runs the generation pipeline of the generate command.
+type Generator interface {
+	// Generate computes the analysis key of the source, then runs the stages in its workspace.
+	Generate(ctx context.Context, req GenerateRequest) (GenerateResult, error)
+}
+
+// GenerateRequest is what the generate command asks for.
+type GenerateRequest struct {
+	// Path is the root of the local repository.
+	Path string
+	// Ref is a commit, branch or tag; empty means the current state.
+	Ref string
+	// Config is the validated config.yml, or its defaults.
+	Config config.Config
+	// Events receives the orchestrator events, for the progress printer. Optional.
+	Events pipeline.EventSink
+	// Asker answers the questions of the assisted flow; nil means non-interactive (CA-EJE-04.3).
+	Asker execution.Asker
+	// KeepRunning leaves the system of the sandbox running after the run, so camtidev-replica can
+	// serve it (reduced MVP, D-09). The dev stops it with docker compose down.
+	KeepRunning bool
+}
+
+// GenerateResult describes a finished run.
+type GenerateResult struct {
+	// Identity is the identity of the analysis.
+	Identity ingest.Identity
+	// Workspace is the folder of the analysis key.
+	Workspace string
+	// Status is the final run status, also in run.json.
+	Status pipeline.RunStatus
+}
+
+// GeneratorDeps are the dependencies of NewGenerator. Every nil field gets a production default
+// except Ingestor.
+type GeneratorDeps struct {
+	// Ingestor materializes the source. Required.
+	Ingestor ingest.Ingestor
+	// CacheDir returns the user cache folder; defaults to os.UserCacheDir.
+	CacheDir func() (string, error)
+	// Clock stamps run.json; defaults to the system clock.
+	Clock pipeline.Clock
+	// Logger is the injected logger.
+	Logger *slog.Logger
+	// LogHandler builds the handler of each stage log file; defaults to the telemetry logger, which masks
+	// secrets (HU-ORQ-04).
+	LogHandler pipeline.HandlerFactory
+	// Runner starts the system in the sandbox; nil runs only the ingest stage.
+	Runner execution.Runner
+	// Seeder prepares the data; nil skips the seed stage.
+	Seeder seed.Seeder
+	// Launcher starts the browser of the exploration; nil skips the explore and model stages, which
+	// also need the seed stage.
+	Launcher explore.Launcher
+}
+
+// LocalGenerator generates from a local repository: ingest, execution, seed, explore and model. The
+// system started by the execution stage keeps running through the exploration and is stopped when
+// the run ends.
+type LocalGenerator struct {
+	deps GeneratorDeps
+}
+
+var _ Generator = (*LocalGenerator)(nil)
+
+// NewGenerator returns a LocalGenerator wired with deps.
+func NewGenerator(deps GeneratorDeps) *LocalGenerator {
+	if deps.CacheDir == nil {
+		deps.CacheDir = os.UserCacheDir
+	}
+	if deps.Clock == nil {
+		deps.Clock = pipeline.SystemClock{}
+	}
+	if deps.LogHandler == nil {
+		deps.LogHandler = func(w io.Writer) slog.Handler {
+			return telemetry.NewLogger(w, telemetry.LoggerOptions{}).Handler()
+		}
+	}
+	return &LocalGenerator{deps: deps}
+}
+
+// Generate identifies the source, opens the workspace of its key and runs the pipeline there. The
+// workspace lives in the user cache folder, never in the repository of the dev.
+func (g *LocalGenerator) Generate(ctx context.Context, req GenerateRequest) (GenerateResult, error) {
+	if g.deps.Ingestor == nil {
+		return GenerateResult{}, fmt.Errorf("cli: generate: %w", ErrNotImplemented)
+	}
+	src := ingest.Source{Path: req.Path, Ref: req.Ref, ConfigHash: req.Config.Hash()}
+	id, err := g.deps.Ingestor.Identify(ctx, src)
+	if err != nil {
+		return GenerateResult{}, fmt.Errorf("cli: identify source: %w", err)
+	}
+	ws, err := pipeline.DefaultWorkspace(g.deps.CacheDir, id.Key)
+	if err != nil {
+		return GenerateResult{}, fmt.Errorf("cli: workspace: %w", err)
+	}
+	stages, exec := g.stages(req, src, id)
+	if exec != nil && !req.KeepRunning {
+		defer g.stop(ctx, exec)
+	}
+	orch, err := pipeline.New(pipeline.Config{
+		Workspace:  ws,
+		Stages:     stages,
+		Clock:      g.deps.Clock,
+		Events:     req.Events,
+		Logger:     g.deps.Logger,
+		LogHandler: g.deps.LogHandler,
+	})
+	if err != nil {
+		return GenerateResult{}, fmt.Errorf("cli: pipeline: %w", err)
+	}
+	st, err := orch.Run(ctx)
+	res := GenerateResult{Identity: id, Workspace: ws.Root(), Status: st}
+	if err != nil {
+		return res, fmt.Errorf("cli: run pipeline: %w", err)
+	}
+	return res, nil
+}
+
+// stages returns the stages of the run and the execution stage, when there is one.
+func (g *LocalGenerator) stages(req GenerateRequest, src ingest.Source, id ingest.Identity) (
+	[]pipeline.Stage, *execution.Stage) {
+	stages := []pipeline.Stage{ingest.NewStage(g.deps.Ingestor, src, id)}
+	if g.deps.Runner == nil {
+		return stages, nil
+	}
+	exec := execution.NewStage(g.deps.Runner, execution.StageOptions{Env: req.Config.Env, Asker: req.Asker})
+	stages = append(stages, exec)
+	if g.deps.Seeder == nil {
+		return stages, exec
+	}
+	stages = append(stages, seed.NewStage(g.deps.Seeder, seed.StageOptions{
+		Commands: req.Config.Seed.Commands, Roles: seedRoles(req.Config.Roles), Asker: req.Asker,
+	}))
+	if g.deps.Launcher != nil {
+		stages = append(stages, explore.NewStage(explore.StageOptions{Launcher: g.deps.Launcher,
+			Exclude: req.Config.ExcludePaths, Limits: exploreLimits(req.Config.Explore)}), modelStage{})
+	}
+	return stages, exec
+}
+
+// exploreLimits maps the explore section of config.yml; 0 keeps the defaults of the stage.
+func exploreLimits(e config.Explore) explore.Limits {
+	return explore.Limits{MaxStates: e.MaxStates, Timeout: time.Duration(e.TimeoutMinutes) * time.Minute}
+}
+
+// stop removes the containers of the run, also when the context was cancelled.
+func (g *LocalGenerator) stop(ctx context.Context, exec *execution.Stage) {
+	if err := exec.Stop(context.WithoutCancel(ctx)); err != nil && g.deps.Logger != nil {
+		g.deps.Logger.WarnContext(ctx, "stop sandbox", "error", err)
+	}
+}
+
+func seedRoles(roles []config.Role) []seed.Role {
+	out := make([]seed.Role, 0, len(roles))
+	for _, r := range roles {
+		role := seed.Role{Name: r.Name}
+		for _, u := range r.Users {
+			role.Users = append(role.Users, seed.User{Login: u.Login, Password: u.Password})
+		}
+		out = append(out, role)
+	}
+	return out
+}

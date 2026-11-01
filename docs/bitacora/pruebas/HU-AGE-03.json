@@ -1,0 +1,26 @@
+[
+ {
+  "id": "T-AGE-03.1",
+  "ca": "CA-AGE-03.1",
+  "tipo": "A",
+  "resultado": "pasa",
+  "duracion_ms": 200,
+  "evidencia": "internal/replica (-tags integration,acceptance) TestReplicaFDemo sobre F-DEMO (D-13; F-LAR no se construye en la sesión, BL-001), LLM simulado (llmtest) con la petición calculada por agent.Guide.Request; «¿Qué pide el campo correo?» en /clientes/nuevo: los datos enviados al LLM incluyen el campo email con required=true y las reglas required y email del modelo, y la respuesta las muestra. Mensajes reales: el modelo de F-DEMO no tiene mensajes observados porque la exploración no envía formularios (HU-EXP-03 fuera del MVP); se verifican con F-LAR en U TestAGE03_1_FieldDataHasRequiredRulesAndMessages (obligatorio, formato y único con sus mensajes reales)."
+ },
+ {
+  "id": "T-AGE-03.2",
+  "ca": "CA-AGE-03.2",
+  "tipo": "A",
+  "resultado": "pasa",
+  "duracion_ms": 160,
+  "evidencia": "internal/replica (-tags integration,acceptance) TestReplicaFDemo sobre F-DEMO (D-13; F-LAR no se construye en la sesión, BL-001), LLM simulado (llmtest) con la petición calculada por agent.Guide.Request; modo «Seleccionar un elemento», clic en el campo Teléfono y «¿qué es esto?»: la selección {role textbox, name Teléfono, field phone} llega al agente, que la resuelve al elemento del campo phone del modelo; la respuesta habla de Teléfono. U extra: TestAGE03_2_SelectionResolvesToTheField."
+ },
+ {
+  "id": "T-AGE-03.3",
+  "ca": "CA-AGE-03.3",
+  "tipo": "A",
+  "resultado": "pasa",
+  "duracion_ms": 150,
+  "evidencia": "internal/replica (-tags integration,acceptance) TestReplicaFDemo sobre F-DEMO (D-13; F-LAR no se construye en la sesión, BL-001), LLM simulado (llmtest) con la petición calculada por agent.Guide.Request; descripción de /clientes/nuevo editada en el modelo publicado: el LLM recibe el texto editado y la respuesta lo muestra. U extra: TestAGE03_3_ScreenDescriptionIncludesDevEdits."
+ }
+]

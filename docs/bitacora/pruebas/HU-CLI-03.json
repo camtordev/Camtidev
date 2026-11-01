@@ -1,0 +1,10 @@
+[
+  {"id": "T-CLI-03.1", "ca": "CA-CLI-03.1", "tipo": "I", "resultado": "pasa", "duracion_ms": 30,
+   "evidencia": "internal/ingest/integration_test.go TestCLI03_OriginalUnchanged (commit, rama y estado actual): git status y hash de cada archivo, incluido .git, idénticos antes y después; repo sintético en lugar de F-LAR (fixture aún no existe). Extra: TestCLI03_CommitContent, internal/cli TestGenerateCommitRef"},
+  {"id": "T-CLI-03.2", "ca": "CA-CLI-03.2", "tipo": "I", "resultado": "pasa", "duracion_ms": 30,
+   "evidencia": "internal/ingest TestCLI03_UncommittedChanges y internal/cli TestGenerateLocalRepo: el cambio está en ingest/src y source.json tiene reproducible: false"},
+  {"id": "T-CLI-03.3", "ca": "CA-CLI-03.3", "tipo": "I", "resultado": "pasa", "duracion_ms": 30,
+   "evidencia": "internal/ingest TestCLI03_UntrackedAndIgnored: app/new.php copiado; debug.log y vendor/ (en .gitignore) ausentes"},
+  {"id": "T-CLI-03.4", "ca": "CA-CLI-03.4", "tipo": "U", "resultado": "pasa", "duracion_ms": 10,
+   "evidencia": "internal/cli TestCLI03_NotGitExit (código 1, mensaje '<ruta> no es la raíz de un repositorio git', sin espacio de trabajo), internal/ingest TestCLI03_NotAGitRepository, cmd/camtidev TestRunGenerateWiring"}
+]

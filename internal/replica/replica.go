@@ -1,0 +1,129 @@
+package replica
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log/slog"
+	"net/http"
+	"net/http/httputil"
+	"net/url"
+	"time"
+
+	"golang.org/x/time/rate"
+
+	"github.com/camtordev/camtidev/internal/agent"
+	"github.com/camtordev/camtidev/internal/model"
+)
+
+// PathPrefix is the prefix of every path served by the replica itself; the rest goes to the app.
+const PathPrefix = "/__camtidev/"
+
+// Paths served by the replica.
+const (
+	WidgetJSPath  = PathPrefix + "widget.js"
+	WidgetCSSPath = PathPrefix + "widget.css"
+	AskPath       = PathPrefix + "api/ask"
+)
+
+// ErrInvalidOptions reports missing options or dependencies of New.
+var ErrInvalidOptions = errors.New("replica: invalid options")
+
+// Translator gives the texts of the replica; *i18n.Catalog satisfies it.
+type Translator interface {
+	// T returns the message for key in lang, formatted with args.
+	T(lang, key string, args ...any) string
+}
+
+// Options configure a Server.
+type Options struct {
+	// Upstream is the base URL of the running application.
+	Upstream *url.URL
+	// Config is the deployment configuration.
+	Config Config
+	// Model is the published model: screens with dev messages and integrations (HU-REP-07).
+	Model *model.Model
+	// Password is the basic authentication password, read by the caller from Config.Access.BasicAuth.PasswordEnv.
+	Password string
+}
+
+// Deps are the collaborators of a Server.
+type Deps struct {
+	// Agent answers the questions of the widget. Required.
+	Agent agent.Agent
+	// Access keeps tokens and sessions. Required.
+	Access *Access
+	// Translator gives the texts. Required.
+	Translator Translator
+	// Clock measures the rate limit; nil uses the system clock.
+	Clock Clock
+	// Logger is the injected logger; nil discards.
+	Logger *slog.Logger
+}
+
+// Server is the replica server.
+type Server struct {
+	opts    Options
+	deps    Deps
+	guard   *guard
+	proxy   *httputil.ReverseProxy
+	handler http.Handler
+}
+
+// New builds the server. The basic authentication is enabled only with a password.
+func New(ctx context.Context, opts Options, deps Deps) (*Server, error) {
+	if opts.Upstream == nil || opts.Model == nil || deps.Agent == nil || deps.Access == nil || deps.Translator == nil {
+		return nil, fmt.Errorf("%w: upstream, model, agent, access and translator are required", ErrInvalidOptions)
+	}
+	if opts.Config.Access.BasicAuth != nil && opts.Password == "" {
+		return nil, fmt.Errorf("%w: basic authentication without password (set %s)", ErrInvalidOptions,
+			opts.Config.Access.BasicAuth.PasswordEnv)
+	}
+	opts.Config = opts.Config.withDefaults()
+	if deps.Clock == nil {
+		deps.Clock = SystemClock{}
+	}
+	if deps.Logger == nil {
+		deps.Logger = slog.New(slog.DiscardHandler)
+	}
+	key, err := deps.Access.CookieKey(ctx)
+	if err != nil {
+		return nil, err
+	}
+	s := &Server{opts: opts, deps: deps}
+	pg := pages{tr: deps.Translator, lang: opts.Config.Language}
+	s.guard = &guard{access: deps.Access, key: key, cfg: opts.Config.Access, password: opts.Password,
+		clock: deps.Clock, pages: pg, limiters: map[string]*rate.Limiter{}}
+	s.proxy = s.newProxy(pg)
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET "+WidgetJSPath, s.serveAsset("widget.js", "text/javascript; charset=utf-8"))
+	mux.HandleFunc("GET "+WidgetCSSPath, s.serveAsset("widget.css", "text/css; charset=utf-8"))
+	mux.HandleFunc("POST "+AskPath, s.ask)
+	mux.HandleFunc(PathPrefix, func(w http.ResponseWriter, r *http.Request) { http.NotFound(w, r) })
+	mux.Handle("/", s.proxy)
+	s.handler = s.guard.wrap(mux)
+	return s, nil
+}
+
+// Handler returns the HTTP handler of the replica.
+func (s *Server) Handler() http.Handler { return s.handler }
+
+// Serve serves the replica on srv until ctx is done, then shuts it down gracefully.
+func Serve(ctx context.Context, srv *http.Server, listen func() error) error {
+	errc := make(chan error, 1)
+	go func() { errc <- listen() }()
+	select {
+	case err := <-errc:
+		if errors.Is(err, http.ErrServerClosed) {
+			return nil
+		}
+		return fmt.Errorf("replica: serve: %w", err)
+	case <-ctx.Done():
+		shutdown, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
+		defer cancel()
+		if err := srv.Shutdown(shutdown); err != nil {
+			return fmt.Errorf("replica: shutdown: %w", err)
+		}
+		return nil
+	}
+}

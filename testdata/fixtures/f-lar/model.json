@@ -1,0 +1,1190 @@
+{
+  "actions": [
+    {
+      "destructive": false,
+      "element": "elm_d5e35e26f085",
+      "id": "act_1ba0fb50e438",
+      "kind": "navigate",
+      "tech_status": "ok"
+    },
+    {
+      "destructive": false,
+      "element": "elm_3dc1f70f3cc7",
+      "id": "act_41d9ad3f6648",
+      "kind": "navigate",
+      "tech_status": "ok"
+    },
+    {
+      "destructive": false,
+      "element": "elm_75cbdfdc37b0",
+      "id": "act_4c67f465dc82",
+      "kind": "navigate",
+      "tech_status": "ok"
+    },
+    {
+      "destructive": false,
+      "element": "elm_b02f2ee399d5",
+      "id": "act_9ace26726c40",
+      "kind": "submit",
+      "tech_status": "ok"
+    },
+    {
+      "destructive": false,
+      "element": "elm_16a36d7a3b81",
+      "id": "act_d06a7e54ada0",
+      "kind": "navigate",
+      "tech_status": "ok"
+    },
+    {
+      "destructive": false,
+      "element": "elm_f411c7d88680",
+      "id": "act_de8b280f6f6a",
+      "kind": "navigate",
+      "tech_status": "ok"
+    },
+    {
+      "destructive": false,
+      "element": "elm_af3ad52006a2",
+      "id": "act_e0c804e49ec4",
+      "kind": "click",
+      "tech_status": "ok"
+    },
+    {
+      "destructive": false,
+      "element": "elm_ab099df75746",
+      "id": "act_f97c354e69b5",
+      "kind": "submit",
+      "tech_status": "ok"
+    }
+  ],
+  "analysis_key": "f-lar-hand-made",
+  "components": [
+    {
+      "framework": "laravel",
+      "id": "cmp_cdb4ee2aea69",
+      "language": "php",
+      "package_manager": "composer",
+      "path": ".",
+      "version": "11"
+    }
+  ],
+  "discrepancies": [
+    {
+      "facts": [
+        "fct_1a4f279adeec",
+        "fct_9fe943972822"
+      ],
+      "id": "dsc_9c0e72738e82",
+      "reason": "rule:maxLength: \"100\" from sandbox prevails over \"255\" from static (higher source rank)",
+      "resolved": "100"
+    }
+  ],
+  "elements": [
+    {
+      "accessible_name": "Nuevo cliente",
+      "accessible_role": "menuitem",
+      "id": "elm_16a36d7a3b81",
+      "kind": "menuitem",
+      "locators": [
+        {
+          "priority": 0,
+          "strategy": "role",
+          "value": "menuitem \"Nuevo cliente\""
+        },
+        {
+          "priority": 2,
+          "strategy": "css",
+          "value": "[role=menuitem][href='/customers/create']"
+        }
+      ],
+      "ordinal": 0,
+      "state": "stt_3b0939308249"
+    },
+    {
+      "accessible_name": "Contraseña",
+      "accessible_role": "textbox",
+      "box": {
+        "height": 36,
+        "width": 320,
+        "x": 40,
+        "y": 180
+      },
+      "id": "elm_1fddd50abd76",
+      "kind": "input",
+      "label": "Contraseña",
+      "locators": [
+        {
+          "priority": 0,
+          "strategy": "role",
+          "value": "textbox \"Contraseña\""
+        },
+        {
+          "priority": 1,
+          "strategy": "label",
+          "value": "Contraseña"
+        },
+        {
+          "priority": 2,
+          "strategy": "css",
+          "value": "#password"
+        }
+      ],
+      "ordinal": 0,
+      "state": "stt_4592e27afa74"
+    },
+    {
+      "accessible_name": "Último cliente",
+      "accessible_role": "link",
+      "id": "elm_3dc1f70f3cc7",
+      "kind": "link",
+      "locators": [
+        {
+          "priority": 0,
+          "strategy": "role",
+          "value": "link \"Último cliente\""
+        },
+        {
+          "priority": 2,
+          "strategy": "css",
+          "value": "a[data-last-customer]"
+        }
+      ],
+      "ordinal": 0,
+      "state": "stt_a16469695fc0"
+    },
+    {
+      "accessible_name": "Usuarios",
+      "accessible_role": "link",
+      "id": "elm_75cbdfdc37b0",
+      "kind": "link",
+      "locators": [
+        {
+          "priority": 0,
+          "strategy": "role",
+          "value": "link \"Usuarios\""
+        },
+        {
+          "priority": 2,
+          "strategy": "css",
+          "value": "a[href='/users']"
+        }
+      ],
+      "ordinal": 0,
+      "state": "stt_a16469695fc0"
+    },
+    {
+      "accessible_name": "Nombre",
+      "accessible_role": "textbox",
+      "box": {
+        "height": 36,
+        "width": 320,
+        "x": 40,
+        "y": 120
+      },
+      "id": "elm_99e909213135",
+      "kind": "input",
+      "label": "Nombre",
+      "locators": [
+        {
+          "priority": 0,
+          "strategy": "role",
+          "value": "textbox \"Nombre\""
+        },
+        {
+          "priority": 1,
+          "strategy": "label",
+          "value": "Nombre"
+        },
+        {
+          "priority": 2,
+          "strategy": "css",
+          "value": "#name"
+        }
+      ],
+      "ordinal": 0,
+      "state": "stt_9a9a0d367faf"
+    },
+    {
+      "accessible_name": "Guardar",
+      "accessible_role": "button",
+      "box": {
+        "height": 40,
+        "width": 120,
+        "x": 40,
+        "y": 240
+      },
+      "id": "elm_ab099df75746",
+      "kind": "button",
+      "locators": [
+        {
+          "priority": 0,
+          "strategy": "role",
+          "value": "button \"Guardar\""
+        },
+        {
+          "priority": 2,
+          "strategy": "css",
+          "value": "form button[type=submit]"
+        }
+      ],
+      "ordinal": 0,
+      "state": "stt_9a9a0d367faf"
+    },
+    {
+      "accessible_name": "Acciones",
+      "accessible_role": "button",
+      "id": "elm_af3ad52006a2",
+      "kind": "button",
+      "locators": [
+        {
+          "priority": 0,
+          "strategy": "role",
+          "value": "button \"Acciones\""
+        },
+        {
+          "priority": 2,
+          "strategy": "css",
+          "value": "button[aria-haspopup=menu]"
+        }
+      ],
+      "ordinal": 0,
+      "state": "stt_81abf7e33d58"
+    },
+    {
+      "accessible_name": "Iniciar sesión",
+      "accessible_role": "button",
+      "box": {
+        "height": 40,
+        "width": 160,
+        "x": 40,
+        "y": 240
+      },
+      "id": "elm_b02f2ee399d5",
+      "kind": "button",
+      "locators": [
+        {
+          "priority": 0,
+          "strategy": "role",
+          "value": "button \"Iniciar sesión\""
+        },
+        {
+          "priority": 2,
+          "strategy": "css",
+          "value": "form button[type=submit]"
+        }
+      ],
+      "ordinal": 0,
+      "state": "stt_4592e27afa74"
+    },
+    {
+      "accessible_name": "Clientes",
+      "accessible_role": "link",
+      "id": "elm_d5e35e26f085",
+      "kind": "link",
+      "locators": [
+        {
+          "priority": 0,
+          "strategy": "role",
+          "value": "link \"Clientes\""
+        },
+        {
+          "priority": 2,
+          "strategy": "css",
+          "value": "a[href='/customers']"
+        }
+      ],
+      "ordinal": 0,
+      "state": "stt_a16469695fc0"
+    },
+    {
+      "accessible_name": "Correo",
+      "accessible_role": "textbox",
+      "box": {
+        "height": 36,
+        "width": 320,
+        "x": 40,
+        "y": 120
+      },
+      "id": "elm_e04253721262",
+      "kind": "input",
+      "label": "Correo",
+      "locators": [
+        {
+          "priority": 0,
+          "strategy": "role",
+          "value": "textbox \"Correo\""
+        },
+        {
+          "priority": 1,
+          "strategy": "label",
+          "value": "Correo"
+        },
+        {
+          "priority": 2,
+          "strategy": "css",
+          "value": "#email"
+        }
+      ],
+      "ordinal": 0,
+      "state": "stt_4592e27afa74"
+    },
+    {
+      "accessible_name": "Nuevo cliente",
+      "accessible_role": "link",
+      "id": "elm_f411c7d88680",
+      "kind": "link",
+      "locators": [
+        {
+          "priority": 0,
+          "strategy": "role",
+          "value": "link \"Nuevo cliente\""
+        },
+        {
+          "priority": 2,
+          "strategy": "css",
+          "value": "a[href='/customers/create']"
+        }
+      ],
+      "ordinal": 0,
+      "state": "stt_43f6d54ce460"
+    },
+    {
+      "accessible_name": "Correo electrónico",
+      "accessible_role": "textbox",
+      "box": {
+        "height": 36,
+        "width": 320,
+        "x": 40,
+        "y": 180
+      },
+      "id": "elm_fd5097da344d",
+      "kind": "input",
+      "label": "Correo electrónico",
+      "locators": [
+        {
+          "priority": 0,
+          "strategy": "role",
+          "value": "textbox \"Correo electrónico\""
+        },
+        {
+          "priority": 1,
+          "strategy": "label",
+          "value": "Correo electrónico"
+        },
+        {
+          "priority": 2,
+          "strategy": "css",
+          "value": "#email"
+        }
+      ],
+      "ordinal": 0,
+      "state": "stt_9a9a0d367faf"
+    }
+  ],
+  "evidence": [
+    {
+      "excerpt": "'name' => ['required', 'max:255'],",
+      "hash": "sha256:b88676163fb278d46d5d3df5b43426dfcc61fb9eac02f7e749cbdcfafd2a1288",
+      "id": "evd_02fc7268921a",
+      "kind": "code",
+      "ref": "app/Http/Requests/StoreCustomerRequest.php:12"
+    },
+    {
+      "excerpt": "'email' => ['required', 'email', 'unique:customers,email'],",
+      "hash": "sha256:b88676163fb278d46d5d3df5b43426dfcc61fb9eac02f7e749cbdcfafd2a1288",
+      "id": "evd_077828df345b",
+      "kind": "code",
+      "ref": "app/Http/Requests/StoreCustomerRequest.php:13"
+    },
+    {
+      "hash": "sha256:c8338f33bea9716e56d53ea28cf8c72bc999cc6ecfe4011470f84b563f91a187",
+      "id": "evd_0b27f272cd77",
+      "kind": "network",
+      "ref": "req-0004"
+    },
+    {
+      "hash": "sha256:69261e020f4fae638433c27a66443ec0d00cee73ef33b571b2d489fb75cb5de1",
+      "id": "evd_0c26d38e4f6e",
+      "kind": "introspection",
+      "ref": "introspection/route-list.json:8"
+    },
+    {
+      "id": "evd_2abf0b57b381",
+      "kind": "screenshot",
+      "ref": "stt_43f6d54ce460"
+    },
+    {
+      "id": "evd_2c35e69d3e80",
+      "kind": "screenshot",
+      "ref": "stt_9a9a0d367faf"
+    },
+    {
+      "hash": "sha256:fa6d7d961af7ee535b0d92b7ac542f3cf4db0b23b1050f768c1c807af92f3fd7",
+      "id": "evd_3ba9257b644e",
+      "kind": "network",
+      "ref": "req-0005"
+    },
+    {
+      "excerpt": "<input id=\"email\" name=\"email\" type=\"email\" required>",
+      "hash": "sha256:dc14e592c9309f139e2d21c16276b33691b4431c896f6f15db8be725a3a87fe8",
+      "id": "evd_409ae20cd3a2",
+      "kind": "code",
+      "ref": "resources/views/customers/create.blade.php:6"
+    },
+    {
+      "id": "evd_42304847174c",
+      "kind": "screenshot",
+      "ref": "stt_bf6e6f1ca65c"
+    },
+    {
+      "hash": "sha256:aef1e28e1404ff848feaea38801e6cd57a6cb7e3f51d6d1552d469df90a0d379",
+      "id": "evd_68df59cf2ae1",
+      "kind": "network",
+      "ref": "req-0003"
+    },
+    {
+      "id": "evd_7075facb04c8",
+      "kind": "screenshot",
+      "ref": "stt_81abf7e33d58"
+    },
+    {
+      "id": "evd_a39a060b3047",
+      "kind": "screenshot",
+      "ref": "stt_3b0939308249"
+    },
+    {
+      "id": "evd_bc603b43e73b",
+      "kind": "screenshot",
+      "ref": "stt_a16469695fc0"
+    },
+    {
+      "id": "evd_c13c3fa7d9b1",
+      "kind": "screenshot",
+      "ref": "stt_8522ea3b133f"
+    },
+    {
+      "id": "evd_d139ce187040",
+      "kind": "screenshot",
+      "ref": "stt_4592e27afa74"
+    },
+    {
+      "excerpt": "<input id=\"name\" name=\"name\" type=\"text\" maxlength=\"100\" required>",
+      "hash": "sha256:dc14e592c9309f139e2d21c16276b33691b4431c896f6f15db8be725a3a87fe8",
+      "id": "evd_d803017523cb",
+      "kind": "code",
+      "ref": "resources/views/customers/create.blade.php:4"
+    },
+    {
+      "id": "evd_deeb65f7cc58",
+      "kind": "screenshot",
+      "ref": "stt_1943f81e6c0e"
+    },
+    {
+      "hash": "sha256:870e43e231096ffef600ebb0c1ef398853eca3e95ff2a1bf4ef4e366f3e246e5",
+      "id": "evd_fb7ef5a57295",
+      "kind": "code",
+      "ref": "routes/web.php:18"
+    }
+  ],
+  "facts": [
+    {
+      "confidence": "high",
+      "evidence": [
+        "evd_68df59cf2ae1"
+      ],
+      "id": "fct_074ecb6d9312",
+      "origin": "sandbox",
+      "predicate": "message:required:es",
+      "status": "current",
+      "subject": "fld_a18eb34fd1d9",
+      "value": "El campo correo electrónico es obligatorio."
+    },
+    {
+      "confidence": "medium",
+      "evidence": [
+        "evd_02fc7268921a"
+      ],
+      "id": "fct_1a4f279adeec",
+      "origin": "static",
+      "predicate": "rule:maxLength",
+      "status": "conflict",
+      "subject": "fld_3509bbf4eda7",
+      "value": "255"
+    },
+    {
+      "confidence": "high",
+      "evidence": [
+        "evd_077828df345b"
+      ],
+      "id": "fct_1b78992537c9",
+      "origin": "static",
+      "predicate": "rule:email",
+      "status": "current",
+      "subject": "fld_a18eb34fd1d9",
+      "value": ""
+    },
+    {
+      "confidence": "high",
+      "evidence": [
+        "evd_0b27f272cd77"
+      ],
+      "id": "fct_43bd10327776",
+      "origin": "sandbox",
+      "predicate": "message:email:es",
+      "status": "current",
+      "subject": "fld_a18eb34fd1d9",
+      "value": "El campo correo electrónico debe ser una dirección de correo válida."
+    },
+    {
+      "confidence": "high",
+      "evidence": [
+        "evd_02fc7268921a"
+      ],
+      "id": "fct_467872944042",
+      "origin": "static",
+      "predicate": "rule:required",
+      "status": "current",
+      "subject": "fld_3509bbf4eda7",
+      "value": ""
+    },
+    {
+      "confidence": "high",
+      "evidence": [
+        "evd_0c26d38e4f6e"
+      ],
+      "id": "fct_4e335938aed2",
+      "origin": "introspection",
+      "predicate": "roles",
+      "status": "current",
+      "subject": "scr_b408bb422fff",
+      "value": "rol_8c6976e5b541"
+    },
+    {
+      "confidence": "high",
+      "evidence": [
+        "evd_68df59cf2ae1"
+      ],
+      "id": "fct_57909ff4a10a",
+      "origin": "sandbox",
+      "predicate": "rule:required",
+      "status": "current",
+      "subject": "fld_a18eb34fd1d9",
+      "value": ""
+    },
+    {
+      "confidence": "high",
+      "evidence": [
+        "evd_fb7ef5a57295"
+      ],
+      "id": "fct_5a037cbb4dba",
+      "origin": "static",
+      "predicate": "roles",
+      "status": "current",
+      "subject": "scr_b408bb422fff",
+      "value": "rol_8c6976e5b541"
+    },
+    {
+      "confidence": "high",
+      "evidence": [
+        "evd_2c35e69d3e80"
+      ],
+      "id": "fct_6db7b65ac876",
+      "origin": "sandbox",
+      "predicate": "type",
+      "status": "current",
+      "subject": "fld_a18eb34fd1d9",
+      "value": "email"
+    },
+    {
+      "confidence": "high",
+      "evidence": [
+        "evd_409ae20cd3a2"
+      ],
+      "id": "fct_8e4821135598",
+      "origin": "static",
+      "predicate": "type",
+      "status": "current",
+      "subject": "fld_a18eb34fd1d9",
+      "value": "email"
+    },
+    {
+      "confidence": "high",
+      "evidence": [
+        "evd_077828df345b"
+      ],
+      "id": "fct_90696a7f1c97",
+      "origin": "static",
+      "predicate": "rule:required",
+      "status": "current",
+      "subject": "fld_a18eb34fd1d9",
+      "value": ""
+    },
+    {
+      "confidence": "high",
+      "evidence": [
+        "evd_0b27f272cd77"
+      ],
+      "id": "fct_9b71ce3a1a45",
+      "origin": "sandbox",
+      "predicate": "rule:email",
+      "status": "current",
+      "subject": "fld_a18eb34fd1d9",
+      "value": ""
+    },
+    {
+      "confidence": "high",
+      "evidence": [
+        "evd_68df59cf2ae1"
+      ],
+      "id": "fct_9b7246ed50a5",
+      "origin": "sandbox",
+      "predicate": "message:required:es",
+      "status": "current",
+      "subject": "fld_3509bbf4eda7",
+      "value": "El campo nombre es obligatorio."
+    },
+    {
+      "confidence": "high",
+      "evidence": [
+        "evd_2c35e69d3e80",
+        "evd_d803017523cb"
+      ],
+      "id": "fct_9fe943972822",
+      "origin": "sandbox",
+      "predicate": "rule:maxLength",
+      "status": "current",
+      "subject": "fld_3509bbf4eda7",
+      "value": "100"
+    },
+    {
+      "confidence": "high",
+      "evidence": [
+        "evd_077828df345b"
+      ],
+      "id": "fct_b917f098df8a",
+      "origin": "static",
+      "predicate": "rule:unique",
+      "status": "current",
+      "subject": "fld_a18eb34fd1d9",
+      "value": "customers,email"
+    },
+    {
+      "confidence": "high",
+      "evidence": [
+        "evd_68df59cf2ae1"
+      ],
+      "id": "fct_b957a853e0d2",
+      "origin": "sandbox",
+      "predicate": "rule:required",
+      "status": "current",
+      "subject": "fld_3509bbf4eda7",
+      "value": ""
+    },
+    {
+      "confidence": "high",
+      "evidence": [
+        "evd_2c35e69d3e80"
+      ],
+      "id": "fct_cc6207e30d76",
+      "origin": "sandbox",
+      "predicate": "type",
+      "status": "current",
+      "subject": "fld_3509bbf4eda7",
+      "value": "text"
+    },
+    {
+      "confidence": "high",
+      "evidence": [
+        "evd_d803017523cb"
+      ],
+      "id": "fct_cd0b59afb737",
+      "origin": "static",
+      "predicate": "type",
+      "status": "current",
+      "subject": "fld_3509bbf4eda7",
+      "value": "text"
+    },
+    {
+      "confidence": "high",
+      "evidence": [
+        "evd_3ba9257b644e"
+      ],
+      "id": "fct_dc5dfad32e3e",
+      "origin": "sandbox",
+      "predicate": "message:unique:es",
+      "status": "current",
+      "subject": "fld_a18eb34fd1d9",
+      "value": "El valor del campo correo electrónico ya está en uso."
+    },
+    {
+      "confidence": "high",
+      "evidence": [
+        "evd_3ba9257b644e"
+      ],
+      "id": "fct_ded87f0c04f8",
+      "origin": "sandbox",
+      "predicate": "rule:unique",
+      "status": "current",
+      "subject": "fld_a18eb34fd1d9",
+      "value": "customers,email"
+    }
+  ],
+  "fields": [
+    {
+      "data_type": "text",
+      "element": "elm_99e909213135",
+      "facts": [
+        "fct_cc6207e30d76",
+        "fct_cd0b59afb737"
+      ],
+      "id": "fld_3509bbf4eda7",
+      "name": "name",
+      "required": true,
+      "rules": [
+        "rul_36d4f563af8e",
+        "rul_3f355e6dc75e"
+      ],
+      "screen": "scr_57e0820d9932"
+    },
+    {
+      "data_type": "email",
+      "element": "elm_fd5097da344d",
+      "facts": [
+        "fct_6db7b65ac876",
+        "fct_8e4821135598"
+      ],
+      "id": "fld_a18eb34fd1d9",
+      "name": "email",
+      "required": true,
+      "rules": [
+        "rul_1b78bd6c90a2",
+        "rul_39b86dced1aa",
+        "rul_b1414a4b51e8"
+      ],
+      "screen": "scr_57e0820d9932"
+    }
+  ],
+  "flows": [
+    {
+      "goal": {
+        "en": "Create a new customer",
+        "es": "Crear un cliente nuevo"
+      },
+      "id": "flw_541a67c253b5",
+      "origin": "sandbox",
+      "role": "rol_1562206543da",
+      "transitions": [
+        "trn_e59703d017c5",
+        "trn_b87b03ae9708",
+        "trn_3a0209e1a376"
+      ]
+    },
+    {
+      "goal": {
+        "en": "Create a new customer",
+        "es": "Crear un cliente nuevo"
+      },
+      "id": "flw_8cb8b059f6d2",
+      "origin": "sandbox",
+      "role": "rol_8c6976e5b541",
+      "transitions": [
+        "trn_10349e04ac9a",
+        "trn_d690219251fe",
+        "trn_f573ad9bb039"
+      ]
+    }
+  ],
+  "integrations": [],
+  "roles": [
+    {
+      "credentials_ref": "staff",
+      "id": "rol_1562206543da",
+      "name": "staff"
+    },
+    {
+      "credentials_ref": "admin",
+      "id": "rol_8c6976e5b541",
+      "name": "admin"
+    }
+  ],
+  "rules": [
+    {
+      "facts": [
+        "fct_074ecb6d9312",
+        "fct_57909ff4a10a",
+        "fct_90696a7f1c97"
+      ],
+      "field": "fld_a18eb34fd1d9",
+      "id": "rul_1b78bd6c90a2",
+      "kind": "required",
+      "messages": {
+        "es": "El campo correo electrónico es obligatorio."
+      }
+    },
+    {
+      "facts": [
+        "fct_467872944042",
+        "fct_9b7246ed50a5",
+        "fct_b957a853e0d2"
+      ],
+      "field": "fld_3509bbf4eda7",
+      "id": "rul_36d4f563af8e",
+      "kind": "required",
+      "messages": {
+        "es": "El campo nombre es obligatorio."
+      }
+    },
+    {
+      "facts": [
+        "fct_b917f098df8a",
+        "fct_dc5dfad32e3e",
+        "fct_ded87f0c04f8"
+      ],
+      "field": "fld_a18eb34fd1d9",
+      "id": "rul_39b86dced1aa",
+      "kind": "unique",
+      "messages": {
+        "es": "El valor del campo correo electrónico ya está en uso."
+      },
+      "params": [
+        "customers",
+        "email"
+      ]
+    },
+    {
+      "facts": [
+        "fct_1a4f279adeec",
+        "fct_9fe943972822"
+      ],
+      "field": "fld_3509bbf4eda7",
+      "id": "rul_3f355e6dc75e",
+      "kind": "maxLength",
+      "params": [
+        "100"
+      ]
+    },
+    {
+      "facts": [
+        "fct_1b78992537c9",
+        "fct_43bd10327776",
+        "fct_9b71ce3a1a45"
+      ],
+      "field": "fld_a18eb34fd1d9",
+      "id": "rul_b1414a4b51e8",
+      "kind": "email",
+      "messages": {
+        "es": "El campo correo electrónico debe ser una dirección de correo válida."
+      }
+    }
+  ],
+  "schema_version": "1.0.0",
+  "screens": [
+    {
+      "descriptions": {
+        "en": "List of registered customers.",
+        "es": "Lista de clientes registrados."
+      },
+      "id": "scr_51968946e86e",
+      "method": "GET",
+      "roles": [
+        "rol_1562206543da",
+        "rol_8c6976e5b541"
+      ],
+      "route": "/customers",
+      "tech_status": "ok",
+      "title": "Clientes",
+      "visibility": "visible"
+    },
+    {
+      "descriptions": {
+        "en": "Form to create a customer with name and email.",
+        "es": "Formulario para crear un cliente con nombre y correo electrónico."
+      },
+      "id": "scr_57e0820d9932",
+      "method": "GET",
+      "roles": [
+        "rol_1562206543da",
+        "rol_8c6976e5b541"
+      ],
+      "route": "/customers/create",
+      "tech_status": "ok",
+      "title": "Nuevo cliente",
+      "visibility": "visible"
+    },
+    {
+      "descriptions": {
+        "en": "Form to sign in with email and password.",
+        "es": "Formulario para entrar con correo y contraseña."
+      },
+      "id": "scr_86fc65c6f45d",
+      "method": "GET",
+      "route": "/login",
+      "tech_status": "ok",
+      "title": "Iniciar sesión",
+      "visibility": "visible"
+    },
+    {
+      "descriptions": {
+        "en": "User administration, admins only.",
+        "es": "Administración de usuarios, solo para administradores."
+      },
+      "facts": [
+        "fct_4e335938aed2",
+        "fct_5a037cbb4dba"
+      ],
+      "id": "scr_b408bb422fff",
+      "method": "GET",
+      "roles": [
+        "rol_8c6976e5b541"
+      ],
+      "route": "/users",
+      "tech_status": "ok",
+      "title": "Usuarios",
+      "visibility": "visible"
+    },
+    {
+      "descriptions": {
+        "en": "Details of a customer.",
+        "es": "Datos de un cliente."
+      },
+      "id": "scr_b84a013b9a3f",
+      "method": "GET",
+      "roles": [
+        "rol_1562206543da",
+        "rol_8c6976e5b541"
+      ],
+      "route": "/customers/{customer}",
+      "tech_status": "ok",
+      "title": "Detalle de cliente",
+      "visibility": "visible"
+    },
+    {
+      "descriptions": {
+        "en": "Home page with links to customers and users.",
+        "es": "Página de inicio con accesos a clientes y usuarios."
+      },
+      "id": "scr_d3dd5cc0730a",
+      "method": "GET",
+      "roles": [
+        "rol_1562206543da",
+        "rol_8c6976e5b541"
+      ],
+      "route": "/dashboard",
+      "tech_status": "ok",
+      "title": "Panel",
+      "visibility": "visible"
+    }
+  ],
+  "states": [
+    {
+      "fingerprint": "sha256:561aeed2a7da116751741e33c4a4e46417f0ec925b07485893f907ed20a94538",
+      "id": "stt_1943f81e6c0e",
+      "kind": "page",
+      "name": "formulario con errores",
+      "screen": "scr_57e0820d9932",
+      "screenshot": "evd_deeb65f7cc58"
+    },
+    {
+      "fingerprint": "sha256:d88b503b370996589759dbb842252f530dd26ce9c981d52fb06e5f3b9648ae05",
+      "id": "stt_3b0939308249",
+      "kind": "dropdown",
+      "name": "menú de acciones del cliente",
+      "screen": "scr_b84a013b9a3f",
+      "screenshot": "evd_a39a060b3047"
+    },
+    {
+      "fingerprint": "sha256:861eee1249aaf1c37567a4c71b1ebe5087becbea5e3142e688148d1f01fc544f",
+      "id": "stt_43f6d54ce460",
+      "kind": "page",
+      "name": "lista de clientes",
+      "screen": "scr_51968946e86e",
+      "screenshot": "evd_2abf0b57b381"
+    },
+    {
+      "fingerprint": "sha256:50895a323b15b598ce7be83670e899df81f2744bb726082236a55b741b2159f5",
+      "id": "stt_4592e27afa74",
+      "kind": "page",
+      "name": "login",
+      "screen": "scr_86fc65c6f45d",
+      "screenshot": "evd_d139ce187040"
+    },
+    {
+      "fingerprint": "sha256:ab019648adfd1c72c9bdca692aa687649b3ca8890eb788e8bd5dcddc37f2bec2",
+      "id": "stt_81abf7e33d58",
+      "kind": "page",
+      "name": "detalle de cliente",
+      "screen": "scr_b84a013b9a3f",
+      "screenshot": "evd_7075facb04c8"
+    },
+    {
+      "fingerprint": "sha256:f07f0e6b3bbde502cce83d94ae8756c5db8f64bbbceced010e822c2cf7572ea6",
+      "id": "stt_8522ea3b133f",
+      "kind": "page",
+      "name": "usuarios",
+      "screen": "scr_b408bb422fff",
+      "screenshot": "evd_c13c3fa7d9b1"
+    },
+    {
+      "fingerprint": "sha256:86e9aec96611dc8f352822f7bdc9753acb65f910af83ea168ddc89b556772b9d",
+      "id": "stt_9a9a0d367faf",
+      "kind": "page",
+      "name": "formulario de cliente",
+      "screen": "scr_57e0820d9932",
+      "screenshot": "evd_2c35e69d3e80"
+    },
+    {
+      "fingerprint": "sha256:06f7a9570899332c75de31706ff97c1d421a79ae2ebc5e964cadb71a3b371a52",
+      "id": "stt_a16469695fc0",
+      "kind": "page",
+      "name": "inicio",
+      "screen": "scr_d3dd5cc0730a",
+      "screenshot": "evd_bc603b43e73b"
+    },
+    {
+      "fingerprint": "sha256:e9454e3f7b6b7f5619a78b714c921690636f7df6e9cbcc785a09a5d9792da165",
+      "id": "stt_bf6e6f1ca65c",
+      "kind": "page",
+      "name": "cliente creado",
+      "screen": "scr_b84a013b9a3f",
+      "screenshot": "evd_42304847174c"
+    }
+  ],
+  "transitions": [
+    {
+      "action": "act_f97c354e69b5",
+      "from": "stt_9a9a0d367faf",
+      "id": "trn_0ee92b689490",
+      "result": "validation_error",
+      "role": "rol_1562206543da",
+      "to": "stt_1943f81e6c0e"
+    },
+    {
+      "action": "act_d06a7e54ada0",
+      "from": "stt_3b0939308249",
+      "id": "trn_0effd05bc688",
+      "result": "success",
+      "role": "rol_1562206543da",
+      "to": "stt_9a9a0d367faf"
+    },
+    {
+      "action": "act_1ba0fb50e438",
+      "from": "stt_a16469695fc0",
+      "id": "trn_10349e04ac9a",
+      "result": "success",
+      "role": "rol_8c6976e5b541",
+      "to": "stt_43f6d54ce460"
+    },
+    {
+      "action": "act_9ace26726c40",
+      "from": "stt_4592e27afa74",
+      "id": "trn_15ace140d07c",
+      "result": "success",
+      "role": "rol_1562206543da",
+      "to": "stt_a16469695fc0"
+    },
+    {
+      "action": "act_f97c354e69b5",
+      "from": "stt_9a9a0d367faf",
+      "id": "trn_3a0209e1a376",
+      "result": "success",
+      "role": "rol_1562206543da",
+      "to": "stt_bf6e6f1ca65c"
+    },
+    {
+      "action": "act_f97c354e69b5",
+      "from": "stt_9a9a0d367faf",
+      "id": "trn_50e1fd11b3af",
+      "result": "validation_error",
+      "role": "rol_8c6976e5b541",
+      "to": "stt_1943f81e6c0e"
+    },
+    {
+      "action": "act_e0c804e49ec4",
+      "from": "stt_81abf7e33d58",
+      "id": "trn_568c0b57cbf9",
+      "result": "success",
+      "role": "rol_8c6976e5b541",
+      "to": "stt_3b0939308249"
+    },
+    {
+      "action": "act_d06a7e54ada0",
+      "from": "stt_3b0939308249",
+      "id": "trn_693e403c6a62",
+      "result": "success",
+      "role": "rol_8c6976e5b541",
+      "to": "stt_9a9a0d367faf"
+    },
+    {
+      "action": "act_4c67f465dc82",
+      "from": "stt_a16469695fc0",
+      "id": "trn_8f66097afee2",
+      "result": "success",
+      "role": "rol_8c6976e5b541",
+      "to": "stt_8522ea3b133f"
+    },
+    {
+      "action": "act_de8b280f6f6a",
+      "from": "stt_43f6d54ce460",
+      "id": "trn_b87b03ae9708",
+      "result": "success",
+      "role": "rol_1562206543da",
+      "to": "stt_9a9a0d367faf"
+    },
+    {
+      "action": "act_41d9ad3f6648",
+      "from": "stt_a16469695fc0",
+      "id": "trn_cb788ae06a49",
+      "result": "success",
+      "role": "rol_1562206543da",
+      "to": "stt_81abf7e33d58"
+    },
+    {
+      "action": "act_de8b280f6f6a",
+      "from": "stt_43f6d54ce460",
+      "id": "trn_d690219251fe",
+      "result": "success",
+      "role": "rol_8c6976e5b541",
+      "to": "stt_9a9a0d367faf"
+    },
+    {
+      "action": "act_1ba0fb50e438",
+      "from": "stt_a16469695fc0",
+      "id": "trn_e59703d017c5",
+      "result": "success",
+      "role": "rol_1562206543da",
+      "to": "stt_43f6d54ce460"
+    },
+    {
+      "action": "act_41d9ad3f6648",
+      "from": "stt_a16469695fc0",
+      "id": "trn_ec273bb34eaf",
+      "result": "success",
+      "role": "rol_8c6976e5b541",
+      "to": "stt_81abf7e33d58"
+    },
+    {
+      "action": "act_e0c804e49ec4",
+      "from": "stt_81abf7e33d58",
+      "id": "trn_ed30ba6bddc9",
+      "result": "success",
+      "role": "rol_1562206543da",
+      "to": "stt_3b0939308249"
+    },
+    {
+      "action": "act_f97c354e69b5",
+      "from": "stt_9a9a0d367faf",
+      "id": "trn_f573ad9bb039",
+      "result": "success",
+      "role": "rol_8c6976e5b541",
+      "to": "stt_bf6e6f1ca65c"
+    },
+    {
+      "action": "act_9ace26726c40",
+      "from": "stt_4592e27afa74",
+      "id": "trn_f87ff546bb25",
+      "result": "success",
+      "role": "rol_8c6976e5b541",
+      "to": "stt_a16469695fc0"
+    }
+  ]
+}

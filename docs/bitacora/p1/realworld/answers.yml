@@ -1,0 +1,8 @@
+# Respuestas propuestas por el agente (repo público, D-10). Fuente: README del proyecto.
+# Pregunta 1: ruta de salud. Es una SPA: la raíz sirve index.html. Su API apunta a un host externo
+# fijo en el código (proyecto incompleto), así que las pantallas con datos fallan; eso no cuenta como fallo.
+health.path: /
+# Pregunta 2: el arranque falla porque Railpack usa `npm start` (servidor de desarrollo de react-scripts 1.x,
+# incompatible con Node 24). Se sirve el build estático de la SPA con Caddy.
+railpack.env.app: |
+  RAILPACK_SPA_OUTPUT_DIR: build

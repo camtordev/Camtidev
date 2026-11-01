@@ -1,0 +1,9 @@
+[
+  {"method": "GET|HEAD", "uri": "login", "name": "login", "middleware": ["web"]},
+  {"method": "GET|HEAD", "uri": "dashboard", "name": "dashboard", "middleware": ["web", "auth"]},
+  {"method": "GET|HEAD", "uri": "customers", "name": "customers.index", "middleware": ["web", "auth"]},
+  {"method": "GET|HEAD", "uri": "customers/create", "name": "customers.create", "middleware": ["web", "auth"]},
+  {"method": "POST", "uri": "customers", "name": "customers.store", "middleware": ["web", "auth"]},
+  {"method": "GET|HEAD", "uri": "customers/{customer}", "name": "customers.show", "middleware": ["web", "auth"]},
+  {"method": "GET|HEAD", "uri": "users", "name": "users.index", "middleware": ["web", "auth", "role:admin"]}
+]

@@ -1,0 +1,8 @@
+[
+  {"id": "T-ING-01.1", "ca": "CA-ING-01.1", "tipo": "I", "resultado": "pasa", "duracion_ms": 50,
+   "evidencia": "internal/ingest TestCLI03_OriginalUnchanged (commit, rama, estado actual; índice con stat desactualizado para detectar un refresco) y internal/cli TestGenerateLocalRepo (pipeline completo). Modo remoto (HU-CLI-02) fuera del MVP reducido: se verificará con esa historia"},
+  {"id": "T-ING-01.2", "ca": "CA-ING-01.2", "tipo": "U", "resultado": "pasa", "duracion_ms": 10,
+   "evidencia": "internal/ingest ingest_internal_test.go TestING01_EnvFilesNotCopied (tar y lista del estado actual): solo .env.example; extra I: TestCLI03_UntrackedAndIgnored y TestCLI03_CommitContent"},
+  {"id": "T-ING-01.3", "ca": "CA-ING-01.3", "tipo": "I", "resultado": "pasa", "duracion_ms": 40,
+   "evidencia": "internal/ingest TestING01_WritesOnlyInWorkspace: árbol de la carpeta padre del repo, TMPDIR y HOME sin cambios en ambos modos; escrituras vía os.Root (TestING01_ArchiveCannotEscape)"}
+]

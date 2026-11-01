@@ -1,0 +1,6 @@
+[
+  {"id": "T-MOD-03.1", "ca": "CA-MOD-03.1", "tipo": "U", "resultado": "pasa", "duracion_ms": 5,
+   "evidencia": "internal/model TestMOD03_1_HigherRankPrevails: regla maxLength [100]; hecho de 50 en conflicto; ambas evidencias en el modelo y enlazadas a la regla. Extra: TestMOD03_ReconciliationIsOrderIndependent, TestMOD03_AppliesPredicates"},
+  {"id": "T-MOD-03.2", "ca": "CA-MOD-03.2", "tipo": "U", "resultado": "pasa", "duracion_ms": 10,
+   "evidencia": "internal/model TestMOD03_2_DiscrepancyListed: una discrepancia con los dos hechos, resuelto 100 y motivo sandbox sobre static"}
+]

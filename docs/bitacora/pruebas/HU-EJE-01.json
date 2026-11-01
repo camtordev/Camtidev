@@ -1,0 +1,5 @@
+[
+  {"id": "T-EJE-01.1", "ca": "CA-EJE-01.1", "tipo": "I", "resultado": "pasa", "duracion_ms": 7350, "evidencia": "internal/execution TestEJE01_1_ComposeUnchanged (-tags integration). Hash de docker-compose.yml igual antes y después; GET / 200 'F-CMP funciona'. U extra: sandbox TestEJE01_WebServiceAndPort."},
+  {"id": "T-EJE-01.2", "ca": "CA-EJE-01.2", "tipo": "I", "resultado": "pasa", "duracion_ms": 7300, "evidencia": "internal/execution TestEJE01_2_WebServiceAndPort (-tags integration). Receta compose {file: docker-compose.yml, web_service: web, port: 80}."},
+  {"id": "T-EJE-01.3", "ca": "CA-EJE-01.3", "tipo": "I", "resultado": "pasa", "duracion_ms": 10780, "evidencia": "internal/execution TestEJE01_3_ComposeFailureTriesRailpack (-tags integration). report.json: intento compose con error 'does-not-exist' y luego intento railpack. U extra: cascade TestEJE01_ComposeFailureFallsBackToRailpack."}
+]

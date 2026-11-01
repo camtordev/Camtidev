@@ -1,0 +1,31 @@
+{
+  "project": "realworld",
+  "source": {
+    "dir": "/tmp/claude-0/-home-user-Camtidev/971a8ebc-9e70-5a9a-af84-3c1dc7ef537b/scratchpad/p1pub/cf4d51721f606b5c/src",
+    "sha": "ee72eba4056392c95a27bc48d385d3f54ba38a18",
+    "ref": "ee72eba",
+    "key": "cf4d51721f606b5c",
+    "reproducible": true
+  },
+  "outcome": {
+    "method": "recipe",
+    "attempts": [
+      {
+        "method": "recipe",
+        "ok": true
+      }
+    ],
+    "repairIterations": 0,
+    "questions": null,
+    "tokens": {
+      "input": 0,
+      "output": 0
+    },
+    "duration": "3s",
+    "healthUrl": "http://127.0.0.1:32771/",
+    "recipePath": "/tmp/claude-0/-home-user-Camtidev/971a8ebc-9e70-5a9a-af84-3c1dc7ef537b/scratchpad/p1pub/cf4d51721f606b5c/recipe.yml",
+    "up": true,
+    "usedLlm": false,
+    "recipeReused": true
+  }
+}

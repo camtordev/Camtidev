@@ -1,0 +1,2 @@
+{"request": {"method": "POST", "url": "/customers", "body": {"name": "Ana", "email": "ana@example.test"}},
+ "response": {"status": 422, "body": {"errors": {"email": ["El valor del campo correo electrónico ya está en uso."]}}}}

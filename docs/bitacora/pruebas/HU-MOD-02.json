@@ -1,0 +1,8 @@
+[
+  {"id": "T-MOD-02.1", "ca": "CA-MOD-02.1", "tipo": "U", "resultado": "pasa", "duracion_ms": 10,
+   "evidencia": "internal/model TestMOD02_1_FactWithoutEvidenceRejected (Build sin evidencia o sin origen -> ErrNoEvidence), TestMOD02_1_StoredFactWithoutEvidenceRejected (esquema /facts/0/evidence e integridad)"},
+  {"id": "T-MOD-02.2", "ca": "CA-MOD-02.2", "tipo": "I", "resultado": "pasa", "duracion_ms": 30,
+   "evidencia": "internal/model/integration_test.go TestMOD02_2_FLAREvidenceResolves: 100% de las evidencias del modelo de F-LAR hecho a mano (código, captura, red, introspección) resuelven, también tras Save/Load; negativos U TestMOD02_2_UnresolvedEvidenceReported y TestMOD02_2_NetworkHashChecked"},
+  {"id": "T-MOD-02.3", "ca": "CA-MOD-02.3", "tipo": "U", "resultado": "pasa", "duracion_ms": 10,
+   "evidencia": "internal/model TestMOD02_3_ConfidenceRisesWithObservation (estático medium -> con observación high), TestMOD02_3_ConfidenceTable"}
+]

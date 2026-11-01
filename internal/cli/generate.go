@@ -1,0 +1,145 @@
+package cli
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"path/filepath"
+	"strings"
+
+	"github.com/spf13/cobra"
+
+	"github.com/camtordev/camtidev/internal/config"
+	"github.com/camtordev/camtidev/internal/execution"
+	"github.com/camtordev/camtidev/internal/explore"
+	"github.com/camtordev/camtidev/internal/ingest"
+	"github.com/camtordev/camtidev/internal/pipeline"
+)
+
+// generateCommand builds `generate --path <repo> [--ref <commit|branch|tag>]` (HU-CLI-03, HU-CLI-04).
+// Without a Generator in Deps it is a stub that answers ErrNotImplemented.
+func (a *App) generateCommand(lang string) *cobra.Command {
+	if a.deps.Generator == nil {
+		return a.stubCommand(lang, "generate")
+	}
+	var opts generateOptions
+	cmd := &cobra.Command{
+		Use:   "generate",
+		Short: a.tr.T(lang, keyCmdPrefix+"generate"+keyShortSuffix),
+		Args:  noArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			return a.runGenerate(cmd.Context(), cmd.OutOrStdout(), lang, opts)
+		},
+	}
+	cmd.Flags().StringVar(&opts.path, pathFlag, ".", a.tr.T(lang, keyFlagPath))
+	cmd.Flags().StringVar(&opts.ref, refFlag, "", a.tr.T(lang, keyFlagRef))
+	cmd.Flags().BoolVar(&opts.json, jsonFlag, false, a.tr.T(lang, keyFlagJSON))
+	cmd.Flags().BoolVar(&opts.keepRunning, keepFlag, false, a.tr.T(lang, keyFlagKeepRunning))
+	return cmd
+}
+
+// generateOptions are the flags of generate.
+type generateOptions struct {
+	path, ref   string
+	json        bool
+	keepRunning bool
+}
+
+// runGenerate loads config.yml before anything else, so an invalid file starts no stage
+// (CA-CLI-04.2); its warnings are printed and the run continues (CA-CLI-04.3, CA-CLI-04.4). Questions
+// of the assisted flow are asked in the terminal; with --json or without a terminal the run ends with
+// exit code 2 and the question in the JSON output (CA-EJE-04.3).
+func (a *App) runGenerate(ctx context.Context, out io.Writer, lang string, opts generateOptions) error {
+	cfgPath := config.Path(opts.path)
+	loaded, err := config.Load(cfgPath)
+	if err != nil {
+		return a.configError(lang, cfgPath, err)
+	}
+	a.printWarnings(lang, cfgPath, loaded.Warnings)
+	progress := NewProgress(a.deps.Err, a.deps.Interactive && !opts.json, a.tr, lang)
+	req := GenerateRequest{Path: opts.path, Ref: opts.ref, Config: loaded.Config,
+		Events: pipeline.EventFunc(progress.Handle), KeepRunning: opts.keepRunning}
+	if a.deps.Prompt && !opts.json {
+		req.Asker = a.newTerminalAsker(lang)
+	}
+	res, err := a.deps.Generator.Generate(ctx, req)
+	if opts.json {
+		if jerr := writeJSON(out, generateReport(res, err)); jerr != nil {
+			return errors.Join(err, jerr)
+		}
+	}
+	if err != nil {
+		return generateError(opts.path, opts.ref, res.Workspace, err)
+	}
+	if opts.json {
+		return nil
+	}
+	var text lines
+	key := keyGenerateDone
+	if !res.Identity.Reproducible {
+		key = keyGenerateDirty
+	}
+	text.add("%s", a.tr.T(lang, key, res.Identity.Key, res.Identity.SHA))
+	text.add("%s", a.tr.T(lang, keyGenerateWS, res.Workspace))
+	if opts.keepRunning {
+		if sys, err := execution.LoadSystem(filepath.Join(res.Workspace, execution.StageName, execution.SystemFile),
+			nil); err == nil {
+			text.add("%s", a.tr.T(lang, keyGenerateRunning, sys.URL, sys.Project))
+		}
+	}
+	return text.flush(out)
+}
+
+// configError translates an invalid config.yml, listing every issue with its line and field.
+func (a *App) configError(lang, path string, err error) error {
+	var ve *config.ValidationError
+	if !errors.As(err, &ve) {
+		return fmt.Errorf("cli: load %s: %w", path, err)
+	}
+	issues := make([]string, len(ve.Issues))
+	for i, issue := range ve.Issues {
+		if issue.Field == "" {
+			issues[i] = a.tr.T(lang, keyConfigIssueRoot, issue.Line, issue.Message)
+		} else {
+			issues[i] = a.tr.T(lang, keyConfigIssue, issue.Line, issue.Field, issue.Message)
+		}
+	}
+	return usageError(keyConfigInvalid, err, path, strings.Join(issues, "; "))
+}
+
+// printWarnings writes the configuration warnings to Err, translated.
+func (a *App) printWarnings(lang, path string, warnings []config.Warning) {
+	for _, w := range warnings {
+		var msg string
+		if w.Kind == config.WarningSecret {
+			msg = a.tr.T(lang, keyWarnSecret, path, w.Line, w.Field)
+		} else {
+			msg = a.tr.T(lang, keyWarnUnknownField, path, w.Line, w.Field)
+		}
+		_, _ = fmt.Fprintln(a.deps.Err, msg)
+	}
+}
+
+// generateError gives a translated message to the errors the dev can act on.
+func generateError(path, ref, workspace string, err error) error {
+	if target := targetError(workspace, err); target != nil {
+		return target
+	}
+	invalidRef := errors.Is(err, ingest.ErrInvalidSource) && ref != ""
+	switch {
+	case errors.Is(err, ingest.ErrUnknownRef), invalidRef:
+		if ref == "" {
+			ref = "HEAD"
+		}
+		return usageError(keyUnknownRef, err, ref)
+	case errors.Is(err, ingest.ErrNotGitRepo), errors.Is(err, ingest.ErrInvalidSource):
+		return usageError(keyNotGitRepo, err, path)
+	case errors.Is(err, ingest.ErrChanged):
+		return &UserError{Key: keySourceChanged, Err: err}
+	case errors.Is(err, explore.ErrBrowser):
+		return &UserError{Key: keyBrowserFailed, Args: []any{err.Error()}, Err: err}
+	default:
+		return err
+	}
+}

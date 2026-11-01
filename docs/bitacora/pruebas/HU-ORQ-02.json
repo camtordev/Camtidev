@@ -1,0 +1,58 @@
+[
+  {
+    "id": "T-ORQ-02.1",
+    "ca": "CA-ORQ-02.1",
+    "tipo": "I",
+    "resultado": "diferida",
+    "duracion_ms": 0,
+    "evidencia": "D-04: requiere la generación completa de F-LAR con las etapas reales (H2-H7). La lógica se verifica con etapas simuladas en EXTRA-ORQ-02.1."
+  },
+  {
+    "id": "T-ORQ-02.2",
+    "ca": "CA-ORQ-02.2",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 30,
+    "evidencia": "go test -count=1 ./internal/pipeline/... -> ok; TestOrchestrator_T_ORQ_02_2: explore sin artefactos de execution (sin etapa, interrumpida sin manifiesto, artefacto alterado, formato v0): explore no inicia (0 llamadas, sin directorio), error ErrMissingInput con 'execution/recipe.json@v1', estado failed con el motivo, evento stage_failed"
+  },
+  {
+    "id": "EXTRA-ORQ-02.1 TestOrchestrator_VersionedArtifacts_ExtraORQ02_1",
+    "ca": "CA-ORQ-02.1",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 70,
+    "evidencia": "go test -count=1 ./internal/pipeline/... -> ok; cada etapa deja .manifest.json con formatVersion y SHA-256 de cada salida (verificado contra el archivo); dos ejecuciones con relojes distintos dan artefactos y manifiestos idénticos byte a byte"
+  },
+  {
+    "id": "EXTRA-ORQ-02 TestOrchestrator_MissingOutput_ExtraORQ02",
+    "ca": "CA-ORQ-02.1",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 10,
+    "evidencia": "go test -count=1 ./internal/pipeline/... -> ok; salida declarada no escrita: ErrMissingOutput con el artefacto, failed, sin manifiesto, la siguiente etapa no corre"
+  },
+  {
+    "id": "EXTRA-ORQ-02 TestOrchestrator_DirectoryArtifact_ExtraORQ02",
+    "ca": "CA-ORQ-02.1",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 10,
+    "evidencia": "go test -count=1 ./internal/pipeline/... -> ok; artefacto directorio con hash de árbol: sin cambios se reutiliza, un archivo cambiado reejecuta"
+  },
+  {
+    "id": "EXTRA-ORQ-02 TestWorkspace_ReadManifest_ExtraORQ02",
+    "ca": "CA-ORQ-02.2",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "go test -count=1 ./internal/pipeline/... -> ok; manifiesto ilegible, de otra etapa o nombre inválido: ErrInvalidManifest/ErrInvalidName"
+  },
+  {
+    "id": "EXTRA-ORQ-02 TestNew_Validation_ExtraORQ02",
+    "ca": "CA-ORQ-02.2",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "go test -count=1 ./internal/pipeline/... -> ok; 16 casos: orden garantizado (ErrStageOrder si una etapa lee de otra posterior o de sí misma), nombres que escapan del espacio de trabajo, versión 0, nombre reservado, duplicados"
+  }
+]

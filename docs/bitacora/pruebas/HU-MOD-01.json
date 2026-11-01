@@ -1,0 +1,8 @@
+[
+  {"id": "T-MOD-01.1", "ca": "CA-MOD-01.1", "tipo": "U", "resultado": "pasa", "duracion_ms": 30,
+   "evidencia": "internal/model TestMOD01_1_InvalidFactReportsFieldPath (Encode y Store.Save fallan con /facts/0/origin; no se escribe el directorio), TestMOD01_1_MissingPropertyPath (/facts/2/subject)"},
+  {"id": "T-MOD-01.2", "ca": "CA-MOD-01.2", "tipo": "U", "resultado": "pasa", "duracion_ms": 20,
+   "evidencia": "internal/model TestMOD01_2_FLARDeclaresSchemaVersion: testdata/fixtures/f-lar/model.json declara 1.0.0, pasa esquema e integridad; Store.Load conserva la versión"},
+  {"id": "T-MOD-01.3", "ca": "CA-MOD-01.3", "tipo": "U", "resultado": "pasa", "duracion_ms": 20,
+   "evidencia": "internal/model TestMOD01_3_FutureMajorRejected (documento 2.0.0 y manifest 2.1.0 -> ErrIncompatibleVersion, modelo nil), TestMOD01_3_VersionCompatibility (1.7.2 aceptada; 2.0.0, 0.9.0 y formatos inválidos rechazados)"}
+]

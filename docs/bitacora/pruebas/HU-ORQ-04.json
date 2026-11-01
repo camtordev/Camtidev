@@ -1,0 +1,18 @@
+[
+  {
+    "id": "T-ORQ-04.1",
+    "ca": "CA-ORQ-04.1",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "go test -count=1 -run 'TestORQ04_StructuredLogLines' ./internal/telemetry/ -> PASS TestORQ04_StructuredLogLines/T-ORQ-04.1_event_with_stage_has_date,_level,_stage_and_message: la línea es JSON válido con time (RFC3339, igual al reloj controlable), level=INFO, stage=explore y msg='stage started'"
+  },
+  {
+    "id": "T-ORQ-04.2",
+    "ca": "CA-ORQ-04.2",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "go test -count=1 -run 'TestORQ04_SecretsMasked|TestORQ04_MaskPatterns' ./internal/telemetry/ -> PASS TestORQ04_SecretsMasked/T-ORQ-04.2_message_containing_sk-test-SECRETO_is_masked (la salida del logger no contiene sk-test-SECRETO y contiene [REDACTED]) y PASS TestORQ04_MaskPatterns/T-ORQ-04.2_provider_key_literal ('key sk-test-SECRETO used' -> 'key [REDACTED] used')"
+  }
+]

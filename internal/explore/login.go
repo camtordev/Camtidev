@@ -1,0 +1,131 @@
+package explore
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"slices"
+	"strings"
+
+	"github.com/camtordev/camtidev/internal/model"
+)
+
+// errNoLoginForm reports a role whose login form was not found.
+var errNoLoginForm = errors.New("no login form with a password field")
+
+// loginForm is the login form found among the elements of a page.
+type loginForm struct {
+	user, password, submit Element
+	// submitOrdinal tells apart elements with the same role and name, as the model does.
+	submitOrdinal int
+}
+
+// login opens the start page and logs role in through the interface (CA-EXP-01.1). The pages seen
+// before and after the login are recorded; it returns the landing page as the start of the
+// walk, or nil when the login failed. The anonymous role starts at the start page.
+func (r *run) login(ctx context.Context, tab Tab, role Role) (*item, error) {
+	page, err := tab.Visit(ctx, r.base.String()+"/")
+	if err != nil {
+		return nil, fmt.Errorf("%w: visit start page: %w", ErrBrowser, err)
+	}
+	if role.Name == AnonymousRole && role.Login == "" {
+		r.report.Logins = append(r.report.Logins, Login{Role: role.Name, OK: true, URL: r.rec.relative(page.URL)})
+		route := pattern(pathOf(page.URL))
+		return &item{path: pathOf(page.URL), route: route, page: &page}, nil
+	}
+	rec := Login{Role: role.Name, Login: role.Login}
+	if !page.hasPassword() {
+		loginPath := r.in.LoginPath
+		if loginPath == "" {
+			loginPath = DefaultLoginPath
+		}
+		if page, err = tab.Visit(ctx, r.base.String()+loginPath); err != nil {
+			return nil, fmt.Errorf("%w: visit login page: %w", ErrBrowser, err)
+		}
+	}
+	form, ok := findLoginForm(page.Elements)
+	if !ok {
+		rec.Error = errNoLoginForm.Error()
+		r.report.Logins = append(r.report.Logins, rec)
+		return nil, nil
+	}
+	loginRoute := pattern(pathOf(page.URL))
+	r.rec.screen(loginRoute).public = true
+	loginItem := item{path: pathOf(page.URL), route: loginRoute, page: &page}
+	if _, err := r.visit(ctx, tab, role.Name, loginItem); err != nil {
+		return nil, err
+	}
+	return r.submitLogin(ctx, tab, role, form, loginRoute, rec)
+}
+
+// submitLogin fills the form with the credentials, submits it and records the transition from the
+// login state to the landing page.
+func (r *run) submitLogin(ctx context.Context, tab Tab, role Role, form loginForm, loginRoute string,
+	rec Login) (*item, error) {
+	fills := []Fill{{Selector: form.user.Selector, Value: role.Login}, {Selector: form.password.Selector,
+		Value: role.Password}}
+	landing, err := tab.Submit(ctx, fills, form.submit.Selector)
+	if err != nil {
+		return nil, fmt.Errorf("%w: submit login: %w", ErrBrowser, err)
+	}
+	loginState := r.rec.firstState[[2]string{role.Name, loginRoute}]
+	submit := submitAction(loginState, form)
+	rec.URL = r.rec.relative(landing.URL)
+	rec.OK = landing.Status < 400 && !landing.hasPassword() && len(landing.problems()) == 0
+	if !rec.OK {
+		rec.Error = fmt.Sprintf("login rejected: %s at %s", statusText(landing.Status), rec.URL)
+		r.report.Logins = append(r.report.Logins, rec)
+		reqs := r.rec.requests(role.Name, submit, landing.Requests)
+		r.rec.claim(submit, "login:"+role.Name, "rejected", reqs...)
+		return nil, nil
+	}
+	r.report.Logins = append(r.report.Logins, rec)
+	route := pattern(pathOf(landing.URL))
+	r.rec.edges = append(r.rec.edges, edge{role: role.Name, from: loginState, action: submit, route: route})
+	return &item{path: pathOf(landing.URL), route: route, via: submit, page: &landing}, nil
+}
+
+// submitAction returns the ID of the submit action of the login state.
+func submitAction(state string, form loginForm) string {
+	elm := model.ElementID(state, form.submit.Role, form.submit.Name, form.submitOrdinal)
+	return model.ActionID(elm, model.ActionSubmit)
+}
+
+// findLoginForm finds the password field, the user field before it in the same form (an email or
+// text input) and the submit button of that form. It looks only at the elements of the page.
+func findLoginForm(elements []Element) (loginForm, bool) {
+	pw := slices.IndexFunc(elements, func(e Element) bool {
+		return e.Tag == "input" && strings.EqualFold(e.Type, "password")
+	})
+	if pw < 0 {
+		return loginForm{}, false
+	}
+	form := loginForm{password: elements[pw]}
+	user := -1
+	for i := pw - 1; i >= 0 && user < 0; i-- {
+		if e := elements[i]; e.Form == form.password.Form && e.Tag == "input" && isUserType(e.Type) {
+			user = i
+		}
+	}
+	submit := slices.IndexFunc(elements[pw+1:], func(e Element) bool {
+		return e.Form == form.password.Form && e.isSubmit()
+	})
+	if user < 0 || submit < 0 {
+		return loginForm{}, false
+	}
+	form.user, form.submit = elements[user], elements[pw+1+submit]
+	for _, e := range elements[:pw+1+submit] {
+		if e.Role == form.submit.Role && e.Name == form.submit.Name {
+			form.submitOrdinal++
+		}
+	}
+	return form, true
+}
+
+func isUserType(t string) bool {
+	switch strings.ToLower(t) {
+	case "", "text", "email", "tel":
+		return true
+	}
+	return false
+}

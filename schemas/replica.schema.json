@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://camtidev.dev/schemas/replica.schema.json",
+  "title": "Camtidev replica deployment configuration",
+  "description": "Configuration of camtidev-replica serve. Secrets never go here: only the names of the environment variables that hold them.",
+  "type": "object",
+  "required": ["version"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {"const": 1},
+    "language": {"enum": ["es", "en"]},
+    "public_url": {"type": "string", "pattern": "^https?://", "description": "Base URL of the replica, used to print the access links."},
+    "state_db": {"type": "string", "minLength": 1, "description": "SQLite file with tokens, revocations and sessions; relative to this file."},
+    "role": {"type": "string", "minLength": 1, "description": "Role the agent guides with. The reduced MVP has one shared session."},
+    "access": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "requests_per_minute": {"type": "integer", "minimum": 1},
+        "burst": {"type": "integer", "minimum": 1},
+        "cookie_secure": {"type": "boolean"},
+        "basic_auth": {
+          "type": "object",
+          "required": ["user", "password_env"],
+          "additionalProperties": false,
+          "properties": {
+            "user": {"type": "string", "minLength": 1},
+            "password_env": {"type": "string", "pattern": "^[A-Z_][A-Z0-9_]*$"}
+          }
+        }
+      }
+    },
+    "llm": {
+      "type": "object",
+      "required": ["provider", "model"],
+      "additionalProperties": false,
+      "properties": {
+        "provider": {"enum": ["anthropic", "openai"]},
+        "model": {"type": "string", "minLength": 1},
+        "fast_model": {"type": "string", "minLength": 1},
+        "base_url": {"type": "string", "pattern": "^https?://"},
+        "api_key_env": {"type": "string", "pattern": "^[A-Z_][A-Z0-9_]*$"}
+      }
+    }
+  }
+}

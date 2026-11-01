@@ -1,0 +1,75 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"io"
+	"log/slog"
+	"os"
+	"os/signal"
+	"syscall"
+
+	i18nfiles "github.com/camtordev/camtidev/i18n"
+	"github.com/camtordev/camtidev/internal/cli"
+	"github.com/camtordev/camtidev/internal/execution"
+	"github.com/camtordev/camtidev/internal/explore/chrome"
+	"github.com/camtordev/camtidev/internal/i18n"
+	"github.com/camtordev/camtidev/internal/ingest"
+	"github.com/camtordev/camtidev/internal/seed"
+	"github.com/camtordev/camtidev/internal/telemetry"
+)
+
+// defaultLang is the language of the messages when --lang is not given.
+const defaultLang = "es"
+
+// toolVersion is the camtidev version; it is part of every analysis key (HU-ING-03).
+const toolVersion = "0.1.0-dev"
+
+func main() {
+	os.Exit(int(run(os.Args[1:], os.Stdout, os.Stderr)))
+}
+
+// run wires the CLI and executes args; it is separate from main so it can be tested.
+func run(args []string, stdout, stderr io.Writer) cli.ExitCode {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	catalog, err := i18n.New(i18nfiles.Files(), i18n.WithFallback(defaultLang))
+	if err != nil {
+		_, _ = fmt.Fprintln(stderr, "camtidev: load translations:", err)
+		return cli.ExitUsage
+	}
+	ing, err := ingest.New(ingest.Options{ToolVersion: toolVersion})
+	if err != nil {
+		_, _ = fmt.Fprintln(stderr, "camtidev: ingest:", err)
+		return cli.ExitUsage
+	}
+	logger := telemetry.NewLogger(stderr, telemetry.LoggerOptions{Level: slog.LevelWarn})
+	generator := cli.NewGenerator(cli.GeneratorDeps{Ingestor: ing, CacheDir: os.UserCacheDir, Logger: logger,
+		Runner: execution.New(execution.Deps{Logger: logger}), Seeder: seed.New(seed.Deps{Logger: logger}),
+		Launcher: chrome.ContainerLauncher{}})
+	app := cli.New(cli.Deps{
+		Out:         stdout,
+		Err:         stderr,
+		In:          os.Stdin,
+		Prompt:      isTerminal(os.Stdin),
+		Translator:  catalog,
+		Lang:        defaultLang,
+		Logger:      logger,
+		Generator:   generator,
+		Status:      cli.WorkspaceStatus{CacheDir: os.UserCacheDir},
+		Cost:        cli.WorkspaceCost{CacheDir: os.UserCacheDir},
+		Interactive: isTerminal(stderr),
+	})
+	return app.Run(ctx, args)
+}
+
+// isTerminal reports whether w is a character device, so progress is printed only to a TTY.
+func isTerminal(w io.Writer) bool {
+	f, ok := w.(*os.File)
+	if !ok {
+		return false
+	}
+	info, err := f.Stat()
+	return err == nil && info.Mode()&os.ModeCharDevice != 0
+}
