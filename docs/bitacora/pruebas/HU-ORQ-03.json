@@ -1,0 +1,50 @@
+[
+  {
+    "id": "T-ORQ-03.1",
+    "ca": "CA-ORQ-03.1",
+    "tipo": "I",
+    "resultado": "diferida",
+    "duracion_ms": 0,
+    "evidencia": "D-04: requiere matar el proceso durante la exploración real de F-LAR (H6). La lógica se verifica con etapas simuladas en EXTRA-ORQ-03.1."
+  },
+  {
+    "id": "T-ORQ-03.2",
+    "ca": "CA-ORQ-03.2",
+    "tipo": "I",
+    "resultado": "diferida",
+    "duracion_ms": 0,
+    "evidencia": "D-04: requiere la exploración real de F-LAR (H6). La lógica se verifica con etapas simuladas en EXTRA-ORQ-03.2."
+  },
+  {
+    "id": "EXTRA-ORQ-03.1 TestOrchestrator_ResumeSkipsCompleted_ExtraORQ03_1",
+    "ca": "CA-ORQ-03.1",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 20,
+    "evidencia": "go test -count=1 ./internal/pipeline/... -> ok; explore falla a la mitad; al reanudar ingest, analysis y execution no se repiten (llamadas 1,1,1,2), eventos stage_skipped y conservan los tiempos de la ejecución anterior"
+  },
+  {
+    "id": "EXTRA-ORQ-03.2 TestOrchestrator_ResumeRestartsClean_ExtraORQ03_2",
+    "ca": "CA-ORQ-03.2",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 30,
+    "evidencia": "go test -count=1 ./internal/pipeline/... -> ok; explore reinicia con directorio vacío (partial.tmp eliminado); artefactos y manifiestos idénticos a una ejecución sin interrupción"
+  },
+  {
+    "id": "EXTRA-ORQ-03 TestOrchestrator_ResumeKilledProcess_ExtraORQ03",
+    "ca": "CA-ORQ-03.2",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 30,
+    "evidencia": "go test -count=1 ./internal/pipeline/... -> ok; proceso muerto a mitad (directorio con archivos sin manifiesto): solo esa etapa se repite y el resultado es igual al de referencia"
+  },
+  {
+    "id": "EXTRA-ORQ-03 TestOrchestrator_ResumeInvalidation_ExtraORQ03",
+    "ca": "CA-ORQ-03.1",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 150,
+    "evidencia": "go test -count=1 ./internal/pipeline/... -> ok; sin cambios no repite nada; salida aguas arriba cambiada reejecuta las dependientes (1,2,2,2); salida propia alterada o nueva versión de formato reejecuta solo esa etapa"
+  }
+]

@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/camtordev/camtidev/schemas/status.schema.json",
+  "title": "Camtidev run status",
+  "description": "Content of run.json and output of `camtidev status --json` (HU-ORQ-01, HU-CLI-05).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["formatVersion", "runId", "analysisKey", "startedAt", "stages"],
+  "properties": {
+    "formatVersion": { "const": 1 },
+    "runId": { "type": "string", "minLength": 1 },
+    "analysisKey": { "type": "string", "minLength": 1 },
+    "startedAt": { "type": "string", "format": "date-time" },
+    "finishedAt": { "type": "string", "format": "date-time" },
+    "stages": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/stage" }
+    },
+    "warnings": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "$defs": {
+    "stage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "state", "durationMs"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+        "state": { "enum": ["pending", "running", "completed", "failed"] },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "finishedAt": { "type": "string", "format": "date-time" },
+        "durationMs": { "type": "integer", "minimum": 0 },
+        "reason": { "type": "string", "description": "Why the stage failed (CA-ORQ-01.2)." },
+        "logPath": { "type": "string", "description": "Where the stage logs are (CA-ORQ-01.2)." }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "state": { "const": "failed" } } },
+          "then": { "required": ["reason", "logPath"] }
+        }
+      ]
+    }
+  }
+}
