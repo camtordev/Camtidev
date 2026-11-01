@@ -1,0 +1,10 @@
+[
+  {
+    "id": "T-OBS-03.1",
+    "ca": "CA-OBS-03.1",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "go test -count=1 -run TestOBS03_ConsumptionAlert ./internal/telemetry/ -> PASS TestOBS03_ConsumptionAlert/T-OBS-03.1_limit_10_consumption_8_warns_with_the_default_threshold: con límite 10, umbral por defecto 0.8 y consumo 8 se registra una línea JSON level=WARN event=consumption_alert y Alerter.Warnings() devuelve 'daily consumption 8 of 10 reached 80% of the limit on 2026-11-01', que aparece en el JSON de estado (campo warnings, como pipeline.RunStatus.Warnings)"
+  }
+]

@@ -1,0 +1,18 @@
+[
+  {
+    "id": "T-OBS-02.1",
+    "ca": "CA-OBS-02.1",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "go test -count=1 -run TestOBS02_Aggregate ./internal/telemetry/ -> PASS TestOBS02_Aggregate/T-OBS-02.1_known_synthetic_records_give_exact_totals: 5 registros sintéticos; total 5 llamadas, 1500/150 tokens, 3.875 USD; por etapa analysis y explore, por sesión s-1 y s-2 y por día UTC 2026-11-01 y 2026-11-02 exactos"
+  },
+  {
+    "id": "T-OBS-02.2",
+    "ca": "CA-OBS-02.2",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "go test -count=1 -run TestOBS02_CostJSONSchema ./internal/telemetry/ -> PASS TestOBS02_CostJSONSchema/T-OBS-02.2_cost_report_JSON_validates_against_its_schema: el JSON de CostReport valida contra schemas/cost.schema.json (draft 2020-12, santhosh-tekuri/jsonschema/v6); los casos extra confirman que el esquema rechaza un informe sin total y una clave de día que no es fecha. El cableado de 'cost --json' en la CLI lo hace el módulo cli."
+  }
+]
