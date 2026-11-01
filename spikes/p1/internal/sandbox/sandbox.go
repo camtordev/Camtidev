@@ -26,6 +26,10 @@ type Runner struct {
 	Project string // compose project name, e.g. camtidev-p1-<key>
 	WorkDir string // where the generated compose file and logs go
 	SrcDir  string // materialized project
+	// SeedProxy and SeedCA are the opt-in host workaround for TLS-inspecting proxies, applied only to
+	// seed steps so they can reach package registries. Empty means off.
+	SeedProxy string
+	SeedCA    string
 }
 
 // ErrUnhealthy means the health check did not get a non-5xx answer in time.
@@ -75,9 +79,28 @@ func (r Runner) ComposeFor(rc recipe.Recipe) ([]byte, error) {
 		if st.MountSource {
 			svc.Volumes = []string{r.SrcDir + ":/src:ro"}
 		}
+		r.applySeedWorkaround(&svc)
 		cf.Services["seed-"+st.Name] = svc
 	}
 	return yaml.Marshal(cf)
+}
+
+func (r Runner) applySeedWorkaround(svc *composeService) {
+	if r.SeedProxy == "" && r.SeedCA == "" {
+		return
+	}
+	svc.Environment = map[string]string{}
+	if r.SeedProxy != "" {
+		svc.Environment["HTTPS_PROXY"] = r.SeedProxy
+		svc.Environment["NO_PROXY"] = "localhost,127.0.0.1"
+	}
+	if r.SeedCA != "" {
+		const ca = "/etc/ssl/certs/ca-certificates.crt"
+		svc.Volumes = append(svc.Volumes, r.SeedCA+":"+ca+":ro")
+		for _, k := range []string{"SSL_CERT_FILE", "PIP_CERT", "REQUESTS_CA_BUNDLE", "NODE_EXTRA_CA_CERTS"} {
+			svc.Environment[k] = ca
+		}
+	}
 }
 
 // composeArgs returns the base arguments for every compose call of this recipe.

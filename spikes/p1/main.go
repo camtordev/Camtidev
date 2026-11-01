@@ -37,6 +37,11 @@ type config struct {
 	Railpack struct {
 		Binary string `yaml:"binary"`
 	} `yaml:"railpack"`
+	// HostBuildEnv is the opt-in workaround for hosts behind a TLS-inspecting proxy.
+	HostBuildEnv struct {
+		CABundle string `yaml:"ca_bundle"`
+		ProxyEnv string `yaml:"proxy_env"` // name of the variable holding the proxy URL
+	} `yaml:"host_build_env"`
 	MaxRepairIterations int `yaml:"max_repair_iterations"`
 }
 
@@ -100,7 +105,7 @@ func runProject(ctx context.Context, log *slog.Logger, f runFlags) error {
 	}
 	c := cascade.Cascade{
 		Log:           log,
-		Railpack:      railpack.Builder{Binary: cfg.Railpack.Binary, LogDir: workDir},
+		Railpack:      railpack.Builder{Binary: cfg.Railpack.Binary, LogDir: workDir, Env: buildEnv(cfg)},
 		Repairer:      repairerFor(log, cfg),
 		Asker:         &assist.Asker{Known: answers, Interactive: f.interactive, In: os.Stdin, Out: os.Stderr},
 		MaxIterations: cfg.MaxRepairIterations,
@@ -112,10 +117,21 @@ func runProject(ctx context.Context, log *slog.Logger, f runFlags) error {
 	writeReport(log, workDir, f.name, src, outcome, runErr)
 	if outcome.Up && !f.keep {
 		if rc, err := recipe.Load(filepath.Join(workDir, "recipe.yml"), lockOrEmpty(src.Dir)); err == nil {
-			_ = sandbox.Runner{Project: "camtidev-p1-" + src.Key, WorkDir: workDir, SrcDir: src.Dir}.Down(ctx, rc)
+			r := sandbox.Runner{Project: "camtidev-p1-" + src.Key, WorkDir: workDir, SrcDir: src.Dir,
+				SeedProxy: c.Railpack.Env.Proxy, SeedCA: c.Railpack.Env.CABundle}
+			_ = r.Down(ctx, rc)
 		}
 	}
 	return runErr
+}
+
+func buildEnv(cfg config) railpack.BuildEnv {
+	e := railpack.BuildEnv{CABundle: cfg.HostBuildEnv.CABundle}
+	if cfg.HostBuildEnv.ProxyEnv != "" {
+		e.Proxy = os.Getenv(cfg.HostBuildEnv.ProxyEnv)
+		e.NoProxy = os.Getenv("NO_PROXY")
+	}
+	return e
 }
 
 func lockOrEmpty(dir string) string {

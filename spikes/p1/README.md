@@ -21,7 +21,8 @@ go build -o p1 .
 
 ## Cascada
 
-1. Receta guardada y válida (mismo hash de lockfiles): se levanta sin LLM ni preguntas.
+1. Receta guardada y válida (mismo hash de lockfiles): se reconstruyen los componentes con Railpack y se
+   levanta sin LLM ni preguntas.
 2. `docker-compose.yml` o `compose.yml` del proyecto.
 3. Railpack: `railpack prepare` y `docker buildx build` con el frontend de Railpack.
 4. Agente de reparación con el LLM del dev (solo cambia la receta). *Pendiente.*
@@ -29,3 +30,14 @@ go build -o p1 .
 
 Cada ejecución deja en el espacio de trabajo `recipe.yml`, `report.json`, los logs de construcción y
 `containers.log`.
+
+## Ajuste para hosts con proxy que inspecciona TLS
+
+`host_build_env` en `config.yml` es solo para entornos como la sesión en la nube donde corre P1: inyecta
+un certificado y `HTTPS_PROXY` en los pasos de construcción y de carga de datos. No es comportamiento del
+producto; en la máquina del dev queda vacío.
+
+## Respuestas
+
+`answers/<proyecto>.yml` guarda las respuestas del flujo asistido. Una respuesta propuesta por el agente
+solo vale para P1 cuando el dev la aprueba.

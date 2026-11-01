@@ -11,7 +11,7 @@ que se hizo, cómo se verificó y qué quedó bloqueado.
 
 | Hito | Estado | Historias completadas | Pruebas | Bloqueos abiertos |
 | --- | --- | --- | --- | --- |
-| H0 — Prototipo P1 | En curso | — | — | — |
+| H0 — Prototipo P1 | En curso (1 de 4 proyectos) | — | — | — |
 | H1 — Fundaciones | Pendiente | — | — | — |
 | H2 — Entrada del proyecto | Pendiente | — | — | — |
 | H3 — Modelo del sistema | Pendiente | — | — | — |
@@ -25,14 +25,11 @@ que se hizo, cómo se verificó y qué quedó bloqueado.
 
 ## H0 — avance de P1
 
-- Esqueleto de `spikes/p1/` (módulo Go propio): materialización sin tocar el repo original, clave de
-  análisis, detección de stack, receta con hash de lockfiles, arranque con Docker Compose, verificación de
-  salud (sin 5xx), Railpack (`prepare` + `docker buildx build`), flujo asistido e informe `report.json`.
-- Corrida en seco sobre `peliculas` (`06b8acd`): detecta `backend` (TypeScript, Express, npm, puerto 4000) y
-  pregunta por `FUSEKI_URL`, un servicio que no declara ninguna dependencia. El repo original queda sin
-  cambios.
-- Pendiente: Railpack no está instalado en esta sesión (falta permiso para descargar y ejecutar su
-  binario), el agente de reparación (necesita `CAMTIDEV_LLM_KEY`) y los otros tres proyectos.
+Detalle en [`h0-p1.md`](h0-p1.md).
+
+- `peliculas`: levantado con Railpack, 2 preguntas, 0 tokens y receta reproducible. Las respuestas sobre
+  Fuseki están pendientes de aprobación del dev.
+- `react-spring`, `laravel` e `incompleto`: pendientes de URL y commit.
 
 ## Pruebas diferidas (D-04)
 

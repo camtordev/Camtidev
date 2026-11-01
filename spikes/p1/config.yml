@@ -7,3 +7,8 @@ llm:
 railpack:
   binary: railpack
 max_repair_iterations: 5
+# Solo para hosts con un proxy que inspecciona TLS (como la sesión en la nube donde corre P1).
+# No es comportamiento del producto. Déjalo vacío en la máquina del dev.
+host_build_env:
+  ca_bundle: ""
+  proxy_env: ""

@@ -27,6 +27,8 @@ type Builder struct {
 	Binary string
 	// LogDir receives one log file per build.
 	LogDir string
+	// Env is the opt-in host workaround for TLS-inspecting proxies; empty means off.
+	Env BuildEnv
 }
 
 // Result of a build attempt. Log holds the combined output, also when the build fails.
@@ -64,7 +66,13 @@ func (b Builder) Build(ctx context.Context, dir, image string, env map[string]st
 		return b.finish(image, &log, fmt.Errorf("railpack prepare: %w", err))
 	}
 	buildArgs := []string{"buildx", "build", "--load", "-t", image,
-		"--build-arg", "BUILDKIT_SYNTAX=" + Frontend, "-f", plan, dir}
+		"--build-arg", "BUILDKIT_SYNTAX=" + Frontend, "-f", plan}
+	if b.Env.Enabled() {
+		if err := b.Env.patchPlan(plan); err != nil {
+			return b.finish(image, &log, err)
+		}
+	}
+	buildArgs = append(buildArgs, dir)
 	if err := run(ctx, &log, "docker", buildArgs...); err != nil {
 		return b.finish(image, &log, fmt.Errorf("docker buildx build: %w", err))
 	}

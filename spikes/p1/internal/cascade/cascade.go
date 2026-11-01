@@ -71,10 +71,15 @@ func (c Cascade) Run(ctx context.Context, src, workDir, key string) (Outcome, er
 	if err != nil {
 		return out, err
 	}
-	runner := sandbox.Runner{Project: "camtidev-p1-" + key, WorkDir: workDir, SrcDir: src}
+	runner := sandbox.Runner{Project: "camtidev-p1-" + key, WorkDir: workDir, SrcDir: src,
+		SeedProxy: c.Railpack.Env.Proxy, SeedCA: c.Railpack.Env.CABundle}
 
 	if rc, err := recipe.Load(recipePath, lock); err == nil {
 		out.RecipeReuse = true
+		// Rebuild components so the recipe works on a machine without the cached images.
+		if failure := c.buildAll(ctx, rc, src); failure != "" {
+			return c.finish(out, rc, recipePath, start, fmt.Errorf("rebuild from recipe: %s", tail(failure, 2000)))
+		}
 		err = c.start(ctx, runner, rc, "recipe", &out)
 		return c.finish(out, rc, recipePath, start, err)
 	} else if !errors.Is(err, recipe.ErrStale) {
