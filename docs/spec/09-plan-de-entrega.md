@@ -20,7 +20,10 @@ Construcción horizontal, módulo por módulo en el orden de sus dependencias (A
 
 **Integración continua (ADR-030):** GitHub Actions ejecuta las pruebas U, I y A en cada push, con Docker disponible en el runner. Las pruebas E no corren en CI porque usan un LLM real y tienen costo.
 
-### MVP reducido (D-09)
+### MVP reducido (D-09) — revocado por D-14
+
+**D-14:** el dueño revoca el recorte. El MVP vuelve a ser el plan completo H1–H10 de esta sección (todas las historias marcadas MVP en los módulos). Lo construido durante el MVP reducido se conserva y cuenta para sus hitos; las historias que quedaron "fuera del MVP reducido" vuelven a ser parte del MVP. Se mantienen D-10 (historias completas con todas sus pruebas), D-12 y D-13 (P1 cerrado con 2 proyectos; `f-demo` como app de demo). El texto siguiente queda como registro histórico.
+
 
 Aprobado por el dueño por presupuesto (unos 60 USD). Reemplaza el orden H1–H10 para el MVP: se construye un solo recorrido demostrable de punta a punta sobre un stack, con pruebas solo de lo esencial. Lo de H1 ya hecho (pasarela LLM, telemetría, orquestador, CLI, archtest, CI) se conserva. El resto de la especificación queda como objetivo posterior al MVP.
 

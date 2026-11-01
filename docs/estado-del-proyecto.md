@@ -21,8 +21,9 @@ Leyenda de pruebas: **✅** pasa · **☁** escrita según la spec, solo se pued
 - **Qué es:** CLI `camtidev` (máquina del dev) que analiza un repo web, lo levanta en contenedores, lo explora
   con un navegador y produce un modelo del sistema; y servidor `camtidev-replica` que sirve una réplica
   navegable con un agente que guía al cliente final (`docs/spec/01-contexto-y-alcance.md`).
-- **Avance aproximado:** MVP reducido (D-09 a D-13) ~85–90 %; especificación completa ~44 % por historias
-  (42 de 96 historias MVP de la spec original) y ~35 % por esfuerzo.
+- **Alcance vigente (D-14):** el MVP es el plan completo H1–H10; el MVP reducido de D-09 fue revocado.
+- **Avance aproximado del MVP completo:** ~44 % por historias (42 de 96) y ~35 % por esfuerzo. El recorrido
+  reducido (D-09) quedó implementado y sirve de base.
 - **Recorrido que ya funciona de punta a punta (local):** `camtidev generate --path testdata/fixtures/f-demo`
   → ingesta → ejecución (Railpack) → seed → exploración (chromedp) → modelo guardado → `camtidev-replica serve`
   con token → banner + widget → agente responde "¿cómo creo un cliente?" con pasos y resaltado real
@@ -320,6 +321,10 @@ en `/etc/docker/daemon.json`), Go ≥ 1.26, git, Railpack 0.43.0 en el PATH, Nod
    llenó el disco (~20 GB).
 
 ## 8. Qué hacer a continuación (orden recomendado)
+
+Con D-14 todo lo listado aquí es parte del MVP. Los puntos 1–5 cierran lo construido; del 6 en adelante,
+seguir el orden de hitos del plan (H2 → H10) completando las historias pendientes de cada uno.
+
 
 1. **CI en verde** (CLAUDE.md, "Orden de trabajo" 5). Corregir el fallo del run #20; confirmar las ☁.
 2. **Pruebas E** con la key en `CAMTIDEV_LLM_KEY` y modelo en `config.yml`: `go test -tags eval ./internal/agent/...`

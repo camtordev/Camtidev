@@ -39,9 +39,11 @@ y luego, en cada hito, solo los archivos que necesitas:
 
 Solo te detienes si P1 falla o si no queda trabajo independiente de un bloqueo abierto.
 
-**MVP reducido (D-09):** por presupuesto, el MVP es el recorrido de "MVP reducido" en el plan de entrega,
-que reemplaza el orden H1–H10. Sin agentes en paralelo. En el chat y en las instrucciones a subagentes usa
-el estilo caveman (`.claude/skills/caveman`) para ahorrar tokens; código, commits y documentos van en prosa normal.
+**Alcance (D-14):** el MVP es el plan completo H1–H10 (se revocó el MVP reducido de D-09). Continúa por
+las historias pendientes en el orden del plan de entrega (ver `docs/estado-del-proyecto.md`, sección 8).
+Agentes: uno por vez, o en paralelo solo para módulos sin relación entre sí. En el chat y en las
+instrucciones a subagentes usa el estilo caveman (`.claude/skills/caveman`) para ahorrar tokens; código,
+commits y documentos van en prosa normal.
 
 ## Reglas no negociables
 
