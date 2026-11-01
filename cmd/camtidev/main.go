@@ -12,10 +12,15 @@ import (
 	i18nfiles "github.com/camtordev/camtidev/i18n"
 	"github.com/camtordev/camtidev/internal/cli"
 	"github.com/camtordev/camtidev/internal/i18n"
+	"github.com/camtordev/camtidev/internal/ingest"
+	"github.com/camtordev/camtidev/internal/telemetry"
 )
 
 // defaultLang is the language of the messages when --lang is not given.
 const defaultLang = "es"
+
+// toolVersion is the camtidev version; it is part of every analysis key (HU-ING-03).
+const toolVersion = "0.1.0-dev"
 
 func main() {
 	os.Exit(int(run(os.Args[1:], os.Stdout, os.Stderr)))
@@ -31,13 +36,32 @@ func run(args []string, stdout, stderr io.Writer) cli.ExitCode {
 		_, _ = fmt.Fprintln(stderr, "camtidev: load translations:", err)
 		return cli.ExitUsage
 	}
-	logger := slog.New(slog.NewTextHandler(stderr, &slog.HandlerOptions{Level: slog.LevelWarn}))
+	ing, err := ingest.New(ingest.Options{ToolVersion: toolVersion})
+	if err != nil {
+		_, _ = fmt.Fprintln(stderr, "camtidev: ingest:", err)
+		return cli.ExitUsage
+	}
+	logger := telemetry.NewLogger(stderr, telemetry.LoggerOptions{Level: slog.LevelWarn})
 	app := cli.New(cli.Deps{
-		Out:        stdout,
-		Err:        stderr,
-		Translator: catalog,
-		Lang:       defaultLang,
-		Logger:     logger,
+		Out:         stdout,
+		Err:         stderr,
+		Translator:  catalog,
+		Lang:        defaultLang,
+		Logger:      logger,
+		Generator:   cli.NewGenerator(cli.GeneratorDeps{Ingestor: ing, CacheDir: os.UserCacheDir, Logger: logger}),
+		Status:      cli.WorkspaceStatus{CacheDir: os.UserCacheDir},
+		Cost:        cli.WorkspaceCost{CacheDir: os.UserCacheDir},
+		Interactive: isTerminal(stderr),
 	})
 	return app.Run(ctx, args)
+}
+
+// isTerminal reports whether w is a character device, so progress is printed only to a TTY.
+func isTerminal(w io.Writer) bool {
+	f, ok := w.(*os.File)
+	if !ok {
+		return false
+	}
+	info, err := f.Stat()
+	return err == nil && info.Mode()&os.ModeCharDevice != 0
 }

@@ -33,11 +33,11 @@ func (a *App) newRoot(lang string) *cobra.Command {
 	root.SetFlagErrorFunc(func(_ *cobra.Command, err error) error {
 		return usageError(keyErrorUsage, err, err.Error())
 	})
-	// Commands without behavior in H1.
-	for _, name := range []string{"init", "generate", "review", "package"} {
+	// Commands without behavior yet.
+	for _, name := range []string{"init", "review", "package"} {
 		root.AddCommand(a.stubCommand(lang, name))
 	}
-	root.AddCommand(a.statusCommand(lang), a.costCommand(lang))
+	root.AddCommand(a.generateCommand(lang), a.statusCommand(lang), a.costCommand(lang))
 	a.localizeHelp(root, lang)
 	return root
 }

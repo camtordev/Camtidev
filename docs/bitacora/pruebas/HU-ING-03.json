@@ -1,0 +1,8 @@
+[
+  {"id": "T-ING-03.1", "ca": "CA-ING-03.1", "tipo": "U", "resultado": "pasa", "duracion_ms": 1,
+   "evidencia": "internal/ingest TestING03_SameInputsSameKey; extra I: TestING03_CleanStateMatchesCommit y internal/cli TestGenerateLocalRepo (segunda ejecución, misma clave, etapa en caché)"},
+  {"id": "T-ING-03.2", "ca": "CA-ING-03.2", "tipo": "U", "resultado": "pasa", "duracion_ms": 1,
+   "evidencia": "internal/ingest TestING03_EachComponentChangesKey: repo, SHA, versión y hash de config dan cuatro claves distintas entre sí y de la original"},
+  {"id": "T-ING-03.3", "ca": "CA-ING-03.3", "tipo": "U", "resultado": "pasa", "duracion_ms": 1,
+   "evidencia": "internal/ingest TestING03_DirtyStateKey: dos cambios distintos, claves distintas, ambas reproducible: false; extra I: TestCLI03_UncommittedChanges"}
+]

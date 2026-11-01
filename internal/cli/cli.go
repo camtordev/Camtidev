@@ -73,6 +73,10 @@ type Deps struct {
 	Status StatusSource
 	// Cost is the source of the cost command; nil means no usage is recorded.
 	Cost CostSource
+	// Generator runs the generate command; nil leaves generate as a "not implemented" stub.
+	Generator Generator
+	// Interactive tells whether Err is a terminal, so generate prints its progress (CA-CLI-05.4).
+	Interactive bool
 	// Logger receives diagnostic logs; nil discards them.
 	Logger *slog.Logger
 }

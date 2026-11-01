@@ -43,12 +43,27 @@ const (
 	keyProgressFinished = "cli.progress.finished"
 	keyProgressSkipped  = "cli.progress.skipped"
 	keyProgressFailed   = "cli.progress.failed"
+	keyFlagPath         = "cli.flag.path"
+	keyFlagRef          = "cli.flag.ref"
+	keyNotGitRepo       = "cli.error.not_git_repo"
+	keyUnknownRef       = "cli.error.unknown_ref"
+	keyConfigInvalid    = "cli.error.config_invalid"
+	keySourceChanged    = "cli.error.source_changed"
+	keyConfigIssue      = "cli.config.issue"
+	keyConfigIssueRoot  = "cli.config.issue_nofield"
+	keyWarnUnknownField = "cli.config.warn_unknown"
+	keyWarnSecret       = "cli.config.warn_secret"
+	keyGenerateDone     = "cli.generate.done"
+	keyGenerateDirty    = "cli.generate.done_dirty"
+	keyGenerateWS       = "cli.generate.workspace"
 )
 
 // Flag and command names.
 const (
 	langFlag   = "lang"
 	jsonFlag   = "json"
+	pathFlag   = "path"
+	refFlag    = "ref"
 	helpName   = "help"
 	endOfFlags = "--"
 )

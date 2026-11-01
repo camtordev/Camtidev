@@ -1,0 +1,12 @@
+[
+  {"id": "T-CLI-04.1", "ca": "CA-CLI-04.1", "tipo": "U", "resultado": "diferida", "duracion_ms": 0,
+   "evidencia": "D-04: revisa el plan de exploración (H6). Cubierto parcialmente: internal/config TestCLI04_ValidFileApplied y internal/cli TestCLI04_ValuesReachTheRun (exclude_paths llega a la ejecución)"},
+  {"id": "T-CLI-04.2", "ca": "CA-CLI-04.2", "tipo": "U", "resultado": "pasa", "duracion_ms": 1,
+   "evidencia": "internal/config TestCLI04_InvalidTypeReportsLineAndField (línea 7, campo budget.run_tokens); internal/cli TestCLI04_InvalidConfigStartsNoStage (mensaje con 'línea 7' y el campo, generador no invocado); extra I: TestGenerateInvalidConfigIntegration (sin espacio de trabajo)"},
+  {"id": "T-CLI-04.3", "ca": "CA-CLI-04.3", "tipo": "U", "resultado": "pasa", "duracion_ms": 1,
+   "evidencia": "internal/config TestCLI04_UnknownFieldWarns; internal/cli TestCLI04_UnknownFieldWarnsAndContinues: advertencia con \"foo\" y línea 3, código 0"},
+  {"id": "T-CLI-04.4", "ca": "CA-CLI-04.4", "tipo": "U", "resultado": "pasa", "duracion_ms": 1,
+   "evidencia": "internal/config TestCLI04_SecretValueWarns; internal/cli TestCLI04_SecretWarns: advertencia de secreto que no repite el valor"},
+  {"id": "T-CLI-01.7", "ca": "CA-CLI-01.7", "tipo": "U", "resultado": "pasa", "duracion_ms": 10,
+   "evidencia": "internal/config TestCLI01_FastModelFallback: config.yml sin fast_model; Config.LLMConfig con llm.New y proveedor simulado; la llamada de la etapa explore con TierFast usa llm.model"}
+]
