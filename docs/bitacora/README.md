@@ -11,7 +11,7 @@ que se hizo, cómo se verificó y qué quedó bloqueado.
 
 | Hito | Estado | Historias completadas | Pruebas | Bloqueos abiertos |
 | --- | --- | --- | --- | --- |
-| H0 — Prototipo P1 | En curso (2 de 4; 2 en la máquina del dev por BL-001 y BL-002) | — | — | — |
+| H0 — Prototipo P1 | Cerrado (D-13): 2 de 2 | — | peliculas y realworld levantados y reproducibles | BL-001, BL-002 (Laravel y Spring sin validar, RP-22) |
 | H1 — Fundaciones | Hecho (base del MVP reducido, D-09) | HU-LLM-01 a 05, HU-ORQ-04, HU-OBS-02, HU-OBS-03, HU-CLI-05 (parcial), HU-CLI-06; T-COD-01 | U e I en verde; diferidas por D-04: T-ORQ-01.1, 01.2, 02.1, 03.1, 03.2, T-OBS-01.1, 01.2, T-CLI-05.2 | — |
 | H2 — Entrada del proyecto | Pendiente | — | — | — |
 | H3 — Modelo del sistema | Hecho (MVP reducido) | HU-MOD-01 a 05 | U e I en verde; diferida T-MOD-05.2 (D-04) | — |

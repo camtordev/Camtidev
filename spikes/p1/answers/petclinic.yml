@@ -1,7 +1,0 @@
-# Respuestas propuestas por el agente (repo público, D-10). Fuente: readme y application.properties.
-# Pregunta 1: ruta de salud. El backend REST vive bajo /petclinic (context path) en el puerto 9966.
-health.path: /petclinic/api/owners
-# Pregunta 2: falla la construcción del backend porque ./mvnw deduce JAVA_HOME del shim de mise
-# (/usr/local/bin/java). Se indica el Java que instala Railpack con mise.
-railpack.env.app: |
-  JAVA_HOME: /mise/installs/java/21.0.12+101.0.LTS
