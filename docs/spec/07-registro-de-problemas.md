@@ -26,4 +26,4 @@ Todo lo que no está decidido vive aquí. Ninguna historia marcada con un RP abi
 | RP-20 | Railpack arranca con el script `start` aunque sea un servidor de desarrollo; el flujo asistido debe preguntar también ante fallos de arranque (P1-H06) | Abierto: hallazgo de P1; afecta HU-EJE-02, HU-EJE-04, HU-EJE-08 |
 | RP-21 | `./mvnw` antiguos deducen mal `JAVA_HOME` con los shims de mise (P1-H07) | Abierto: hallazgo de P1; afecta HU-EJE-02, HU-EJE-03 |
 | RP-22 | Laravel y Spring no validados en P1 (BL-001, BL-002, D-13) | Abierto: riesgo para H10 |
-
+| RP-23 | Railpack requiere el almacén de imágenes de containerd en Docker (`mergeop`); con el almacén clásico la construcción falla. La herramienta debe detectarlo y explicarlo al dev | Abierto: hallazgo en CI; afecta HU-EJE-02 |
