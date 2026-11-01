@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://camtidev.dev/schemas/model/evidence-index.schema.json",
+  "title": "Camtidev evidence index",
+  "description": "Hash of each screenshot by state ID, outside the canonical model (D-06).",
+  "type": "object",
+  "required": [
+    "screenshots"
+  ],
+  "properties": {
+    "screenshots": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^stt_[0-9a-f]{12}$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+      }
+    }
+  }
+}

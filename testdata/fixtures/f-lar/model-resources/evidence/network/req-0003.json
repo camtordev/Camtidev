@@ -1,0 +1,2 @@
+{"request": {"method": "POST", "url": "/customers", "body": {"name": "", "email": ""}},
+ "response": {"status": 422, "body": {"errors": {"name": ["El campo nombre es obligatorio."], "email": ["El campo correo electrónico es obligatorio."]}}}}

@@ -1,0 +1,10 @@
+[
+  {"id": "T-MOD-04.1", "ca": "CA-MOD-04.1", "tipo": "U", "resultado": "pasa", "duracion_ms": 10,
+   "evidencia": "internal/model TestMOD04_1_ShortestPathFLAR: inicio -> cliente creado = trn_e59703d017c5, trn_b87b03ae9708, trn_3a0209e1a376 (staff), igual a testdata/fixtures/f-lar/README.md; TestMOD04_1_NoPathForRole (staff a usuarios: ErrNoPath)"},
+  {"id": "T-MOD-04.2", "ca": "CA-MOD-04.2", "tipo": "U", "resultado": "pasa", "duracion_ms": 10,
+   "evidencia": "internal/model TestMOD04_2_FieldDetailEmail: tipo, obligatoriedad, required, email y unique con evidencias (código y red) y mensajes es; TestMOD04_2_FieldDetailCitesCurrentFactsOnly"},
+  {"id": "T-MOD-04.3", "ca": "CA-MOD-04.3", "tipo": "U", "resultado": "pasa", "duracion_ms": 10,
+   "evidencia": "internal/model TestMOD04_3_HiddenScreensAvoided: /customers oculta -> ruta alternativa de 4 pasos; /customers/create oculta -> ErrNoPath, campo no encontrado, estado solo con visibilidad, búsqueda sin la pantalla ni el flujo"},
+  {"id": "T-MOD-04.4", "ca": "CA-MOD-04.4", "tipo": "U", "resultado": "pasa", "duracion_ms": 10,
+   "evidencia": "internal/model TestMOD04_4_QueriesAreDeterministic: ruta, detalle de campo y búsqueda repetidos 100 veces, resultados idénticos; extra TestMOD04_SearchStatusAndLocators"}
+]

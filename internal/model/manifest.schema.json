@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://camtidev.dev/schemas/model/manifest.schema.json",
+  "title": "Camtidev model manifest",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "analysis_key",
+    "files"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "analysis_key": {
+      "type": "string"
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "collection",
+          "name",
+          "count",
+          "hash"
+        ],
+        "properties": {
+          "collection": {
+            "enum": [
+              "components",
+              "roles",
+              "screens",
+              "states",
+              "elements",
+              "fields",
+              "rules",
+              "actions",
+              "transitions",
+              "flows",
+              "integrations",
+              "evidence",
+              "facts",
+              "discrepancies"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z]+\\.json$"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "hash": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          }
+        }
+      }
+    }
+  }
+}
