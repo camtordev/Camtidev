@@ -1,0 +1,12 @@
+[
+  {"id": "T-CLI-05.1", "ca": "CA-CLI-05.1", "tipo": "U", "resultado": "pasa", "duracion_ms": 1,
+   "evidencia": "internal/cli/help_test.go TestHelp (es, en, sin argumentos, comando help) y cmd/camtidev TestRun: los 6 comandos con su descripción traducida"},
+  {"id": "T-CLI-05.2", "ca": "CA-CLI-05.2", "tipo": "A", "resultado": "diferida", "duracion_ms": 0,
+   "evidencia": "D-04: requiere generar sobre F-CMP y F-INC (hitos posteriores)"},
+  {"id": "T-CLI-05.2-U", "ca": "CA-CLI-05.2", "tipo": "U", "resultado": "pasa", "duracion_ms": 1,
+   "evidencia": "complementaria: internal/cli/exitcode_test.go TestExitCodeFor, TestExitCodeValues, TestRunExitCodes, TestNotImplementedCommands: códigos 0, 1, 2 y 3"},
+  {"id": "T-CLI-05.3", "ca": "CA-CLI-05.3", "tipo": "U", "resultado": "pasa", "duracion_ms": 2,
+   "evidencia": "internal/cli/status_test.go TestStatusJSON contra schemas/status.schema.json; cost_test.go TestCostJSON contra schemas/cost.schema.json; TestSchemaCheckIsNotVacuous"},
+  {"id": "T-CLI-05.4", "ca": "CA-CLI-05.4", "tipo": "U", "resultado": "pasa", "duracion_ms": 1,
+   "evidencia": "internal/cli/progress_test.go TestProgressInteractive: terminal simulada (clitest.Terminal), el nombre de cada etapa aparece al iniciarla"}
+]

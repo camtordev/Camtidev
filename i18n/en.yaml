@@ -1,0 +1,51 @@
+# English translations. Flat keys; every key must also exist in es.yaml (CA-CLI-06.2).
+cli.root.short: Generates navigable replicas of web applications
+cli.root.long: >-
+  Camtidev analyzes a web repository, runs it in containers with fake data and generates a
+  navigable replica with an agent that guides the end customer inside it.
+cli.cmd.init.short: Creates the project configuration in .camtidev/
+cli.cmd.generate.short: Generates the project replica
+cli.cmd.review.short: Reviews and approves what the customer will see
+cli.cmd.package.short: Packages the replica for deployment
+cli.cmd.status.short: Shows the status of the last run
+cli.cmd.cost.short: Shows token usage and its cost
+cli.cmd.help.short: Shows help for any command
+cli.flag.lang: "language `code` of the messages (%s)"
+cli.flag.json: machine-readable JSON output
+cli.flag.help: shows this help
+cli.help.usage: "Usage:"
+cli.help.command_arg: command
+cli.help.commands: "Commands:"
+cli.help.flags: "Flags:"
+cli.help.global_flags: "Global flags:"
+cli.help.more: "Use \"%s [command] --help\" for help about a command."
+cli.error.prefix: "Error: %s"
+cli.error.usage: "usage error: %s"
+cli.error.target_system: "the target system failed: %s"
+cli.error.budget_exhausted: "budget exhausted: %s"
+cli.error.not_implemented: "the %q command is not implemented yet"
+cli.error.unknown_command: "unknown command %q"
+cli.error.unknown_command_suggest: "unknown command %q; did you mean %s?"
+cli.error.unexpected_args: "unexpected arguments: %s"
+cli.error.unknown_language: "unknown language %q; available: %s"
+cli.error.no_run: no run has been recorded
+cli.error.no_cost: no usage has been recorded
+cli.state.pending: pending
+cli.state.running: running
+cli.state.completed: completed
+cli.state.failed: failed
+cli.status.header: "Run %s · analysis key %s"
+cli.status.started: "Started: %s"
+cli.status.finished: "Finished: %s"
+cli.status.reason: "reason: %s"
+cli.status.log: "log: %s"
+cli.status.warning: "Warning: %s"
+cli.cost.total: "Total: %d calls, %d input tokens, %d output tokens, %.4f USD"
+cli.cost.by_stage: "By stage:"
+cli.cost.by_session: "By session:"
+cli.cost.by_day: "By day (UTC):"
+cli.cost.row: "%d calls, %d input, %d output, %.4f USD"
+cli.progress.started: "▶ %s…"
+cli.progress.finished: "✓ %s (%d ms) · %d done"
+cli.progress.skipped: "↷ %s (cached) · %d done"
+cli.progress.failed: "✗ %s: %s"
