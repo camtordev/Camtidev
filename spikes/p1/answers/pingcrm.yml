@@ -1,0 +1,3 @@
+# Respuestas propuestas por el agente (repo público, D-10). Fuente: README del proyecto.
+# Pregunta 1: ruta de salud. La raíz redirige al login; /login responde sin sesión.
+health.path: /login
