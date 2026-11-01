@@ -8,6 +8,8 @@ Dos programas en Go: la CLI `camtidev` (máquina del dev) y el servidor `camtide
 La especificación completa está en `docs/spec/` y es la **fuente de verdad**. Este archivo solo
 resume cómo trabajar; ante cualquier duda, manda la especificación.
 
+**Para continuar el trabajo, lee primero `docs/estado-del-proyecto.md`** (qué está hecho, qué falló y qué falta).
+
 ## Cómo leer la especificación
 
 No la cargues entera. Lee primero `docs/spec/00-indice.md`, que enlaza un archivo por sección,
