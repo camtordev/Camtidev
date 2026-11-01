@@ -26,7 +26,7 @@ y luego, en cada hito, solo los archivos que necesitas:
    dependencia; se borra al cerrar H0 dejando sus resultados en la bitácora. Si P1 no cumple su
    criterio de éxito, **detente** y reporta; no se empieza el producto. Con P1 en curso y sin fallos se
    puede avanzar de H1 a H4 (D-08); H5 no empieza hasta que P1 pase. Por D-11, P1 avanza provisionalmente
-   con peliculas y realworld (2 de 2) y eso habilita la ejecución; H0 se cierra con los 4.
+   con peliculas y realworld (2 de 2) y eso habilita la ejecución. Por D-13, H0 se cierra con esos 2.
 2. **H1 a H10** en el orden del plan de entrega. Trabajo continuo: no esperes aprobación entre hitos.
 3. Por cada historia: implementa, escribe sus pruebas con los IDs de la especificación
    (`T-XXX-NN.n`), ejecuta sus pruebas U, I y A y la suite completa del módulo.
