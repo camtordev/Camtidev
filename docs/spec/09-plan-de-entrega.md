@@ -1,6 +1,6 @@
 # Plan de entrega
 
-Construcción horizontal, módulo por módulo en el orden de sus dependencias (ADR-029). **Regla de avance:** un hito termina cuando todas sus historias pasan sus pruebas en la integración continua y la suite completa sigue en verde. No se empieza un hito con el anterior incompleto.
+Construcción horizontal, módulo por módulo en el orden de sus dependencias (ADR-029). **Regla de avance:** un hito termina cuando todas sus historias pasan sus pruebas en la integración continua y la suite completa sigue en verde. No se empieza un hito con el anterior incompleto, salvo H1 a H4, que pueden avanzar con H0 en curso y sin fallos (D-08); H5 no empieza hasta que P1 cumpla su criterio de éxito.
 
 | Hito | Contenido | Historias |
 | --- | --- | --- |

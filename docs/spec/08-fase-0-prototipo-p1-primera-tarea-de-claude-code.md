@@ -2,6 +2,8 @@
 
 Antes de escribir código del producto se valida el riesgo principal (N1): levantar repos reales con la cascada de ejecución (ADR-007). Si P1 no cumple su criterio de éxito, **no se empieza el producto**: se reporta y se decide en el chat.
 
+**Avance en paralelo (D-08):** con P1 en curso y sin fallos, se puede avanzar de H1 a H4. H5 no empieza hasta que P1 cumpla su criterio de éxito. Si P1 falla, se detiene todo el producto y se reporta. Mientras faltan proyectos del dev, la cascada se puede probar con repos públicos de stacks equivalentes; esos resultados son provisionales y no cuentan para el criterio de éxito.
+
 - **Proyectos:** cuatro. Los tres del dev (React + Spring, Laravel y uno incompleto) y el repositorio público `Rodrigo-Ux2/Ontologia_peliculas_terror` (Express + TypeScript con Apache Jena Fuseki y consultas SPARQL; frontend React en desarrollo), fijado en el commit `06b8acd`. Los proyectos no se copian a este repositorio: se referencian por URL o ruta local y commit.
 - **Alcance:** una CLI mínima desechable que materializa el proyecto local, detecta el stack, recorre la cascada (compose o devcontainer, Railpack por CLI, agente de reparación con el LLM real del dev, flujo asistido), genera la receta, levanta el sistema y verifica su salud.
 - **Fuera de alcance:** exploración, simuladores, modelo del sistema y servidor de réplica.

@@ -24,7 +24,8 @@ y luego, en cada hito, solo los archivos que necesitas:
 1. **H0 — Prototipo P1** (sección Fase 0), en `spikes/p1/` dentro de este repositorio, como módulo Go
    propio y desechable que el producto nunca importa, fuera de golangci-lint y de las reglas de
    dependencia; se borra al cerrar H0 dejando sus resultados en la bitácora. Si P1 no cumple su
-   criterio de éxito, **detente** y reporta; no se empieza el producto.
+   criterio de éxito, **detente** y reporta; no se empieza el producto. Con P1 en curso y sin fallos se
+   puede avanzar de H1 a H4 (D-08); H5 no empieza hasta que P1 pase.
 2. **H1 a H10** en el orden del plan de entrega. Trabajo continuo: no esperes aprobación entre hitos.
 3. Por cada historia: implementa, escribe sus pruebas con los IDs de la especificación
    (`T-XXX-NN.n`), ejecuta sus pruebas U, I y A y la suite completa del módulo.
