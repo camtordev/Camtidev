@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"strings"
 )
 
 // BuildEnv is an opt-in workaround for hosts whose outbound traffic goes through a TLS-inspecting
@@ -24,20 +23,11 @@ const aptToHTTPS = "sh -c 'for f in /etc/apt/sources.list /etc/apt/sources.list.
 	"-e s#http://archive.ubuntu.com#https://archive.ubuntu.com#g " +
 	"-e s#http://security.ubuntu.com#https://security.ubuntu.com#g \"$f\"; done; true'"
 
-// ensureGit installs git when missing, so Composer can install packages from source.
-const ensureGit = "sh -c 'command -v git >/dev/null 2>&1 || (apt-get update -qq && apt-get install -y -qq git) " +
-	"|| apk add --no-cache git || true'"
-
 const (
-	caAsset = "camtidev-build-ca"
-	// Composer downloads dist zips from the GitHub API, which the session proxy blocks; installing from
-	// source uses anonymous git over HTTPS instead.
-	composerAsset  = "camtidev-composer-config"
-	composerHome   = "/etc/camtidev-composer"
-	composerConfig = `{"config":{"preferred-install":"source","github-protocols":["https"]}}`
-	caPath         = "/etc/ssl/certs/ca-certificates.crt"
-	stepsKey       = "steps"
-	assetsKey      = "assets"
+	caAsset   = "camtidev-build-ca"
+	caPath    = "/etc/ssl/certs/ca-certificates.crt"
+	stepsKey  = "steps"
+	assetsKey = "assets"
 )
 
 // Enabled reports whether the workaround is configured.
@@ -95,13 +85,7 @@ func (e BuildEnv) patchStep(step map[string]any, ca string) {
 			vars[k] = caPath
 		}
 	}
-	if e.Proxy != "" {
-		vars["COMPOSER_HOME"] = composerHome
-	}
 	step["variables"] = vars
-	if e.Proxy != "" {
-		preferSource(step)
-	}
 	if ca == "" || !fromImage(step) {
 		return
 	}
@@ -110,15 +94,11 @@ func (e BuildEnv) patchStep(step map[string]any, ca string) {
 		assets = map[string]any{}
 	}
 	assets[caAsset] = ca
-	assets[composerAsset] = composerConfig
 	step[assetsKey] = assets
 	cmds, _ := step["commands"].([]any)
 	write := map[string]any{"name": caAsset, "path": caPath, "customName": "install build CA (P1 host workaround)"}
 	aptHTTPS := map[string]any{"cmd": aptToHTTPS, "customName": "use HTTPS apt mirrors (P1 host workaround)"}
-	composer := map[string]any{"name": composerAsset, "path": composerHome + "/config.json",
-		"customName": "composer install from source (P1 host workaround)"}
-	git := map[string]any{"cmd": ensureGit, "customName": "ensure git (P1 host workaround)"}
-	step["commands"] = append([]any{write, aptHTTPS, composer, git}, cmds...)
+	step["commands"] = append([]any{write, aptHTTPS}, cmds...)
 }
 
 func fromImage(step map[string]any) bool {
@@ -129,19 +109,4 @@ func fromImage(step map[string]any) bool {
 		}
 	}
 	return false
-}
-
-// preferSource makes composer install from git: the project's composer.json may force dist, which
-// downloads zips from the GitHub API that the session proxy blocks.
-func preferSource(step map[string]any) {
-	cmds, _ := step["commands"].([]any)
-	for _, c := range cmds {
-		m, ok := c.(map[string]any)
-		if !ok {
-			continue
-		}
-		if cmd, ok := m["cmd"].(string); ok && strings.HasPrefix(cmd, "composer install") {
-			m["cmd"] = strings.Replace(cmd, "composer install", "composer install --prefer-source", 1)
-		}
-	}
 }

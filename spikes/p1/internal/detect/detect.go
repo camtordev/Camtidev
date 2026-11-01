@@ -90,7 +90,7 @@ func inspectFile(root, rel string, rep *Report) {
 		pm := map[bool]string{true: "maven", false: "gradle"}[base == "pom.xml"]
 		rep.Components = append(rep.Components, Component{Path: dir, Language: "java",
 			Framework:      frameworkIn(root, rel, map[string]string{"spring-boot": "spring"}),
-			PackageManager: pm, Evidence: rel, DefaultPort: 8080})
+			PackageManager: pm, Evidence: rel, DefaultPort: springPort(root, dir)})
 		rep.Databases = append(rep.Databases, depsDatabases(root, rel, javaDBs)...)
 	case isCompose(rel) || rel == filepath.Join(".devcontainer", "devcontainer.json"):
 		rep.Containers = append(rep.Containers, rel)
@@ -245,4 +245,17 @@ func atoi(s string) int {
 		n = n*10 + int(r-'0')
 	}
 	return n
+}
+
+var serverPort = regexp.MustCompile(`(?m)^\s*server\.port\s*[=:]\s*(\d{2,5})\s*$`)
+
+// springPort reads server.port from application.properties, defaulting to 8080.
+func springPort(root, dir string) int {
+	data, err := os.ReadFile(filepath.Join(root, dir, "src", "main", "resources", "application.properties"))
+	if err == nil {
+		if m := serverPort.FindSubmatch(data); m != nil {
+			return atoi(string(m[1]))
+		}
+	}
+	return 8080
 }
