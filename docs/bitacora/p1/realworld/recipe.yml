@@ -1,0 +1,22 @@
+version: 1
+key: cf4d51721f606b5c
+method: railpack
+components:
+    - name: app
+      path: .
+      method: railpack
+      image: camtidev-p1/cf4d51721f606b5c-app:latest
+      port: 3000
+      env:
+        PORT: "3000"
+      railpackEnv:
+        RAILPACK_SPA_OUTPUT_DIR: build
+health:
+    component: app
+    path: /
+    timeoutSec: 120
+answers:
+    health.path: /
+    railpack.env.app: |
+        RAILPACK_SPA_OUTPUT_DIR: build
+lockHash: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855

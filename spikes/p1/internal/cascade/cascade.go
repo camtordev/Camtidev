@@ -212,17 +212,19 @@ func tail(s string, n int) string {
 // askBuildEnv is the assisted-flow fallback for a failed build: it shows the error and asks the dev for
 // Railpack variables (YAML map per component, or "none"). It returns true when there is something to retry.
 func (c Cascade) askBuildEnv(rc *recipe.Recipe, failure string) (bool, error) {
-	if !strings.HasPrefix(failure, "build ") {
-		return false, nil
+	name := rc.Health.Component // a start failure is attributed to the component under health check
+	stage := "El arranque"
+	if strings.HasPrefix(failure, "build ") {
+		name = strings.SplitN(strings.TrimPrefix(failure, "build "), ":", 2)[0]
+		stage = "La construcción"
 	}
-	name := strings.SplitN(strings.TrimPrefix(failure, "build "), ":", 2)[0]
 	id := "railpack.env." + name
 	if _, asked := rc.Answers[id]; asked {
 		return false, nil
 	}
 	answer, err := c.Asker.Ask(assist.Question{ID: id,
-		Text: fmt.Sprintf("La construcción de %s falló. ¿Qué variables de entorno de construcción necesita? "+
-			"Responde con un mapa YAML (VARIABLE: valor) o con 'none'.", name),
+		Text: fmt.Sprintf("%s de %s falló. ¿Qué variables de Railpack necesita? "+
+			"Responde con un mapa YAML (VARIABLE: valor) o con 'none'.", stage, name),
 		Reason: lastLine(failure)})
 	if err != nil {
 		return false, err
