@@ -18,3 +18,17 @@ hizo mientras tanto.
   vengan de registros accesibles (npm, Maven Central, PyPI).
 - **Mientras tanto:** se revirtió el ajuste de Composer en `spikes/p1`; se sigue con los proyectos que usan
   npm y Maven.
+
+## BL-002 — Java/Maven (petclinic-reactjs) no se puede construir en la sesión en la nube
+
+- **Historia afectada:** H0 (P1), proyecto `spring-petclinic/spring-petclinic-reactjs`.
+- **Descripción:** la cascada resolvió el primer fallo (`./mvnw` deduce mal `JAVA_HOME` desde el shim de
+  mise; se respondió con `JAVA_HOME` como variable de construcción). Luego Maven falla con
+  `unable to find valid certification path to requested target`: Java no usa el certificado PEM del proxy
+  ni `HTTPS_PROXY`.
+- **Análisis:** hace falta un truststore Java con la CA del proxy dentro de los contenedores de
+  construcción; esa acción fue bloqueada por los permisos de la sesión. No es un fallo de la cascada.
+- **Opciones:** (1) que el dev autorice esa acción o amplíe la red del entorno; (2) correr el proyecto en la
+  máquina del dev; (3) usar proyectos cuyas dependencias se descarguen sin Java (npm, PyPI).
+- **Mientras tanto:** se revirtió el cambio del truststore; se conservan la detección de `server.port`, la
+  pregunta por fallo de construcción y el paso de variables a Railpack como secrets de BuildKit.
