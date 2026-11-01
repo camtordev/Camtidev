@@ -17,7 +17,7 @@ Cada criterio de aceptación tiene al menos una prueba, y una historia solo est�
 
 | ID | Contenido |
 | --- | --- |
-| F-LAR | Laravel: login propio, 2 roles, CRUD con FormRequest (`required`, `email`, `unique`), una cola, una tarea programada y seeders |
+| F-LAR | Laravel: login propio, 2 roles, CRUD con FormRequest (`required`, `email`, `unique`), una cola, una tarea programada cada minuto que deja una fila en una tabla y seeders |
 | F-RS | React + Spring: SPA con la URL de la API en variable de compilación, JWT, 2 roles, Bean Validation, sin docker-compose |
 | F-CMP | Proyecto con `docker-compose.yml` funcional |
 | F-INC | Proyecto incompleto: una ruta que responde 500, una pantalla con error de JavaScript y una ruta declarada sin enlace |
@@ -46,6 +46,8 @@ Los proyectos reales del dev (React + Spring y Laravel) se usan solo en prototip
 5. Prohibido modificar una prueba o un criterio para que pase sin aprobación humana explícita. Si un criterio parece incorrecto, se reporta en lugar de cambiarlo.
 6. Las pruebas U, I y A son deterministas: sin red externa, sin hora real y sin LLM real.
 7. Las pruebas E se ejecutan cuando se pidan y reportan la métrica obtenida frente a su umbral.
+
+**Pruebas diferidas (D-04):** una prueba que depende de un módulo de un hito posterior se marca como diferida y se ejecuta al cerrar ese hito. En la bitácora y en `docs/bitacora/pruebas/` queda con resultado "diferida" hasta entonces. Un hito no se da por terminado con pruebas diferidas de su propio alcance.
 
 **Modo de trabajo continuo (ADR-032):** Claude Code avanza de H0 a H10 sin esperar aprobación entre hitos. Solo se detiene si P1 no cumple su criterio de éxito o si no queda trabajo independiente de un bloqueo abierto.
 

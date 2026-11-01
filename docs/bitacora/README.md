@@ -1,0 +1,50 @@
+# Bitácora de Camtidev
+
+Registro del avance por hito. La especificación (`docs/spec/`) es la fuente de verdad; aquí queda lo
+que se hizo, cómo se verificó y qué quedó bloqueado.
+
+- Bloqueos: [`bloqueos.md`](bloqueos.md)
+- Resultados de pruebas por historia: [`pruebas/`](pruebas/)
+- Un archivo por módulo, escrito al terminarlo.
+
+## Estado por hito
+
+| Hito | Estado | Historias completadas | Pruebas | Bloqueos abiertos |
+| --- | --- | --- | --- | --- |
+| H0 — Prototipo P1 | En curso | — | — | — |
+| H1 — Fundaciones | Pendiente | — | — | — |
+| H2 — Entrada del proyecto | Pendiente | — | — | — |
+| H3 — Modelo del sistema | Pendiente | — | — | — |
+| H4 — Análisis estático | Pendiente | — | — | — |
+| H5 — Ejecución, datos y simuladores | Pendiente | — | — | — |
+| H6 — Análisis en ejecución y exploración | Pendiente | — | — | — |
+| H7 — Revisión y empaquetado | Pendiente | — | — | — |
+| H8 — Servidor de réplica y agente | Pendiente | — | — | — |
+| H9 — Regeneración | Pendiente | — | — | — |
+| H10 — Validación con proyectos reales | Pendiente | — | — | — |
+
+## Pruebas diferidas (D-04)
+
+| Prueba | Hito de la historia | Se ejecuta al cerrar | Motivo |
+| --- | --- | --- | --- |
+| T-CLI-04.1 | H2 | H6 | Revisa el plan de exploración |
+| T-REV-02.2 | H7 | H9 | Requiere regenerar |
+| T-REV-02.3 | H7 | H9 | Requiere regenerar |
+
+Al cerrar H6 se agrega además la prueba que compara `testdata/fixtures/f-lar/model.json` con el modelo
+producido por la exploración real; sus diferencias se registran aquí.
+
+## Cambios de especificación aprobados
+
+Aprobados por Humberto Campos Torrejón (dueño del proyecto). Cada cambio se aplicó solo en lo indicado.
+
+| Fecha | Decisión | Cambio | Archivos tocados |
+| --- | --- | --- | --- |
+| 2026-11-01 | — | P1 pasa del repositorio `camtidev-spikes` (ya no existe) a `spikes/p1/`; se agrega `Rodrigo-Ux2/Ontologia_peliculas_terror` (commit `06b8acd`) como cuarto proyecto de P1 y el criterio pasa a 4 de 4 | `docs/spec/08-fase-0-...md` (antes `07-`), `docs/spec/04-arquitectura-de-codigo.md`, `CLAUDE.md` |
+| 2026-11-01 | D-01 | Paquetes compartidos `internal/dbclone`, `internal/manifest` e `internal/i18n`; `cmd/camtidev-replica` puede depender también de ellos y nunca de `seed` ni de `pack`; `Seeder.Clone` delega en `dbclone` | `docs/spec/04-arquitectura-de-codigo.md`, `11-modulo-cli-y-configuracion.md`, `15-modulo-datos-ficticios.md`, `20-modulo-empaquetado-y-despliegue.md`, `21-modulo-servidor-de-replica.md`, `CLAUDE.md` |
+| 2026-11-01 | D-02 | Stack: `golang.org/x/time/rate` y `github.com/evanw/esbuild` (`pkg/api`) | `docs/spec/03-stack-tecnologico.md` |
+| 2026-11-01 | D-03 | `llm.model` (obligatorio, potente) y `llm.fast_model` (opcional, barato); nuevos CA-CLI-01.7 y T-CLI-01.7 | `docs/spec/11-modulo-cli-y-configuracion.md`, `04-arquitectura-de-codigo.md`, `24-modulos-transversales.md` |
+| 2026-11-01 | D-04 | Modelo de F-LAR hecho a mano para T-MOD-01.2, T-MOD-02.2 y T-MOD-04.1; T-CLI-04.1 y T-REV-02.2/02.3 diferidas; regla general de pruebas diferidas | `docs/spec/18-modulo-modelo-del-sistema.md`, `11-modulo-cli-y-configuracion.md`, `19-modulo-revision.md`, `10-convenciones-de-pruebas-y-protocolo-de-verificacion.md` |
+| 2026-11-01 | D-05 | Camtidev ejecuta `schedule:run` en cada tick del reloj controlable; F-LAR con tarea cada minuto; nueva redacción de T-EJE-07.2 | `docs/spec/14-modulo-ejecucion-sandbox.md`, `10-convenciones-de-pruebas-y-protocolo-de-verificacion.md` |
+| 2026-11-01 | D-06 | Hash de capturas fuera del grafo canónico, en `evidence-index.json`; nueva redacción de T-EXP-04.2 | `docs/spec/17-modulo-exploracion.md`, `18-modulo-modelo-del-sistema.md` |
+| 2026-11-01 | D-07 | `golangci.yml` → `.golangci.yml` con `spikes/` excluido; texto de Fase 0 completado; nueva sección "Reglas de código" (los archivos 05–23 pasan a 06–24) | `.golangci.yml`, `docs/spec/05-reglas-de-codigo.md` (nuevo), `docs/spec/00-indice.md`, `docs/spec/08-fase-0-...md`, `CLAUDE.md` |

@@ -11,7 +11,7 @@
 | HU-EXP-03 | `explore`, `llm` | Generadores de valores inválidos y límite por tipo de campo; el LLM barato solo para datos coherentes; mensajes asociados al campo por proximidad en el árbol y por `aria-describedby` |
 | HU-EXP-04 | `explore`, `seed` | Detección de acción destructiva por método DELETE, etiqueta o diálogo de confirmación; reinicio con `Seeder.Clone` antes de ejecutarla |
 | HU-EXP-05 | `explore` | Eventos de los dominios `Network`, `Runtime` y `Log` de CDP; detección de pantalla en blanco por árbol vacío tras la carga |
-| HU-EXP-06 | `explore` | Rol y nombre del árbol de accesibilidad, selector CSS de respaldo, caja por `DOM.getBoxModel`, captura por `Page.captureScreenshot` |
+| HU-EXP-06 | `explore` | Rol y nombre del árbol de accesibilidad, selector CSS de respaldo, caja por `DOM.getBoxModel`, captura por `Page.captureScreenshot`, referenciada por ID de estado; su hash va en `evidence-index.json`, fuera del grafo canónico (D-06) |
 | HU-EXP-07 | `explore`, `llm` | Acciones deterministas sin LLM; modelo barato y escalado al potente solo si falla; presupuesto de etapa |
 | HU-EXP-08 | `explore` | Límites de tiempo y de estados; conjunto de huellas visitadas para cortar ciclos |
 | HU-EXP-09 | `explore`, `llm` | Texto de la página entregado al LLM dentro de un bloque delimitado como dato; las acciones salen de la lista de elementos, nunca del texto |
@@ -72,7 +72,7 @@ Como dev, quiero que las acciones destructivas se ejecuten sin romper la explora
 | Prueba | CA | Tipo | Preparación | Resultado esperado |
 | --- | --- | --- | --- | --- |
 | T-EXP-04.1 | 04.1 | A | F-LAR: eliminar un cliente | Reinicio registrado justo antes; las pantallas siguientes muestran los datos de la plantilla |
-| T-EXP-04.2 | 04.2 | A | Dos exploraciones de F-LAR | Grafos serializados idénticos |
+| T-EXP-04.2 | 04.2 | A | Dos exploraciones de F-LAR | Grafos canónicos serializados idénticos; el índice de evidencias puede diferir |
 
 ### HU-EXP-05 · Detección de fallos (MVP)
 

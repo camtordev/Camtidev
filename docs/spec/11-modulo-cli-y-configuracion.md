@@ -6,16 +6,16 @@
 
 | HU | Paquete | Tecnología y enfoque |
 | --- | --- | --- |
-| HU-CLI-01 | `llm`, `config` | Interfaz `Gateway` con adaptadores sobre `anthropic-sdk-go` y `openai-go` (URL base configurable). La key se lee solo de la variable de entorno que nombra `config.yml`. Validación con una llamada mínima al proveedor antes de iniciar etapas |
+| HU-CLI-01 | `llm`, `config` | Interfaz `Gateway` con adaptadores sobre `anthropic-sdk-go` y `openai-go` (URL base configurable). La key se lee solo de la variable de entorno que nombra `config.yml`. Dos modelos: `llm.model` (obligatorio, potente) y `llm.fast_model` (opcional; si falta se usa `llm.model`); las etapas que la especificación marca como de modelo barato usan `fast_model` y las marcadas como potentes, `model`. Validación con una llamada mínima al proveedor antes de iniciar etapas |
 | HU-CLI-02 | `ingest` | CLI de git: `git ls-remote` resuelve ramas y tags a SHA; `git fetch` del commit a un directorio temporal, con descarga completa como respaldo si el servidor no permite pedir un SHA. Credenciales del helper o SSH del sistema, sin leerlas. Errores clasificados por código de salida y stderr |
 | HU-CLI-03 | `ingest` | Commit: `git worktree add --detach` en un directorio temporal. Estado actual: copia de `git ls-files --cached --others --exclude-standard` |
 | HU-CLI-04 | `config`, `schemas/` | `go.yaml.in/yaml/v3` con nodos para conservar líneas; validación con `santhosh-tekuri/jsonschema/v6`; detección de secretos por patrones |
 | HU-CLI-05 | `cli` | Cobra; códigos de salida como constantes tipadas; salida `--json` validada contra su esquema en las pruebas; progreso a partir de eventos del orquestador |
-| HU-CLI-06 | `i18n/`, `cli` | Archivos YAML de traducción embebidos con `go:embed` y cargador propio; prueba que compara las claves entre idiomas |
+| HU-CLI-06 | `i18n/`, `i18n`, `cli` | Archivos YAML de traducción embebidos con `go:embed` y cargador propio en `internal/i18n`, compartido con el servidor de réplica (D-01); prueba que compara las claves entre idiomas |
 
 ### HU-CLI-01 · Configurar el LLM (MVP)
 
-Como dev, quiero configurar el proveedor, el modelo y la API key del LLM, para que la herramienta use mi modelo.
+Como dev, quiero configurar el proveedor, el modelo potente, opcionalmente un modelo barato para las etapas de menor exigencia, y la API key del LLM, para que la herramienta use mis modelos.
 
 - **CA-CLI-01.1** Dado la API key en una variable de entorno, cuando ejecuto cualquier comando, entonces se usa y no aparece en ningún archivo escrito por la herramienta ni en sus logs.
 - **CA-CLI-01.2** Dado una key rechazada por el proveedor, cuando valido la configuración, entonces termina con código de salida distinto de 0 y un mensaje que nombra al proveedor, sin iniciar ninguna etapa.
@@ -23,6 +23,7 @@ Como dev, quiero configurar el proveedor, el modelo y la API key del LLM, para q
 - **CA-CLI-01.4** Dado un proveedor compatible con la API de OpenAI y su URL base, cuando ejecuto, entonces funciona sin adaptador adicional.
 - **CA-CLI-01.5** Dado el proveedor Anthropic, cuando ejecuto, entonces funciona con su adaptador.
 - **CA-CLI-01.6** Dado que no hay key configurada, cuando ejecuto, entonces el error nombra la variable de entorno esperada.
+- **CA-CLI-01.7** Dado que `fast_model` no está definido, cuando una etapa pide el modelo barato, entonces se usa `llm.model`.
 
 | Prueba | CA | Tipo | Preparación | Resultado esperado |
 | --- | --- | --- | --- | --- |
@@ -32,6 +33,7 @@ Como dev, quiero configurar el proveedor, el modelo y la API key del LLM, para q
 | T-CLI-01.4 | 01.4 | U | Servidor simulado compatible con OpenAI en una URL local | La petición llega a esa URL con el modelo configurado |
 | T-CLI-01.5 | 01.5 | U | Servidor simulado con formato Anthropic | Respuesta interpretada sin error |
 | T-CLI-01.6 | 01.6 | U | Entorno sin la variable | Mensaje nombra la variable; código de salida ≠ 0 |
+| T-CLI-01.7 | 01.7 | U | `config.yml` sin `fast_model` | La etapa de exploración usa `llm.model` |
 
 ### HU-CLI-02 · Proyecto remoto en un commit, rama o tag (MVP)
 
@@ -80,7 +82,7 @@ Campos mínimos: roles y credenciales de prueba, rutas excluidas, comandos de se
 
 | Prueba | CA | Tipo | Preparación | Resultado esperado |
 | --- | --- | --- | --- | --- |
-| T-CLI-04.1 | 04.1 | U | Archivo con una ruta excluida | La ruta no aparece en el plan de exploración |
+| T-CLI-04.1 | 04.1 | U | Archivo con una ruta excluida. *Diferida: se ejecuta al cerrar H6 (D-04)* | La ruta no aparece en el plan de exploración |
 | T-CLI-04.2 | 04.2 | U | Tipo inválido en la línea 7 | Mensaje con "línea 7" y el campo; ninguna etapa iniciada |
 | T-CLI-04.3 | 04.3 | U | Campo `foo: 1` | Advertencia que nombra `foo`; código de salida 0 |
 | T-CLI-04.4 | 04.4 | U | Valor `sk-...` en un campo | Advertencia de secreto |

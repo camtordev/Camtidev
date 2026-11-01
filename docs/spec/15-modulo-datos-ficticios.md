@@ -23,7 +23,7 @@
 | HU-DAT-02 | `seed` | Seeders y factories por comandos del adaptador o de `config.yml` |
 | HU-DAT-03 | `seed`, `llm` | Introspección del esquema (`information_schema` o `sqlite_master`); orden topológico; gofakeit con semilla; mapeo de columnas sugerido por el LLM guardado en `recipe.yml` |
 | HU-DAT-04 | `seed`, `adapters/` | Usuarios creados con el mecanismo del framework (comando o seeder del adaptador), para usar su propio hash de contraseñas |
-| HU-DAT-05 | `seed` | PostgreSQL: `CREATE DATABASE ... TEMPLATE` sobre una plantilla marcada como tal; SQLite: copia de archivo; MySQL y MariaDB: volcado con mysqldump (o mariadb-dump) usando --single-transaction --routines --triggers, restaurado en una base nueva del servidor compartido |
+| HU-DAT-05 | `seed`, `dbclone` | `Seeder.Clone` delega en `internal/dbclone`, compartido con el servidor de réplica (D-01). PostgreSQL: `CREATE DATABASE ... TEMPLATE` sobre una plantilla marcada como tal; SQLite: copia de archivo; MySQL y MariaDB: volcado con mysqldump (o mariadb-dump) usando --single-transaction --routines --triggers, restaurado en una base nueva del servidor compartido |
 
 ### HU-DAT-01 · Esquema real y aislamiento de datos (MVP)
 

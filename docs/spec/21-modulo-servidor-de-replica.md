@@ -6,10 +6,10 @@
 
 | HU | Paquete | Tecnología y enfoque |
 | --- | --- | --- |
-| HU-REP-01 a HU-REP-03 | `replica` | Sesión = contenedor de la app + base clonada, creados a través del proxy del socket; cookie de sesión firmada; estado en SQLite (`modernc.org/sqlite`) |
+| HU-REP-01 a HU-REP-03 | `replica`, `dbclone`, `manifest` | Sesión = contenedor de la app + base clonada con `internal/dbclone` (nunca con `seed`), creados a través del proxy del socket; manifiesto verificado al arrancar con `internal/manifest` (D-01); cookie de sesión firmada; estado en SQLite (`modernc.org/sqlite`) |
 | HU-REP-04 | `replica` | El selector de rol vuelve a iniciar sesión en la app con el usuario de prueba del rol elegido |
 | HU-REP-05, HU-REP-06 | `replica` | Contador de sesiones con cola; tarea periódica que apaga sesiones inactivas y elimina su base |
-| HU-REP-07, HU-REP-08 | `replica`, `web/widget` | `httputil.ReverseProxy` hacia el contenedor de la sesión; inyección del widget y de los indicadores en respuestas HTML con `ModifyResponse`; soporte de WebSocket del propio proxy |
+| HU-REP-07, HU-REP-08 | `replica`, `i18n`, `web/widget` | Textos es/en con `internal/i18n` (D-01);  `httputil.ReverseProxy` hacia el contenedor de la sesión; inyección del widget y de los indicadores en respuestas HTML con `ModifyResponse`; soporte de WebSocket del propio proxy |
 | HU-REP-09 | `replica` | Reescritura de cabeceras `Location` hacia hosts de autenticación del catálogo |
 | HU-REP-10 | `replica` | Token en el enlace canjeado por cookie; tokens y revocaciones en SQLite; límite de tasa por token con `golang.org/x/time/rate` |
 | HU-REP-11 | `replica`, `pack` | wollomatic/socket-proxy con lista blanca; `HostConfig` con `no-new-privileges`, `CapDrop: ALL`, límites de memoria, CPU y procesos, red interna y `Runtime: runsc` si gVisor está configurado |

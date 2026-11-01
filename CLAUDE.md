@@ -14,7 +14,7 @@ No la cargues entera. Lee primero `docs/spec/00-indice.md`, que enlaza un archiv
 y luego, en cada hito, solo los archivos que necesitas:
 
 - Siempre a mano: decisiones de arquitectura (ADR), stack tecnológico, arquitectura de código,
-  convenciones de pruebas y protocolo.
+  reglas de código, convenciones de pruebas y protocolo.
 - Para cada hito: el plan de entrega indica qué historias entran; abre solo los archivos de
   los módulos involucrados.
 - Seguridad: modelo de amenazas. Problemas abiertos: registro de problemas.
@@ -22,8 +22,9 @@ y luego, en cada hito, solo los archivos que necesitas:
 ## Orden de trabajo
 
 1. **H0 — Prototipo P1** (sección Fase 0), en `spikes/p1/` dentro de este repositorio, como módulo Go
-   propio y desechable que el producto nunca importa. Si P1 no cumple su criterio de éxito, **detente**
-   y reporta; no se empieza el producto.
+   propio y desechable que el producto nunca importa, fuera de golangci-lint y de las reglas de
+   dependencia; se borra al cerrar H0 dejando sus resultados en la bitácora. Si P1 no cumple su
+   criterio de éxito, **detente** y reporta; no se empieza el producto.
 2. **H1 a H10** en el orden del plan de entrega. Trabajo continuo: no esperes aprobación entre hitos.
 3. Por cada historia: implementa, escribe sus pruebas con los IDs de la especificación
    (`T-XXX-NN.n`), ejecuta sus pruebas U, I y A y la suite completa del módulo.
@@ -40,11 +41,13 @@ Solo te detienes si P1 falla o si no queda trabajo independiente de un bloqueo a
   Si parece incorrecto, regístralo como bloqueo y sigue con lo independiente.
 - **No agregues dependencias** fuera del stack tecnológico de la especificación. Si hace falta una, es un bloqueo.
 - **No contradigas ningún ADR.** Un cambio de decisión es un bloqueo.
-- **Reglas de dependencia** (hay una prueba automática que las verifica):
-  - `cmd/camtidev-replica` solo depende de `replica`, `agent`, `model`, `llm`, `telemetry` y `config`.
+- **Reglas de dependencia** (las verifica una prueba automática en `internal/archtest`):
+  - `cmd/camtidev-replica` solo depende de `replica`, `agent`, `model`, `llm`, `telemetry`, `config`,
+    `dbclone`, `manifest` e `i18n`. Nunca de `seed` ni de `pack`.
   - Ningún paquete fuera de `ee/` importa `ee/`.
-  - Ningún paquete del producto importa `spikes/`.
   - `model` no importa ningún otro módulo de dominio.
+  - `dbclone`, `manifest` e `i18n` no importan ningún otro módulo de dominio, salvo que `manifest`
+    puede importar `model`.
 - **Idioma:** código, identificadores, nombres de archivo y commits en inglés. Bitácora y
   documentación en español.
 - **Secretos:** la API key solo por variable de entorno. Nunca en código, archivos generados,
@@ -61,7 +64,8 @@ Solo te detienes si P1 falla o si no queda trabajo independiente de un bloqueo a
 
 - Máximo 500 líneas por archivo (Go, TS, YAML; también `_test.go`). Máximo 60 líneas y 40
   sentencias por función. Ciclomática ≤ 15, cognitiva ≤ 20, anidamiento ≤ 4, líneas ≤ 120.
-- Excepciones: código generado, `schemas/` y `testdata/`.
+- Excepciones: código generado, `schemas/`, `testdata/` y `spikes/`. `internal/archtest` aplica el
+  límite de 500 líneas también a `.ts`, `.tsx` y `.yaml`.
 - Si algo excede el límite, divide por responsabilidad. Nunca subas un límite, nunca uses
   `//nolint` y nunca crees archivos tipo `parte2.go`: si parece necesario, es un bloqueo.
 - Paquete: `doc.go`, `<módulo>.go` con interfaces y `New(...)`, un archivo por responsabilidad,

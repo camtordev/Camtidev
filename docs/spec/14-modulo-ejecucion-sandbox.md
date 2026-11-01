@@ -4,7 +4,7 @@
 
 ### Diseño de procesos y frontend (RP-02 y RP-03, aprobados)
 
-**Procesos en segundo plano (RP-02):** se levantan los procesos reales, no se fuerza el modo síncrono. Se detectan en este orden: `Procfile`, servicios del compose, y comandos conocidos que declara cada adaptador de framework (por ejemplo, en Laravel `queue:work` si la cola no es síncrona y `schedule:work` si hay tareas programadas). En frameworks que los ejecutan dentro del mismo proceso, como Spring con `@Scheduled`, no se agrega nada. Lo que no se pueda determinar se reporta para que el dev lo declare en el archivo de configuración. Los servidores de WebSocket independientes se tratan igual, y el servidor de réplica debe soportar la actualización a WebSocket en su proxy inverso.
+**Procesos en segundo plano (RP-02):** se levantan los procesos reales, no se fuerza el modo síncrono. Se detectan en este orden: `Procfile`, servicios del compose, y comandos conocidos que declara cada adaptador de framework (por ejemplo, en Laravel `queue:work` si la cola no es síncrona). Para las tareas programadas, la receta declara el comando del planificador (en Laravel, `php artisan schedule:run`) y Camtidev lo ejecuta dentro del contenedor en cada tick de su reloj controlable de Go; no se controla la hora del contenedor (D-05). En frameworks que los ejecutan dentro del mismo proceso, como Spring con `@Scheduled`, no se agrega nada. Lo que no se pueda determinar se reporta para que el dev lo declare en el archivo de configuración. Los servidores de WebSocket independientes se tratan igual, y el servidor de réplica debe soportar la actualización a WebSocket en su proxy inverso.
 
 **Frontend (RP-03):** el frontend se recompila para usar el **mismo origen** que la réplica, y un proxy inverso enruta las rutas de la API hacia el backend, lo que elimina CORS. La variable de la API (por ejemplo `VITE_*` o `REACT_APP_*`) se detecta en `.env.example` y en su uso dentro del código. Si la URL está escrita directamente en el código, se reemplaza el origen en los archivos compilados y se avisa al dev en la revisión.
 
@@ -18,7 +18,7 @@
 | HU-EJE-04 | `execution`, `cli` | Preguntas tipadas (variable, versión, comando); en modo no interactivo se serializan al JSON y la CLI sale con código 2 |
 | HU-EJE-05 | `execution` | `recipe.yml` validado con su esquema; hash de lockfiles para invalidarla |
 | HU-EJE-06 | `execution` | Entorno generado desde `.env.example` con claves aleatorias criptográficas; verificación HTTP con reintentos y tiempo límite; logs de contenedores por la API de Docker |
-| HU-EJE-07 | `execution`, `adapters/` | Lectura de `Procfile`, servicios del compose y comandos declarados por el adaptador |
+| HU-EJE-07 | `execution`, `adapters/` | Lectura de `Procfile`, servicios del compose y comandos declarados por el adaptador; el comando del planificador de la receta se invoca en cada tick del reloj controlable de Go |
 | HU-EJE-08 | `execution`, `adapters/` | Variable de la API detectada por el adaptador del frontend; construcción con un valor de mismo origen; reemplazo en los archivos compilados como respaldo |
 | HU-EJE-09 | `execution` | Red de Docker con `internal: true` y el proxy como única salida; límites de memoria, CPU y procesos; limpieza por etiquetas `camtidev.run=<id>` |
 
@@ -121,7 +121,7 @@ Como dev, quiero que también corran colas y tareas programadas, para que los fl
 | Prueba | CA | Tipo | Preparación | Resultado esperado |
 | --- | --- | --- | --- | --- |
 | T-EJE-07.1 | 07.1 | I | F-LAR: despachar el trabajo de la cola | El trabajo se procesa |
-| T-EJE-07.2 | 07.2 | I | F-LAR con reloj controlable | La tarea programada se ejecuta |
+| T-EJE-07.2 | 07.2 | I | F-LAR; se avanza 1 minuto el reloj controlable | Camtidev invoca `schedule:run` y la tarea cada-minuto deja su fila |
 | T-EJE-07.3 | 07.3 | U | Proyecto con un worker de nombre no estándar | Aparece en el reporte para declarar |
 
 ### HU-EJE-08 · Frontend apuntando al sandbox (MVP)

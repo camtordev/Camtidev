@@ -35,8 +35,8 @@ Como dev, quiero editar las descripciones de pantallas, campos y flujos en cada 
 | Prueba | CA | Tipo | Preparación | Resultado esperado |
 | --- | --- | --- | --- | --- |
 | T-REV-02.1 | 02.1 | U | Editar la descripción de una pantalla en `es` | Texto editado en el modelo publicado; `en` sin cambios |
-| T-REV-02.2 | 02.2 | I | Regenerar F-LAR sin cambios en esa pantalla | Edición intacta |
-| T-REV-02.3 | 02.3 | I | Cambiar la vista de esa pantalla y regenerar | Edición intacta y marcada |
+| T-REV-02.2 | 02.2 | I | Regenerar F-LAR sin cambios en esa pantalla. *Diferida: se ejecuta al cerrar H9 (D-04)* | Edición intacta |
+| T-REV-02.3 | 02.3 | I | Cambiar la vista de esa pantalla y regenerar. *Diferida: se ejecuta al cerrar H9 (D-04)* | Edición intacta y marcada |
 
 ### HU-REV-03 · Pendientes antes de publicar (MVP)
 

@@ -7,7 +7,7 @@
 | HU | Paquete | Tecnología y enfoque |
 | --- | --- | --- |
 | HU-ORQ-01 a HU-ORQ-04 | `pipeline`, `telemetry` | Etapas con manifiesto de artefactos y hashes; reanudación según los artefactos válidos existentes; `log/slog` con salida JSON y un manejador que enmascara secretos |
-| HU-LLM-01 a HU-LLM-05 | `llm` | `anthropic-sdk-go` y `openai-go`; validación de salida con `santhosh-tekuri/jsonschema/v6`; reintentos con espera exponencial y variación aleatoria; tokens tomados de la respuesta del proveedor; proveedor simulado con respuestas grabadas |
+| HU-LLM-01 a HU-LLM-05 | `llm` | `anthropic-sdk-go` y `openai-go`; validación de salida con `santhosh-tekuri/jsonschema/v6`; reintentos con espera exponencial y variación aleatoria; tokens tomados de la respuesta del proveedor; proveedor simulado con respuestas grabadas; cada llamada pide el modelo barato (`llm.fast_model`, o `llm.model` si falta) o el potente (`llm.model`) según la etapa (D-03) |
 | HU-OBS-01 a HU-OBS-03 | `telemetry` | Consumo en JSON por línea en el espacio de trabajo (CLI) y en SQLite (servidor de réplica); comando `cost` |
 
 ### Orquestador del pipeline

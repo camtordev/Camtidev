@@ -21,7 +21,7 @@ El modelo separa **entidades** (lo que existe: pantallas, campos, acciones) de *
 | Transición | `trn_` | estado origen + acción + estado destino + rol | resultado (éxito, error de validación, error del servidor) |
 | Flujo | `flw_` | rol + secuencia de transiciones | objetivo por idioma, transiciones ordenadas, origen |
 | Integración | `int_` | host + tipo | tipo (OAuth, pagos, mapas, correo, SMS, almacenamiento, otro), simulada, disponible |
-| Evidencia | `evd_` | tipo + referencia | tipo (código, captura, red, introspección, OpenAPI, LLM), referencia (archivo:línea, archivo de captura o ID de petición), hash |
+| Evidencia | `evd_` | tipo + referencia | tipo (código, captura, red, introspección, OpenAPI, LLM), referencia (archivo:línea, captura por ID de estado o ID de petición), hash (salvo las capturas, cuyo hash va en `evidence-index.json`) |
 | Hecho | `fct_` | sujeto + predicado + valor + origen | sujeto, predicado, valor, origen, evidencias, confianza, estado (vigente o en conflicto) |
 | Discrepancia | `dsc_` | hechos involucrados | hechos, valor resuelto, motivo |
 
@@ -38,6 +38,7 @@ El modelo separa **entidades** (lo que existe: pantallas, campos, acciones) de *
 **Almacenamiento y serialización:**
 
 - Un archivo JSON por colección de entidades más un `manifest.json` con la versión de esquema, la clave de análisis, los conteos y el hash de cada archivo. Las capturas y registros de red van en una carpeta de evidencias.
+- Las capturas se referencian por ID de estado y sus hashes se guardan en un índice de evidencias aparte (`evidence-index.json`), que no forma parte del JSON canónico (D-06).
 - Serialización canónica: claves ordenadas, colecciones ordenadas por ID, UTF-8, fin de línea LF y **sin marcas de tiempo**, que van en un archivo de ejecución aparte. Así el mismo análisis produce bytes idénticos (CA-MOD-05.1) y los cambios se ven limpios en git.
 - Validación con JSON Schema (draft 2020-12) al escribir y al leer.
 
@@ -57,6 +58,8 @@ El modelo separa **entidades** (lo que existe: pantallas, campos, acciones) de *
 | HU-MOD-04 | `model` | Grafo en memoria; ruta más corta por búsqueda en anchura filtrada por rol y visibilidad |
 | HU-MOD-05 | `model` | IDs con SHA-256 de la clave natural; colecciones ordenadas por ID; codificación JSON canónica; diferencias por comparación de IDs |
 
+**Modelo de F-LAR hecho a mano (D-04):** T-MOD-01.2, T-MOD-02.2 y T-MOD-04.1 usan `testdata/fixtures/f-lar/model.json`, escrito a mano, validado contra el esquema y verificado a mano. Al cerrar H6 se agrega una prueba que compara ese fixture con el modelo producido por la exploración real, y las diferencias se registran en la bitácora.
+
 ### HU-MOD-01 · Esquema versionado y validado (MVP)
 
 Como desarrollador de la herramienta, quiero un modelo con esquema versionado y validado, para que los módulos se comuniquen sin ambigüedad.
@@ -68,7 +71,7 @@ Como desarrollador de la herramienta, quiero un modelo con esquema versionado y 
 | Prueba | CA | Tipo | Preparación | Resultado esperado |
 | --- | --- | --- | --- | --- |
 | T-MOD-01.1 | 01.1 | U | Hecho sin campo obligatorio | Error con la ruta del campo |
-| T-MOD-01.2 | 01.2 | U | Modelo generado de F-LAR | Versión de esquema presente |
+| T-MOD-01.2 | 01.2 | U | Modelo de F-LAR hecho a mano (`testdata/fixtures/f-lar/model.json`) | Versión de esquema presente |
 | T-MOD-01.3 | 01.3 | U | Modelo con versión mayor futura | Error de compatibilidad |
 
 ### HU-MOD-02 · Hechos con evidencia y origen (MVP)
@@ -84,7 +87,7 @@ Orden de las fuentes, de mayor a menor rango: observación en sandbox, introspec
 | Prueba | CA | Tipo | Preparación | Resultado esperado |
 | --- | --- | --- | --- | --- |
 | T-MOD-02.1 | 02.1 | U | Insertar un hecho sin evidencia | Rechazado |
-| T-MOD-02.2 | 02.2 | I | Modelo de F-LAR | 100% de evidencias resuelven a un recurso existente |
+| T-MOD-02.2 | 02.2 | I | Modelo de F-LAR hecho a mano (`testdata/fixtures/f-lar/model.json`) | 100% de evidencias resuelven a un recurso existente |
 | T-MOD-02.3 | 02.3 | U | Mismo hecho desde estático, y luego también desde observación | La confianza sube al agregar la observación |
 
 ### HU-MOD-03 · Reconciliación de fuentes (MVP)
@@ -112,7 +115,7 @@ Consultas mínimas: buscar funcionalidad por texto, ruta entre dos estados para 
 
 | Prueba | CA | Tipo | Preparación | Resultado esperado |
 | --- | --- | --- | --- | --- |
-| T-MOD-04.1 | 04.1 | U | Grafo de F-LAR: de inicio a "cliente creado" | Secuencia conocida y verificada a mano en el fixture |
+| T-MOD-04.1 | 04.1 | U | Grafo del modelo de F-LAR hecho a mano (`testdata/fixtures/f-lar/model.json`): de inicio a "cliente creado" | Secuencia conocida y verificada a mano en el fixture |
 | T-MOD-04.2 | 04.2 | U | Campo `email` del formulario de cliente | `required`, `email`, `unique` con evidencias |
 | T-MOD-04.3 | 04.3 | U | Ocultar una pantalla intermedia | Ruta alternativa o "sin ruta" |
 | T-MOD-04.4 | 04.4 | U | Repetir 100 veces la misma consulta | 100 resultados idénticos |

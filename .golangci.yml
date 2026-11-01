@@ -42,6 +42,7 @@ linters:
     generated: strict
     paths:
       - testdata/
+      - spikes/
 
 formatters:
   enable:
