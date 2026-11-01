@@ -79,8 +79,9 @@ jobs:
         run: |
           curl -fsSL -o /tmp/railpack.tar.gz https://github.com/railwayapp/railpack/releases/download/v0.43.0/railpack-v0.43.0-x86_64-unknown-linux-musl.tar.gz
           echo "248a8f60f36854aabed6124113631078a802de3461660855fc4de9c26065c1fb  /tmp/railpack.tar.gz" | sha256sum -c -
-          tar -xzf /tmp/railpack.tar.gz -C /tmp railpack
-          sudo install -m 0755 /tmp/railpack /usr/local/bin/railpack
+          mkdir -p /tmp/railpack-dl && tar -xzf /tmp/railpack.tar.gz -C /tmp/railpack-dl railpack
+          sudo install -m 0755 /tmp/railpack-dl/railpack /usr/local/bin/railpack
+          rm -rf /tmp/railpack-dl /tmp/railpack.tar.gz
           railpack --version
       - name: Generate widget
         if: hashFiles('web/widget/**') != ''
@@ -103,8 +104,9 @@ jobs:
         run: |
           curl -fsSL -o /tmp/railpack.tar.gz https://github.com/railwayapp/railpack/releases/download/v0.43.0/railpack-v0.43.0-x86_64-unknown-linux-musl.tar.gz
           echo "248a8f60f36854aabed6124113631078a802de3461660855fc4de9c26065c1fb  /tmp/railpack.tar.gz" | sha256sum -c -
-          tar -xzf /tmp/railpack.tar.gz -C /tmp railpack
-          sudo install -m 0755 /tmp/railpack /usr/local/bin/railpack
+          mkdir -p /tmp/railpack-dl && tar -xzf /tmp/railpack.tar.gz -C /tmp/railpack-dl railpack
+          sudo install -m 0755 /tmp/railpack-dl/railpack /usr/local/bin/railpack
+          rm -rf /tmp/railpack-dl /tmp/railpack.tar.gz
           railpack --version
       - name: Generate widget
         if: hashFiles('web/widget/**') != ''
