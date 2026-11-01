@@ -1,0 +1,160 @@
+package explore
+
+import (
+	"context"
+	"fmt"
+	"slices"
+
+	"github.com/camtordev/camtidev/internal/model"
+)
+
+// visit loads the route of it, unless its page is already loaded, records what the role saw and
+// returns the links to follow. Only link elements of the page lead anywhere: its text never does
+// (CA-EXP-09.1).
+func (r *run) visit(ctx context.Context, tab Tab, role string, it item) ([]item, error) {
+	var page Page
+	if it.page != nil {
+		page = *it.page
+	} else {
+		p, err := tab.Visit(ctx, r.base.String()+it.path)
+		if err != nil {
+			return nil, fmt.Errorf("%w: visit %s: %w", ErrBrowser, it.path, err)
+		}
+		page = p
+	}
+	r.report.Visits++
+	r.visited[role][it.route] = true
+	k, ok := r.known[it.route]
+	if !ok {
+		k = &knownRoute{sample: it.path}
+		r.known[it.route] = k
+	}
+	if it.via != "" || it.page != nil {
+		k.linked = true // reached by the login or from the start page
+	}
+	actionKey := it.via
+	if actionKey == "" {
+		actionKey = "visit " + it.route
+	}
+	reqs := r.rec.requests(role, actionKey, page.Requests)
+	main := r.mainEvidence(role, actionKey, page, reqs)
+	access := accessOf(it.route, page)
+	r.rec.access(role, it.route, access, main)
+	if access == AccessDenied {
+		return nil, nil
+	}
+	state, links := r.rec.state(role, it.route, page)
+	r.problems(role, it.route, state, page, reqs, main)
+	r.content(it.route, page)
+	if it.via != "" {
+		r.actionRequests(role, it.via, page, reqs)
+	}
+	return r.follow(role, state, links), nil
+}
+
+// follow records the links of a state and returns the routes they lead to.
+func (r *run) follow(role, state string, links []linkAction) []item {
+	var out []item
+	for _, l := range links {
+		if excluded(r.in.Exclude, l.target.path) {
+			r.addExcluded(l.target.path)
+			continue
+		}
+		k, ok := r.known[l.target.pattern]
+		if !ok {
+			k = &knownRoute{sample: l.target.path}
+			r.known[l.target.pattern] = k
+		}
+		k.linked = true
+		r.rec.edges = append(r.rec.edges, edge{role: role, from: state, action: l.action, route: l.target.pattern})
+		out = append(out, item{path: k.sample, route: l.target.pattern, via: l.action})
+	}
+	return out
+}
+
+// mainEvidence returns the evidence of the main document request; a visit without one, such as a
+// timeout, gets a record of its own.
+func (r *run) mainEvidence(role, actionKey string, page Page, reqs []model.Evidence) model.Evidence {
+	for i, q := range page.Requests {
+		if q.Type == "Document" {
+			return reqs[i]
+		}
+	}
+	main := Request{Method: "GET", URL: page.URL, Type: "Document", Status: page.Status, Failed: page.TimedOut}
+	if page.TimedOut {
+		main.Error = string(ProblemTimeout)
+	}
+	return r.rec.requests(role, actionKey+" (main)", []Request{main})[0]
+}
+
+// accessOf decides whether the role reached route: 401, 403 and 404 deny it, as does a redirect to
+// another route, such as the login form.
+func accessOf(route string, p Page) Access {
+	switch p.Status {
+	case 401, 403, 404:
+		return AccessDenied
+	}
+	if p.URL != "" && pattern(pathOf(p.URL)) != route {
+		return AccessDenied
+	}
+	return AccessAllowed
+}
+
+// problems records the technical failures of a visit with their evidence: the screenshot of the
+// state and the request involved.
+func (r *run) problems(role, route, state string, page Page, reqs []model.Evidence, main model.Evidence) {
+	scr := r.rec.screen(route)
+	for _, p := range page.problems() {
+		p.Role = role
+		p.Evidence = []string{state}
+		switch p.Kind {
+		case ProblemServerError, ProblemTimeout:
+			p.Evidence = append(p.Evidence, main.Ref)
+		case ProblemFailedRequest:
+			p.Evidence = append(p.Evidence, failedRequests(page, reqs)...)
+		}
+		scr.problems = append(scr.problems, p)
+	}
+}
+
+func failedRequests(page Page, reqs []model.Evidence) []string {
+	var out []string
+	for i, q := range page.Requests {
+		if q.Failed || (q.Status >= 500 && q.Type != "Document") {
+			out = append(out, reqs[i].Ref)
+		}
+	}
+	return out
+}
+
+// actionRequests records the requests an action produced as facts of the action (CA-EXP-06.3):
+// documents, XHR and fetch calls, and any failed request. A failure marks the action with errors.
+func (r *run) actionRequests(role, action string, page Page, reqs []model.Evidence) {
+	for i, q := range page.Requests {
+		keep := q.Type == "Document" || q.Type == "XHR" || q.Type == "Fetch" || q.Failed || q.Status >= 500
+		if !keep {
+			continue
+		}
+		rel := r.rec.relative(q.URL)
+		value := statusText(q.Status)
+		if q.Failed {
+			value = "failed: " + q.Error
+		}
+		r.rec.claim(action, "request:"+role+":"+q.Method+" "+rel, value, reqs[i])
+	}
+	if len(page.problems()) > 0 {
+		r.rec.claim(action, "tech_status", string(model.TechError), reqs...)
+	}
+}
+
+// content records the text blocks addressed to an AI as content of the route (CA-EXP-09.1).
+func (r *run) content(route string, page Page) {
+	scr := r.rec.screen(route)
+	for _, text := range instructions(page.Text) {
+		if slices.Contains(scr.content, text) {
+			continue
+		}
+		scr.content = append(scr.content, text)
+		r.report.Content = append(r.report.Content, Content{Route: route, Text: text})
+	}
+}

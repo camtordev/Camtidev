@@ -6,9 +6,11 @@ import (
 	"io"
 	"log/slog"
 	"os"
+	"time"
 
 	"github.com/camtordev/camtidev/internal/config"
 	"github.com/camtordev/camtidev/internal/execution"
+	"github.com/camtordev/camtidev/internal/explore"
 	"github.com/camtordev/camtidev/internal/ingest"
 	"github.com/camtordev/camtidev/internal/pipeline"
 	"github.com/camtordev/camtidev/internal/seed"
@@ -63,10 +65,14 @@ type GeneratorDeps struct {
 	Runner execution.Runner
 	// Seeder prepares the data; nil skips the seed stage.
 	Seeder seed.Seeder
+	// Launcher starts the browser of the exploration; nil skips the explore and model stages, which
+	// also need the seed stage.
+	Launcher explore.Launcher
 }
 
-// LocalGenerator generates from a local repository: ingest, execution and seed. The system started by
-// the execution stage is stopped when the run ends.
+// LocalGenerator generates from a local repository: ingest, execution, seed, explore and model. The
+// system started by the execution stage keeps running through the exploration and is stopped when
+// the run ends.
 type LocalGenerator struct {
 	deps GeneratorDeps
 }
@@ -136,12 +142,22 @@ func (g *LocalGenerator) stages(req GenerateRequest, src ingest.Source, id inges
 	}
 	exec := execution.NewStage(g.deps.Runner, execution.StageOptions{Env: req.Config.Env, Asker: req.Asker})
 	stages = append(stages, exec)
-	if g.deps.Seeder != nil {
-		stages = append(stages, seed.NewStage(g.deps.Seeder, seed.StageOptions{
-			Commands: req.Config.Seed.Commands, Roles: seedRoles(req.Config.Roles), Asker: req.Asker,
-		}))
+	if g.deps.Seeder == nil {
+		return stages, exec
+	}
+	stages = append(stages, seed.NewStage(g.deps.Seeder, seed.StageOptions{
+		Commands: req.Config.Seed.Commands, Roles: seedRoles(req.Config.Roles), Asker: req.Asker,
+	}))
+	if g.deps.Launcher != nil {
+		stages = append(stages, explore.NewStage(explore.StageOptions{Launcher: g.deps.Launcher,
+			Exclude: req.Config.ExcludePaths, Limits: exploreLimits(req.Config.Explore)}), modelStage{})
 	}
 	return stages, exec
+}
+
+// exploreLimits maps the explore section of config.yml; 0 keeps the defaults of the stage.
+func exploreLimits(e config.Explore) explore.Limits {
+	return explore.Limits{MaxStates: e.MaxStates, Timeout: time.Duration(e.TimeoutMinutes) * time.Minute}
 }
 
 // stop removes the containers of the run, also when the context was cancelled.

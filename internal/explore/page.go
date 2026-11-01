@@ -1,0 +1,148 @@
+package explore
+
+import "strings"
+
+// Page is what the browser saw after an action: the final address, the main response, the
+// interactive elements, the text, the screenshot and the technical failures.
+type Page struct {
+	// URL is the final address, after redirects.
+	URL string `json:"url"`
+	// Status is the HTTP status of the main document; 0 when there was none.
+	Status int `json:"status"`
+	// Title is the document title.
+	Title string `json:"title,omitempty"`
+	// Fingerprint is the hash of the structure of the accessibility tree, without data.
+	Fingerprint string `json:"fingerprint"`
+	// Elements are the interactive elements, in document order.
+	Elements []Element `json:"elements,omitempty"`
+	// Text are the text blocks of the document, hidden ones included. They are data only.
+	Text []string `json:"text,omitempty"`
+	// Screenshot is the PNG capture of the viewport.
+	Screenshot []byte `json:"-"`
+	// Requests are the network requests the action produced, in order.
+	Requests []Request `json:"requests,omitempty"`
+	// Exceptions are the uncaught JavaScript errors.
+	Exceptions []string `json:"exceptions,omitempty"`
+	// Blank is true when the accessibility tree is empty after the load.
+	Blank bool `json:"blank,omitempty"`
+	// TimedOut is true when the load exceeded the time limit of the browser.
+	TimedOut bool `json:"timedOut,omitempty"`
+}
+
+// Element is one interactive element of a page.
+type Element struct {
+	// Role and Name are the accessible role and name, from the accessibility tree.
+	Role string `json:"role"`
+	Name string `json:"name"`
+	// Tag is the lowercase HTML tag, e.g. "a", "button", "input".
+	Tag string `json:"tag"`
+	// Type is the type attribute of an input or button.
+	Type string `json:"type,omitempty"`
+	// Selector is the CSS fallback selector.
+	Selector string `json:"selector"`
+	// Href is the resolved address of a link.
+	Href string `json:"href,omitempty"`
+	// Field is the name attribute of a form control.
+	Field string `json:"field,omitempty"`
+	// Form is the selector of the form the element belongs to, if any.
+	Form string `json:"form,omitempty"`
+	// Label is the text of the label of a form control.
+	Label string `json:"label,omitempty"`
+	// Required is the required attribute of a form control.
+	Required bool `json:"required,omitempty"`
+	// MaxLength is the maxlength attribute; 0 when absent.
+	MaxLength int `json:"maxLength,omitempty"`
+	// Box is the position in CSS pixels; nil for an element without layout.
+	Box *Box `json:"box,omitempty"`
+}
+
+// Box is a rectangle in CSS pixels.
+type Box struct {
+	X      int `json:"x"`
+	Y      int `json:"y"`
+	Width  int `json:"width"`
+	Height int `json:"height"`
+}
+
+// Request is one network request.
+type Request struct {
+	Method string `json:"method"`
+	URL    string `json:"url"`
+	// Type is the resource type, e.g. "Document", "Script", "XHR".
+	Type   string `json:"type"`
+	Status int    `json:"status,omitempty"`
+	// Failed is true when the request did not complete (network error, blocked).
+	Failed bool   `json:"failed,omitempty"`
+	Error  string `json:"error,omitempty"`
+}
+
+// Fill writes Value into the field found by Selector.
+type Fill struct {
+	Selector string
+	Value    string
+}
+
+// isLink reports an element that navigates.
+func (e Element) isLink() bool { return e.Href != "" && (e.Tag == "a" || e.Role == "link") }
+
+// isSubmit reports a button that submits its form.
+func (e Element) isSubmit() bool {
+	if e.Tag == "button" {
+		return e.Type == "" || e.Type == "submit"
+	}
+	return e.Tag == "input" && (e.Type == "submit" || e.Type == "image")
+}
+
+// isControl reports a form control that takes a value.
+func (e Element) isControl() bool {
+	switch e.Tag {
+	case "select", "textarea":
+		return true
+	case "input":
+		switch e.Type {
+		case "submit", "button", "reset", "image", "hidden":
+			return false
+		}
+		return true
+	}
+	return false
+}
+
+// hasPassword reports a page with a password field: a login form.
+func (p Page) hasPassword() bool {
+	for _, e := range p.Elements {
+		if e.Tag == "input" && strings.EqualFold(e.Type, "password") {
+			return true
+		}
+	}
+	return false
+}
+
+// problems returns the technical failures of the page (CA-EXP-05.1): a 5xx main response, an
+// uncaught JavaScript error, a failed request or one answered with 5xx, a blank screen and a
+// timeout.
+func (p Page) problems() []Problem {
+	var out []Problem
+	if p.Status >= 500 {
+		out = append(out, Problem{Kind: ProblemServerError, Detail: statusText(p.Status)})
+	}
+	for _, ex := range p.Exceptions {
+		out = append(out, Problem{Kind: ProblemJSError, Detail: ex})
+	}
+	for _, r := range p.Requests {
+		switch {
+		case r.Failed:
+			out = append(out, Problem{Kind: ProblemFailedRequest, Detail: r.Method + " " + r.URL + ": " + r.Error})
+		case r.Status >= 500 && r.Type != "Document":
+			out = append(out, Problem{Kind: ProblemFailedRequest, Detail: r.Method + " " + r.URL + ": " +
+				statusText(r.Status)})
+		}
+	}
+	if p.Blank {
+		out = append(out, Problem{Kind: ProblemBlank})
+	}
+	if p.TimedOut {
+		out = append(out, Problem{Kind: ProblemTimeout})
+	}
+	return out
+}

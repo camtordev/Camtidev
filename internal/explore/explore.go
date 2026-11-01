@@ -1,0 +1,155 @@
+package explore
+
+import (
+	"context"
+	"errors"
+	"log/slog"
+	"time"
+)
+
+// Sentinel errors of the package. Callers match them with errors.Is.
+var (
+	// ErrInvalidInput reports an exploration that cannot start, for example without a base URL.
+	ErrInvalidInput = errors.New("explore: invalid input")
+	// ErrBrowser reports a browser that could not start or answer.
+	ErrBrowser = errors.New("explore: browser failed")
+)
+
+// Defaults of the limits, used when a limit is 0.
+const (
+	// DefaultMaxStates is the number of distinct states after which the exploration stops.
+	DefaultMaxStates = 200
+	// DefaultTimeout is the time after which the exploration stops.
+	DefaultTimeout = 30 * time.Minute
+	// DefaultLoginPath is visited when the start page has no login form.
+	DefaultLoginPath = "/login"
+)
+
+// AnonymousRole is the role of the exploration when config.yml declares no role.
+const AnonymousRole = "anonymous"
+
+// Explorer walks a running system.
+type Explorer interface {
+	// Explore logs in with each role, visits the known routes and returns the model input, the
+	// evidence and the report.
+	Explore(ctx context.Context, in Input) (*Result, error)
+}
+
+// Browser opens isolated tabs: each tab has its own cookies and storage.
+type Browser interface {
+	// Open returns a new tab in a fresh browser context.
+	Open(ctx context.Context) (Tab, error)
+}
+
+// Tab is one page of the browser. Each method returns the page it ends on, with the requests,
+// errors and screenshot of that action. A failure of the page itself (a timeout, a 500) is part
+// of the Page, not an error; the error is for a browser that stopped answering.
+type Tab interface {
+	// Visit navigates to url.
+	Visit(ctx context.Context, url string) (Page, error)
+	// Submit writes each value into its field and clicks the submit element.
+	Submit(ctx context.Context, fills []Fill, submit string) (Page, error)
+	// Close closes the tab and its browser context.
+	Close(ctx context.Context) error
+}
+
+// Clock tells the current time; tests inject a controllable clock.
+type Clock interface {
+	// Now returns the current time.
+	Now() time.Time
+}
+
+// systemClock is the Clock backed by the system time.
+type systemClock struct{}
+
+func (systemClock) Now() time.Time { return time.Now() }
+
+// Role is a role with the credentials of its test user.
+type Role struct {
+	// Name is the role name of config.yml.
+	Name string
+	// Login is the user name or email.
+	Login string
+	// Password is the password; it never reaches the model, the report or the logs.
+	Password string
+}
+
+// Limits bound the exploration; 0 means the default.
+type Limits struct {
+	// MaxStates is the number of distinct states after which it stops.
+	MaxStates int
+	// Timeout is the time after which it stops.
+	Timeout time.Duration
+}
+
+// Input is one exploration.
+type Input struct {
+	// AnalysisKey is the key of the analysis.
+	AnalysisKey string
+	// BaseURL is the address of the system as the browser sees it, without a trailing slash.
+	BaseURL string
+	// Roles are the roles with their test users; none means one anonymous visit.
+	Roles []Role
+	// Routes are the routes declared by the analysis, concrete paths such as "/hidden".
+	Routes []string
+	// Exclude are the routes of exclude_paths: exact paths, path.Match patterns or a prefix ending
+	// in "*". They are never visited (CA-EXP-01.4).
+	Exclude []string
+	// LoginPath is visited when the start page has no login form; empty means DefaultLoginPath.
+	LoginPath string
+	// Limits bound the run.
+	Limits Limits
+}
+
+// Deps are the dependencies of New.
+type Deps struct {
+	// Browser opens the tabs. Required.
+	Browser Browser
+	// Clock measures the time limit; nil means the system clock.
+	Clock Clock
+	// Logger is the injected logger; nil discards.
+	Logger *slog.Logger
+}
+
+// New returns the Explorer.
+func New(deps Deps) *Crawler {
+	if deps.Clock == nil {
+		deps.Clock = systemClock{}
+	}
+	if deps.Logger == nil {
+		deps.Logger = slog.New(slog.DiscardHandler)
+	}
+	return &Crawler{deps: deps}
+}
+
+// Crawler is the Explorer that follows links and visits known routes per role.
+type Crawler struct {
+	deps Deps
+}
+
+var _ Explorer = (*Crawler)(nil)
+
+// Target tells a Launcher where the system answers.
+type Target struct {
+	// HostURL is the base URL on the host, e.g. http://127.0.0.1:49153.
+	HostURL string
+	// Network is the Docker network of the sandbox.
+	Network string
+	// InternalURL is the base URL inside Network, by service name, e.g. http://app:3000.
+	InternalURL string
+}
+
+// Session is a started browser with the address of the system it must use.
+type Session interface {
+	Browser
+	// BaseURL is the address of the system for this browser.
+	BaseURL() string
+	// Close stops the browser and removes what the launcher started.
+	Close(ctx context.Context) error
+}
+
+// Launcher starts a browser that reaches the system; the chrome subpackage implements it.
+type Launcher interface {
+	// Launch starts the browser for t.
+	Launch(ctx context.Context, t Target) (Session, error)
+}

@@ -62,6 +62,7 @@ const (
 	keyNotStarted       = "cli.error.not_started"
 	keySeedFailed       = "cli.error.seed_failed"
 	keyRecipeInvalid    = "cli.error.recipe_invalid"
+	keyBrowserFailed    = "cli.error.browser_failed"
 )
 
 // Flag and command names.

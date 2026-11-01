@@ -10,6 +10,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/camtordev/camtidev/internal/config"
+	"github.com/camtordev/camtidev/internal/explore"
 	"github.com/camtordev/camtidev/internal/ingest"
 	"github.com/camtordev/camtidev/internal/pipeline"
 )
@@ -126,6 +127,8 @@ func generateError(path, ref, workspace string, err error) error {
 		return usageError(keyNotGitRepo, err, path)
 	case errors.Is(err, ingest.ErrChanged):
 		return &UserError{Key: keySourceChanged, Err: err}
+	case errors.Is(err, explore.ErrBrowser):
+		return &UserError{Key: keyBrowserFailed, Args: []any{err.Error()}, Err: err}
 	default:
 		return err
 	}

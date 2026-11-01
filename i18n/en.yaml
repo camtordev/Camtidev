@@ -66,6 +66,7 @@ cli.error.needs_answer: "an answer from the dev is needed for %q (reason: %s); a
 cli.error.not_started: "the system did not start; the container logs are in %s"
 cli.error.seed_failed: "data preparation failed: %s"
 cli.error.recipe_invalid: ".camtidev/recipe.yml is not valid: %s"
+cli.error.browser_failed: "the exploration browser failed: %s"
 cli.question.format: "? [%[1]s] %[2]s\n  Triggering error: %[3]s"
 cli.question.variable: "Which value must the variable %[1]s have? It has no value in .env.example."
 cli.question.version: "Which %[1]s version does the component %[2]s need?"

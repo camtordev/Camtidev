@@ -17,7 +17,7 @@ que se hizo, cómo se verificó y qué quedó bloqueado.
 | H3 — Modelo del sistema | Hecho (MVP reducido) | HU-MOD-01 a 05 | U e I en verde; diferida T-MOD-05.2 (D-04) | — |
 | H4 — Análisis estático | Pendiente | — | — | — |
 | H5 — Ejecución, datos y simuladores | Ejecución y datos hechos (MVP reducido; sin simuladores) | HU-EJE-01, 02, 04, 05, 06; HU-DAT-02, 04 | Pasan las de F-CMP y F-INC; las de F-LAR y F-RS solo corren en CI (BL-001, BL-002); diferida T-DAT-04.2 (D-04) | — |
-| H6 — Análisis en ejecución y exploración | Pendiente | — | — | — |
+| H6 — Análisis en ejecución y exploración | Exploración mínima hecha (MVP reducido) | HU-EXP-01, 05, 06, 09; T-DAT-04.2 | A en verde sobre f-demo y F-INC; variantes F-LAR/F-RS solo en CI (BL-001, BL-002); reanudación con `execution` reutilizada no relanza el sistema (abierto) | — |
 | H7 — Revisión y empaquetado | Pendiente | — | — | — |
 | H8 — Servidor de réplica y agente | Pendiente | — | — | — |
 | H9 — Regeneración | Pendiente | — | — | — |

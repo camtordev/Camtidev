@@ -1,0 +1,248 @@
+package explore
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"maps"
+	"net/url"
+	"regexp"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/camtordev/camtidev/internal/model"
+)
+
+// destructiveName matches the accessible name of an action that deletes or voids data.
+var destructiveName = regexp.MustCompile(`(?i)eliminar|borrar|anular|delete|remove|destroy`)
+
+// recorder turns what the browser saw into the entities and claims of the model.
+type recorder struct {
+	base        *url.URL
+	roles       map[string]string // role name -> role ID
+	screens     map[string]*screenAcc
+	states      map[string]model.State
+	elements    map[string]model.Element
+	fields      map[string]model.Field
+	actions     map[string]model.Action
+	transitions map[string]model.Transition
+	edges       []edge
+	firstState  map[[2]string]string // role, route -> first state ID
+	claims      []model.Claim
+	screenshots map[string][]byte
+	network     map[string]NetworkRecord
+}
+
+// screenAcc gathers what the visits of every role said about one route.
+type screenAcc struct {
+	id, route, title string
+	public           bool
+	access           map[string]Access
+	accessEvidence   map[string]model.Evidence
+	states           []string
+	problems         []Problem
+	content          []string
+}
+
+// edge is a link followed by a role, resolved to a transition when its target was recorded.
+type edge struct {
+	role, from, action, route string
+}
+
+func newRecorder(base *url.URL) *recorder {
+	return &recorder{base: base, roles: map[string]string{}, screens: map[string]*screenAcc{},
+		states: map[string]model.State{}, elements: map[string]model.Element{}, fields: map[string]model.Field{},
+		actions: map[string]model.Action{}, transitions: map[string]model.Transition{},
+		firstState: map[[2]string]string{}, screenshots: map[string][]byte{}, network: map[string]NetworkRecord{}}
+}
+
+func (r *recorder) screen(route string) *screenAcc {
+	s, ok := r.screens[route]
+	if !ok {
+		s = &screenAcc{id: model.ScreenID(route, "GET"), route: route, access: map[string]Access{},
+			accessEvidence: map[string]model.Evidence{}}
+		r.screens[route] = s
+	}
+	return s
+}
+
+// linkAction is a link of a recorded state with the action that follows it.
+type linkAction struct {
+	action string
+	target target
+}
+
+// state records a page that answered for role at route: its state, screenshot, elements, fields
+// and actions. It returns the state ID and the links of the page.
+func (r *recorder) state(role, route string, p Page) (string, []linkAction) {
+	scr := r.screen(route)
+	if scr.title == "" {
+		scr.title = p.Title
+	}
+	id := model.StateID(scr.id, model.StatePage, p.Fingerprint)
+	shot := screenshotEvidence(id)
+	if _, ok := r.states[id]; !ok {
+		r.states[id] = model.State{ID: id, Screen: scr.id, Kind: model.StatePage, Fingerprint: p.Fingerprint,
+			Name: p.Title, Screenshot: shot.ID}
+		r.screenshots[id] = p.Screenshot
+		scr.states = append(scr.states, id)
+	}
+	key := [2]string{role, route}
+	if _, ok := r.firstState[key]; !ok {
+		r.firstState[key] = id
+	}
+	r.claim(id, "observed_by:"+role, "true", shot)
+	return id, r.elementsOf(id, scr, p.Elements)
+}
+
+// elementsOf records the elements of a state; the ordinal tells apart equal role and name pairs.
+func (r *recorder) elementsOf(state string, scr *screenAcc, elements []Element) []linkAction {
+	ordinals := map[[2]string]int{}
+	var links []linkAction
+	for _, e := range elements {
+		k := [2]string{e.Role, e.Name}
+		ord := ordinals[k]
+		ordinals[k] = ord + 1
+		id := model.ElementID(state, e.Role, e.Name, ord)
+		if _, ok := r.elements[id]; !ok {
+			r.elements[id] = model.Element{ID: id, State: state, Kind: kindOf(e), AccessibleRole: e.Role,
+				AccessibleName: e.Name, Ordinal: ord, Label: e.Label, Locators: locators(e), Box: boxOf(e.Box)}
+		}
+		act := r.action(id, e)
+		if e.isControl() && e.Field != "" {
+			r.field(scr, state, id, e)
+		}
+		if t, ok := linkTarget(r.base, e.Href); ok && e.isLink() {
+			links = append(links, linkAction{action: act, target: t})
+		}
+	}
+	return links
+}
+
+func (r *recorder) action(element string, e Element) string {
+	kind := model.ActionClick
+	switch {
+	case e.isLink():
+		kind = model.ActionNavigate
+	case e.isSubmit():
+		kind = model.ActionSubmit
+	case e.Tag == "select":
+		kind = model.ActionSelect
+	case e.isControl():
+		kind = model.ActionType
+	}
+	id := model.ActionID(element, kind)
+	if _, ok := r.actions[id]; !ok {
+		destructive := kind != model.ActionType && destructiveName.MatchString(e.Name)
+		r.actions[id] = model.Action{ID: id, Element: element, Kind: kind, Destructive: destructive,
+			TechStatus: model.TechOK}
+	}
+	return id
+}
+
+// field records a form control as a field of the screen, with the rules its attributes declare.
+func (r *recorder) field(scr *screenAcc, state, element string, e Element) {
+	id := model.FieldID(scr.id, e.Field)
+	if _, ok := r.fields[id]; !ok {
+		r.fields[id] = model.Field{ID: id, Screen: scr.id, Name: e.Field, Element: element}
+	}
+	shot := screenshotEvidence(state)
+	dataType := e.Type
+	if dataType == "" {
+		dataType = e.Tag
+	}
+	r.claim(id, "type", dataType, shot)
+	r.claim(id, "required", strconv.FormatBool(e.Required), shot)
+	if e.Required {
+		r.claim(id, "rule:"+string(model.RuleRequired), "", shot)
+	}
+	if e.Tag == "input" && e.Type == "email" {
+		r.claim(id, "rule:"+string(model.RuleEmail), "", shot)
+	}
+	if e.MaxLength > 0 {
+		r.claim(id, "rule:"+string(model.RuleMaxLength), strconv.Itoa(e.MaxLength), shot)
+	}
+}
+
+// requests saves the requests of one action of role as network evidence and returns their IDs.
+// The ID and the record depend only on the role, the action and the request, never on the browser
+// request IDs, so two runs give the same evidence.
+func (r *recorder) requests(role, actionKey string, reqs []Request) []model.Evidence {
+	out := make([]model.Evidence, 0, len(reqs))
+	for i, q := range reqs {
+		q.URL = r.relative(q.URL)
+		sum := sha256.Sum256([]byte(strings.Join([]string{role, actionKey, strconv.Itoa(i), q.Method, q.URL}, "\x1f")))
+		id := "req-" + hex.EncodeToString(sum[:])[:12]
+		rec := NetworkRecord{ID: id, Role: role, Action: actionKey, Request: q}
+		r.network[id] = rec
+		out = append(out, r.networkEvidence(id))
+	}
+	return out
+}
+
+// relative returns the path and query of a URL of the system, or the URL itself for other hosts.
+func (r *recorder) relative(raw string) string {
+	u, err := url.Parse(raw)
+	if err != nil || u.Host != r.base.Host {
+		return raw
+	}
+	u.Scheme, u.Host, u.User, u.Fragment = "", "", nil, ""
+	if u.Path == "" {
+		u.Path = "/"
+	}
+	return u.String()
+}
+
+// networkEvidence is the evidence of a saved request, with the hash of its file.
+func (r *recorder) networkEvidence(id string) model.Evidence {
+	data, err := EncodeRecord(r.network[id])
+	ev := model.Evidence{Kind: model.EvidenceNetwork, Ref: id}
+	if err == nil {
+		ev.Hash = sha256Hex(data)
+	}
+	return ev
+}
+
+// sha256Hex returns "sha256:<hex>" of data, the hash form of the model.
+func sha256Hex(data []byte) string {
+	sum := sha256.Sum256(data)
+	return "sha256:" + hex.EncodeToString(sum[:])
+}
+
+func (r *recorder) claim(subject, predicate, value string, evidence ...model.Evidence) {
+	if len(evidence) == 0 {
+		return
+	}
+	r.claims = append(r.claims, model.Claim{Subject: subject, Predicate: predicate, Value: value,
+		Origin: model.OriginSandbox, Evidence: evidence})
+}
+
+func screenshotEvidence(state string) model.Evidence {
+	return model.Evidence{ID: model.EvidenceID(model.EvidenceScreenshot, state), Kind: model.EvidenceScreenshot,
+		Ref: state}
+}
+
+func kindOf(e Element) string {
+	if e.Tag == "" {
+		return e.Role
+	}
+	return e.Tag
+}
+
+// locators lists the ways to find an element, by priority: role and name, label, CSS selector.
+func locators(e Element) []model.Locator {
+	out := []model.Locator{{Strategy: "role", Value: e.Role + " " + strconv.Quote(e.Name), Priority: 0}}
+	if e.Label != "" {
+		out = append(out, model.Locator{Strategy: "label", Value: e.Label, Priority: 1})
+	}
+	return append(out, model.Locator{Strategy: "css", Value: e.Selector, Priority: 2})
+}
+
+func boxOf(b *Box) *model.Box {
+	if b == nil {
+		return nil
+	}
+	return &model.Box{X: b.X, Y: b.Y, Width: b.Width, Height: b.Height}
+}
+
+func sortedKeys[V any](m map[string]V) []string { return slices.Sorted(maps.Keys(m)) }

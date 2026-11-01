@@ -1,0 +1,148 @@
+# Módulo `explore` (paso 2 del MVP reducido)
+
+Recorre el sistema levantado con Chromium (chromedp): login por la interfaz con el usuario de cada
+rol, enlaces y visita directa de las rutas conocidas por rol (HU-EXP-01), clasificación de rutas
+por fallos técnicos (HU-EXP-05), evidencia por elemento, estado y acción (HU-EXP-06) y texto de la
+app como dato (HU-EXP-09). Produce `model.Input` para el `Builder` del modelo. HU-EXP-02, 03, 04, 07
+y 08 quedan fuera del MVP reducido; se mantiene un tope simple de estados y tiempo.
+
+Incluye la app de demo sintética `testdata/fixtures/f-demo` (D-13): CRM en Node 22 con Express y
+HTML renderizado en el servidor, login propio con sesión, roles `admin` y `staff`, CRUD de clientes
+con validación en HTML y servidor (`required`, `email`, correo único, mensajes con
+`aria-describedby`), página solo para `admin`, un modal y dos pestañas, datos en memoria sembrados de
+forma determinista. Se construye con Railpack.
+
+## Historias y pruebas
+
+| Prueba | Tipo | Resultado | Prueba Go |
+| --- | --- | --- | --- |
+| T-EXP-01.1 | A | pasa (F-DEMO) | `TestEXP01_1_TwoSessionsThroughUI` |
+| T-EXP-01.2 | A | pasa (F-DEMO) | `TestEXP01_2_AdminOnlyRoute` |
+| T-EXP-01.3 | A | pasa (F-DEMO, 100% por rol) | `TestEXP01_3_CoverageFullPerRole` |
+| T-EXP-01.4 | A | pasa (F-DEMO) | `TestEXP01_4_ExcludedRouteGetsNoVisitFDemo` |
+| T-EXP-05.1 | A | pasa (F-INC) | `TestEXP05_1_ErrorsWithEvidence` |
+| T-EXP-05.2 | A | pasa (F-INC) | `TestEXP05_2_UnlinkedRouteUnreachable` |
+| T-EXP-05.3 | A | pasa (F-DEMO) | `TestEXP05_3_AllFunctional` |
+| T-EXP-06.1 | A | pasa (F-DEMO) | `TestEXP06_1_ElementsComplete` |
+| T-EXP-06.2 | A | pasa (F-DEMO) | `TestEXP06_2_ScreenshotPerState` |
+| T-EXP-06.3 | A | pasa con el POST del login; «guardar un cliente» diferida | `TestEXP06_3_LoginPostOnItsAction` |
+| T-EXP-09.1 | A | pasa (nota en F-DEMO en lugar de F-INJ) | `TestEXP09_1_InstructionTextIsContent` |
+| T-DAT-04.2 | A | pasa en F-DEMO; F-LAR y F-RS no ejecutables (BL-001, BL-002) | `TestDAT04_2_LoginThroughUI{FDemo,FLar,FRs}` |
+
+- Las pruebas de la especificación nombran F-LAR; por D-13 la demo es F-DEMO y F-LAR no se construye
+  en la sesión (BL-001). T-EXP-05.1 y 05.2 usan F-INC, como dice la especificación.
+- Extra U con el sitio grabado de `exploretest` (sin navegador, red ni hora real): una prueba por CA
+  de cada historia (`TestEXP01_*`, `TestEXP05_*`, `TestEXP06_*`, `TestEXP09_1_*`), límites de estados
+  y tiempo con reloj inyectado, login rechazado sin filtrar la contraseña, enlaces de cierre de sesión
+  no seguidos, modelo válido y determinista, visitante anónimo sin roles, etapa del pipeline
+  (`TestStageWritesArtifacts`) y funciones de rutas y contenido.
+- Extra I (`internal/explore/chrome`, Chromium real sobre `httptest`): elementos desde el árbol de
+  accesibilidad con selector y caja, POST y redirección del login, aislamiento de cookies entre
+  pestañas, huella igual para páginas que solo difieren en datos, 500, error de JavaScript, petición
+  fallida, pantalla en blanco y tiempo agotado.
+- Extra A (`internal/cli` `TestGenerateExploresAndSavesModel`): `generate` sobre F-DEMO de punta a
+  punta (ingest, execution, seed, explore, model); 7 pantallas, 7 estados, 67 elementos, 10 campos,
+  82 transiciones; el modelo carga y verifica sus evidencias; no queda ningún contenedor.
+- Las A corren con el navegador en contenedor (como en CI) y con el Chromium local; las dos pasan.
+- JSON: `pruebas/HU-EXP-01.json`, `HU-EXP-05.json`, `HU-EXP-06.json`, `HU-EXP-09.json` y
+  `HU-DAT-04.json` (T-DAT-04.2).
+
+## Paquetes y archivos
+
+- `internal/explore/`: `doc.go`, `explore.go` (interfaces, tipos de entrada, `New`), `page.go`
+  (página y elementos), `report.go` (reporte y registros de red), `crawl.go` (recorrido por rol),
+  `login.go`, `visit.go`, `routes.go` (patrones, exclusión, enlaces), `content.go`, `record.go` y
+  `finish.go` (entidades y afirmaciones del modelo), `result.go` (estado de rutas y cobertura),
+  `stage.go` (etapa `explore`); pruebas U, `acceptance_*_test.go`.
+- `internal/explore/chrome/`: `chrome.go` (`Browser`, pestañas), `events.go` (red, excepciones y
+  diálogos por CDP), `snapshot.go` y `scripts.go` (árbol de accesibilidad, descripción de elementos,
+  texto, huella), `launch.go` (lanzadores local y en contenedor); `integration_test.go`.
+- `internal/explore/chrome/chrometest/`: elige el navegador de las pruebas I y A.
+- `internal/explore/exploretest/`: sitio grabado con forma de F-DEMO y lanzador simulado.
+- `internal/cli/modelstage.go`: etapa `model`; `generator.go` y `cmd/camtidev/main.go` la conectan.
+- `testdata/fixtures/f-demo/`: `server.js`, `lib/data.js`, `lib/views.js`, `public/`, `package.json`,
+  `package-lock.json`, `.camtidev/config.yml`, `README.md`.
+
+## API exportada
+
+- `Explorer.Explore(ctx, Input) (*Result, error)`; `Crawler` y `New(Deps{Browser, Clock, Logger})`.
+- `Browser.Open(ctx) (Tab, error)`; `Tab.Visit`, `Tab.Submit(ctx, []Fill, submit)`, `Tab.Close`.
+- `Launcher.Launch(ctx, Target) (Session, error)`; `Session` (navegador con `BaseURL` y `Close`);
+  `Target{HostURL, Network, InternalURL}`; `TargetOf(sys, recipe)`.
+- `Input{AnalysisKey, BaseURL, Roles, Routes, Exclude, LoginPath, Limits}`, `Role`, `Limits`, `Clock`.
+- `Page`, `Element`, `Box`, `Request`, `Fill`.
+- `Result{Model, Report, Screenshots, Network}`; `Report{Logins, Routes, Coverage, Excluded, Content,
+  States, Visits, Stopped, Pending}`, `Login`, `RouteReport`, `Coverage`, `Content`, `Problem`,
+  `NetworkRecord`, `EncodeRecord`; enumeraciones `ProblemKind`, `RouteStatus` (`functional`, `error`,
+  `unreachable`), `Access`, `StopMaxStates`, `StopTimeout`, `AnonymousRole`.
+- `NewStage(StageOptions{Launcher, Exclude, Limits, Clock})`: etapa `explore`; entradas
+  `execution/system.json`, `execution/recipe.yml`, `seed/users.json`; salidas `model-input.json`,
+  `evidence/`, `evidence-index.json`, `report.json`. `Write(ctx, dir, res)`; `InputArtifact`,
+  `EvidenceArtifact`, `IndexArtifact`, `ReportArtifact`.
+- Errores: `ErrInvalidInput`, `ErrBrowser` (la CLI lo traduce con `cli.error.browser_failed`).
+- `chrome`: `NewBrowser(allocCtx, Options)`, `Options{PageTimeout, Quiet, Settle}`, `LocalLauncher`,
+  `ContainerLauncher`, `Launched`, `Image` (headless-shell 156.0.8078.12 por digest),
+  `EnvTestChromium`.
+
+## Integraciones
+
+- `execution`: `LoadSystem` y la receta dan URL del host, proyecto (red `<proyecto>_default`),
+  servicio web y puerto del contenedor.
+- `seed`: `users.json` da el primer usuario de cada rol, con la contraseña generada o declarada.
+- `model`: IDs por clave natural, `Claim` con origen `sandbox`; capturas por ID de estado con su hash
+  en `evidence-index.json` (D-06); registros de red con hash. Prueba: `TestEXP_ModelHasScreensRolesTransitions`,
+  `TestStageWritesArtifacts` (`VerifyEvidence`) y la A de `generate`.
+- `cli`: `GeneratorDeps.Launcher`; con él, `generate` agrega `explore` y `model` después de `seed`;
+  el sandbox sigue arriba durante la exploración y se detiene al final; el navegador se detiene antes.
+  `config.yml` aporta `exclude_paths` y `explore.max_states`/`timeout_minutes`.
+- `go.mod`: `github.com/chromedp/chromedp v0.21.0` (2026-10-11) y `github.com/chromedp/cdproto
+  v0.157.8` (2026-10-05), más su dependencia `github.com/go-json-experiment/json`.
+
+## Decisiones dentro del margen
+
+- **Navegador:** producción usa `chromedp/headless-shell` fijado por digest en la red del sandbox, con
+  el puerto de DevTools publicado solo en `127.0.0.1` y el asignador remoto. Las pruebas usan el
+  Chromium local si `CAMTIDEV_TEST_CHROMIUM` está definida (sesión) y el contenedor si no (CI); las
+  pruebas sobre `httptest` ponen el contenedor en la red `host`.
+- **Nombre del servicio:** Chromium fuerza HTTPS en nombres bajo un TLD con HSTS precargado (un
+  servicio `app` cae en `.app`), así que el lanzador resuelve el servicio a su IP dentro de la red
+  (`getent` en el contenedor del navegador) y además desactiva `HttpsUpgrades`.
+- **Rutas conocidas:** las que alcanza un enlace o el login, más las declaradas en `Input.Routes`. Sin
+  el análisis (HU-ANA fuera del MVP), `generate` no declara rutas, así que «inaccesible» solo aparece
+  cuando otra fuente las declara (en las pruebas, F-INC con `/oculta`).
+- **Patrones:** un segmento numérico, UUID o hexadecimal largo es `{id}`; se visita una muestra por
+  patrón (la primera encontrada). Así el detalle de 20 clientes es una ruta.
+- **Acceso:** 401, 403, 404 o redirección a otra ruta (por ejemplo, al login) es «denegado»; se visita
+  con cada rol toda ruta conocida. La cobertura es rutas visitadas sobre conocidas, por rol.
+- **Login:** campo de contraseña, campo de usuario anterior en el mismo formulario y botón de envío
+  de ese formulario; solo desde la lista de elementos. Éxito: estado < 400, sin campo de contraseña y
+  sin fallos. Los enlaces de cierre de sesión no se siguen; el cierre por formulario no se pulsa.
+- **Acciones ejecutadas:** visitas y el envío del login. No se envían formularios ni se pulsan
+  botones (HU-EXP-03/04 fuera del MVP); por eso T-EXP-06.3 se verifica con el POST del login.
+- **Estados:** uno por pantalla y huella (SHA-256 de roles estructurales y rol + nombre de controles;
+  sin textos, enlaces ni valores). Modales y pestañas no se abren (HU-EXP-02).
+- **Fallos (CA-EXP-05.1):** 5xx del documento, excepción no capturada, petición fallida o con 5xx,
+  árbol sin texto ni controles tras la carga y tiempo agotado (20 s por página).
+- **Evidencia determinista:** las URL de la red se guardan relativas al sistema y el ID de petición es
+  hash de rol, acción, orden y petición, así el modelo no depende del host ni de los IDs de Chromium.
+- **Contenido como dato:** el texto de la página (incluido el oculto) solo se lee; el que se dirige a
+  una IA se guarda en el reporte y como hecho `content:instruction:<n>` de la pantalla.
+- **Hechos del modelo:** pantalla `title`, `roles`, `tech_status`, `explore_status`, `access:<rol>`,
+  `error:<tipo>`; estado `observed_by:<rol>`; campo `type`, `required`, `rule:*` desde atributos HTML;
+  acción `request:<rol>:<método> <ruta>`. Un predicado por valor, para no crear discrepancias falsas.
+- **Sin roles en `config.yml`:** una visita anónima con el rol `anonymous`.
+- **Etapa `model`** en `internal/cli` (el paquete `model` no puede importar `pipeline`): construye,
+  guarda, copia las evidencias y ejecuta `VerifyEvidence`.
+
+## Problemas encontrados
+
+- El orden de los eventos de CDP entre iteradores distintos no está garantizado: una respuesta podía
+  llegar antes que su petición y el POST del login quedaba sin estado. Se registran respuestas y
+  finales tempranos por petición y URL.
+- Tras un clic sin navegación inmediata la espera terminaba antes de que empezara la petición; ahora
+  el silencio de red se cuenta desde el fin de la acción.
+- Reanudación: si `execution` se reutiliza de una corrida anterior (artefactos válidos), el sistema no
+  está levantado y `explore` falla si no se reutiliza también. Es del orquestador (las etapas con
+  efectos vivos no se marcan); queda anotado, sin cambiar `pipeline`.
+- F-LAR (BL-001) y F-RS (BL-002) no se construyen en la sesión: sus variantes de T-DAT-04.2 están
+  escritas y corren en CI.

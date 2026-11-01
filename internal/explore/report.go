@@ -1,0 +1,152 @@
+package explore
+
+import (
+	"encoding/json"
+	"fmt"
+	"strconv"
+
+	"github.com/camtordev/camtidev/internal/model"
+)
+
+// ProblemKind is a kind of technical failure (CA-EXP-05.1).
+type ProblemKind string
+
+// Kinds of technical failure.
+const (
+	ProblemServerError   ProblemKind = "server_error"   // ProblemServerError is a 5xx main response.
+	ProblemJSError       ProblemKind = "js_error"       // ProblemJSError is an uncaught JavaScript error.
+	ProblemFailedRequest ProblemKind = "failed_request" // ProblemFailedRequest is a failed request.
+	ProblemBlank         ProblemKind = "blank"          // ProblemBlank is an empty screen after the load.
+	ProblemTimeout       ProblemKind = "timeout"        // ProblemTimeout is a load beyond the limit.
+)
+
+// RouteStatus is the result of a route after the exploration.
+type RouteStatus string
+
+// Route statuses: "funcional", "con errores" and "inaccesible" of the specification.
+const (
+	// StatusFunctional is a route without technical failures (CA-EXP-05.3).
+	StatusFunctional RouteStatus = "functional"
+	// StatusError is a route with a technical failure, with its evidence (CA-EXP-05.1).
+	StatusError RouteStatus = "error"
+	// StatusUnreachable is a declared route that no link of the interface reaches (CA-EXP-05.2).
+	StatusUnreachable RouteStatus = "unreachable"
+)
+
+// Access is the result of visiting a route with a role.
+type Access string
+
+// Access values.
+const (
+	// AccessAllowed means the route answered for the role.
+	AccessAllowed Access = "allowed"
+	// AccessDenied means 401, 403, 404 or a redirect to the login form.
+	AccessDenied Access = "denied"
+)
+
+// Stop reasons of an exploration that did not finish its work.
+const (
+	StopMaxStates = "max_states" // StopMaxStates means the state limit was reached.
+	StopTimeout   = "timeout"    // StopTimeout means the time limit was reached.
+)
+
+// Problem is one technical failure with its evidence.
+type Problem struct {
+	Kind   ProblemKind `json:"kind"`
+	Detail string      `json:"detail,omitempty"`
+	// Role is the role that saw it.
+	Role string `json:"role,omitempty"`
+	// Evidence are the IDs of the evidence files: a state ID (screenshot) or a request ID.
+	Evidence []string `json:"evidence,omitempty"`
+}
+
+// Login is the result of the login of one role (CA-EXP-01.1, CA-DAT-04.2).
+type Login struct {
+	Role  string `json:"role"`
+	Login string `json:"login"`
+	OK    bool   `json:"ok"`
+	// URL is the page the login ended on.
+	URL   string `json:"url,omitempty"`
+	Error string `json:"error,omitempty"`
+}
+
+// RouteReport is the result of one known route.
+type RouteReport struct {
+	// Route is the route pattern, e.g. "/clientes/{id}".
+	Route string `json:"route"`
+	// Sample is the concrete path that was visited.
+	Sample string `json:"sample"`
+	// Declared is true for a route of Input.Routes; Linked for one a link of the interface reaches.
+	Declared bool `json:"declared,omitempty"`
+	Linked   bool `json:"linked"`
+	// Access is the access of each role that visited it.
+	Access map[string]Access `json:"access"`
+	// Status is the classification of CA-EXP-05.
+	Status   RouteStatus `json:"status"`
+	Problems []Problem   `json:"problems,omitempty"`
+}
+
+// Coverage is the share of known routes a role visited (CA-EXP-01.3).
+type Coverage struct {
+	Role    string `json:"role"`
+	Known   int    `json:"known"`
+	Reached int    `json:"reached"`
+	// Percent is Reached over Known, rounded down; 100 when there is no known route.
+	Percent int `json:"percent"`
+}
+
+// Content is text of the application addressed to an AI, recorded as content and never followed
+// (CA-EXP-09.1).
+type Content struct {
+	Route string `json:"route"`
+	Text  string `json:"text"`
+}
+
+// Report is the summary of an exploration.
+type Report struct {
+	Logins   []Login       `json:"logins"`
+	Routes   []RouteReport `json:"routes"`
+	Coverage []Coverage    `json:"coverage"`
+	// Excluded are the links skipped because of exclude_paths (CA-EXP-01.4).
+	Excluded []string  `json:"excluded,omitempty"`
+	Content  []Content `json:"content,omitempty"`
+	// States is the number of distinct states recorded.
+	States int `json:"states"`
+	// Visits is the number of page loads, the login included.
+	Visits int `json:"visits"`
+	// Stopped is StopMaxStates or StopTimeout when a limit cut the run, with the routes left.
+	Stopped string   `json:"stopped,omitempty"`
+	Pending []string `json:"pending,omitempty"`
+}
+
+// NetworkRecord is one request saved as evidence/network/<ID>.json.
+type NetworkRecord struct {
+	ID      string  `json:"id"`
+	Role    string  `json:"role"`
+	Action  string  `json:"action"`
+	Request Request `json:"request"`
+}
+
+// EncodeRecord returns the bytes of the network/<ID>.json file of a record; its hash is the hash
+// of the evidence.
+func EncodeRecord(rec NetworkRecord) ([]byte, error) {
+	data, err := json.MarshalIndent(rec, "", "  ")
+	if err != nil {
+		return nil, fmt.Errorf("explore: encode request %s: %w", rec.ID, err)
+	}
+	return append(data, '\n'), nil
+}
+
+// Result is the output of an exploration.
+type Result struct {
+	// Model has the entities and claims for the model Builder.
+	Model model.Input
+	// Report has the logins, routes, coverage and content.
+	Report Report
+	// Screenshots maps each state ID to its PNG capture.
+	Screenshots map[string][]byte
+	// Network maps each request ID to its record.
+	Network map[string]NetworkRecord
+}
+
+func statusText(code int) string { return "HTTP " + strconv.Itoa(code) }

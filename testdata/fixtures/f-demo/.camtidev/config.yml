@@ -1,0 +1,18 @@
+version: 1
+language: es
+# The LLM is not used by generate in the reduced MVP; the key goes only in ANTHROPIC_API_KEY.
+llm:
+  provider: anthropic
+  model: claude-sonnet-4-5
+roles:
+  - name: admin
+    users:
+      - login: admin@f-demo.test
+        password: demo-admin
+  - name: staff
+    users:
+      - login: staff@f-demo.test
+        password: demo-staff
+explore:
+  max_states: 60
+  timeout_minutes: 10
