@@ -21,8 +21,9 @@ y luego, en cada hito, solo los archivos que necesitas:
 
 ## Orden de trabajo
 
-1. **H0 — Prototipo P1** (sección Fase 0), en el repositorio separado `camtidev-spikes`. Si P1 no cumple
-   su criterio de éxito, **detente** y reporta; no se empieza el producto.
+1. **H0 — Prototipo P1** (sección Fase 0), en `spikes/p1/` dentro de este repositorio, como módulo Go
+   propio y desechable que el producto nunca importa. Si P1 no cumple su criterio de éxito, **detente**
+   y reporta; no se empieza el producto.
 2. **H1 a H10** en el orden del plan de entrega. Trabajo continuo: no esperes aprobación entre hitos.
 3. Por cada historia: implementa, escribe sus pruebas con los IDs de la especificación
    (`T-XXX-NN.n`), ejecuta sus pruebas U, I y A y la suite completa del módulo.
@@ -42,6 +43,7 @@ Solo te detienes si P1 falla o si no queda trabajo independiente de un bloqueo a
 - **Reglas de dependencia** (hay una prueba automática que las verifica):
   - `cmd/camtidev-replica` solo depende de `replica`, `agent`, `model`, `llm`, `telemetry` y `config`.
   - Ningún paquete fuera de `ee/` importa `ee/`.
+  - Ningún paquete del producto importa `spikes/`.
   - `model` no importa ningún otro módulo de dominio.
 - **Idioma:** código, identificadores, nombres de archivo y commits en inglés. Bitácora y
   documentación en español.

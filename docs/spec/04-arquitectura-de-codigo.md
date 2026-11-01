@@ -34,6 +34,7 @@ camtidev/
 ├── web/widget/       # widget TypeScript + Preact
 ├── i18n/             # traducciones es/en
 ├── testdata/fixtures/ # F-LAR, F-RS, F-CMP...
+├── spikes/p1/        # prototipo P1 (Fase 0): módulo Go propio y desechable
 └── docs/             # documentación es/en
 ```
 
@@ -41,6 +42,7 @@ camtidev/
 
 - `cmd/camtidev-replica` solo depende de `replica`, `agent`, `model`, `llm`, `telemetry` y `config`.
 - Ningún paquete fuera de `ee/` importa `ee/`.
+- Ningún paquete del producto importa `spikes/`.
 - `model` no importa ningún otro módulo de dominio.
 
 ### Interfaces entre módulos
