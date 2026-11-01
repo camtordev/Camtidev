@@ -72,8 +72,14 @@ func (b Builder) Build(ctx context.Context, dir, image string, env map[string]st
 			return b.finish(image, &log, err)
 		}
 	}
+	// Railpack exposes --env values to build steps as BuildKit secrets with the same name.
+	var secretEnv []string
+	for _, k := range sortedKeys(env) {
+		buildArgs = append(buildArgs, "--secret", "id="+k+",env="+k)
+		secretEnv = append(secretEnv, k+"="+env[k])
+	}
 	buildArgs = append(buildArgs, dir)
-	if err := run(ctx, &log, "docker", buildArgs...); err != nil {
+	if err := runEnv(ctx, &log, secretEnv, "docker", buildArgs...); err != nil {
 		return b.finish(image, &log, fmt.Errorf("docker buildx build: %w", err))
 	}
 	return b.finish(image, &log, nil)
@@ -92,8 +98,15 @@ func (b Builder) bin() string {
 }
 
 func run(ctx context.Context, log *bytes.Buffer, name string, args ...string) error {
+	return runEnv(ctx, log, nil, name, args...)
+}
+
+func runEnv(ctx context.Context, log *bytes.Buffer, env []string, name string, args ...string) error {
 	fmt.Fprintf(log, "$ %s %s\n", name, strings.Join(args, " "))
 	cmd := exec.CommandContext(ctx, name, args...)
+	if len(env) > 0 {
+		cmd.Env = append(os.Environ(), env...)
+	}
 	cmd.Stdout = log
 	cmd.Stderr = log
 	return cmd.Run()

@@ -10,7 +10,10 @@ import (
 	"fmt"
 	"log/slog"
 	"path/filepath"
+	"strings"
 	"time"
+
+	"go.yaml.in/yaml/v3"
 
 	"github.com/camtordev/camtidev/spikes/p1/internal/assist"
 	"github.com/camtordev/camtidev/spikes/p1/internal/detect"
@@ -133,7 +136,10 @@ func (c Cascade) buildAndStart(ctx context.Context, runner sandbox.Runner, rc *r
 			}
 		}
 		if c.Repairer == nil || iteration >= c.MaxIterations {
-			return fmt.Errorf("cascade exhausted after %d repair iterations: %s", iteration, tail(failure, 2000))
+			if retry, err := c.askBuildEnv(rc, failure); err != nil || !retry {
+				return fmt.Errorf("cascade exhausted after %d repair iterations: %s", iteration, tail(failure, 2000))
+			}
+			continue
 		}
 		out.UsedLLM = true
 		out.Iterations++
@@ -201,4 +207,53 @@ func tail(s string, n int) string {
 		return s
 	}
 	return s[len(s)-n:]
+}
+
+// askBuildEnv is the assisted-flow fallback for a failed build: it shows the error and asks the dev for
+// Railpack variables (YAML map per component, or "none"). It returns true when there is something to retry.
+func (c Cascade) askBuildEnv(rc *recipe.Recipe, failure string) (bool, error) {
+	if !strings.HasPrefix(failure, "build ") {
+		return false, nil
+	}
+	name := strings.SplitN(strings.TrimPrefix(failure, "build "), ":", 2)[0]
+	id := "railpack.env." + name
+	if _, asked := rc.Answers[id]; asked {
+		return false, nil
+	}
+	answer, err := c.Asker.Ask(assist.Question{ID: id,
+		Text: fmt.Sprintf("La construcción de %s falló. ¿Qué variables de entorno de construcción necesita? "+
+			"Responde con un mapa YAML (VARIABLE: valor) o con 'none'.", name),
+		Reason: lastLine(failure)})
+	if err != nil {
+		return false, err
+	}
+	rc.Answers[id] = answer
+	if strings.TrimSpace(answer) == "none" {
+		return false, nil
+	}
+	vars := map[string]string{}
+	if err := yaml.Unmarshal([]byte(answer), &vars); err != nil {
+		return false, fmt.Errorf("answer %s is not a YAML map: %w", id, err)
+	}
+	for i := range rc.Components {
+		if rc.Components[i].Name == name {
+			if rc.Components[i].RailpackEnv == nil {
+				rc.Components[i].RailpackEnv = map[string]string{}
+			}
+			for k, v := range vars {
+				rc.Components[i].RailpackEnv[k] = v
+			}
+		}
+	}
+	return true, nil
+}
+
+func lastLine(s string) string {
+	lines := strings.Split(strings.TrimSpace(s), "\n")
+	for i := len(lines) - 1; i >= 0; i-- {
+		if l := strings.TrimSpace(lines[i]); l != "" && !strings.HasPrefix(l, "-") {
+			return l
+		}
+	}
+	return ""
 }
