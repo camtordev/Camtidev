@@ -1,0 +1,18 @@
+[
+  {
+    "id": "T-LLM-03.1",
+    "ca": "CA-LLM-03.1",
+    "tipo": "I",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestLLM03_1_BudgetCut: --- PASS; corte con BudgetError etapa 'explore' y ErrBudgetExceeded; el código de salida 3 lo asigna la CLI (HU-CLI-05) y se verifica allí"
+  },
+  {
+    "id": "T-LLM-03.2",
+    "ca": "CA-LLM-03.2",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestLLM03_2_ExactSum: --- PASS"
+  }
+]

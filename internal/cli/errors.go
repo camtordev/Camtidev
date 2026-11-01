@@ -3,6 +3,8 @@ package cli
 import (
 	"errors"
 	"fmt"
+
+	"github.com/camtordev/camtidev/internal/llm"
 )
 
 // UserError carries a translatable message for an error shown to the dev. Its cause, reachable
@@ -40,7 +42,7 @@ func (a *App) message(lang string, err error) string {
 		return a.tr.T(lang, ue.Key, ue.Args...)
 	}
 	switch {
-	case errors.Is(err, ErrBudgetExhausted):
+	case errors.Is(err, ErrBudgetExhausted), errors.Is(err, llm.ErrBudgetExceeded):
 		return a.tr.T(lang, keyErrorBudget, err.Error())
 	case errors.Is(err, ErrTargetSystem):
 		return a.tr.T(lang, keyErrorTarget, err.Error())

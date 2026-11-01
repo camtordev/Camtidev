@@ -12,7 +12,7 @@ que se hizo, cómo se verificó y qué quedó bloqueado.
 | Hito | Estado | Historias completadas | Pruebas | Bloqueos abiertos |
 | --- | --- | --- | --- | --- |
 | H0 — Prototipo P1 | En curso (1 de 4 proyectos) | — | — | — |
-| H1 — Fundaciones | Pendiente | — | — | — |
+| H1 — Fundaciones | Hecho (base del MVP reducido, D-09) | HU-LLM-01 a 05, HU-ORQ-04, HU-OBS-02, HU-OBS-03, HU-CLI-05 (parcial), HU-CLI-06; T-COD-01 | U e I en verde; diferidas por D-04: T-ORQ-01.1, 01.2, 02.1, 03.1, 03.2, T-OBS-01.1, 01.2, T-CLI-05.2 | — |
 | H2 — Entrada del proyecto | Pendiente | — | — | — |
 | H3 — Modelo del sistema | Pendiente | — | — | — |
 | H4 — Análisis estático | Pendiente | — | — | — |

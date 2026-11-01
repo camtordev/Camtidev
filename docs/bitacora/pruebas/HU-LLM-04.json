@@ -1,0 +1,26 @@
+[
+  {
+    "id": "T-LLM-04.1",
+    "ca": "CA-LLM-04.1",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestLLM04_1_RateLimitThenSuccess: --- PASS"
+  },
+  {
+    "id": "T-LLM-04.2",
+    "ca": "CA-LLM-04.2",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestLLM04_2_TimeoutRetried: --- PASS"
+  },
+  {
+    "id": "T-LLM-04.3",
+    "ca": "CA-LLM-04.3",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestLLM04_3_AlwaysUnavailable: --- PASS"
+  }
+]

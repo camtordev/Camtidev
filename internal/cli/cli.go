@@ -9,6 +9,8 @@ import (
 
 	"github.com/camtordev/camtidev/internal/pipeline"
 	"github.com/camtordev/camtidev/internal/telemetry"
+
+	"github.com/camtordev/camtidev/internal/llm"
 )
 
 // ExitCode is a documented process exit code (CA-CLI-05.2).
@@ -124,7 +126,7 @@ func ExitCodeFor(err error) ExitCode {
 	switch {
 	case err == nil:
 		return ExitOK
-	case errors.Is(err, ErrBudgetExhausted):
+	case errors.Is(err, ErrBudgetExhausted), errors.Is(err, llm.ErrBudgetExceeded):
 		return ExitBudgetExhausted
 	case errors.Is(err, ErrTargetSystem):
 		return ExitTargetSystem
