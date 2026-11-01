@@ -1,0 +1,16 @@
+# Proyectos de P1 (Fase 0). Se referencian por URL o ruta y commit; nunca se copian a este repo.
+projects:
+  - name: peliculas
+    url: https://github.com/Rodrigo-Ux2/Ontologia_peliculas_terror
+    ref: 06b8acdcf528754b995631bdd348344911c53243
+    stack: Express + TypeScript (backend/) con Apache Jena Fuseki y SPARQL
+  # Pendientes: el dev entregará URL y commit de cada uno.
+  - name: react-spring
+    url: ""
+    ref: ""
+  - name: laravel
+    url: ""
+    ref: ""
+  - name: incompleto
+    url: ""
+    ref: ""

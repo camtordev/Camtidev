@@ -23,6 +23,17 @@ que se hizo, cómo se verificó y qué quedó bloqueado.
 | H9 — Regeneración | Pendiente | — | — | — |
 | H10 — Validación con proyectos reales | Pendiente | — | — | — |
 
+## H0 — avance de P1
+
+- Esqueleto de `spikes/p1/` (módulo Go propio): materialización sin tocar el repo original, clave de
+  análisis, detección de stack, receta con hash de lockfiles, arranque con Docker Compose, verificación de
+  salud (sin 5xx), Railpack (`prepare` + `docker buildx build`), flujo asistido e informe `report.json`.
+- Corrida en seco sobre `peliculas` (`06b8acd`): detecta `backend` (TypeScript, Express, npm, puerto 4000) y
+  pregunta por `FUSEKI_URL`, un servicio que no declara ninguna dependencia. El repo original queda sin
+  cambios.
+- Pendiente: Railpack no está instalado en esta sesión (falta permiso para descargar y ejecutar su
+  binario), el agente de reparación (necesita `CAMTIDEV_LLM_KEY`) y los otros tres proyectos.
+
 ## Pruebas diferidas (D-04)
 
 | Prueba | Hito de la historia | Se ejecuta al cerrar | Motivo |

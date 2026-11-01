@@ -1,0 +1,9 @@
+# Configuración de P1. La API key nunca va aquí: solo el nombre de la variable de entorno.
+llm:
+  provider: anthropic
+  model: ""       # modelo potente; lo elige el dev
+  fast_model: ""  # opcional; si falta se usa model
+  api_key_env: CAMTIDEV_LLM_KEY
+railpack:
+  binary: railpack
+max_repair_iterations: 5
