@@ -1,0 +1,26 @@
+[
+  {
+    "id": "T-COD-01.1",
+    "ca": "Reglas de código: límites de .golangci.yml (la sección no numera criterios)",
+    "tipo": "U",
+    "resultado": "parcial",
+    "duracion_ms": 2864,
+    "evidencia": "Local (2026-11-01, golangci-lint v2.15.0): `golangci-lint run ./...` -> \"0 issues.\", con el aviso \"typechecking error: no non-test Go files in internal/cli\" porque internal/cli lo está escribiendo otro agente en paralelo (internal/llm tampoco compila aún: undefined newAnthropic/newOpenAI). `golangci-lint run ./internal/archtest/...` -> \"0 issues.\" La ejecución que cuenta es el job `lint` de .github/workflows/ci.yml (golangci-lint-action@v8, version v2.15.0, args ./...), que aún no corrió porque no se ha hecho push."
+  },
+  {
+    "id": "T-COD-01.2",
+    "ca": "Reglas de código: archivos .ts, .tsx y .yaml de 500 líneas como máximo fuera de testdata/",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 30,
+    "evidencia": "go test -count=1 ./internal/archtest/ -> ok. TestFileLengthOverLimitFails (7 casos T-COD-01.2/*: .ts, .tsx, .yaml y .yml de 501 líneas, líneas en blanco y de comentario contadas, última línea sin salto contada, 'testdata' en el nombre del archivo no excluye) genera un árbol temporal y comprueba que la verificación del repositorio (verifyFileLengths) falla exactamente una vez con la ruta del archivo. TestFileLengthWithinRulePasses (7 casos T-COD-01.2/*): 500 líneas pasan; testdata/ (también anidado), schemas/, spikes/ y node_modules/ excluidos; .js no se cuenta. TestRepositoryFileLengths sobre el repo real: sin incidencias. Mutación (límite 500 -> 501) hace fallar los 7 casos."
+  },
+  {
+    "id": "T-COD-01.3",
+    "ca": "Reglas de código: el código generado queda fuera del límite",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 1,
+    "evidencia": "go test -count=1 ./internal/archtest/ -> ok. TestFileLengthWithinRulePasses/T-COD-01.3/{generated-ts, generated-yaml-after-license-comment, generated-tsx-in-block-comment}: archivos de 800 líneas con cabecera `Code generated ... DO NOT EDIT.` (//, # y /* */) -> sin incidencias. TestIsGenerated (6 casos T-COD-01.3/*) y TestCheckFileLengthsMarkerAfterCodeStillCounted: la marca solo vale en el bloque inicial de comentarios; tras código, sin 'DO NOT EDIT.' o fuera de un comentario el archivo se cuenta (501 líneas -> incidencia)."
+  }
+]
