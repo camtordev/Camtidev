@@ -127,7 +127,7 @@ Reglas de código (`docs/spec/05-reglas-de-codigo.md`): ✅ T-COD-01.1 (golangci
 | HU | Estado | Pruebas |
 | --- | --- | --- |
 | HU-CLI-01 Configurar el LLM | **Parcial**: solo CA-01.7 (fast_model). `llm.Client.Validate` existe pero la CLI no valida key/modelo antes de iniciar etapas | ✅ T-CLI-01.7; ❌ 01.1–01.6 |
-| HU-CLI-02 Repo remoto | **Pendiente** (fuera del MVP) | ❌ 02.1–02.5 (I, servidor git local, F-PRV) |
+| HU-CLI-02 Repo remoto | **Pendiente** | ❌ 02.1–02.5 (I, servidor git local, F-PRV) |
 | HU-CLI-03 Proyecto local | Hecha | ✅ 03.1–03.4 |
 | HU-CLI-04 config.yml | Hecha | ⏸ 04.1 (plan de exploración), ✅ 04.2–04.4 |
 | HU-CLI-05 Comandos y salida | Hecha; `init`, `review`, `package` son stubs (error "no implementado", código 1) | ✅ 05.1, ⏸ 05.2 (A), ✅ 05.3, ✅ 05.4 |
@@ -320,7 +320,7 @@ en `/etc/docker/daemon.json`), Go ≥ 1.26, git, Railpack 0.43.0 en el PATH, Nod
    commit local (se restauró con `git reset --soft` al remoto antes de subir); el clon completo de Composer
    llenó el disco (~20 GB).
 
-## 8. Qué hacer a continuación (orden recomendado)
+## 8. Qué hacer a continuación (orden recomendado; el plan detallado por módulo está en `docs/plan-de-implementacion.md`)
 
 Con D-14 todo lo listado aquí es parte del MVP. Los puntos 1–5 cierran lo construido; del 6 en adelante,
 seguir el orden de hitos del plan (H2 → H10) completando las historias pendientes de cada uno.

@@ -9,6 +9,7 @@ La especificación completa está en `docs/spec/` y es la **fuente de verdad**. 
 resume cómo trabajar; ante cualquier duda, manda la especificación.
 
 **Para continuar el trabajo, lee primero `docs/estado-del-proyecto.md`** (qué está hecho, qué falló y qué falta).
+El plan detallado por módulo, con diseño, conexiones y pruebas, está en `docs/plan-de-implementacion.md`.
 
 ## Cómo leer la especificación
 
