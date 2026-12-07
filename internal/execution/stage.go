@@ -62,9 +62,9 @@ func (s *Stage) Inputs() []pipeline.ArtifactRef {
 	return []pipeline.ArtifactRef{ingest.SourceArtifact()}
 }
 
-// Outputs returns recipe.yml, system.json and report.json.
+// Outputs returns recipe.yml, system.json, report.json and pending.json.
 func (s *Stage) Outputs() []pipeline.ArtifactRef {
-	return []pipeline.ArtifactRef{RecipeArtifact(), SystemArtifact(), ReportArtifact()}
+	return []pipeline.ArtifactRef{RecipeArtifact(), SystemArtifact(), ReportArtifact(), PendingArtifact()}
 }
 
 // Run prepares and starts the system of the ingested source.

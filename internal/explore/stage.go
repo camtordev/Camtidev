@@ -133,6 +133,8 @@ func TargetOf(sys *execution.System, rc recipe.Recipe) Target {
 	port := 0
 	if rc.Compose != nil {
 		port = rc.Compose.Port
+	} else if rc.Gateway != nil && sys.Web == recipe.GatewayName {
+		port = rc.Gateway.Port
 	} else if c, ok := rc.Component(sys.Web); ok {
 		port = c.Port
 	}

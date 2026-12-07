@@ -96,6 +96,9 @@ type Component struct {
 	Port      int               `yaml:"port" json:"port"`
 	Env       map[string]string `yaml:"env,omitempty" json:"env,omitempty"`
 	BuildEnv  map[string]string `yaml:"build_env,omitempty" json:"build_env,omitempty"`
+	// StripOrigins are origins removed from the compiled files after the build, so a frontend calls its API on
+	// its own origin (HU-EJE-08): the marker of the API variable or a URL hardcoded in the code.
+	StripOrigins []string `yaml:"strip_origins,omitempty" json:"strip_origins,omitempty"`
 }
 
 // ServiceKind classifies a service.
@@ -209,6 +212,7 @@ func (r Recipe) Clone() Recipe {
 	for i, c := range r.Components {
 		c.Env = maps.Clone(c.Env)
 		c.BuildEnv = maps.Clone(c.BuildEnv)
+		c.StripOrigins = slices.Clone(c.StripOrigins)
 		out.Components[i] = c
 	}
 	if r.Gateway != nil {

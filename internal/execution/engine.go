@@ -71,6 +71,9 @@ func (e *Engine) Prepare(ctx context.Context, p Project) (*Plan, error) {
 	if err := recipe.Save(filepath.Join(p.WorkDir, recipe.FileName), res.Recipe); err != nil {
 		return nil, err
 	}
+	if err := writePending(p.WorkDir, res.Recipe); err != nil {
+		return nil, err
+	}
 	sys := newSystem(e.target(p), res.Recipe, res.Running, e.deps.Commander)
 	e.mu.Lock()
 	e.running[sys.Project] = sys

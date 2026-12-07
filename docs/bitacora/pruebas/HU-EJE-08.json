@@ -1,0 +1,26 @@
+[
+  {
+    "id": "T-EJE-08.1",
+    "ca": "08.1",
+    "tipo": "I",
+    "resultado": "pasa",
+    "duracion_ms": 23900,
+    "evidencia": "TestEJE08_1_SPAReachesBackendThroughGateway sobre f-split (la spec nombra F-RS: Maven no corre en la nube, BL-002)"
+  },
+  {
+    "id": "T-EJE-08.2",
+    "ca": "08.2",
+    "tipo": "I",
+    "resultado": "pasa",
+    "duracion_ms": 23300,
+    "evidencia": "TestEJE08_2_NoCORSErrorsInTheBrowser sobre f-split con Chromium local; variante F-RS por confirmar"
+  },
+  {
+    "id": "T-EJE-08.3",
+    "ca": "08.3",
+    "tipo": "I",
+    "resultado": "pasa",
+    "duracion_ms": 27300,
+    "evidencia": "TestEJE08_3_HardcodedAPIURLIsReplaced: variante de f-split con la URL fija; pending.json con hardcoded_api_url"
+  }
+]

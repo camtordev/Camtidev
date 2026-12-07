@@ -47,7 +47,8 @@
           "command": {"description": "Start command that replaces the image default.", "type": "string"},
           "port": {"description": "Port the component listens on inside its container.", "$ref": "#/$defs/port"},
           "env": {"description": "Runtime variables; they win over the generated environment.", "$ref": "#/$defs/env"},
-          "build_env": {"description": "Railpack variables passed to the build.", "$ref": "#/$defs/env"}
+          "build_env": {"description": "Railpack variables passed to the build.", "$ref": "#/$defs/env"},
+          "strip_origins": {"description": "Origins removed from the compiled files after the build, so the frontend calls its API on its own origin (HU-EJE-08).", "type": "array", "items": {"type": "string", "pattern": "^https?://[^'\\s]+$"}}
         }
       }
     },

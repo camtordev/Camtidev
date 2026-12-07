@@ -129,7 +129,7 @@ func (s *Sandbox) Build(ctx context.Context, t Target, rc recipe.Recipe) error {
 	for _, c := range rc.Components {
 		s.log.InfoContext(ctx, "building component", "component", c.Name, "image", c.Image)
 		out, err := s.builder.Build(ctx, BuildRequest{Dir: filepath.Join(t.SrcDir, c.Path), Image: c.Image,
-			Env: c.BuildEnv, WorkDir: filepath.Join(t.WorkDir, "build", c.Name)})
+			Env: c.BuildEnv, StripOrigins: c.StripOrigins, WorkDir: filepath.Join(t.WorkDir, "build", c.Name)})
 		if err != nil {
 			stage := StageBuild
 			if errors.Is(err, ErrPrepare) {

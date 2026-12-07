@@ -37,6 +37,8 @@ type Component struct {
 	Port int
 	// APIVar is the build variable that holds the backend URL of a frontend, e.g. VITE_API_URL (RP-03).
 	APIVar string
+	// HardcodedAPI is the backend origin written in the code of a frontend that has no API variable (CA-EJE-08.3).
+	HardcodedAPI string
 }
 
 // ServiceHint is an environment variable whose default points to localhost.
@@ -225,6 +227,9 @@ func nodeComponent(root, dir string, data []byte) (Component, bool) {
 	if isFrontend(c) {
 		c.Port = 8080
 		c.APIVar = apiVariable(root, dir)
+		if c.APIVar == "" {
+			c.HardcodedAPI = hardcodedAPI(root, dir)
+		}
 	}
 	return c, true
 }
@@ -291,4 +296,33 @@ func serviceHints(data []byte, rel string) []ServiceHint {
 		out = append(out, ServiceHint{Variable: string(m[1]), Default: string(m[2]), File: rel})
 	}
 	return out
+}
+
+// hardcodedOrigin matches an API origin written in the code: `const API_ROOT = 'https://host/api'`.
+var hardcodedOrigin = regexp.MustCompile(
+	"(?i)(?:api|base|backend|server|endpoint)[A-Za-z_]*\\s*[:=]\\s*['\"`](https?://[^'\"`/\\s]+)")
+
+var frontendSource = []string{".js", ".jsx", ".mjs", ".ts", ".tsx", ".vue"}
+
+// hardcodedAPI returns the first API origin written in the source of the frontend at dir, or "".
+func hardcodedAPI(root, dir string) string {
+	var found string
+	base := filepath.Join(root, filepath.FromSlash(dir), "src")
+	_ = filepath.WalkDir(base, func(path string, d fs.DirEntry, err error) error {
+		if err != nil || found != "" {
+			return filepath.SkipDir
+		}
+		if d.IsDir() || !slices.Contains(frontendSource, filepath.Ext(path)) {
+			return nil
+		}
+		data, readErr := os.ReadFile(path)
+		if readErr != nil {
+			return nil
+		}
+		if m := hardcodedOrigin.FindSubmatch(data); m != nil {
+			found = string(m[1])
+		}
+		return nil
+	})
+	return found
 }

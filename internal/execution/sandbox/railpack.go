@@ -52,6 +52,8 @@ type BuildRequest struct {
 	Image string
 	// Env are Railpack variables, passed to the planner and as BuildKit secrets.
 	Env map[string]string
+	// StripOrigins are removed from the compiled files after the build (HU-EJE-08).
+	StripOrigins []string
 	// WorkDir receives the plan and the build log.
 	WorkDir string
 }
@@ -100,6 +102,9 @@ func (b Builder) Build(ctx context.Context, req BuildRequest) (string, error) {
 		}
 		buildArgs = append(buildArgs, req.Dir)
 		err = b.step(ctx, &log, Cmd{Name: "docker", Args: buildArgs, Env: secretEnv}, ErrBuild)
+	}
+	if err == nil && len(req.StripOrigins) > 0 {
+		err = b.stripOrigins(ctx, &log, req)
 	}
 	if werr := os.WriteFile(filepath.Join(req.WorkDir, "build.log"), []byte(log.String()), 0o600); werr != nil {
 		err = errors.Join(err, fmt.Errorf("sandbox: save build log: %w", werr))

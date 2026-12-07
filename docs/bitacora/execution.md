@@ -155,22 +155,29 @@ verificación de salud (HU-EJE-06). Cableado en `camtidev generate` (etapas `ing
   hay que confirmarlo en una máquina con red normal.
 - Pruebas: 3 U en `internal/execution/sandbox/ready_test.go`.
 
-## HU-EJE-08: frontend con mismo origen (Paso 0) — en curso
+## HU-EJE-08: frontend con mismo origen (Paso 0)
 
-Hecho (todo con pruebas U en verde):
-- Receta: sección `gateway` (imagen por digest, puerto, componente por defecto y rutas por prefijo), en el esquema
-  y sus dos copias. Con gateway, la entrada web de la receta es el servicio `gateway`.
-- Detección: la variable de API de un frontend (`VITE_*`, `REACT_APP_*`, `NEXT_PUBLIC_*`, `VUE_APP_*` con API, URL,
-  BASE, HOST o ENDPOINT) sale de su `.env.example`.
-- Borrador: frontend con variable de API y un backend → el frontend se compila con esa variable **vacía** (mismo
-  origen) y el gateway (Caddy 2.10, digest fijado) envía `/api` al backend y lo demás al frontend; sin CORS.
-- Sandbox: genera el `Caddyfile` en el directorio de trabajo y el servicio del gateway en el compose.
+- Receta: sección `gateway` (imagen Caddy 2.10 por digest, puerto, componente por defecto y rutas por prefijo) y
+  `strip_origins` por componente, en el esquema y sus dos copias. Con gateway, la entrada web es el servicio `gateway`.
+- Detección: variable de API del frontend (`VITE_*`, `REACT_APP_*`, `NEXT_PUBLIC_*`, `VUE_APP_*`) en su `.env.example`,
+  o, si no hay variable, un origen de API escrito en el código (`API_ROOT = 'https://host/api'`).
+- Hallazgo con un sistema real: un valor **vacío** para la variable no sirve como "mismo origen". Railpack y BuildKit lo
+  tratan como no definido y el bundle quedó con `"UNSET"` (la prueba lo detectó). Solución: el frontend se compila con
+  un origen marcador (`http://camtidev-same-origin.invalid`) y un paso posterior (`Builder.stripOrigins`, imagen derivada
+  con `sed` sobre los `.js`, `.mjs`, `.html` y `.css` de `/app`) lo borra. El mismo paso quita un origen fijo en el código.
+- `execution/pending.json`: lista los orígenes fijos reemplazados (`hardcoded_api_url`) para la revisión (HU-REV-03); el
+  marcador no cuenta. Es una salida de la etapa y siempre existe, aunque sea una lista vacía.
+- `explore.TargetOf` conoce el puerto del gateway.
+- Fixture `testdata/fixtures/f-split` (frontend Vite + backend Node sin dependencias): construye en la nube.
 
-Pendiente:
-- **Sin verificar con un sistema real:** que Railpack y BuildKit entreguen la variable vacía al build de Vite
-  (si la descartaran, el bundle quedaría con `undefined/api/...`). Falta una prueba I con un fixture
-  frontend + backend que se construya sin Maven (por ejemplo, backend Node).
-- T-EJE-08.1, 08.2 (con navegador) y 08.3 (URL fija en el código: reemplazo en los archivos compilados y aviso en
-  `execution/pending.json`).
-- Las dos pruebas de F-RS de CI requieren Maven (BL-002): confirmarlas en una máquina con red normal.
-
+Pruebas (la spec nombra F-RS, cuyo build de Maven no corre en la nube, BL-002; se usó F-SPLIT y la variante de F-RS
+queda por confirmar en una máquina con red normal):
+- ✅ T-EJE-08.1 `TestEJE08_1_SPAReachesBackendThroughGateway` (I): `/api/health` llega al backend por el gateway y el
+  bundle no trae `UNSET`, el marcador ni `localhost:3000`.
+- ✅ T-EJE-08.2 `TestEJE08_2_NoCORSErrorsInTheBrowser` (I, Chromium local): sin peticiones fallidas ni errores de
+  script. No se probó con una mutación que reintroduzca el CORS.
+- ✅ T-EJE-08.3 `TestEJE08_3_HardcodedAPIURLIsReplaced` (I): URL fija reemplazada, API por el gateway y aviso en
+  `pending.json`.
+- U: detección, borrador, Caddyfile, servicio del gateway, paso de reescritura (también rechaza un origen con comilla) y
+  `pending.json`.
+- ☁ Pendiente de confirmar fuera de la nube: `TestEJE02_3_FrontendReachesBackend` y `TestDAT04_2_LoginThroughUIFRs` (F-RS).

@@ -62,17 +62,22 @@ func draftRailpack(rep Report, project string) (recipe.Recipe, error) {
 	return rc, nil
 }
 
+// SameOriginMarker is compiled into a frontend as its API URL and removed from the built files afterwards. An
+// empty value does not survive Railpack and BuildKit (the build receives the variable as unset), so the
+// browser would call "undefined/api/...".
+const SameOriginMarker = "http://camtidev-same-origin.invalid"
+
 // apiPrefix is the path prefix the gateway sends to the backend.
 const apiPrefix = "/api"
 
 // addGateway adds the gateway when the project has a frontend with an API variable and a backend: the
-// frontend is built with an empty API URL (same origin) and the gateway sends /api to the backend, so the
+// frontend is built with the same-origin marker and the gateway sends /api to the backend, so the
 // browser needs no CORS (RP-03, HU-EJE-08).
 func addGateway(rc *recipe.Recipe, rep Report) {
 	front, back := -1, -1
 	for i, c := range rep.Components {
 		switch {
-		case front < 0 && isFrontend(c) && c.APIVar != "":
+		case front < 0 && isFrontend(c) && (c.APIVar != "" || c.HardcodedAPI != ""):
 			front = i
 		case back < 0 && !isFrontend(c) && c.Language != "static":
 			back = i
@@ -82,10 +87,15 @@ func addGateway(rc *recipe.Recipe, rep Report) {
 		return
 	}
 	f, b := rc.Components[front], rc.Components[back]
-	if f.BuildEnv == nil {
+	if f.BuildEnv == nil && rep.Components[front].APIVar != "" {
 		f.BuildEnv = map[string]string{}
 	}
-	f.BuildEnv[rep.Components[front].APIVar] = ""
+	if v := rep.Components[front].APIVar; v != "" {
+		f.BuildEnv[v] = SameOriginMarker
+		f.StripOrigins = append(f.StripOrigins, SameOriginMarker)
+	} else {
+		f.StripOrigins = append(f.StripOrigins, rep.Components[front].HardcodedAPI)
+	}
 	rc.Components[front] = f
 	rc.Gateway = &recipe.Gateway{Image: sandbox.GatewayImage, Port: sandbox.GatewayPort, Default: f.Name,
 		Routes: []recipe.Route{{Prefix: apiPrefix, Component: b.Name}}}
