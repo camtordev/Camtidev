@@ -79,6 +79,12 @@ Proyecto local en un commit o en su estado actual (HU-CLI-03), copia aislada sin
 - `generate` sin `Generator` inyectado sigue siendo un stub (mantiene las pruebas de HU-CLI-05/06
   sin modificarlas); `main` inyecta el real.
 - Progreso en stderr solo si es TTY; `status` elige el `run.json` con inicio más reciente.
+- HU-ING-04: la copia se extrae en un directorio temporal (`Scratch`, bajo `<cache>/camtidev-scratch`, con
+  archivo `.owner` con el PID) y se mueve a destino con rename (copia si cruza sistemas de archivos). Se
+  borra siempre al terminar; `generate` barre al inicio los directorios cuyo PID ya no existe.
+- Límite de tamaño `limits.max_repo_mb` (500 por defecto), medido antes de copiar (`git ls-tree -r -l` o
+  tamaños del árbol de trabajo). Excederlo da `ingest.ErrTooLarge` (`*SizeError`) y un mensaje con ambos
+  tamaños. `Limits` no entra en el hash de configuración: no cambia lo que produce el análisis.
 
 ## Problemas
 

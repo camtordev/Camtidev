@@ -55,6 +55,7 @@ const (
 	keyLLMModelNotFound = "cli.error.llm_model_not_found"
 	keyLLMUnavailable   = "cli.error.llm_unavailable"
 	keySourceChanged    = "cli.error.source_changed"
+	keyRepoTooLarge     = "cli.error.repo_too_large"
 	keyConfigIssue      = "cli.config.issue"
 	keyConfigIssueRoot  = "cli.config.issue_nofield"
 	keyWarnUnknownField = "cli.config.warn_unknown"

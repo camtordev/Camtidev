@@ -60,6 +60,7 @@ cli.error.llm_rejected: "el proveedor %s rechazó la API key; no se inició ning
 cli.error.llm_model_not_found: "el proveedor %s no conoce el modelo %s; no se inició ninguna etapa"
 cli.error.llm_unavailable: "no se pudo validar el LLM con el proveedor %s; no se inició ninguna etapa"
 cli.error.source_changed: "el proyecto cambió durante la ingesta; vuelve a ejecutar generate"
+cli.error.repo_too_large: "el repositorio es demasiado grande (%d MB, límite %d MB); sube limits.max_repo_mb en config.yml o excluye rutas"
 cli.config.issue: "línea %d, campo %s: %s"
 cli.config.issue_nofield: "línea %d: %s"
 cli.config.warn_unknown: "Advertencia: %s, línea %d: campo desconocido %q; se ignora"

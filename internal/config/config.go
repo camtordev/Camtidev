@@ -51,6 +51,8 @@ type Config struct {
 	Env          map[string]string `yaml:"env" json:"env"`
 	Processes    []Process         `yaml:"processes" json:"processes"`
 	Explore      Explore           `yaml:"explore" json:"explore"`
+	// Limits is left out of the canonical form: a different limit does not change what the analysis produces.
+	Limits Limits `yaml:"limits" json:"-"`
 }
 
 // LLM is the llm section: provider, models and the name of the key variable (never the key).
@@ -96,6 +98,24 @@ type Process struct {
 type Explore struct {
 	MaxStates      int `yaml:"max_states" json:"max_states"`
 	TimeoutMinutes int `yaml:"timeout_minutes" json:"timeout_minutes"`
+}
+
+// DefaultMaxRepoMB is the repository size limit when limits.max_repo_mb is absent.
+const DefaultMaxRepoMB = 500
+
+// Limits holds the resource limits of the run.
+type Limits struct {
+	// MaxRepoMB is the largest repository to copy, in MB; 0 means the default (HU-ING-04).
+	MaxRepoMB int `yaml:"max_repo_mb" json:"max_repo_mb"`
+}
+
+// MaxRepoBytes returns the repository size limit in bytes, with the default applied.
+func (c Config) MaxRepoBytes() int64 {
+	mb := c.Limits.MaxRepoMB
+	if mb <= 0 {
+		mb = DefaultMaxRepoMB
+	}
+	return int64(mb) << 20
 }
 
 // Loaded is the result of reading a configuration file.

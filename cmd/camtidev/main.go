@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
 
 	i18nfiles "github.com/camtordev/camtidev/i18n"
@@ -40,13 +41,15 @@ func run(args []string, stdout, stderr io.Writer) cli.ExitCode {
 		_, _ = fmt.Fprintln(stderr, "camtidev: load translations:", err)
 		return cli.ExitUsage
 	}
-	ing, err := ingest.New(ingest.Options{ToolVersion: toolVersion})
+	scratch := scratchRoot()
+	ing, err := ingest.New(ingest.Options{ToolVersion: toolVersion, ScratchRoot: scratch})
 	if err != nil {
 		_, _ = fmt.Fprintln(stderr, "camtidev: ingest:", err)
 		return cli.ExitUsage
 	}
 	logger := telemetry.NewLogger(stderr, telemetry.LoggerOptions{Level: slog.LevelWarn})
-	generator := cli.NewGenerator(cli.GeneratorDeps{Ingestor: ing, CacheDir: os.UserCacheDir, Logger: logger,
+	generator := cli.NewGenerator(cli.GeneratorDeps{Ingestor: ing, ScratchRoot: scratch, CacheDir: os.UserCacheDir,
+		Logger: logger,
 		Runner: execution.New(execution.Deps{Logger: logger}), Seeder: seed.New(seed.Deps{Logger: logger}),
 		Launcher: chrome.ContainerLauncher{}})
 	app := cli.New(cli.Deps{
@@ -74,4 +77,15 @@ func isTerminal(w io.Writer) bool {
 	}
 	info, err := f.Stat()
 	return err == nil && info.Mode()&os.ModeCharDevice != 0
+}
+
+// scratchRoot is the folder of the ingest temporaries, next to the analysis workspaces in the user cache so
+// that moving a finished copy is a rename. Empty when there is no cache folder: the ingest then uses the
+// system temporary folder and nothing is swept.
+func scratchRoot() string {
+	base, err := os.UserCacheDir()
+	if err != nil {
+		return ""
+	}
+	return filepath.Join(base, "camtidev-scratch")
 }

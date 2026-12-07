@@ -231,3 +231,12 @@ func TestSchemaCopyInSync(t *testing.T) {
 	assert.Equal(t, string(published), string(config.Schema()),
 		"internal/config/config.schema.json must be a copy of schemas/config.schema.json")
 }
+
+// TestLimits_MaxRepoBytes checks the default and the configured repository size limit (HU-ING-04).
+func TestLimits_MaxRepoBytes(t *testing.T) {
+	assert.Equal(t, int64(500)<<20, config.Default().MaxRepoBytes())
+	c := config.Default()
+	c.Limits.MaxRepoMB = 2
+	assert.Equal(t, int64(2)<<20, c.MaxRepoBytes())
+	assert.Equal(t, config.Default().Hash(), c.Hash(), "the limit does not change the analysis key")
+}

@@ -55,6 +55,9 @@ type GenerateResult struct {
 type GeneratorDeps struct {
 	// Ingestor materializes the source. Required.
 	Ingestor ingest.Ingestor
+	// ScratchRoot holds the temporary directories of the ingest; the generate command sweeps the ones an
+	// interrupted run left behind. Empty skips the sweep.
+	ScratchRoot string
 	// CacheDir returns the user cache folder; defaults to os.UserCacheDir.
 	CacheDir func() (string, error)
 	// Clock stamps run.json; defaults to the system clock.
@@ -104,7 +107,10 @@ func (g *LocalGenerator) Generate(ctx context.Context, req GenerateRequest) (Gen
 	if g.deps.Ingestor == nil {
 		return GenerateResult{}, fmt.Errorf("cli: generate: %w", ErrNotImplemented)
 	}
-	src := ingest.Source{Path: req.Path, Ref: req.Ref, ConfigHash: req.Config.Hash()}
+	g.sweepScratch()
+	src := ingest.Source{
+		Path: req.Path, Ref: req.Ref, ConfigHash: req.Config.Hash(), MaxBytes: req.Config.MaxRepoBytes(),
+	}
 	id, err := g.deps.Ingestor.Identify(ctx, src)
 	if err != nil {
 		return GenerateResult{}, fmt.Errorf("cli: identify source: %w", err)
@@ -180,4 +186,19 @@ func seedRoles(roles []config.Role) []seed.Role {
 		out = append(out, role)
 	}
 	return out
+}
+
+// sweepScratch removes the scratch directories of runs that were killed before they could clean up
+// (CA-ING-04.1). A failure is only logged: it must not stop the generation.
+func (g *LocalGenerator) sweepScratch() {
+	if g.deps.ScratchRoot == "" {
+		return
+	}
+	removed, err := (ingest.Scratch{Root: g.deps.ScratchRoot}).Sweep()
+	if err != nil && g.deps.Logger != nil {
+		g.deps.Logger.Warn("scratch sweep failed", "error", err)
+	}
+	if len(removed) > 0 && g.deps.Logger != nil {
+		g.deps.Logger.Info("removed orphan scratch directories", "count", len(removed))
+	}
 }

@@ -60,6 +60,7 @@ cli.error.llm_rejected: "the provider %s rejected the API key; no stage was star
 cli.error.llm_model_not_found: "the provider %s does not know the model %s; no stage was started"
 cli.error.llm_unavailable: "the LLM could not be validated with the provider %s; no stage was started"
 cli.error.source_changed: "the project changed during ingest; run generate again"
+cli.error.repo_too_large: "the repository is too large (%d MB, limit %d MB); raise limits.max_repo_mb in config.yml or exclude paths"
 cli.config.issue: "line %d, field %s: %s"
 cli.config.issue_nofield: "line %d: %s"
 cli.config.warn_unknown: "Warning: %s, line %d: unknown field %q; it is ignored"

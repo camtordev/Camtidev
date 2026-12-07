@@ -48,6 +48,8 @@ type Source struct {
 	Ref string
 	// ConfigHash is the canonical hash of config.yml, a component of the key.
 	ConfigHash string
+	// MaxBytes is the largest repository to copy, in bytes; 0 means no limit (CA-ING-04.2).
+	MaxBytes int64
 }
 
 // Identity is the identity of one analysis, written in source.json next to the copy.
@@ -79,12 +81,15 @@ type Options struct {
 	ToolVersion string
 	// GitBinary is the git executable; defaults to "git" in PATH.
 	GitBinary string
+	// ScratchRoot holds the temporary directories of the copy; defaults to a folder under os.TempDir().
+	ScratchRoot string
 }
 
 // GitIngestor is the Ingestor backed by the git command line.
 type GitIngestor struct {
 	toolVersion string
 	gitBin      string
+	scratch     Scratch
 }
 
 var _ Ingestor = (*GitIngestor)(nil)
@@ -97,7 +102,12 @@ func New(opts Options) (*GitIngestor, error) {
 	if opts.GitBinary == "" {
 		opts.GitBinary = "git"
 	}
-	return &GitIngestor{toolVersion: opts.ToolVersion, gitBin: opts.GitBinary}, nil
+	if opts.ScratchRoot == "" {
+		opts.ScratchRoot = filepath.Join(os.TempDir(), "camtidev-scratch")
+	}
+	return &GitIngestor{
+		toolVersion: opts.ToolVersion, gitBin: opts.GitBinary, scratch: Scratch{Root: opts.ScratchRoot},
+	}, nil
 }
 
 // Identify resolves the commit, reads the uncommitted changes in the current state and computes the
@@ -122,18 +132,13 @@ func (g *GitIngestor) Materialize(ctx context.Context, src Source, dst string) (
 	if err != nil {
 		return Identity{}, err
 	}
-	out, err := openDestination(dst)
-	if err != nil {
+	if err := checkSize(ctx, repo, id, src.MaxBytes); err != nil {
 		return Identity{}, err
 	}
-	defer func() { _ = out.Close() }()
-	if id.Mode == ModeCommit {
-		return id, extractCommit(ctx, repo, id.SHA, out)
-	}
-	if err := copyWorkingTree(ctx, repo, out); err != nil {
+	if err := g.copyInto(ctx, repo, id, changes, dst); err != nil {
 		return Identity{}, err
 	}
-	return id, verifyCopy(out, changes)
+	return id, nil
 }
 
 func (g *GitIngestor) identify(ctx context.Context, repo git, src Source) (Identity, []change, error) {

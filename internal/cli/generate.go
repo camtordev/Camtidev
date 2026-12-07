@@ -140,6 +140,8 @@ func generateError(path, ref, workspace string, err error) error {
 		return usageError(keyUnknownRef, err, ref)
 	case errors.Is(err, ingest.ErrNotGitRepo), errors.Is(err, ingest.ErrInvalidSource):
 		return usageError(keyNotGitRepo, err, path)
+	case errors.Is(err, ingest.ErrTooLarge):
+		return tooLargeError(err)
 	case errors.Is(err, ingest.ErrChanged):
 		return &UserError{Key: keySourceChanged, Err: err}
 	case errors.Is(err, explore.ErrBrowser):
@@ -147,4 +149,13 @@ func generateError(path, ref, workspace string, err error) error {
 	default:
 		return err
 	}
+}
+
+// tooLargeError reports both sizes in MB (CA-ING-04.2).
+func tooLargeError(err error) error {
+	var size *ingest.SizeError
+	if !errors.As(err, &size) {
+		return err
+	}
+	return &UserError{Key: keyRepoTooLarge, Args: []any{size.Size >> 20, size.Limit >> 20}, Err: err}
 }

@@ -113,6 +113,14 @@
         "max_states": {"type": "integer", "minimum": 1},
         "timeout_minutes": {"type": "integer", "minimum": 1}
       }
+    },
+    "limits": {
+      "description": "Resource limits of the run.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_repo_mb": {"type": "integer", "minimum": 1}
+      }
     }
   }
 }
