@@ -83,7 +83,8 @@ Está escrito para que quien programe (persona o IA) no tenga que decidir el dis
    problemas) y la fila del hito en `docs/bitacora/README.md`.
 7. Commit por historia: `HU-XXX-NN: <resumen en inglés>` y **push inmediato**. Motivo: en la sesión en la nube el
    contenedor se reinicia y el trabajo sin commit se pierde.
-8. Mirar el CI del push. Un hito solo se cierra con los 4 jobs en verde.
+8. CI suspendido (D-15): un hito se cierra con la suite completa U/I/A en verde en local, más las pruebas
+   bloqueadas en la nube (BL-001, BL-002) ejecutadas en una máquina con red normal.
 
 ## A.4 Entorno
 
@@ -122,7 +123,11 @@ importar `pipeline`; seguir ese mismo patrón para las etapas de otros paquetes 
 
 # Parte B. Paso 0: cerrar lo construido (hacer antes de cualquier historia nueva)
 
-## B.1 CI en verde
+## B.1 Suite de integración en verde (antes "CI en verde"; el workflow se retiró por D-15)
+
+Las dos pruebas que fallaban en CI siguen siendo defectos reales del producto: hay que corregirlas igual y
+verificarlas en una máquina con red normal.
+
 
 Run de referencia: https://github.com/camtordev/Camtidev/actions/runs/41363073002 . Solo fallan dos pruebas:
 
@@ -1272,7 +1277,7 @@ Total pendiente: 54 historias MVP más 13 pruebas diferidas y la validación de 
 ## K.5 Definición de terminado del MVP completo
 
 - Las 96 historias MVP implementadas con todas sus pruebas U, I y A en verde; pruebas E ejecutadas con su métrica.
-- Los 4 jobs del CI en verde.
+- Suite completa U/I/A en verde en local y en una máquina con red normal (CI suspendido por D-15).
 - Prueba final de punta a punta sobre F-LAR y F-RS en verde.
 - Bitácora completa: un archivo por módulo, `pruebas/<HU>.json` por historia, `README.md` con todos los hitos
   cerrados y `bloqueos.md` sin bloqueos abiertos (o con decisión del dueño).

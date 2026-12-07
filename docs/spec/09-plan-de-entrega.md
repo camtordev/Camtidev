@@ -18,6 +18,8 @@ Construcción horizontal, módulo por módulo en el orden de sus dependencias (A
 
 **Posteriores al MVP:** HU-EMP-06 (servicio hospedado) y HU-LLM-06 (caché de prompts).
 
+**Integración continua suspendida (D-15):** por decisión del dueño se retira el workflow de GitHub Actions hasta nuevo aviso. Los hitos se cierran con la suite completa (U, I y A) en verde en local; las pruebas que no pueden correr en la sesión en la nube (BL-001, BL-002) se ejecutan en una máquina con red normal antes de cerrar el hito. El texto siguiente queda como registro de ADR-030.
+
 **Integración continua (ADR-030):** GitHub Actions ejecuta las pruebas U, I y A en cada push, con Docker disponible en el runner. Las pruebas E no corren en CI porque usan un LLM real y tienen costo.
 
 ### MVP reducido (D-09) — revocado por D-14

@@ -35,7 +35,8 @@ y luego, en cada hito, solo los archivos que necesitas:
    (`T-XXX-NN.n`), ejecuta sus pruebas U, I y A y la suite completa del módulo.
 4. Al terminar cada módulo: escribe su bitácora (ver abajo).
 5. Al terminar cada hito: pruebas de integración entre sus módulos y los anteriores, más la
-   suite completa. Un hito termina solo si todo está en verde, también en CI.
+   suite completa. Un hito termina solo si todo está en verde. CI suspendido por D-15: la suite se corre
+   en local, y lo que la nube no puede construir (BL-001, BL-002) en una máquina con red normal.
 6. Prueba final de punta a punta sobre F-LAR y F-RS (definida en convenciones de pruebas y protocolo).
 
 Solo te detienes si P1 falla o si no queda trabajo independiente de un bloqueo abierto.
