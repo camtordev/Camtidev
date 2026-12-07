@@ -87,6 +87,8 @@ type Deps struct {
 	MaxRepairs int
 	// TickClock times the scheduler of the system (D-05); nil uses the real clock.
 	TickClock sandbox.TickClock
+	// Isolation closes the network of the sandbox and limits its containers; nil leaves them open (HU-EJE-09).
+	Isolation *sandbox.Isolation
 	// Logger is the injected logger; nil discards.
 	Logger *slog.Logger
 }
@@ -100,6 +102,6 @@ func New(deps Deps) *Engine {
 		deps.Commander = sandbox.ExecCommander{}
 	}
 	sb := sandbox.New(sandbox.Options{Commander: deps.Commander, Patcher: deps.Patcher, Checker: deps.Checker,
-		Logger: deps.Logger})
+		Logger: deps.Logger, Isolation: deps.Isolation})
 	return &Engine{deps: deps, sandbox: sb, running: map[string]*System{}}
 }

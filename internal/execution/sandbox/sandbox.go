@@ -82,6 +82,8 @@ type Options struct {
 	Random io.Reader
 	// Logger is the injected logger; nil discards.
 	Logger *slog.Logger
+	// Isolation closes the network of the sandbox and limits its containers (HU-EJE-09); nil leaves both open.
+	Isolation *Isolation
 }
 
 // Sandbox builds, starts and stops recipes.
@@ -91,6 +93,7 @@ type Sandbox struct {
 	checker Checker
 	random  io.Reader
 	log     *slog.Logger
+	iso     *Isolation
 
 	toolsOnce sync.Once
 	toolsErr  error
@@ -108,7 +111,7 @@ func New(opts Options) *Sandbox {
 		opts.Logger = slog.New(slog.DiscardHandler)
 	}
 	return &Sandbox{cmd: opts.Commander, builder: Builder{Commander: opts.Commander, Patcher: opts.Patcher},
-		checker: opts.Checker, random: opts.Random, log: opts.Logger}
+		checker: opts.Checker, random: opts.Random, log: opts.Logger, iso: opts.Isolation}
 }
 
 // CheckTools verifies once that the Railpack CLI is the pinned version.
@@ -145,6 +148,9 @@ func (s *Sandbox) Build(ctx context.Context, t Target, rc recipe.Recipe) error {
 // container in WorkDir/logs and returns a *Failure (CA-EJE-06.3); the containers stay until Down.
 func (s *Sandbox) Up(ctx context.Context, t Target, rc recipe.Recipe) (*Running, error) {
 	rc.Normalize()
+	if s.iso != nil {
+		rc = WithEntryGateway(rc)
+	}
 	run := &Running{Env: map[string]Env{}}
 	compose, err := s.render(t, rc, run.Env)
 	if err != nil {

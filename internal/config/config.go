@@ -109,6 +109,32 @@ const DefaultMaxRepoMB = 500
 type Limits struct {
 	// MaxRepoMB is the largest repository to copy, in MB; 0 means the default (HU-ING-04).
 	MaxRepoMB int `yaml:"max_repo_mb" json:"max_repo_mb"`
+	// MemoryMB, CPUs and PIDs limit each container of the sandbox (HU-EJE-09); 0 means the default.
+	MemoryMB int     `yaml:"memory_mb" json:"memory_mb"`
+	CPUs     float64 `yaml:"cpus" json:"cpus"`
+	PIDs     int     `yaml:"pids" json:"pids"`
+}
+
+// Defaults of the container limits.
+const (
+	DefaultMemoryMB = 1024
+	DefaultCPUs     = 2.0
+	DefaultPIDs     = 512
+)
+
+// ContainerLimits returns the limits of each container with the defaults applied.
+func (c Config) ContainerLimits() (memoryMB int, cpus float64, pids int) {
+	memoryMB, cpus, pids = c.Limits.MemoryMB, c.Limits.CPUs, c.Limits.PIDs
+	if memoryMB <= 0 {
+		memoryMB = DefaultMemoryMB
+	}
+	if cpus <= 0 {
+		cpus = DefaultCPUs
+	}
+	if pids <= 0 {
+		pids = DefaultPIDs
+	}
+	return memoryMB, cpus, pids
 }
 
 // MaxRepoBytes returns the repository size limit in bytes, with the default applied.

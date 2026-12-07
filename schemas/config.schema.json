@@ -120,7 +120,10 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "max_repo_mb": {"type": "integer", "minimum": 1}
+        "max_repo_mb": {"type": "integer", "minimum": 1},
+        "memory_mb": {"type": "integer", "minimum": 64, "description": "Memory limit of each container, in MB."},
+        "cpus": {"type": "number", "exclusiveMinimum": 0, "description": "CPU limit of each container."},
+        "pids": {"type": "integer", "minimum": 16, "description": "Process limit of each container."}
       }
     }
   }

@@ -167,7 +167,7 @@ Nota: `git archive` omite archivos `export-ignore` de `.gitattributes`.
 | HU-EJE-06 Entorno y salud | Hecha (APP_KEY Laravel `base64:`, salud sin 5xx, logs) | ☁ 06.1, ☁ 06.2, ✅ 06.3 |
 | HU-EJE-07 Procesos en segundo plano | Hecha (procesos como servicios, `sandbox.Scheduler` con reloj inyectado, pendientes `undeclared_process`) | ✅ 07.3; ☁ 07.1, 07.2 (escritas, no corridas: F-LAR no se construye en la nube) |
 | HU-EJE-08 Frontend al sandbox | Hecha (gateway Caddy de mismo origen, `strip_origins`) | ✅ 08.1–08.3 |
-| HU-EJE-09 Aislamiento | Pendiente (red `internal: true`, límites, limpieza por etiquetas) | ❌ 09.1–09.3 |
+| HU-EJE-09 Aislamiento | Hecha en el render y el barrido (`sandbox.Isolation`, `Sweep`); falta el contenedor de simuladores y correr las I | ✅ U 09.1–09.3 · I escritas, sin correr (Docker) |
 
 Docker se usa por CLI (`docker compose`, `docker buildx`), no con `moby/moby/client` (decisión en
 `docs/bitacora/execution.md`).
@@ -178,15 +178,16 @@ Docker se usa por CLI (`docker compose`, `docker buildx`), no con `moby/moby/cli
 | --- | --- | --- |
 | HU-DAT-01 Esquema real | Hecha (migración tipada, `seed/schema.json`, conexión a la base del sandbox forzada) | ✅ 01.1–01.3 en U; ☁ las I de F-LAR (escritas, no corridas) |
 | HU-DAT-02 Seeders y factories | Hecha | ☁ 02.1–02.3 (en el run #20 de CI el paquete `internal/seed` pasó) |
-| HU-DAT-03 Sintéticos | Pendiente (gofakeit, RP-05) | ❌ 03.1–03.5 (F-NOS no existe) |
+| HU-DAT-03 Sintéticos | Hecha (`internal/seed/synth`; cableado al CLI con HU-CLI-01) | ✅ U 03.1–03.5 · I con PostgreSQL real escrita, sin correr |
 | HU-DAT-04 Usuarios por rol | Hecha | ☁ 04.1, ✅◐ 04.2 (A: login por la interfaz en f-demo; variantes F-LAR/F-RS ☁), ☁ 04.3 |
-| HU-DAT-05 Plantilla y clonación | Pendiente (`internal/dbclone`, D-01, ADR-028) | ❌ 05.1–05.4 |
+| HU-DAT-05 Plantilla y clonación | Hecha (`internal/dbclone`; uso desde `replica` en H8) | ✅ U 05.1–05.4 · I con PostgreSQL/MySQL escritas, sin correr |
 
-### 4.7 Simuladores (`docs/spec/16-modulo-simuladores.md`) — HU-SIM-01 hecha
+### 4.7 Simuladores (`docs/spec/16-modulo-simuladores.md`) — HU-SIM-01 a 05 hechas en el motor
 
-HU-SIM-01 (proxy + DNS miekg/dns + autoridad propia, `internal/simulators`) ✅ 01.1–01.4 (U con DNS y proxy reales en loopback; las I con Docker y el cableado a ejecución quedan para la etapa `simulators`) · HU-SIM-02 (OAuth con
-mock-oauth2-server) ❌ 02.1–02.4 · HU-SIM-03 (Mailpit) ❌ 03.1–03.2 · HU-SIM-04 (SMS/TOTP) ❌ 04.1–04.2 ·
-HU-SIM-05 (pagos, mapas, S3, QR) ❌ 05.1–05.4. Fixtures F-OAU, F-2FA, F-EXT no existen.
+HU-SIM-01 (proxy + DNS + autoridad propia) ✅ · HU-SIM-02 (login: perfiles Google/Microsoft/GitHub, banner de simulación) ✅ U ·
+HU-SIM-03 (cliente de Mailpit) ✅ U · HU-SIM-04 (SMS capturado, TOTP RFC 6238) ✅ U · HU-SIM-05 (Stripe, PayPal, mapas, QR con
+webhook, S3, host sin simulador) ✅ U. Pendiente: la etapa `simulators` y el contenedor que corre el proxy dentro de la red
+interna, los fixtures F-OAU, F-2FA, F-EXT y todas las I/A con Docker; marcar la integración no disponible en el modelo (H7).
 
 ### 4.8 Exploración (`docs/spec/17-modulo-exploracion.md`)
 

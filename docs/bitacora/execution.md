@@ -244,3 +244,26 @@ corren en una máquina con red normal (BL-001), junto con sus equivalentes U, qu
 ## Estado de HU-EJE-08
 
 El estado del proyecto la daba por pendiente, pero ya estaba hecha (sección "HU-EJE-08" más arriba); se corrigió el estado.
+
+## HU-EJE-09 — Aislamiento y recursos
+
+Estado: hecha en el render, el reparto de redes, los límites y el barrido; las I con Docker están escritas y faltan por correr.
+
+- `sandbox.Isolation{Limits, Simulators}` (opción de `sandbox.New` y `execution.Deps.Isolation`; nil deja todo como antes).
+  `RenderIsolated` (y `RenderRecipe` como atajo sin aislamiento): red `sandbox` con `internal: true` para app, servicios y
+  procesos, red `edge` solo para el punto de entrada y el contenedor de simuladores; solo el gateway publica puerto y solo en
+  `127.0.0.1`; `mem_limit`, `cpus`, `pids_limit` en cada servicio; la etiqueta `bunji.run` también en las redes.
+- `WithEntryGateway(rc)`: una receta Railpack sin gateway recibe uno delante del componente web, para que la app nunca necesite
+  una ruta de salida para publicar su puerto; `Up` lo aplica y apunta la salud al gateway.
+- Contenedor de simuladores (`SimulatorsService`): en ambas redes, IP fija en una subred /24 propia del proyecto
+  (`10.77.<hash>.0/24`), y es el DNS de todos los demás servicios. Si es nil, la red interna simplemente no tiene salida.
+- `config.Limits{MemoryMB, CPUs, PIDs}` (`limits.memory_mb|cpus|pids`, esquema en sus dos copias), `Config.ContainerLimits()`
+  con defaults 1024 MB, 2 CPU y 512 procesos.
+- `sandbox.Sweep` y `Engine.Sweep`: borran contenedores, redes y volúmenes con `bunji.run` cuyo run no está activo.
+  La CLI debe llamarlo al arrancar (HU-CLI-01).
+- Pruebas: T-EJE-09.1/.2/.3 (U) de render, límites, etiquetas y barrido pasan. I escritas en
+  `integration_isolation_test.go` (conexión directa a 1.1.1.1 bloqueada, proceso que pasa de 512 MB muerto, nada que sobre tras `Stop`): falta correrlas.
+- Límite: los proyectos con su propio compose (`method: compose`) solo reciben etiquetas y límites en este MVP; cerrar su red
+  requeriría un gateway en el override. Se anota para la revisión.
+- Pendiente: la imagen/comando del contenedor de simuladores (el proxy de HU-SIM-01 corre hoy en el proceso del dev) y pasar
+  `Isolation` desde `bunji generate` con los límites de `config.yml`.

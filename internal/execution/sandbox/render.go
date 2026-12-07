@@ -20,18 +20,39 @@ func localhostPort(port int) string { return fmt.Sprintf("127.0.0.1::%d", port) 
 type composeFile struct {
 	Name     string                    `yaml:"name,omitempty"`
 	Services map[string]composeService `yaml:"services"`
+	Networks map[string]composeNetwork `yaml:"networks,omitempty"`
+}
+
+type composeNetwork struct {
+	Internal bool              `yaml:"internal,omitempty"`
+	Labels   map[string]string `yaml:"labels,omitempty"`
+	IPAM     *ipam             `yaml:"ipam,omitempty"`
+}
+
+type ipam struct {
+	Config []map[string]string `yaml:"config"`
+}
+
+// serviceNetwork attaches a service to a network, optionally with a fixed address.
+type serviceNetwork struct {
+	IPv4 string `yaml:"ipv4_address,omitempty"`
 }
 
 type composeService struct {
-	Image       string                `yaml:"image,omitempty"`
-	Command     any                   `yaml:"command,omitempty"`
-	Environment map[string]string     `yaml:"environment,omitempty"`
-	Ports       any                   `yaml:"ports,omitempty"`
-	Volumes     []string              `yaml:"volumes,omitempty"`
-	Labels      map[string]string     `yaml:"labels,omitempty"`
-	DependsOn   map[string]dependency `yaml:"depends_on,omitempty"`
-	Healthcheck *healthcheck          `yaml:"healthcheck,omitempty"`
-	Restart     string                `yaml:"restart,omitempty"`
+	Image       string                     `yaml:"image,omitempty"`
+	Command     any                        `yaml:"command,omitempty"`
+	Environment map[string]string          `yaml:"environment,omitempty"`
+	Ports       any                        `yaml:"ports,omitempty"`
+	Volumes     []string                   `yaml:"volumes,omitempty"`
+	Labels      map[string]string          `yaml:"labels,omitempty"`
+	DependsOn   map[string]dependency      `yaml:"depends_on,omitempty"`
+	Healthcheck *healthcheck               `yaml:"healthcheck,omitempty"`
+	Restart     string                     `yaml:"restart,omitempty"`
+	Networks    map[string]*serviceNetwork `yaml:"networks,omitempty"`
+	DNS         []string                   `yaml:"dns,omitempty"`
+	MemLimit    string                     `yaml:"mem_limit,omitempty"`
+	CPUs        float64                    `yaml:"cpus,omitempty"`
+	PidsLimit   int                        `yaml:"pids_limit,omitempty"`
 }
 
 type dependency struct {
@@ -49,6 +70,12 @@ type healthcheck struct {
 // RenderRecipe renders the compose file that runs a Railpack recipe: its services, then each
 // component with the generated environment env[component].
 func RenderRecipe(project, runID string, rc recipe.Recipe, env map[string]map[string]string) ([]byte, error) {
+	return RenderIsolated(project, runID, rc, env, nil)
+}
+
+// RenderIsolated renders like RenderRecipe and, when iso is not nil, isolates the sandbox (HU-EJE-09).
+func RenderIsolated(project, runID string, rc recipe.Recipe, env map[string]map[string]string, iso *Isolation) (
+	[]byte, error) {
 	cf := composeFile{Name: project, Services: map[string]composeService{}}
 	labels := map[string]string{RunLabel: runID}
 	deps := map[string]dependency{}
@@ -80,6 +107,11 @@ func RenderRecipe(project, runID string, rc recipe.Recipe, env map[string]map[st
 	addProcesses(cf.Services, rc, env, labels, deps)
 	if rc.Gateway != nil {
 		cf.Services[recipe.GatewayName] = gatewayService(*rc.Gateway, rc.Components, labels)
+	}
+	if iso != nil {
+		if err := isolate(&cf, project, runID, iso); err != nil {
+			return nil, err
+		}
 	}
 	out, err := yaml.Marshal(cf)
 	if err != nil {

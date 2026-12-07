@@ -88,7 +88,7 @@ func (s *Sandbox) renderGenerated(t Target, rc recipe.Recipe, envs map[string]En
 			return nil, fmt.Errorf("sandbox: write %s: %w", CaddyfileName, err)
 		}
 	}
-	return RenderRecipe(t.Project, t.RunID, rc, vars)
+	return RenderIsolated(t.Project, t.RunID, rc, vars, s.iso)
 }
 
 // ReadExample reads .env.example of the component directory, or of the project root, or none.

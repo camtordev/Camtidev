@@ -168,3 +168,19 @@ func writeJSON(path string, v any) error {
 	}
 	return nil
 }
+
+// Sweep removes what earlier runs left behind: containers, networks and volumes labeled bunji.run whose run is not
+// running in this engine (CA-EJE-09.3). The CLI calls it at start. It returns the run IDs it cleaned.
+func (e *Engine) Sweep(ctx context.Context) ([]string, error) {
+	e.mu.Lock()
+	live := map[string]bool{}
+	for _, sys := range e.running {
+		live[sys.Project] = true
+	}
+	e.mu.Unlock()
+	cleaned, err := sandbox.Sweep(ctx, e.deps.Commander, func(id string) bool { return live[id] })
+	if err != nil {
+		return cleaned, fmt.Errorf("execution: %w", err)
+	}
+	return cleaned, nil
+}
