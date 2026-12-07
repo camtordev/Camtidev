@@ -145,3 +145,50 @@ func (r *Repairer) Repair(_ context.Context, rc recipe.Recipe, _ *sandbox.Failur
 	r.Calls++
 	return rc, nil
 }
+
+// TickClock is the controllable time source of the scheduler: After waits until Advance moves the time far enough.
+type TickClock struct {
+	mu      sync.Mutex
+	now     time.Time
+	waiters []tickWaiter
+}
+
+type tickWaiter struct {
+	at time.Time
+	ch chan time.Time
+}
+
+// NewTickClock returns a TickClock at t.
+func NewTickClock(t time.Time) *TickClock { return &TickClock{now: t} }
+
+// After returns a channel that receives once Advance has moved the clock d past now.
+func (c *TickClock) After(d time.Duration) <-chan time.Time {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	ch := make(chan time.Time, 1)
+	c.waiters = append(c.waiters, tickWaiter{at: c.now.Add(d), ch: ch})
+	return ch
+}
+
+// Pending returns how many After calls wait for the clock.
+func (c *TickClock) Pending() int {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return len(c.waiters)
+}
+
+// Advance moves the clock d forward and fires the waiters whose time has come.
+func (c *TickClock) Advance(d time.Duration) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.now = c.now.Add(d)
+	rest := c.waiters[:0]
+	for _, w := range c.waiters {
+		if w.at.After(c.now) {
+			rest = append(rest, w)
+			continue
+		}
+		w.ch <- c.now
+	}
+	c.waiters = rest
+}

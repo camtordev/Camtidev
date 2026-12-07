@@ -88,6 +88,8 @@ type Result struct {
 	Revalidated bool `json:"revalidated"`
 	// RepairIterations counts the calls to the repair agent.
 	RepairIterations int `json:"repairIterations"`
+	// Undeclared are the background processes that could not be determined; the review shows them (CA-EJE-07.3).
+	Undeclared []Undeclared `json:"undeclared"`
 }
 
 // Run starts the project: saved recipe, compose, Railpack, repair agent and assisted flow. The result
@@ -117,6 +119,7 @@ func (c Cascade) Run(ctx context.Context, in Input) (*Result, error) {
 	if err != nil {
 		return res, err
 	}
+	res.Undeclared = rep.Background.Undeclared
 	rc.Answers = answers
 	if err := c.reapply(ctx, &rc, rep, in, res); err != nil {
 		return res, err

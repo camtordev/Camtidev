@@ -28,6 +28,8 @@ type System struct {
 	GeneratedEnv map[string][]string `json:"generatedEnv,omitempty"`
 
 	cmd sandbox.Commander
+	// stopScheduler ends the scheduler of the system; nil when it has none.
+	stopScheduler context.CancelFunc
 }
 
 func newSystem(t sandbox.Target, rc recipe.Recipe, run *sandbox.Running, cmd sandbox.Commander) *System {

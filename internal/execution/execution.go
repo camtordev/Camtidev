@@ -85,6 +85,8 @@ type Deps struct {
 	Repairer Repairer
 	// MaxRepairs limits the repair iterations.
 	MaxRepairs int
+	// TickClock times the scheduler of the system (D-05); nil uses the real clock.
+	TickClock sandbox.TickClock
 	// Logger is the injected logger; nil discards.
 	Logger *slog.Logger
 }

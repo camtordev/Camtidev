@@ -31,6 +31,7 @@ type composeService struct {
 	Labels      map[string]string     `yaml:"labels,omitempty"`
 	DependsOn   map[string]dependency `yaml:"depends_on,omitempty"`
 	Healthcheck *healthcheck          `yaml:"healthcheck,omitempty"`
+	Restart     string                `yaml:"restart,omitempty"`
 }
 
 type dependency struct {
@@ -76,6 +77,7 @@ func RenderRecipe(project, runID string, rc recipe.Recipe, env map[string]map[st
 		}
 		cf.Services[c.Name] = svc
 	}
+	addProcesses(cf.Services, rc, env, labels, deps)
 	if rc.Gateway != nil {
 		cf.Services[recipe.GatewayName] = gatewayService(*rc.Gateway, rc.Components, labels)
 	}
@@ -203,4 +205,22 @@ func RenderOverride(pc ProjectCompose, web string, port int, runID string) ([]by
 		}
 	}
 	return []byte(b.String()), nil
+}
+
+// addProcesses adds the background processes of the recipe: each one starts from the image of its component, with
+// the same environment and its own command, and restarts if it stops (HU-EJE-07).
+func addProcesses(services map[string]composeService, rc recipe.Recipe, env map[string]map[string]string,
+	labels map[string]string, deps map[string]dependency) {
+	for _, p := range rc.Processes {
+		c, ok := rc.Component(p.Component)
+		if !ok {
+			continue
+		}
+		svc := composeService{Image: c.Image, Environment: escape(env[c.Name]), Labels: labels,
+			Command: []string{"sh", "-c", p.Command}, Restart: "unless-stopped"}
+		if len(deps) > 0 {
+			svc.DependsOn = deps
+		}
+		services[p.Name] = svc
+	}
 }

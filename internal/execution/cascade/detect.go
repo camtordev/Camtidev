@@ -26,6 +26,8 @@ type Report struct {
 	Mail bool
 	// ServiceHints are variables whose default points to a local service (P1-H01).
 	ServiceHints []ServiceHint
+	// Background is the queue workers, the scheduler and the suspected processes (HU-EJE-07).
+	Background Background
 }
 
 // Component is one buildable part of the project.
@@ -79,6 +81,7 @@ func fromStack(root string, sr analysis.StackReport) Report {
 	for _, db := range sr.Databases {
 		rep.Databases = append(rep.Databases, db.Engine)
 	}
+	rep.Background = detectBackground(root, rep.Components)
 	slices.Sort(rep.Databases)
 	for _, h := range sr.ServiceHints {
 		rep.ServiceHints = append(rep.ServiceHints, ServiceHint{Variable: h.Variable, Default: h.Default, File: h.File})

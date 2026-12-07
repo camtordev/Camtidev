@@ -213,3 +213,34 @@ Detalle en `pruebas/HU-EJE-03.json`.
 
 - Cablear `LLMRepairer` en `cmd/bunji`: la pasarela se construye con la configuración de `config.yml`, que llega con
   HU-CLI-01 (parcial). `execution.Deps.Repairer` ya lo acepta.
+
+# HU-EJE-07 · Procesos en segundo plano
+
+Pruebas: T-EJE-07.3 pasa; las pruebas I 07.1 y 07.2 (`integration_background_test.go`) están escritas sobre F-LAR y se
+corren en una máquina con red normal (BL-001), junto con sus equivalentes U, que sí pasan. Detalle en
+`pruebas/HU-EJE-07.json`.
+
+## Archivos
+
+- `recipe`: `Process{name, component, command, source}` y `Scheduler{component, command}` (esquema en las dos copias).
+- `cascade/processes.go`: `detectBackground` lee, en orden, el `Procfile` (todo salvo `web` y `release`), los comandos del
+  adaptador (Laravel: `php artisan queue:work` si `QUEUE_CONNECTION` no es `sync`; `php artisan schedule:run` si
+  `routes/console.php` o `app/Console/Kernel.php` programan tareas) y los scripts de `package.json` que parecen workers.
+  Los dos primeros entran en la receta; el tercero queda como `Undeclared` en `report.json` y en `pending.json`
+  (`{type: "undeclared_process", component, hint}`).
+- `sandbox/render.go`: cada proceso es un servicio `proc-<nombre>` con la imagen y el entorno de su componente, su comando
+  y `restart: unless-stopped`.
+- `sandbox/scheduler.go`: `Scheduler` ejecuta su comando con `System.Exec` en cada tick de un `TickClock` (D-05); el
+  motor lo inicia con el sistema (`execution/scheduler.go`) y lo detiene en `Stop`. `executiontest.TickClock` es el
+  reloj controlable (`Advance`, `Pending`) y `Deps.TickClock` lo inyecta.
+
+## Decisiones
+
+- Los scripts con nombre de worker no se levantan solos: no se sabe cómo deben correr, así que se reportan.
+- Un proceso que termina se reinicia; el chequeo de salud del arranque sigue fallando si un contenedor sale (`Exited`).
+- Spring `@Scheduled` y similares no agregan nada: corren dentro del proceso web.
+- No hay campo `processes:` en `config.yml`: el dev los declara en `.bunji/recipe.yml`, que ya respeta.
+
+## Estado de HU-EJE-08
+
+El estado del proyecto la daba por pendiente, pero ya estaba hecha (sección "HU-EJE-08" más arriba); se corrigió el estado.

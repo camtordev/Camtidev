@@ -58,6 +58,7 @@ func draftRailpack(rep Report, project string) (recipe.Recipe, error) {
 		rc.Services = append(rc.Services, sandbox.MailCatcher())
 	}
 	addGateway(&rc, rep)
+	rep.Background.apply(&rc)
 	rc.Normalize()
 	return rc, nil
 }

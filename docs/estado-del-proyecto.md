@@ -165,8 +165,8 @@ Nota: `git archive` omite archivos `export-ignore` de `.gitattributes`.
 | HU-EJE-04 Flujo asistido | Hecha (preguntas tipadas: variable, version, command, build_variable, service, choice; también ante fallo de arranque) | ✅ 04.1–04.3 (F-INC) |
 | HU-EJE-05 Receta | Hecha (`.bunji/recipe.yml` del dev o `execution/recipe.yml` del espacio de trabajo; hash de lockfiles) | ☁ 05.1–05.4 |
 | HU-EJE-06 Entorno y salud | Hecha (APP_KEY Laravel `base64:`, salud sin 5xx, logs) | ☁ 06.1, ☁ 06.2, ✅ 06.3 |
-| HU-EJE-07 Procesos en segundo plano | Pendiente (D-05) | ❌ 07.1–07.3 |
-| HU-EJE-08 Frontend al sandbox | Pendiente (RP-03) | ❌ 08.1–08.3 |
+| HU-EJE-07 Procesos en segundo plano | Hecha (procesos como servicios, `sandbox.Scheduler` con reloj inyectado, pendientes `undeclared_process`) | ✅ 07.3; ☁ 07.1, 07.2 (escritas, no corridas: F-LAR no se construye en la nube) |
+| HU-EJE-08 Frontend al sandbox | Hecha (gateway Caddy de mismo origen, `strip_origins`) | ✅ 08.1–08.3 |
 | HU-EJE-09 Aislamiento | Pendiente (red `internal: true`, límites, limpieza por etiquetas) | ❌ 09.1–09.3 |
 
 Docker se usa por CLI (`docker compose`, `docker buildx`), no con `moby/moby/client` (decisión en

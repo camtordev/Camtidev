@@ -51,6 +51,8 @@ type Recipe struct {
 	Components []Component       `yaml:"components,omitempty" json:"components,omitempty"`
 	Services   []Service         `yaml:"services,omitempty" json:"services,omitempty"`
 	Gateway    *Gateway          `yaml:"gateway,omitempty" json:"gateway,omitempty"`
+	Processes  []Process         `yaml:"processes,omitempty" json:"processes,omitempty"`
+	Scheduler  *Scheduler        `yaml:"scheduler,omitempty" json:"scheduler,omitempty"`
 	Health     Health            `yaml:"health,omitempty" json:"health,omitempty"`
 	Answers    map[string]string `yaml:"answers,omitempty" json:"answers,omitempty"`
 }
@@ -99,6 +101,32 @@ type Component struct {
 	// StripOrigins are origins removed from the compiled files after the build, so a frontend calls its API on
 	// its own origin (HU-EJE-08): the marker of the API variable or a URL hardcoded in the code.
 	StripOrigins []string `yaml:"strip_origins,omitempty" json:"strip_origins,omitempty"`
+}
+
+// Process sources: where the process was found.
+const (
+	// SourceProcfile is a line of the Procfile.
+	SourceProcfile = "procfile"
+	// SourceAdapter is a command the framework needs, such as the Laravel queue worker.
+	SourceAdapter = "adapter"
+	// SourceDeclared is a process the dev wrote in the recipe.
+	SourceDeclared = "declared"
+)
+
+// Process is a background process that runs next to the web component, such as a queue consumer (HU-EJE-07). It
+// starts from the image of its component with its own command.
+type Process struct {
+	Name      string `yaml:"name" json:"name"`
+	Component string `yaml:"component" json:"component"`
+	Command   string `yaml:"command" json:"command"`
+	Source    string `yaml:"source,omitempty" json:"source,omitempty"`
+}
+
+// Scheduler is the command that Bunji runs in a component on every tick of its clock, such as
+// "php artisan schedule:run" (D-05).
+type Scheduler struct {
+	Component string `yaml:"component" json:"component"`
+	Command   string `yaml:"command" json:"command"`
 }
 
 // ServiceKind classifies a service.
@@ -219,6 +247,11 @@ func (r Recipe) Clone() Recipe {
 		g := *r.Gateway
 		g.Routes = slices.Clone(g.Routes)
 		out.Gateway = &g
+	}
+	out.Processes = slices.Clone(r.Processes)
+	if r.Scheduler != nil {
+		s := *r.Scheduler
+		out.Scheduler = &s
 	}
 	out.Services = make([]Service, len(r.Services))
 	for i, s := range r.Services {

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "T-EJE-07.1",
+    "ca": "07.1",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestEJE07_LaravelQueueAndScheduler y TestEJE07_1_ProcessIsAServiceOfTheComponentImage: F-LAR con QUEUE_CONNECTION=database da el proceso proc-queue (php artisan queue:work) y un servicio con la imagen del componente. La prueba I TestEJE07_1_QueuedJobIsProcessed (F-LAR con Docker) está escrita y falta correrla en una máquina con red normal (BL-001)"
+  },
+  {
+    "id": "T-EJE-07.2",
+    "ca": "07.2",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestEJE07_2_SchedulerRunsOnEachTick y TestSchedulerFollowsTheSystem: el reloj controlable avanza 1 minuto y se ejecuta schedule:run una vez por tick; se detiene con el sistema. La prueba I TestEJE07_2_SchedulerRunsOnTheTick (F-LAR con Docker) está escrita y falta correrla (BL-001)"
+  },
+  {
+    "id": "T-EJE-07.3",
+    "ca": "07.3",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestEJE07_3_UnknownWorkerIsReported: un script emails-consumer no estándar aparece como undeclared_process con la pista para declararlo, y no se levanta"
+  }
+]

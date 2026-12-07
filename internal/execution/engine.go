@@ -77,13 +77,14 @@ func (e *Engine) Prepare(ctx context.Context, p Project) (*Plan, error) {
 	if err := recipe.Save(filepath.Join(p.WorkDir, recipe.FileName), res.Recipe); err != nil {
 		return nil, err
 	}
-	if err := writePending(p.WorkDir, res.Recipe); err != nil {
+	if err := writePendingWith(p.WorkDir, res.Recipe, res.Undeclared); err != nil {
 		return nil, err
 	}
 	sys := newSystem(e.target(p), res.Recipe, res.Running, e.deps.Commander)
 	e.mu.Lock()
 	e.running[sys.Project] = sys
 	e.mu.Unlock()
+	e.startScheduler(ctx, sys, res.Recipe)
 	e.deps.Logger.InfoContext(ctx, "system started", "url", sys.URL, "reused", res.Reused,
 		"revalidated", res.Revalidated, "questions", len(res.Questions))
 	return &Plan{Recipe: res.Recipe, Report: res, project: p}, nil
@@ -112,6 +113,7 @@ func (e *Engine) Start(ctx context.Context, plan *Plan) (*System, error) {
 		e.mu.Lock()
 		e.running[t.Project] = sys
 		e.mu.Unlock()
+		e.startScheduler(ctx, sys, plan.Recipe)
 	}
 	if err := writeJSON(filepath.Join(plan.project.WorkDir, SystemFile), sys); err != nil {
 		return nil, err
@@ -127,6 +129,10 @@ func (e *Engine) Stop(ctx context.Context, sys *System) error {
 	e.mu.Lock()
 	delete(e.running, sys.Project)
 	e.mu.Unlock()
+	if sys.stopScheduler != nil {
+		sys.stopScheduler()
+		sys.stopScheduler = nil
+	}
 	if err := sys.compose(e.deps.Commander).Down(ctx); err != nil {
 		return fmt.Errorf("execution: stop: %w", err)
 	}

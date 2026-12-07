@@ -94,6 +94,31 @@
         }
       }
     },
+    "processes": {
+      "description": "Background processes, such as queue consumers, started from the image of their component (HU-EJE-07).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "component", "command"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"$ref": "#/$defs/name"},
+          "component": {"$ref": "#/$defs/name"},
+          "command": {"type": "string", "minLength": 1},
+          "source": {"type": "string", "enum": ["procfile", "adapter", "declared"]}
+        }
+      }
+    },
+    "scheduler": {
+      "description": "Command Bunji runs in a component on every tick of its clock, such as php artisan schedule:run (HU-EJE-07).",
+      "type": "object",
+      "required": ["component", "command"],
+      "additionalProperties": false,
+      "properties": {
+        "component": {"$ref": "#/$defs/name"},
+        "command": {"type": "string", "minLength": 1}
+      }
+    },
     "health": {
       "description": "How to decide that the system is up (CA-EJE-06.2).",
       "type": "object",
