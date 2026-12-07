@@ -182,9 +182,9 @@ Docker se usa por CLI (`docker compose`, `docker buildx`), no con `moby/moby/cli
 | HU-DAT-04 Usuarios por rol | Hecha | ☁ 04.1, ✅◐ 04.2 (A: login por la interfaz en f-demo; variantes F-LAR/F-RS ☁), ☁ 04.3 |
 | HU-DAT-05 Plantilla y clonación | Pendiente (`internal/dbclone`, D-01, ADR-028) | ❌ 05.1–05.4 |
 
-### 4.7 Simuladores (`docs/spec/16-modulo-simuladores.md`) — todo pendiente
+### 4.7 Simuladores (`docs/spec/16-modulo-simuladores.md`) — HU-SIM-01 hecha
 
-HU-SIM-01 (proxy goproxy + DNS miekg/dns + certificado propio) ❌ 01.1–01.4 · HU-SIM-02 (OAuth con
+HU-SIM-01 (proxy + DNS miekg/dns + autoridad propia, `internal/simulators`) ✅ 01.1–01.4 (U con DNS y proxy reales en loopback; las I con Docker y el cableado a ejecución quedan para la etapa `simulators`) · HU-SIM-02 (OAuth con
 mock-oauth2-server) ❌ 02.1–02.4 · HU-SIM-03 (Mailpit) ❌ 03.1–03.2 · HU-SIM-04 (SMS/TOTP) ❌ 04.1–04.2 ·
 HU-SIM-05 (pagos, mapas, S3, QR) ❌ 05.1–05.4. Fixtures F-OAU, F-2FA, F-EXT no existen.
 

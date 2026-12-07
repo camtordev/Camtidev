@@ -1,0 +1,10 @@
+id: maps
+version: 1
+description: Minimal geocoding service.
+hosts: [maps.googleapis.com]
+routes:
+  - method: GET
+    path: /maps/api/geocode/json
+    status: 200
+    headers: {Content-Type: application/json}
+    body: '{"status":"OK","results":[{"formatted_address":"Calle Falsa 123","geometry":{"location":{"lat":4.65,"lng":-74.05}}}]}'

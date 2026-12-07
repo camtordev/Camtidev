@@ -1,0 +1,15 @@
+id: payments
+version: 1
+description: Minimal payment gateway.
+hosts: [api.stripe.com]
+routes:
+  - method: POST
+    path: /v1/charges
+    status: 200
+    headers: {Content-Type: application/json}
+    body: '{"id":"ch_sim_1","object":"charge","status":"succeeded","paid":true}'
+  - method: GET
+    path: /v1/charges
+    status: 200
+    headers: {Content-Type: application/json}
+    body: '{"object":"list","data":[]}'
