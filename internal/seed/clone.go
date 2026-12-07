@@ -37,7 +37,8 @@ func (p *Preparer) Cloner(sys System, db Database, clock dbclone.Clock, clones i
 	if engine == sandbox.EnginePostgres {
 		port = 5432
 	}
-	c, err := dbclone.New(dbclone.Config{Engine: engine, Runner: execRunner{sys: sys, service: db.Service}, Clock: clock,
+	runner := execRunner{sys: sys, service: db.Service}
+	c, err := dbclone.New(dbclone.Config{Engine: engine, Runner: runner, Clock: clock,
 		Database: sandbox.DBName, User: sandbox.DBUser, Password: sandbox.DBPassword, Host: db.Service, Port: port,
 		Clones: clones})
 	if err != nil {
