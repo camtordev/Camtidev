@@ -34,3 +34,16 @@ Las I con contenedores reales (F-EXT) quedan escritas para la máquina del dev c
 ### Pendiente
 Etapa `simulators` antes de `execution`; `dns:` y red interna en la receta; montar la CA según `TrustFor`; instalarla
 en el navegador de exploración; fixture F-EXT.
+
+## HU-SIM-03 — Capturador de correo
+
+Estado: hecha. El servicio Mailpit por digest y el apuntado de `MAIL_*`/`SPRING_MAIL_*` ya existían (HU-EJE-06).
+Esta historia añade el lector.
+
+- `internal/simulators/mail`: `Client` (`New`, `List`, `Get`, `Latest(subject)`, `Clear`) sobre la API REST de Mailpit;
+  `Message{ID, Subject, To, Body, Links, Codes}`. Enlaces sin repetir y en orden; códigos de 4 a 8 dígitos buscados
+  en el texto sin las URLs (para no tomar números de un token); `ErrNoMessage`.
+- Pruebas: T-SIM-03.2 (U, API simulada con httptest) pasa. La I `TestSIM03_MessageIsCapturedAndReadByAPI`
+  (Mailpit real por SMTP, build tag integration) está escrita y falta correrla: el demonio Docker no corre en la nube.
+  T-SIM-03.1 con F-LAR (recuperación de contraseña, 0 SMTP externos) se completa con EJE-09 (red interna) en la máquina del dev.
+- `explore` aún no usa el cliente (HU-EXP-xx de H6 lo cablea).

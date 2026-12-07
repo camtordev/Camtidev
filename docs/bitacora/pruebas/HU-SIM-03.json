@@ -1,0 +1,18 @@
+[
+  {
+    "id": "T-SIM-03.1",
+    "ca": "03.1",
+    "tipo": "I",
+    "resultado": "pendiente",
+    "duracion_ms": 0,
+    "evidencia": "TestSIM03_MessageIsCapturedAndReadByAPI escrita (Mailpit real); el flujo F-LAR y 0 SMTP externos requieren Docker y la red interna de EJE-09"
+  },
+  {
+    "id": "T-SIM-03.2",
+    "ca": "03.2",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestSIM03_2_RecoveryLinkAndCodeFromTheAPI: enlace y código leídos por la API"
+  }
+]
