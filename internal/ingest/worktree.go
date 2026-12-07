@@ -83,7 +83,15 @@ func copyWorkingTree(ctx context.Context, repo git, out *os.Root) error {
 		if err := ctx.Err(); err != nil {
 			return fmt.Errorf("ingest: copy: %w", err)
 		}
-		if err := copyEntry(src, out, filepath.FromSlash(f)); err != nil {
+		rel := filepath.FromSlash(f)
+		if info, err := src.Lstat(rel); err == nil && info.IsDir() {
+			err = copySubmodule(ctx, repo, rel, out) // a folder in the index is an initialized submodule
+			if err != nil {
+				return fmt.Errorf("ingest: copy submodule %s: %w", f, err)
+			}
+			continue
+		}
+		if err := copyEntry(src, out, rel); err != nil {
 			return fmt.Errorf("ingest: copy %s: %w", f, err)
 		}
 	}

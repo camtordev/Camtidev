@@ -85,11 +85,17 @@ Proyecto local en un commit o en su estado actual (HU-CLI-03), copia aislada sin
 - Límite de tamaño `limits.max_repo_mb` (500 por defecto), medido antes de copiar (`git ls-tree -r -l` o
   tamaños del árbol de trabajo). Excederlo da `ingest.ErrTooLarge` (`*SizeError`) y un mensaje con ambos
   tamaños. `Limits` no entra en el hash de configuración: no cambia lo que produce el análisis.
+- HU-ING-02: un commit con `.gitmodules` o `filter=lfs` en algún `.gitattributes` no usa `git archive`: se
+  clona con `--no-checkout --shared` en el scratch (el repo del dev no se toca), se hace `checkout --detach`,
+  `submodule update --init --recursive` (con `protocol.file.allow=always` solo en ese comando, necesario para
+  submódulos locales) y se verifica con `submodule status`. Para LFS se comprueba `git lfs version` antes de
+  clonar (`ErrLFSMissing`, el mensaje nombra Git LFS) y en el clon se ejecuta `lfs install --local
+  --skip-smudge` + `lfs pull`. Luego se copia el árbol sin `.git` ni `.env*`. En estado actual se copian los
+  submódulos inicializados con las mismas reglas. Un fallo no deja el destino que la ingesta creó.
 
 ## Problemas
 
 - `git archive` respeta `export-ignore` de `.gitattributes`: esos archivos no llegan a la copia en
   modo commit. Pendiente si un proyecto lo usa.
-- Submódulos y LFS no se materializan (HU-ING-02, fuera del MVP reducido); `--ignore-submodules=all`.
 - Modo remoto (HU-CLI-02) fuera del MVP reducido: T-ING-01.1 cubre los dos modos locales.
 - F-LAR no existe aún como fixture: las pruebas usan repos sintéticos en `t.TempDir()`.

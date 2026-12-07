@@ -1,0 +1,26 @@
+[
+  {
+    "id": "T-ING-02.1",
+    "ca": "02.1",
+    "tipo": "I",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestING02_1_SubmoduleAtReferencedCommit: el submódulo queda en v1 aunque su origen avanzó a v2; sin .git en la copia. TestING02_1_WorkingTreeCopiesInitializedSubmodule: estado actual copia el submódulo inicializado sin .git ni .env"
+  },
+  {
+    "id": "T-ING-02.2",
+    "ca": "02.2",
+    "tipo": "I",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestING02_2_LFSContentIsDownloaded: binario de 4 KB bajo LFS; el hash de la copia coincide con el del binario real, no con el puntero"
+  },
+  {
+    "id": "T-ING-02.3",
+    "ca": "02.3",
+    "tipo": "I",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestING02_3_MissingLFSFailsClearly: PATH solo con git; ErrLFSMissing, el mensaje nombra Git LFS y no queda destino"
+  }
+]
