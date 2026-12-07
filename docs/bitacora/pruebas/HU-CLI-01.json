@@ -1,0 +1,58 @@
+[
+  {
+    "id": "T-CLI-01.1",
+    "ca": "01.1",
+    "tipo": "I",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestCLI01_1_KeyNeverReachesFilesOrLogs: generate real sobre f-cmp; 0 apariciones de sk-test-SECRETO en el espacio de trabajo, el repo y la salida"
+  },
+  {
+    "id": "T-CLI-01.2",
+    "ca": "01.2",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestCLI01_KeyIsValidatedBeforeAnyStage: 401 → código 1, nombra el proveedor, ninguna etapa, la key no aparece"
+  },
+  {
+    "id": "T-CLI-01.3",
+    "ca": "01.3",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestCLI01_KeyIsValidatedBeforeAnyStage: 404 → igual, nombra proveedor y modelo"
+  },
+  {
+    "id": "T-CLI-01.4",
+    "ca": "01.4",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestCLI01_OpenAICompatibleServerReceivesTheModel: la petición llega a la URL local con el modelo configurado"
+  },
+  {
+    "id": "T-CLI-01.5",
+    "ca": "01.5",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestCLI01_AnthropicServerIsInterpreted: respuesta con formato Anthropic leída sin error"
+  },
+  {
+    "id": "T-CLI-01.6",
+    "ca": "01.6",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestCLI01_MissingKeyNamesTheVariable: el mensaje nombra la variable y no se envía nada"
+  },
+  {
+    "id": "T-CLI-01.7",
+    "ca": "01.7",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "ya pasaba: config.ModelFor"
+  }
+]

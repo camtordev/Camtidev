@@ -64,3 +64,18 @@ Detalle en `pruebas/HU-CLI-05.json` y `pruebas/HU-CLI-06.json`.
   (p. ej. `unknown flag: --x`), envuelto en un mensaje traducido.
 - Pendiente para el coordinador: cablear en `main` las implementaciones de `StatusSource` (lectura de `run.json`)
   y `CostSource` (agregación de telemetría), y `Progress` con el orquestador cuando exista `generate`.
+
+## HU-CLI-01: validar el LLM antes de las etapas (Paso H2)
+
+- `cli.LLMCheck(llm.Deps)` construye la pasarela de `config.yml` y hace una llamada mínima por modelo configurado
+  (`llm.Client.Validate`). `generate` la llama justo después de cargar la configuración y antes de crear el pipeline:
+  si falla, no se registra ninguna etapa (no hay `run.json`) y el código de salida es 1.
+- Mensajes (es/en): key ausente (nombra la variable), key rechazada (nombra el proveedor), modelo desconocido (proveedor y
+  modelo) y proveedor inalcanzable. Ninguno incluye la key.
+- Sin `llm.provider` configurado no hay nada que validar y la validación se omite: hoy el pipeline funciona sin LLM y
+  validar ahí tapaba errores más claros (T-CLI-03.4).
+- `Deps.CheckLLM` nil omite la validación (las pruebas de otras historias); `cmd/camtidev` lo cablea.
+- Limitación: la configuración rellena `api_key_env` con `OPENAI_API_KEY` si falta, así que un servidor local compatible
+  con OpenAI que no use key obliga a definir esa variable aunque sea con un valor cualquiera.
+- Pruebas: T-CLI-01.1 (I), 01.2 a 01.6 (U) y una de "sin proveedor". Detalle en `pruebas/HU-CLI-01.json`.
+

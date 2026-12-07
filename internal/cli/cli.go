@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"strings"
 
+	"github.com/camtordev/camtidev/internal/config"
 	"github.com/camtordev/camtidev/internal/pipeline"
 	"github.com/camtordev/camtidev/internal/telemetry"
 
@@ -84,6 +85,9 @@ type Deps struct {
 	Prompt bool
 	// Logger receives diagnostic logs; nil discards them.
 	Logger *slog.Logger
+	// CheckLLM validates the key and the models of config.yml before generate starts any stage (HU-CLI-01);
+	// nil skips the check.
+	CheckLLM func(ctx context.Context, cfg config.Config) error
 }
 
 // App is the camtidev command line.

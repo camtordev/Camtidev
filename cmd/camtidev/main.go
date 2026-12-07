@@ -15,6 +15,7 @@ import (
 	"github.com/camtordev/camtidev/internal/explore/chrome"
 	"github.com/camtordev/camtidev/internal/i18n"
 	"github.com/camtordev/camtidev/internal/ingest"
+	"github.com/camtordev/camtidev/internal/llm"
 	"github.com/camtordev/camtidev/internal/seed"
 	"github.com/camtordev/camtidev/internal/telemetry"
 )
@@ -57,6 +58,7 @@ func run(args []string, stdout, stderr io.Writer) cli.ExitCode {
 		Lang:        defaultLang,
 		Logger:      logger,
 		Generator:   generator,
+		CheckLLM:    cli.LLMCheck(llm.Deps{}),
 		Status:      cli.WorkspaceStatus{CacheDir: os.UserCacheDir},
 		Cost:        cli.WorkspaceCost{CacheDir: os.UserCacheDir},
 		Interactive: isTerminal(stderr),

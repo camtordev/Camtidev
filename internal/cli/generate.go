@@ -57,6 +57,11 @@ func (a *App) runGenerate(ctx context.Context, out io.Writer, lang string, opts 
 		return a.configError(lang, cfgPath, err)
 	}
 	a.printWarnings(lang, cfgPath, loaded.Warnings)
+	if a.deps.CheckLLM != nil {
+		if err := a.deps.CheckLLM(ctx, loaded.Config); err != nil {
+			return err
+		}
+	}
 	progress := NewProgress(a.deps.Err, a.deps.Interactive && !opts.json, a.tr, lang)
 	req := GenerateRequest{Path: opts.path, Ref: opts.ref, Config: loaded.Config,
 		Events: pipeline.EventFunc(progress.Handle), KeepRunning: opts.keepRunning}
