@@ -165,6 +165,9 @@ func (s *Sandbox) Up(ctx context.Context, t Target, rc recipe.Recipe) (*Running,
 	if err := s.checker.Wait(ctx, run.URL+rc.Health.Path, timeout, alive); err != nil {
 		return nil, s.startFailure(ctx, t, compose, web, err)
 	}
+	if err := WaitReady(ctx, compose, rc.Components, web, timeout, s.checker.Clock); err != nil {
+		return nil, s.startFailure(ctx, t, compose, web, err)
+	}
 	return run, nil
 }
 
