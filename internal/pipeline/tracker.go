@@ -14,6 +14,8 @@ type tracker struct {
 	events   EventSink
 	status   RunStatus
 	previous map[string]StageStatus
+	// revivable holds the indexes of reused stages that implement Reviver and are not revived yet.
+	revivable []int
 }
 
 func newTracker(ctx context.Context, o *Orchestrator) *tracker {

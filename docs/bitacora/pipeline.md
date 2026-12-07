@@ -123,3 +123,16 @@ fallar las pruebas correspondientes.
 - Ninguno bloqueante. Las cinco pruebas I de estas historias quedan diferidas por D-04 hasta que existan las
   etapas reales; H1 no puede darse por terminado con ellas pendientes si se consideran de su alcance (ver regla
   D-04), lo que conviene confirmar en el índice del hito.
+
+## Reanudación con sistema vivo (Paso 0, B.2)
+
+- Defecto: al reanudar `generate`, la etapa `execution` se reutilizaba (manifiesto válido) pero sus contenedores
+  ya no existían y `explore` fallaba.
+- Solución: interfaz opcional `pipeline.Reviver` (`Revive(ctx, env)`). El orquestador revive las etapas reutilizadas
+  que la implementan justo antes de ejecutar la primera etapa posterior que sí corre; si no hay nada que ejecutar
+  no revive nada, y si `Revive` falla la etapa se ejecuta de nuevo desde un directorio limpio.
+- `execution.Stage.Revive` carga la receta guardada en `execution/recipe.yml` y llama a `Runner.Start`; no hace
+  preguntas ni usa el LLM.
+- Pruebas: 3 U en `internal/pipeline/revive_test.go`, 2 U en `internal/execution/revive_test.go` y 1 I
+  (`TestORQ03_ReviveRestartsSystemAfterProcessDeath`, F-CMP real). T-ORQ-03.1 y 03.2 siguen diferidas (D-04).
+

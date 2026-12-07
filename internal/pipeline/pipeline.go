@@ -42,6 +42,14 @@ type Stage interface {
 	Run(ctx context.Context, env StageEnv) error
 }
 
+// Reviver is implemented by a stage whose effect does not survive the process, such as a running system.
+// When such a stage is reused on resume, the orchestrator calls Revive before the first later stage that
+// really runs. If Revive fails, the stage runs again from a clean directory.
+type Reviver interface {
+	// Revive restores the effect of the stage from its saved artifacts.
+	Revive(ctx context.Context, env StageEnv) error
+}
+
 // EventSink receives orchestrator events, for example to print progress in the CLI (CA-CLI-05.4).
 type EventSink interface {
 	// Emit receives one event. It is called synchronously, in order, from the goroutine running the pipeline.

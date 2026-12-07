@@ -145,3 +145,13 @@ verificación de salud (HU-EJE-06). Cableado en `camtidev generate` (etapas `ing
   ejecutaron al levantarse el límite.
 - La copia de un fixture debe conservar los permisos de lectura: nginx (otro usuario del
   contenedor) respondía 403 con archivos 0600 (`executiontest.Fixture` copia los permisos).
+
+## Espera de todos los componentes (Paso 0, B.1.a)
+
+- `sandbox.WaitReady` espera, tras la verificación de salud del componente web, a que cada otro componente acepte
+  conexiones TCP en su puerto publicado; un contenedor que sale detiene la espera con `ErrExited`.
+- Causa probable del fallo de `TestEJE02_3_FrontendReachesBackend` en CI: el sistema se daba por iniciado cuando
+  respondía el frontend y el backend de Spring seguía arrancando. No se pudo reproducir aquí (Maven, BL-002):
+  hay que confirmarlo en una máquina con red normal.
+- Pruebas: 3 U en `internal/execution/sandbox/ready_test.go`.
+

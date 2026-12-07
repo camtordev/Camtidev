@@ -46,7 +46,10 @@ type Stage struct {
 	sys *System
 }
 
-var _ pipeline.Stage = (*Stage)(nil)
+var (
+	_ pipeline.Stage   = (*Stage)(nil)
+	_ pipeline.Reviver = (*Stage)(nil)
+)
 
 // NewStage returns the execution stage.
 func NewStage(runner Runner, opts StageOptions) *Stage { return &Stage{runner: runner, opts: opts} }
@@ -82,6 +85,27 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	s.sys = sys
 	s.mu.Unlock()
 	env.Logger.InfoContext(ctx, "system running", "url", sys.URL, "method", plan.Recipe.Method)
+	return nil
+}
+
+// Revive starts the system again from the recipe saved by an earlier Run, without questions or the LLM.
+// The orchestrator calls it when it reuses this stage but a later stage needs the system running. A
+// failure makes the orchestrator run the stage again.
+func (s *Stage) Revive(ctx context.Context, env pipeline.StageEnv) error {
+	rc, err := recipe.Load(filepath.Join(env.Dir, recipe.FileName))
+	if err != nil {
+		return err
+	}
+	project := Project{Key: env.Workspace.AnalysisKey(), SrcDir: env.InputPath(ingest.SourceArtifact()),
+		WorkDir: env.Dir, Env: s.opts.Env}
+	sys, err := s.runner.Start(ctx, &Plan{Recipe: rc, project: project})
+	if err != nil {
+		return err
+	}
+	s.mu.Lock()
+	s.sys = sys
+	s.mu.Unlock()
+	env.Logger.InfoContext(ctx, "system revived", "url", sys.URL, "method", rc.Method)
 	return nil
 }
 

@@ -39,7 +39,13 @@ func (o *Orchestrator) runStage(ctx context.Context, t *tracker, i int, s Stage)
 	}
 	if o.ws.isComplete(ctx, s, inputs) {
 		o.logger.InfoContext(ctx, "stage skipped: valid artifacts found", "stage", s.Name())
+		if _, ok := s.(Reviver); ok {
+			t.revivable = append(t.revivable, i)
+		}
 		return t.skipped(i)
+	}
+	if err := o.reviveSkipped(ctx, t); err != nil {
+		return err
 	}
 	if err := t.started(i); err != nil {
 		return err
@@ -103,4 +109,28 @@ func openLog(path string) (*os.File, error) {
 		return nil, fmt.Errorf("pipeline: open log %s: %w", path, err)
 	}
 	return f, nil
+}
+
+// reviveSkipped revives the reused stages that need it. A stage that cannot be revived runs again, so the
+// stages after it always find the effect they depend on.
+func (o *Orchestrator) reviveSkipped(ctx context.Context, t *tracker) error {
+	pending := t.revivable
+	t.revivable = nil
+	for _, i := range pending {
+		s := o.stages[i]
+		env := StageEnv{Dir: o.ws.StageDir(s.Name()), Logger: o.logger.With("stage", s.Name()), Workspace: o.ws}
+		err := s.(Reviver).Revive(ctx, env)
+		if err == nil {
+			continue
+		}
+		o.logger.WarnContext(ctx, "stage cannot be revived; running it again", "stage", s.Name(), "error", err.Error())
+		inputs, rerr := o.ws.resolveInputs(ctx, s.Inputs())
+		if rerr == nil {
+			rerr = o.execute(ctx, s, inputs)
+		}
+		if rerr != nil {
+			return errors.Join(rerr, t.failed(i, rerr))
+		}
+	}
+	return nil
 }
