@@ -16,9 +16,9 @@ prueba de reglas de dependencia).
      `/* */`) del bloque inicial de líneas en blanco y comentarios.
    `.github/workflows/ci.yml` sí se verifica.
 2. **Reglas de dependencia** sobre el grafo de paquetes que da `go list`:
-   - `replica-deps`: `cmd/camtidev-replica` (y sus subpaquetes) solo depende, **transitivamente**, de
+   - `replica-deps`: `cmd/bunji-replica` (y sus subpaquetes) solo depende, **transitivamente**, de
      `replica`, `agent`, `model`, `llm`, `telemetry`, `config`, `dbclone`, `manifest` e `i18n`. Cualquier
-     otro paquete del módulo (p. ej. `seed`, `pack`, `pipeline`, `archtest`, `cmd/camtidev`, `ee/…`) es
+     otro paquete del módulo (p. ej. `seed`, `pack`, `pipeline`, `archtest`, `cmd/bunji`, `ee/…`) es
      incidencia; la biblioteca estándar y las dependencias externas no se restringen.
    - `ee-imports`: ningún paquete fuera de `ee/` importa `ee/` (importación directa; una indirecta se reporta
      en el paquete que importa `ee/` directamente). `eecompat` no cuenta como `ee/`.
@@ -104,7 +104,7 @@ sobre el repo real ya incluye `internal/pipeline`, `internal/telemetry`, `intern
   importación directa basta: toda dependencia indirecta de dominio pasa por una directa de dominio (o por
   `ee/`, que cubre `ee-imports`).
 - **`replica-deps` restringe todo el módulo**, no solo los módulos de dominio: "solo depende de" excluye
-  también `cmd/camtidev`, `archtest`, `ee/` o un `internal/<x>` nuevo no listado.
+  también `cmd/bunji`, `archtest`, `ee/` o un `internal/<x>` nuevo no listado.
 - **Solo código de producción**: `go list` sin `-test`, así que los `_test.go` no cuentan para las reglas de
   dependencia. Los dobles de prueba en paquetes `<x>test` sí cuentan porque son paquetes normales.
 - **Dos conjuntos de tags**: por defecto y `ee,integration,acceptance,eval`, para ver los archivos detrás de

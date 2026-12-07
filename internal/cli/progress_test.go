@@ -9,9 +9,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/cli"
-	"github.com/camtordev/camtidev/internal/cli/clitest"
-	"github.com/camtordev/camtidev/internal/pipeline"
+	"github.com/camtordev/bunji/internal/cli"
+	"github.com/camtordev/bunji/internal/cli/clitest"
+	"github.com/camtordev/bunji/internal/pipeline"
 )
 
 func stageEvents() []pipeline.Event {

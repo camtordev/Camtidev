@@ -5,7 +5,7 @@ import { locate } from "./locate";
 import { load, save } from "./storage";
 
 // A guide lives in sessionStorage so it continues on the next page after a navigation.
-const KEY = "camtidev:guide";
+const KEY = "bunji:guide";
 
 export interface GuideState {
   steps: Step[];

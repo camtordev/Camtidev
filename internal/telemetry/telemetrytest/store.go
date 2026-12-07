@@ -6,7 +6,7 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/camtordev/camtidev/internal/telemetry"
+	"github.com/camtordev/bunji/internal/telemetry"
 )
 
 // MemoryStore is an in-memory telemetry.UsageStore. Err, when set, is returned by every call.

@@ -1,4 +1,4 @@
-# Camtidev: especificación técnica
+# Bunji: especificación técnica
 
 Nov 1, 2026 · @Humberto Campos Torrejón
 

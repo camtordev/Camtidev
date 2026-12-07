@@ -1,8 +1,8 @@
 package replica
 
 import (
-	"github.com/camtordev/camtidev/internal/agent"
-	"github.com/camtordev/camtidev/internal/model"
+	"github.com/camtordev/bunji/internal/agent"
+	"github.com/camtordev/bunji/internal/model"
 )
 
 // pageConfig is what the widget needs on a page: texts, the demo banner, the notice of the

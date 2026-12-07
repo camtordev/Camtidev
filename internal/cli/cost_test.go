@@ -8,9 +8,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/cli"
-	"github.com/camtordev/camtidev/internal/cli/clitest"
-	"github.com/camtordev/camtidev/internal/telemetry"
+	"github.com/camtordev/bunji/internal/cli"
+	"github.com/camtordev/bunji/internal/cli/clitest"
+	"github.com/camtordev/bunji/internal/telemetry"
 )
 
 func sampleCost() telemetry.CostReport {

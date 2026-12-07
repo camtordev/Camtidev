@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/camtordev/camtidev/internal/model"
+	"github.com/camtordev/bunji/internal/model"
 )
 
 // Explore implements Explorer. Roles are explored in name order; each one first logs in and

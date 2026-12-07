@@ -10,8 +10,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/pipeline"
-	"github.com/camtordev/camtidev/internal/pipeline/pipelinetest"
+	"github.com/camtordev/bunji/internal/pipeline"
+	"github.com/camtordev/bunji/internal/pipeline/pipelinetest"
 )
 
 // TestOrchestrator_T_ORQ_02_2 runs the exploration without valid execution artifacts (CA-ORQ-02.2): the

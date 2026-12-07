@@ -12,11 +12,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/cli"
-	"github.com/camtordev/camtidev/internal/config"
-	"github.com/camtordev/camtidev/internal/ingest"
-	"github.com/camtordev/camtidev/internal/ingest/ingesttest"
-	"github.com/camtordev/camtidev/internal/pipeline"
+	"github.com/camtordev/bunji/internal/cli"
+	"github.com/camtordev/bunji/internal/config"
+	"github.com/camtordev/bunji/internal/ingest"
+	"github.com/camtordev/bunji/internal/ingest/ingesttest"
+	"github.com/camtordev/bunji/internal/pipeline"
 )
 
 type fixedClock struct{ t time.Time }
@@ -38,7 +38,7 @@ func realGenerate(t *testing.T, cache string) *harness {
 
 func identityIn(t *testing.T, cache string) (ingest.Identity, string) {
 	t.Helper()
-	dirs, err := filepath.Glob(filepath.Join(cache, "camtidev", "*", "ingest", ingest.IdentityFileName))
+	dirs, err := filepath.Glob(filepath.Join(cache, "bunji", "*", "ingest", ingest.IdentityFileName))
 	require.NoError(t, err)
 	require.Len(t, dirs, 1)
 	data, err := os.ReadFile(dirs[0])
@@ -51,7 +51,7 @@ func identityIn(t *testing.T, cache string) (ingest.Identity, string) {
 func TestGenerateLocalRepo(t *testing.T) {
 	r := ingesttest.NewRepo(t)
 	r.Write("app/routes.php", "<?php // v1\n")
-	r.Write(".camtidev/config.yml", "version: 1\nllm: {provider: openai, model: m}\n")
+	r.Write(".bunji/config.yml", "version: 1\nllm: {provider: openai, model: m}\n")
 	r.Write(".env", "APP_KEY=secret\n")
 	r.Write(".gitignore", ".env\n")
 	sha := r.Commit("initial")

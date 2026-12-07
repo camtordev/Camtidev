@@ -6,7 +6,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/camtordev/camtidev/internal/telemetry"
+	"github.com/camtordev/bunji/internal/telemetry"
 )
 
 // syntheticRecords are known records spanning two UTC days, two stages and two sessions.

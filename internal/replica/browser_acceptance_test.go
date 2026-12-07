@@ -19,11 +19,11 @@ import (
 	"github.com/chromedp/chromedp/remote"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/explore/chrome"
+	"github.com/camtordev/bunji/internal/explore/chrome"
 )
 
 // browser is a Chromium tab for the acceptance tests: the local binary named by
-// CAMTIDEV_TEST_CHROMIUM (sessions) or the pinned image on the host network (CI).
+// BUNJI_TEST_CHROMIUM (sessions) or the pinned image on the host network (CI).
 type browser struct {
 	t   *testing.T
 	ctx context.Context
@@ -59,7 +59,7 @@ func newBrowser(t *testing.T) *browser {
 // DevTools URL; the container is removed when the test ends.
 func containerBrowser(t *testing.T) string {
 	t.Helper()
-	name := fmt.Sprintf("camtidev-replica-test-%d", time.Now().UnixNano())
+	name := fmt.Sprintf("bunji-replica-test-%d", time.Now().UnixNano())
 	out, err := exec.Command("docker", "run", "-d", "--rm", "--name", name, "--network", "host", "--shm-size", "512m",
 		chrome.Image, "--disable-features=HttpsUpgrades,HttpsFirstBalancedModeAutoEnable").CombinedOutput()
 	require.NoError(t, err, string(out))
@@ -150,13 +150,13 @@ func (b *browser) waitFor(script, what string) {
 		time.Sleep(100 * time.Millisecond)
 	}
 	var page string
-	b.eval(`document.location.href + "\n" + (document.getElementById("camtidev-root")?.shadowRoot?.innerHTML ?? "")`,
+	b.eval(`document.location.href + "\n" + (document.getElementById("bunji-root")?.shadowRoot?.innerHTML ?? "")`,
 		&page)
 	b.t.Fatalf("timed out waiting for %s\n%s", what, page)
 }
 
 // shadow is the expression of the widget shadow root.
-const shadow = `document.getElementById("camtidev-root")?.shadowRoot`
+const shadow = `document.getElementById("bunji-root")?.shadowRoot`
 
 // widget returns the text of the widget element matching the data-ctd value, or "".
 func (b *browser) widget(name string) string {

@@ -1,4 +1,4 @@
-package test.camtidev.frs;
+package test.bunji.frs;
 
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;

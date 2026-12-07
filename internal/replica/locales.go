@@ -6,7 +6,7 @@ import (
 )
 
 // locales holds the es and en texts of the replica, the widget and the agent, loaded with
-// internal/i18n. They live here and not in i18n/ because cmd/camtidev-replica may only depend on
+// internal/i18n. They live here and not in i18n/ because cmd/bunji-replica may only depend on
 // the modules of its dependency rule (see docs/bitacora/replica.md).
 //
 //go:embed locales/*.yaml

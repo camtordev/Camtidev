@@ -14,7 +14,7 @@ import (
 	"github.com/chromedp/cdproto/runtime"
 	"github.com/chromedp/chromedp"
 
-	"github.com/camtordev/camtidev/internal/explore"
+	"github.com/camtordev/bunji/internal/explore"
 )
 
 // interactiveRoles are the accessible roles recorded as elements.

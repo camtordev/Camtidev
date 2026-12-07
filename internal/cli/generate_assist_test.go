@@ -11,11 +11,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/cli"
-	"github.com/camtordev/camtidev/internal/cli/clitest"
-	"github.com/camtordev/camtidev/internal/execution"
-	"github.com/camtordev/camtidev/internal/execution/cascade"
-	"github.com/camtordev/camtidev/internal/seed"
+	"github.com/camtordev/bunji/internal/cli"
+	"github.com/camtordev/bunji/internal/cli/clitest"
+	"github.com/camtordev/bunji/internal/execution"
+	"github.com/camtordev/bunji/internal/execution/cascade"
+	"github.com/camtordev/bunji/internal/seed"
 )
 
 const validConfig = "version: 1\nllm: {provider: openai, model: m}\n"
@@ -96,7 +96,7 @@ func TestEJE04_TerminalQuestion(t *testing.T) {
 }
 
 // TestGenerateKeepRunningFlag: --keep-running reaches the generator, so the sandbox stays up for
-// camtidev-replica (reduced MVP).
+// bunji-replica (reduced MVP).
 func TestGenerateKeepRunningFlag(t *testing.T) {
 	h := newHarness(t)
 	stub := &clitest.GeneratorStub{Result: cli.GenerateResult{Workspace: t.TempDir()}}

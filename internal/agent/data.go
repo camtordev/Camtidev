@@ -5,7 +5,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/camtordev/camtidev/internal/model"
+	"github.com/camtordev/bunji/internal/model"
 )
 
 // maxMatches bounds the features of the model listed for a question.

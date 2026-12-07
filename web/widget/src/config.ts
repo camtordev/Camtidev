@@ -22,7 +22,7 @@ export interface PageConfig {
 
 // readConfig returns the configuration of the page, or null when the page has none.
 export function readConfig(doc: Document): PageConfig | null {
-  const el = doc.getElementById("camtidev-config");
+  const el = doc.getElementById("bunji-config");
   if (!el || !el.textContent) {
     return null;
   }

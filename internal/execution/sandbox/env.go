@@ -10,7 +10,7 @@ import (
 	"slices"
 	"strconv"
 
-	"github.com/camtordev/camtidev/internal/execution/recipe"
+	"github.com/camtordev/bunji/internal/execution/recipe"
 )
 
 // appKeys are application keys that always get a new random value (CA-EJE-06.1).

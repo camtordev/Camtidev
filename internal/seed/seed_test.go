@@ -12,9 +12,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/execution"
-	"github.com/camtordev/camtidev/internal/execution/executiontest"
-	"github.com/camtordev/camtidev/internal/seed"
+	"github.com/camtordev/bunji/internal/execution"
+	"github.com/camtordev/bunji/internal/execution/executiontest"
+	"github.com/camtordev/bunji/internal/seed"
 )
 
 type call struct {
@@ -37,7 +37,7 @@ func (f *fakeSystem) Exec(_ context.Context, comp string, env map[string]string,
 		return "Seeding database.\nSQLSTATE[23000]: Integrity constraint violation", errors.New("exit status 1")
 	}
 	if strings.Contains(joined, "tinker") {
-		return "camtidev-user-ok", nil
+		return "bunji-user-ok", nil
 	}
 	return "done", nil
 }
@@ -129,8 +129,8 @@ func TestDAT04_UsersPerRole(t *testing.T) {
 		}
 	}
 	require.Len(t, users, 2)
-	assert.Equal(t, map[string]string{"CAMTIDEV_LOGIN": "admin@f-lar.test", "CAMTIDEV_PASSWORD": "secret-admin",
-		"CAMTIDEV_ROLE": "admin", "CAMTIDEV_NAME": "admin"}, users[0].env)
+	assert.Equal(t, map[string]string{"BUNJI_LOGIN": "admin@f-lar.test", "BUNJI_PASSWORD": "secret-admin",
+		"BUNJI_ROLE": "admin", "BUNJI_NAME": "admin"}, users[0].env)
 	assert.NotContains(t, strings.Join(users[0].command, " "), "secret-admin", "credentials travel as variables")
 	assert.Contains(t, users[0].command[3], "Hash::make", "the password gets the hash of the framework")
 }

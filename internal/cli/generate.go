@@ -10,11 +10,11 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/camtordev/camtidev/internal/config"
-	"github.com/camtordev/camtidev/internal/execution"
-	"github.com/camtordev/camtidev/internal/explore"
-	"github.com/camtordev/camtidev/internal/ingest"
-	"github.com/camtordev/camtidev/internal/pipeline"
+	"github.com/camtordev/bunji/internal/config"
+	"github.com/camtordev/bunji/internal/execution"
+	"github.com/camtordev/bunji/internal/explore"
+	"github.com/camtordev/bunji/internal/ingest"
+	"github.com/camtordev/bunji/internal/pipeline"
 )
 
 // generateCommand builds `generate --path <repo> [--ref <commit|branch|tag>]` (HU-CLI-03, HU-CLI-04).

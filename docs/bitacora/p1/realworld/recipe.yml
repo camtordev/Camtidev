@@ -5,7 +5,7 @@ components:
     - name: app
       path: .
       method: railpack
-      image: camtidev-p1/cf4d51721f606b5c-app:latest
+      image: bunji-p1/cf4d51721f606b5c-app:latest
       port: 3000
       env:
         PORT: "3000"

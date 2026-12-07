@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/camtordev/camtidev/internal/execution/recipe"
+	"github.com/camtordev/bunji/internal/execution/recipe"
 )
 
 // CaddyfileName is the file of the gateway configuration, in the work directory.

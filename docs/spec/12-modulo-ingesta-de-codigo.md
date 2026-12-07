@@ -6,7 +6,7 @@
 
 | HU | Paquete | Tecnología y enfoque |
 | --- | --- | --- |
-| HU-ING-01 | `ingest` | Copia en `os.UserCacheDir()/camtidev/<clave>/ingest`; exclusión de `.env*` (salvo `.env.example`) al copiar; escrituras confinadas al espacio de trabajo |
+| HU-ING-01 | `ingest` | Copia en `os.UserCacheDir()/bunji/<clave>/ingest`; exclusión de `.env*` (salvo `.env.example`) al copiar; escrituras confinadas al espacio de trabajo |
 | HU-ING-02 | `ingest` | `git submodule update --init --recursive` y `git lfs pull`, con verificación previa de `git lfs version` |
 | HU-ING-03 | `ingest` | Clave = SHA-256 de URL normalizada, SHA, versión de la herramienta y hash del `config.yml` canónico; en estado actual se suma el hash de los archivos modificados |
 | HU-ING-04 | `ingest`, `pipeline` | Limpieza al terminar y barrido de temporales huérfanos al arrancar; tamaño calculado antes de copiar |

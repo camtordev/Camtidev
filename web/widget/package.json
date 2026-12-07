@@ -1,7 +1,7 @@
 {
-  "name": "camtidev-widget",
+  "name": "bunji-widget",
   "private": true,
-  "description": "Agent widget of the Camtidev replica; bundled by go generate ./web/widget/... with the esbuild Go API.",
+  "description": "Agent widget of the Bunji replica; bundled by go generate ./web/widget/... with the esbuild Go API.",
   "license": "UNLICENSED",
   "dependencies": {
     "dompurify": "3.4.17",

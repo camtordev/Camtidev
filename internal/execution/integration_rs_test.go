@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/execution/executiontest"
+	"github.com/camtordev/bunji/internal/execution/executiontest"
 )
 
 // backendHealth asks the backend from inside the frontend container, by service name, with bash.

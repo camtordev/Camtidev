@@ -1,4 +1,4 @@
-# Estado del proyecto Camtidev y guía para continuar
+# Estado del proyecto Bunji y guía para continuar
 
 Fecha de corte: 2026-11-01. Rama: `claude/beautiful-wozniak-5stryr`. Este documento es el punto de entrada
 para quien continúe el trabajo (persona o IA). La especificación (`docs/spec/`) sigue siendo la fuente de
@@ -18,14 +18,14 @@ Leyenda de pruebas: **✅** pasa · **☁** escrita según la spec, solo se pued
 
 ## 1. Resumen
 
-- **Qué es:** CLI `camtidev` (máquina del dev) que analiza un repo web, lo levanta en contenedores, lo explora
-  con un navegador y produce un modelo del sistema; y servidor `camtidev-replica` que sirve una réplica
+- **Qué es:** CLI `bunji` (máquina del dev) que analiza un repo web, lo levanta en contenedores, lo explora
+  con un navegador y produce un modelo del sistema; y servidor `bunji-replica` que sirve una réplica
   navegable con un agente que guía al cliente final (`docs/spec/01-contexto-y-alcance.md`).
 - **Alcance vigente (D-14):** el MVP es el plan completo H1–H10; el MVP reducido de D-09 fue revocado.
 - **Avance aproximado del MVP completo:** ~44 % por historias (42 de 96) y ~35 % por esfuerzo. El recorrido
   reducido (D-09) quedó implementado y sirve de base.
-- **Recorrido que ya funciona de punta a punta (local):** `camtidev generate --path testdata/fixtures/f-demo`
-  → ingesta → ejecución (Railpack) → seed → exploración (chromedp) → modelo guardado → `camtidev-replica serve`
+- **Recorrido que ya funciona de punta a punta (local):** `bunji generate --path testdata/fixtures/f-demo`
+  → ingesta → ejecución (Railpack) → seed → exploración (chromedp) → modelo guardado → `bunji-replica serve`
   con token → banner + widget → agente responde "¿cómo creo un cliente?" con pasos y resaltado real
   (prueba A `TestReplicaFDemo`).
 - **Bloqueante principal ahora:** CI rojo en los jobs I y A (sección 7.1).
@@ -33,11 +33,11 @@ Leyenda de pruebas: **✅** pasa · **☁** escrita según la spec, solo se pued
 ## 2. Estructura del código (lo que existe)
 
 ```
-cmd/camtidev/              CLI (Cobra)
-cmd/camtidev-replica/      servidor de réplica (serve, token create|list|revoke)
+cmd/bunji/              CLI (Cobra)
+cmd/bunji-replica/      servidor de réplica (serve, token create|list|revoke)
 internal/archtest/         reglas de dependencia y límite de 500 líneas (.ts/.tsx/.yaml)
 internal/cli/              comandos, códigos de salida, cableado de generate/status/cost, etapa de modelo
-internal/config/           .camtidev/config.yml (YAML con nodos, esquema, advertencias de secretos)
+internal/config/           .bunji/config.yml (YAML con nodos, esquema, advertencias de secretos)
 internal/ingest/           copia aislada (git archive / ls-files), clave de análisis
 internal/execution/        cascade/, recipe/, sandbox/, executiontest/ (ajuste de red solo para pruebas)
 internal/seed/             seeders del proyecto y usuarios por rol
@@ -71,11 +71,11 @@ Registro completo con archivos tocados: `docs/bitacora/README.md` → "Cambios d
 
 | ID | Resumen | Dónde |
 | --- | --- | --- |
-| D-01 | Paquetes compartidos `dbclone`, `manifest`, `i18n`; `cmd/camtidev-replica` solo depende de replica, agent, model, llm, telemetry, config, dbclone, manifest, i18n | `04`, `11`, `15`, `20`, `21` |
+| D-01 | Paquetes compartidos `dbclone`, `manifest`, `i18n`; `cmd/bunji-replica` solo depende de replica, agent, model, llm, telemetry, config, dbclone, manifest, i18n | `04`, `11`, `15`, `20`, `21` |
 | D-02 | Stack: `golang.org/x/time/rate`, `esbuild` | `03` |
 | D-03 | `llm.model` (potente) y `llm.fast_model` (barato, cae a model); CA/T-CLI-01.7 | `11`, `24` |
 | D-04 | Modelo de F-LAR hecho a mano; regla de pruebas diferidas | `10`, `18`, `11`, `19` |
-| D-05 | Planificador: Camtidev invoca `schedule:run` en cada tick del reloj controlable | `14`, `10` |
+| D-05 | Planificador: Bunji invoca `schedule:run` en cada tick del reloj controlable | `14`, `10` |
 | D-06 | Hash de capturas en `evidence-index.json`, fuera del grafo canónico | `17`, `18` |
 | D-07 | `.golangci.yml`; sección `05-reglas-de-codigo.md`; P1 en `spikes/` | `05`, `08` |
 | D-08 | H1–H4 en paralelo con P1; ejecución espera a P1 | `08`, `09` |
@@ -163,7 +163,7 @@ Nota: `git archive` omite archivos `export-ignore` de `.gitattributes`.
 | HU-EJE-02 Railpack | Hecha (CLI `railpack prepare` + `docker buildx build`; `--env` pasa como secrets de BuildKit) | ☁ 02.1, ☁ 02.2 (F-LAR), ☁ 02.3 (F-RS) |
 | HU-EJE-03 Agente de reparación | **Pendiente**; interfaz `Repairer` en nil | ❌ 03.1–03.4 |
 | HU-EJE-04 Flujo asistido | Hecha (preguntas tipadas: variable, version, command, build_variable, service, choice; también ante fallo de arranque) | ✅ 04.1–04.3 (F-INC) |
-| HU-EJE-05 Receta | Hecha (`.camtidev/recipe.yml` del dev o `execution/recipe.yml` del espacio de trabajo; hash de lockfiles) | ☁ 05.1–05.4 |
+| HU-EJE-05 Receta | Hecha (`.bunji/recipe.yml` del dev o `execution/recipe.yml` del espacio de trabajo; hash de lockfiles) | ☁ 05.1–05.4 |
 | HU-EJE-06 Entorno y salud | Hecha (APP_KEY Laravel `base64:`, salud sin 5xx, logs) | ☁ 06.1, ☁ 06.2, ✅ 06.3 |
 | HU-EJE-07 Procesos en segundo plano | Pendiente (D-05) | ❌ 07.1–07.3 |
 | HU-EJE-08 Frontend al sandbox | Pendiente (RP-03) | ❌ 08.1–08.3 |
@@ -273,7 +273,7 @@ Detalle: `docs/bitacora/bloqueos.md` y `docs/spec/07-registro-de-problemas.md`.
 | --- | --- | --- |
 | BL-001 | En la sesión en la nube, Composer no descarga de GitHub (403) | Ejecutar pruebas F-LAR en CI o en una máquina con red normal |
 | BL-002 | En la nube, Maven/Java no confía en el proxy TLS | Igual que BL-001 |
-| BL-003 | `cmd/camtidev-replica` no puede usar el paquete raíz `i18n/`; textos duplicados en `internal/replica/locales` | El dueño decide: ampliar D-01, mover el embed a `internal/i18n`, o mantener |
+| BL-003 | `cmd/bunji-replica` no puede usar el paquete raíz `i18n/`; textos duplicados en `internal/replica/locales` | El dueño decide: ampliar D-01, mover el embed a `internal/i18n`, o mantener |
 | RP-09 | Umbrales de fidelidad, cobertura, costo y tiempo | Medir en H10 |
 | RP-15…21 | Hallazgos de P1: servicios no declarados, salud con falsos positivos, datos no SQL, reproducibilidad, versiones sin fijar, script `start` de desarrollo, `JAVA_HOME` de mvnw | Diseñar en sus historias |
 | RP-22 | Laravel y Spring sin validar en P1 | Validar en H10 |
@@ -292,9 +292,9 @@ en `/etc/docker/daemon.json`), Go ≥ 1.26, git, Railpack 0.43.0 en el PATH, Nod
 - La salida a internet va por un proxy que inspecciona TLS y solo hace túneles HTTPS en `127.0.0.1:<puerto>`
   (`$HTTPS_PROXY`). Los contenedores no lo ven: se usó un reenvío TCP propio (programa Go de ~25 líneas que
   escucha en `172.17.0.1:3128` y copia hacia `$HTTPS_PROXY`), más el CA `/root/.ccr/ca-bundle.crt`.
-- Las pruebas I/A del producto activan ese ajuste solo vía variables: `CAMTIDEV_TEST_BUILD_PROXY=http://172.17.0.1:3128`,
-  `CAMTIDEV_TEST_BUILD_CA=/root/.ccr/ca-bundle.crt` (`internal/execution/executiontest`), y
-  `CAMTIDEV_TEST_CHROMIUM=/opt/pw-browsers/chromium` para usar el Chromium local en lugar del contenedor.
+- Las pruebas I/A del producto activan ese ajuste solo vía variables: `BUNJI_TEST_BUILD_PROXY=http://172.17.0.1:3128`,
+  `BUNJI_TEST_BUILD_CA=/root/.ccr/ca-bundle.crt` (`internal/execution/executiontest`), y
+  `BUNJI_TEST_CHROMIUM=/opt/pw-browsers/chromium` para usar el Chromium local en lugar del contenedor.
 - El disco de la sesión se llena con la caché de BuildKit: `docker builder prune -af` cuando pase de ~15 GB.
 - Docker Hub puede responder 429: reintentar más tarde.
 - Acciones que los permisos de la sesión **bloquearon** (no intentar rodearlas): espejos de Composer,
@@ -305,7 +305,7 @@ en `/etc/docker/daemon.json`), Go ≥ 1.26, git, Railpack 0.43.0 en el PATH, Nod
 1. **CI rojo (run #20, commit `e48570b`)**: jobs I y A fallan; el final del log no muestra el paquete. Pasan
    replica, seed (F-LAR), pipeline, model. Antes se corrigieron: Railpack extraído en `/tmp/railpack` (choca con
    su caché, commit `fb65b25`) y falta del almacén containerd (`mergeop`, commit `e48570b`). **Siguiente paso:**
-   abrir https://github.com/camtordev/Camtidev/actions/runs/41352896147, buscar `--- FAIL`, corregir. Sospechosos:
+   abrir https://github.com/camtordev/Bunji/actions/runs/41352896147, buscar `--- FAIL`, corregir. Sospechosos:
    `internal/execution` (F-RS/F-INC) o `internal/explore`.
 2. **Reanudación con sistema apagado:** si `generate` se reanuda y la etapa `execution` se reutiliza, el sistema
    no está corriendo y `explore` falla. Arreglo: que `execution` no sea reutilizable sin relanzar (marcar su
@@ -327,7 +327,7 @@ seguir el orden de hitos del plan (H2 → H10) completando las historias pendien
 
 
 1. **CI en verde** (CLAUDE.md, "Orden de trabajo" 5). Corregir el fallo del run #20; confirmar las ☁.
-2. **Pruebas E** con la key en `CAMTIDEV_LLM_KEY` y modelo en `config.yml`: `go test -tags eval ./internal/agent/...`
+2. **Pruebas E** con la key en `BUNJI_LLM_KEY` y modelo en `config.yml`: `go test -tags eval ./internal/agent/...`
    (T-AGE-04.3, 06.1, 08.1–08.3). Ajustar el prompt del agente si fallan (sin tocar los criterios).
 3. **Demo manual** con f-demo (sección 9).
 4. **BL-003**: pedir decisión al dueño y aplicarla.
@@ -361,13 +361,13 @@ go generate ./web/widget/...                    # widget (requiere npm ci en web
 Demo manual:
 
 ```bash
-go build -o camtidev ./cmd/camtidev && go build -o camtidev-replica ./cmd/camtidev-replica
-./camtidev generate --path testdata/fixtures/f-demo --keep-running
-./camtidev-replica token create
-./camtidev-replica serve --model <dir del modelo> --upstream <url de la app>
+go build -o bunji ./cmd/bunji && go build -o bunji-replica ./cmd/bunji-replica
+./bunji generate --path testdata/fixtures/f-demo --keep-running
+./bunji-replica token create
+./bunji-replica serve --model <dir del modelo> --upstream <url de la app>
 ```
 
-Rutas del espacio de trabajo: `os.UserCacheDir()/camtidev/<clave>/<etapa>/` con `run.json` y `logs/`
+Rutas del espacio de trabajo: `os.UserCacheDir()/bunji/<clave>/<etapa>/` con `run.json` y `logs/`
 (`docs/spec/04-arquitectura-de-codigo.md`).
 
 ## 10. Dónde está el detalle

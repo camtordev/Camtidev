@@ -50,7 +50,7 @@ Está escrito para que quien programe (persona o IA) no tenga que decidir el dis
    `_test.go`, dobles de prueba en `<x>test`.
 3. Errores con `%w` y centinelas por paquete; sin `panic`; `context.Context` primero en E/S; sin estado global ni
    `init()`; `*slog.Logger` inyectado; interfaces pequeñas definidas en el consumidor; todo lo exportado documentado.
-4. Dependencias entre paquetes (las verifica `internal/archtest`): `cmd/camtidev-replica` solo depende de replica,
+4. Dependencias entre paquetes (las verifica `internal/archtest`): `cmd/bunji-replica` solo depende de replica,
    agent, model, llm, telemetry, config, dbclone, manifest, i18n. `model` no importa dominio. `dbclone`, `manifest`,
    `i18n` no importan dominio (salvo `manifest` → `model`). Nadie fuera de `ee/` importa `ee/`.
 5. Código, identificadores y commits en inglés; bitácora y documentación en español.
@@ -92,7 +92,7 @@ Está escrito para que quien programe (persona o IA) no tenga que decidir el dis
   (`{"features":{"containerd-snapshotter":true}}` en `/etc/docker/daemon.json`; sin eso Railpack falla con
   `mergeop`, RP-23), Go ≥ 1.26, git, git-lfs, Railpack 0.43.0, Node (para `npm ci` en `web/widget`).
 - Sesión en la nube: ver `docs/estado-del-proyecto.md` sección 6 (arrancar `dockerd`, reenvío TCP al proxy,
-  variables `CAMTIDEV_TEST_BUILD_PROXY`, `CAMTIDEV_TEST_BUILD_CA`, `CAMTIDEV_TEST_CHROMIUM`). Ahí **no** se pueden
+  variables `BUNJI_TEST_BUILD_PROXY`, `BUNJI_TEST_BUILD_CA`, `BUNJI_TEST_CHROMIUM`). Ahí **no** se pueden
   construir en contenedores Laravel (Composer, BL-001) ni Java/Maven (BL-002): esas pruebas se escriben igual, se
   marcan "no ejecutable en la sesión" y se validan en CI. Nunca rodear esos bloqueos.
 - Límite de uso: en la nube, ejecutar como máximo 1–2 agentes a la vez; con 5 en paralelo el límite se agota al
@@ -101,11 +101,11 @@ Está escrito para que quien programe (persona o IA) no tenga que decidir el dis
 ## A.5 Cómo está conectado hoy `generate` (para saber dónde enchufar cada cosa)
 
 ```
-cmd/camtidev/main.go → internal/cli (App) → Generator (internal/cli/generator.go)
-  config.Load(.camtidev/config.yml) → ingest.Materialize → pipeline.New(Config{Workspace, Stages...}).Run
+cmd/bunji/main.go → internal/cli (App) → Generator (internal/cli/generator.go)
+  config.Load(.bunji/config.yml) → ingest.Materialize → pipeline.New(Config{Workspace, Stages...}).Run
   Etapas actuales, en orden:  ingest → execution → seed → explore → model
-  Artefactos: <cache>/camtidev/<clave>/<etapa>/…  + run.json + logs/<etapa>.log
-cmd/camtidev-replica → internal/replica (proxy inverso + tokens SQLite + SSE) → internal/agent → internal/model (Query)
+  Artefactos: <cache>/bunji/<clave>/<etapa>/…  + run.json + logs/<etapa>.log
+cmd/bunji-replica → internal/replica (proxy inverso + tokens SQLite + SSE) → internal/agent → internal/model (Query)
 ```
 
 Orden final de etapas al terminar el MVP:
@@ -129,7 +129,7 @@ Las dos pruebas que fallaban en CI siguen siendo defectos reales del producto: h
 verificarlas en una máquina con red normal.
 
 
-Run de referencia: https://github.com/camtordev/Camtidev/actions/runs/41363073002 . Solo fallan dos pruebas:
+Run de referencia: https://github.com/camtordev/Bunji/actions/runs/41363073002 . Solo fallan dos pruebas:
 
 **B.1.a `TestEJE02_3_FrontendReachesBackend`** (`internal/execution/integration_rs_test.go`, T-EJE-02.3).
 Síntoma: el log dice `system started` y enseguida `exec` desde el contenedor `frontend` hacia `backend:8080` da
@@ -179,7 +179,7 @@ Si el dueño no decide otra cosa, aplicar esta opción:
 1. Mover los YAML de traducción a `internal/i18n/locales/{es,en}.yaml` con `go:embed` dentro de `internal/i18n`
    (variable no exportada + función `Files() fs.FS`).
 2. Dejar el paquete raíz `i18n/` como reexportación mínima o eliminarlo y actualizar sus importadores
-   (`internal/cli`, `cmd/camtidev`).
+   (`internal/cli`, `cmd/bunji`).
 3. Migrar las claves de `internal/replica/locales` a esos YAML (prefijos `replica.`, `agent.`, `widget.`), hacer que
    `internal/replica` use `internal/i18n`, y borrar `internal/replica/locales`.
 4. Mantener en verde T-CLI-06.1…06.3 (paridad de claves es/en) y la prueba de paridad que tenía la réplica.
@@ -187,7 +187,7 @@ Si el dueño no decide otra cosa, aplicar esta opción:
 
 ## B.4 Pruebas E ya escritas
 
-Con `CAMTIDEV_LLM_KEY` definida y un `config.yml` con `llm.provider`, `llm.model` (y opcional `llm.fast_model`):
+Con `BUNJI_LLM_KEY` definida y un `config.yml` con `llm.provider`, `llm.model` (y opcional `llm.fast_model`):
 
 ```bash
 go test -tags eval ./internal/agent/...
@@ -296,7 +296,7 @@ Archivos: `internal/ingest/scratch.go`, `internal/ingest/limits.go`, `internal/c
 esquema y copia embebida), `internal/cli/generator.go`.
 
 Pasos:
-1. `scratch.New(root)` crea temporales `camtidev-tmp-<pid>-<n>` dentro de la caché con un archivo `owner.pid`.
+1. `scratch.New(root)` crea temporales `bunji-tmp-<pid>-<n>` dentro de la caché con un archivo `owner.pid`.
    `Close()` los borra; usar `defer` en todas las rutas (éxito y error).
 2. `scratch.Sweep(root)` al arrancar `generate`: borra temporales cuyo PID ya no existe (`os.FindProcess` +
    señal 0 en Unix).
@@ -363,7 +363,7 @@ Pasos:
 6. Puerto por defecto: `server.port` de Spring (RP-21), `process.env.PORT ?? N` en Node.
 7. Pistas de servicio (RP-15): variables cuyo valor por defecto apunta a `localhost:<puerto>` en el código.
 8. Tecnología no reconocida: componente con `Framework: "desconocido"` y un mensaje que sugiere declararlo en
-   `.camtidev/config.yml`. Nunca adivinar.
+   `.bunji/config.yml`. Nunca adivinar.
 9. **Reemplazo en la cascada:** `internal/execution/cascade` deja su detección propia y recibe un `Detector` por
    constructor (interfaz definida en `cascade`, satisfecha por `analysis/stack`). El cableado se hace en `internal/cli`.
 10. Etapa `analysis` en `internal/cli/analysisstage.go`: entrada `ingest/src`, salida `analysis/stack.json` y
@@ -458,11 +458,11 @@ T-ANA-05.3 presupuesto de 1 llamada y 3 archivos → 1 llamada; 2 archivos repor
 ## D.6 HU-ANA-06 · Reglas extensibles por la comunidad
 
 Pasos:
-1. `adapter.Load(embedded fs.FS, userDir string)`: lee adaptadores embebidos y los de `os.UserConfigDir()/camtidev/adapters`.
+1. `adapter.Load(embedded fs.FS, userDir string)`: lee adaptadores embebidos y los de `os.UserConfigDir()/bunji/adapters`.
 2. Validar cada `adapter.yaml` contra `schemas/adapter.schema.json` y compilar sus consultas `.scm`. Error →
    `LoadError{File, Line, Reason}`; ese adaptador se descarta y los demás siguen.
 3. Campos obligatorios: `id`, `version`, `frameworks`.
-4. Comando para listarlos: `camtidev adapters [--json]` (nuevo; agregar al esquema de ayuda y a i18n).
+4. Comando para listarlos: `bunji adapters [--json]` (nuevo; agregar al esquema de ayuda y a i18n).
 5. Límite documentado: un framework nuevo de un lenguaje ya soportado no requiere recompilar; un lenguaje nuevo sí
    (las gramáticas van compiladas en el binario).
 
@@ -472,7 +472,7 @@ error con archivo y ubicación; F-LAR se sigue analizando. T-ANA-06.3 (U) listar
 y frameworks.
 
 Cierre de H4: `docs/bitacora/analysis.md`, pruebas JSON `HU-ANA-01…06`; verificar que `archtest` siga impidiendo que
-`cmd/camtidev-replica` dependa de `analysis`.
+`cmd/bunji-replica` dependa de `analysis`.
 
 ---
 
@@ -489,7 +489,7 @@ Spec: `docs/spec/14-modulo-ejecucion-sandbox.md`.
 ## E.2 HU-EJE-03 · Agente de reparación
 
 Archivos: `internal/execution/cascade/repair.go`, `repair_log.go`, `schemas/repair.schema.json`, cableado en
-`cmd/camtidev` / `internal/cli`.
+`cmd/bunji` / `internal/cli`.
 
 Pasos:
 1. La interfaz `Repairer` ya existe en `cascade` (hoy nil). Implementar `LLMRepairer{Gateway, MaxIterations, Logger}`.
@@ -500,7 +500,7 @@ Pasos:
    tool,version}`, `set_env{component,name,value}`, `add_service{name,image,env,port}`,
    `write_recipe_file{path,content}`.
 4. Lista blanca: `write_recipe_file` solo acepta rutas dentro del directorio `execution/` del espacio de trabajo o
-   `.camtidev/recipe.yml`; cualquier otra ruta (y cualquier ruta bajo `ingest/src`) → operación rechazada y registrada.
+   `.bunji/recipe.yml`; cualquier otra ruta (y cualquier ruta bajo `ingest/src`) → operación rechazada y registrada.
    Tras cada iteración verificar que el hash del árbol `ingest/src` no cambió (CA-EJE-03.3).
 5. Bucle en la cascada: construir → si falla, `Repair` → aplicar → reconstruir; cortar al éxito, al llegar a
    `execution.repair.max_iterations` (config, por defecto 5) o al recibir `llm.ErrBudgetExceeded`; después pasar al
@@ -563,7 +563,7 @@ Pasos:
    (`{type:"undeclared_process", hint}`) para que el dev lo declare en `config.yml` (`processes:`).
 
 Pruebas: T-EJE-07.1 (I) F-LAR: crear un cliente despacha el trabajo de la cola → el trabajo se procesa (fila o
-registro). T-EJE-07.2 (I) F-LAR; se avanza 1 minuto el reloj controlable → Camtidev invoca `schedule:run` y la tarea
+registro). T-EJE-07.2 (I) F-LAR; se avanza 1 minuto el reloj controlable → Bunji invoca `schedule:run` y la tarea
 cada-minuto deja su fila. T-EJE-07.3 (U) proyecto con un worker de nombre no estándar → aparece en el reporte.
 
 ## E.5 HU-EJE-09 · Aislamiento y recursos (depende de E.9, proxy de simuladores)
@@ -574,7 +574,7 @@ Pasos:
 2. El contenedor de simuladores (E.9) tiene dos redes: `sandbox` y una con salida; es la única vía hacia afuera, y
    por defecto no reenvía nada a internet (solo simula).
 3. Límites desde configuración (`limits.memory_mb`, `limits.cpus`, `limits.pids`): `mem_limit`, `cpus`, `pids_limit`.
-4. Etiqueta `camtidev.run=<runID>` en contenedores, redes y volúmenes.
+4. Etiqueta `bunji.run=<runID>` en contenedores, redes y volúmenes.
 5. Limpieza al terminar y en el barrido de arranque: borrar todo lo que tenga la etiqueta de ejecuciones sin dueño.
 6. La publicación de puertos al host sigue solo en `127.0.0.1` y solo para el punto de entrada.
 
@@ -654,7 +654,7 @@ Spec: `docs/spec/16-modulo-simuladores.md` (diseño RP-04). Paquete nuevo `inter
 `proxy/`, `dns/`, `catalog/`; catálogo en `simulators/*.yaml`; esquema `schemas/simulator.schema.json`.
 
 Pasos:
-1. Binario de simuladores: subcomando oculto `camtidev sim-serve` (o `cmd/camtidev-sim`) que arranca DNS + proxy;
+1. Binario de simuladores: subcomando oculto `bunji sim-serve` (o `cmd/bunji-sim`) que arranca DNS + proxy;
    se empaqueta en una imagen propia construida desde este repo (Dockerfile mínimo) y corre como contenedor en la
    red del sandbox.
 2. `dns/`: servidor `miekg/dns` que responde a los nombres internos reenviando al DNS de Docker (127.0.0.11) y a
@@ -727,7 +727,7 @@ Cierre de H5: HU-EJE-01…09, HU-DAT-01…05, HU-SIM-01…05 en verde; bitácora
 
 Spec: `docs/spec/17-modulo-exploracion.md`. Ya hecho: HU-EXP-01, 05, 06, 09 en `internal/explore` y
 `internal/explore/chrome` (chromedp con `chromedp/headless-shell` por digest en la red del proyecto; en pruebas,
-Chromium local con `CAMTIDEV_TEST_CHROMIUM`). Nota técnica ya resuelta: un servicio llamado `app` choca con HSTS de
+Chromium local con `BUNJI_TEST_CHROMIUM`). Nota técnica ya resuelta: un servicio llamado `app` choca con HSTS de
 `.app`; el lanzador resuelve el servicio a su IP.
 
 Orden recomendado dentro del hito: F.1 → F.2 → F.3 → F.4 → F.5 → F.6.
@@ -845,7 +845,7 @@ Spec: `docs/spec/19-modulo-revision.md`. Paquete nuevo `internal/review`; esquem
 Hoy el comando `review` es un stub y la réplica sirve el modelo completo: al terminar G.1–G.6 la réplica debe usar
 **solo el modelo publicado**.
 
-Estructura de `.camtidev/review.yml` (se escribe solo con `camtidev review`, ADR-018):
+Estructura de `.bunji/review.yml` (se escribe solo con `bunji review`, ADR-018):
 
 ```yaml
 version: 1
@@ -860,11 +860,11 @@ actions:
 ```
 
 API: `Applier.Apply(m model.Model, d Decisions) (model.Model, Report, error)` (determinista) y
-`Applier.Pending(m, d, extra []PendingItem) []PendingItem`. `review` importa `model`; `cmd/camtidev-replica` no
+`Applier.Pending(m, d, extra []PendingItem) []PendingItem`. `review` importa `model`; `cmd/bunji-replica` no
 importa `review` (solo lee archivos del modelo publicado).
 
 Conexión: etapa `review` después de `model` → escribe `review/published/` (mismo formato que el modelo) y
-`review/pending.json`. `camtidev-replica serve --model` debe apuntar a `review/published/`.
+`review/pending.json`. `bunji-replica serve --model` debe apuntar a `review/published/`.
 
 ## G.2 HU-REV-01 · Visibilidad de pantallas
 
@@ -893,8 +893,8 @@ T-REV-02.3 (I, H9) cambiar la vista de esa pantalla y regenerar → edición int
 Pasos: (1) `Pending` reúne: pantallas con errores, pantallas inaccesibles, discrepancias (`dsc_`), integraciones no
 disponibles (`int_` con `disponible: false`), ediciones marcadas, y los elementos de `execution/pending.json`
 (URL fija reemplazada, procesos sin declarar) y de `regen/changes.json` (H9); (2) cada pendiente tiene `id`, `tipo`,
-`sujeto`, `detalle` y `decidido` (true si hay una decisión en `review.yml`); (3) `camtidev review` los lista
-(texto y `--json`); (4) `camtidev package` advierte si queda algún pendiente sin decidir y no advierte si la lista
+`sujeto`, `detalle` y `decidido` (true si hay una decisión en `review.yml`); (3) `bunji review` los lista
+(texto y `--json`); (4) `bunji package` advierte si queda algún pendiente sin decidir y no advierte si la lista
 está vacía o todo tiene decisión.
 Pruebas (I): T-REV-03.1 F-INC → lista con la ruta 500, la pantalla con error de JavaScript y la ruta inaccesible.
 T-REV-03.2 F-LAR → empaquetado sin advertencias.
@@ -908,8 +908,8 @@ en la réplica y en la respuesta del agente sobre esa pantalla.
 
 ## G.6 HU-REV-05 · Decisiones versionables
 
-Pasos: (1) `camtidev review --hide <id> | --show <id> | --status <id>=<visibilidad> | --message <id>=<texto> |
---text <id>.<idioma>.<campo>=<texto> | --write` → escribe `.camtidev/review.yml` en el repo del dev solo con
+Pasos: (1) `bunji review --hide <id> | --show <id> | --status <id>=<visibilidad> | --message <id>=<texto> |
+--text <id>.<idioma>.<campo>=<texto> | --write` → escribe `.bunji/review.yml` en el repo del dev solo con
 `--write`; (2) validar contra el esquema al leer y al escribir (errores con línea y campo, igual que `config.yml`);
 (3) serialización estable (claves ordenadas) para que el diff en git sea limpio.
 Pruebas (U): T-REV-05.1 tomar tres decisiones → archivo válido contra su esquema con las tres. T-REV-05.2 aplicar el
@@ -918,7 +918,7 @@ archivo dos veces → modelos publicados idénticos.
 ## G.7 Empaquetado: diseño común
 
 Spec: `docs/spec/20-modulo-empaquetado-y-despliegue.md` (RP-06). Paquetes nuevos `internal/manifest` (solo puede
-importar `model`) e `internal/pack`. Comando `camtidev package` (hoy stub) y `camtidev deploy`.
+importar `model`) e `internal/pack`. Comando `bunji package` (hoy stub) y `bunji deploy`.
 
 Contenido del paquete `<workspace>/package/<versión>/`:
 
@@ -940,15 +940,15 @@ resolver el digest de cada imagen (`docker image inspect --format '{{index .Repo
 `docker push` al registro configurado o exportar con `docker save`), copiar modelo publicado, plantilla, receta y
 `deploy.yml`, generar `compose.yml` y por último el manifiesto; (3) los seis componentes obligatorios: imágenes del
 sistema, servidor de réplica, agente (va dentro del servidor de réplica), modelo publicado, plantilla de datos,
-configuración; (4) `camtidev-replica` llama `manifest.Verify` al arrancar y no arranca si falla.
+configuración; (4) `bunji-replica` llama `manifest.Verify` al arrancar y no arranca si falla.
 Pruebas: T-EMP-01.1 (I) empaquetar F-LAR → los seis componentes presentes. T-EMP-01.2 (U) inspeccionar el manifiesto
 → versión correcta; hash por componente. T-EMP-01.3 (I) modificar un byte del modelo dentro del paquete →
 despliegue rechazado por integridad.
 
 ## G.9 HU-EMP-02 · Despliegue con un comando
 
-Pasos: (1) el comando de despliegue es `docker compose up -d` sobre la carpeta del paquete (`camtidev deploy <dir>`
-lo envuelve); (2) `healthcheck` de Compose en el servidor de réplica (ruta `/_camtidev/health`); esperar a "healthy"
+Pasos: (1) el comando de despliegue es `docker compose up -d` sobre la carpeta del paquete (`bunji deploy <dir>`
+lo envuelve); (2) `healthcheck` de Compose en el servidor de réplica (ruta `/_bunji/health`); esperar a "healthy"
 y luego imprimir la URL de acceso con un token recién creado; (3) en fallo: nombrar el componente (servicio de
 compose) y la causa (p. ej. puerto ocupado) y guardar sus logs en `<paquete>/logs/`.
 Pruebas: T-EMP-02.1 (A) máquina limpia con Docker y el paquete de F-LAR → réplica accesible tras un solo comando.
@@ -957,9 +957,9 @@ componente y el puerto; logs disponibles.
 
 ## G.10 HU-EMP-03 · Secretos solo en el servidor
 
-Pasos: (1) `compose.yml` pasa la key como variable de entorno del servicio `camtidev-replica` tomada del entorno del
-host (`${CAMTIDEV_LLM_KEY:-}`); nada del paquete contiene su valor; (2) el servidor nunca la envía al navegador
-(el widget solo habla con `/_camtidev/agent/*`); (3) sin key: la réplica funciona y el agente responde "no
+Pasos: (1) `compose.yml` pasa la key como variable de entorno del servicio `bunji-replica` tomada del entorno del
+host (`${BUNJI_LLM_KEY:-}`); nada del paquete contiene su valor; (2) el servidor nunca la envía al navegador
+(el widget solo habla con `/_bunji/agent/*`); (3) sin key: la réplica funciona y el agente responde "no
 disponible" (ya existe `Unavailable` en `internal/agent`).
 Pruebas: T-EMP-03.1 (U) buscar `sk-test-SECRETO` en el paquete → 0 coincidencias. T-EMP-03.2 (A) sesión con 5
 preguntas al agente capturando todo el tráfico del navegador → 0 coincidencias. T-EMP-03.3 (A) desplegar sin key →
@@ -979,8 +979,8 @@ campo; nada levantado.
 ## G.12 HU-EMP-05 · Actualización y reversión
 
 Pasos: (1) cada versión vive en su carpeta (`versions/<versión>/`); un enlace o archivo `current` indica la activa;
-`deploy.yml` vive fuera de las versiones y se conserva; (2) `camtidev deploy --upgrade <dir>`: bajar la activa,
-activar la nueva con la misma configuración y levantar; (3) `camtidev deploy --rollback <versión>`: lo mismo hacia
+`deploy.yml` vive fuera de las versiones y se conserva; (2) `bunji deploy --upgrade <dir>`: bajar la activa,
+activar la nueva con la misma configuración y levantar; (3) `bunji deploy --rollback <versión>`: lo mismo hacia
 una versión anterior disponible.
 Pruebas (A): T-EMP-05.1 desplegar v1 con puerto propio; luego v2 → v2 activa en el mismo puerto. T-EMP-05.2 revertir
 a v1 → v1 activa.
@@ -1004,10 +1004,10 @@ Orden: H.1 → H.2 → H.3 → H.4 → H.5 → H.6 → H.7.
 
 Pasos:
 1. El `compose.yml` del paquete incluye `wollomatic/socket-proxy` por digest: monta `/var/run/docker.sock`, escucha
-   solo en una red interna compartida con `camtidev-replica`, sin puertos publicados.
+   solo en una red interna compartida con `bunji-replica`, sin puertos publicados.
 2. Lista blanca por expresión regular: `POST /containers/create`, `/containers/{id}/(start|stop|kill)`,
    `DELETE /containers/{id}`, `GET /containers/{id}/json`, `GET /containers/json`, `POST /networks/…/connect`,
-   `GET /_ping`, `GET /version`. Restricción de montajes: solo volúmenes con prefijo `camtidev-`.
+   `GET /_ping`, `GET /version`. Restricción de montajes: solo volúmenes con prefijo `bunji-`.
 3. `internal/replica/docker.go`: cliente HTTP mínimo contra la API de Docker a través del proxy (sin dependencias
    nuevas: `net/http` + JSON). Interfaz `ContainerRuntime{Create, Start, Stop, Remove, Inspect}`.
 4. `HostConfig` de cada contenedor de sesión: `SecurityOpt: ["no-new-privileges"]`, `CapDrop: ["ALL"]` más solo las
@@ -1029,7 +1029,7 @@ Pasos:
 1. Tabla `sessions(id, token_id, role, container_id, database, volume, state, created_at, last_seen_at)` en el SQLite
    que ya usa la réplica.
 2. `SessionManager.Open(ctx, token)`: (a) clonar la base con `dbclone.Clone` (H5, E.8) a `s_<id>`; (b) crear un
-   volumen `camtidev-s-<id>` para archivos subidos (rutas de almacenamiento declaradas en la receta); (c) crear el
+   volumen `bunji-s-<id>` para archivos subidos (rutas de almacenamiento declaradas en la receta); (c) crear el
    contenedor de la app con la imagen por digest de la receta, entorno apuntando a su base, a través de
    `ContainerRuntime`; (d) esperar a que acepte conexiones; (e) iniciar sesión en la app con el usuario de prueba del
    rol por defecto (ADR-012): ejecutar el flujo de login declarado en el modelo (ruta del formulario, campos y
@@ -1037,10 +1037,10 @@ Pasos:
    registrar el tiempo de preparación (CA-REP-01.3).
 3. Cookie de sesión firmada (extender la del token): `sid`. El proxy inverso elige el contenedor por `sid` y adjunta
    las cookies de la app de esa sesión; las cookies de la app nunca se mezclan entre sesiones.
-4. Mientras la sesión se prepara: servir una página de carga con indicador que consulta `/_camtidev/session/status`
+4. Mientras la sesión se prepara: servir una página de carga con indicador que consulta `/_bunji/session/status`
    hasta que esté lista (CA-REP-01.2).
 5. `SessionManager.Reset(ctx, sid)`: borrar base y volumen, clonar de nuevo, recrear el contenedor, relogin y
-   redirigir a la pantalla inicial. Botón "Reiniciar" en el widget → `POST /_camtidev/session/reset`.
+   redirigir a la pantalla inicial. Botón "Reiniciar" en el widget → `POST /_bunji/session/reset`.
 6. `SessionManager.Close(ctx, sid)`: parar y borrar el contenedor, `dbclone.Drop`, borrar el volumen y el historial
    del agente.
 
@@ -1057,8 +1057,8 @@ Pruebas:
 ## H.3 HU-REP-04, 05, 06 · Roles, sesiones acotadas e inactividad
 
 Pasos:
-1. HU-REP-04: `GET /_camtidev/roles` devuelve los roles del modelo publicado; el widget muestra un selector; elegir
-   un rol → `POST /_camtidev/session/role` → cerrar la sesión de la app y volver a iniciar con el usuario de prueba de
+1. HU-REP-04: `GET /_bunji/roles` devuelve los roles del modelo publicado; el widget muestra un selector; elegir
+   un rol → `POST /_bunji/session/role` → cerrar la sesión de la app y volver a iniciar con el usuario de prueba de
    ese rol (misma base).
 2. HU-REP-05: contador de sesiones activas contra `max_sessions`; si está lleno, el cliente nuevo entra a una cola
    (orden de llegada) y ve una página de espera que consulta su turno; al liberarse un lugar, entra. Las sesiones
@@ -1076,8 +1076,8 @@ volver después del apagado → mensaje visible. T-REP-06.3 (I) cerrar una sesi�
 ## H.4 HU-REP-09 · Autenticación externa dentro de la réplica (depende de E.11)
 
 Pasos: (1) el paquete incluye el simulador OAuth; la réplica lo expone bajo su propio dominio en
-`/_camtidev/oauth/`; (2) en `ModifyResponse`, si la cabecera `Location` apunta a un host de autenticación del
-catálogo (lista generada desde `simulators/*.yaml`), reescribirla a `/_camtidev/oauth/<proveedor>/...` conservando
+`/_bunji/oauth/`; (2) en `ModifyResponse`, si la cabecera `Location` apunta a un host de autenticación del
+catálogo (lista generada desde `simulators/*.yaml`), reescribirla a `/_bunji/oauth/<proveedor>/...` conservando
 la consulta y ajustando `redirect_uri` al dominio de la réplica; (3) el retorno del simulador vuelve a la app de la
 sesión a través del proxy.
 Pruebas (A): T-REP-09.1 paquete de F-OAU desplegado; cerrar sesión e iniciar con Google → la redirección apunta al
@@ -1101,7 +1101,7 @@ desarrollo" con mensaje → mensaje incluido. T-AGE-05.3 ocultar la única panta
 ruta disponible".
 
 ### HU-AGE-02 · Verificación y corrección de la guía
-Pasos: (1) el widget envía tras cada navegación o acción `POST /_camtidev/agent/state` con la URL y la huella del
+Pasos: (1) el widget envía tras cada navegación o acción `POST /_bunji/agent/state` con la URL y la huella del
 estado actual (calcular la huella en el navegador con el mismo algoritmo reducido sobre roles y nombres accesibles,
 o enviar el resumen del árbol y calcularla en el servidor); (2) el agente guarda por sesión la guía activa
 `{pasos, índice, estado esperado}`; (3) si el estado recibido = esperado → avanzar y resaltar el siguiente paso;
@@ -1139,7 +1139,7 @@ T-AGE-04.3, T-AGE-06.1, T-AGE-08.1 (sobre el fixture F-INJ), T-AGE-08.2, T-AGE-0
 
 Pasos: (1) implementar `telemetry.UsageStore` sobre SQLite (`modernc.org/sqlite`) en `internal/telemetry/sqlitestore.go`;
 (2) la réplica crea el `Recorder` con ese almacén; el agente pasa `Session` en cada `llm.Request`;
-(3) `camtidev-replica cost [--json]` agrega por sesión y por día (misma `CostReport`).
+(3) `bunji-replica cost [--json]` agrega por sesión y por día (misma `CostReport`).
 Pruebas: T-OBS-01.2 (A) dos sesiones con preguntas → registros separados por sesión. T-OBS-01.1 (I) generación de
 F-LAR con LLM simulado → un registro por llamada con los cuatro datos.
 
@@ -1164,10 +1164,10 @@ idéntico. T-REG-01.2 repetir con regeneración forzada → exploración complet
 ## I.2 HU-REG-02 · Regeneración incremental
 
 Pasos:
-1. Índice de análisis previos por repositorio: `<cache>/camtidev/index.json` (`repo normalizado → [{sha, clave}]`).
+1. Índice de análisis previos por repositorio: `<cache>/bunji/index.json` (`repo normalizado → [{sha, clave}]`).
 2. `Planner.Plan(ctx, repo, oldSHA, newSHA, oldModel) (Plan, error)`: `git diff --name-only oldSHA newSHA`.
 3. Clasificar cada archivo cambiado: (a) global → `Plan.Full = true`: lockfiles y manifiestos de dependencias,
-   migraciones, `.env.example`, configuración global del framework, `.camtidev/config.yml`, receta;
+   migraciones, `.env.example`, configuración global del framework, `.bunji/config.yml`, receta;
    (b) asociado: aparece como evidencia de código en el modelo anterior (archivo:línea) → pantallas dueñas de esas
    evidencias; (c) sin evidencia asociada → `Plan.Full = true` (precaución, CA-REG-02.4).
 4. Extender el conjunto afectado con las pantallas dependientes: destinos y orígenes de transiciones de las afectadas.
@@ -1183,7 +1183,7 @@ asociada → reprocesamiento completo.
 
 ## I.3 HU-REG-03 · Conservar decisiones de revisión
 
-Pasos: (1) la etapa `review` siempre reaplica `.camtidev/review.yml` sobre el modelo nuevo; (2) decisiones cuyo ID
+Pasos: (1) la etapa `review` siempre reaplica `.bunji/review.yml` sobre el modelo nuevo; (2) decisiones cuyo ID
 ya no existe en el modelo → lista `orphans` en `review/report.json` y en los pendientes; (3) ediciones de texto:
 regla de G.3 (intacta o intacta y marcada).
 Pruebas (A): T-REG-03.1 ocultar una pantalla, cambiar otra y regenerar → la pantalla sigue oculta. T-REG-03.2
@@ -1192,7 +1192,7 @@ eliminar del código una pantalla con decisión y regenerar → decisión listad
 ## I.4 HU-REG-04 · Reporte de cambios entre versiones
 
 Pasos: (1) `model.Compare(anterior, nuevo)` → `regen/changes.json` con pantallas, campos, validaciones (reglas) y
-flujos agregados, eliminados y modificados; (2) `camtidev generate` imprime el resumen (texto y `--json`);
+flujos agregados, eliminados y modificados; (2) `bunji generate` imprime el resumen (texto y `--json`);
 (3) `review.Pending` incluye esos cambios como pendientes (G.4).
 Pruebas (A): T-REG-04.1 agregar un campo con regla `required` y regenerar → reporte con el campo y la regla nuevos.
 T-REG-04.2 mismo caso → el cambio aparece en los pendientes de revisión.

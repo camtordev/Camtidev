@@ -10,7 +10,7 @@ import (
 	"github.com/santhosh-tekuri/jsonschema/v6"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/pipeline"
+	"github.com/camtordev/bunji/internal/pipeline"
 )
 
 const statusSchemaPath = "../../schemas/status.schema.json"

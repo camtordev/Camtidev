@@ -8,11 +8,11 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/camtordev/camtidev/internal/execution/recipe"
+	"github.com/camtordev/bunji/internal/execution/recipe"
 )
 
 // RunLabel is the label that marks every container, network and volume of a run.
-const RunLabel = "camtidev.run"
+const RunLabel = "bunji.run"
 
 // localhostPort publishes a container port on a random port of the loopback interface only.
 func localhostPort(port int) string { return fmt.Sprintf("127.0.0.1::%d", port) }

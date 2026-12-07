@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/camtordev/camtidev/internal/model"
+	"github.com/camtordev/bunji/internal/model"
 )
 
 // visit loads the route of it, unless its page is already loaded, records what the role saw and

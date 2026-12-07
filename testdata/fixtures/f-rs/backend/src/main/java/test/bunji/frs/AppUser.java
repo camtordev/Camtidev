@@ -1,4 +1,4 @@
-package test.camtidev.frs;
+package test.bunji.frs;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

@@ -15,8 +15,8 @@ import (
 	"github.com/chromedp/chromedp"
 	"github.com/chromedp/chromedp/remote"
 
-	"github.com/camtordev/camtidev/internal/execution/sandbox"
-	"github.com/camtordev/camtidev/internal/explore"
+	"github.com/camtordev/bunji/internal/execution/sandbox"
+	"github.com/camtordev/bunji/internal/explore"
 )
 
 // Image is the headless Chromium of the exploration, pinned by digest (version 156.0.8078.12).
@@ -24,7 +24,7 @@ const Image = "chromedp/headless-shell:156.0.8078.12@sha256:" +
 	"f70908c8020555a3bf89a070140913b443a03ead28c1a66563c3912a3b32b08d"
 
 // EnvTestChromium names a local Chromium binary for tests. CI and production leave it unset.
-const EnvTestChromium = "CAMTIDEV_TEST_CHROMIUM"
+const EnvTestChromium = "BUNJI_TEST_CHROMIUM"
 
 // disabledFeatures turns off the automatic upgrade of navigations to HTTPS: the sandbox serves
 // plain HTTP.
@@ -234,5 +234,5 @@ func containerName() (string, error) {
 	if _, err := rand.Read(buf); err != nil {
 		return "", fmt.Errorf("chrome: container name: %w", err)
 	}
-	return "camtidev-chrome-" + hex.EncodeToString(buf), nil
+	return "bunji-chrome-" + hex.EncodeToString(buf), nil
 }

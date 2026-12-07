@@ -1,4 +1,4 @@
-# Módulo `replica` y `cmd/camtidev-replica` (paso 4 del MVP reducido)
+# Módulo `replica` y `cmd/bunji-replica` (paso 4 del MVP reducido)
 
 Servidor de réplica: proxy inverso a la aplicación levantada, inyección del widget y de los
 indicadores de demostración en cada página HTML, preguntas al agente por POST con respuestas SSE y
@@ -29,10 +29,10 @@ esas sesiones. El cliente inicia sesión en la app con su propio login (ADR-012 
 - Extra I: `TestREP08_WebSocketPassesThrough` (upgrade y eco por el proxy), `TestREP08_UpgradeWithoutSessionIs403`,
   `TestREP08_UpstreamDownIs502`, `TestREP10_TokenIsExchangedForCookie`, `TestREP10_BasicAuthNeedsPassword`.
 - Extra U: `TestREP08_InsertWithoutHead`, `TestAGE_AskStreamsEvents`, `TestReplicaConfig`,
-  `TestReplicaSchemaMatchesPublished`, `TestReplicaLocales`; en `cmd/camtidev-replica`:
+  `TestReplicaSchemaMatchesPublished`, `TestReplicaLocales`; en `cmd/bunji-replica`:
   `TestTokenCommands`, `TestServeWithoutKey` (sin key: réplica con widget y agente «no disponible»),
   `TestServeRejectsBadInput`.
-- A de punta a punta (`TestReplicaFDemo`, `//go:build acceptance`): `camtidev generate --keep-running`
+- A de punta a punta (`TestReplicaFDemo`, `//go:build acceptance`): `bunji generate --keep-running`
   sobre F-DEMO, modelo guardado y editado como lo haría `review`, réplica con token y LLM simulado,
   Chromium abre el enlace, entra por el login de la app, ve indicador y widget, pregunta «¿cómo creo
   un cliente?» y el paso resalta «Nuevo cliente»; al final se borran contenedores e imágenes. Pasa con
@@ -52,7 +52,7 @@ esas sesiones. El cliente inicia sesión en la app con su propio login (ADR-012 
   `ask.go` (POST con SSE), `assets.go` (widget embebido con CSP), `pages.go` (páginas de error),
   `locales.go` y `locales/{es,en}.yaml` (textos), `assets/widget.{js,css}` (generados); pruebas U,
   `*_integration_test.go` y `*acceptance*_test.go`.
-- `cmd/camtidev-replica/`: `doc.go`, `main.go` (Cobra), `serve.go` (conexión de dependencias),
+- `cmd/bunji-replica/`: `doc.go`, `main.go` (Cobra), `serve.go` (conexión de dependencias),
   `token.go` (`token create|list|revoke`), `main_test.go`.
 - `schemas/replica.schema.json`: esquema de la configuración del despliegue (sin secretos).
 - `internal/cli`: flag `generate --keep-running` (`GenerateRequest.KeepRunning`) y su texto; prueba
@@ -72,12 +72,12 @@ esas sesiones. El cliente inicia sesión en la app con su propio login (ADR-012 
 - `Locales()`: textos es/en para `internal/i18n`. Constantes `PathPrefix`, `EnterPath`, `CookieName`,
   `WidgetJSPath`, `WidgetCSSPath`, `AskPath`. Errores `ErrInvalidConfig`, `ErrInvalidOptions`,
   `ErrInvalidToken`, `ErrRevoked`, `ErrNoSession`. Interfaz `Translator`.
-- CLI: `camtidev-replica serve --model <dir> --upstream <url> --listen <addr> --config <replica.yml>`;
-  `camtidev-replica token create [--name] | list | revoke <id> --config <replica.yml>`.
+- CLI: `bunji-replica serve --model <dir> --upstream <url> --listen <addr> --config <replica.yml>`;
+  `bunji-replica token create [--name] | list | revoke <id> --config <replica.yml>`.
 
 ## Integraciones
 
-- `agent`: `Agent.Ask` detrás de `POST /__camtidev/api/ask`; `MatchScreen` para los avisos de pantalla.
+- `agent`: `Agent.Ask` detrás de `POST /__bunji/api/ask`; `MatchScreen` para los avisos de pantalla.
 - `model`: `Store.Load` del modelo (`--model`); pantallas con visibilidad y mensaje del dev,
   integraciones simuladas o no disponibles.
 - `llm`: `llm.New` con la configuración del despliegue; la key solo desde la variable `api_key_env`.
@@ -91,7 +91,7 @@ esas sesiones. El cliente inicia sesión en la app con su propio login (ADR-012 
 
 ## Decisiones (dentro del margen de la especificación)
 
-- Enlace: `/__camtidev/enter?token=<secreto>&next=/ruta` → cookie `camtidev_session` (ID de sesión +
+- Enlace: `/__bunji/enter?token=<secreto>&next=/ruta` → cookie `bunji_session` (ID de sesión +
   HMAC-SHA256, HttpOnly, SameSite=Lax, `Secure` configurable) y 303 a `next` (solo rutas locales). La
   clave de firma se genera al primer uso y se guarda en la misma base SQLite.
 - Orden de control en cada petición: autenticación básica (401) → sesión de un token válido (403) →
@@ -105,7 +105,7 @@ esas sesiones. El cliente inicia sesión en la app con su propio login (ADR-012 
 - Inyección en toda respuesta `text/html` con cuerpo (también 4xx, que son pantallas): `<link>` del CSS,
   configuración de la página como JSON inerte (`<script type="application/json">`) y `<script defer>`,
   antes de `</head>`, si no tras `<body>`, si no al inicio. Páginas de más de 16 MiB pasan sin cambios.
-- CSP solo en los recursos propios (`/__camtidev/*`): `default-src 'none'; script-src 'self'; …`. No se
+- CSP solo en los recursos propios (`/__bunji/*`): `default-src 'none'; script-src 'self'; …`. No se
   agrega CSP a las páginas de la app para no alterar su funcionamiento (CA-REP-08.2).
 - Indicadores: banner permanente; aviso de pantalla con advertencia o en desarrollo (etiqueta y mensaje
   del dev); avisos de integraciones del modelo con `simulated` o sin `available`, mostrados al usarlas.
@@ -113,7 +113,7 @@ esas sesiones. El cliente inicia sesión en la app con su propio login (ADR-012 
 
 ## Problemas
 
-- **Textos del servidor fuera de `i18n/`:** archtest no permite que `cmd/camtidev-replica` dependa del
+- **Textos del servidor fuera de `i18n/`:** archtest no permite que `cmd/bunji-replica` dependa del
   paquete raíz `i18n` (solo cuenta `internal/<módulo>`), así que los textos de réplica, widget y agente
   están en `internal/replica/locales/` y se cargan con `internal/i18n`; `TestReplicaLocales` verifica
   claves y verbos iguales en es y en. Para unificarlos haría falta permitir el paquete raíz `i18n` en

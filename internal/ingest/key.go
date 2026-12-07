@@ -10,7 +10,7 @@ import (
 )
 
 // keyFormat versions the encoding of the key components; changing it changes every key.
-const keyFormat = "camtidev-analysis-key-v1"
+const keyFormat = "bunji-analysis-key-v1"
 
 // KeyParts are the components of the analysis key (HU-ING-03).
 type KeyParts struct {
@@ -18,7 +18,7 @@ type KeyParts struct {
 	RepoID string
 	// SHA is the commit that was materialized.
 	SHA string
-	// ToolVersion is the version of camtidev.
+	// ToolVersion is the version of bunji.
 	ToolVersion string
 	// ConfigHash is the hash of the canonical config.yml.
 	ConfigHash string

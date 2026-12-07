@@ -6,9 +6,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/agent"
-	"github.com/camtordev/camtidev/internal/model"
-	"github.com/camtordev/camtidev/internal/model/modeltest"
+	"github.com/camtordev/bunji/internal/agent"
+	"github.com/camtordev/bunji/internal/model"
+	"github.com/camtordev/bunji/internal/model/modeltest"
 )
 
 // F-LAR IDs from testdata/fixtures/f-lar/README.md.

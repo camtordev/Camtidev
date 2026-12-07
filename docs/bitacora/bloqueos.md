@@ -36,7 +36,7 @@ hizo mientras tanto.
 ## BL-003 — El servidor de réplica no puede usar el paquete raíz `i18n`
 
 - **Historia afectada:** HU-REP-07, HU-REP-08, HU-AGE-06 (textos es/en del servidor de réplica y del agente).
-- **Descripción:** la regla de dependencia de `cmd/camtidev-replica` (D-01) permite `internal/i18n`, pero no el
+- **Descripción:** la regla de dependencia de `cmd/bunji-replica` (D-01) permite `internal/i18n`, pero no el
   paquete raíz `i18n/`, que embebe los archivos de traducción. `internal/archtest` lo rechaza.
 - **Análisis:** D-01 separó el cargador (`internal/i18n`) de los datos (`i18n/`) y no previó que los datos
   también son un paquete Go.

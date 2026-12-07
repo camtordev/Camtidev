@@ -12,8 +12,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/ingest"
-	"github.com/camtordev/camtidev/internal/ingest/ingesttest"
+	"github.com/camtordev/bunji/internal/ingest"
+	"github.com/camtordev/bunji/internal/ingest/ingesttest"
 )
 
 // sampleRepo commits a small web project with secrets, an ignored folder and a symbolic link.

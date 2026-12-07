@@ -5,7 +5,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/model"
+	"github.com/camtordev/bunji/internal/model"
 )
 
 // tiny is a small model input: a customer form with an email field, built by ID functions.

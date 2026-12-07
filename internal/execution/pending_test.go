@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/execution/recipe"
+	"github.com/camtordev/bunji/internal/execution/recipe"
 )
 
 // TestEJE08_3_PendingListsHardcodedURL: a hardcoded API origin that was replaced in the compiled files becomes a
@@ -18,7 +18,7 @@ func TestEJE08_3_PendingListsHardcodedURL(t *testing.T) {
 	dir := t.TempDir()
 	rc := recipe.Recipe{Components: []recipe.Component{
 		{Name: "frontend", StripOrigins: []string{"http://localhost:3000"}},
-		{Name: "other", StripOrigins: []string{"http://camtidev-same-origin.invalid"}},
+		{Name: "other", StripOrigins: []string{"http://bunji-same-origin.invalid"}},
 	}}
 
 	require.NoError(t, writePending(dir, rc))

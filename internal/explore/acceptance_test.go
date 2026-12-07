@@ -12,9 +12,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/explore"
-	"github.com/camtordev/camtidev/internal/explore/chrome"
-	"github.com/camtordev/camtidev/internal/model"
+	"github.com/camtordev/bunji/internal/explore"
+	"github.com/camtordev/bunji/internal/explore/chrome"
+	"github.com/camtordev/bunji/internal/model"
 )
 
 // The acceptance tests run on F-DEMO, the demo app of D-13 (F-LAR cannot be built in the cloud

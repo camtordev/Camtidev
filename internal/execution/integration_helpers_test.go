@@ -19,9 +19,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/execution"
-	"github.com/camtordev/camtidev/internal/execution/cascade"
-	"github.com/camtordev/camtidev/internal/execution/executiontest"
+	"github.com/camtordev/bunji/internal/execution"
+	"github.com/camtordev/bunji/internal/execution/cascade"
+	"github.com/camtordev/bunji/internal/execution/executiontest"
 )
 
 // newEngine returns the Docker engine; the session build workaround applies only when its

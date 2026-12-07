@@ -10,9 +10,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/explore"
-	"github.com/camtordev/camtidev/internal/explore/exploretest"
-	"github.com/camtordev/camtidev/internal/model"
+	"github.com/camtordev/bunji/internal/explore"
+	"github.com/camtordev/bunji/internal/explore/exploretest"
+	"github.com/camtordev/bunji/internal/model"
 )
 
 // stepClock advances a fixed step every time it is read, so a time limit is reached after a known

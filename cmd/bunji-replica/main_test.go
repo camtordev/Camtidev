@@ -18,8 +18,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/model"
-	"github.com/camtordev/camtidev/internal/model/modeltest"
+	"github.com/camtordev/bunji/internal/model"
+	"github.com/camtordev/bunji/internal/model/modeltest"
 )
 
 func testEnv(vars map[string]string) (env, *bytes.Buffer, *bytes.Buffer) {
@@ -34,14 +34,14 @@ func writeConfig(t *testing.T, body string) string {
 	return path
 }
 
-var linkRe = regexp.MustCompile(`(http://\S+/__camtidev/enter\?token=\S+)`)
+var linkRe = regexp.MustCompile(`(http://\S+/__bunji/enter\?token=\S+)`)
 
 func TestTokenCommands(t *testing.T) {
 	cfg := writeConfig(t, "version: 1\npublic_url: http://replica.test/\n")
 	e, out, errb := testEnv(nil)
 	ctx := context.Background()
 	require.Equal(t, 0, run(ctx, []string{"token", "create", "--config", cfg, "--name", "cliente-a"}, e), errb.String())
-	assert.Regexp(t, `Token tok_\S+ creado\. Enlace: http://replica\.test/__camtidev/enter\?token=`, out.String())
+	assert.Regexp(t, `Token tok_\S+ creado\. Enlace: http://replica\.test/__bunji/enter\?token=`, out.String())
 	id := strings.Fields(out.String())[1]
 	out.Reset()
 	require.Equal(t, 0, run(ctx, []string{"token", "list", "--config", cfg}, e))
@@ -68,10 +68,10 @@ func TestServeWithoutKey(t *testing.T) {
 	require.NoError(t, err)
 	require.NoError(t, store.Save(context.Background(), dir, modeltest.FLAR(t)))
 	cfg := writeConfig(t, "version: 1\npublic_url: http://x\nrole: staff\nllm:\n  provider: anthropic\n  model: m\n"+
-		"  api_key_env: CAMTIDEV_TEST_MISSING_KEY\n")
+		"  api_key_env: BUNJI_TEST_MISSING_KEY\n")
 	e, out, errb := testEnv(nil)
 	require.Equal(t, 0, run(context.Background(), []string{"token", "create", "--config", cfg}, e))
-	secret := strings.TrimPrefix(linkRe.FindString(out.String()), "http://x/__camtidev/enter?token=")
+	secret := strings.TrimPrefix(linkRe.FindString(out.String()), "http://x/__bunji/enter?token=")
 	require.NotEmpty(t, secret)
 
 	ctx, cancel := context.WithCancel(context.Background())
@@ -89,16 +89,16 @@ func TestServeWithoutKey(t *testing.T) {
 	case <-time.After(10 * time.Second):
 		t.Fatal("server did not start: " + errb.String())
 	}
-	assert.Contains(t, errb.String(), "CAMTIDEV_TEST_MISSING_KEY", "the log names the missing variable")
+	assert.Contains(t, errb.String(), "BUNJI_TEST_MISSING_KEY", "the log names the missing variable")
 
 	jar, _ := cookiejar.New(nil)
 	c := &http.Client{Jar: jar}
-	resp, err := c.Get(base + "/__camtidev/enter?token=" + secret)
+	resp, err := c.Get(base + "/__bunji/enter?token=" + secret)
 	require.NoError(t, err)
 	page, _ := io.ReadAll(resp.Body)
 	_ = resp.Body.Close()
-	assert.Contains(t, string(page), "/__camtidev/widget.js")
-	resp, err = c.Post(base+"/__camtidev/api/ask", "application/json", strings.NewReader(`{"text":"hola","path":"/"}`))
+	assert.Contains(t, string(page), "/__bunji/widget.js")
+	resp, err = c.Post(base+"/__bunji/api/ask", "application/json", strings.NewReader(`{"text":"hola","path":"/"}`))
 	require.NoError(t, err)
 	var events []string
 	sc := bufio.NewScanner(resp.Body)

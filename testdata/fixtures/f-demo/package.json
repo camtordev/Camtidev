@@ -2,7 +2,7 @@
   "name": "f-demo",
   "version": "1.0.0",
   "private": true,
-  "description": "F-DEMO: small CRM used as the demo app of Camtidev (D-13)",
+  "description": "F-DEMO: small CRM used as the demo app of Bunji (D-13)",
   "scripts": {
     "start": "node server.js"
   },

@@ -16,11 +16,11 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/execution"
-	"github.com/camtordev/camtidev/internal/execution/executiontest"
-	"github.com/camtordev/camtidev/internal/explore"
-	"github.com/camtordev/camtidev/internal/explore/chrome/chrometest"
-	"github.com/camtordev/camtidev/internal/seed"
+	"github.com/camtordev/bunji/internal/execution"
+	"github.com/camtordev/bunji/internal/execution/executiontest"
+	"github.com/camtordev/bunji/internal/explore"
+	"github.com/camtordev/bunji/internal/explore/chrome/chrometest"
+	"github.com/camtordev/bunji/internal/seed"
 )
 
 // A started fixture is shared by the tests of the package and stopped by TestMain.
@@ -55,7 +55,7 @@ func TestMain(m *testing.M) {
 }
 
 func removeImages(ctx context.Context, project string) {
-	out, err := exec.CommandContext(ctx, "docker", "images", "-q", "--filter", "reference=camtidev/"+project+"-*").
+	out, err := exec.CommandContext(ctx, "docker", "images", "-q", "--filter", "reference=bunji/"+project+"-*").
 		Output()
 	if err != nil || len(strings.TrimSpace(string(out))) == 0 {
 		return
@@ -77,7 +77,7 @@ func start(t *testing.T, name string) *started {
 	t.Helper()
 	f := fixtures[name]
 	f.once.Do(func() {
-		tmp, err := os.MkdirTemp("", "camtidev-explore-")
+		tmp, err := os.MkdirTemp("", "bunji-explore-")
 		if err != nil {
 			f.err = err
 			return

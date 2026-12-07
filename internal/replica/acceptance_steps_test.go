@@ -11,8 +11,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/agent"
-	"github.com/camtordev/camtidev/internal/model"
+	"github.com/camtordev/bunji/internal/agent"
+	"github.com/camtordev/bunji/internal/model"
 )
 
 var demoScreens = []string{"/panel", "/clientes", "/clientes/nuevo", "/clientes/3", "/admin/usuarios"}
@@ -23,7 +23,7 @@ const bannerText = "Entorno de demostración con datos ficticios"
 func (d *demo) visit(path string) {
 	d.t.Helper()
 	d.b.open(d.replica + path)
-	d.b.waitFor(`document.getElementById("camtidev-root")?.hasAttribute("data-ready") === true`, "widget on "+path)
+	d.b.waitFor(`document.getElementById("bunji-root")?.hasAttribute("data-ready") === true`, "widget on "+path)
 }
 
 func (d *demo) bannerEverywhere(t *testing.T) {
@@ -34,7 +34,7 @@ func (d *demo) bannerEverywhere(t *testing.T) {
 		d.b.eval(shadow+`.querySelector('[data-ctd=panel], [data-ctd=open]') != null`, &present)
 		assert.True(t, present, "widget on %s", p)
 		var injected bool
-		d.b.eval(`document.querySelectorAll('script[data-camtidev]').length === 1`, &injected)
+		d.b.eval(`document.querySelectorAll('script[data-bunji]').length === 1`, &injected)
 		assert.True(t, injected, "injected by the replica on %s", p)
 	}
 }
@@ -155,7 +155,7 @@ func (d *demo) missingElement(t *testing.T) {
 	var active bool
 	d.b.eval(`document.querySelector('.driver-active-element') != null`, &active)
 	assert.False(t, active, "no other element is highlighted")
-	d.b.eval(`sessionStorage.removeItem('camtidev:guide')`, nil)
+	d.b.eval(`sessionStorage.removeItem('bunji:guide')`, nil)
 }
 
 // field returns the field of /clientes/nuevo with that name attribute.

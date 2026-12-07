@@ -10,13 +10,13 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/camtordev/camtidev/internal/llm"
+	"github.com/camtordev/bunji/internal/llm"
 )
 
 // Location of the configuration file inside the dev repository.
 const (
-	// Dir is the Camtidev directory at the repository root.
-	Dir = ".camtidev"
+	// Dir is the Bunji directory at the repository root.
+	Dir = ".bunji"
 	// FileName is the name of the configuration file inside Dir.
 	FileName = "config.yml"
 	// FormatVersion is the only version accepted in the version field.

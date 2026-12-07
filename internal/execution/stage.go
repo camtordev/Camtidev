@@ -5,9 +5,9 @@ import (
 	"path/filepath"
 	"sync"
 
-	"github.com/camtordev/camtidev/internal/execution/recipe"
-	"github.com/camtordev/camtidev/internal/ingest"
-	"github.com/camtordev/camtidev/internal/pipeline"
+	"github.com/camtordev/bunji/internal/execution/recipe"
+	"github.com/camtordev/bunji/internal/ingest"
+	"github.com/camtordev/bunji/internal/pipeline"
 )
 
 // StageName is the pipeline stage that starts the system.
@@ -72,7 +72,7 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	src := env.InputPath(ingest.SourceArtifact())
 	plan, err := s.runner.Prepare(ctx, Project{
 		Key: env.Workspace.AnalysisKey(), SrcDir: src, WorkDir: env.Dir,
-		RecipePath: filepath.Join(src, ".camtidev", recipe.FileName), Env: s.opts.Env, Asker: s.opts.Asker,
+		RecipePath: filepath.Join(src, ".bunji", recipe.FileName), Env: s.opts.Env, Asker: s.opts.Asker,
 	})
 	if err != nil {
 		return err

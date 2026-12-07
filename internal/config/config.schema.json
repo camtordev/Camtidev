@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://camtidev.dev/schemas/config.schema.json",
-  "title": "Camtidev project configuration (.camtidev/config.yml)",
+  "$id": "https://bunji.dev/schemas/config.schema.json",
+  "title": "Bunji project configuration (.bunji/config.yml)",
   "description": "What the tool cannot deduce from the repository. Secrets never go here: the LLM key is read from the environment variable named by llm.api_key_env.",
   "type": "object",
   "required": ["version", "llm"],

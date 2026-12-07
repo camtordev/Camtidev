@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/camtordev/camtidev/internal/execution/recipe"
-	"github.com/camtordev/camtidev/internal/execution/sandbox"
+	"github.com/camtordev/bunji/internal/execution/recipe"
+	"github.com/camtordev/bunji/internal/execution/sandbox"
 )
 
 // ErrNoComponent reports a project where the detection finds nothing to build.
@@ -45,7 +45,7 @@ func draftRailpack(rep Report, project string) (recipe.Recipe, error) {
 		name := componentName(c.Path)
 		rc.Components = append(rc.Components, recipe.Component{
 			Name: name, Path: c.Path, Language: c.Language, Framework: c.Framework, Port: c.Port,
-			Image: fmt.Sprintf("camtidev/%s-%s:latest", project, name),
+			Image: fmt.Sprintf("bunji/%s-%s:latest", project, name),
 		})
 	}
 	for _, engine := range rep.Databases {
@@ -65,7 +65,7 @@ func draftRailpack(rep Report, project string) (recipe.Recipe, error) {
 // SameOriginMarker is compiled into a frontend as its API URL and removed from the built files afterwards. An
 // empty value does not survive Railpack and BuildKit (the build receives the variable as unset), so the
 // browser would call "undefined/api/...".
-const SameOriginMarker = "http://camtidev-same-origin.invalid"
+const SameOriginMarker = "http://bunji-same-origin.invalid"
 
 // apiPrefix is the path prefix the gateway sends to the backend.
 const apiPrefix = "/api"

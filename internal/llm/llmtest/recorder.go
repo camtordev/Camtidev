@@ -4,7 +4,7 @@ import (
 	"context"
 	"sync"
 
-	"github.com/camtordev/camtidev/internal/telemetry"
+	"github.com/camtordev/bunji/internal/telemetry"
 )
 
 // Recorder collects usage records; when Err is set, Record fails with it.

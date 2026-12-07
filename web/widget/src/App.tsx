@@ -8,7 +8,7 @@ import { renderMarkdown } from "./markdown";
 import { load, save } from "./storage";
 import { embedded, watchUse } from "./watch";
 
-const MINIMIZED = "camtidev:minimized";
+const MINIMIZED = "bunji:minimized";
 
 interface Message {
   from: "user" | "agent";

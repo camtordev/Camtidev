@@ -6,7 +6,7 @@ import (
 
 	"github.com/santhosh-tekuri/jsonschema/v6"
 
-	"github.com/camtordev/camtidev/internal/telemetry"
+	"github.com/camtordev/bunji/internal/telemetry"
 )
 
 // ValidateStage is the stage name of the configuration check calls (HU-CLI-01).

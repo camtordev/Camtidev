@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/camtordev/camtidev/internal/llm"
-	"github.com/camtordev/camtidev/internal/model"
+	"github.com/camtordev/bunji/internal/llm"
+	"github.com/camtordev/bunji/internal/model"
 )
 
 // errTooManyTools reports an LLM that kept calling tools past the limit.

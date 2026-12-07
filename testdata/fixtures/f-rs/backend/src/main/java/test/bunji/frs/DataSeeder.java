@@ -1,4 +1,4 @@
-package test.camtidev.frs;
+package test.bunji.frs;
 
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;

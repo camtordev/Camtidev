@@ -9,8 +9,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/camtordev/camtidev/internal/execution/recipe"
-	"github.com/camtordev/camtidev/internal/execution/sandbox"
+	"github.com/camtordev/bunji/internal/execution/recipe"
+	"github.com/camtordev/bunji/internal/execution/sandbox"
 )
 
 // railpack builds and starts rc, going through the repair agent and the assisted flow until the

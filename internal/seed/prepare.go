@@ -8,8 +8,8 @@ import (
 	"io"
 	"strings"
 
-	"github.com/camtordev/camtidev/internal/execution"
-	"github.com/camtordev/camtidev/internal/execution/cascade"
+	"github.com/camtordev/bunji/internal/execution"
+	"github.com/camtordev/bunji/internal/execution/cascade"
 )
 
 // Preparer is the Seeder that runs commands inside the web component.
@@ -109,10 +109,10 @@ func (p *Preparer) createUsers(ctx context.Context, in Input, ad adapter, known 
 
 func (p *Preparer) createUser(ctx context.Context, sys System, ad adapter, u UserRecord) error {
 	name, _, _ := strings.Cut(u.Login, "@")
-	env := map[string]string{"CAMTIDEV_LOGIN": u.Login, "CAMTIDEV_PASSWORD": u.Password, "CAMTIDEV_ROLE": u.Role,
-		"CAMTIDEV_NAME": name}
+	env := map[string]string{"BUNJI_LOGIN": u.Login, "BUNJI_PASSWORD": u.Password, "BUNJI_ROLE": u.Role,
+		"BUNJI_NAME": name}
 	out, err := sys.Exec(ctx, sys.WebComponent(), env, ad.userCommand...)
-	if err != nil || !strings.Contains(out, "camtidev-user-ok") {
+	if err != nil || !strings.Contains(out, "bunji-user-ok") {
 		return fmt.Errorf("%w: %s (%s): %s", ErrUserFailed, u.Login, u.Role, lastLine(out, err))
 	}
 	p.deps.Logger.InfoContext(ctx, "test user created", "role", u.Role, "login", u.Login)

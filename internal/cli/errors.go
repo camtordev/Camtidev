@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/camtordev/camtidev/internal/llm"
+	"github.com/camtordev/bunji/internal/llm"
 )
 
 // UserError carries a translatable message for an error shown to the dev. Its cause, reachable

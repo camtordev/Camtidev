@@ -8,8 +8,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/camtordev/camtidev/internal/cli"
-	"github.com/camtordev/camtidev/internal/cli/clitest"
+	"github.com/camtordev/bunji/internal/cli"
+	"github.com/camtordev/bunji/internal/cli/clitest"
 )
 
 func TestExitCodeFor(t *testing.T) {

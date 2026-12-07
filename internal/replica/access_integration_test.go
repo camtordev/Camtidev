@@ -12,7 +12,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/replica"
+	"github.com/camtordev/bunji/internal/replica"
 )
 
 func TestREP10_1_NoTokenOrFakeTokenIs403(t *testing.T) {
@@ -109,7 +109,7 @@ func TestREP10_3_RateLimitPerToken(t *testing.T) {
 
 func TestREP10_4_BasicAuth(t *testing.T) {
 	cfg := replica.Config{Access: replica.AccessCfg{BasicAuth: &replica.BasicAuthCfg{User: "demo",
-		PasswordEnv: "CAMTIDEV_REPLICA_PASSWORD"}}}
+		PasswordEnv: "BUNJI_REPLICA_PASSWORD"}}}
 	e := newEnv(t, envOptions{cfg: cfg, password: "s3cret"})
 	_, secret := e.token("cliente-a")
 	c := e.client()
@@ -137,7 +137,7 @@ func TestREP10_4_BasicAuth(t *testing.T) {
 
 func TestREP10_BasicAuthNeedsPassword(t *testing.T) {
 	cfg := replica.Config{Version: 1, Access: replica.AccessCfg{BasicAuth: &replica.BasicAuthCfg{User: "demo",
-		PasswordEnv: "CAMTIDEV_REPLICA_PASSWORD"}}}
+		PasswordEnv: "BUNJI_REPLICA_PASSWORD"}}}
 	_, err := replica.New(context.Background(), replica.Options{Config: cfg}, replica.Deps{})
 	require.ErrorIs(t, err, replica.ErrInvalidOptions)
 }

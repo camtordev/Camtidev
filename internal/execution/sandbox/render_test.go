@@ -7,8 +7,8 @@ import (
 	"github.com/stretchr/testify/require"
 	"go.yaml.in/yaml/v3"
 
-	"github.com/camtordev/camtidev/internal/execution/recipe"
-	"github.com/camtordev/camtidev/internal/execution/sandbox"
+	"github.com/camtordev/bunji/internal/execution/recipe"
+	"github.com/camtordev/bunji/internal/execution/sandbox"
 )
 
 const twoServices = `services:
@@ -39,9 +39,9 @@ func TestEJE01_WebServiceAndPort(t *testing.T) {
 	require.NoError(t, err)
 	text := string(out)
 	assert.Contains(t, text,
-		"\"web\":\n    labels:\n      camtidev.run: \"run-1\"\n    ports: !override\n      - \"127.0.0.1::80\"")
-	assert.Contains(t, text, "\"db\":\n    labels:\n      camtidev.run: \"run-1\"\n    ports: !reset []")
-	assert.NotContains(t, text, "worker\":\n    labels:\n      camtidev.run: \"run-1\"\n    ports")
+		"\"web\":\n    labels:\n      bunji.run: \"run-1\"\n    ports: !override\n      - \"127.0.0.1::80\"")
+	assert.Contains(t, text, "\"db\":\n    labels:\n      bunji.run: \"run-1\"\n    ports: !reset []")
+	assert.NotContains(t, text, "worker\":\n    labels:\n      bunji.run: \"run-1\"\n    ports")
 }
 
 func TestWebServiceByPortWhenNamesUnknown(t *testing.T) {
@@ -56,9 +56,9 @@ func TestWebServiceByPortWhenNamesUnknown(t *testing.T) {
 func TestRenderRecipe(t *testing.T) {
 	db, _ := sandbox.DatabaseService("mysql")
 	rc := recipe.Recipe{Method: recipe.MethodRailpack, Services: []recipe.Service{db, sandbox.MailCatcher()},
-		Components: []recipe.Component{{Name: "app", Path: ".", Image: "camtidev/x-app:latest", Port: 8080,
+		Components: []recipe.Component{{Name: "app", Path: ".", Image: "bunji/x-app:latest", Port: 8080,
 			Command: "php artisan serve"}}}
-	out, err := sandbox.RenderRecipe("camtidev-x", "camtidev-x", rc,
+	out, err := sandbox.RenderRecipe("bunji-x", "bunji-x", rc,
 		map[string]map[string]string{"app": {"APP_NAME": "a$b"}})
 	require.NoError(t, err)
 	var cf struct {
@@ -76,12 +76,12 @@ func TestRenderRecipe(t *testing.T) {
 	}
 	require.NoError(t, yaml.Unmarshal(out, &cf))
 	app := cf.Services["app"]
-	assert.Equal(t, "camtidev-x", cf.Name)
+	assert.Equal(t, "bunji-x", cf.Name)
 	assert.Equal(t, "a$$b", app.Environment["APP_NAME"], "compose must not interpolate values")
 	assert.Equal(t, []string{"127.0.0.1::8080"}, app.Ports)
 	assert.Equal(t, "service_healthy", app.DependsOn["db"].Condition)
 	assert.Equal(t, "service_started", app.DependsOn["mail"].Condition)
 	assert.Equal(t, []string{"sh", "-c", "php artisan serve"}, app.Command)
-	assert.Equal(t, "camtidev-x", cf.Services["db"].Labels[sandbox.RunLabel])
+	assert.Equal(t, "bunji-x", cf.Services["db"].Labels[sandbox.RunLabel])
 	assert.Contains(t, cf.Services["db"].Image, "@sha256:", "services use images pinned by digest")
 }

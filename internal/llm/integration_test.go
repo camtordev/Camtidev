@@ -11,8 +11,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/llm"
-	"github.com/camtordev/camtidev/internal/llm/llmtest"
+	"github.com/camtordev/bunji/internal/llm"
+	"github.com/camtordev/bunji/internal/llm/llmtest"
 )
 
 // TestLLM01_2_LocalOpenAICompatible verifies T-LLM-01.2 (CA-LLM-01.2): a local OpenAI-compatible

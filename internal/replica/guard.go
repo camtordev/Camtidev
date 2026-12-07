@@ -19,7 +19,7 @@ const (
 	// EnterPath exchanges the token of a link (?token=...) for the session cookie.
 	EnterPath = PathPrefix + "enter"
 	// CookieName is the name of the signed session cookie.
-	CookieName = "camtidev_session"
+	CookieName = "bunji_session"
 )
 
 // guard protects every path of the replica: optional basic authentication (401), a valid session
@@ -39,7 +39,7 @@ type guard struct {
 func (g *guard) wrap(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !g.basicOK(r) {
-			w.Header().Set("WWW-Authenticate", `Basic realm="camtidev", charset="UTF-8"`)
+			w.Header().Set("WWW-Authenticate", `Basic realm="bunji", charset="UTF-8"`)
 			g.pages.error(w, r, http.StatusUnauthorized, "replica.access.auth_required")
 			return
 		}

@@ -84,7 +84,7 @@ HU-EJE-02, HU-EJE-05, HU-EJE-06, HU-DAT-02 y HU-DAT-04. Datos de prueba, no cód
 - **Cola:** el trabajo `RecordCustomerActivity` (cola `database`) escribe en `activity_log` al crear o
   editar un cliente.
 - **Tarea programada cada minuto:** `routes/console.php` inserta una fila en `scheduled_ticks`
-  (D-05: Camtidev invoca `schedule:run` en cada tick de su reloj).
+  (D-05: Bunji invoca `schedule:run` en cada tick de su reloj).
 - **Seeders:** `DatabaseSeeder` crea `admin@f-lar.test` y `staff@f-lar.test` (contraseña
   `password`) y llama a `CustomerSeeder` (5 clientes); `DemoSeeder` es el seeder alternativo de
   T-DAT-02.2.

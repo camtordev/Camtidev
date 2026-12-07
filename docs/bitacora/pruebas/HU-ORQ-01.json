@@ -53,7 +53,7 @@
     "tipo": "U",
     "resultado": "pasa",
     "duracion_ms": 0,
-    "evidencia": "go test -count=1 ./internal/pipeline/... -> ok; <cache>/camtidev/<clave>/{run.json,logs/<etapa>.log,<etapa>/}; claves inválidas rechazadas con ErrInvalidName"
+    "evidencia": "go test -count=1 ./internal/pipeline/... -> ok; <cache>/bunji/<clave>/{run.json,logs/<etapa>.log,<etapa>/}; claves inválidas rechazadas con ErrInvalidName"
   },
   {
     "id": "EXTRA-ORQ-01 TestRunStatus_Schema_ExtraORQ01",

@@ -16,21 +16,21 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/i18n"
-	"github.com/camtordev/camtidev/internal/agent"
-	"github.com/camtordev/camtidev/internal/cli"
-	"github.com/camtordev/camtidev/internal/execution"
-	"github.com/camtordev/camtidev/internal/execution/executiontest"
-	"github.com/camtordev/camtidev/internal/explore/chrome"
-	"github.com/camtordev/camtidev/internal/explore/chrome/chrometest"
-	ci18n "github.com/camtordev/camtidev/internal/i18n"
-	"github.com/camtordev/camtidev/internal/ingest"
-	"github.com/camtordev/camtidev/internal/ingest/ingesttest"
-	"github.com/camtordev/camtidev/internal/llm"
-	"github.com/camtordev/camtidev/internal/llm/llmtest"
-	"github.com/camtordev/camtidev/internal/model"
-	"github.com/camtordev/camtidev/internal/replica"
-	"github.com/camtordev/camtidev/internal/seed"
+	"github.com/camtordev/bunji/i18n"
+	"github.com/camtordev/bunji/internal/agent"
+	"github.com/camtordev/bunji/internal/cli"
+	"github.com/camtordev/bunji/internal/execution"
+	"github.com/camtordev/bunji/internal/execution/executiontest"
+	"github.com/camtordev/bunji/internal/explore/chrome"
+	"github.com/camtordev/bunji/internal/explore/chrome/chrometest"
+	ci18n "github.com/camtordev/bunji/internal/i18n"
+	"github.com/camtordev/bunji/internal/ingest"
+	"github.com/camtordev/bunji/internal/ingest/ingesttest"
+	"github.com/camtordev/bunji/internal/llm"
+	"github.com/camtordev/bunji/internal/llm/llmtest"
+	"github.com/camtordev/bunji/internal/model"
+	"github.com/camtordev/bunji/internal/replica"
+	"github.com/camtordev/bunji/internal/seed"
 )
 
 type genClock struct{ t time.Time }
@@ -58,7 +58,7 @@ func demoRepo(t *testing.T) string {
 	return r.Dir
 }
 
-// generated runs `camtidev generate --keep-running` on F-DEMO and returns the workspace and the URL
+// generated runs `bunji generate --keep-running` on F-DEMO and returns the workspace and the URL
 // of the system, which keeps running until the test ends.
 func generated(t *testing.T) (string, string) {
 	t.Helper()
@@ -194,7 +194,7 @@ func (d *demo) screen(route string) model.Screen {
 }
 
 // TestReplicaFDemo is the end-to-end acceptance of the reduced MVP: generate F-DEMO, serve its
-// model with camtidev-replica behind a token, open the link in a browser and use the widget.
+// model with bunji-replica behind a token, open the link in a browser and use the widget.
 func TestReplicaFDemo(t *testing.T) {
 	d := newDemo(t)
 	d.b.waitFor(`location.pathname === '/login'`, "redirect to the login of the app")

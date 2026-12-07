@@ -19,7 +19,7 @@ replica.access.forbidden: "Access denied: open the replica with the link you wer
 replica.access.rate_limited: "Too many requests. Wait a moment and try again."
 replica.access.revoked: "This link was revoked."
 replica.banner: "Demo environment with fictitious data"
-replica.cmd.root.short: "Camtidev replica server"
+replica.cmd.root.short: "Bunji replica server"
 replica.cmd.serve.short: "Serves the replica: proxy to the application, widget and agent"
 replica.cmd.token.create.short: "Creates an access token and prints its link"
 replica.cmd.token.list.short: "Lists the access tokens"

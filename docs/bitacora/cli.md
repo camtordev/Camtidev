@@ -22,7 +22,7 @@ Detalle en `pruebas/HU-CLI-05.json` y `pruebas/HU-CLI-06.json`.
 - `internal/cli/`: `cli.go` (códigos, errores, interfaces, `New`, `Run`, `ExitCodeFor`), `errors.go`, `keys.go`,
   `root.go` (árbol Cobra, `--lang`), `help.go` (ayuda traducida), `status.go`, `cost.go`, `output.go`, `progress.go`.
 - `internal/cli/clitest/`: `StatusStub`, `CostStub`, `Terminal`.
-- `cmd/camtidev/`: `main.go` (cableado, contexto con señales, `os.Exit`), `main_test.go`.
+- `cmd/bunji/`: `main.go` (cableado, contexto con señales, `os.Exit`), `main_test.go`.
 
 ## API exportada
 
@@ -74,7 +74,7 @@ Detalle en `pruebas/HU-CLI-05.json` y `pruebas/HU-CLI-06.json`.
   modelo) y proveedor inalcanzable. Ninguno incluye la key.
 - Sin `llm.provider` configurado no hay nada que validar y la validación se omite: hoy el pipeline funciona sin LLM y
   validar ahí tapaba errores más claros (T-CLI-03.4).
-- `Deps.CheckLLM` nil omite la validación (las pruebas de otras historias); `cmd/camtidev` lo cablea.
+- `Deps.CheckLLM` nil omite la validación (las pruebas de otras historias); `cmd/bunji` lo cablea.
 - Limitación: la configuración rellena `api_key_env` con `OPENAI_API_KEY` si falta, así que un servidor local compatible
   con OpenAI que no use key obliga a definir esa variable aunque sea con un valor cualquiera.
 - Pruebas: T-CLI-01.1 (I), 01.2 a 01.6 (U) y una de "sin proveedor". Detalle en `pruebas/HU-CLI-01.json`.

@@ -7,8 +7,8 @@ import (
 	"log/slog"
 	"maps"
 
-	"github.com/camtordev/camtidev/internal/execution/recipe"
-	"github.com/camtordev/camtidev/internal/execution/sandbox"
+	"github.com/camtordev/bunji/internal/execution/recipe"
+	"github.com/camtordev/bunji/internal/execution/sandbox"
 )
 
 // ErrNotStarted reports a system that the cascade could not start; it wraps the last

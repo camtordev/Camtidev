@@ -1,4 +1,4 @@
-// Package model is the central contract of Camtidev: the system model with entities (screens,
+// Package model is the central contract of Bunji: the system model with entities (screens,
 // states, elements, fields, rules, actions, transitions, flows, integrations), the facts that
 // sources assert about them with evidence and origin, and the discrepancies found between sources.
 //

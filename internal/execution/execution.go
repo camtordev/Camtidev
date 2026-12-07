@@ -5,9 +5,9 @@ import (
 	"errors"
 	"log/slog"
 
-	"github.com/camtordev/camtidev/internal/execution/cascade"
-	"github.com/camtordev/camtidev/internal/execution/recipe"
-	"github.com/camtordev/camtidev/internal/execution/sandbox"
+	"github.com/camtordev/bunji/internal/execution/cascade"
+	"github.com/camtordev/bunji/internal/execution/recipe"
+	"github.com/camtordev/bunji/internal/execution/sandbox"
 )
 
 // Sentinel errors of the module. The CLI maps ErrNotStarted and ErrNeedsAnswer to exit code 2.
@@ -42,7 +42,7 @@ type Project struct {
 	SrcDir string
 	// WorkDir receives the recipe, the report, generated files and logs.
 	WorkDir string
-	// RecipePath is a recipe edited or saved by the dev; empty means SrcDir/.camtidev/recipe.yml.
+	// RecipePath is a recipe edited or saved by the dev; empty means SrcDir/.bunji/recipe.yml.
 	RecipePath string
 	// Env holds the non-secret variables of config.yml.
 	Env map[string]string

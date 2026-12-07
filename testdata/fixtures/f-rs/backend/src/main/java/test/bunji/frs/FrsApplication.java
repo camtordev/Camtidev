@@ -1,4 +1,4 @@
-package test.camtidev.frs;
+package test.bunji.frs;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

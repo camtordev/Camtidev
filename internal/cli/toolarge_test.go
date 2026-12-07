@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/camtordev/camtidev/internal/ingest"
+	"github.com/camtordev/bunji/internal/ingest"
 	"github.com/stretchr/testify/require"
 )
 

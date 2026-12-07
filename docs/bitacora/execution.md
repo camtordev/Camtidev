@@ -3,7 +3,7 @@
 Levanta el sistema en contenedores con la cascada de P1 portada al producto: receta guardada, compose
 del proyecto (HU-EJE-01), Railpack (HU-EJE-02), agente de reparación (HU-EJE-03, fuera del MVP:
 `Repairer` nil) y flujo asistido (HU-EJE-04); receta reproducible (HU-EJE-05) y entorno seguro con
-verificación de salud (HU-EJE-06). Cableado en `camtidev generate` (etapas `ingest` → `execution` →
+verificación de salud (HU-EJE-06). Cableado en `bunji generate` (etapas `ingest` → `execution` →
 `seed`).
 
 ## Historias y pruebas
@@ -62,7 +62,7 @@ verificación de salud (HU-EJE-06). Cableado en `camtidev generate` (etapas `ing
   `model-resources/` sin tocar), `f-rs/`; cada uno con `README.md`.
 - `internal/cli/`: `generator.go` (etapas `execution` y `seed`, parada al final), `generate.go`
   (`--json`, preguntas en la terminal), `generate_target.go` (código 2 y salida JSON), `prompt.go`
-  (preguntas en la terminal); `cmd/camtidev/main.go` (cableado); `i18n/*.yaml` (`cli.question.*`,
+  (preguntas en la terminal); `cmd/bunji/main.go` (cableado); `i18n/*.yaml` (`cli.question.*`,
   `cli.error.needs_answer|not_started|seed_failed|recipe_invalid`).
 
 ## API exportada
@@ -91,7 +91,7 @@ verificación de salud (HU-EJE-06). Cableado en `camtidev generate` (etapas `ing
 ## Integraciones
 
 - `ingest`: la etapa lee `ingest/src` (`SourceArtifact`) y busca la receta del dev en
-  `.camtidev/recipe.yml` de la copia.
+  `.bunji/recipe.yml` de la copia.
 - `pipeline`: `execution.Stage` escribe `recipe.yml`, `system.json` y `report.json`; los logs de los
   contenedores quedan en `execution/logs/<servicio>.log`.
 - `seed`: lee `system.json` con `LoadSystem` y ejecuta comandos en el componente web.
@@ -107,7 +107,7 @@ verificación de salud (HU-EJE-06). Cableado en `camtidev generate` (etapas `ing
 - **Detección de stack mínima** dentro de `cascade` (manifiestos, `.env.example`, nombres de
   dependencias, `server.port`, valores por defecto a `localhost`, P1-H01); HU-ANA-01 la reemplaza.
 - **Receta:** se guarda en el espacio de trabajo (`execution/recipe.yml`, asociada a la clave). La del
-  dev se lee de `.camtidev/recipe.yml`; una receta solo con `answers` es válida y alimenta la cascada.
+  dev se lee de `.bunji/recipe.yml`; una receta solo con `answers` es válida y alimenta la cascada.
   Receta válida: se usa tal cual y su fallo es final (respeta ediciones, CA-EJE-05.4). Receta vieja:
   se revalida y, si falla, sigue la cascada. Las imágenes se reconstruyen en cada ejecución (P1-H04);
   los servicios usan imágenes oficiales por digest.
@@ -124,11 +124,11 @@ verificación de salud (HU-EJE-06). Cableado en `camtidev generate` (etapas `ing
   espera termina antes si un contenedor se detiene. Al fallar se guardan los logs de todos los
   servicios.
 - **Sobrescritura de compose:** el servicio web publica su puerto en un puerto aleatorio de
-  `127.0.0.1` (`!override`), los demás no publican (`!reset`) y todos llevan `camtidev.run`.
+  `127.0.0.1` (`!override`), los demás no publican (`!reset`) y todos llevan `bunji.run`.
 - **`generate` para el sandbox al terminar** (la exploración y la réplica lo levantan con la receta).
 - **Gancho de red de la sesión:** `sandbox.PlanPatcher` (nil en producción); el ajuste de proxy y CA
-  vive solo en `executiontest.ProxyPatcher`, activado por `CAMTIDEV_TEST_BUILD_PROXY` y
-  `CAMTIDEV_TEST_BUILD_CA`.
+  vive solo en `executiontest.ProxyPatcher`, activado por `BUNJI_TEST_BUILD_PROXY` y
+  `BUNJI_TEST_BUILD_CA`.
 - **T-EJE-02.3:** la comunicación se comprueba desde el contenedor del frontend hacia `backend:8080`
   por nombre de servicio (la SPA en el navegador con mismo origen es HU-EJE-08).
 - **T-EJE-05.3:** F-LAR no versiona `composer.lock`; el cambio es el lock que composer escribió en la
@@ -163,7 +163,7 @@ verificación de salud (HU-EJE-06). Cableado en `camtidev generate` (etapas `ing
   o, si no hay variable, un origen de API escrito en el código (`API_ROOT = 'https://host/api'`).
 - Hallazgo con un sistema real: un valor **vacío** para la variable no sirve como "mismo origen". Railpack y BuildKit lo
   tratan como no definido y el bundle quedó con `"UNSET"` (la prueba lo detectó). Solución: el frontend se compila con
-  un origen marcador (`http://camtidev-same-origin.invalid`) y un paso posterior (`Builder.stripOrigins`, imagen derivada
+  un origen marcador (`http://bunji-same-origin.invalid`) y un paso posterior (`Builder.stripOrigins`, imagen derivada
   con `sed` sobre los `.js`, `.mjs`, `.html` y `.css` de `/app`) lo borra. El mismo paso quita un origen fijo en el código.
 - `execution/pending.json`: lista los orígenes fijos reemplazados (`hardcoded_api_url`) para la revisión (HU-REV-03); el
   marcador no cuenta. Es una salida de la etapa y siempre existe, aunque sea una lista vacía.

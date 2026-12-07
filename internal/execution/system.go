@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/camtordev/camtidev/internal/execution/recipe"
-	"github.com/camtordev/camtidev/internal/execution/sandbox"
+	"github.com/camtordev/bunji/internal/execution/recipe"
+	"github.com/camtordev/bunji/internal/execution/sandbox"
 )
 
 // System is a running system with its addresses. It is saved as system.json.

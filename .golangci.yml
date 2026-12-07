@@ -1,4 +1,4 @@
-# Camtidev — reglas de código (especificación, sección "Reglas de código").
+# Bunji — reglas de código (especificación, sección "Reglas de código").
 # golangci-lint v2.15.0, fijado en CI. No subir límites: un cambio es un bloqueo (BL-NNN).
 version: "2"
 

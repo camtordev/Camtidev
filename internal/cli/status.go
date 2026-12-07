@@ -10,7 +10,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/camtordev/camtidev/internal/pipeline"
+	"github.com/camtordev/bunji/internal/pipeline"
 )
 
 // statusCommand shows the status of the last run, as text or as JSON (status.schema.json).

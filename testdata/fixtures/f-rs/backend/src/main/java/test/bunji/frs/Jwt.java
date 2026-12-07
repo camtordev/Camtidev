@@ -1,4 +1,4 @@
-package test.camtidev.frs;
+package test.bunji.frs;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;

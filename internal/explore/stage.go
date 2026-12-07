@@ -9,11 +9,11 @@ import (
 	"path/filepath"
 	"strconv"
 
-	"github.com/camtordev/camtidev/internal/execution"
-	"github.com/camtordev/camtidev/internal/execution/recipe"
-	"github.com/camtordev/camtidev/internal/model"
-	"github.com/camtordev/camtidev/internal/pipeline"
-	"github.com/camtordev/camtidev/internal/seed"
+	"github.com/camtordev/bunji/internal/execution"
+	"github.com/camtordev/bunji/internal/execution/recipe"
+	"github.com/camtordev/bunji/internal/model"
+	"github.com/camtordev/bunji/internal/pipeline"
+	"github.com/camtordev/bunji/internal/seed"
 )
 
 // Names of the stage and its artifacts.

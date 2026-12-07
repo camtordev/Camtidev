@@ -1,5 +1,5 @@
 // F-DEMO: small CRM with its own login, two roles (admin, staff) and customers CRUD. Synthetic
-// fixture of Camtidev (D-13): server-rendered HTML with Express, data in memory.
+// fixture of Bunji (D-13): server-rendered HTML with Express, data in memory.
 const crypto = require('crypto');
 const path = require('path');
 const express = require('express');

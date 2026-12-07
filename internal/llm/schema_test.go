@@ -7,8 +7,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/llm"
-	"github.com/camtordev/camtidev/internal/llm/llmtest"
+	"github.com/camtordev/bunji/internal/llm"
+	"github.com/camtordev/bunji/internal/llm/llmtest"
 )
 
 var okSchema = []byte(`{"type":"object","required":["ok"],"properties":{"ok":{"type":"boolean"}}}`)

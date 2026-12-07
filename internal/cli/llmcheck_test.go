@@ -11,9 +11,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/cli"
-	"github.com/camtordev/camtidev/internal/cli/clitest"
-	"github.com/camtordev/camtidev/internal/llm"
+	"github.com/camtordev/bunji/internal/cli"
+	"github.com/camtordev/bunji/internal/cli/clitest"
+	"github.com/camtordev/bunji/internal/llm"
 )
 
 // providerServer emulates a provider endpoint: it answers status for every request and, on 200, a valid

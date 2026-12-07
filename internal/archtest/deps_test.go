@@ -40,43 +40,43 @@ type depCase struct {
 
 // replicaDepsCases proves RuleReplicaDeps.
 func replicaDepsCases() []depCase {
-	transitive := pkg("cmd/camtidev-replica", "internal/replica")
+	transitive := pkg("cmd/bunji-replica", "internal/replica")
 	transitive.Deps = modPaths([]string{"internal/replica", "internal/pack", "std:fmt"})
 	return []depCase{
 		{
 			name: "replica-deps/allowed-modules-pass",
-			packages: []Package{pkg("cmd/camtidev-replica", "internal/replica", "internal/agent", "internal/model",
+			packages: []Package{pkg("cmd/bunji-replica", "internal/replica", "internal/agent", "internal/model",
 				"internal/llm/anthropic", "internal/telemetry", "internal/config", "internal/dbclone",
-				"internal/manifest", "internal/i18n", "cmd/camtidev-replica/server", "std:net/http",
+				"internal/manifest", "internal/i18n", "cmd/bunji-replica/server", "std:net/http",
 				"std:github.com/spf13/cobra")},
 		},
 		{
 			name:     "replica-deps/direct-seed-fails",
-			packages: []Package{pkg("cmd/camtidev-replica", "internal/replica", "internal/seed")},
-			want:     []wantFinding{{RuleReplicaDeps, "cmd/camtidev-replica", "internal/seed"}},
+			packages: []Package{pkg("cmd/bunji-replica", "internal/replica", "internal/seed")},
+			want:     []wantFinding{{RuleReplicaDeps, "cmd/bunji-replica", "internal/seed"}},
 		},
 		{
 			name:     "replica-deps/transitive-pack-through-replica-fails",
 			packages: []Package{transitive},
-			want:     []wantFinding{{RuleReplicaDeps, "cmd/camtidev-replica", "internal/pack"}},
+			want:     []wantFinding{{RuleReplicaDeps, "cmd/bunji-replica", "internal/pack"}},
 		},
 		{
 			name:     "replica-deps/sub-package-of-the-binary-is-checked",
-			packages: []Package{pkg("cmd/camtidev-replica/server", "internal/seed/template")},
-			want:     []wantFinding{{RuleReplicaDeps, "cmd/camtidev-replica/server", "internal/seed/template"}},
+			packages: []Package{pkg("cmd/bunji-replica/server", "internal/seed/template")},
+			want:     []wantFinding{{RuleReplicaDeps, "cmd/bunji-replica/server", "internal/seed/template"}},
 		},
 		{
 			name:     "replica-deps/non-allowed-module-packages-fail",
-			packages: []Package{pkg("cmd/camtidev-replica", "internal/pipeline", "internal/archtest", "cmd/camtidev")},
+			packages: []Package{pkg("cmd/bunji-replica", "internal/pipeline", "internal/archtest", "cmd/bunji")},
 			want: []wantFinding{
-				{RuleReplicaDeps, "cmd/camtidev-replica", "cmd/camtidev,"},
-				{RuleReplicaDeps, "cmd/camtidev-replica", "internal/archtest"},
-				{RuleReplicaDeps, "cmd/camtidev-replica", "internal/pipeline"},
+				{RuleReplicaDeps, "cmd/bunji-replica", "cmd/bunji,"},
+				{RuleReplicaDeps, "cmd/bunji-replica", "internal/archtest"},
+				{RuleReplicaDeps, "cmd/bunji-replica", "internal/pipeline"},
 			},
 		},
 		{
 			name:     "replica-deps/generation-cli-is-not-restricted",
-			packages: []Package{pkg("cmd/camtidev", "internal/seed", "internal/pack", "internal/pipeline")},
+			packages: []Package{pkg("cmd/bunji", "internal/seed", "internal/pack", "internal/pipeline")},
 		},
 	}
 }
@@ -91,8 +91,8 @@ func eeImportsCases() []depCase {
 		},
 		{
 			name:     "ee-imports/binary-importing-ee-root-fails",
-			packages: []Package{pkg("cmd/camtidev", "ee")},
-			want:     []wantFinding{{RuleEEImports, "cmd/camtidev", testModule + "/ee from"}},
+			packages: []Package{pkg("cmd/bunji", "ee")},
+			want:     []wantFinding{{RuleEEImports, "cmd/bunji", testModule + "/ee from"}},
 		},
 		{
 			name:     "ee-imports/ee-importing-ee-and-core-passes",
@@ -186,7 +186,7 @@ func TestDomainModule(t *testing.T) {
 		{testModule + "/internal/llm/anthropic", "llm", true},
 		{testModule + "/internal/archtest", "archtest", false},
 		{testModule + "/internal/unknown", "unknown", false},
-		{testModule + "/cmd/camtidev", "", false},
+		{testModule + "/cmd/bunji", "", false},
 		{"other.example/internal/llm", "", false},
 	}
 	for _, tt := range tests {

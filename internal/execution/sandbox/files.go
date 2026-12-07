@@ -5,7 +5,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/camtordev/camtidev/internal/execution/recipe"
+	"github.com/camtordev/bunji/internal/execution/recipe"
 )
 
 // Generated file names inside the work directory.

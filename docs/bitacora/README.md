@@ -1,4 +1,4 @@
-# Bitácora de Camtidev
+# Bitácora de Bunji
 
 Registro del avance por hito. La especificación (`docs/spec/`) es la fuente de verdad; aquí queda lo
 que se hizo, cómo se verificó y qué quedó bloqueado.
@@ -49,11 +49,11 @@ Aprobados por Humberto Campos Torrejón (dueño del proyecto). Cada cambio se ap
 | Fecha | Decisión | Cambio | Archivos tocados |
 | --- | --- | --- | --- |
 | 2026-11-01 | — | P1 pasa del repositorio `camtidev-spikes` (ya no existe) a `spikes/p1/`; se agrega `Rodrigo-Ux2/Ontologia_peliculas_terror` (commit `06b8acd`) como cuarto proyecto de P1 y el criterio pasa a 4 de 4 | `docs/spec/08-fase-0-...md` (antes `07-`), `docs/spec/04-arquitectura-de-codigo.md`, `CLAUDE.md` |
-| 2026-11-01 | D-01 | Paquetes compartidos `internal/dbclone`, `internal/manifest` e `internal/i18n`; `cmd/camtidev-replica` puede depender también de ellos y nunca de `seed` ni de `pack`; `Seeder.Clone` delega en `dbclone` | `docs/spec/04-arquitectura-de-codigo.md`, `11-modulo-cli-y-configuracion.md`, `15-modulo-datos-ficticios.md`, `20-modulo-empaquetado-y-despliegue.md`, `21-modulo-servidor-de-replica.md`, `CLAUDE.md` |
+| 2026-11-01 | D-01 | Paquetes compartidos `internal/dbclone`, `internal/manifest` e `internal/i18n`; `cmd/bunji-replica` puede depender también de ellos y nunca de `seed` ni de `pack`; `Seeder.Clone` delega en `dbclone` | `docs/spec/04-arquitectura-de-codigo.md`, `11-modulo-cli-y-configuracion.md`, `15-modulo-datos-ficticios.md`, `20-modulo-empaquetado-y-despliegue.md`, `21-modulo-servidor-de-replica.md`, `CLAUDE.md` |
 | 2026-11-01 | D-02 | Stack: `golang.org/x/time/rate` y `github.com/evanw/esbuild` (`pkg/api`) | `docs/spec/03-stack-tecnologico.md` |
 | 2026-11-01 | D-03 | `llm.model` (obligatorio, potente) y `llm.fast_model` (opcional, barato); nuevos CA-CLI-01.7 y T-CLI-01.7 | `docs/spec/11-modulo-cli-y-configuracion.md`, `04-arquitectura-de-codigo.md`, `24-modulos-transversales.md` |
 | 2026-11-01 | D-04 | Modelo de F-LAR hecho a mano para T-MOD-01.2, T-MOD-02.2 y T-MOD-04.1; T-CLI-04.1 y T-REV-02.2/02.3 diferidas; regla general de pruebas diferidas | `docs/spec/18-modulo-modelo-del-sistema.md`, `11-modulo-cli-y-configuracion.md`, `19-modulo-revision.md`, `10-convenciones-de-pruebas-y-protocolo-de-verificacion.md` |
-| 2026-11-01 | D-05 | Camtidev ejecuta `schedule:run` en cada tick del reloj controlable; F-LAR con tarea cada minuto; nueva redacción de T-EJE-07.2 | `docs/spec/14-modulo-ejecucion-sandbox.md`, `10-convenciones-de-pruebas-y-protocolo-de-verificacion.md` |
+| 2026-11-01 | D-05 | Bunji ejecuta `schedule:run` en cada tick del reloj controlable; F-LAR con tarea cada minuto; nueva redacción de T-EJE-07.2 | `docs/spec/14-modulo-ejecucion-sandbox.md`, `10-convenciones-de-pruebas-y-protocolo-de-verificacion.md` |
 | 2026-11-01 | D-06 | Hash de capturas fuera del grafo canónico, en `evidence-index.json`; nueva redacción de T-EXP-04.2 | `docs/spec/17-modulo-exploracion.md`, `18-modulo-modelo-del-sistema.md` |
 | 2026-11-01 | D-07 | `golangci.yml` → `.golangci.yml` con `spikes/` excluido; texto de Fase 0 completado; nueva sección "Reglas de código" (los archivos 05–23 pasan a 06–24) | `.golangci.yml`, `docs/spec/05-reglas-de-codigo.md` (nuevo), `docs/spec/00-indice.md`, `docs/spec/08-fase-0-...md`, `CLAUDE.md` |
 | 2026-11-01 | D-08 | H1 a H4 pueden avanzar con H0 en curso y sin fallos; H5 no empieza hasta que P1 cumpla su criterio; repos públicos equivalentes como prueba provisional de la cascada, sin contar para el criterio | `docs/spec/08-fase-0-...md`, `docs/spec/09-plan-de-entrega.md`, `CLAUDE.md` |
@@ -64,3 +64,4 @@ Aprobados por Humberto Campos Torrejón (dueño del proyecto). Cada cambio se ap
 | 2026-11-01 | D-13 | P1 se cierra con peliculas y realworld (2 de 2); Laravel y Spring quedan como riesgo abierto (BL-001, BL-002); app de demo sintética `f-demo` en lugar de pingcrm | `docs/spec/08-fase-0-...md`, `docs/spec/09-plan-de-entrega.md`, `CLAUDE.md` |
 | 2026-11-01 | D-14 | Se revoca el MVP reducido (D-09): el MVP vuelve a ser el plan completo H1–H10; se conserva lo construido; se mantienen D-10, D-12 y D-13; agentes en paralelo solo para módulos sin relación; caveman se mantiene | `docs/spec/09-plan-de-entrega.md`, `CLAUDE.md`, `docs/estado-del-proyecto.md` |
 | 2026-12-07 | D-15 | Se retira el CI (GitHub Actions) por ahora; los hitos se cierran con la suite U/I/A en verde en local y en una máquina con red normal para lo bloqueado en la nube | `.github/workflows/ci.yml` (borrado), `docs/spec/09-plan-de-entrega.md`, `CLAUDE.md`, `docs/plan-de-implementacion.md` |
+| 2026-12-07 | D-16 | El producto pasa a llamarse Bunji: módulo Go `github.com/camtordev/bunji`, binarios `bunji` y `bunji-replica`, carpeta `.bunji/`, variables `BUNJI_*`. Quedan sin cambio la carpeta local del repo, el repositorio remoto (lo renombra el dueño en GitHub) y las referencias históricas a `camtidev-spikes` | todo el repositorio, `CLAUDE.md`, `docs/spec/` |

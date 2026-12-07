@@ -10,7 +10,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/model"
+	"github.com/camtordev/bunji/internal/model"
 )
 
 // FLARDir returns the absolute path of testdata/fixtures/f-lar.

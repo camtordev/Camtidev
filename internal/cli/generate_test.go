@@ -10,14 +10,14 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/cli"
-	"github.com/camtordev/camtidev/internal/cli/clitest"
-	"github.com/camtordev/camtidev/internal/config"
-	"github.com/camtordev/camtidev/internal/ingest"
-	"github.com/camtordev/camtidev/internal/pipeline"
+	"github.com/camtordev/bunji/internal/cli"
+	"github.com/camtordev/bunji/internal/cli/clitest"
+	"github.com/camtordev/bunji/internal/config"
+	"github.com/camtordev/bunji/internal/ingest"
+	"github.com/camtordev/bunji/internal/pipeline"
 )
 
-// projectWithConfig returns a folder whose .camtidev/config.yml holds content.
+// projectWithConfig returns a folder whose .bunji/config.yml holds content.
 func projectWithConfig(t *testing.T, content string) string {
 	t.Helper()
 	root := t.TempDir()
@@ -29,7 +29,7 @@ func projectWithConfig(t *testing.T, content string) string {
 func generated(reproducible bool) cli.GenerateResult {
 	return cli.GenerateResult{
 		Identity:  ingest.Identity{Key: "k123", SHA: "abc123", Reproducible: reproducible},
-		Workspace: "/cache/camtidev/k123",
+		Workspace: "/cache/bunji/k123",
 	}
 }
 
@@ -89,7 +89,7 @@ func TestCLI04_ValuesReachTheRun(t *testing.T) {
 		assert.Equal(t, "big", req.Config.LLM.Model)
 		assert.Equal(t, []string{"/logout"}, req.Config.ExcludePaths)
 		assert.Contains(t, h.stdout.String(), "Análisis k123 · commit abc123 · reproducible")
-		assert.Contains(t, h.stdout.String(), "/cache/camtidev/k123")
+		assert.Contains(t, h.stdout.String(), "/cache/bunji/k123")
 	})
 	t.Run("without config.yml the defaults are used", func(t *testing.T) {
 		stub := &clitest.GeneratorStub{Result: generated(false)}

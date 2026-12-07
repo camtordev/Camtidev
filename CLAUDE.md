@@ -1,8 +1,8 @@
-# Camtidev — instrucciones para Claude Code
+# Bunji — instrucciones para Claude Code
 
-Camtidev analiza un repositorio web, lo ejecuta en contenedores con datos ficticios y genera una
+Bunji analiza un repositorio web, lo ejecuta en contenedores con datos ficticios y genera una
 réplica navegable del sistema real con un agente que guía al cliente final dentro de ella.
-Dos programas en Go: la CLI `camtidev` (máquina del dev) y el servidor `camtidev-replica`
+Dos programas en Go: la CLI `bunji` (máquina del dev) y el servidor `bunji-replica`
 (servidor del cliente).
 
 La especificación completa está en `docs/spec/` y es la **fuente de verdad**. Este archivo solo
@@ -56,7 +56,7 @@ commits y documentos van en prosa normal.
 - **No agregues dependencias** fuera del stack tecnológico de la especificación. Si hace falta una, es un bloqueo.
 - **No contradigas ningún ADR.** Un cambio de decisión es un bloqueo.
 - **Reglas de dependencia** (las verifica una prueba automática en `internal/archtest`):
-  - `cmd/camtidev-replica` solo depende de `replica`, `agent`, `model`, `llm`, `telemetry`, `config`,
+  - `cmd/bunji-replica` solo depende de `replica`, `agent`, `model`, `llm`, `telemetry`, `config`,
     `dbclone`, `manifest` e `i18n`. Nunca de `seed` ni de `pack`.
   - Ningún paquete fuera de `ee/` importa `ee/`.
   - `model` no importa ningún otro módulo de dominio.

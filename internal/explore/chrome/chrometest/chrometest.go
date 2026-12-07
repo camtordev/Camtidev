@@ -7,8 +7,8 @@ import (
 	"os"
 	"time"
 
-	"github.com/camtordev/camtidev/internal/explore"
-	"github.com/camtordev/camtidev/internal/explore/chrome"
+	"github.com/camtordev/bunji/internal/explore"
+	"github.com/camtordev/bunji/internal/explore/chrome"
 )
 
 // Launcher returns the launcher of the tests with opts; a zero PageTimeout means 15 seconds.

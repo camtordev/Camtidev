@@ -7,7 +7,7 @@ import (
 	"io"
 	"log/slog"
 
-	"github.com/camtordev/camtidev/internal/execution"
+	"github.com/camtordev/bunji/internal/execution"
 )
 
 // Sentinel errors of the package.

@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/camtordev/camtidev/internal/execution/recipe"
+	"github.com/camtordev/bunji/internal/execution/recipe"
 )
 
 // Stages of a Failure.
@@ -50,7 +50,7 @@ func (f *Failure) Unwrap() error { return f.Err }
 type Target struct {
 	// Project is the compose project name.
 	Project string
-	// RunID is the value of the camtidev.run label.
+	// RunID is the value of the bunji.run label.
 	RunID string
 	// SrcDir is the isolated copy of the project.
 	SrcDir string

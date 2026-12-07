@@ -10,11 +10,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/camtordev/camtidev/internal/ingest"
+	"github.com/camtordev/bunji/internal/ingest"
 	"github.com/stretchr/testify/require"
 )
 
-const scratchHelperEnv = "CAMTIDEV_SCRATCH_HELPER"
+const scratchHelperEnv = "BUNJI_SCRATCH_HELPER"
 
 // TestScratchHelper is the child process of T-ING-04.1: it creates a scratch directory and waits to be killed.
 func TestScratchHelper(t *testing.T) {
@@ -48,5 +48,5 @@ func TestING04_1_KilledProcessScratchIsSweptByTheNextRun(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, removed, 1)
 	require.NoDirExists(t, string(orphan))
-	require.True(t, strings.HasPrefix(filepath.Base(removed[0]), "camtidev-tmp-"))
+	require.True(t, strings.HasPrefix(filepath.Base(removed[0]), "bunji-tmp-"))
 }

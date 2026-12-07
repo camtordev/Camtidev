@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/camtordev/camtidev/internal/model"
+	"github.com/camtordev/bunji/internal/model"
 )
 
 // errNoLoginForm reports a role whose login form was not found.

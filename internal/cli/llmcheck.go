@@ -4,8 +4,8 @@ import (
 	"context"
 	"errors"
 
-	"github.com/camtordev/camtidev/internal/config"
-	"github.com/camtordev/camtidev/internal/llm"
+	"github.com/camtordev/bunji/internal/config"
+	"github.com/camtordev/bunji/internal/llm"
 )
 
 // LLMCheck returns the check that generate runs before any stage: it builds the gateway of the configuration

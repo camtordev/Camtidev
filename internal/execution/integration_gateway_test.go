@@ -12,8 +12,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/execution"
-	"github.com/camtordev/camtidev/internal/execution/executiontest"
+	"github.com/camtordev/bunji/internal/execution"
+	"github.com/camtordev/bunji/internal/execution/executiontest"
 )
 
 var scriptSrc = regexp.MustCompile(`<script[^>]+src="([^"]+\.js)"`)
@@ -44,8 +44,8 @@ func TestEJE08_1_SPAReachesBackendThroughGateway(t *testing.T) {
 	assert.False(t, strings.Contains(bundle, "UNSET"), "the build received the API variable: %s",
 		around(bundle, "UNSET"))
 	assert.False(t, strings.Contains(bundle, "localhost:3000"), "the compiled URL is not the developer's")
-	assert.False(t, strings.Contains(bundle, "camtidev-same-origin"), "the marker is removed: %s",
-		around(bundle, "camtidev-same-origin"))
+	assert.False(t, strings.Contains(bundle, "bunji-same-origin"), "the marker is removed: %s",
+		around(bundle, "bunji-same-origin"))
 	assert.True(t, strings.Contains(bundle, "/api/health"), "the bundle calls the API")
 }
 

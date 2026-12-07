@@ -8,11 +8,11 @@ import (
 	"log/slog"
 	"strings"
 
-	"github.com/camtordev/camtidev/internal/config"
-	"github.com/camtordev/camtidev/internal/pipeline"
-	"github.com/camtordev/camtidev/internal/telemetry"
+	"github.com/camtordev/bunji/internal/config"
+	"github.com/camtordev/bunji/internal/pipeline"
+	"github.com/camtordev/bunji/internal/telemetry"
 
-	"github.com/camtordev/camtidev/internal/llm"
+	"github.com/camtordev/bunji/internal/llm"
 )
 
 // ExitCode is a documented process exit code (CA-CLI-05.2).
@@ -90,7 +90,7 @@ type Deps struct {
 	CheckLLM func(ctx context.Context, cfg config.Config) error
 }
 
-// App is the camtidev command line.
+// App is the bunji command line.
 type App struct {
 	deps   Deps
 	tr     Translator

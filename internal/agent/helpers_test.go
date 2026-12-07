@@ -9,11 +9,11 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/agent"
-	"github.com/camtordev/camtidev/internal/llm"
-	"github.com/camtordev/camtidev/internal/llm/llmtest"
-	"github.com/camtordev/camtidev/internal/model"
-	"github.com/camtordev/camtidev/internal/model/modeltest"
+	"github.com/camtordev/bunji/internal/agent"
+	"github.com/camtordev/bunji/internal/llm"
+	"github.com/camtordev/bunji/internal/llm/llmtest"
+	"github.com/camtordev/bunji/internal/model"
+	"github.com/camtordev/bunji/internal/model/modeltest"
 )
 
 // keys is a Translator that answers the key and its arguments, so tests assert on the key.

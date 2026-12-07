@@ -10,10 +10,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/execution/executiontest"
-	"github.com/camtordev/camtidev/internal/explore"
-	"github.com/camtordev/camtidev/internal/explore/chrome"
-	"github.com/camtordev/camtidev/internal/explore/chrome/chrometest"
+	"github.com/camtordev/bunji/internal/execution/executiontest"
+	"github.com/camtordev/bunji/internal/explore"
+	"github.com/camtordev/bunji/internal/explore/chrome"
+	"github.com/camtordev/bunji/internal/explore/chrome/chrometest"
 )
 
 // TestEJE08_2_NoCORSErrorsInTheBrowser covers T-EJE-08.2 on F-SPLIT (the spec names F-RS, whose Maven build runs

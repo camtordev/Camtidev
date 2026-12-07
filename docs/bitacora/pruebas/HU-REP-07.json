@@ -5,7 +5,7 @@
   "tipo": "A",
   "resultado": "pasa",
   "duracion_ms": 330,
-  "evidencia": "internal/replica (-tags integration,acceptance) TestReplicaFDemo: camtidev generate --keep-running sobre F-DEMO (D-13; F-LAR y F-RS no se construyen en la sesión, BL-001/BL-002), modelo guardado, camtidev-replica (replica.New) con token y LLM simulado (llmtest), Chromium local y también headless-shell en contenedor; subprueba «T-REP-07.1 and T-REP-08.1»: indicador «Entorno de demostración con datos ficticios» en /panel, /clientes, /clientes/nuevo, /clientes/3 y /admin/usuarios. U extra: TestREP07_1_BannerOnEveryPage."
+  "evidencia": "internal/replica (-tags integration,acceptance) TestReplicaFDemo: bunji generate --keep-running sobre F-DEMO (D-13; F-LAR y F-RS no se construyen en la sesión, BL-001/BL-002), modelo guardado, bunji-replica (replica.New) con token y LLM simulado (llmtest), Chromium local y también headless-shell en contenedor; subprueba «T-REP-07.1 and T-REP-08.1»: indicador «Entorno de demostración con datos ficticios» en /panel, /clientes, /clientes/nuevo, /clientes/3 y /admin/usuarios. U extra: TestREP07_1_BannerOnEveryPage."
  },
  {
   "id": "T-REP-07.2",
@@ -21,6 +21,6 @@
   "tipo": "A",
   "resultado": "pasa",
   "duracion_ms": 180,
-  "evidencia": "internal/replica (-tags integration,acceptance) TestReplicaFDemo: camtidev generate --keep-running sobre F-DEMO (D-13; F-LAR y F-RS no se construyen en la sesión, BL-001/BL-002), modelo guardado, camtidev-replica (replica.New) con token y LLM simulado (llmtest), Chromium local y también headless-shell en contenedor; /clientes marcada como advertencia con mensaje del dev en el modelo publicado (como haría review): aviso «Advertencia La lista se está revisando.»; /panel sin aviso. U extra: TestREP07_3_ScreenNotice (advertencia y en desarrollo)."
+  "evidencia": "internal/replica (-tags integration,acceptance) TestReplicaFDemo: bunji generate --keep-running sobre F-DEMO (D-13; F-LAR y F-RS no se construyen en la sesión, BL-001/BL-002), modelo guardado, bunji-replica (replica.New) con token y LLM simulado (llmtest), Chromium local y también headless-shell en contenedor; /clientes marcada como advertencia con mensaje del dev en el modelo publicado (como haría review): aviso «Advertencia La lista se está revisando.»; /panel sin aviso. U extra: TestREP07_3_ScreenNotice (advertencia y en desarrollo)."
  }
 ]

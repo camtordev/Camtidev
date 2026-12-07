@@ -1,6 +1,6 @@
 # Módulo `config`
 
-Archivo de configuración del proyecto `.camtidev/config.yml` (HU-CLI-04) y modelo barato con respaldo
+Archivo de configuración del proyecto `.bunji/config.yml` (HU-CLI-04) y modelo barato con respaldo
 (CA-CLI-01.7).
 
 ## Historias y pruebas

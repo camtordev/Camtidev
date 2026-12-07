@@ -1,6 +1,6 @@
 @import "driver.js/dist/driver.css";
 
-/* Widget styles. They apply inside the shadow root of #camtidev-root; the prefix keeps them away
+/* Widget styles. They apply inside the shadow root of #bunji-root; the prefix keeps them away
    from the page too, since this file is also linked from the page for the Driver.js popover. */
 .ctd-root {
   font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;

@@ -20,7 +20,7 @@ type LoggerOptions struct {
 	Clock Clock
 }
 
-// NewLogger returns the Camtidev logger: one JSON object per line with time, level, stage and
+// NewLogger returns the Bunji logger: one JSON object per line with time, level, stage and
 // msg (CA-ORQ-04.1), with every secret-shaped value in the message and attributes masked
 // (CA-ORQ-04.2). Set the stage with WithStage.
 func NewLogger(w io.Writer, opts LoggerOptions) *slog.Logger {

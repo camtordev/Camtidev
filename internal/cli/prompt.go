@@ -7,7 +7,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/camtordev/camtidev/internal/execution"
+	"github.com/camtordev/bunji/internal/execution"
 )
 
 // terminalAsker asks the questions of the assisted flow in the terminal (HU-EJE-04): the

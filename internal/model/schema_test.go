@@ -9,8 +9,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/model"
-	"github.com/camtordev/camtidev/internal/model/modeltest"
+	"github.com/camtordev/bunji/internal/model"
+	"github.com/camtordev/bunji/internal/model/modeltest"
 )
 
 // T-MOD-01.1 (CA-MOD-01.1): a fact without a required field fails on write with the field path,

@@ -5,7 +5,7 @@
   "tipo": "I",
   "resultado": "pasa",
   "duracion_ms": 70,
-  "evidencia": "internal/replica (-tags integration) TestREP10_1_NoTokenOrFakeTokenIs403: sin token, token vacío, token falso y cookie falsificada → 403; widget también protegido; 0 sesiones en SQLite (modernc.org/sqlite). Extra: TestREP10_TokenIsExchangedForCookie (303, cookie HttpOnly firmada sin el token, sin redirección abierta). Extra U: cmd/camtidev-replica TestTokenCommands (token create/list/revoke con el enlace), TestServeWithoutKey (serve sin API key: réplica con widget y agente «no disponible»; el log nombra la variable), TestServeRejectsBadInput (configuración con secreto rechazada por el esquema)."
+  "evidencia": "internal/replica (-tags integration) TestREP10_1_NoTokenOrFakeTokenIs403: sin token, token vacío, token falso y cookie falsificada → 403; widget también protegido; 0 sesiones en SQLite (modernc.org/sqlite). Extra: TestREP10_TokenIsExchangedForCookie (303, cookie HttpOnly firmada sin el token, sin redirección abierta). Extra U: cmd/bunji-replica TestTokenCommands (token create/list/revoke con el enlace), TestServeWithoutKey (serve sin API key: réplica con widget y agente «no disponible»; el log nombra la variable), TestServeRejectsBadInput (configuración con secreto rechazada por el esquema)."
  },
  {
   "id": "T-REP-10.2",

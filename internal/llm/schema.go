@@ -10,7 +10,7 @@ import (
 	"github.com/santhosh-tekuri/jsonschema/v6"
 )
 
-const schemaResource = "mem://camtidev/llm/request-schema.json"
+const schemaResource = "mem://bunji/llm/request-schema.json"
 
 // schemaCache compiles each distinct schema once.
 type schemaCache struct {

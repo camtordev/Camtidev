@@ -10,7 +10,7 @@ import (
 	"github.com/chromedp/cdproto/page"
 	"github.com/chromedp/chromedp"
 
-	"github.com/camtordev/camtidev/internal/explore"
+	"github.com/camtordev/bunji/internal/explore"
 )
 
 // Defaults of Options.

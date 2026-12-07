@@ -12,8 +12,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/pipeline"
-	"github.com/camtordev/camtidev/internal/pipeline/pipelinetest"
+	"github.com/camtordev/bunji/internal/pipeline"
+	"github.com/camtordev/bunji/internal/pipeline/pipelinetest"
 )
 
 // TestOrchestrator_VersionedArtifacts_ExtraORQ02_1 checks CA-ORQ-02.1 with fake stages: every stage leaves its

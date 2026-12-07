@@ -30,7 +30,7 @@ const (
 // ErrInvalidConfig reports a deployment configuration that does not satisfy its schema.
 var ErrInvalidConfig = errors.New("replica: invalid configuration")
 
-// Config is the deployment configuration of camtidev-replica serve. It never holds a secret, only
+// Config is the deployment configuration of bunji-replica serve. It never holds a secret, only
 // the names of the environment variables that hold them.
 type Config struct {
 	Version   int    `yaml:"version"`

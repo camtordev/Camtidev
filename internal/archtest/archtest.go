@@ -12,7 +12,7 @@ import (
 
 // Rule identifiers reported in a Finding.
 const (
-	// RuleReplicaDeps: cmd/camtidev-replica only depends on replica, agent,
+	// RuleReplicaDeps: cmd/bunji-replica only depends on replica, agent,
 	// model, llm, telemetry, config, dbclone, manifest and i18n.
 	RuleReplicaDeps = "replica-deps"
 	// RuleEEImports: no package outside ee/ imports ee/.

@@ -7,7 +7,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/camtordev/camtidev/internal/cli"
+	"github.com/camtordev/bunji/internal/cli"
 )
 
 func TestRun(t *testing.T) {

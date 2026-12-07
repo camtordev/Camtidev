@@ -10,7 +10,7 @@ import (
 // newRoot builds the command tree with every text in lang.
 func (a *App) newRoot(lang string) *cobra.Command {
 	root := &cobra.Command{
-		Use:               "camtidev",
+		Use:               "bunji",
 		Short:             a.tr.T(lang, keyRootShort),
 		Long:              a.tr.T(lang, keyRootLong),
 		Args:              cobra.ArbitraryArgs,

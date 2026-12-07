@@ -6,7 +6,7 @@ import (
 	"net"
 	"time"
 
-	"github.com/camtordev/camtidev/internal/execution/recipe"
+	"github.com/camtordev/bunji/internal/execution/recipe"
 )
 
 // Project is the part of Compose that WaitReady needs.

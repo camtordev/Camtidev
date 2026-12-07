@@ -6,7 +6,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/camtordev/camtidev/internal/explore"
+	"github.com/camtordev/bunji/internal/explore"
 )
 
 // User is a user of a Site.

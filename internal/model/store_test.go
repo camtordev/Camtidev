@@ -10,8 +10,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/model"
-	"github.com/camtordev/camtidev/internal/model/modeltest"
+	"github.com/camtordev/bunji/internal/model"
+	"github.com/camtordev/bunji/internal/model/modeltest"
 )
 
 // T-MOD-05.1 (CA-MOD-05.1): the same analysis serialized twice gives identical hashes, for the

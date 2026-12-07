@@ -6,7 +6,7 @@ import (
 	"io"
 	"time"
 
-	"github.com/camtordev/camtidev/internal/pipeline"
+	"github.com/camtordev/bunji/internal/pipeline"
 )
 
 // Progress prints the stage in course and the progress of a run from orchestrator events

@@ -59,9 +59,9 @@ forma determinista. Se construye con Railpack.
   texto, huella), `launch.go` (lanzadores local y en contenedor); `integration_test.go`.
 - `internal/explore/chrome/chrometest/`: elige el navegador de las pruebas I y A.
 - `internal/explore/exploretest/`: sitio grabado con forma de F-DEMO y lanzador simulado.
-- `internal/cli/modelstage.go`: etapa `model`; `generator.go` y `cmd/camtidev/main.go` la conectan.
+- `internal/cli/modelstage.go`: etapa `model`; `generator.go` y `cmd/bunji/main.go` la conectan.
 - `testdata/fixtures/f-demo/`: `server.js`, `lib/data.js`, `lib/views.js`, `public/`, `package.json`,
-  `package-lock.json`, `.camtidev/config.yml`, `README.md`.
+  `package-lock.json`, `.bunji/config.yml`, `README.md`.
 
 ## API exportada
 
@@ -102,7 +102,7 @@ forma determinista. Se construye con Railpack.
 
 - **Navegador:** producción usa `chromedp/headless-shell` fijado por digest en la red del sandbox, con
   el puerto de DevTools publicado solo en `127.0.0.1` y el asignador remoto. Las pruebas usan el
-  Chromium local si `CAMTIDEV_TEST_CHROMIUM` está definida (sesión) y el contenedor si no (CI); las
+  Chromium local si `BUNJI_TEST_CHROMIUM` está definida (sesión) y el contenedor si no (CI); las
   pruebas sobre `httptest` ponen el contenedor en la red `host`.
 - **Nombre del servicio:** Chromium fuerza HTTPS en nombres bajo un TLD con HSTS precargado (un
   servicio `app` cae en `.app`), así que el lanzador resuelve el servicio a su IP dentro de la red

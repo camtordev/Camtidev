@@ -92,10 +92,10 @@ func (s *Server) snippet(path string) ([]byte, error) {
 		return nil, fmt.Errorf("replica: encode page config: %w", err)
 	}
 	var b bytes.Buffer
-	b.WriteString(`<link rel="stylesheet" href="` + WidgetCSSPath + `" data-camtidev="">`)
-	b.WriteString(`<script type="application/json" id="camtidev-config">`)
+	b.WriteString(`<link rel="stylesheet" href="` + WidgetCSSPath + `" data-bunji="">`)
+	b.WriteString(`<script type="application/json" id="bunji-config">`)
 	b.Write(cfg)
-	b.WriteString(`</script><script src="` + WidgetJSPath + `" defer data-camtidev=""></script>`)
+	b.WriteString(`</script><script src="` + WidgetJSPath + `" defer data-bunji=""></script>`)
 	return b.Bytes(), nil
 }
 

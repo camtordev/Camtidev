@@ -1,4 +1,4 @@
-// Package archtest verifies the architecture rules of the Camtidev module that
+// Package archtest verifies the architecture rules of the Bunji module that
 // golangci-lint cannot express.
 //
 // It checks two families of rules from the specification:

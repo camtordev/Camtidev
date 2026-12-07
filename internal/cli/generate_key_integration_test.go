@@ -13,8 +13,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/cli"
-	"github.com/camtordev/camtidev/internal/llm"
+	"github.com/camtordev/bunji/internal/cli"
+	"github.com/camtordev/bunji/internal/llm"
 )
 
 // TestCLI01_1_KeyNeverReachesFilesOrLogs covers T-CLI-01.1 (CA-CLI-01.1): with the key in the environment, a

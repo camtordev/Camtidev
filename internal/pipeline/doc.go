@@ -13,7 +13,7 @@
 //
 // Workspace layout (see [Workspace]):
 //
-//	<cache>/camtidev/<analysis key>/
+//	<cache>/bunji/<analysis key>/
 //	├── run.json             run status with timestamps
 //	├── logs/<stage>.log     JSON-lines log of each stage
 //	└── <stage>/             artifacts of the stage

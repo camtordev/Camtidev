@@ -11,9 +11,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/camtordev/camtidev/internal/i18n"
-	"github.com/camtordev/camtidev/internal/replica"
-	"github.com/camtordev/camtidev/internal/telemetry"
+	"github.com/camtordev/bunji/internal/i18n"
+	"github.com/camtordev/bunji/internal/replica"
+	"github.com/camtordev/bunji/internal/telemetry"
 )
 
 // defaultLang is the language of the command help.
@@ -38,18 +38,18 @@ type env struct {
 func run(ctx context.Context, args []string, e env) int {
 	catalog, err := i18n.New(replica.Locales(), i18n.WithFallback(defaultLang))
 	if err != nil {
-		_, _ = fmt.Fprintln(e.err, "camtidev-replica: load translations:", err)
+		_, _ = fmt.Fprintln(e.err, "bunji-replica: load translations:", err)
 		return 1
 	}
 	logger := telemetry.NewLogger(e.err, telemetry.LoggerOptions{Level: slog.LevelInfo})
-	root := &cobra.Command{Use: "camtidev-replica", Short: catalog.T(defaultLang, "replica.cmd.root.short"),
+	root := &cobra.Command{Use: "bunji-replica", Short: catalog.T(defaultLang, "replica.cmd.root.short"),
 		SilenceUsage: true, SilenceErrors: true}
 	root.SetOut(e.out)
 	root.SetErr(e.err)
 	root.AddCommand(serveCommand(catalog, e, logger), tokenCommand(catalog, e))
 	root.SetArgs(args)
 	if err := root.ExecuteContext(ctx); err != nil {
-		_, _ = fmt.Fprintln(e.err, "camtidev-replica:", err)
+		_, _ = fmt.Fprintln(e.err, "bunji-replica:", err)
 		return 1
 	}
 	return 0

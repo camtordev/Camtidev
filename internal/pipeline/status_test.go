@@ -11,7 +11,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/pipeline"
+	"github.com/camtordev/bunji/internal/pipeline"
 )
 
 // TestOrchestrator_StatusStatesAndDurations_ExtraORQ01_1 checks CA-ORQ-01.1 with fake stages: while the run is

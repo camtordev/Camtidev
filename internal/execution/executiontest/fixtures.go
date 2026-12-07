@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-// RepoRoot returns the root of the camtidev repository, found by walking up to go.mod.
+// RepoRoot returns the root of the bunji repository, found by walking up to go.mod.
 func RepoRoot(t testing.TB) string {
 	t.Helper()
 	dir, err := os.Getwd()
@@ -61,14 +61,14 @@ func Fixture(t testing.TB, name string) string {
 	return dst
 }
 
-// RemoveImages removes the images tagged camtidev/<project>-* when the test ends.
+// RemoveImages removes the images tagged bunji/<project>-* when the test ends.
 func RemoveImages(t testing.TB, project string) {
 	t.Helper()
 	t.Cleanup(func() {
 		ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 		defer cancel()
 		out, err := exec.CommandContext(ctx, "docker", "images", "-q", "--filter",
-			"reference=camtidev/"+project+"-*").Output()
+			"reference=bunji/"+project+"-*").Output()
 		if err != nil || len(out) == 0 {
 			return
 		}

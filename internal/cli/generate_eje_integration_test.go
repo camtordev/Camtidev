@@ -15,12 +15,12 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/cli"
-	"github.com/camtordev/camtidev/internal/execution"
-	"github.com/camtordev/camtidev/internal/execution/executiontest"
-	"github.com/camtordev/camtidev/internal/ingest"
-	"github.com/camtordev/camtidev/internal/ingest/ingesttest"
-	"github.com/camtordev/camtidev/internal/seed"
+	"github.com/camtordev/bunji/internal/cli"
+	"github.com/camtordev/bunji/internal/execution"
+	"github.com/camtordev/bunji/internal/execution/executiontest"
+	"github.com/camtordev/bunji/internal/ingest"
+	"github.com/camtordev/bunji/internal/ingest/ingesttest"
+	"github.com/camtordev/bunji/internal/seed"
 )
 
 // fixtureRepo commits a copy of testdata/fixtures/<name> with config.yml, after edit changes it.
@@ -43,7 +43,7 @@ func fixtureRepo(t *testing.T, name, cfg string, edit func(dir string)) string {
 		r.Write(filepath.ToSlash(rel), string(data))
 		return nil
 	}))
-	r.Write(".camtidev/config.yml", cfg)
+	r.Write(".bunji/config.yml", cfg)
 	r.Commit("fixture " + name)
 	return r.Dir
 }

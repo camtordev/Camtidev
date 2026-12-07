@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://camtidev.dev/schemas/model/model.schema.json",
-  "title": "Camtidev system model",
+  "$id": "https://bunji.dev/schemas/model/model.schema.json",
+  "title": "Bunji system model",
   "description": "Whole system model, or one collection file through #/properties/<collection>. Schema version 1.0.0.",
   "type": "object",
   "required": [

@@ -14,9 +14,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/explore"
-	"github.com/camtordev/camtidev/internal/explore/chrome"
-	"github.com/camtordev/camtidev/internal/explore/chrome/chrometest"
+	"github.com/camtordev/bunji/internal/explore"
+	"github.com/camtordev/bunji/internal/explore/chrome"
+	"github.com/camtordev/bunji/internal/explore/chrome/chrometest"
 )
 
 const pageTmpl = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>%s</title></head>` +

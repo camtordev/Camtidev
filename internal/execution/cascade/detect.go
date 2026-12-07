@@ -48,7 +48,7 @@ type ServiceHint struct {
 	File     string
 }
 
-var skipDirs = []string{".git", "node_modules", "vendor", "dist", "build", "target", ".next", ".camtidev",
+var skipDirs = []string{".git", "node_modules", "vendor", "dist", "build", "target", ".next", ".bunji",
 	"__pycache__", "testdata"}
 
 const maxDepth = 3

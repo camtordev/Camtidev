@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/camtordev/camtidev/internal/llm"
+	"github.com/camtordev/bunji/internal/llm"
 )
 
 // systemPrompt holds the instructions of the agent. It has no secret, no key and no configuration

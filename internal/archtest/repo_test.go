@@ -83,14 +83,14 @@ func containsPackage(g Graph, path string) bool {
 // violation present in real Go sources makes the repository check fail.
 func TestLoadGraphFeedsTheRules(t *testing.T) {
 	root := writeTree(t, map[string]string{
-		"go.mod":                       "module example.com/m\n\ngo 1.26\n",
-		"internal/llm/llm.go":          "package llm\n",
-		"internal/seed/seed.go":        "package seed\n",
-		"internal/model/model.go":      "package model\n\nimport _ \"example.com/m/internal/llm\"\n",
-		"internal/model/ee_on.go":      "//go:build ee\n\npackage model\n\nimport _ \"example.com/m/ee/tenancy\"\n",
-		"internal/replica/replica.go":  "package replica\n\nimport _ \"example.com/m/internal/seed\"\n",
-		"ee/tenancy/tenancy.go":        "//go:build ee\n\npackage tenancy\n",
-		"cmd/camtidev-replica/main.go": replicaMain,
+		"go.mod":                      "module example.com/m\n\ngo 1.26\n",
+		"internal/llm/llm.go":         "package llm\n",
+		"internal/seed/seed.go":       "package seed\n",
+		"internal/model/model.go":     "package model\n\nimport _ \"example.com/m/internal/llm\"\n",
+		"internal/model/ee_on.go":     "//go:build ee\n\npackage model\n\nimport _ \"example.com/m/ee/tenancy\"\n",
+		"internal/replica/replica.go": "package replica\n\nimport _ \"example.com/m/internal/seed\"\n",
+		"ee/tenancy/tenancy.go":       "//go:build ee\n\npackage tenancy\n",
+		"cmd/bunji-replica/main.go":   replicaMain,
 	})
 	tests := []struct {
 		name string
@@ -132,8 +132,8 @@ func TestModuleRoot(t *testing.T) {
 		t.Fatalf("ModuleRoot(.) = %s without go.mod: %v", root, err)
 	}
 	module, err := ModulePath(root)
-	if err != nil || module != "github.com/camtordev/camtidev" {
-		t.Fatalf("ModulePath = %q, %v; want github.com/camtordev/camtidev", module, err)
+	if err != nil || module != "github.com/camtordev/bunji" {
+		t.Fatalf("ModulePath = %q, %v; want github.com/camtordev/bunji", module, err)
 	}
 	if _, err := ModulePath(t.TempDir()); err == nil {
 		t.Fatal("ModulePath on a directory without go.mod returned no error")

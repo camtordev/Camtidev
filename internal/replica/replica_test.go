@@ -16,11 +16,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/agent"
-	"github.com/camtordev/camtidev/internal/i18n"
-	"github.com/camtordev/camtidev/internal/model"
-	"github.com/camtordev/camtidev/internal/model/modeltest"
-	"github.com/camtordev/camtidev/internal/replica"
+	"github.com/camtordev/bunji/internal/agent"
+	"github.com/camtordev/bunji/internal/i18n"
+	"github.com/camtordev/bunji/internal/model"
+	"github.com/camtordev/bunji/internal/model/modeltest"
+	"github.com/camtordev/bunji/internal/replica"
 )
 
 // session returns a client already inside the replica.
@@ -38,7 +38,7 @@ func body(t *testing.T, resp *http.Response) string {
 	return string(data)
 }
 
-var configRe = regexp.MustCompile(`<script type="application/json" id="camtidev-config">(.*?)</script>`)
+var configRe = regexp.MustCompile(`<script type="application/json" id="bunji-config">(.*?)</script>`)
 
 // pageConfig extracts the injected configuration of a page.
 func pageConfig(t *testing.T, page string) map[string]any {
@@ -78,8 +78,8 @@ func TestREP08_1_WidgetInjectedInHTML(t *testing.T) {
 	resp, err := c.Do(req)
 	require.NoError(t, err)
 	page := body(t, resp)
-	assert.Contains(t, page, `<script src="/__camtidev/widget.js" defer data-camtidev=""></script></HEAD>`)
-	assert.Contains(t, page, `href="/__camtidev/widget.css"`)
+	assert.Contains(t, page, `<script src="/__bunji/widget.js" defer data-bunji=""></script></HEAD>`)
+	assert.Contains(t, page, `href="/__bunji/widget.css"`)
 	assert.Equal(t, "app_session=keep", seenCookie, "the replica cookie never reaches the app")
 	assert.Empty(t, seenAuth)
 

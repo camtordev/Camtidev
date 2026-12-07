@@ -10,8 +10,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/pipeline"
-	"github.com/camtordev/camtidev/internal/pipeline/pipelinetest"
+	"github.com/camtordev/bunji/internal/pipeline"
+	"github.com/camtordev/bunji/internal/pipeline/pipelinetest"
 )
 
 // Artifacts of the fake chain ingest -> analysis -> execution -> explore used by the tests.

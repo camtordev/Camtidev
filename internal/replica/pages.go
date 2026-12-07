@@ -21,5 +21,5 @@ func (p pages) error(w http.ResponseWriter, _ *http.Request, status int, key str
 	h.Set("Cache-Control", "no-store")
 	w.WriteHeader(status)
 	_, _ = w.Write([]byte(`<!doctype html><html lang="` + html.EscapeString(p.lang) + `"><head><meta charset="utf-8">` +
-		`<title>Camtidev</title></head><body><p>` + msg + `</p></body></html>`))
+		`<title>Bunji</title></head><body><p>` + msg + `</p></body></html>`))
 }

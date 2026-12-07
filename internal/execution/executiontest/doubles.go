@@ -6,9 +6,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/camtordev/camtidev/internal/execution/cascade"
-	"github.com/camtordev/camtidev/internal/execution/recipe"
-	"github.com/camtordev/camtidev/internal/execution/sandbox"
+	"github.com/camtordev/bunji/internal/execution/cascade"
+	"github.com/camtordev/bunji/internal/execution/recipe"
+	"github.com/camtordev/bunji/internal/execution/sandbox"
 )
 
 // Launcher is a scripted cascade.Launcher. Each Build and Up call takes the next result of its

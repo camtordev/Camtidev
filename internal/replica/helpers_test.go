@@ -13,11 +13,11 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/agent"
-	"github.com/camtordev/camtidev/internal/i18n"
-	"github.com/camtordev/camtidev/internal/model"
-	"github.com/camtordev/camtidev/internal/model/modeltest"
-	"github.com/camtordev/camtidev/internal/replica"
+	"github.com/camtordev/bunji/internal/agent"
+	"github.com/camtordev/bunji/internal/i18n"
+	"github.com/camtordev/bunji/internal/model"
+	"github.com/camtordev/bunji/internal/model/modeltest"
+	"github.com/camtordev/bunji/internal/replica"
 )
 
 // fixedClock never moves, so the rate limiter refills nothing during a test.

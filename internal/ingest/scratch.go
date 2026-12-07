@@ -13,7 +13,7 @@ import (
 
 // scratchPrefix names the scratch directories; ownerFile inside each one holds the PID of its creator.
 const (
-	scratchPrefix = "camtidev-tmp-"
+	scratchPrefix = "bunji-tmp-"
 	ownerFile     = ".owner"
 )
 

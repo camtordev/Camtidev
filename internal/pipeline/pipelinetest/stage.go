@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"sync"
 
-	"github.com/camtordev/camtidev/internal/pipeline"
+	"github.com/camtordev/bunji/internal/pipeline"
 )
 
 // Stage is a fake pipeline.Stage. Without RunFunc it writes every output deterministically: a header line

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://camtidev.dev/schemas/cost.schema.json",
-  "title": "Camtidev cost report",
-  "description": "Output of `camtidev cost --json`: LLM usage totals overall, by stage, by client session and by UTC day (CA-OBS-02.1, CA-OBS-02.2).",
+  "$id": "https://bunji.dev/schemas/cost.schema.json",
+  "title": "Bunji cost report",
+  "description": "Output of `bunji cost --json`: LLM usage totals overall, by stage, by client session and by UTC day (CA-OBS-02.1, CA-OBS-02.2).",
   "type": "object",
   "additionalProperties": false,
   "required": ["formatVersion", "total", "byStage", "bySession", "byDay"],

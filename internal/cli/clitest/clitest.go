@@ -4,9 +4,9 @@ import (
 	"bytes"
 	"context"
 
-	"github.com/camtordev/camtidev/internal/cli"
-	"github.com/camtordev/camtidev/internal/pipeline"
-	"github.com/camtordev/camtidev/internal/telemetry"
+	"github.com/camtordev/bunji/internal/cli"
+	"github.com/camtordev/bunji/internal/pipeline"
+	"github.com/camtordev/bunji/internal/telemetry"
 )
 
 // StatusStub is a cli.StatusSource that returns a fixed run status or error.

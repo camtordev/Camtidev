@@ -10,10 +10,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/execution/cascade"
-	"github.com/camtordev/camtidev/internal/execution/executiontest"
-	"github.com/camtordev/camtidev/internal/execution/recipe"
-	"github.com/camtordev/camtidev/internal/execution/sandbox"
+	"github.com/camtordev/bunji/internal/execution/cascade"
+	"github.com/camtordev/bunji/internal/execution/executiontest"
+	"github.com/camtordev/bunji/internal/execution/recipe"
+	"github.com/camtordev/bunji/internal/execution/sandbox"
 )
 
 const lock = "1111111111111111111111111111111111111111111111111111111111111111"
@@ -31,7 +31,7 @@ func project(t *testing.T, files map[string]string) string {
 
 func input(src string) cascade.Input {
 	return cascade.Input{Key: "k", LockHash: lock,
-		Target: sandbox.Target{Project: "camtidev-k", RunID: "camtidev-k", SrcDir: src, WorkDir: src + "-work"}}
+		Target: sandbox.Target{Project: "bunji-k", RunID: "bunji-k", SrcDir: src, WorkDir: src + "-work"}}
 }
 
 var nodeApp = map[string]string{

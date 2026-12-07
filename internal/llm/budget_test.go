@@ -7,8 +7,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/llm"
-	"github.com/camtordev/camtidev/internal/llm/llmtest"
+	"github.com/camtordev/bunji/internal/llm"
+	"github.com/camtordev/bunji/internal/llm/llmtest"
 )
 
 // TestLLM03_2_ExactSum verifies T-LLM-03.2 (CA-LLM-03.2): input and output tokens are summed exactly,

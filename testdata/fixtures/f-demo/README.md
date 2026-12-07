@@ -7,7 +7,7 @@ HTML renderizado en el servidor, sin compilación de frontend; se construye con 
 
 ## Usuarios de demo
 
-Contraseñas ficticias, solo para este fixture (también en `.camtidev/config.yml`):
+Contraseñas ficticias, solo para este fixture (también en `.bunji/config.yml`):
 
 | Rol | Usuario | Contraseña |
 | --- | --- | --- |

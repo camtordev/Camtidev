@@ -1,4 +1,4 @@
-// Package telemetry provides the structured logs and the LLM usage accounting of Camtidev.
+// Package telemetry provides the structured logs and the LLM usage accounting of Bunji.
 //
 // Logs are JSON, one object per line, with time, level, stage and message, and every
 // secret-shaped value is masked before it reaches the output (HU-ORQ-04, AM-11).

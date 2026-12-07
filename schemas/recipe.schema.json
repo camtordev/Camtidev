@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://camtidev.dev/schemas/recipe.schema.json",
-  "title": "Camtidev recipe (.camtidev/recipe.yml)",
+  "$id": "https://bunji.dev/schemas/recipe.schema.json",
+  "title": "Bunji recipe (.bunji/recipe.yml)",
   "description": "How the project is built and started in the sandbox (HU-EJE-05). Saved after a successful start; the dev may edit it and the next run respects the edits. Only version is required, so a file with just answers is valid.",
   "type": "object",
   "required": ["version"],

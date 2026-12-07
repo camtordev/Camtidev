@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/camtordev/camtidev/internal/model"
+	"github.com/camtordev/bunji/internal/model"
 )
 
 // destructiveName matches the accessible name of an action that deletes or voids data.

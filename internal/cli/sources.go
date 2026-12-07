@@ -8,13 +8,13 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/camtordev/camtidev/internal/pipeline"
-	"github.com/camtordev/camtidev/internal/telemetry"
+	"github.com/camtordev/bunji/internal/pipeline"
+	"github.com/camtordev/bunji/internal/telemetry"
 )
 
 // workspacesDir is the folder under the user cache that holds one workspace per analysis key, as
 // pipeline.DefaultWorkspace builds it.
-const workspacesDir = "camtidev"
+const workspacesDir = "bunji"
 
 // WorkspaceStatus is the StatusSource of the CLI: the run.json of the most recent run among the
 // workspaces in the user cache.

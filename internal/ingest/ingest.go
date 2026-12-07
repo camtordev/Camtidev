@@ -77,7 +77,7 @@ type Ingestor interface {
 
 // Options configures New.
 type Options struct {
-	// ToolVersion is the camtidev version, a component of the key. Required.
+	// ToolVersion is the bunji version, a component of the key. Required.
 	ToolVersion string
 	// GitBinary is the git executable; defaults to "git" in PATH.
 	GitBinary string
@@ -103,7 +103,7 @@ func New(opts Options) (*GitIngestor, error) {
 		opts.GitBinary = "git"
 	}
 	if opts.ScratchRoot == "" {
-		opts.ScratchRoot = filepath.Join(os.TempDir(), "camtidev-scratch")
+		opts.ScratchRoot = filepath.Join(os.TempDir(), "bunji-scratch")
 	}
 	return &GitIngestor{
 		toolVersion: opts.ToolVersion, gitBin: opts.GitBinary, scratch: Scratch{Root: opts.ScratchRoot},

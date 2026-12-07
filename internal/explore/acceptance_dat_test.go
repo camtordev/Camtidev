@@ -8,8 +8,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/explore"
-	"github.com/camtordev/camtidev/internal/seed"
+	"github.com/camtordev/bunji/internal/explore"
+	"github.com/camtordev/bunji/internal/seed"
 )
 
 // T-DAT-04.2 (deferred by D-04 until the exploration existed): the login through the real

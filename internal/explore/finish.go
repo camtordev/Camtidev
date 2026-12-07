@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/camtordev/camtidev/internal/model"
+	"github.com/camtordev/bunji/internal/model"
 )
 
 // access records the access of role to a route, with the evidence of the visit.

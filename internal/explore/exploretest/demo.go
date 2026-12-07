@@ -1,6 +1,6 @@
 package exploretest
 
-import "github.com/camtordev/camtidev/internal/explore"
+import "github.com/camtordev/bunji/internal/explore"
 
 // Demo users of DemoSite, the same as in testdata/fixtures/f-demo.
 const (

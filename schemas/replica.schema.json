@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://camtidev.dev/schemas/replica.schema.json",
-  "title": "Camtidev replica deployment configuration",
-  "description": "Configuration of camtidev-replica serve. Secrets never go here: only the names of the environment variables that hold them.",
+  "$id": "https://bunji.dev/schemas/replica.schema.json",
+  "title": "Bunji replica deployment configuration",
+  "description": "Configuration of bunji-replica serve. Secrets never go here: only the names of the environment variables that hold them.",
   "type": "object",
   "required": ["version"],
   "additionalProperties": false,

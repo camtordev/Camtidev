@@ -6,5 +6,5 @@
 // pinned by digest, on the network of the sandbox and connects with the remote allocator, so the
 // browser reaches the system by service name (production); LocalLauncher starts a local binary
 // with the exec allocator and reaches the system on the host (tests). Tests choose it with the
-// CAMTIDEV_TEST_CHROMIUM variable; CI leaves it unset and uses the container.
+// BUNJI_TEST_CHROMIUM variable; CI leaves it unset and uses the container.
 package chrome

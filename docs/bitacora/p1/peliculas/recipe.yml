@@ -5,7 +5,7 @@ components:
     - name: backend
       path: backend
       method: railpack
-      image: camtidev-p1/dc68a336216f7c99-backend:latest
+      image: bunji-p1/dc68a336216f7c99-backend:latest
       port: 4000
       env:
         FUSEKI_URL: http://fuseki:3030/peliculas/query

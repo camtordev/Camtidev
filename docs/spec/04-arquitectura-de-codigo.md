@@ -5,10 +5,10 @@ Derivada de ADR-016 y ADR-021 a ADR-024. Los nombres de código están en inglé
 ### Estructura del repositorio
 
 ```
-camtidev/
+bunji/
 ├── cmd/
-│   ├── camtidev/            # CLI de generación
-│   └── camtidev-replica/    # servidor de réplica
+│   ├── bunji/            # CLI de generación
+│   └── bunji-replica/    # servidor de réplica
 ├── internal/
 │   ├── cli/          # comandos Cobra
 │   ├── config/       # configuración del proyecto
@@ -44,7 +44,7 @@ camtidev/
 
 **Reglas de dependencia, verificadas por una prueba automática en `internal/archtest` que inspecciona el grafo de paquetes:**
 
-- `cmd/camtidev-replica` solo depende de `replica`, `agent`, `model`, `llm`, `telemetry`, `config`, `dbclone`, `manifest` e `i18n`. Nunca de `seed` ni de `pack`.
+- `cmd/bunji-replica` solo depende de `replica`, `agent`, `model`, `llm`, `telemetry`, `config`, `dbclone`, `manifest` e `i18n`. Nunca de `seed` ni de `pack`.
 - Ningún paquete fuera de `ee/` importa `ee/`.
 - `model` no importa ningún otro módulo de dominio.
 - `dbclone`, `manifest` e `i18n` no importan ningún otro módulo de dominio, salvo que `manifest` puede importar `model`.
@@ -77,7 +77,7 @@ Cada módulo expone una interfaz pequeña y un constructor que recibe sus depend
 
 Cada etapa implementa `Stage`: nombre, artefactos de entrada, artefactos de salida y ejecución. El orquestador no conoce la lógica de ninguna etapa.
 
-### Archivos en el repo del dev (`.camtidev/`, solo por comando explícito)
+### Archivos en el repo del dev (`.bunji/`, solo por comando explícito)
 
 | Archivo | Contenido |
 | --- | --- |

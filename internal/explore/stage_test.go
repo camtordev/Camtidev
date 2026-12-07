@@ -11,13 +11,13 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/execution"
-	"github.com/camtordev/camtidev/internal/execution/recipe"
-	"github.com/camtordev/camtidev/internal/explore"
-	"github.com/camtordev/camtidev/internal/explore/exploretest"
-	"github.com/camtordev/camtidev/internal/model"
-	"github.com/camtordev/camtidev/internal/pipeline"
-	"github.com/camtordev/camtidev/internal/seed"
+	"github.com/camtordev/bunji/internal/execution"
+	"github.com/camtordev/bunji/internal/execution/recipe"
+	"github.com/camtordev/bunji/internal/explore"
+	"github.com/camtordev/bunji/internal/explore/exploretest"
+	"github.com/camtordev/bunji/internal/model"
+	"github.com/camtordev/bunji/internal/pipeline"
+	"github.com/camtordev/bunji/internal/seed"
 )
 
 // stageEnv writes the artifacts the explore stage reads: a running system, its recipe and the
@@ -26,7 +26,7 @@ func stageEnv(t *testing.T) pipeline.StageEnv {
 	t.Helper()
 	ws, err := pipeline.NewWorkspace(filepath.Join(t.TempDir(), "demo"))
 	require.NoError(t, err)
-	sys := execution.System{Project: "camtidev-demo", URL: "http://127.0.0.1:49153", Web: "app"}
+	sys := execution.System{Project: "bunji-demo", URL: "http://127.0.0.1:49153", Web: "app"}
 	writeArtifact(t, ws.ArtifactPath(execution.SystemArtifact()), sys)
 	rc := recipe.Recipe{Version: recipe.FormatVersion, Method: recipe.MethodRailpack,
 		Components: []recipe.Component{{Name: "app", Path: ".", Port: 3000}}}
@@ -60,7 +60,7 @@ func TestStageWritesArtifacts(t *testing.T) {
 	launcher := &exploretest.Launcher{Site: site}
 	st := explore.NewStage(explore.StageOptions{Launcher: launcher, Exclude: []string{"/lenta"}})
 	require.NoError(t, st.Run(context.Background(), env))
-	assert.Equal(t, explore.Target{HostURL: "http://127.0.0.1:49153", Network: "camtidev-demo_default",
+	assert.Equal(t, explore.Target{HostURL: "http://127.0.0.1:49153", Network: "bunji-demo_default",
 		InternalURL: "http://app:3000"}, launcher.Target())
 	assert.True(t, launcher.Closed())
 	assert.Len(t, site.Submissions(), 2, "one login per role")

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://camtidev.dev/schemas/model/evidence-index.schema.json",
-  "title": "Camtidev evidence index",
+  "$id": "https://bunji.dev/schemas/model/evidence-index.schema.json",
+  "title": "Bunji evidence index",
   "description": "Hash of each screenshot by state ID, outside the canonical model (D-06).",
   "type": "object",
   "required": [

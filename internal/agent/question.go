@@ -1,6 +1,6 @@
 package agent
 
-import "github.com/camtordev/camtidev/internal/model"
+import "github.com/camtordev/bunji/internal/model"
 
 // Question is what the client asks, with where the client is.
 type Question struct {

@@ -5,7 +5,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/camtordev/camtidev/internal/cli"
+	"github.com/camtordev/bunji/internal/cli"
 )
 
 var commandNames = []string{"init", "generate", "review", "package", "status", "cost"}

@@ -8,8 +8,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/pipeline"
-	"github.com/camtordev/camtidev/internal/pipeline/pipelinetest"
+	"github.com/camtordev/bunji/internal/pipeline"
+	"github.com/camtordev/bunji/internal/pipeline/pipelinetest"
 )
 
 // TestNew_Validation_ExtraORQ02 checks that New refuses configurations that would break the guaranteed order
@@ -75,7 +75,7 @@ func TestWorkspace_Paths_ExtraORQ01(t *testing.T) {
 	cache := func() (string, error) { return "/cache", nil }
 	ws, err := pipeline.DefaultWorkspace(cache, "abc123.v2_x-y")
 	require.NoError(t, err)
-	root := filepath.Join("/cache", "camtidev", "abc123.v2_x-y")
+	root := filepath.Join("/cache", "bunji", "abc123.v2_x-y")
 	assert.Equal(t, root, ws.Root())
 	assert.Equal(t, "abc123.v2_x-y", ws.AnalysisKey())
 	assert.Equal(t, filepath.Join(root, "explore"), ws.StageDir("explore"))

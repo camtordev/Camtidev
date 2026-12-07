@@ -10,9 +10,9 @@ import (
 	"path/filepath"
 	"sync"
 
-	"github.com/camtordev/camtidev/internal/execution/cascade"
-	"github.com/camtordev/camtidev/internal/execution/recipe"
-	"github.com/camtordev/camtidev/internal/execution/sandbox"
+	"github.com/camtordev/bunji/internal/execution/cascade"
+	"github.com/camtordev/bunji/internal/execution/recipe"
+	"github.com/camtordev/bunji/internal/execution/sandbox"
 )
 
 // Files written in the work directory.
@@ -39,7 +39,7 @@ func ProjectName(key string) string {
 	if len(key) > 16 {
 		key = key[:16]
 	}
-	return "camtidev-" + key
+	return "bunji-" + key
 }
 
 func (e *Engine) target(p Project) sandbox.Target {
@@ -131,7 +131,7 @@ func (e *Engine) Stop(ctx context.Context, sys *System) error {
 func loadPrevious(p Project) (*recipe.Recipe, error) {
 	path := p.RecipePath
 	if path == "" {
-		path = filepath.Join(p.SrcDir, ".camtidev", recipe.FileName)
+		path = filepath.Join(p.SrcDir, ".bunji", recipe.FileName)
 	}
 	rc, err := recipe.Load(path)
 	if errors.Is(err, fs.ErrNotExist) {

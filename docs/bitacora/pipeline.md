@@ -61,8 +61,8 @@ fallar las pruebas correspondientes.
 | `Config` | `Workspace` y `Stages` obligatorios; `Clock`, `Events`, `Logger`, `LogHandler`, `RunID` opcionales. |
 | `New(Config) (*Orchestrator, error)` | Valida nombres únicos y seguros, que las salidas pertenezcan a su etapa y el orden (una etapa no lee de otra posterior ni de sí misma). |
 | `(*Orchestrator).Run(ctx) (RunStatus, error)` | Ejecuta las etapas en orden; salta las que tienen manifiesto válido; para en la primera que no inicia o falla. Devuelve el estado final, también guardado en `run.json`. |
-| `Workspace` | `NewWorkspace(root)`, `DefaultWorkspace(os.UserCacheDir, clave)` → `<cache>/camtidev/<clave>`. Rutas: `Root`, `AnalysisKey`, `StageDir`, `LogPath` (`logs/<etapa>.log`), `StatusPath` (`run.json`), `ArtifactPath`. |
-| `(Workspace).ReadStatus(ctx)` | Lee `run.json`; `ErrNoStatus` si no existe. Es lo que usa `camtidev status`. |
+| `Workspace` | `NewWorkspace(root)`, `DefaultWorkspace(os.UserCacheDir, clave)` → `<cache>/bunji/<clave>`. Rutas: `Root`, `AnalysisKey`, `StageDir`, `LogPath` (`logs/<etapa>.log`), `StatusPath` (`run.json`), `ArtifactPath`. |
+| `(Workspace).ReadStatus(ctx)` | Lee `run.json`; `ErrNoStatus` si no existe. Es lo que usa `bunji status`. |
 | `(Workspace).ReadManifest(ctx, etapa)` | Lee `<etapa>/.manifest.json`; `ErrInvalidManifest` si falta o no corresponde. |
 | `Manifest`, `ArtifactRecord`, `ManifestFormatVersion` | Manifiesto canónico por etapa: entradas y salidas con versión de formato y SHA-256, sin marcas de tiempo. |
 | Errores | `ErrInvalidConfig`, `ErrInvalidName`, `ErrStageOrder`, `ErrMissingInput`, `ErrMissingOutput`, `ErrStageFailed`, `ErrInvalidManifest`, `ErrNoStatus`. |

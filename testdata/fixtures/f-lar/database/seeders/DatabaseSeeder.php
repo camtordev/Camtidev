@@ -9,7 +9,7 @@ use Illuminate\Database\Seeder;
 class DatabaseSeeder extends Seeder
 {
     /**
-     * One user per role and a few customers. Camtidev also creates the test users of config.yml.
+     * One user per role and a few customers. Bunji also creates the test users of config.yml.
      */
     public function run(): void
     {

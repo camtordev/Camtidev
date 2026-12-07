@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/camtordev/camtidev/internal/model"
+	"github.com/camtordev/bunji/internal/model"
 )
 
 // graph indexes the parts of the model the agent reads directly. Entities of hidden screens are

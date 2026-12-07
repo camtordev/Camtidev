@@ -9,7 +9,7 @@ import (
 // FormatVersion is the only version accepted in the version field.
 const FormatVersion = 1
 
-// FileName is the name of the recipe file, in the workspace and in the .camtidev folder of the dev.
+// FileName is the name of the recipe file, in the workspace and in the .bunji folder of the dev.
 const FileName = "recipe.yml"
 
 // Default values applied by Normalize.

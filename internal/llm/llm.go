@@ -9,7 +9,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/camtordev/camtidev/internal/telemetry"
+	"github.com/camtordev/bunji/internal/telemetry"
 )
 
 // Gateway is the single entry point to the language model used by every module (CA-LLM-01.1).

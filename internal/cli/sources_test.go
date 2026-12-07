@@ -11,15 +11,15 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/cli"
-	"github.com/camtordev/camtidev/internal/pipeline"
-	"github.com/camtordev/camtidev/internal/telemetry"
+	"github.com/camtordev/bunji/internal/cli"
+	"github.com/camtordev/bunji/internal/pipeline"
+	"github.com/camtordev/bunji/internal/telemetry"
 )
 
 // writeRun writes run.json for key in the cache.
 func writeRun(t *testing.T, cache, key string, started time.Time) {
 	t.Helper()
-	dir := filepath.Join(cache, "camtidev", key)
+	dir := filepath.Join(cache, "bunji", key)
 	require.NoError(t, os.MkdirAll(dir, 0o750))
 	data, err := json.Marshal(pipeline.RunStatus{FormatVersion: pipeline.StatusFormatVersion, RunID: key,
 		AnalysisKey: key, StartedAt: started, Stages: []pipeline.StageStatus{}})
@@ -35,8 +35,8 @@ func TestWorkspaceStatus(t *testing.T) {
 		cache := t.TempDir()
 		writeRun(t, cache, "aaa", t0.Add(time.Hour))
 		writeRun(t, cache, "bbb", t0)
-		require.NoError(t, os.MkdirAll(filepath.Join(cache, "camtidev", "empty"), 0o750))
-		require.NoError(t, os.MkdirAll(filepath.Join(cache, "camtidev", "Not A Key"), 0o750))
+		require.NoError(t, os.MkdirAll(filepath.Join(cache, "bunji", "empty"), 0o750))
+		require.NoError(t, os.MkdirAll(filepath.Join(cache, "bunji", "Not A Key"), 0o750))
 		st, err := cli.WorkspaceStatus{CacheDir: fixedCache(cache)}.Status(context.Background())
 		require.NoError(t, err)
 		assert.Equal(t, "aaa", st.AnalysisKey)
@@ -60,8 +60,8 @@ func TestWorkspaceCost(t *testing.T) {
 	t.Run("usage of every workspace is aggregated", func(t *testing.T) {
 		cache := t.TempDir()
 		for i, key := range []string{"aaa", "bbb"} {
-			require.NoError(t, os.MkdirAll(filepath.Join(cache, "camtidev", key), 0o750))
-			store := telemetry.NewFileStore(filepath.Join(cache, "camtidev", key, telemetry.UsageFileName))
+			require.NoError(t, os.MkdirAll(filepath.Join(cache, "bunji", key), 0o750))
+			store := telemetry.NewFileStore(filepath.Join(cache, "bunji", key, telemetry.UsageFileName))
 			require.NoError(t, store.Append(context.Background(), telemetry.UsageRecord{Time: t0, Stage: "explore",
 				InputTokens: int64(10 * (i + 1)), OutputTokens: 1}))
 		}

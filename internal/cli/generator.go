@@ -8,13 +8,13 @@ import (
 	"os"
 	"time"
 
-	"github.com/camtordev/camtidev/internal/config"
-	"github.com/camtordev/camtidev/internal/execution"
-	"github.com/camtordev/camtidev/internal/explore"
-	"github.com/camtordev/camtidev/internal/ingest"
-	"github.com/camtordev/camtidev/internal/pipeline"
-	"github.com/camtordev/camtidev/internal/seed"
-	"github.com/camtordev/camtidev/internal/telemetry"
+	"github.com/camtordev/bunji/internal/config"
+	"github.com/camtordev/bunji/internal/execution"
+	"github.com/camtordev/bunji/internal/explore"
+	"github.com/camtordev/bunji/internal/ingest"
+	"github.com/camtordev/bunji/internal/pipeline"
+	"github.com/camtordev/bunji/internal/seed"
+	"github.com/camtordev/bunji/internal/telemetry"
 )
 
 // Generator runs the generation pipeline of the generate command.
@@ -35,7 +35,7 @@ type GenerateRequest struct {
 	Events pipeline.EventSink
 	// Asker answers the questions of the assisted flow; nil means non-interactive (CA-EJE-04.3).
 	Asker execution.Asker
-	// KeepRunning leaves the system of the sandbox running after the run, so camtidev-replica can
+	// KeepRunning leaves the system of the sandbox running after the run, so bunji-replica can
 	// serve it (reduced MVP, D-09). The dev stops it with docker compose down.
 	KeepRunning bool
 }

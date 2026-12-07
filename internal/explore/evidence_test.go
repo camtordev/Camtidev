@@ -8,9 +8,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/explore"
-	"github.com/camtordev/camtidev/internal/explore/exploretest"
-	"github.com/camtordev/camtidev/internal/model"
+	"github.com/camtordev/bunji/internal/explore"
+	"github.com/camtordev/bunji/internal/explore/exploretest"
+	"github.com/camtordev/bunji/internal/model"
 )
 
 func built(t *testing.T, res *explore.Result) *model.Model {

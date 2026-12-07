@@ -1,4 +1,4 @@
-module github.com/camtordev/camtidev
+module github.com/camtordev/bunji
 
 go 1.26.0
 

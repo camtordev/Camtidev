@@ -1,4 +1,4 @@
-package test.camtidev.frs;
+package test.bunji.frs;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

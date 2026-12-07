@@ -2,7 +2,7 @@
   "name": "f-inc",
   "version": "1.0.0",
   "private": true,
-  "description": "F-INC: incomplete project for Camtidev tests",
+  "description": "F-INC: incomplete project for Bunji tests",
   "scripts": {
     "start": "node server.js"
   },

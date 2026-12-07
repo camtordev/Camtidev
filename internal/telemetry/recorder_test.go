@@ -11,8 +11,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/telemetry"
-	"github.com/camtordev/camtidev/internal/telemetry/telemetrytest"
+	"github.com/camtordev/bunji/internal/telemetry"
+	"github.com/camtordev/bunji/internal/telemetry/telemetrytest"
 )
 
 func recorderTime() time.Time { return time.Date(2026, 11, 1, 23, 59, 0, 0, time.UTC) }

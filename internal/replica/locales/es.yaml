@@ -19,7 +19,7 @@ replica.access.forbidden: "Acceso denegado: abre la réplica con el enlace que t
 replica.access.rate_limited: "Demasiadas peticiones. Espera un momento y vuelve a intentarlo."
 replica.access.revoked: "Este enlace fue revocado."
 replica.banner: "Entorno de demostración con datos ficticios"
-replica.cmd.root.short: "Servidor de la réplica de Camtidev"
+replica.cmd.root.short: "Servidor de la réplica de Bunji"
 replica.cmd.serve.short: "Sirve la réplica: proxy a la aplicación, widget y agente"
 replica.cmd.token.create.short: "Crea un token de acceso y muestra su enlace"
 replica.cmd.token.list.short: "Lista los tokens de acceso"

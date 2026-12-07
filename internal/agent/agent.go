@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/camtordev/camtidev/internal/llm"
-	"github.com/camtordev/camtidev/internal/model"
+	"github.com/camtordev/bunji/internal/llm"
+	"github.com/camtordev/bunji/internal/model"
 )
 
 // Stage is the stage name of the agent calls in the LLM gateway and its usage records.

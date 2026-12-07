@@ -13,18 +13,18 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/agent"
-	"github.com/camtordev/camtidev/internal/llm"
-	"github.com/camtordev/camtidev/internal/model"
-	"github.com/camtordev/camtidev/internal/model/modeltest"
+	"github.com/camtordev/bunji/internal/agent"
+	"github.com/camtordev/bunji/internal/llm"
+	"github.com/camtordev/bunji/internal/model"
+	"github.com/camtordev/bunji/internal/model/modeltest"
 )
 
-// E tests use the real LLM of the dev: provider and model from CAMTIDEV_EVAL_PROVIDER and
-// CAMTIDEV_EVAL_MODEL (anthropic and claude-sonnet-4-5 by default), key from ANTHROPIC_API_KEY or
+// E tests use the real LLM of the dev: provider and model from BUNJI_EVAL_PROVIDER and
+// BUNJI_EVAL_MODEL (anthropic and claude-sonnet-4-5 by default), key from ANTHROPIC_API_KEY or
 // OPENAI_API_KEY. They never run in CI.
 func evalAgent(t *testing.T, m *model.Model) *agent.Guide {
 	t.Helper()
-	provider := envOr("CAMTIDEV_EVAL_PROVIDER", llm.ProviderAnthropic)
+	provider := envOr("BUNJI_EVAL_PROVIDER", llm.ProviderAnthropic)
 	keyEnv := "ANTHROPIC_API_KEY"
 	if provider == llm.ProviderOpenAI {
 		keyEnv = "OPENAI_API_KEY"
@@ -32,8 +32,8 @@ func evalAgent(t *testing.T, m *model.Model) *agent.Guide {
 	if os.Getenv(keyEnv) == "" {
 		t.Skipf("E test without %s", keyEnv)
 	}
-	gw, err := llm.New(llm.Config{Provider: provider, Model: envOr("CAMTIDEV_EVAL_MODEL", "claude-sonnet-4-5"),
-		APIKeyEnv: keyEnv, BaseURL: os.Getenv("CAMTIDEV_EVAL_BASE_URL")}, llm.Deps{})
+	gw, err := llm.New(llm.Config{Provider: provider, Model: envOr("BUNJI_EVAL_MODEL", "claude-sonnet-4-5"),
+		APIKeyEnv: keyEnv, BaseURL: os.Getenv("BUNJI_EVAL_BASE_URL")}, llm.Deps{})
 	require.NoError(t, err)
 	a, err := agent.New(agent.Config{Role: "staff", Lang: "es"}, agent.Deps{Model: m, Gateway: gw, Translator: keys{}})
 	require.NoError(t, err)

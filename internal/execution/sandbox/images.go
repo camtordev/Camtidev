@@ -4,7 +4,7 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/camtordev/camtidev/internal/execution/recipe"
+	"github.com/camtordev/bunji/internal/execution/recipe"
 )
 
 // Sandbox credentials of the database service. They only exist inside the sandbox network.

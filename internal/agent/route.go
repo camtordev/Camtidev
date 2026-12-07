@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/camtordev/camtidev/internal/model"
+	"github.com/camtordev/bunji/internal/model"
 )
 
 // Route errors.

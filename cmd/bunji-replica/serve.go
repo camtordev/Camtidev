@@ -10,11 +10,11 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/camtordev/camtidev/internal/agent"
-	"github.com/camtordev/camtidev/internal/i18n"
-	"github.com/camtordev/camtidev/internal/llm"
-	"github.com/camtordev/camtidev/internal/model"
-	"github.com/camtordev/camtidev/internal/replica"
+	"github.com/camtordev/bunji/internal/agent"
+	"github.com/camtordev/bunji/internal/i18n"
+	"github.com/camtordev/bunji/internal/llm"
+	"github.com/camtordev/bunji/internal/model"
+	"github.com/camtordev/bunji/internal/replica"
 )
 
 // serveOptions are the flags of serve.

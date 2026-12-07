@@ -1,4 +1,4 @@
-# Visión de Camtidev
+# Visión de Bunji
 
 Documento de visión y objetivos posteriores al MVP. No cambia el alcance actual: primero se termina el MVP
 completo (D-14, `docs/plan-de-implementacion.md`) y se valida con proyectos reales; lo de aquí se planifica
@@ -6,7 +6,7 @@ después, con lo aprendido.
 
 ## 1. La idea en una frase
 
-Camtidev genera, desde el código de un sistema web y su ejecución, un **mapa del sistema**: un gemelo funcional
+Bunji genera, desde el código de un sistema web y su ejecución, un **mapa del sistema**: un gemelo funcional
 que sabe cómo funciona el software (pantallas, flujos, reglas, roles, datos) con evidencia verificable. Sobre ese
 mapa se montan capacidades: guiar a usuarios, generar y ejecutar pruebas, documentar y consultar el sistema.
 
@@ -99,7 +99,7 @@ Objetivo: que cualquiera pueda ejecutar la réplica con un archivo y un comando,
 
 ## 6. Datos reales: principios para los reportes
 
-En el MVP Camtidev nunca toca datos reales (AM-10). Los reportes se diseñan como producto aparte con estas reglas:
+En el MVP Bunji nunca toca datos reales (AM-10). Los reportes se diseñan como producto aparte con estas reglas:
 capa semántica (el LLM elige métricas definidas; no escribe SQL libre), conector de solo lectura instalado del lado
 del cliente, permisos por rol heredados del mapa, datos personales enmascarados por defecto, auditoría de cada
 consulta y límites de volumen. El LLM propio (sección 4) es parte de esta garantía de privacidad.

@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"github.com/camtordev/camtidev/internal/agent"
+	"github.com/camtordev/bunji/internal/agent"
 )
 
 // maxQuestion bounds the body of a question.

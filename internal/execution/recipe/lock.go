@@ -18,7 +18,7 @@ var dependencyFiles = []string{
 }
 
 // skippedDirs are vendored or generated directories, never part of the hash.
-var skippedDirs = []string{".git", "node_modules", "vendor", "target", "build", "dist", ".camtidev"}
+var skippedDirs = []string{".git", "node_modules", "vendor", "target", "build", "dist", ".bunji"}
 
 // LockHash returns the SHA-256 of the dependency files under root, with their relative paths, in
 // a stable order.

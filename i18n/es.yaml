@@ -1,9 +1,9 @@
 # Traducciones al español. Claves planas; las mismas claves deben existir en en.yaml (CA-CLI-06.2).
 cli.root.short: Genera réplicas navegables de aplicaciones web
 cli.root.long: >-
-  Camtidev analiza un repositorio web, lo ejecuta en contenedores con datos ficticios y genera una
+  Bunji analiza un repositorio web, lo ejecuta en contenedores con datos ficticios y genera una
   réplica navegable con un agente que guía al cliente final dentro de ella.
-cli.cmd.init.short: Crea la configuración del proyecto en .camtidev/
+cli.cmd.init.short: Crea la configuración del proyecto en .bunji/
 cli.cmd.generate.short: Genera la réplica del proyecto
 cli.cmd.review.short: Revisa y aprueba lo que verá el cliente
 cli.cmd.package.short: Empaqueta la réplica para desplegarla
@@ -11,7 +11,7 @@ cli.cmd.status.short: Muestra el estado de la última ejecución
 cli.cmd.cost.short: Muestra el consumo de tokens y su costo
 cli.cmd.help.short: Muestra la ayuda de cualquier comando
 cli.flag.lang: "`idioma` de los mensajes (%s)"
-cli.flag.keep_running: deja el sistema en ejecución al terminar, para servirlo con camtidev-replica
+cli.flag.keep_running: deja el sistema en ejecución al terminar, para servirlo con bunji-replica
 cli.flag.json: salida en JSON legible por máquina
 cli.flag.help: muestra esta ayuda
 cli.help.usage: "Uso:"
@@ -69,10 +69,10 @@ cli.generate.done: "Análisis %s · commit %s · reproducible"
 cli.generate.done_dirty: "Análisis %s · commit %s · no reproducible: incluye cambios sin commitear"
 cli.generate.running: "El sistema sigue en ejecución en %s; detenlo con: docker compose -p %s down"
 cli.generate.workspace: "Espacio de trabajo: %s"
-cli.error.needs_answer: "falta una respuesta del dev para %q (motivo: %s); responde en la terminal o agrega la respuesta en .camtidev/recipe.yml, en answers"
+cli.error.needs_answer: "falta una respuesta del dev para %q (motivo: %s); responde en la terminal o agrega la respuesta en .bunji/recipe.yml, en answers"
 cli.error.not_started: "el sistema no arrancó; los logs de los contenedores están en %s"
 cli.error.seed_failed: "falló la preparación de datos: %s"
-cli.error.recipe_invalid: ".camtidev/recipe.yml no es válido: %s"
+cli.error.recipe_invalid: ".bunji/recipe.yml no es válido: %s"
 cli.error.browser_failed: "no se pudo usar el navegador de la exploración: %s"
 cli.question.format: "? [%[1]s] %[2]s\n  Error que la originó: %[3]s"
 cli.question.variable: "¿Qué valor debe tener la variable %[1]s? No tiene valor en .env.example."

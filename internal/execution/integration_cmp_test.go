@@ -11,8 +11,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/camtidev/internal/execution/executiontest"
-	"github.com/camtordev/camtidev/internal/execution/recipe"
+	"github.com/camtordev/bunji/internal/execution/executiontest"
+	"github.com/camtordev/bunji/internal/execution/recipe"
 )
 
 // TestEJE01_1_ComposeUnchanged: F-CMP starts with its own compose file, which is not modified.
@@ -52,7 +52,7 @@ func TestEJE01_3_ComposeFailureTriesRailpack(t *testing.T) {
 	compose := filepath.Join(src, "docker-compose.yml")
 	data, err := os.ReadFile(compose)
 	require.NoError(t, err)
-	broken := strings.Replace(string(data), "image: nginx:1.27-alpine", "image: camtidev-test/does-not-exist:0", 1)
+	broken := strings.Replace(string(data), "image: nginx:1.27-alpine", "image: bunji-test/does-not-exist:0", 1)
 	require.NoError(t, os.WriteFile(compose, []byte(broken), 0o600))
 	eng := newEngine(t)
 	p := project(t, src, "eje0103cmp")

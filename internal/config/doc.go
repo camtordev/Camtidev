@@ -1,4 +1,4 @@
-// Package config reads the project configuration file .camtidev/config.yml (HU-CLI-04).
+// Package config reads the project configuration file .bunji/config.yml (HU-CLI-04).
 //
 // The file is parsed into YAML nodes to keep line numbers, validated against
 // schemas/config.schema.json (an embedded copy kept identical by a test) and decoded into Config.

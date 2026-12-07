@@ -26,7 +26,7 @@ func NewWorkspace(root string) (Workspace, error) {
 	return Workspace{root: filepath.Clean(root)}, nil
 }
 
-// DefaultWorkspace returns <cacheDir>/camtidev/<analysisKey>. The CLI passes os.UserCacheDir as cacheDir.
+// DefaultWorkspace returns <cacheDir>/bunji/<analysisKey>. The CLI passes os.UserCacheDir as cacheDir.
 func DefaultWorkspace(cacheDir func() (string, error), analysisKey string) (Workspace, error) {
 	if err := validateAnalysisKey(analysisKey); err != nil {
 		return Workspace{}, err
@@ -35,7 +35,7 @@ func DefaultWorkspace(cacheDir func() (string, error), analysisKey string) (Work
 	if err != nil {
 		return Workspace{}, fmt.Errorf("pipeline: user cache dir: %w", err)
 	}
-	return NewWorkspace(filepath.Join(base, "camtidev", analysisKey))
+	return NewWorkspace(filepath.Join(base, "bunji", analysisKey))
 }
 
 // Root returns the workspace directory.

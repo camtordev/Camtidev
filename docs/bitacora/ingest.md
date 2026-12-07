@@ -1,7 +1,7 @@
 # Módulo `ingest`
 
 Proyecto local en un commit o en su estado actual (HU-CLI-03), copia aislada sin secretos
-(HU-ING-01) e identidad del análisis (HU-ING-03). Cableado en `camtidev generate`, `status` y `cost`.
+(HU-ING-01) e identidad del análisis (HU-ING-03). Cableado en `bunji generate`, `status` y `cost`.
 
 ## Historias y pruebas
 
@@ -10,7 +10,7 @@ Proyecto local en un commit o en su estado actual (HU-CLI-03), copia aislada sin
 | T-CLI-03.1 | I | pasa | `TestCLI03_OriginalUnchanged` (commit, rama, estado actual) |
 | T-CLI-03.2 | I | pasa | `TestCLI03_UncommittedChanges`, `cli` `TestGenerateLocalRepo` |
 | T-CLI-03.3 | I | pasa | `TestCLI03_UntrackedAndIgnored` |
-| T-CLI-03.4 | U | pasa | `TestCLI03_NotAGitRepository`, `cli` `TestCLI03_NotGitExit`, `cmd/camtidev` `TestRunGenerateWiring` |
+| T-CLI-03.4 | U | pasa | `TestCLI03_NotAGitRepository`, `cli` `TestCLI03_NotGitExit`, `cmd/bunji` `TestRunGenerateWiring` |
 | T-ING-01.1 | I | pasa (modos locales) | `TestCLI03_OriginalUnchanged`, `cli` `TestGenerateLocalRepo` |
 | T-ING-01.2 | U | pasa | `TestING01_EnvFilesNotCopied` |
 | T-ING-01.3 | I | pasa | `TestING01_WritesOnlyInWorkspace`, `TestING01_ArchiveCannotEscape` |
@@ -34,7 +34,7 @@ Proyecto local en un commit o en su estado actual (HU-CLI-03), copia aislada sin
 - `internal/ingest/ingesttest/`: repos git temporales deterministas (`NewRepo`, `Isolate`, `State`, `Tree`).
 - `internal/cli/`: `generate.go` (comando), `generator.go` (`LocalGenerator`), `sources.go`
   (`WorkspaceStatus`, `WorkspaceCost`), pruebas U e I; `clitest.GeneratorStub`.
-- `cmd/camtidev/main.go`: cableado (ingest, generador, fuentes de status y cost, logger enmascarado, TTY).
+- `cmd/bunji/main.go`: cableado (ingest, generador, fuentes de status y cost, logger enmascarado, TTY).
 - `i18n/es.yaml`, `i18n/en.yaml`: claves nuevas `cli.flag.path|ref`, `cli.error.*`, `cli.config.*`,
   `cli.generate.*`.
 
@@ -53,7 +53,7 @@ Proyecto local en un commit o en su estado actual (HU-CLI-03), copia aislada sin
 ## Integraciones
 
 - `config` → clave: `Config.Hash()` entra en `Source.ConfigHash`.
-- `pipeline`: la clave se calcula antes (nombra el espacio de trabajo `<cache>/camtidev/<clave>`); la
+- `pipeline`: la clave se calcula antes (nombra el espacio de trabajo `<cache>/bunji/<clave>`); la
   etapa materializa y falla con `ErrChanged` si la clave ya no coincide. Reanudar con la misma clave
   salta la etapa.
 - `telemetry`: logs de etapa con `telemetry.NewLogger` (enmascarado); `cost` agrega `usage.jsonl` de
@@ -79,7 +79,7 @@ Proyecto local en un commit o en su estado actual (HU-CLI-03), copia aislada sin
 - `generate` sin `Generator` inyectado sigue siendo un stub (mantiene las pruebas de HU-CLI-05/06
   sin modificarlas); `main` inyecta el real.
 - Progreso en stderr solo si es TTY; `status` elige el `run.json` con inicio más reciente.
-- HU-ING-04: la copia se extrae en un directorio temporal (`Scratch`, bajo `<cache>/camtidev-scratch`, con
+- HU-ING-04: la copia se extrae en un directorio temporal (`Scratch`, bajo `<cache>/bunji-scratch`, con
   archivo `.owner` con el PID) y se mueve a destino con rename (copia si cruza sistemas de archivos). Se
   borra siempre al terminar; `generate` barre al inicio los directorios cuyo PID ya no existe.
 - Límite de tamaño `limits.max_repo_mb` (500 por defecto), medido antes de copiar (`git ls-tree -r -l` o

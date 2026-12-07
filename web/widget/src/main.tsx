@@ -8,16 +8,16 @@ import "./widget.css";
 // an open shadow root, so the styles of the page and of the widget never mix (CA-REP-08.2).
 function mount(): void {
   const cfg = readConfig(document);
-  if (!cfg || document.getElementById("camtidev-root")) {
+  if (!cfg || document.getElementById("bunji-root")) {
     return;
   }
   const host = document.createElement("div");
-  host.id = "camtidev-root";
+  host.id = "bunji-root";
   const shadow = host.attachShadow({ mode: "open" });
-  const css = document.querySelector('link[data-camtidev][rel="stylesheet"]');
+  const css = document.querySelector('link[data-bunji][rel="stylesheet"]');
   const link = document.createElement("link");
   link.rel = "stylesheet";
-  link.href = css?.getAttribute("href") ?? "/__camtidev/widget.css";
+  link.href = css?.getAttribute("href") ?? "/__bunji/widget.css";
   shadow.appendChild(link);
   const root = document.createElement("div");
   shadow.appendChild(root);

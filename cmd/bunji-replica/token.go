@@ -8,8 +8,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/camtordev/camtidev/internal/i18n"
-	"github.com/camtordev/camtidev/internal/replica"
+	"github.com/camtordev/bunji/internal/i18n"
+	"github.com/camtordev/bunji/internal/replica"
 )
 
 func tokenCommand(tr *i18n.Catalog, e env) *cobra.Command {

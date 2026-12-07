@@ -1,8 +1,8 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "camtidev/f-lar",
+    "name": "bunji/f-lar",
     "type": "project",
-    "description": "F-LAR: minimal Laravel CRM fixture for Camtidev tests.",
+    "description": "F-LAR: minimal Laravel CRM fixture for Bunji tests.",
     "keywords": [
         "laravel",
         "framework"

@@ -6,5 +6,5 @@
   {"id": "T-CLI-03.3", "ca": "CA-CLI-03.3", "tipo": "I", "resultado": "pasa", "duracion_ms": 30,
    "evidencia": "internal/ingest TestCLI03_UntrackedAndIgnored: app/new.php copiado; debug.log y vendor/ (en .gitignore) ausentes"},
   {"id": "T-CLI-03.4", "ca": "CA-CLI-03.4", "tipo": "U", "resultado": "pasa", "duracion_ms": 10,
-   "evidencia": "internal/cli TestCLI03_NotGitExit (código 1, mensaje '<ruta> no es la raíz de un repositorio git', sin espacio de trabajo), internal/ingest TestCLI03_NotAGitRepository, cmd/camtidev TestRunGenerateWiring"}
+   "evidencia": "internal/cli TestCLI03_NotGitExit (código 1, mensaje '<ruta> no es la raíz de un repositorio git', sin espacio de trabajo), internal/ingest TestCLI03_NotAGitRepository, cmd/bunji TestRunGenerateWiring"}
 ]

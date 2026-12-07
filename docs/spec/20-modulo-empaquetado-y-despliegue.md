@@ -16,9 +16,9 @@
 
 | HU | Paquete | Tecnología y enfoque |
 | --- | --- | --- |
-| HU-EMP-01 | `pack`, `manifest` | `compose.yml` generado con imágenes por digest; manifiesto con SHA-256 por componente, con tipos, lectura y verificación en `internal/manifest` (D-01): `pack` lo escribe y `camtidev-replica` lo verifica al arrancar |
+| HU-EMP-01 | `pack`, `manifest` | `compose.yml` generado con imágenes por digest; manifiesto con SHA-256 por componente, con tipos, lectura y verificación en `internal/manifest` (D-01): `pack` lo escribe y `bunji-replica` lo verifica al arrancar |
 | HU-EMP-02 | `pack` | El comando de despliegue es `docker compose up -d` sobre el paquete; verificación de salud con `healthcheck` de Compose; imágenes publicadas con `ImagePush` y exportación `.tar` con `ImageSave` del cliente de Docker |
-| HU-EMP-03 | `pack`, `replica` | La key llega solo como variable de entorno del contenedor `camtidev-replica`; nunca se escribe en el paquete |
+| HU-EMP-03 | `pack`, `replica` | La key llega solo como variable de entorno del contenedor `bunji-replica`; nunca se escribe en el paquete |
 | HU-EMP-04 | `pack`, `config` | Archivo de configuración del despliegue validado con esquema antes de levantar servicios |
 | HU-EMP-05 | `pack` | Cada versión en su propia carpeta; actualizar y revertir cambian el `compose.yml` activo y conservan la configuración |
 

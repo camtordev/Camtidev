@@ -6,16 +6,16 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/camtordev/camtidev/internal/execution/sandbox"
+	"github.com/camtordev/bunji/internal/execution/sandbox"
 )
 
 // Environment variables that enable the build workaround in integration tests. They are set only in
 // sessions whose outbound traffic goes through a TLS-inspecting HTTPS proxy; CI leaves them unset.
 const (
 	// EnvBuildProxy is the HTTPS proxy reachable from build containers.
-	EnvBuildProxy = "CAMTIDEV_TEST_BUILD_PROXY"
+	EnvBuildProxy = "BUNJI_TEST_BUILD_PROXY"
 	// EnvBuildCA is a PEM bundle with the system CAs plus the proxy CA.
-	EnvBuildCA = "CAMTIDEV_TEST_BUILD_CA"
+	EnvBuildCA = "BUNJI_TEST_BUILD_CA"
 )
 
 // aptToHTTPS rewrites Debian and Ubuntu mirrors to HTTPS, since such proxies only tunnel HTTPS.
@@ -101,10 +101,10 @@ func (p ProxyPatcher) patchStep(step map[string]any, ca string) {
 	if assets == nil {
 		assets = map[string]any{}
 	}
-	assets["camtidev-build-ca"] = ca
+	assets["bunji-build-ca"] = ca
 	step["assets"] = assets
 	cmds, _ := step["commands"].([]any)
-	write := map[string]any{"name": "camtidev-build-ca", "path": caPath, "customName": "install test build CA"}
+	write := map[string]any{"name": "bunji-build-ca", "path": caPath, "customName": "install test build CA"}
 	https := map[string]any{"cmd": aptToHTTPS, "customName": "use HTTPS apt mirrors"}
 	step["commands"] = append([]any{write, https}, cmds...)
 }

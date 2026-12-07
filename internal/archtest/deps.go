@@ -18,7 +18,7 @@ type Package struct {
 
 // Graph is the package graph of one Go module.
 type Graph struct {
-	// Module is the module path, for example github.com/camtordev/camtidev.
+	// Module is the module path, for example github.com/camtordev/bunji.
 	Module string
 	// Packages are the packages that belong to the module.
 	Packages []Package
@@ -40,7 +40,7 @@ func CheckDependencies(g Graph) []Finding {
 // checkReplicaDeps applies RuleReplicaDeps over the transitive dependencies,
 // so a forbidden module reached through an allowed one is also reported.
 func checkReplicaDeps(module string, p Package) []Finding {
-	replica := module + "/cmd/camtidev-replica"
+	replica := module + "/cmd/bunji-replica"
 	if !isUnder(p.ImportPath, replica) {
 		return nil
 	}
@@ -133,7 +133,7 @@ func isDomainModule(name string) bool {
 	}
 }
 
-// replicaMayUse reports whether cmd/camtidev-replica may depend on module name.
+// replicaMayUse reports whether cmd/bunji-replica may depend on module name.
 func replicaMayUse(name string) bool {
 	switch name {
 	case "replica", "agent", "model", "llm", "telemetry", "config", "dbclone", "manifest", "i18n":

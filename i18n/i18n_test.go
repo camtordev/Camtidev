@@ -7,8 +7,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	i18nfiles "github.com/camtordev/camtidev/i18n"
-	"github.com/camtordev/camtidev/internal/i18n"
+	i18nfiles "github.com/camtordev/bunji/i18n"
+	"github.com/camtordev/bunji/internal/i18n"
 )
 
 func TestTranslationFiles(t *testing.T) {

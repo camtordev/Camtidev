@@ -13,7 +13,7 @@ import (
 	"github.com/chromedp/cdproto/runtime"
 	"github.com/chromedp/chromedp"
 
-	"github.com/camtordev/camtidev/internal/explore"
+	"github.com/camtordev/bunji/internal/explore"
 )
 
 // entry is one hop of a request seen by the tab; a redirect adds a hop with the same ID.

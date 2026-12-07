@@ -1,6 +1,6 @@
 [
   {"id": "T-CLI-05.1", "ca": "CA-CLI-05.1", "tipo": "U", "resultado": "pasa", "duracion_ms": 1,
-   "evidencia": "internal/cli/help_test.go TestHelp (es, en, sin argumentos, comando help) y cmd/camtidev TestRun: los 6 comandos con su descripción traducida"},
+   "evidencia": "internal/cli/help_test.go TestHelp (es, en, sin argumentos, comando help) y cmd/bunji TestRun: los 6 comandos con su descripción traducida"},
   {"id": "T-CLI-05.2", "ca": "CA-CLI-05.2", "tipo": "A", "resultado": "diferida", "duracion_ms": 0,
    "evidencia": "D-04: requiere generar sobre F-CMP y F-INC (hitos posteriores)"},
   {"id": "T-CLI-05.2-U", "ca": "CA-CLI-05.2", "tipo": "U", "resultado": "pasa", "duracion_ms": 1,

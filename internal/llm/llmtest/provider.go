@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/camtordev/camtidev/internal/llm"
+	"github.com/camtordev/bunji/internal/llm"
 )
 
 // DefaultName is the provider name used when NewProvider gets an empty one.

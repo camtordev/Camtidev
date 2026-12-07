@@ -12,12 +12,12 @@ import (
 
 	"golang.org/x/time/rate"
 
-	"github.com/camtordev/camtidev/internal/agent"
-	"github.com/camtordev/camtidev/internal/model"
+	"github.com/camtordev/bunji/internal/agent"
+	"github.com/camtordev/bunji/internal/model"
 )
 
 // PathPrefix is the prefix of every path served by the replica itself; the rest goes to the app.
-const PathPrefix = "/__camtidev/"
+const PathPrefix = "/__bunji/"
 
 // Paths served by the replica.
 const (

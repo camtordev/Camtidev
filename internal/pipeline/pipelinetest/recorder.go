@@ -3,7 +3,7 @@ package pipelinetest
 import (
 	"sync"
 
-	"github.com/camtordev/camtidev/internal/pipeline"
+	"github.com/camtordev/bunji/internal/pipeline"
 )
 
 // Recorder is an EventSink that keeps every event it receives.
