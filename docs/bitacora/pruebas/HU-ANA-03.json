@@ -1,0 +1,26 @@
+[
+  {
+    "id": "T-ANA-03.1",
+    "ca": "03.1",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestANA03_1_RequiredAndMaxLengthImported: campo required con maxLength 50: ambas restricciones con origen openapi y evidencia archivo:línea"
+  },
+  {
+    "id": "T-ANA-03.2",
+    "ca": "03.2",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestANA03_2_AbsenceIsReported: F-LAR sin OpenAPI: sin error y fuente openapi con estado ausente"
+  },
+  {
+    "id": "T-ANA-03.3",
+    "ca": "03.3",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestANA03_3_BrokenDocumentIsDiscarded: sintaxis rota, sin paths y sin versión: advertencia, estado invalido y 0 hechos"
+  }
+]

@@ -12,6 +12,7 @@ import (
 	"github.com/camtordev/bunji/internal/analysis/adapter"
 
 	"github.com/camtordev/bunji/internal/analysis"
+	"github.com/camtordev/bunji/internal/analysis/openapi"
 	"github.com/camtordev/bunji/internal/analysis/stack"
 	"github.com/camtordev/bunji/internal/analysis/treesitter"
 
@@ -104,8 +105,9 @@ func NewGenerator(deps GeneratorDeps) *LocalGenerator {
 		deps.CacheDir = os.UserCacheDir
 	}
 	if deps.Extractors == nil {
+		deps.Extractors = []analysis.Extractor{openapi.New(deps.Logger)}
 		if ex, _ := treesitter.New(adapterList(), deps.Logger); ex != nil {
-			deps.Extractors = []analysis.Extractor{ex}
+			deps.Extractors = append(deps.Extractors, ex)
 		}
 	}
 	if deps.Detector == nil {

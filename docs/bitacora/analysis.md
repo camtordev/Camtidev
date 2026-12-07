@@ -85,3 +85,35 @@ Pruebas (U, todas pasan): T-ANA-04.1a, 04.1b, 04.2, 04.3, más `TestANA04_Adapte
 - El adaptador React usa la gramática JavaScript: cubre `.js`/`.jsx`, no `.ts`/`.tsx`.
 - Laravel: no se propagan prefijo ni middleware de los grupos de rutas.
 - Spring: no se aplica el prefijo de `@RequestMapping` a nivel de clase.
+
+# HU-ANA-03 · Importación de OpenAPI
+
+Pruebas (U, todas pasan): T-ANA-03.1, 03.2, 03.3, más evidencia por línea y JSON/Swagger 2. Detalle en
+`pruebas/HU-ANA-03.json`.
+
+## Paquetes y archivos
+
+- `internal/analysis/openapi`: `New(logger)` devuelve un `analysis.Extractor`. `find.go` busca `openapi.*` y
+  `swagger.*` (json, yaml, yml) en la raíz o bajo `docs/`, y `api-docs.*` en cualquier carpeta (se saltan `.git`,
+  `node_modules`, `vendor`, `target`, `build`, `dist`); `document.go` valida e importa por operación; `schema.go`
+  resuelve `$ref` locales y emite tipo y restricciones; `yamlnode.go` son ayudas sobre `yaml.Node` para conservar
+  líneas (JSON se lee con el mismo decodificador).
+- `analysis.Source` y `Extraction.Sources`: lo que halló cada fuente (`importado`, `ausente`, `invalido` y detalle).
+  La etapa escribe `analysis/sources.json` (nueva salida).
+- `LocalGenerator` agrega el extractor OpenAPI antes del de tree-sitter.
+
+## Decisiones
+
+- Sujetos: `route:<MÉTODO> <ruta>` (predicado `route`, valor `operationId` o la propia operación) y
+  `field:<MÉTODO> <ruta>.<campo>` para parámetros y propiedades del cuerpo. Predicados `type`, `required`,
+  `rule:maxLength|minLength|pattern|minimum|maximum|enum` (enum con valores separados por coma).
+- Evidencia de tipo `openapi`, `archivo:línea` del campo, con sha256 del documento.
+- Un documento inválido (sintaxis, sin `openapi`/`swagger`, sin `paths`) se descarta con advertencia en el log y
+  estado `invalido`; no falla el análisis.
+
+## Limitaciones
+
+- Solo `$ref` locales (`#/...`); no se siguen referencias a otros archivos.
+- Pedir el documento al sistema en ejecución (endpoint declarado por el adaptador) queda para la etapa `introspect`
+  (HU-ANA-02).
+- No se combinan `allOf`/`oneOf`; las propiedades se leen del esquema directo.

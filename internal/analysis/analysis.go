@@ -115,6 +115,30 @@ type Extraction struct {
 	Facts []Fact `json:"facts"`
 	// Unparsed lists the files that could not be parsed.
 	Unparsed []Unparsed `json:"unparsed"`
+	// Sources reports what each source found, including its absence (CA-ANA-03.2).
+	Sources []Source `json:"sources,omitempty"`
+}
+
+// Status of a Source.
+const (
+	// SourceImported means the source was read and its facts imported.
+	SourceImported = "importado"
+	// SourceAbsent means the project has no such source ("ausente").
+	SourceAbsent = "ausente"
+	// SourceInvalid means the source was found but discarded with a warning.
+	SourceInvalid = "invalido"
+)
+
+// Source is the report of one source of facts, such as an OpenAPI document.
+type Source struct {
+	// Name is the kind of source, such as "openapi".
+	Name string `json:"name"`
+	// File is the file, relative to the project root, when there is one.
+	File string `json:"file,omitempty"`
+	// Status is one of the Source constants.
+	Status string `json:"status"`
+	// Detail says why a source was discarded.
+	Detail string `json:"detail,omitempty"`
 }
 
 // Fact is a claim about the system with the evidence that backs it; it is the model.Claim of the static source.
