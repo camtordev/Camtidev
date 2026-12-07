@@ -11,11 +11,13 @@ import (
 
 	"github.com/camtordev/bunji/internal/execution/recipe"
 	"github.com/camtordev/bunji/internal/execution/sandbox"
+	"github.com/camtordev/bunji/internal/llm"
 )
 
 // railpack builds and starts rc, going through the repair agent and the assisted flow until the
 // system starts, a question has no answer or the same question would be asked twice.
 func (c Cascade) railpack(ctx context.Context, in Input, rc recipe.Recipe, res *Result) error {
+	repairOff := false
 	for {
 		err := c.start(ctx, in, rc, string(recipe.MethodRailpack), res)
 		if err == nil {
@@ -25,14 +27,20 @@ func (c Cascade) railpack(ctx context.Context, in Input, rc recipe.Recipe, res *
 		if !errors.As(err, &f) {
 			return err
 		}
-		if c.Repairer != nil && res.RepairIterations < c.MaxRepairs {
+		if c.Repairer != nil && !repairOff && res.RepairIterations < c.MaxRepairs {
 			res.RepairIterations++
-			next, rerr := c.Repairer.Repair(ctx, rc, f)
-			if rerr != nil {
+			next, rerr := c.Repairer.Repair(WithTarget(ctx, in.Target), rc, f)
+			switch {
+			case errors.Is(rerr, llm.ErrBudgetExceeded):
+				// CA-EJE-03.2: out of tokens, the assisted flow takes over.
+				c.logger().WarnContext(ctx, "repair agent out of budget, going on with the assisted flow")
+				repairOff = true
+			case rerr != nil:
 				return fmt.Errorf("cascade: repair agent: %w", rerr)
+			default:
+				rc = next
+				continue
 			}
-			rc = next
-			continue
 		}
 		q, ok := questionFor(f, rc, in.Target)
 		if _, asked := rc.Answers[q.ID]; !ok || asked {

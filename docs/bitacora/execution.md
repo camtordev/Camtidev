@@ -181,3 +181,35 @@ queda por confirmar en una máquina con red normal):
 - U: detección, borrador, Caddyfile, servicio del gateway, paso de reescritura (también rechaza un origen con comilla) y
   `pending.json`.
 - ☁ Pendiente de confirmar fuera de la nube: `TestEJE02_3_FrontendReachesBackend` y `TestDAT04_2_LoginThroughUIFRs` (F-RS).
+
+# HU-EJE-03 · Agente de reparación
+
+Pruebas: T-EJE-03.1 a 03.4 pasan con el lanzador simulado de `executiontest` y un LLM simulado, a nivel de la cascada
+(el plan las pedía como I con Docker y F-LAR; esa variante se repite en una máquina con red normal, BL-001).
+Detalle en `pruebas/HU-EJE-03.json`.
+
+## Archivos
+
+- `cascade/repair.go`: `LLMRepairer` (`NewLLMRepairer(gateway, logger)`), `WithTarget`/`TargetFrom` (la cascada pasa el
+  destino por el contexto para que el agente sepa el directorio de trabajo y el código que no debe tocar).
+- `cascade/repair_ops.go`: conjunto cerrado de operaciones (`set_build_variable`, `set_start_command`,
+  `add_system_package`, `set_runtime_version`, `set_env`, `add_service`, `write_recipe_file`), cada una validada y
+  aplicada sobre una copia de la receta que luego se valida contra su esquema.
+- `cascade/repair_files.go`: `write_recipe_file` solo escribe dentro del directorio de trabajo (`os.Root`) y
+  `treeHash` comprueba antes y después que el código fuente no cambió.
+- `cascade/repair_log.go`: `repair-log.jsonl` con `{iteration, stage, component, error, operations, rejected}`.
+- `assisted.go`: al llegar a `llm.ErrBudgetExceeded` el agente se apaga y sigue el flujo asistido (CA-EJE-03.2).
+
+## Decisiones
+
+- `add_system_package` fija `RAILPACK_BUILD_APT_PACKAGES` y `RAILPACK_DEPLOY_APT_PACKAGES`; la versión de runtime usa las
+  mismas variables de Railpack que las preguntas del flujo asistido.
+- El plan permitía escribir `.bunji/recipe.yml`; se rechaza porque está dentro de la copia del código y CA-EJE-03.3 dice
+  que el agente nunca modifica el código del proyecto.
+- El error y el log que ven el modelo y el registro pasan por el enmascarador de secretos de `telemetry`.
+- Una respuesta inválida del modelo cuenta como una iteración sin cambios, no como error.
+
+## Pendiente
+
+- Cablear `LLMRepairer` en `cmd/bunji`: la pasarela se construye con la configuración de `config.yml`, que llega con
+  HU-CLI-01 (parcial). `execution.Deps.Repairer` ya lo acepta.

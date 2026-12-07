@@ -161,7 +161,7 @@ Nota: `git archive` omite archivos `export-ignore` de `.gitattributes`.
 | --- | --- | --- |
 | HU-EJE-01 Compose del proyecto | Hecha | ✅ 01.1–01.3 (F-CMP) |
 | HU-EJE-02 Railpack | Hecha (CLI `railpack prepare` + `docker buildx build`; `--env` pasa como secrets de BuildKit) | ☁ 02.1, ☁ 02.2 (F-LAR), ☁ 02.3 (F-RS) |
-| HU-EJE-03 Agente de reparación | **Pendiente**; interfaz `Repairer` en nil | ❌ 03.1–03.4 |
+| HU-EJE-03 Agente de reparación | Hecha en `cascade` (`LLMRepairer`); falta cablearla en la CLI con HU-CLI-01 (necesita la pasarela real) | ✅ 03.1–03.4 con lanzador simulado; ☁ con Docker real |
 | HU-EJE-04 Flujo asistido | Hecha (preguntas tipadas: variable, version, command, build_variable, service, choice; también ante fallo de arranque) | ✅ 04.1–04.3 (F-INC) |
 | HU-EJE-05 Receta | Hecha (`.bunji/recipe.yml` del dev o `execution/recipe.yml` del espacio de trabajo; hash de lockfiles) | ☁ 05.1–05.4 |
 | HU-EJE-06 Entorno y salud | Hecha (APP_KEY Laravel `base64:`, salud sin 5xx, logs) | ☁ 06.1, ☁ 06.2, ✅ 06.3 |
