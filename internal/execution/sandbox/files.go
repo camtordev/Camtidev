@@ -79,6 +79,15 @@ func (s *Sandbox) renderGenerated(t Target, rc recipe.Recipe, envs map[string]En
 		envs[c.Name] = env
 		vars[c.Name] = env.Vars
 	}
+	if rc.Gateway != nil {
+		caddy, err := Caddyfile(*rc.Gateway, rc.Components)
+		if err != nil {
+			return nil, err
+		}
+		if err := os.WriteFile(filepath.Join(t.WorkDir, CaddyfileName), caddy, 0o600); err != nil {
+			return nil, fmt.Errorf("sandbox: write %s: %w", CaddyfileName, err)
+		}
+	}
 	return RenderRecipe(t.Project, t.RunID, rc, vars)
 }
 

@@ -70,6 +70,29 @@
         }
       }
     },
+    "gateway": {
+      "description": "Reverse proxy in front of the components: one web entry, same origin for the frontend (HU-EJE-08).",
+      "type": "object",
+      "required": ["image", "port", "default"],
+      "additionalProperties": false,
+      "properties": {
+        "image": {"type": "string", "minLength": 1},
+        "port": {"$ref": "#/$defs/port"},
+        "default": {"description": "Component that serves the paths no route matches.", "$ref": "#/$defs/name"},
+        "routes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["prefix", "component"],
+            "additionalProperties": false,
+            "properties": {
+              "prefix": {"type": "string", "pattern": "^/"},
+              "component": {"$ref": "#/$defs/name"}
+            }
+          }
+        }
+      }
+    },
     "health": {
       "description": "How to decide that the system is up (CA-EJE-06.2).",
       "type": "object",

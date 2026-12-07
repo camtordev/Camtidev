@@ -35,6 +35,8 @@ type Component struct {
 	Framework string
 	// Port is the port the component listens on.
 	Port int
+	// APIVar is the build variable that holds the backend URL of a frontend, e.g. VITE_API_URL (RP-03).
+	APIVar string
 }
 
 // ServiceHint is an environment variable whose default points to localhost.
@@ -222,8 +224,25 @@ func nodeComponent(root, dir string, data []byte) (Component, bool) {
 	}
 	if isFrontend(c) {
 		c.Port = 8080
+		c.APIVar = apiVariable(root, dir)
 	}
 	return c, true
+}
+
+// publicPrefix is the prefix of the variables a frontend build exposes to the browser.
+var apiVariableName = regexp.MustCompile(
+	`(?m)^((?:VITE|REACT_APP|NEXT_PUBLIC|VUE_APP)_[A-Z0-9_]*(?:API|URL|BASE|HOST|ENDPOINT)[A-Z0-9_]*)\s*=`)
+
+// apiVariable returns the variable of .env.example in the component directory that holds the API URL, or "".
+func apiVariable(root, dir string) string {
+	data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(dir), ".env.example"))
+	if err != nil {
+		return ""
+	}
+	if m := apiVariableName.FindSubmatch(data); m != nil {
+		return string(m[1])
+	}
+	return ""
 }
 
 func dependencyDatabases(content string, markers map[string]string) []string {

@@ -50,6 +50,7 @@ type Recipe struct {
 	Compose    *Compose          `yaml:"compose,omitempty" json:"compose,omitempty"`
 	Components []Component       `yaml:"components,omitempty" json:"components,omitempty"`
 	Services   []Service         `yaml:"services,omitempty" json:"services,omitempty"`
+	Gateway    *Gateway          `yaml:"gateway,omitempty" json:"gateway,omitempty"`
 	Health     Health            `yaml:"health,omitempty" json:"health,omitempty"`
 	Answers    map[string]string `yaml:"answers,omitempty" json:"answers,omitempty"`
 }
@@ -59,6 +60,29 @@ type Compose struct {
 	File       string `yaml:"file" json:"file"`
 	WebService string `yaml:"web_service" json:"web_service"`
 	Port       int    `yaml:"port" json:"port"`
+}
+
+// GatewayName is the name of the gateway service, the single web entry of a project with a frontend and
+// a backend (HU-EJE-08).
+const GatewayName = "gateway"
+
+// Gateway is the reverse proxy in front of the components. The frontend is built against the same origin and
+// the gateway sends the API prefixes to the backend, so the browser needs no CORS (RP-03).
+type Gateway struct {
+	// Image is the proxy image, pinned by digest.
+	Image string `yaml:"image" json:"image"`
+	// Port is the port the gateway listens on inside its container.
+	Port int `yaml:"port" json:"port"`
+	// Default is the component that serves every path no route matches.
+	Default string `yaml:"default" json:"default"`
+	// Routes send a path prefix to a component, in order.
+	Routes []Route `yaml:"routes,omitempty" json:"routes,omitempty"`
+}
+
+// Route sends the paths under Prefix to Component.
+type Route struct {
+	Prefix    string `yaml:"prefix" json:"prefix"`
+	Component string `yaml:"component" json:"component"`
 }
 
 // Component is a buildable part of the project.
@@ -138,6 +162,9 @@ func (r Recipe) WebName() string {
 	if r.Health.Component != "" {
 		return r.Health.Component
 	}
+	if r.Gateway != nil {
+		return GatewayName
+	}
 	if r.Compose != nil {
 		return r.Compose.WebService
 	}
@@ -150,6 +177,9 @@ func (r Recipe) WebName() string {
 // WebPort returns the container port of the web service or component, or 0.
 func (r Recipe) WebPort() int {
 	name := r.WebName()
+	if r.Gateway != nil && name == GatewayName {
+		return r.Gateway.Port
+	}
 	if r.Compose != nil && r.Compose.WebService == name {
 		return r.Compose.Port
 	}
@@ -180,6 +210,11 @@ func (r Recipe) Clone() Recipe {
 		c.Env = maps.Clone(c.Env)
 		c.BuildEnv = maps.Clone(c.BuildEnv)
 		out.Components[i] = c
+	}
+	if r.Gateway != nil {
+		g := *r.Gateway
+		g.Routes = slices.Clone(g.Routes)
+		out.Gateway = &g
 	}
 	out.Services = make([]Service, len(r.Services))
 	for i, s := range r.Services {

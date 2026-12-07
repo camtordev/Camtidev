@@ -57,8 +57,38 @@ func draftRailpack(rep Report, project string) (recipe.Recipe, error) {
 	if rep.Mail {
 		rc.Services = append(rc.Services, sandbox.MailCatcher())
 	}
+	addGateway(&rc, rep)
 	rc.Normalize()
 	return rc, nil
+}
+
+// apiPrefix is the path prefix the gateway sends to the backend.
+const apiPrefix = "/api"
+
+// addGateway adds the gateway when the project has a frontend with an API variable and a backend: the
+// frontend is built with an empty API URL (same origin) and the gateway sends /api to the backend, so the
+// browser needs no CORS (RP-03, HU-EJE-08).
+func addGateway(rc *recipe.Recipe, rep Report) {
+	front, back := -1, -1
+	for i, c := range rep.Components {
+		switch {
+		case front < 0 && isFrontend(c) && c.APIVar != "":
+			front = i
+		case back < 0 && !isFrontend(c) && c.Language != "static":
+			back = i
+		}
+	}
+	if front < 0 || back < 0 {
+		return
+	}
+	f, b := rc.Components[front], rc.Components[back]
+	if f.BuildEnv == nil {
+		f.BuildEnv = map[string]string{}
+	}
+	f.BuildEnv[rep.Components[front].APIVar] = ""
+	rc.Components[front] = f
+	rc.Gateway = &recipe.Gateway{Image: sandbox.GatewayImage, Port: sandbox.GatewayPort, Default: f.Name,
+		Routes: []recipe.Route{{Prefix: apiPrefix, Component: b.Name}}}
 }
 
 func componentName(path string) string {

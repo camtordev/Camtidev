@@ -27,6 +27,7 @@ type composeService struct {
 	Command     any                   `yaml:"command,omitempty"`
 	Environment map[string]string     `yaml:"environment,omitempty"`
 	Ports       any                   `yaml:"ports,omitempty"`
+	Volumes     []string              `yaml:"volumes,omitempty"`
 	Labels      map[string]string     `yaml:"labels,omitempty"`
 	DependsOn   map[string]dependency `yaml:"depends_on,omitempty"`
 	Healthcheck *healthcheck          `yaml:"healthcheck,omitempty"`
@@ -74,6 +75,9 @@ func RenderRecipe(project, runID string, rc recipe.Recipe, env map[string]map[st
 			svc.Command = []string{"sh", "-c", c.Command}
 		}
 		cf.Services[c.Name] = svc
+	}
+	if rc.Gateway != nil {
+		cf.Services[recipe.GatewayName] = gatewayService(*rc.Gateway, rc.Components, labels)
 	}
 	out, err := yaml.Marshal(cf)
 	if err != nil {

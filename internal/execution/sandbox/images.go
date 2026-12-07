@@ -24,7 +24,14 @@ const (
 const (
 	imageMySQL    = "mysql:8.4@sha256:a0225d1ea6631c8bc2385dc4c2faba17bbf1834ecf369e1659a9a382bd8d5dd7"
 	imagePostgres = "postgres:17-alpine@sha256:266d3c257594e195b309ae9d1805e54c788f1d7b375f56bf6c367aac6c917e7b"
+	imageCaddy    = "caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d"
 	imageMailpit  = "axllent/mailpit:v1.27@sha256:e22dce5b36f93c77082e204a3942fb6b283b7896e057458400a4c88344c3df68"
+)
+
+// GatewayImage is the reverse proxy of the gateway (HU-EJE-08) and GatewayPort the port it listens on.
+const (
+	GatewayImage = imageCaddy
+	GatewayPort  = 80
 )
 
 // Database engines the sandbox can start.

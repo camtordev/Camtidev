@@ -155,3 +155,22 @@ verificación de salud (HU-EJE-06). Cableado en `camtidev generate` (etapas `ing
   hay que confirmarlo en una máquina con red normal.
 - Pruebas: 3 U en `internal/execution/sandbox/ready_test.go`.
 
+## HU-EJE-08: frontend con mismo origen (Paso 0) — en curso
+
+Hecho (todo con pruebas U en verde):
+- Receta: sección `gateway` (imagen por digest, puerto, componente por defecto y rutas por prefijo), en el esquema
+  y sus dos copias. Con gateway, la entrada web de la receta es el servicio `gateway`.
+- Detección: la variable de API de un frontend (`VITE_*`, `REACT_APP_*`, `NEXT_PUBLIC_*`, `VUE_APP_*` con API, URL,
+  BASE, HOST o ENDPOINT) sale de su `.env.example`.
+- Borrador: frontend con variable de API y un backend → el frontend se compila con esa variable **vacía** (mismo
+  origen) y el gateway (Caddy 2.10, digest fijado) envía `/api` al backend y lo demás al frontend; sin CORS.
+- Sandbox: genera el `Caddyfile` en el directorio de trabajo y el servicio del gateway en el compose.
+
+Pendiente:
+- **Sin verificar con un sistema real:** que Railpack y BuildKit entreguen la variable vacía al build de Vite
+  (si la descartaran, el bundle quedaría con `undefined/api/...`). Falta una prueba I con un fixture
+  frontend + backend que se construya sin Maven (por ejemplo, backend Node).
+- T-EJE-08.1, 08.2 (con navegador) y 08.3 (URL fija en el código: reemplazo en los archivos compilados y aviso en
+  `execution/pending.json`).
+- Las dos pruebas de F-RS de CI requieren Maven (BL-002): confirmarlas en una máquina con red normal.
+
