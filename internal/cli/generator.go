@@ -8,6 +8,9 @@ import (
 	"os"
 	"time"
 
+	"github.com/camtordev/bunji/internal/analysis"
+	"github.com/camtordev/bunji/internal/analysis/stack"
+
 	"github.com/camtordev/bunji/internal/config"
 	"github.com/camtordev/bunji/internal/execution"
 	"github.com/camtordev/bunji/internal/explore"
@@ -60,6 +63,8 @@ type GeneratorDeps struct {
 	// ScratchRoot holds the temporary directories of the ingest; the generate command sweeps the ones an
 	// interrupted run left behind. Empty skips the sweep.
 	ScratchRoot string
+	// Detector finds the stack of the project for the analysis stage; defaults to the embedded rules.
+	Detector analysis.Detector
 	// CacheDir returns the user cache folder; defaults to os.UserCacheDir.
 	CacheDir func() (string, error)
 	// Clock stamps run.json; defaults to the system clock.
@@ -91,6 +96,11 @@ var _ Generator = (*LocalGenerator)(nil)
 func NewGenerator(deps GeneratorDeps) *LocalGenerator {
 	if deps.CacheDir == nil {
 		deps.CacheDir = os.UserCacheDir
+	}
+	if deps.Detector == nil {
+		if d, err := stack.NewEmbedded(); err == nil { // the rules are embedded and tested: it cannot fail
+			deps.Detector = d
+		}
 	}
 	if deps.Clock == nil {
 		deps.Clock = pipeline.SystemClock{}
@@ -150,6 +160,9 @@ func (g *LocalGenerator) stages(req GenerateRequest, src ingest.Source, id inges
 	stages := []pipeline.Stage{ingest.NewStage(g.deps.Ingestor, src, id)}
 	if g.deps.Runner == nil {
 		return stages, nil
+	}
+	if g.deps.Detector != nil {
+		stages = append(stages, analysis.NewStage(g.deps.Detector))
 	}
 	exec := execution.NewStage(g.deps.Runner, execution.StageOptions{Env: req.Config.Env, Asker: req.Asker})
 	stages = append(stages, exec)

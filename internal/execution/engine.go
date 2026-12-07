@@ -10,6 +10,8 @@ import (
 	"path/filepath"
 	"sync"
 
+	"github.com/camtordev/bunji/internal/analysis"
+
 	"github.com/camtordev/bunji/internal/execution/cascade"
 	"github.com/camtordev/bunji/internal/execution/recipe"
 	"github.com/camtordev/bunji/internal/execution/sandbox"
@@ -61,7 +63,11 @@ func (e *Engine) Prepare(ctx context.Context, p Project) (*Plan, error) {
 	}
 	c := cascade.Cascade{Launcher: e.sandbox, Asker: p.Asker, Repairer: e.deps.Repairer,
 		MaxRepairs: e.deps.MaxRepairs, Logger: e.deps.Logger}
-	res, runErr := c.Run(ctx, cascade.Input{Target: e.target(p), Key: p.Key, LockHash: lock, Previous: previous})
+	in := cascade.Input{Target: e.target(p), Key: p.Key, LockHash: lock, Previous: previous}
+	if rep, err := analysis.ReadStack(p.StackPath); p.StackPath != "" && err == nil {
+		in.Stack = &rep
+	}
+	res, runErr := c.Run(ctx, in)
 	if err := writeJSON(filepath.Join(p.WorkDir, ReportFile), res); err != nil {
 		return nil, errors.Join(runErr, err)
 	}

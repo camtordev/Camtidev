@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"maps"
 
+	"github.com/camtordev/bunji/internal/analysis"
 	"github.com/camtordev/bunji/internal/execution/recipe"
 	"github.com/camtordev/bunji/internal/execution/sandbox"
 )
@@ -38,6 +39,8 @@ type Cascade struct {
 	Launcher Launcher
 	// Asker answers questions; nil means NonInteractive.
 	Asker Asker
+	// Detector reads the stack of the project; nil uses the embedded rules (HU-ANA-01).
+	Detector analysis.Detector
 	// Repairer is the repair agent; nil skips it.
 	Repairer Repairer
 	// MaxRepairs limits the repair iterations.
@@ -56,6 +59,8 @@ type Input struct {
 	LockHash string
 	// Previous is a recipe saved earlier or edited by the dev; nil when there is none.
 	Previous *recipe.Recipe
+	// Stack is the stack found by the analysis stage; nil makes the cascade detect it itself.
+	Stack *analysis.StackReport
 }
 
 // Attempt records one step of the cascade.
@@ -99,7 +104,7 @@ func (c Cascade) Run(ctx context.Context, in Input) (*Result, error) {
 			}
 		}
 	}
-	rep, err := Detect(in.Target.SrcDir)
+	rep, err := c.report(ctx, in)
 	if err != nil {
 		return res, fmt.Errorf("cascade: detect stack: %w", err)
 	}
@@ -198,4 +203,20 @@ func (c Cascade) asker() Asker {
 		return NonInteractive{}
 	}
 	return c.Asker
+}
+
+// detect reads the stack with the injected Detector, or the embedded rules when there is none.
+func (c Cascade) detect(ctx context.Context, dir string) (Report, error) {
+	if c.Detector == nil {
+		return Detect(dir)
+	}
+	return detectWith(ctx, c.Detector, dir)
+}
+
+// report is the stack of the run: the one the analysis stage found, or a fresh detection.
+func (c Cascade) report(ctx context.Context, in Input) (Report, error) {
+	if in.Stack != nil {
+		return fromStack(in.Target.SrcDir, *in.Stack), nil
+	}
+	return c.detect(ctx, in.Target.SrcDir)
 }

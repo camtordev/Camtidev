@@ -148,7 +148,7 @@ Nota: `git archive` omite archivos `export-ignore` de `.gitattributes`.
 
 | HU | Estado | Pruebas |
 | --- | --- | --- |
-| HU-ANA-01 Detección de stack | **Mínima** dentro de `internal/execution/cascade` (no es la historia) | ❌ 01.1–01.4 |
+| HU-ANA-01 Detección de stack | Hecha (`internal/analysis/stack`, reglas en `adapters/stack`) | ✅ 01.1–01.4 |
 | HU-ANA-02 Introspección | Pendiente | ❌ 02.1–02.3 |
 | HU-ANA-03 OpenAPI | Pendiente | ❌ 03.1–03.3 |
 | HU-ANA-04 tree-sitter | Pendiente (cgo; `tree-sitter/go-tree-sitter`) | ❌ 04.1a, 04.1b, 04.2, 04.3 |

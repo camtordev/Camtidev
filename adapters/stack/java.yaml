@@ -1,0 +1,70 @@
+rules:
+  - id: spring-boot-maven
+    language: java
+    framework: spring
+    kind: backend
+    priority: 100
+    manifest: pom.xml
+    contains: spring-boot
+    package_manager: maven
+    version:
+      file: pom.xml
+      regex: ['spring-boot-starter-parent</artifactId>\s*<version>([^<]+)</version>']
+    port_from:
+      file: src/main/resources/application.properties
+      regex: '(?m)^\s*server\.port\s*[=:]\s*(?:\$\{PORT:)?(\d{2,5})'
+    port: 8080
+  - id: spring-boot-gradle
+    language: java
+    framework: spring
+    kind: backend
+    priority: 100
+    manifest: build.gradle
+    contains: spring-boot
+    package_manager: gradle
+    version:
+      file: build.gradle
+      regex: ['org\.springframework\.boot[''"]\)?\s*version\s*[''"]([^''"]+)[''"]']
+    port_from:
+      file: src/main/resources/application.properties
+      regex: '(?m)^\s*server\.port\s*[=:]\s*(?:\$\{PORT:)?(\d{2,5})'
+    port: 8080
+  - id: spring-boot-gradle-kts
+    language: java
+    framework: spring
+    kind: backend
+    priority: 100
+    manifest: build.gradle.kts
+    contains: spring-boot
+    package_manager: gradle
+    version:
+      file: build.gradle.kts
+      regex: ['org\.springframework\.boot"\)\s*version\s*"([^"]+)"']
+    port_from:
+      file: src/main/resources/application.properties
+      regex: '(?m)^\s*server\.port\s*[=:]\s*(?:\$\{PORT:)?(\d{2,5})'
+    port: 8080
+  - id: java-maven
+    language: java
+    framework: ""
+    kind: backend
+    priority: 10
+    manifest: pom.xml
+    package_manager: maven
+    port: 8080
+  - id: java-gradle
+    language: java
+    framework: ""
+    kind: backend
+    priority: 10
+    manifest: build.gradle
+    package_manager: gradle
+    port: 8080
+  - id: java-gradle-kts
+    language: java
+    framework: ""
+    kind: backend
+    priority: 10
+    manifest: build.gradle.kts
+    package_manager: gradle
+    port: 8080

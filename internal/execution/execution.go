@@ -42,6 +42,9 @@ type Project struct {
 	SrcDir string
 	// WorkDir receives the recipe, the report, generated files and logs.
 	WorkDir string
+	// StackPath is the stack.json of the analysis stage; empty, or a missing file, makes the cascade detect the
+	// stack itself.
+	StackPath string
 	// RecipePath is a recipe edited or saved by the dev; empty means SrcDir/.bunji/recipe.yml.
 	RecipePath string
 	// Env holds the non-secret variables of config.yml.

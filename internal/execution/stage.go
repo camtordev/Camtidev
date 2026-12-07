@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"sync"
 
+	"github.com/camtordev/bunji/internal/analysis"
+
 	"github.com/camtordev/bunji/internal/execution/recipe"
 	"github.com/camtordev/bunji/internal/ingest"
 	"github.com/camtordev/bunji/internal/pipeline"
@@ -59,7 +61,7 @@ func (s *Stage) Name() string { return StageName }
 
 // Inputs returns the isolated copy of the source.
 func (s *Stage) Inputs() []pipeline.ArtifactRef {
-	return []pipeline.ArtifactRef{ingest.SourceArtifact()}
+	return []pipeline.ArtifactRef{ingest.SourceArtifact(), analysis.StackArtifact()}
 }
 
 // Outputs returns recipe.yml, system.json, report.json and pending.json.
@@ -72,6 +74,7 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	src := env.InputPath(ingest.SourceArtifact())
 	plan, err := s.runner.Prepare(ctx, Project{
 		Key: env.Workspace.AnalysisKey(), SrcDir: src, WorkDir: env.Dir,
+		StackPath:  env.InputPath(analysis.StackArtifact()),
 		RecipePath: filepath.Join(src, ".bunji", recipe.FileName), Env: s.opts.Env, Asker: s.opts.Asker,
 	})
 	if err != nil {

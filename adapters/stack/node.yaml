@@ -1,0 +1,95 @@
+# Node projects: the framework is a dependency of package.json. "variants" name the build tool of a frontend; the
+# language becomes typescript when tsconfig.json is next to the manifest.
+rules:
+  - id: next
+    language: javascript
+    framework: next
+    kind: frontend
+    priority: 100
+    manifest: package.json
+    contains: '"next"'
+    version: {file: package.json, json: [dependencies.next, devDependencies.next]}
+    port: 8080
+  - id: nest
+    language: javascript
+    framework: nest
+    kind: backend
+    priority: 95
+    manifest: package.json
+    contains: '"@nestjs/core"'
+    version: {file: package.json, json: [dependencies.@nestjs/core]}
+    port: 3000
+  - id: angular
+    language: javascript
+    framework: angular
+    kind: frontend
+    priority: 90
+    manifest: package.json
+    contains: '"@angular/core"'
+    version: {file: package.json, json: [dependencies.@angular/core]}
+    port: 8080
+  - id: react
+    language: javascript
+    framework: react
+    kind: frontend
+    priority: 90
+    manifest: package.json
+    contains: '"react"'
+    variants:
+      - {contains: '"react-scripts"', name: create-react-app}
+      - {contains: '"vite"', name: vite}
+    version: {file: package.json, json: [dependencies.react, devDependencies.react]}
+    port: 8080
+  - id: vue
+    language: javascript
+    framework: vue
+    kind: frontend
+    priority: 90
+    manifest: package.json
+    contains: '"vue"'
+    variants:
+      - {contains: '"vite"', name: vite}
+    version: {file: package.json, json: [dependencies.vue, devDependencies.vue]}
+    port: 8080
+  - id: vite
+    language: javascript
+    framework: vite
+    kind: frontend
+    priority: 80
+    manifest: package.json
+    contains: '"vite"'
+    version: {file: package.json, json: [devDependencies.vite, dependencies.vite]}
+    port: 8080
+  - id: express
+    language: javascript
+    framework: express
+    kind: backend
+    priority: 70
+    manifest: package.json
+    contains: '"express"'
+    version: {file: package.json, json: [dependencies.express]}
+    port: 3000
+  - id: fastify
+    language: javascript
+    framework: fastify
+    kind: backend
+    priority: 70
+    manifest: package.json
+    contains: '"fastify"'
+    version: {file: package.json, json: [dependencies.fastify]}
+    port: 3000
+  - id: node
+    language: javascript
+    framework: ""
+    kind: backend
+    priority: 10
+    manifest: package.json
+    port: 3000
+language_if:
+  - {file: tsconfig.json, language: typescript}
+package_managers:
+  - {lockfile: pnpm-lock.yaml, name: pnpm}
+  - {lockfile: yarn.lock, name: yarn}
+  - {lockfile: bun.lockb, name: bun}
+  - {lockfile: package-lock.json, name: npm}
+default_package_manager: npm

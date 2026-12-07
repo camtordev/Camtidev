@@ -1263,8 +1263,8 @@ código distinta del comportamiento (T-EXP-03.3).
 | Hito | Historias pendientes |
 | --- | --- |
 | Paso 0 | ☐ CI verde · ☐ reanudación · ☐ BL-003 · ☐ pruebas E |
-| H2 | ☐ HU-CLI-01 · ☑ HU-CLI-02 · ☑ HU-ING-02 · ☐ HU-ING-04 · ☐ T-CLI-04.1 |
-| H4 | ☐ HU-ANA-01 · ☐ 02 · ☐ 03 · ☐ 04 · ☐ 05 · ☐ 06 |
+| H2 | ☑ HU-CLI-01 · ☑ HU-CLI-02 · ☑ HU-ING-02 · ☑ HU-ING-04 · ☐ T-CLI-04.1 |
+| H4 | ☑ HU-ANA-01 · ☐ 02 · ☐ 03 · ☐ 04 · ☐ 05 · ☐ 06 |
 | H5 | ☐ HU-EJE-03 · ☐ 07 · ☐ 08 · ☐ 09 · ☐ HU-DAT-01 · ☐ 03 · ☐ 05 · ☐ HU-SIM-01 · ☐ 02 · ☐ 03 · ☐ 04 · ☐ 05 |
 | H6 | ☐ HU-EXP-02 · ☐ 03 · ☐ 04 · ☐ 07 · ☐ 08 · ☐ F-INJ · ☐ diferidas T-ORQ, T-OBS-01.1, T-CLI-05.2 · ☐ comparación del modelo de F-LAR |
 | H7 | ☐ HU-REV-01 · ☐ 02 · ☐ 03 · ☐ 04 · ☐ 05 · ☐ HU-EMP-01 · ☐ 02 · ☐ 03 · ☐ 04 · ☐ 05 |

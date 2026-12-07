@@ -1,0 +1,170 @@
+package stack_test
+
+import (
+	"context"
+	"os"
+	"path/filepath"
+	"testing"
+	"testing/fstest"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/camtordev/bunji/internal/analysis"
+	"github.com/camtordev/bunji/internal/analysis/stack"
+)
+
+func fixture(name string) string {
+	return filepath.Join("..", "..", "..", "testdata", "fixtures", name)
+}
+
+func detect(t *testing.T, dir string) analysis.StackReport {
+	t.Helper()
+	d, err := stack.NewEmbedded()
+	require.NoError(t, err)
+	rep, err := d.DetectStack(context.Background(), dir)
+	require.NoError(t, err)
+	return rep
+}
+
+func project(t *testing.T, files map[string]string) string {
+	t.Helper()
+	dir := t.TempDir()
+	for rel, content := range files {
+		p := filepath.Join(dir, filepath.FromSlash(rel))
+		require.NoError(t, os.MkdirAll(filepath.Dir(p), 0o750))
+		require.NoError(t, os.WriteFile(p, []byte(content), 0o600))
+	}
+	return dir
+}
+
+// TestANA01_1_ComponentsOfFRS covers T-ANA-01.1 (CA-ANA-01.1): F-RS has a React frontend with npm and a Spring
+// backend with Maven, each with its folder, language and version.
+func TestANA01_1_ComponentsOfFRS(t *testing.T) {
+	rep := detect(t, fixture("f-rs"))
+
+	require.Len(t, rep.Components, 2)
+	front, back := rep.Components[0], rep.Components[1]
+	assert.Equal(t, "frontend", front.Path)
+	assert.Equal(t, "javascript", front.Language)
+	assert.Equal(t, "react", front.Framework)
+	assert.Equal(t, "vite", front.Variant)
+	assert.Equal(t, "npm", front.PackageManager)
+	assert.NotEmpty(t, front.Version)
+	assert.Equal(t, "backend", back.Path)
+	assert.Equal(t, "java", back.Language)
+	assert.Equal(t, "spring", back.Framework)
+	assert.Equal(t, "maven", back.PackageManager)
+	assert.NotEmpty(t, back.Version)
+	assert.Equal(t, 8080, back.Port)
+}
+
+// TestANA01_2_DatabaseEngines covers T-ANA-01.2 (CA-ANA-01.2).
+func TestANA01_2_DatabaseEngines(t *testing.T) {
+	lar := detect(t, fixture("f-lar"))
+	rs := detect(t, fixture("f-rs"))
+
+	require.Len(t, lar.Databases, 1)
+	assert.Equal(t, "mysql", lar.Databases[0].Engine)
+	require.Len(t, rs.Databases, 1)
+	assert.Equal(t, "postgresql", rs.Databases[0].Engine)
+}
+
+// TestANA01_3_EveryTechnologyPointsToAnExistingFile covers T-ANA-01.3 (CA-ANA-01.3).
+func TestANA01_3_EveryTechnologyPointsToAnExistingFile(t *testing.T) {
+	for _, name := range []string{"f-lar", "f-rs", "f-unk"} {
+		root := fixture(name)
+		rep := detect(t, root)
+		require.NotEmpty(t, rep.Components, name)
+		for _, c := range rep.Components {
+			assert.FileExists(t, filepath.Join(root, filepath.FromSlash(c.Evidence)), "%s component %s", name, c.Path)
+		}
+		for _, db := range rep.Databases {
+			assert.FileExists(t, filepath.Join(root, filepath.FromSlash(db.Evidence)), "%s database %s", name,
+				db.Engine)
+		}
+	}
+	lar := detect(t, fixture("f-lar"))
+	assert.Equal(t, "composer.json", lar.Components[0].Evidence)
+	assert.Equal(t, "laravel", lar.Components[0].Framework)
+	assert.Equal(t, "composer", lar.Components[0].PackageManager)
+}
+
+// TestANA01_4_UnknownTechnologyIsNotGuessed covers T-ANA-01.4 (CA-ANA-01.4): F-UNK is marked unknown and the
+// report suggests declaring it in the configuration file.
+func TestANA01_4_UnknownTechnologyIsNotGuessed(t *testing.T) {
+	rep := detect(t, fixture("f-unk"))
+
+	require.Len(t, rep.Components, 1)
+	assert.Equal(t, analysis.FrameworkUnknown, rep.Components[0].Framework)
+	assert.Equal(t, "ruby", rep.Components[0].Language)
+	require.Len(t, rep.Unknown, 1)
+	assert.Contains(t, rep.Unknown[0].Suggestion, ".bunji/config.yml")
+	assert.Equal(t, "Gemfile", rep.Unknown[0].Evidence)
+}
+
+// TestANA01_Rules checks details of the rules: priorities, TypeScript, lockfiles, ports, containers and hints.
+func TestANA01_Rules(t *testing.T) {
+	t.Run("laravel with a vite package.json is one php component", func(t *testing.T) {
+		rep := detect(t, project(t, map[string]string{
+			"composer.json":          `{"require":{"laravel/framework":"^13.0"}}`,
+			"package.json":           `{"devDependencies":{"vite":"7"}}`,
+			".env.example":           "DB_CONNECTION=pgsql\nMAIL_MAILER=smtp\n",
+			"vendor/x/composer.json": `{}`,
+		}))
+		require.Len(t, rep.Components, 1)
+		assert.Equal(t, "laravel", rep.Components[0].Framework)
+		assert.Equal(t, "13.0", rep.Components[0].Version)
+		assert.Equal(t, "postgresql", rep.Databases[0].Engine)
+		assert.True(t, rep.Mail)
+	})
+	t.Run("typescript, pnpm and the port of the code", func(t *testing.T) {
+		rep := detect(t, project(t, map[string]string{
+			"api/package.json":   `{"dependencies":{"express":"4.19.2"}}`,
+			"api/tsconfig.json":  `{}`,
+			"api/pnpm-lock.yaml": "",
+			"api/src/server.ts": "app.listen(process.env.PORT ?? 4100)\n" +
+				"const u = process.env.DB_URL ?? 'http://localhost:7200/x'\n",
+		}))
+		require.Len(t, rep.Components, 1)
+		c := rep.Components[0]
+		assert.Equal(t, "typescript", c.Language)
+		assert.Equal(t, "pnpm", c.PackageManager)
+		assert.Equal(t, 4100, c.Port)
+		assert.Equal(t, "4.19.2", c.Version)
+		require.Len(t, rep.ServiceHints, 1)
+		assert.Equal(t, "DB_URL", rep.ServiceHints[0].Variable)
+	})
+	t.Run("spring port and compose files", func(t *testing.T) {
+		rep := detect(t, project(t, map[string]string{
+			"pom.xml": "<parent><artifactId>spring-boot-starter-parent</artifactId><version>3.5.1</version></parent>",
+			"src/main/resources/application.properties": "server.port=${PORT:8081}\n",
+			"compose.yaml":                    "services:\n  db:\n    image: mariadb:11\n",
+			".devcontainer/devcontainer.json": `{"dockerComposeFile": "docker-compose.yml"}`,
+		}))
+		assert.Equal(t, 8081, rep.Components[0].Port)
+		assert.Equal(t, "3.5.1", rep.Components[0].Version)
+		assert.Equal(t, "mysql", rep.Databases[0].Engine)
+		assert.Equal(t, []analysis.Container{{Kind: "compose", File: "compose.yaml"},
+			{Kind: "devcontainer", File: ".devcontainer/docker-compose.yml"}}, rep.Containers)
+	})
+	t.Run("a static site in the root", func(t *testing.T) {
+		rep := detect(t, project(t, map[string]string{"index.html": "<html></html>"}))
+		require.Len(t, rep.Components, 1)
+		assert.Equal(t, "static", rep.Components[0].Language)
+		assert.Equal(t, analysis.KindFrontend, rep.Components[0].Kind)
+	})
+}
+
+// TestANA01_RuleFilesAreValidated checks that a broken rule file is an error that names the file.
+func TestANA01_RuleFilesAreValidated(t *testing.T) {
+	for name, content := range map[string]string{
+		"unknown field":    "rules:\n  - {id: x, language: php, kind: backend, manifest: a, bogus: 1}\n",
+		"missing manifest": "rules:\n  - {id: x, language: php, kind: backend}\n",
+		"bad regex":        "rules:\n  - {id: x, language: php, kind: backend, manifest: a, contains_regex: '('}\n",
+	} {
+		_, err := stack.New(fstest.MapFS{"stack/bad.yaml": {Data: []byte(content)}})
+		require.Error(t, err, name)
+		assert.Contains(t, err.Error(), "bad.yaml", name)
+	}
+}

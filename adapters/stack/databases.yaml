@@ -1,0 +1,33 @@
+# Database engines. A signal is a file (by base name) and a text or regular expression in it; the evidence of
+# the engine is that file.
+databases:
+  - engine: postgresql
+    signals:
+      - {file: package.json, contains: ['"pg"', '"pg-promise"', '"postgres"']}
+      - {file: [pom.xml, build.gradle, build.gradle.kts], contains: ['<artifactId>postgresql</artifactId>', 'org.postgresql', 'jdbc:postgresql']}
+      - {file: [application.properties, application.yml, application.yaml], contains: ['jdbc:postgresql']}
+      - {file: composer.json, contains: ['"ext-pdo_pgsql"', '"ext-pgsql"']}
+      - {file: [requirements.txt], regex: '(?mi)^(psycopg2|psycopg|asyncpg)\b'}
+      - {file: .env.example, regex: '(?m)^DB_CONNECTION=(pgsql|postgres|postgresql)\s*$'}
+      - {file: [docker-compose.yml, docker-compose.yaml, compose.yml, compose.yaml], regex: '(?m)image:\s*["'']?(?:[\w.-]+/)*postgres'}
+  - engine: mysql
+    signals:
+      - {file: package.json, contains: ['"mysql2"', '"mysql"']}
+      - {file: [pom.xml, build.gradle, build.gradle.kts], contains: ['mysql-connector', 'mariadb-java-client']}
+      - {file: [application.properties, application.yml, application.yaml], contains: ['jdbc:mysql', 'jdbc:mariadb']}
+      - {file: composer.json, contains: ['"ext-pdo_mysql"', '"ext-mysqli"']}
+      - {file: [requirements.txt], regex: '(?mi)^(mysqlclient|pymysql)\b'}
+      - {file: .env.example, regex: '(?m)^DB_CONNECTION=(mysql|mariadb)\s*$'}
+      - {file: [docker-compose.yml, docker-compose.yaml, compose.yml, compose.yaml], regex: '(?m)image:\s*["'']?(?:[\w.-]+/)*(mysql|mariadb)'}
+  - engine: sqlite
+    signals:
+      - {file: .env.example, regex: '(?m)^DB_CONNECTION=sqlite\s*$'}
+      - {file: package.json, contains: ['"better-sqlite3"', '"sqlite3"']}
+  - engine: mongodb
+    signals:
+      - {file: package.json, contains: ['"mongodb"', '"mongoose"']}
+      - {file: [docker-compose.yml, docker-compose.yaml, compose.yml, compose.yaml], regex: '(?m)image:\s*["'']?(?:[\w.-]+/)*mongo'}
+  - engine: sqlserver
+    signals:
+      - {file: .env.example, regex: '(?m)^DB_CONNECTION=sqlsrv\s*$'}
+      - {file: [pom.xml, build.gradle, build.gradle.kts], contains: ['mssql-jdbc']}
