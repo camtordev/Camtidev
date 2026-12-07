@@ -58,6 +58,8 @@ type Input struct {
 	// Commands are the seed commands of config.yml; when present they replace the detected ones
 	// (CA-DAT-02.2).
 	Commands []string
+	// Database is the database service of the sandbox; nil skips reading the schema.
+	Database *Database
 	// Roles are the roles of config.yml with their users.
 	Roles []Role
 	// Answers are the saved answers of the recipe, e.g. seed.continue.
@@ -91,7 +93,9 @@ type Report struct {
 	Continued bool                 `json:"continued"`
 	Questions []execution.Question `json:"questions,omitempty"`
 	Users     []UserRecord         `json:"users"`
-	Warnings  []string             `json:"warnings,omitempty"`
+	// Schema is the schema of the sandbox database after the migrations; nil when it could not be read.
+	Schema   *Schema  `json:"-"`
+	Warnings []string `json:"warnings,omitempty"`
 }
 
 // Seeder prepares the data of the sandbox.

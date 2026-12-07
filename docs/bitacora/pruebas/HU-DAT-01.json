@@ -1,0 +1,26 @@
+[
+  {
+    "id": "T-DAT-01.1",
+    "ca": "01.1",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestDAT01_1_SchemaIsReadAfterTheMigrations: tras migrar se lee el esquema de la base del sandbox (tablas y columnas con tipo, nulabilidad y clave primaria) y se guarda en schema.json. La I TestDAT01_1_SchemaIsTheOneOfTheMigrations (F-LAR) está escrita; falta correrla (BL-001)"
+  },
+  {
+    "id": "T-DAT-01.2",
+    "ca": "01.2",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestDAT01_2_FailedMigrationNamesTheMigration: una migración que falla detiene la etapa con *MigrationError que nombra 2026_01_01_000000_create_customers_table; no se ofrece continuar. La I TestDAT01_2_BrokenMigrationIsReportedByName está escrita; falta correrla"
+  },
+  {
+    "id": "T-DAT-01.3",
+    "ca": "01.3",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestDAT01_3_ExternalDatabaseIsIgnored: DB_HOST, DB_DATABASE, DB_USERNAME, DB_PASSWORD y DATABASE_URL externos, venga de .env.example, config.yml o la receta, quedan reemplazados por los de la base del sandbox. La I TestDAT01_3_ExternalDatabaseHostIsIgnored está escrita; falta correrla"
+  }
+]

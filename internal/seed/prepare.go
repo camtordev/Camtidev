@@ -29,6 +29,13 @@ func (p *Preparer) Prepare(ctx context.Context, in Input) (*Report, error) {
 	} else if known {
 		commands = ad.commands(in.SrcDir)
 	}
+	// The migrations come first and are replaced, like the seeders, by the commands of config.yml (CA-DAT-02.2).
+	if len(in.Commands) == 0 && known && ad.migrate != "" {
+		if err := p.migrate(ctx, in, ad, rep); err != nil {
+			return rep, err
+		}
+		p.readSchema(ctx, in, rep)
+	}
 	if err := p.runCommands(ctx, in, commands, rep); err != nil {
 		return rep, err
 	}
@@ -139,4 +146,18 @@ func lastLine(out string, err error) string {
 		return err.Error()
 	}
 	return ""
+}
+
+// readSchema keeps the schema the migrations left; failing to read it is a warning, not a stop.
+func (p *Preparer) readSchema(ctx context.Context, in Input, rep *Report) {
+	if in.Database == nil {
+		return
+	}
+	s, err := introspect(ctx, in.System, *in.Database)
+	if err != nil {
+		p.deps.Logger.WarnContext(ctx, "schema not read", "error", err)
+		rep.Warnings = append(rep.Warnings, err.Error())
+		return
+	}
+	rep.Schema = &s
 }

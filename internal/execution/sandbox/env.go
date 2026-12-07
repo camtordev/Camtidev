@@ -47,7 +47,8 @@ type Env struct {
 
 // GenerateEnv builds the environment of a component from .env.example: sandbox database
 // credentials, new application keys from random (crypto/rand in production) and mail pointing to the
-// catcher (CA-EJE-06.1). Variables of config.yml and of the recipe win.
+// catcher (CA-EJE-06.1). Variables of config.yml and of the recipe win, except the connection to the database,
+// which is always the sandbox one (CA-DAT-01.3).
 func GenerateEnv(in EnvInput, random io.Reader) (Env, error) {
 	vars := map[string]string{}
 	for _, v := range in.Example {
@@ -58,9 +59,6 @@ func GenerateEnv(in EnvInput, random io.Reader) (Env, error) {
 	if err != nil {
 		return Env{}, err
 	}
-	if db, ok := serviceOf(in.Recipe, recipe.KindDatabase); ok {
-		databaseVars(vars, db, in.Language)
-	}
 	if _, ok := serviceOf(in.Recipe, recipe.KindMail); ok {
 		mailVars(vars, in.Language)
 	}
@@ -69,6 +67,11 @@ func GenerateEnv(in EnvInput, random io.Reader) (Env, error) {
 	}
 	maps.Copy(vars, in.Config)
 	maps.Copy(vars, in.Component)
+	// The connection to the database is forced last: nothing in the project, in config.yml or in the recipe may
+	// point the application to another database (CA-DAT-01.3).
+	if db, ok := serviceOf(in.Recipe, recipe.KindDatabase); ok {
+		databaseVars(vars, db, in.Language)
+	}
 	for _, k := range slices.Sorted(maps.Keys(vars)) {
 		if vars[k] == "" {
 			env.Missing = append(env.Missing, k)

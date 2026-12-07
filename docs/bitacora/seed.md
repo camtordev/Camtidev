@@ -63,3 +63,33 @@ Datos sintéticos (HU-DAT-03) y plantilla clonable (HU-DAT-05) quedan fuera del 
 ## Problemas encontrados
 
 - Ninguno propio del módulo; las pruebas I dependen de construir F-LAR (BL-001).
+
+# HU-DAT-01 · Esquema real y aislamiento de datos
+
+Pruebas U que pasan: T-DAT-01.1 (esquema leído tras migrar), T-DAT-01.2 (migración rota, con su nombre), T-DAT-01.3
+(base externa ignorada). Las pruebas I sobre F-LAR están escritas en `integration_schema_test.go` y se corren en una máquina
+con red normal (BL-001). Detalle en `pruebas/HU-DAT-01.json`.
+
+## Cambios
+
+- `seed/migrate.go`: la migración sale de la lista de comandos del adaptador (`adapter.migrate`, Laravel
+  `php artisan migrate --force`; Spring no ejecuta nada porque migra al arrancar). Si falla, `*MigrationError` (con
+  `errors.Is(err, ErrMigrationFailed)`) trae la migración que corría, sacada de la salida (`laravelMigration`), y la etapa se
+  detiene sin ofrecer continuar. Los comandos de `config.yml` siguen reemplazando lo detectado, migración incluida
+  (CA-DAT-02.2).
+- `seed/schema.go`: `Input.Database` (servicio y motor) permite leer `information_schema` desde el contenedor de la base
+  (`mysql` o `psql`) y guardar tablas y columnas (nombre, tipo, nulabilidad, clave primaria) en `Report.Schema` y en la salida
+  nueva `seed/schema.json`. Si no se puede leer, es una advertencia, no un corte. La etapa saca `Database` de la receta.
+- `execution/sandbox/env.go`: la conexión a la base del sandbox (`DB_*`, `DATABASE_URL`, `SPRING_DATASOURCE_*`) se aplica
+  después de `config.yml` y de las variables de la receta, así que nada del proyecto puede apuntar a otra base.
+
+## Decisiones
+
+- El esquema se lee con SQL en el contenedor de la base y no con el framework, para que sirva para cualquier stack.
+- El plan pedía `config.yml` para sobrescribir el comando de migración; se cubre con `seed.commands`, que ya reemplaza todo
+  lo detectado. No se agregó un campo nuevo.
+- Con un proyecto que usa la base del propio compose del dev (método compose) el entorno no se genera aquí; queda fuera.
+
+## Pendiente
+
+- Cablear `Input.Database` también cuando HU-DAT-03 y 05 consuman `schema.json`.

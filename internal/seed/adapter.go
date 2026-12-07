@@ -9,6 +9,11 @@ import (
 type adapter struct {
 	// commands returns the detected seed commands of the project at src.
 	commands func(src string) []string
+	// migrate runs the migrations of the framework on the sandbox database; empty when the framework applies them
+	// when it starts (Spring with Flyway or JPA).
+	migrate string
+	// migrationName finds, in the output of a failed migrate, the migration that was running.
+	migrationName func(out string) string
 	// userCommand creates or updates one user; the values arrive as BUNJI_* variables.
 	userCommand []string
 }
@@ -25,12 +30,13 @@ const laravelUser = `$u = \App\Models\User::query()->firstOrNew(['email' => gete
 // adapters by framework.
 var adapters = map[string]adapter{
 	"laravel": {
+		migrate:       "php artisan migrate --force",
+		migrationName: laravelMigration,
 		commands: func(src string) []string {
-			cmds := []string{"php artisan migrate --force"}
 			if exists(filepath.Join(src, "database", "seeders", "DatabaseSeeder.php")) {
-				cmds = append(cmds, "php artisan db:seed --force")
+				return []string{"php artisan db:seed --force"}
 			}
-			return cmds
+			return nil
 		},
 		userCommand: []string{"php", "artisan", "tinker", "--execute=" + laravelUser},
 	},

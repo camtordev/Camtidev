@@ -176,7 +176,7 @@ Docker se usa por CLI (`docker compose`, `docker buildx`), no con `moby/moby/cli
 
 | HU | Estado | Pruebas |
 | --- | --- | --- |
-| HU-DAT-01 Esquema real | Pendiente | ❌ 01.1–01.3 |
+| HU-DAT-01 Esquema real | Hecha (migración tipada, `seed/schema.json`, conexión a la base del sandbox forzada) | ✅ 01.1–01.3 en U; ☁ las I de F-LAR (escritas, no corridas) |
 | HU-DAT-02 Seeders y factories | Hecha | ☁ 02.1–02.3 (en el run #20 de CI el paquete `internal/seed` pasó) |
 | HU-DAT-03 Sintéticos | Pendiente (gofakeit, RP-05) | ❌ 03.1–03.5 (F-NOS no existe) |
 | HU-DAT-04 Usuarios por rol | Hecha | ☁ 04.1, ✅◐ 04.2 (A: login por la interfaz en f-demo; variantes F-LAR/F-RS ☁), ☁ 04.3 |
