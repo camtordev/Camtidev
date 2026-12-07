@@ -1,0 +1,34 @@
+[
+  {
+    "id": "T-DAT-05.1",
+    "ca": "05.1",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "SQLite: plantilla 0444; la I con PostgreSQL/MySQL (TestDAT05_PostgresTemplateAndClones, TestDAT05_MySQLDumpAndRestore) está escrita, falta correrla (Docker)"
+  },
+  {
+    "id": "T-DAT-05.2",
+    "ca": "05.2",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestDAT05_SQLiteTemplateIsReadOnlyAndClonesAreIndependent: dos clones independientes; I con motores reales escrita"
+  },
+  {
+    "id": "T-DAT-05.3",
+    "ca": "05.3",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestDAT05_3_SeedCloneMethodFollowsTheEngine y pruebas de dbclone por motor"
+  },
+  {
+    "id": "T-DAT-05.4",
+    "ca": "05.4",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestDAT05_3_4_MethodAndDurationOfEachCloneAreRecorded: 10 clones, 10 duraciones"
+  }
+]
