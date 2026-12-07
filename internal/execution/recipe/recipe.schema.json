@@ -133,6 +133,11 @@
       "description": "Answers of the dev in the assisted flow, by question ID (HU-EJE-04).",
       "type": "object",
       "additionalProperties": {"type": "string"}
+    },
+    "column_mapping": {
+      "description": "Generator chosen for each column of the schema that no rule recognizes, as table.column (HU-DAT-03).",
+      "type": "object",
+      "additionalProperties": {"type": "string"}
     }
   }
 }

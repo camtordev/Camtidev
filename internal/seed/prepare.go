@@ -39,6 +39,9 @@ func (p *Preparer) Prepare(ctx context.Context, in Input) (*Report, error) {
 	if err := p.runCommands(ctx, in, commands, rep); err != nil {
 		return rep, err
 	}
+	if err := p.synthesize(ctx, in, rep); err != nil {
+		return rep, err
+	}
 	return rep, p.createUsers(ctx, in, ad, known, rep)
 }
 

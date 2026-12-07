@@ -93,3 +93,38 @@ con red normal (BL-001). Detalle en `pruebas/HU-DAT-01.json`.
 ## Pendiente
 
 - Cablear `Input.Database` también cuando HU-DAT-03 y 05 consuman `schema.json`.
+
+## HU-DAT-03 — Datos sintéticos coherentes
+
+Estado: hecha con pruebas U; la I contra PostgreSQL real está escrita y falta correrla (Docker).
+
+### Paquete `internal/seed/synth`
+- `schema.go`, `queries.go`, `parse.go`: introspección de columnas, llaves foráneas, únicos y checks de PostgreSQL y MySQL
+  con el cliente del contenedor (`Runner.Query(sql)`); de los checks se entienden las listas de valores (`IN`, `= ANY`)
+  y las cotas inferiores (`>=`, `>`); cualquier otro check lo rechaza la base y el error se reporta.
+- `order.go`: orden de padres a hijos (Kahn con orden alfabético, determinista). Un ciclo se rompe con una FK que acepta
+  NULL (se inserta NULL y se completa con `UPDATE` al final); si ninguna acepta NULL, `ErrCycle`. Una autorreferencia no es ciclo.
+- `generators.go`, `words.go`: gofakeit con semilla (`gofakeit.New(seed)`), reglas por nombre (`email`, `name`/`nombre`,
+  `phone`/`telefono`, `amount`/`monto`/`price`, …) y por tipo; listas propias en español porque gofakeit no las tiene.
+  Fechas desde una época fija, así la misma semilla da lo mismo cualquier día. Sin NULL salvo ciclos.
+- `rows.go`: cada fila se valida contra únicos (clave primaria incluida) y se redibuja hasta 30 veces; desde el intento 10
+  los valores se vuelven distintos a propósito. Ids explícitos 1..N y, en PostgreSQL, `setval` de la secuencia.
+  FKs: se elige una fila padre al azar; si el padre ya tenía datos, se leen sus claves.
+- `mapping.go`: `Mapper` y `LLMMapper` (una sola llamada `Tier: Fast` por esquema con las columnas que ninguna regla reconoce;
+  solo se aceptan nombres del conjunto cerrado `Generators`; un fallo es un aviso, no un error). Se guarda en
+  `seed/column-mapping.json` y la receta tiene `column_mapping` (esquema en sus dos copias) para no volver a preguntar.
+- `seed.Input.Synthetic` / `StageOptions.Synthetic` activan la generación después de los seeders del proyecto; solo se llenan
+  las tablas vacías. `Report.Synthetic` lista tablas y filas.
+
+### Pruebas
+| ID | Resultado |
+|---|---|
+| T-DAT-03.1 (I) | U `TestDAT03_1_NoConstraintIsViolated…` pasa (única, check, FKs a filas existentes); I `TestDAT03_RealPostgresAcceptsTheGeneratedData` escrita |
+| T-DAT-03.2 (U) | pasa: correos válidos, nombres no vacíos, montos ≥ 0 |
+| T-DAT-03.3 (U) | pasa: misma semilla, mismas sentencias; otra semilla, otras |
+| T-DAT-03.4 (U) | pasa: `en` sin palabras del español; `es` con nombres de la lista |
+| T-DAT-03.5 (I) | U pasa (25 filas por tabla, 3 en una tabla sobrescrita); I con PostgreSQL real escrita |
+
+### Pendiente
+- `bunji generate` aún no pasa `Synthetic` ni lee `seed.rows_per_table` de `config.yml` (HU-CLI-01).
+- Fixture F-NOS como proyecto: la prueba usa su esquema en SQL. Se promueve `column-mapping.json` a la receta con `bunji review`.

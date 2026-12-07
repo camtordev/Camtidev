@@ -8,6 +8,7 @@ import (
 	"log/slog"
 
 	"github.com/camtordev/bunji/internal/execution"
+	"github.com/camtordev/bunji/internal/seed/synth"
 )
 
 // Sentinel errors of the package.
@@ -66,6 +67,22 @@ type Input struct {
 	Answers map[string]string
 	// Asker answers questions; nil means non-interactive.
 	Asker execution.Asker
+	// Synthetic, when set, fills the tables that the seeders left empty (HU-DAT-03).
+	Synthetic *Synthetic
+}
+
+// Synthetic configures the generation of synthetic data.
+type Synthetic struct {
+	// Seed makes the data reproducible; derive it from the analysis key without the version.
+	Seed int64
+	// Lang is the language of the texts.
+	Lang string
+	// Rows is the number of rows per table (0 is synth.DefaultRows) and RowsByTable overrides it per table.
+	Rows        int
+	RowsByTable map[string]int
+	// Mapping is the column_mapping of the recipe; Mapper completes it for the unrecognized columns, and may be nil.
+	Mapping map[string]string
+	Mapper  synth.Mapper
 }
 
 // CommandRun is one seed command and its result.
@@ -93,6 +110,8 @@ type Report struct {
 	Continued bool                 `json:"continued"`
 	Questions []execution.Question `json:"questions,omitempty"`
 	Users     []UserRecord         `json:"users"`
+	// Synthetic is what was generated for the empty tables; nil when the generator did not run.
+	Synthetic *synth.Report `json:"synthetic,omitempty"`
 	// Schema is the schema of the sandbox database after the migrations; nil when it could not be read.
 	Schema   *Schema  `json:"-"`
 	Warnings []string `json:"warnings,omitempty"`

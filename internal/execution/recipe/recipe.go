@@ -55,6 +55,8 @@ type Recipe struct {
 	Scheduler  *Scheduler        `yaml:"scheduler,omitempty" json:"scheduler,omitempty"`
 	Health     Health            `yaml:"health,omitempty" json:"health,omitempty"`
 	Answers    map[string]string `yaml:"answers,omitempty" json:"answers,omitempty"`
+	// ColumnMapping maps "table.column" to the data generator chosen for it (HU-DAT-03), so it is not asked again.
+	ColumnMapping map[string]string `yaml:"column_mapping,omitempty" json:"column_mapping,omitempty"`
 }
 
 // Compose points to the compose file of the project and its web service.
@@ -261,5 +263,6 @@ func (r Recipe) Clone() Recipe {
 		out.Services[i] = s
 	}
 	out.Answers = maps.Clone(r.Answers)
+	out.ColumnMapping = maps.Clone(r.ColumnMapping)
 	return out
 }
