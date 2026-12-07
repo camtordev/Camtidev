@@ -47,3 +47,47 @@ Esta historia añade el lector.
   (Mailpit real por SMTP, build tag integration) está escrita y falta correrla: el demonio Docker no corre en la nube.
   T-SIM-03.1 con F-LAR (recuperación de contraseña, 0 SMTP externos) se completa con EJE-09 (red interna) en la máquina del dev.
 - `explore` aún no usa el cliente (HU-EXP-xx de H6 lo cablea).
+
+## HU-SIM-02, HU-SIM-04 y HU-SIM-05 — Catálogo declarativo, login simulado, SMS/TOTP y terceros
+
+Se hicieron juntas porque comparten el motor del catálogo (un solo commit).
+
+### Motor del catálogo (`internal/simulators/catalog`, `proxy`)
+- Ruta: `method`, `path` (`*` = un segmento, `/**` = resto), `when{param, equals|prefix|contains}` para escenarios
+  (la primera ruta que coincide gana), `status`, `headers`, `body` (text/template con `param`, `seq`, `json`),
+  `capture`, `forward{to, path, path_style_bucket, banner}` y `webhook{url, content_type, body}`.
+- Hosts con comodín `*.dominio`. `Request` lee query, formulario y JSON. Validación estricta al cargar (campos
+  desconocidos, escenarios mal formados, plantillas que no compilan, hosts repetidos). Esquema en `schemas/simulator.schema.json`.
+- `proxy`: `Captures` (peticiones guardadas por simulador, contador `seq` para ids estables), reenvío con
+  `httputil.ReverseProxy.Rewrite`, banner HTML (`addBanner`) y webhook solo hacia direcciones del sandbox
+  (loopback, privadas, nombres sin punto o `.internal`): una petición no puede hacer que el simulador llegue a internet.
+- `Manager`: `Options.Components` (nombre → URL base), `Captures()`, `Unavailable()` (hosts llamados sin simulador).
+
+### HU-SIM-02 — Login con proveedores
+`simulators/{google,microsoft,github}.yaml` mapean los hosts y rutas reales (autorizar, token, userinfo, jwks,
+discovery) al componente `oidc` y muestran el banner "SIMULACIÓN" en cada página HTML. `sandbox.OIDCSimulator()`
+(navikt/mock-oauth2-server 2.3.0 por digest, login sin formulario, usuario de prueba `usuario.prueba@example.test`)
+y `simulatedVars` apuntan `OIDC_ISSUER*`, `*_CLIENT_ID/SECRET` del `.env.example` al simulador (solo variables que el proyecto declara).
+Límite: el emisor de los tokens es `http://<host de la petición>/default`; una app que valide el `iss` contra
+`https://accounts.google.com` lo rechazará. OIDC genérico no necesita archivo de catálogo (se configura por variables).
+- Pruebas U que pasan: `TestSIM02_FixedGoogleURLsGoToTheOIDCSimulatorWithBanner` (T-SIM-02.2 y .4: URLs fijas llegan al
+  componente, el proxy registra `google`, la pantalla lleva el banner), `TestSIM_SimulatedComponentsAreWiredThroughTheEnvironment`
+  (T-SIM-02.1: variables configurables apuntan al simulador, sin credenciales reales).
+- Pendientes A (T-SIM-02.1 a .3 de punta a punta): requieren fixture F-OAU y Docker.
+
+### HU-SIM-04 — SMS y TOTP
+`simulators/twilio.yaml` (captura `POST .../Messages[.json]`, responde con la forma real), `internal/simulators/sms`
+(`Last(captures, to)` con el código de 4–8 dígitos) y `internal/simulators/otp` (`Code(secret, t)`, RFC 6238 con los
+vectores del RFC). `config.User.TOTPSecret` (+ esquema en sus dos copias) lleva el secreto sembrado.
+- U que pasan: `TestSIM04_1_SMSIsCapturedAndItsCodeRead`, `TestSIM04_2_TOTPFollowsRFC6238`. Pendientes: A con F-2FA.
+
+### HU-SIM-05 — Terceros
+Catálogo: `payments.yaml` (Stripe: tarjeta 4242… y cualquier token aprobados; `4000000000000002` y `tok_chargeDeclined`
+rechazados con 402), `paypal.yaml`, `maps.yaml`, `qr-bank.yaml` (generar QR, estado, webhook de pago), `s3.yaml`
+(reenvío a S3Mock, de dirección virtual a estilo ruta). `sandbox.S3Storage()` (adobe/s3mock 5.2.3 por digest, bucket `app`) y
+variables `AWS_*`. Host sin simulador: 502 controlado + registro + `Manager.Unavailable()`.
+- U que pasan: T-SIM-05.1 (mapas), T-SIM-05.2 (dos tarjetas: aprobada y rechazada), T-SIM-05.3 (hosts sin simulador),
+  T-SIM-05.4 en su parte del proxy (PUT/GET virtual → estilo ruta), webhook QR y rechazo del webhook externo.
+- Pendiente: marcar la funcionalidad en el modelo (entidad `int_` con `disponible: false`) — el modelo es de H7; por ahora
+  `Unavailable()` entrega la lista y la etapa la escribirá en `simulators/unavailable.json`. Fixtures F-EXT, F-OAU, F-2FA y
+  las I/A con Docker (no corre en la nube) quedan para la máquina del dev.

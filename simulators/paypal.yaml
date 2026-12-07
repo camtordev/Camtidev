@@ -1,0 +1,13 @@
+id: paypal
+version: 1
+description: PayPal orders. A payer email starting with declined@ is rejected.
+hosts: [api-m.paypal.com, api-m.sandbox.paypal.com]
+routes:
+  - {method: POST, path: /v1/oauth2/token, status: 200, headers: {Content-Type: application/json},
+     body: '{"access_token":"sim-token","token_type":"Bearer","expires_in":32400}'}
+  - {method: POST, path: /v2/checkout/orders/*/capture, when: {param: payer_email, prefix: "declined@"}, status: 422,
+     headers: {Content-Type: application/json}, body: '{"name":"UNPROCESSABLE_ENTITY","details":[{"issue":"INSTRUMENT_DECLINED"}]}'}
+  - {method: POST, path: /v2/checkout/orders/*/capture, status: 201, headers: {Content-Type: application/json},
+     body: '{"id":"ORDER_SIM","status":"COMPLETED"}'}
+  - {method: POST, path: /v2/checkout/orders, status: 201, headers: {Content-Type: application/json},
+     body: '{"id":"ORDER_SIM_{{seq}}","status":"CREATED","links":[]}'}

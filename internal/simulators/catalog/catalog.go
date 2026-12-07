@@ -7,20 +7,55 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
-	"net/http"
 	"sort"
 	"strings"
 
 	"go.yaml.in/yaml/v3"
 )
 
-// Route is a static response to a method and path.
+// When restricts a route to the requests whose parameter has a given value. The parameter is looked up in the query,
+// the form and the JSON body, in that order. Exactly one of Equals, Prefix and Contains is set.
+type When struct {
+	Param    string `yaml:"param"`
+	Equals   string `yaml:"equals"`
+	Prefix   string `yaml:"prefix"`
+	Contains string `yaml:"contains"`
+}
+
+// Forward sends the request to a component of the sandbox (for example the OIDC simulator) instead of answering.
+type Forward struct {
+	// To is the name of the component, resolved by the manager to a base URL.
+	To string `yaml:"to"`
+	// Path replaces the path of the request when set.
+	Path string `yaml:"path"`
+	// PathStyleBucket moves the bucket of a virtual-host S3 address (bucket.s3.amazonaws.com) into the path.
+	PathStyleBucket bool `yaml:"path_style_bucket"`
+	// Banner is a notice added to the HTML pages of the component; it says the screen is a simulation.
+	Banner string `yaml:"banner"`
+}
+
+// Webhook calls the application back after the route answers (for example a bank notifying a payment).
+type Webhook struct {
+	// URL is a template; it normally takes the address from a parameter of the request.
+	URL         string `yaml:"url"`
+	ContentType string `yaml:"content_type"`
+	Body        string `yaml:"body"`
+}
+
+// Route answers a method and path. A path segment "*" matches any one segment. The first route that matches wins, so
+// scenarios (When) go before the default route.
 type Route struct {
 	Method  string            `yaml:"method"`
 	Path    string            `yaml:"path"`
+	When    *When             `yaml:"when"`
 	Status  int               `yaml:"status"`
 	Headers map[string]string `yaml:"headers"`
-	Body    string            `yaml:"body"`
+	// Body is a text/template over the request (see Request).
+	Body string `yaml:"body"`
+	// Capture keeps the request so the exploration can read it (an SMS, for example).
+	Capture bool     `yaml:"capture"`
+	Forward *Forward `yaml:"forward"`
+	Webhook *Webhook `yaml:"webhook"`
 }
 
 // Simulator replaces one external service.
@@ -73,8 +108,8 @@ func parse(data []byte) (*Simulator, error) {
 		return nil, errors.New("id, version and hosts are required")
 	}
 	for i, r := range s.Routes {
-		if r.Method == "" || !strings.HasPrefix(r.Path, "/") || r.Status < 100 || r.Status > 599 {
-			return nil, fmt.Errorf("route %d: method, a path starting with / and a valid status are required", i)
+		if err := r.validate(); err != nil {
+			return nil, fmt.Errorf("route %d: %w", i, err)
 		}
 	}
 	return &s, nil
@@ -92,32 +127,27 @@ func (c *Catalog) add(s *Simulator) error {
 	return nil
 }
 
-// ForHost returns the simulator of host (case insensitive, port ignored), or nil.
+// ForHost returns the simulator of host (case insensitive, port ignored), or nil. A host pattern "*.example.com"
+// matches any subdomain.
 func (c *Catalog) ForHost(host string) *Simulator {
 	if i := strings.LastIndexByte(host, ':'); i >= 0 && !strings.Contains(host[i:], "]") {
 		host = host[:i]
 	}
-	return c.byHost[strings.ToLower(host)]
+	host = strings.ToLower(host)
+	if s, ok := c.byHost[host]; ok {
+		return s
+	}
+	for rest := host; ; {
+		_, after, found := strings.Cut(rest, ".")
+		if !found {
+			return nil
+		}
+		if s, ok := c.byHost["*."+after]; ok {
+			return s
+		}
+		rest = after
+	}
 }
 
 // All returns the simulators in file order.
 func (c *Catalog) All() []*Simulator { return c.all }
-
-// Match returns the route of s for the request, or nil.
-func (s *Simulator) Match(method, path string) *Route {
-	for i := range s.Routes {
-		if s.Routes[i].Method == method && s.Routes[i].Path == path {
-			return &s.Routes[i]
-		}
-	}
-	return nil
-}
-
-// Respond writes the route as an HTTP response.
-func (r *Route) Respond(w http.ResponseWriter) {
-	for k, v := range r.Headers {
-		w.Header().Set(k, v)
-	}
-	w.WriteHeader(r.Status)
-	_, _ = io.WriteString(w, r.Body)
-}

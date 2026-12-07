@@ -1,0 +1,18 @@
+[
+  {
+    "id": "T-SIM-04.1",
+    "ca": "04.1",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestSIM04_1_SMSIsCapturedAndItsCodeRead; A con F-2FA pendiente"
+  },
+  {
+    "id": "T-SIM-04.2",
+    "ca": "04.2",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestSIM04_2_TOTPFollowsRFC6238 con los vectores del RFC; A con F-2FA pendiente"
+  }
+]

@@ -63,7 +63,8 @@
               "additionalProperties": false,
               "properties": {
                 "login": {"description": "User name or email of a test user.", "type": "string", "minLength": 1},
-                "password": {"description": "Password of a test user; never a real credential.", "type": "string"}
+                "password": {"description": "Password of a test user; never a real credential.", "type": "string"},
+                "totp_secret": {"description": "Base32 secret seeded for the user for TOTP codes; fictitious.", "type": "string", "pattern": "^[A-Za-z2-7=]+$"}
               }
             }
           }

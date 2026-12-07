@@ -27,14 +27,22 @@ func fixedNow() time.Time { return time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC) }
 
 func start(t *testing.T) (*simulators.Manager, simulators.Network, string) {
 	t.Helper()
+	return startWith(t, nil)
+}
+
+func startWith(t *testing.T, tweak func(*simulators.Options)) (*simulators.Manager, simulators.Network, string) {
+	t.Helper()
 	cat, err := catalog.Load(bunjisims.FS)
 	if err != nil {
 		t.Fatal(err)
 	}
 	dir := t.TempDir()
-	m, err := simulators.New(simulators.Options{Dir: dir, Catalog: cat, ProxyIP: net.ParseIP("127.0.0.1"),
-		DNSAddr: "127.0.0.1:0", HTTPAddr: "127.0.0.1:0", HTTPSAddr: "127.0.0.1:0",
-		Now: fixedNow})
+	opts := simulators.Options{Dir: dir, Catalog: cat, ProxyIP: net.ParseIP("127.0.0.1"),
+		DNSAddr: "127.0.0.1:0", HTTPAddr: "127.0.0.1:0", HTTPSAddr: "127.0.0.1:0", Now: fixedNow}
+	if tweak != nil {
+		tweak(&opts)
+	}
+	m, err := simulators.New(opts)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -1,0 +1,15 @@
+id: google
+version: 1
+description: Sign in with Google, served by the OIDC simulator (HU-SIM-02).
+hosts: [accounts.google.com, oauth2.googleapis.com, openidconnect.googleapis.com, www.googleapis.com]
+routes:
+  - {method: GET, path: '/o/oauth2/v2/auth', forward: {to: oidc, path: /default/authorize, banner: "SIMULACIÓN: proveedor de inicio de sesión simulado, no es el servicio real"}}
+  - {method: GET, path: '/o/oauth2/auth', forward: {to: oidc, path: /default/authorize, banner: "SIMULACIÓN: proveedor de inicio de sesión simulado, no es el servicio real"}}
+  - {method: GET, path: '/.well-known/openid-configuration', forward: {to: oidc, path: /default/.well-known/openid-configuration, banner: "SIMULACIÓN: proveedor de inicio de sesión simulado, no es el servicio real"}}
+  - {method: POST, path: '/token', forward: {to: oidc, path: /default/token, banner: "SIMULACIÓN: proveedor de inicio de sesión simulado, no es el servicio real"}}
+  - {method: GET, path: '/oauth2/v3/certs', forward: {to: oidc, path: /default/jwks, banner: "SIMULACIÓN: proveedor de inicio de sesión simulado, no es el servicio real"}}
+  - {method: GET, path: '/v1/userinfo', forward: {to: oidc, path: /default/userinfo, banner: "SIMULACIÓN: proveedor de inicio de sesión simulado, no es el servicio real"}}
+  - {method: GET, path: '/oauth2/v3/userinfo', forward: {to: oidc, path: /default/userinfo, banner: "SIMULACIÓN: proveedor de inicio de sesión simulado, no es el servicio real"}}
+  - {method: GET, path: '/oauth2/v1/userinfo', forward: {to: oidc, path: /default/userinfo, banner: "SIMULACIÓN: proveedor de inicio de sesión simulado, no es el servicio real"}}
+  - {method: GET, path: '/default/**', forward: {to: oidc, banner: "SIMULACIÓN: proveedor de inicio de sesión simulado, no es el servicio real"}}
+  - {method: POST, path: '/default/**', forward: {to: oidc, banner: "SIMULACIÓN: proveedor de inicio de sesión simulado, no es el servicio real"}}

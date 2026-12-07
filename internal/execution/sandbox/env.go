@@ -62,6 +62,7 @@ func GenerateEnv(in EnvInput, random io.Reader) (Env, error) {
 	if _, ok := serviceOf(in.Recipe, recipe.KindMail); ok {
 		mailVars(vars, in.Language)
 	}
+	simulatedVars(vars, in.Recipe)
 	if in.Port > 0 {
 		vars["PORT"] = strconv.Itoa(in.Port)
 	}

@@ -27,6 +27,12 @@ type Config struct {
 	CA        *ca.Authority
 	Log       *Log
 	Now       func() time.Time
+	// Captures keeps the requests of routes with capture; nil creates a private store.
+	Captures *Captures
+	// Components maps the component names used by routes with forward to their base URL.
+	Components map[string]string
+	// HTTPClient makes the webhook calls; nil uses a client with a short timeout.
+	HTTPClient *http.Client
 }
 
 // Proxy serves HTTP and HTTPS.
@@ -41,6 +47,12 @@ type Proxy struct {
 func Start(ctx context.Context, cfg Config) (*Proxy, error) {
 	if cfg.Now == nil {
 		cfg.Now = time.Now
+	}
+	if cfg.Captures == nil {
+		cfg.Captures = NewCaptures()
+	}
+	if cfg.HTTPClient == nil {
+		cfg.HTTPClient = &http.Client{Timeout: 10 * time.Second}
 	}
 	p := &Proxy{cfg: cfg}
 	var lc net.ListenConfig
@@ -68,7 +80,10 @@ func (p *Proxy) serve(ln net.Listener, tlsCfg *tls.Config) {
 	go func() { _ = srv.Serve(ln) }()
 }
 
-// HTTPAddr and HTTPSAddr return the bound addresses.
+// Captures returns the store of captured requests.
+func (p *Proxy) Captures() *Captures { return p.cfg.Captures }
+
+// HTTPAddr returns the bound address of the plain HTTP listener.
 func (p *Proxy) HTTPAddr() string { return p.httpLn.Addr().String() }
 
 // HTTPSAddr returns the bound address of the TLS listener.
@@ -93,27 +108,7 @@ func (p *Proxy) certificate(hello *tls.ClientHelloInfo) (*tls.Certificate, error
 	return p.cfg.CA.Leaf(strings.ToLower(name))
 }
 
-func (p *Proxy) handle(w http.ResponseWriter, r *http.Request) {
-	host := r.Host
-	if host == "" && r.TLS != nil {
-		host = r.TLS.ServerName
-	}
-	sim := p.cfg.Catalog.ForHost(host)
-	entry := proxyEntry(host, r, sim)
-	p.cfg.Log.Add(entry, p.cfg.Now())
-	if sim == nil {
-		writeError(w, http.StatusBadGateway, "no simulator for host "+hostOnly(host))
-		return
-	}
-	route := sim.Match(r.Method, r.URL.Path)
-	if route == nil {
-		writeError(w, http.StatusNotFound, "simulator "+sim.ID+" has no route for "+r.Method+" "+r.URL.Path)
-		return
-	}
-	route.Respond(w)
-}
-
-func proxyEntry(host string, r *http.Request, sim *catalog.Simulator) Entry {
+func entryOf(host string, r *http.Request, sim *catalog.Simulator) Entry {
 	e := Entry{Host: hostOnly(host), Method: r.Method, Path: r.URL.Path, Simulator: NoSimulator}
 	if sim != nil {
 		e.Simulator = sim.ID

@@ -1,0 +1,13 @@
+id: microsoft
+version: 1
+description: Sign in with Microsoft, served by the OIDC simulator.
+hosts: [login.microsoftonline.com, graph.microsoft.com]
+routes:
+  - {method: GET, path: '/*/oauth2/v2.0/authorize', forward: {to: oidc, path: /default/authorize, banner: "SIMULACIÓN: proveedor de inicio de sesión simulado, no es el servicio real"}}
+  - {method: POST, path: '/*/oauth2/v2.0/token', forward: {to: oidc, path: /default/token, banner: "SIMULACIÓN: proveedor de inicio de sesión simulado, no es el servicio real"}}
+  - {method: GET, path: '/*/discovery/v2.0/keys', forward: {to: oidc, path: /default/jwks, banner: "SIMULACIÓN: proveedor de inicio de sesión simulado, no es el servicio real"}}
+  - {method: GET, path: '/*/v2.0/.well-known/openid-configuration', forward: {to: oidc, path: /default/.well-known/openid-configuration, banner: "SIMULACIÓN: proveedor de inicio de sesión simulado, no es el servicio real"}}
+  - {method: GET, path: '/oidc/userinfo', forward: {to: oidc, path: /default/userinfo, banner: "SIMULACIÓN: proveedor de inicio de sesión simulado, no es el servicio real"}}
+  - {method: GET, path: '/v1.0/me', forward: {to: oidc, path: /default/userinfo, banner: "SIMULACIÓN: proveedor de inicio de sesión simulado, no es el servicio real"}}
+  - {method: GET, path: '/default/**', forward: {to: oidc, banner: "SIMULACIÓN: proveedor de inicio de sesión simulado, no es el servicio real"}}
+  - {method: POST, path: '/default/**', forward: {to: oidc, banner: "SIMULACIÓN: proveedor de inicio de sesión simulado, no es el servicio real"}}

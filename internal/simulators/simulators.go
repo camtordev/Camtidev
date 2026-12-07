@@ -4,9 +4,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"net"
 	"os"
 	"path/filepath"
+	"slices"
 	"time"
 
 	"github.com/camtordev/bunji/internal/simulators/ca"
@@ -30,6 +32,8 @@ type Options struct {
 	DNSAddr, HTTPAddr, HTTPSAddr string
 	// Upstream resolves the names internal to the system (Docker's 127.0.0.11:53).
 	Upstream string
+	// Components maps the component names that routes forward to (oidc, s3) to their base URL.
+	Components map[string]string
 }
 
 // Network is what the execution stage needs to point the containers to the simulators.
@@ -50,6 +54,7 @@ type Manager struct {
 	dns   *dns.Server
 	proxy *proxy.Proxy
 	log   *proxy.Log
+	caps  *proxy.Captures
 	file  *os.File
 }
 
@@ -86,9 +91,10 @@ func (m *Manager) Start(ctx context.Context) (Network, error) {
 	if err != nil {
 		return Network{}, fmt.Errorf("simulators: open log: %w", err)
 	}
-	m.file, m.log = f, proxy.NewLog(f)
+	m.file, m.log, m.caps = f, proxy.NewLog(f), proxy.NewCaptures()
 	m.proxy, err = proxy.Start(ctx, proxy.Config{HTTPAddr: m.opts.HTTPAddr, HTTPSAddr: m.opts.HTTPSAddr,
-		Catalog: m.opts.Catalog, CA: authority, Log: m.log, Now: m.opts.Now})
+		Catalog: m.opts.Catalog, CA: authority, Log: m.log, Now: m.opts.Now,
+		Captures: m.caps, Components: m.opts.Components})
 	if err != nil {
 		_ = f.Close()
 		return Network{}, fmt.Errorf("simulators: %w", err)
@@ -108,6 +114,21 @@ func (m *Manager) Log() []proxy.Entry {
 		return nil
 	}
 	return m.log.Entries()
+}
+
+// Captures returns the requests that routes kept, by simulator (the SMS of Twilio, for example).
+func (m *Manager) Captures() *proxy.Captures { return m.caps }
+
+// Unavailable returns the hosts that were called and have no simulator, sorted and without repeats. Each one is an
+// integration that is not available in the replica (CA-SIM-05.3).
+func (m *Manager) Unavailable() []string {
+	set := map[string]bool{}
+	for _, e := range m.Log() {
+		if e.Simulator == proxy.NoSimulator {
+			set[e.Host] = true
+		}
+	}
+	return slices.Sorted(maps.Keys(set))
 }
 
 // ProxyAddrs returns the bound HTTP and HTTPS addresses (useful when listening on port 0).

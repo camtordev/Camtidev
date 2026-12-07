@@ -14,10 +14,11 @@ func TestEmbeddedCatalogLoads(t *testing.T) {
 		t.Fatal(err)
 	}
 	s := c.ForHost("API.Stripe.com:443")
-	if s == nil || s.ID != "payments" {
+	if s == nil || s.ID != "stripe" {
 		t.Fatalf("payments not found: %+v", s)
 	}
-	if s.Match("POST", "/v1/charges") == nil || s.Match("GET", "/nope") != nil {
+	if s.Match(catalog.Request{Method: "POST", Path: "/v1/charges"}) == nil ||
+		s.Match(catalog.Request{Method: "GET", Path: "/nope"}) != nil {
 		t.Fatal("route matching wrong")
 	}
 	if c.ForHost("example.org") != nil {

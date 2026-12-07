@@ -80,6 +80,8 @@ type Role struct {
 type User struct {
 	Login    string `yaml:"login" json:"login"`
 	Password string `yaml:"password" json:"password"`
+	// TOTPSecret is the base32 secret seeded for the user when the application asks for a TOTP code (HU-SIM-04).
+	TOTPSecret string `yaml:"totp_secret,omitempty" json:"totp_secret,omitempty"`
 }
 
 // Seed lists the seed commands and the rows to generate per table.
