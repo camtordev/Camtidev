@@ -16,7 +16,23 @@ const (
 	StageName = "analysis"
 	// StackFileName is the artifact with the StackReport as JSON.
 	StackFileName = "stack.json"
+	// FactsFileName is the artifact with the static facts (HU-ANA-04).
+	FactsFileName = "facts.json"
+	// UnparsedFileName is the artifact with the files that could not be parsed (CA-ANA-04.3).
+	UnparsedFileName = "unparsed.json"
+	// FormatVersion is the format version of facts.json and unparsed.json.
+	FormatVersion = 1
 )
+
+// FactsArtifact is facts.json, the facts of the static analysis, produced by the analysis stage.
+func FactsArtifact() pipeline.ArtifactRef {
+	return pipeline.ArtifactRef{Stage: StageName, Name: FactsFileName, FormatVersion: FormatVersion}
+}
+
+// UnparsedArtifact is unparsed.json, produced by the analysis stage.
+func UnparsedArtifact() pipeline.ArtifactRef {
+	return pipeline.ArtifactRef{Stage: StageName, Name: UnparsedFileName, FormatVersion: FormatVersion}
+}
 
 // StackArtifact is stack.json, the stack of the project, produced by the analysis stage.
 func StackArtifact() pipeline.ArtifactRef {
@@ -25,13 +41,17 @@ func StackArtifact() pipeline.ArtifactRef {
 
 // Stage is the pipeline stage that analyzes the isolated copy (HU-ANA-01).
 type Stage struct {
-	detector Detector
+	detector   Detector
+	extractors []Extractor
 }
 
 var _ pipeline.Stage = (*Stage)(nil)
 
-// NewStage returns the analysis stage backed by detector.
-func NewStage(detector Detector) *Stage { return &Stage{detector: detector} }
+// NewStage returns the analysis stage: it detects the stack with detector and extracts facts with each extractor,
+// in order.
+func NewStage(detector Detector, extractors ...Extractor) *Stage {
+	return &Stage{detector: detector, extractors: extractors}
+}
 
 // Name returns StageName.
 func (s *Stage) Name() string { return StageName }
@@ -41,12 +61,15 @@ func (s *Stage) Inputs() []pipeline.ArtifactRef {
 	return []pipeline.ArtifactRef{ingest.SourceArtifact()}
 }
 
-// Outputs returns stack.json.
-func (s *Stage) Outputs() []pipeline.ArtifactRef { return []pipeline.ArtifactRef{StackArtifact()} }
+// Outputs returns stack.json, facts.json and unparsed.json.
+func (s *Stage) Outputs() []pipeline.ArtifactRef {
+	return []pipeline.ArtifactRef{StackArtifact(), FactsArtifact(), UnparsedArtifact()}
+}
 
 // Run detects the stack of the copy and writes stack.json. The analysis never writes to the copy.
 func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
-	rep, err := s.detector.DetectStack(ctx, env.InputPath(ingest.SourceArtifact()))
+	src := env.InputPath(ingest.SourceArtifact())
+	rep, err := s.detector.DetectStack(ctx, src)
 	if err != nil {
 		return fmt.Errorf("analysis: %w", err)
 	}
@@ -55,19 +78,51 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	}
 	env.Logger.InfoContext(ctx, "stack detected", "components", len(rep.Components), "databases", len(rep.Databases),
 		"unknown", len(rep.Unknown))
-	return nil
+	all := Extraction{Facts: []Fact{}, Unparsed: []Unparsed{}}
+	for _, ex := range s.extractors {
+		got, err := ex.Extract(ctx, src, rep)
+		if err != nil {
+			return fmt.Errorf("analysis: extract: %w", err)
+		}
+		all.Facts = append(all.Facts, got.Facts...)
+		all.Unparsed = append(all.Unparsed, got.Unparsed...)
+	}
+	if err := writeJSON(env.OutputPath(FactsFileName), map[string]any{"formatVersion": FormatVersion,
+		"facts": all.Facts}); err != nil {
+		return err
+	}
+	env.Logger.InfoContext(ctx, "facts extracted", "facts", len(all.Facts), "unparsed", len(all.Unparsed))
+	return writeJSON(env.OutputPath(UnparsedFileName), map[string]any{"formatVersion": FormatVersion,
+		"files": all.Unparsed})
 }
 
 // WriteStack writes the report as indented JSON.
-func WriteStack(path string, rep StackReport) error {
-	data, err := json.MarshalIndent(rep, "", "  ")
+func WriteStack(path string, rep StackReport) error { return writeJSON(path, rep) }
+
+func writeJSON(path string, v any) error {
+	data, err := json.MarshalIndent(v, "", "  ")
 	if err != nil {
-		return fmt.Errorf("analysis: encode stack: %w", err)
+		return fmt.Errorf("analysis: encode %s: %w", path, err)
 	}
 	if err := os.WriteFile(path, append(data, '\n'), 0o600); err != nil {
-		return fmt.Errorf("analysis: write stack: %w", err)
+		return fmt.Errorf("analysis: write %s: %w", path, err)
 	}
 	return nil
+}
+
+// ReadFacts reads a facts.json written by the analysis stage.
+func ReadFacts(path string) ([]Fact, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, fmt.Errorf("analysis: read facts: %w", err)
+	}
+	var doc struct {
+		Facts []Fact `json:"facts"`
+	}
+	if err := json.Unmarshal(data, &doc); err != nil {
+		return nil, fmt.Errorf("analysis: decode facts: %w", err)
+	}
+	return doc.Facts, nil
 }
 
 // ReadStack reads a stack.json written by WriteStack.

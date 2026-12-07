@@ -1,0 +1,49 @@
+id: react
+version: 1
+frameworks: [react]
+language: javascript
+queries:
+  - id: forms
+    file: forms.scm
+    applies_to: ["src/**/*.jsx", "src/**/*.js"]
+    scope: {from: element, type: function_declaration, field: name}
+    group: element
+    attrs: {name: attr_name, value: attr_value}
+    facts:
+      - subject: "field:{scope}.{attr.name}"
+        predicate: required
+        value: "true"
+        needs: [scope, attr.name, attr.required]
+        line: element
+      - subject: "field:{scope}.{attr.name}"
+        predicate: "rule:required"
+        value: ""
+        needs: [scope, attr.name, attr.required]
+        line: element
+      - subject: "field:{scope}.{attr.name}"
+        predicate: type
+        value: "{attr.type}"
+        needs: [scope, attr.name, attr.type]
+        line: element
+      - subject: "field:{scope}.{attr.name}"
+        predicate: "rule:email"
+        value: ""
+        needs: [scope, attr.name]
+        when: "{attr.type}"
+        is: email
+        line: element
+      - subject: "field:{scope}.{attr.name}"
+        predicate: "rule:maxLength"
+        value: "{attr.maxLength}"
+        needs: [scope, attr.name, attr.maxLength]
+        line: element
+      - subject: "field:{scope}.{attr.name}"
+        predicate: "rule:minLength"
+        value: "{attr.minLength}"
+        needs: [scope, attr.name, attr.minLength]
+        line: element
+      - subject: "field:{scope}.{attr.name}"
+        predicate: "rule:pattern"
+        value: "{attr.pattern}"
+        needs: [scope, attr.name, attr.pattern]
+        line: element

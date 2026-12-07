@@ -52,3 +52,36 @@ incompleta, regex mala: el error nombra el archivo), `TestStage_WritesStackJSONA
 - Pruebas de integración con Docker de `execution` y `cli` no se pudieron repetir tras el cambio: Docker Hub (429) y
   `mise install` rechazaron las descargas de la sesión. Las pruebas U de `cascade` y `execution`, que ejercitan
   la nueva ruta, pasan.
+
+# HU-ANA-04 · Análisis estático declarativo (tree-sitter)
+
+Pruebas (U, todas pasan): T-ANA-04.1a, 04.1b, 04.2, 04.3, más `TestANA04_AdaptersAreData` y
+`TestANA04_QueryErrorsLeaveTheAdapterOut`. Detalle en `pruebas/HU-ANA-04.json`.
+
+## Paquetes y archivos
+
+- `internal/analysis/adapter`: tipos del adaptador YAML (`Adapter`, `Query`, `Scope`, `Attrs`, `Fact`, `Derive`) y
+  `Load(fs.FS)`, que devuelve adaptadores y `[]LoadError`; YAML estricto (campos desconocidos fallan), el id debe
+  coincidir con la carpeta y se salta `stack/`.
+- `internal/analysis/treesitter`: `New(adapters, logger)` compila las consultas `.scm` (cgo,
+  `tree-sitter/go-tree-sitter`; gramáticas php, java, javascript, typescript, tsx); `Extract` devuelve hechos
+  ordenados y sin duplicados más los archivos no parseables. Plantillas `{var|filtro}` con filtros upper, lower,
+  trim, unquote, kind, params y map:<tabla>. Campos de apoyo: `needs`, `split`, `derive`, `when`/`is`, `scope`,
+  `group`/`attrs`.
+- `adapters/{laravel,spring,react}`: reglas como datos, embebidas con `go:embed`.
+- `analysis.NewStage(detector, extractors...)` escribe además `facts.json` y `unparsed.json`; `LocalGenerator` usa el
+  extractor de tree-sitter por defecto.
+
+## Decisiones
+
+- Los hechos usan el vocabulario del modelo (`route:<MÉTODO> <uri>`, `field:<Scope>.<nombre>`; predicados `route`,
+  `route.middleware`, `required`, `rule:<tipo>`, `type`), origen estático y evidencia `ruta:línea` con sha256.
+- Un adaptador con una consulta inválida queda fuera y se informa; los demás siguen.
+- Un archivo con error de sintaxis se registra en `unparsed` con su línea y no detiene el resto.
+
+## Limitaciones conocidas
+
+- Zod y Yup no están (la especificación dice "si aparecen"; F-RS no los usa).
+- El adaptador React usa la gramática JavaScript: cubre `.js`/`.jsx`, no `.ts`/`.tsx`.
+- Laravel: no se propagan prefijo ni middleware de los grupos de rutas.
+- Spring: no se aplica el prefijo de `@RequestMapping` a nivel de clase.

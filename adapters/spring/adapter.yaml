@@ -1,0 +1,57 @@
+id: spring
+version: 1
+frameworks: [spring]
+language: java
+maps:
+  http:
+    GetMapping: GET
+    PostMapping: POST
+    PutMapping: PUT
+    PatchMapping: PATCH
+    DeleteMapping: DELETE
+  # Bean Validation annotations in the vocabulary of the model.
+  rule:
+    NotBlank: required
+    NotNull: required
+    NotEmpty: required
+    Email: email
+    Pattern: pattern
+    Min: min
+    Max: max
+    "*": custom
+  # The argument of @Size says which bound it is.
+  size:
+    max: maxLength
+    min: minLength
+queries:
+  - id: routes
+    file: routes.scm
+    applies_to: ["src/main/java/**/*.java"]
+    scope: {from: method, type: class_declaration, field: name}
+    facts:
+      - subject: "route:{ann|map:http} {path}"
+        predicate: route
+        value: "{scope}@{method}"
+        needs: [scope]
+        line: method
+  - id: validation
+    file: validation.scm
+    applies_to: ["src/main/java/**/*.java"]
+    scope: {from: field, type: class_declaration, field: name}
+    facts:
+      - subject: "field:{scope}.{field}"
+        predicate: "rule:{ann|map:rule}"
+        value: ""
+        needs: [scope, decl]
+        line: field
+        derive: {when: "ann|map:rule", is: required, predicate: required, value: "true"}
+      - subject: "field:{scope}.{field}"
+        predicate: "rule:{key|map:size}"
+        value: "{value|unquote}"
+        needs: [scope, sized]
+        line: field
+      - subject: "field:{scope}.{field}"
+        predicate: "rule:pattern"
+        value: "{value|unquote}"
+        needs: [scope, patterned]
+        line: field

@@ -1,6 +1,10 @@
 package analysis
 
-import "context"
+import (
+	"context"
+
+	"github.com/camtordev/bunji/internal/model"
+)
 
 // FrameworkUnknown is the framework of a component whose technology has no rule: it is never guessed (CA-ANA-01.4).
 const FrameworkUnknown = "desconocido"
@@ -96,4 +100,46 @@ type Unknown struct {
 	Evidence string `json:"evidence"`
 	// Suggestion tells the dev how to declare it.
 	Suggestion string `json:"suggestion"`
+}
+
+// Extractor extracts facts from the source of a project: routes, forms and validation rules (HU-ANA-04).
+type Extractor interface {
+	// Extract reads the project at dir, whose stack is stack, and returns its facts and the files it could not
+	// read. It never writes to dir. A file that cannot be parsed does not stop the extraction (CA-ANA-04.3).
+	Extract(ctx context.Context, dir string, stack StackReport) (Extraction, error)
+}
+
+// Extraction is what an Extractor found.
+type Extraction struct {
+	// Facts are the facts, in a deterministic order.
+	Facts []Fact `json:"facts"`
+	// Unparsed lists the files that could not be parsed.
+	Unparsed []Unparsed `json:"unparsed"`
+}
+
+// Fact is a claim about the system with the evidence that backs it; it is the model.Claim of the static source.
+// Subjects are "route:<METHOD> <uri>" for a route and "field:<scope>.<name>" for a field, where scope is the class
+// or component that declares it; predicates follow the vocabulary of the model: "rule:<kind>", "required",
+// "route", "route.middleware".
+type Fact struct {
+	Subject   string           `json:"subject"`
+	Predicate string           `json:"predicate"`
+	Value     string           `json:"value"`
+	Origin    model.Origin     `json:"origin"`
+	Evidence  []model.Evidence `json:"evidence"`
+}
+
+// Claim returns the claim of the fact for the model builder.
+func (f Fact) Claim() model.Claim {
+	return model.Claim{
+		Subject: f.Subject, Predicate: f.Predicate, Value: f.Value, Origin: f.Origin, Evidence: f.Evidence,
+	}
+}
+
+// Unparsed is a file the extractor could not parse.
+type Unparsed struct {
+	// File is the file, relative to the project root.
+	File string `json:"file"`
+	// Reason says why.
+	Reason string `json:"reason"`
 }

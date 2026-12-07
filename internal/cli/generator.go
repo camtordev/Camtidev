@@ -8,8 +8,12 @@ import (
 	"os"
 	"time"
 
+	"github.com/camtordev/bunji/adapters"
+	"github.com/camtordev/bunji/internal/analysis/adapter"
+
 	"github.com/camtordev/bunji/internal/analysis"
 	"github.com/camtordev/bunji/internal/analysis/stack"
+	"github.com/camtordev/bunji/internal/analysis/treesitter"
 
 	"github.com/camtordev/bunji/internal/config"
 	"github.com/camtordev/bunji/internal/execution"
@@ -65,6 +69,8 @@ type GeneratorDeps struct {
 	ScratchRoot string
 	// Detector finds the stack of the project for the analysis stage; defaults to the embedded rules.
 	Detector analysis.Detector
+	// Extractors extract facts in the analysis stage; defaults to tree-sitter with the embedded adapters.
+	Extractors []analysis.Extractor
 	// CacheDir returns the user cache folder; defaults to os.UserCacheDir.
 	CacheDir func() (string, error)
 	// Clock stamps run.json; defaults to the system clock.
@@ -96,6 +102,11 @@ var _ Generator = (*LocalGenerator)(nil)
 func NewGenerator(deps GeneratorDeps) *LocalGenerator {
 	if deps.CacheDir == nil {
 		deps.CacheDir = os.UserCacheDir
+	}
+	if deps.Extractors == nil {
+		if ex, _ := treesitter.New(adapterList(), deps.Logger); ex != nil {
+			deps.Extractors = []analysis.Extractor{ex}
+		}
 	}
 	if deps.Detector == nil {
 		if d, err := stack.NewEmbedded(); err == nil { // the rules are embedded and tested: it cannot fail
@@ -162,7 +173,7 @@ func (g *LocalGenerator) stages(req GenerateRequest, src ingest.Source, id inges
 		return stages, nil
 	}
 	if g.deps.Detector != nil {
-		stages = append(stages, analysis.NewStage(g.deps.Detector))
+		stages = append(stages, analysis.NewStage(g.deps.Detector, g.deps.Extractors...))
 	}
 	exec := execution.NewStage(g.deps.Runner, execution.StageOptions{Env: req.Config.Env, Asker: req.Asker})
 	stages = append(stages, exec)
@@ -216,4 +227,10 @@ func (g *LocalGenerator) sweepScratch() {
 	if len(removed) > 0 && g.deps.Logger != nil {
 		g.deps.Logger.Info("removed orphan scratch directories", "count", len(removed))
 	}
+}
+
+// adapterList loads the adapters embedded in the binary; one that fails to load is left out (CA-ANA-06.2).
+func adapterList() []adapter.Adapter {
+	list, _ := adapter.Load(adapters.Files())
+	return list
 }
