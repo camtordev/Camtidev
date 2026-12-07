@@ -138,9 +138,9 @@ Reglas de código (`docs/spec/05-reglas-de-codigo.md`): ✅ T-COD-01.1 (golangci
 | HU | Estado | Pruebas |
 | --- | --- | --- |
 | HU-ING-01 Copia aislada | Hecha (commit con `git archive`, no `worktree add`, para no tocar `.git` del dev) | ✅ 01.1 (2 modos locales; el remoto es HU-CLI-02), ✅ 01.2, ✅ 01.3 |
-| HU-ING-02 Submódulos y LFS | Pendiente | ❌ 02.1–02.3 (F-SUB no existe) |
+| HU-ING-02 Submódulos y LFS | Hecha | ✅ 02.1–02.3 |
 | HU-ING-03 Identidad | Hecha | ✅ 03.1–03.3 |
-| HU-ING-04 Limpieza y límites | Pendiente | ❌ 04.1, 04.2 |
+| HU-ING-04 Limpieza y límites | Hecha | ✅ 04.1, 04.2 |
 
 Nota: `git archive` omite archivos `export-ignore` de `.gitattributes`.
 
