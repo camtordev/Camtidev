@@ -44,3 +44,18 @@ hizo mientras tanto.
   archivos a `internal/i18n`; (3) mantener textos propios de la réplica.
 - **Mientras tanto:** los textos de la réplica, el agente y el widget viven en `internal/replica/locales`, con
   una prueba de paridad de claves es/en. Requiere decisión del dueño.
+
+## BL-004 — F-UNK es Ruby y el binario no trae la gramática de Ruby
+
+- **Historia afectada:** HU-ANA-06, T-ANA-06.1 (extraer las rutas de F-UNK con un adaptador agregado al binario compilado).
+- **Descripción:** F-UNK es una app Sinatra (Ruby). Un adaptador del usuario ya logra que deje de ser `desconocido`
+  (regla de stack en la carpeta del usuario), pero extraer sus rutas con tree-sitter necesita la gramática de Ruby, y el
+  binario solo trae php, java, javascript, typescript y tsx. La propia historia lo dice: un lenguaje nuevo exige
+  recompilar.
+- **Análisis:** agregar `tree-sitter/tree-sitter-ruby` es una dependencia fuera del stack tecnológico de la
+  especificación, así que es un bloqueo. Cambiar F-UNK a Node rompería T-ANA-01.4 (evidencia `Gemfile`).
+- **Opciones:** (1) autorizar la dependencia `tree-sitter-ruby` (el dueño); (2) crear un segundo fixture sin adaptador
+  en un lenguaje ya soportado y apuntar T-ANA-06.1 a él; (3) dejar la prueba parcial.
+- **Mientras tanto:** T-ANA-06.1 comprueba lo que sí se puede: el binario ya compilado lista el adaptador del usuario, F-UNK
+  pasa a `sinatra` y el cargador dice que Ruby no está compilado. La prueba equivalente con un framework de JavaScript
+  (koa) cubre la extracción de rutas sin recompilar (`TestANA06_UserAdapterIsAppliedWithoutRecompiling`).

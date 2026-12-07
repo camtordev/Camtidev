@@ -28,6 +28,8 @@ const (
 	keyNoRun            = "cli.error.no_run"
 	keyNoCost           = "cli.error.no_cost"
 	keyStatePrefix      = "cli.state."
+	keyAdapterLine      = "cli.adapters.line"
+	keyAdapterProblem   = "cli.adapters.problem"
 	keyStatusHeader     = "cli.status.header"
 	keyStatusStarted    = "cli.status.started"
 	keyStatusFinished   = "cli.status.finished"

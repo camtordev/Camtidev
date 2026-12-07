@@ -68,7 +68,10 @@ func compile(a adapter.Adapter, langs map[string]*ts.Language) (compiled, *adapt
 	for _, q := range a.Queries {
 		query, qerr := ts.NewQuery(lang, q.Source)
 		if qerr != nil {
-			return compiled{}, &adapter.LoadError{File: path.Join(a.ID, q.File), Reason: qerr.Error()}
+			return compiled{}, &adapter.LoadError{
+				File: path.Join(a.ID, q.File), Line: int(qerr.Row) + 1, Column: int(qerr.Column) + 1,
+				Reason: qerr.Message,
+			}
 		}
 		c.queries = append(c.queries, query)
 	}

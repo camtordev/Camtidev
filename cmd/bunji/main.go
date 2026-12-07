@@ -49,7 +49,7 @@ func run(args []string, stdout, stderr io.Writer) cli.ExitCode {
 	}
 	logger := telemetry.NewLogger(stderr, telemetry.LoggerOptions{Level: slog.LevelWarn})
 	generator := cli.NewGenerator(cli.GeneratorDeps{Ingestor: ing, ScratchRoot: scratch, CacheDir: os.UserCacheDir,
-		Logger: logger,
+		AdaptersDir: cli.UserAdaptersDir(), Logger: logger,
 		Runner: execution.New(execution.Deps{Logger: logger}), Seeder: seed.New(seed.Deps{Logger: logger}),
 		Launcher: chrome.ContainerLauncher{}})
 	app := cli.New(cli.Deps{
@@ -61,6 +61,7 @@ func run(args []string, stdout, stderr io.Writer) cli.ExitCode {
 		Lang:        defaultLang,
 		Logger:      logger,
 		Generator:   generator,
+		AdaptersDir: cli.UserAdaptersDir(),
 		CheckLLM:    cli.LLMCheck(llm.Deps{}),
 		Status:      cli.WorkspaceStatus{CacheDir: os.UserCacheDir},
 		Cost:        cli.WorkspaceCost{CacheDir: os.UserCacheDir},

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "bunji adapters --json",
+  "type": "object",
+  "required": ["adapters", "problems"],
+  "additionalProperties": false,
+  "properties": {
+    "adapters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "version", "frameworks", "language", "origin"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "version": {"type": "integer", "minimum": 1},
+          "frameworks": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+          "language": {"type": "string"},
+          "origin": {"enum": ["embedded", "user"]}
+        }
+      }
+    },
+    "problems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["file", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "file": {"type": "string"},
+          "line": {"type": "integer", "minimum": 1},
+          "column": {"type": "integer", "minimum": 1},
+          "reason": {"type": "string"}
+        }
+      }
+    }
+  }
+}

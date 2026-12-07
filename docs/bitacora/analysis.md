@@ -147,3 +147,31 @@ Detalle en `pruebas/HU-ANA-05.json`.
 
 - No se reenvían a la LLM los archivos que tree-sitter no pudo parsear (el extractor no ve `unparsed.json`).
 - La CLI no pasa aún una pasarela real (HU-CLI-01 parcial); la prueba con el LLM real (E) queda diferida.
+
+# HU-ANA-06 · Reglas extensibles por la comunidad
+
+Pruebas: T-ANA-06.2 y 06.3 (U) pasan; T-ANA-06.1 (I) pasa en lo posible y queda parcial por BL-004. Detalle en
+`pruebas/HU-ANA-06.json`.
+
+## Paquetes y archivos
+
+- `adapter.LoadAll(embedded, userDir) Loaded`: carga los adaptadores del binario y los de la carpeta del usuario
+  (`<config del usuario>/bunji/adapters`, `cli.UserAdaptersDir`), sin recompilar. Devuelve adaptadores con su `Origin`
+  (`embedded` o `user`), los problemas y el sistema de archivos combinado, del que el detector de stack lee también
+  `stack/*.yaml`: un adaptador nuevo trae su regla de detección en la carpeta `stack/` del usuario.
+- `adapter.LoadError` ahora tiene `Line` y `Column`; sale `archivo:línea:columna` para errores de YAML y de consultas
+  `.scm` (`treesitter.New`).
+- `bunji adapters [--json]` (`internal/cli/adapters.go`, `schemas/adapters.schema.json`, claves i18n en es y en).
+- `LocalGenerator` y `cmd/bunji` usan `LoadAll` (`GeneratorDeps.AdaptersDir`, `Deps.AdaptersDir`); un adaptador que no
+  carga se avisa en el log y no detiene el análisis.
+
+## Decisiones
+
+- Un adaptador del usuario con el id de uno embebido lo reemplaza entero; las reglas de stack se mezclan por nombre de archivo.
+- No se creó `schemas/adapter.schema.json` para el YAML: la validación es la del cargador (campos desconocidos
+  prohibidos, id = carpeta, versión, frameworks y lenguaje obligatorios).
+- Límite documentado: un framework nuevo de un lenguaje ya compilado no requiere recompilar; un lenguaje nuevo sí.
+
+## Problemas
+
+- BL-004: F-UNK es Ruby y no hay gramática de Ruby (dependencia fuera del stack).

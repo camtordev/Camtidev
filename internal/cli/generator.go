@@ -70,6 +70,8 @@ type GeneratorDeps struct {
 	// ScratchRoot holds the temporary directories of the ingest; the generate command sweeps the ones an
 	// interrupted run left behind. Empty skips the sweep.
 	ScratchRoot string
+	// AdaptersDir is the folder of the adapters the user added (HU-ANA-06); empty means only the embedded ones.
+	AdaptersDir string
 	// Detector finds the stack of the project for the analysis stage; defaults to the embedded rules.
 	Detector analysis.Detector
 	// LLM, when set, enables the fallback extractor for files no adapter covers (HU-ANA-05).
@@ -108,17 +110,25 @@ func NewGenerator(deps GeneratorDeps) *LocalGenerator {
 	if deps.CacheDir == nil {
 		deps.CacheDir = os.UserCacheDir
 	}
+	if deps.Logger == nil {
+		deps.Logger = slog.New(slog.DiscardHandler)
+	}
+	rules := adapter.LoadAll(adapters.Files(), deps.AdaptersDir)
+	for _, p := range rules.Problems {
+		deps.Logger.Warn("adapter not loaded", "file", p.File, "line", p.Line, "reason", p.Reason)
+	}
 	if deps.Extractors == nil {
 		deps.Extractors = []analysis.Extractor{openapi.New(deps.Logger)}
-		if ex, _ := treesitter.New(adapterList(), deps.Logger); ex != nil {
+		if ex, _ := treesitter.New(rules.Adapters, deps.Logger); ex != nil {
 			deps.Extractors = append(deps.Extractors, ex)
 		}
 		if deps.LLM != nil {
-			deps.Extractors = append(deps.Extractors, llmextract.New(deps.LLM, coveredFrameworks(), deps.Logger))
+			covered := coveredFrameworks(rules.Adapters)
+			deps.Extractors = append(deps.Extractors, llmextract.New(deps.LLM, covered, deps.Logger))
 		}
 	}
 	if deps.Detector == nil {
-		if d, err := stack.NewEmbedded(); err == nil { // the rules are embedded and tested: it cannot fail
+		if d, err := stack.New(rules.Files); err == nil {
 			deps.Detector = d
 		}
 	}
@@ -238,15 +248,10 @@ func (g *LocalGenerator) sweepScratch() {
 	}
 }
 
-// adapterList loads the adapters embedded in the binary; one that fails to load is left out (CA-ANA-06.2).
-func adapterList() []adapter.Adapter {
-	list, _ := adapter.Load(adapters.Files())
-	return list
-}
-
-func coveredFrameworks() []string {
+// coveredFrameworks lists the frameworks that have an adapter; the LLM extractor leaves them alone.
+func coveredFrameworks(list []adapter.Adapter) []string {
 	var out []string
-	for _, a := range adapterList() {
+	for _, a := range list {
 		out = append(out, a.Frameworks...)
 	}
 	return out

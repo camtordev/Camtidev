@@ -9,6 +9,9 @@ cli.cmd.review.short: Revisa y aprueba lo que verá el cliente
 cli.cmd.package.short: Empaqueta la réplica para desplegarla
 cli.cmd.status.short: Muestra el estado de la última ejecución
 cli.cmd.cost.short: Muestra el consumo de tokens y su costo
+cli.cmd.adapters.short: Lista los adaptadores (reglas por framework) y de dónde vienen
+cli.adapters.line: "%s v%d  frameworks: %s  lenguaje: %s  (%s)"
+cli.adapters.problem: "adaptador no cargado, %s: %s"
 cli.cmd.help.short: Muestra la ayuda de cualquier comando
 cli.flag.lang: "`idioma` de los mensajes (%s)"
 cli.flag.keep_running: deja el sistema en ejecución al terminar, para servirlo con bunji-replica

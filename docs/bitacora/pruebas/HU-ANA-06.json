@@ -1,0 +1,26 @@
+[
+  {
+    "id": "T-ANA-06.1",
+    "ca": "06.1",
+    "tipo": "I",
+    "resultado": "parcial",
+    "duracion_ms": 0,
+    "evidencia": "TestANA06_1_AdapterAddedToABuiltBinary (I) y TestANA06_UserAdapterIsAppliedWithoutRecompiling: PARCIAL: binario compilado lista el adaptador del usuario y F-UNK pasa a sinatra; rutas de F-UNK bloqueadas por BL-004; rutas sin recompilar demostradas con un adaptador koa"
+  },
+  {
+    "id": "T-ANA-06.2",
+    "ca": "06.2",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestANA06_2_BadQueryNamesFileAndPlaceAndOthersWork: consulta mal formada: error con koa/routes.scm y línea; F-LAR sigue analizándose"
+  },
+  {
+    "id": "T-ANA-06.3",
+    "ca": "06.3",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestANA06_3_AdaptersDeclareVersionAndFrameworks y TestAdaptersCommand: cada adaptador con versión, frameworks y origen; bunji adapters --json valida contra schemas/adapters.schema.json"
+  }
+]

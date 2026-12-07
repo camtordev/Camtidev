@@ -15,7 +15,7 @@ que se hizo, cómo se verificó y qué quedó bloqueado.
 | H1 — Fundaciones | Hecho (base del MVP reducido, D-09) | HU-LLM-01 a 05, HU-ORQ-04, HU-OBS-02, HU-OBS-03, HU-CLI-05 (parcial), HU-CLI-06; T-COD-01 | U e I en verde; diferidas por D-04: T-ORQ-01.1, 01.2, 02.1, 03.1, 03.2, T-OBS-01.1, 01.2, T-CLI-05.2 | — |
 | H2 — Entrada del proyecto | Pendiente | — | — | — |
 | H3 — Modelo del sistema | Hecho (MVP reducido) | HU-MOD-01 a 05 | U e I en verde; diferida T-MOD-05.2 (D-04) | — |
-| H4 — Análisis estático | Pendiente | — | — | — |
+| H4 — Análisis estático | Casi hecho | HU-ANA-01, 03 a 06 (02 va en H6) | U en verde; T-ANA-06.1 parcial | BL-004 |
 | H5 — Ejecución, datos y simuladores | Ejecución y datos hechos (MVP reducido; sin simuladores) | HU-EJE-01, 02, 04, 05, 06; HU-DAT-02, 04 | Pasan las de F-CMP y F-INC; las de F-LAR y F-RS solo corren en CI (BL-001, BL-002); diferida T-DAT-04.2 (D-04) | — |
 | H6 — Análisis en ejecución y exploración | Exploración mínima hecha (MVP reducido) | HU-EXP-01, 05, 06, 09; T-DAT-04.2 | A en verde sobre f-demo y F-INC; variantes F-LAR/F-RS solo en CI (BL-001, BL-002); reanudación con `execution` reutilizada no relanza el sistema (abierto) | — |
 | H7 — Revisión y empaquetado | Pendiente | — | — | — |

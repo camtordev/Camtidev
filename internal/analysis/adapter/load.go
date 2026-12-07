@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"io/fs"
 	"path"
+	"regexp"
 	"sort"
+	"strconv"
 
 	"go.yaml.in/yaml/v3"
 )
@@ -20,12 +22,32 @@ var skipDirs = map[string]bool{"stack": true}
 type LoadError struct {
 	// File is the file with the problem.
 	File string
+	// Line and Column say where in File, 1-based; zero when the problem has no place.
+	Line, Column int
 	// Reason says what is wrong.
 	Reason string
 }
 
-// Error describes the problem.
-func (e LoadError) Error() string { return fmt.Sprintf("adapter %s: %s", e.File, e.Reason) }
+// Error describes the problem with its file and place.
+func (e LoadError) Error() string {
+	where := e.File
+	if e.Line > 0 {
+		where = fmt.Sprintf("%s:%d:%d", e.File, e.Line, e.Column)
+	}
+	return fmt.Sprintf("adapter %s: %s", where, e.Reason)
+}
+
+var yamlLine = regexp.MustCompile(`line (\d+)`)
+
+// yamlProblem is a LoadError for a YAML error, with the line the decoder reports.
+func yamlProblem(file string, err error) *LoadError {
+	p := &LoadError{File: file, Reason: err.Error()}
+	if m := yamlLine.FindStringSubmatch(err.Error()); m != nil {
+		p.Line, _ = strconv.Atoi(m[1])
+		p.Column = 1
+	}
+	return p
+}
 
 // Load reads every adapter folder of files. A folder with a broken adapter is reported in the errors and the
 // rest still load.
@@ -61,7 +83,7 @@ func loadOne(files fs.FS, dir string) (Adapter, *LoadError) {
 	dec := yaml.NewDecoder(bytes.NewReader(data))
 	dec.KnownFields(true)
 	if err := dec.Decode(&a); err != nil {
-		return Adapter{}, &LoadError{File: file, Reason: err.Error()}
+		return Adapter{}, yamlProblem(file, err)
 	}
 	if err := validate(a, dir); err != nil {
 		return Adapter{}, &LoadError{File: file, Reason: err.Error()}

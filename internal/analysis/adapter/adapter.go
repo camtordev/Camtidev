@@ -15,6 +15,8 @@ type Adapter struct {
 	Maps map[string]map[string]string `yaml:"maps"`
 	// Queries are the tree-sitter queries with how to turn their matches into facts.
 	Queries []Query `yaml:"queries"`
+	// Origin is OriginEmbedded or OriginUser; the loader fills it.
+	Origin string `yaml:"-"`
 }
 
 // Query is one tree-sitter query of an adapter.
