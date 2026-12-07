@@ -22,6 +22,8 @@ const (
 	UnparsedFileName = "unparsed.json"
 	// SourcesFileName is the artifact with what each source of facts found (CA-ANA-03.2).
 	SourcesFileName = "sources.json"
+	// LLMPendingFileName is the artifact with the files the LLM extractor did not reach (CA-ANA-05.3).
+	LLMPendingFileName = "llm-pending.json"
 	// FormatVersion is the format version of facts.json and unparsed.json.
 	FormatVersion = 1
 )
@@ -39,6 +41,11 @@ func UnparsedArtifact() pipeline.ArtifactRef {
 // SourcesArtifact is sources.json, what each source of facts found, produced by the analysis stage.
 func SourcesArtifact() pipeline.ArtifactRef {
 	return pipeline.ArtifactRef{Stage: StageName, Name: SourcesFileName, FormatVersion: FormatVersion}
+}
+
+// LLMPendingArtifact is llm-pending.json, produced by the analysis stage.
+func LLMPendingArtifact() pipeline.ArtifactRef {
+	return pipeline.ArtifactRef{Stage: StageName, Name: LLMPendingFileName, FormatVersion: FormatVersion}
 }
 
 // StackArtifact is stack.json, the stack of the project, produced by the analysis stage.
@@ -70,7 +77,9 @@ func (s *Stage) Inputs() []pipeline.ArtifactRef {
 
 // Outputs returns stack.json, facts.json and unparsed.json.
 func (s *Stage) Outputs() []pipeline.ArtifactRef {
-	return []pipeline.ArtifactRef{StackArtifact(), FactsArtifact(), UnparsedArtifact(), SourcesArtifact()}
+	return []pipeline.ArtifactRef{
+		StackArtifact(), FactsArtifact(), UnparsedArtifact(), SourcesArtifact(), LLMPendingArtifact(),
+	}
 }
 
 // Run detects the stack of the copy and writes stack.json. The analysis never writes to the copy.
@@ -85,7 +94,7 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	}
 	env.Logger.InfoContext(ctx, "stack detected", "components", len(rep.Components), "databases", len(rep.Databases),
 		"unknown", len(rep.Unknown))
-	all := Extraction{Facts: []Fact{}, Unparsed: []Unparsed{}, Sources: []Source{}}
+	all := Extraction{Facts: []Fact{}, Unparsed: []Unparsed{}, Sources: []Source{}, Pending: []string{}}
 	for _, ex := range s.extractors {
 		got, err := ex.Extract(ctx, src, rep)
 		if err != nil {
@@ -94,12 +103,17 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 		all.Facts = append(all.Facts, got.Facts...)
 		all.Unparsed = append(all.Unparsed, got.Unparsed...)
 		all.Sources = append(all.Sources, got.Sources...)
+		all.Pending = append(all.Pending, got.Pending...)
 	}
 	if err := writeJSON(env.OutputPath(FactsFileName), map[string]any{"formatVersion": FormatVersion,
 		"facts": all.Facts}); err != nil {
 		return err
 	}
 	env.Logger.InfoContext(ctx, "facts extracted", "facts", len(all.Facts), "unparsed", len(all.Unparsed))
+	if err := writeJSON(env.OutputPath(LLMPendingFileName), map[string]any{"formatVersion": FormatVersion,
+		"files": all.Pending}); err != nil {
+		return err
+	}
 	if err := writeJSON(env.OutputPath(SourcesFileName), map[string]any{"formatVersion": FormatVersion,
 		"sources": all.Sources}); err != nil {
 		return err

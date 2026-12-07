@@ -12,6 +12,7 @@ import (
 	"github.com/camtordev/bunji/internal/analysis/adapter"
 
 	"github.com/camtordev/bunji/internal/analysis"
+	"github.com/camtordev/bunji/internal/analysis/llmextract"
 	"github.com/camtordev/bunji/internal/analysis/openapi"
 	"github.com/camtordev/bunji/internal/analysis/stack"
 	"github.com/camtordev/bunji/internal/analysis/treesitter"
@@ -20,6 +21,7 @@ import (
 	"github.com/camtordev/bunji/internal/execution"
 	"github.com/camtordev/bunji/internal/explore"
 	"github.com/camtordev/bunji/internal/ingest"
+	"github.com/camtordev/bunji/internal/llm"
 	"github.com/camtordev/bunji/internal/pipeline"
 	"github.com/camtordev/bunji/internal/seed"
 	"github.com/camtordev/bunji/internal/telemetry"
@@ -70,6 +72,8 @@ type GeneratorDeps struct {
 	ScratchRoot string
 	// Detector finds the stack of the project for the analysis stage; defaults to the embedded rules.
 	Detector analysis.Detector
+	// LLM, when set, enables the fallback extractor for files no adapter covers (HU-ANA-05).
+	LLM llm.Gateway
 	// Extractors extract facts in the analysis stage; defaults to tree-sitter with the embedded adapters.
 	Extractors []analysis.Extractor
 	// CacheDir returns the user cache folder; defaults to os.UserCacheDir.
@@ -108,6 +112,9 @@ func NewGenerator(deps GeneratorDeps) *LocalGenerator {
 		deps.Extractors = []analysis.Extractor{openapi.New(deps.Logger)}
 		if ex, _ := treesitter.New(adapterList(), deps.Logger); ex != nil {
 			deps.Extractors = append(deps.Extractors, ex)
+		}
+		if deps.LLM != nil {
+			deps.Extractors = append(deps.Extractors, llmextract.New(deps.LLM, coveredFrameworks(), deps.Logger))
 		}
 	}
 	if deps.Detector == nil {
@@ -235,4 +242,12 @@ func (g *LocalGenerator) sweepScratch() {
 func adapterList() []adapter.Adapter {
 	list, _ := adapter.Load(adapters.Files())
 	return list
+}
+
+func coveredFrameworks() []string {
+	var out []string
+	for _, a := range adapterList() {
+		out = append(out, a.Frameworks...)
+	}
+	return out
 }

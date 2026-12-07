@@ -152,7 +152,7 @@ Nota: `git archive` omite archivos `export-ignore` de `.gitattributes`.
 | HU-ANA-02 Introspección | Pendiente | ❌ 02.1–02.3 |
 | HU-ANA-03 OpenAPI | Hecha (`internal/analysis/openapi`; el endpoint del sistema en ejecución llega con HU-ANA-02) | ✅ 03.1–03.3 |
 | HU-ANA-04 tree-sitter | Hecha (`internal/analysis/{adapter,treesitter}`, reglas en `adapters/{laravel,spring,react}`) | ✅ 04.1a, 04.1b, 04.2, 04.3 |
-| HU-ANA-05 Extractor LLM | Pendiente | ❌ 05.1–05.3 |
+| HU-ANA-05 Extractor LLM | Hecha (`internal/analysis/llmextract`; se activa con `GeneratorDeps.LLM`, la CLI aún no lo pasa por HU-CLI-01) | ✅ 05.1–05.3 |
 | HU-ANA-06 Reglas extensibles | Pendiente (`adapters/`) | ❌ 06.1–06.3 |
 
 ### 4.5 Ejecución (`docs/spec/14-modulo-ejecucion-sandbox.md`)

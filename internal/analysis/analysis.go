@@ -115,6 +115,8 @@ type Extraction struct {
 	Facts []Fact `json:"facts"`
 	// Unparsed lists the files that could not be parsed.
 	Unparsed []Unparsed `json:"unparsed"`
+	// Pending lists the files left unanalyzed because the budget was reached (CA-ANA-05.3).
+	Pending []string `json:"pending,omitempty"`
 	// Sources reports what each source found, including its absence (CA-ANA-03.2).
 	Sources []Source `json:"sources,omitempty"`
 }

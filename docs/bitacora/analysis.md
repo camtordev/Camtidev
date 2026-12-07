@@ -117,3 +117,33 @@ Pruebas (U, todas pasan): T-ANA-03.1, 03.2, 03.3, más evidencia por línea y JS
 - Pedir el documento al sistema en ejecución (endpoint declarado por el adaptador) queda para la etapa `introspect`
   (HU-ANA-02).
 - No se combinan `allOf`/`oneOf`; las propiedades se leen del esquema directo.
+
+# HU-ANA-05 · Extractor LLM de respaldo
+
+Pruebas (U con `llmtest`, todas pasan): T-ANA-05.1, 05.2, 05.3, más selección determinista y contenido como dato.
+Detalle en `pruebas/HU-ANA-05.json`.
+
+## Paquetes y archivos
+
+- `internal/analysis/llmextract`: `New(gateway, frameworksCubiertos, logger)` es un `analysis.Extractor`.
+  `select.go` elige, en orden alfabético, los archivos relevantes (rutas, controladores, vistas, formularios) de los
+  componentes cuyo framework no tiene adaptador, sin pruebas ni carpetas de dependencias; `extractor.go` pide los
+  hechos por archivo (`Tier: fast`, `Stage: "analysis"`, tope de 32 KiB por archivo); `validate.go` acepta hecho por
+  hecho.
+- `analysis.Extraction.Pending` y la salida `analysis/llm-pending.json` (siempre se escribe, vacía si no hubo corte).
+- `GeneratorDeps.LLM`: si viene, `LocalGenerator` agrega el extractor tras el de tree-sitter.
+
+## Decisiones
+
+- El contenido del archivo va entre `BEGIN FILE` y `END FILE`, y el prompt de sistema dice que es dato.
+- El esquema que ve la pasarela es laxo (`{"facts": [...]}`) y cada hecho se valida en Go: sujeto `route:<MÉTODO> <uri>` o
+  `field:<Ámbito>.<nombre>`, predicado conocido, valor no vacío y línea existente. Así un hecho inválido no tira
+  la respuesta entera (el plan proponía `schemas/llm-facts.schema.json`; no se creó para no duplicar la regla).
+- Origen `llm`, evidencia `llm` con `archivo:línea` y sha256; la confianza baja sale de `model.ConfidenceOf`.
+- Al agotarse el presupuesto (`llm.ErrBudgetExceeded`) se detiene y el archivo en curso y los siguientes quedan
+  pendientes. Una respuesta inválida de un archivo lo registra en `unparsed` y sigue.
+
+## Limitaciones
+
+- No se reenvían a la LLM los archivos que tree-sitter no pudo parsear (el extractor no ve `unparsed.json`).
+- La CLI no pasa aún una pasarela real (HU-CLI-01 parcial); la prueba con el LLM real (E) queda diferida.
