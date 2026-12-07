@@ -19,7 +19,12 @@ func (g *GitIngestor) copyInto(ctx context.Context, repo git, id Identity, chang
 	if err := probe.Close(); err != nil {
 		return fmt.Errorf("%w: %w", ErrDestination, err)
 	}
-	scratch, err := g.scratch.Create()
+	area := g.scratch
+	if area.Root == "" {
+		area.Root = filepath.Join(filepath.Dir(dst), ".scratch")
+		defer func() { _ = os.Remove(area.Root) }() // only when empty
+	}
+	scratch, err := area.Create()
 	if err != nil {
 		return err
 	}

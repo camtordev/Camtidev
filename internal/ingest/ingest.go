@@ -81,7 +81,8 @@ type Options struct {
 	ToolVersion string
 	// GitBinary is the git executable; defaults to "git" in PATH.
 	GitBinary string
-	// ScratchRoot holds the temporary directories of the copy; defaults to a folder under os.TempDir().
+	// ScratchRoot holds the temporary directories of the copy; empty uses a folder next to the destination, so
+	// nothing is written outside the workspace (CA-ING-01.3).
 	ScratchRoot string
 }
 
@@ -101,9 +102,6 @@ func New(opts Options) (*GitIngestor, error) {
 	}
 	if opts.GitBinary == "" {
 		opts.GitBinary = "git"
-	}
-	if opts.ScratchRoot == "" {
-		opts.ScratchRoot = filepath.Join(os.TempDir(), "bunji-scratch")
 	}
 	return &GitIngestor{
 		toolVersion: opts.ToolVersion, gitBin: opts.GitBinary, scratch: Scratch{Root: opts.ScratchRoot},
