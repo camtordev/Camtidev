@@ -10,6 +10,8 @@ resume cómo trabajar; ante cualquier duda, manda la especificación.
 
 **Para continuar el trabajo, lee primero `docs/estado-del-proyecto.md`** (qué está hecho, qué falló y qué falta).
 El plan detallado por módulo, con diseño, conexiones y pruebas, está en `docs/plan-de-implementacion.md`.
+Los objetivos posteriores al MVP (mapa del sistema, pruebas generadas, LLM propio y pequeño, formato
+portable, reportes) están en `docs/vision.md`; no forman parte del alcance actual.
 
 ## Cómo leer la especificación
 
