@@ -25,8 +25,10 @@ type Generator interface {
 
 // GenerateRequest is what the generate command asks for.
 type GenerateRequest struct {
-	// Path is the root of the local repository.
+	// Path is the root of the local repository. Exclusive with URL.
 	Path string
+	// URL is a remote repository; it needs Ref.
+	URL string
 	// Ref is a commit, branch or tag; empty means the current state.
 	Ref string
 	// Config is the validated config.yml, or its defaults.
@@ -109,7 +111,7 @@ func (g *LocalGenerator) Generate(ctx context.Context, req GenerateRequest) (Gen
 	}
 	g.sweepScratch()
 	src := ingest.Source{
-		Path: req.Path, Ref: req.Ref, ConfigHash: req.Config.Hash(), MaxBytes: req.Config.MaxRepoBytes(),
+		Path: req.Path, URL: req.URL, Ref: req.Ref, ConfigHash: req.Config.Hash(), MaxBytes: req.Config.MaxRepoBytes(),
 	}
 	id, err := g.deps.Ingestor.Identify(ctx, src)
 	if err != nil {

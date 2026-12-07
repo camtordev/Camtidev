@@ -79,3 +79,13 @@ Detalle en `pruebas/HU-CLI-05.json` y `pruebas/HU-CLI-06.json`.
   con OpenAI que no use key obliga a definir esa variable aunque sea con un valor cualquiera.
 - Pruebas: T-CLI-01.1 (I), 01.2 a 01.6 (U) y una de "sin proveedor". Detalle en `pruebas/HU-CLI-01.json`.
 
+
+## HU-CLI-02 · Proyecto remoto
+
+- `generate --url <url> --ref <commit|rama|tag>`: `--url` exige `--ref` y excluye `--path` (error de uso, código
+  1, antes de ejecutar nada). La URL sin credenciales aparece en los mensajes (`NormalizeRepoURL`).
+- Mensajes distintos para referencia inexistente (código 1), red y autenticación (`cli.error.remote_network`,
+  `cli.error.remote_auth`, es/en).
+- Con `--url` se usa la configuración por defecto (ver bitácora de `ingest`). Pruebas: T-CLI-02.1–02.5 en
+  `internal/ingest/remote_integration_test.go` y `internal/cli/remote*_test.go`; resultados en
+  `docs/bitacora/pruebas/HU-CLI-02.json`.

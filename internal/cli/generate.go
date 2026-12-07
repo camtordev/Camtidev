@@ -29,10 +29,12 @@ func (a *App) generateCommand(lang string) *cobra.Command {
 		Short: a.tr.T(lang, keyCmdPrefix+"generate"+keyShortSuffix),
 		Args:  noArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
+			opts.pathSet = cmd.Flags().Changed(pathFlag)
 			return a.runGenerate(cmd.Context(), cmd.OutOrStdout(), lang, opts)
 		},
 	}
 	cmd.Flags().StringVar(&opts.path, pathFlag, ".", a.tr.T(lang, keyFlagPath))
+	cmd.Flags().StringVar(&opts.url, urlFlag, "", a.tr.T(lang, keyFlagURL))
 	cmd.Flags().StringVar(&opts.ref, refFlag, "", a.tr.T(lang, keyFlagRef))
 	cmd.Flags().BoolVar(&opts.json, jsonFlag, false, a.tr.T(lang, keyFlagJSON))
 	cmd.Flags().BoolVar(&opts.keepRunning, keepFlag, false, a.tr.T(lang, keyFlagKeepRunning))
@@ -42,6 +44,8 @@ func (a *App) generateCommand(lang string) *cobra.Command {
 // generateOptions are the flags of generate.
 type generateOptions struct {
 	path, ref   string
+	url         string
+	pathSet     bool
 	json        bool
 	keepRunning bool
 }
@@ -51,19 +55,23 @@ type generateOptions struct {
 // of the assisted flow are asked in the terminal; with --json or without a terminal the run ends with
 // exit code 2 and the question in the JSON output (CA-EJE-04.3).
 func (a *App) runGenerate(ctx context.Context, out io.Writer, lang string, opts generateOptions) error {
-	cfgPath := config.Path(opts.path)
-	loaded, err := config.Load(cfgPath)
-	if err != nil {
-		return a.configError(lang, cfgPath, err)
+	if err := validateRemoteFlags(opts); err != nil {
+		return err
 	}
-	a.printWarnings(lang, cfgPath, loaded.Warnings)
+	loaded, err := a.loadConfig(lang, opts)
+	if err != nil {
+		return err
+	}
 	if a.deps.CheckLLM != nil {
 		if err := a.deps.CheckLLM(ctx, loaded.Config); err != nil {
 			return err
 		}
 	}
 	progress := NewProgress(a.deps.Err, a.deps.Interactive && !opts.json, a.tr, lang)
-	req := GenerateRequest{Path: opts.path, Ref: opts.ref, Config: loaded.Config,
+	if opts.url != "" {
+		opts.path = "" // the default "." is not a local source
+	}
+	req := GenerateRequest{Path: opts.path, URL: opts.url, Ref: opts.ref, Config: loaded.Config,
 		Events: pipeline.EventFunc(progress.Handle), KeepRunning: opts.keepRunning}
 	if a.deps.Prompt && !opts.json {
 		req.Asker = a.newTerminalAsker(lang)
@@ -75,11 +83,16 @@ func (a *App) runGenerate(ctx context.Context, out io.Writer, lang string, opts 
 		}
 	}
 	if err != nil {
-		return generateError(opts.path, opts.ref, res.Workspace, err)
+		return generateError(opts.target(), opts.ref, res.Workspace, err)
 	}
 	if opts.json {
 		return nil
 	}
+	return a.printGenerated(out, lang, opts, res)
+}
+
+// printGenerated writes the summary of a finished run.
+func (a *App) printGenerated(out io.Writer, lang string, opts generateOptions, res GenerateResult) error {
 	var text lines
 	key := keyGenerateDone
 	if !res.Identity.Reproducible {
@@ -94,6 +107,42 @@ func (a *App) runGenerate(ctx context.Context, out io.Writer, lang string, opts 
 		}
 	}
 	return text.flush(out)
+}
+
+// loadConfig reads the config.yml of a local repository and prints its warnings; a remote repository uses
+// the defaults (HU-CLI-02).
+func (a *App) loadConfig(lang string, opts generateOptions) (config.Loaded, error) {
+	if opts.url != "" {
+		return config.Loaded{Config: config.Default()}, nil
+	}
+	cfgPath := config.Path(opts.path)
+	loaded, err := config.Load(cfgPath)
+	if err != nil {
+		return config.Loaded{}, a.configError(lang, cfgPath, err)
+	}
+	a.printWarnings(lang, cfgPath, loaded.Warnings)
+	return loaded, nil
+}
+
+// target names the source in messages: the path, or the URL without credentials.
+func (o generateOptions) target() string {
+	if o.url != "" {
+		return ingest.NormalizeRepoURL(o.url)
+	}
+	return o.path
+}
+
+// validateRemoteFlags checks that --url comes with --ref and without --path.
+func validateRemoteFlags(opts generateOptions) error {
+	switch {
+	case opts.url == "":
+		return nil
+	case opts.pathSet:
+		return usageError(keyURLPathExclusive, ErrUsage)
+	case opts.ref == "":
+		return usageError(keyURLNeedsRef, ErrUsage)
+	}
+	return nil
 }
 
 // configError translates an invalid config.yml, listing every issue with its line and field.
@@ -133,6 +182,12 @@ func generateError(path, ref, workspace string, err error) error {
 	}
 	invalidRef := errors.Is(err, ingest.ErrInvalidSource) && ref != ""
 	switch {
+	case errors.Is(err, ingest.ErrNetwork):
+		return &UserError{Key: keyRemoteNetwork, Args: []any{path}, Err: err}
+	case errors.Is(err, ingest.ErrAuth):
+		return &UserError{Key: keyRemoteAuth, Args: []any{path}, Err: err}
+	case errors.Is(err, ingest.ErrRefNotFound):
+		return usageError(keyUnknownRef, err, ref)
 	case errors.Is(err, ingest.ErrUnknownRef), invalidRef:
 		if ref == "" {
 			ref = "HEAD"

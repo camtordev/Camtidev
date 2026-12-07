@@ -92,10 +92,20 @@ Proyecto local en un commit o en su estado actual (HU-CLI-03), copia aislada sin
   clonar (`ErrLFSMissing`, el mensaje nombra Git LFS) y en el clon se ejecuta `lfs install --local
   --skip-smudge` + `lfs pull`. Luego se copia el árbol sin `.git` ni `.env*`. En estado actual se copian los
   submódulos inicializados con las mismas reglas. Un fallo no deja el destino que la ingesta creó.
+- HU-CLI-02 (`remote.go`, `giterrors.go`): `Source.URL` (exige `Ref`, excluye `Path`). `git ls-remote` resuelve
+  rama/tag (el tag anotado, a su commit) sin descargar; un SHA de 40 hex se usa tal cual. La descarga va al
+  scratch: `git init`, `remote add`, `fetch --depth 1 origin <sha>` y, si el servidor no lo permite, `fetch`
+  completo; luego se verifica el SHA y se copia con la misma ruta de commit local (`archive`, o checkout si hay
+  submódulos/LFS, con `origin` apuntando al remoto real). Sin credenciales propias: git usa su helper o SSH
+  (`GIT_TERMINAL_PROMPT=0`, `GIT_SSH_COMMAND=ssh -o BatchMode=yes` si no estaba definido). La identidad usa
+  `NormalizeRepoURL` (sin usuario ni contraseña, sin `.git` ni `/` final) y todo mensaje de error pasa por
+  `redact`. Errores: `ErrAuth`, `ErrNetwork`, `ErrRefNotFound` (nombra la referencia) según el stderr de git.
+- `ingesttest.GitServer`: servidor HTTP local con `git http-backend` y autenticación básica opcional (F-PRV).
+- Con `--url` el `config.yml` no se lee (el repo remoto no se descarga antes de la identidad): se usan los
+  valores por defecto. Pendiente si hace falta leer el `.bunji/config.yml` del commit remoto.
 
 ## Problemas
 
 - `git archive` respeta `export-ignore` de `.gitattributes`: esos archivos no llegan a la copia en
   modo commit. Pendiente si un proyecto lo usa.
-- Modo remoto (HU-CLI-02) fuera del MVP reducido: T-ING-01.1 cubre los dos modos locales.
 - F-LAR no existe aún como fixture: las pruebas usan repos sintéticos en `t.TempDir()`.

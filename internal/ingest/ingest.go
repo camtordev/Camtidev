@@ -42,8 +42,11 @@ const (
 
 // Source is what to ingest.
 type Source struct {
-	// Path is the root of a local git repository.
+	// Path is the root of a local git repository. Exclusive with URL.
 	Path string
+	// URL is a remote repository; it requires Ref. Credentials come from the git helper or SSH of the system and
+	// are never read or stored (HU-CLI-02).
+	URL string
 	// Ref is a commit, branch or tag; empty means the current state.
 	Ref string
 	// ConfigHash is the canonical hash of config.yml, a component of the key.
@@ -111,6 +114,9 @@ func New(opts Options) (*GitIngestor, error) {
 // Identify resolves the commit, reads the uncommitted changes in the current state and computes the
 // key. It reads the repository and never writes to it.
 func (g *GitIngestor) Identify(ctx context.Context, src Source) (Identity, error) {
+	if src.URL != "" {
+		return g.identifyRemote(ctx, src)
+	}
 	repo, err := g.open(ctx, src.Path)
 	if err != nil {
 		return Identity{}, err
@@ -122,6 +128,9 @@ func (g *GitIngestor) Identify(ctx context.Context, src Source) (Identity, error
 // Materialize copies src into dst: the tree of the commit, or the current state without ignored files,
 // in both cases without .env files (CA-ING-01.2). Every write stays inside dst (CA-ING-01.3).
 func (g *GitIngestor) Materialize(ctx context.Context, src Source, dst string) (Identity, error) {
+	if src.URL != "" {
+		return g.materializeRemote(ctx, src, dst)
+	}
 	repo, err := g.open(ctx, src.Path)
 	if err != nil {
 		return Identity{}, err
@@ -130,10 +139,9 @@ func (g *GitIngestor) Materialize(ctx context.Context, src Source, dst string) (
 	if err != nil {
 		return Identity{}, err
 	}
-	if err := checkSize(ctx, repo, id, src.MaxBytes); err != nil {
-		return Identity{}, err
-	}
-	if err := g.copyInto(ctx, repo, id, changes, dst); err != nil {
+	j := job{id: id, changes: changes, dst: dst, maxBytes: src.MaxBytes,
+		repo: func(context.Context, string) (git, error) { return repo, nil }}
+	if err := g.copyInto(ctx, j); err != nil {
 		return Identity{}, err
 	}
 	return id, nil

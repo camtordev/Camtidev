@@ -10,9 +10,20 @@ import (
 	"syscall"
 )
 
+// job is one copy: the identity to materialize, where to, and how to obtain the repository to read from
+// (the repository of the dev, or a fetch of a remote one in the scratch directory).
+type job struct {
+	id       Identity
+	changes  []change
+	dst      string
+	maxBytes int64
+	repo     func(ctx context.Context, scratch string) (git, error)
+}
+
 // copyInto extracts the source into a scratch directory and moves the result to dst, so an interrupted copy
 // never leaves a half-written dst and the scratch is always removed (CA-ING-04.1).
-func (g *GitIngestor) copyInto(ctx context.Context, repo git, id Identity, changes []change, dst string) (err error) {
+func (g *GitIngestor) copyInto(ctx context.Context, j job) (err error) {
+	id, dst := j.id, j.dst
 	_, statErr := os.Stat(dst)
 	created := errors.Is(statErr, fs.ErrNotExist)
 	probe, err := openDestination(dst) // validates dst: absent or empty
@@ -37,6 +48,13 @@ func (g *GitIngestor) copyInto(ctx context.Context, repo git, id Identity, chang
 		return err
 	}
 	defer func() { err = errors.Join(err, os.RemoveAll(scratch)) }()
+	repo, err := j.repo(ctx, scratch)
+	if err != nil {
+		return err
+	}
+	if err := checkSize(ctx, repo, id, j.maxBytes); err != nil {
+		return err
+	}
 	tree := filepath.Join(scratch, "tree")
 	out, err := openDestination(tree)
 	if err != nil {
@@ -46,7 +64,7 @@ func (g *GitIngestor) copyInto(ctx context.Context, repo git, id Identity, chang
 	if id.Mode == ModeCommit {
 		err = g.copyCommit(ctx, repo, id.SHA, scratch, out)
 	} else if err = copyWorkingTree(ctx, repo, out); err == nil {
-		err = verifyCopy(out, changes)
+		err = verifyCopy(out, j.changes)
 	}
 	if err != nil {
 		return err

@@ -127,7 +127,7 @@ Reglas de código (`docs/spec/05-reglas-de-codigo.md`): ✅ T-COD-01.1 (golangci
 | HU | Estado | Pruebas |
 | --- | --- | --- |
 | HU-CLI-01 Configurar el LLM | **Parcial**: solo CA-01.7 (fast_model). `llm.Client.Validate` existe pero la CLI no valida key/modelo antes de iniciar etapas | ✅ T-CLI-01.7; ❌ 01.1–01.6 |
-| HU-CLI-02 Repo remoto | **Pendiente** | ❌ 02.1–02.5 (I, servidor git local, F-PRV) |
+| HU-CLI-02 Repo remoto | Hecha | ✅ 02.1–02.5 |
 | HU-CLI-03 Proyecto local | Hecha | ✅ 03.1–03.4 |
 | HU-CLI-04 config.yml | Hecha | ⏸ 04.1 (plan de exploración), ✅ 04.2–04.4 |
 | HU-CLI-05 Comandos y salida | Hecha; `init`, `review`, `package` son stubs (error "no implementado", código 1) | ✅ 05.1, ⏸ 05.2 (A), ✅ 05.3, ✅ 05.4 |

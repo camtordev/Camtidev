@@ -19,11 +19,18 @@ type git struct {
 // env disables optional locks, so read commands such as status never refresh the index of the dev
 // repository, and interactive prompts, so a command never waits for input.
 func (g git) env() []string {
-	return append(os.Environ(), "GIT_OPTIONAL_LOCKS=0", "GIT_TERMINAL_PROMPT=0")
+	env := append(os.Environ(), "GIT_OPTIONAL_LOCKS=0", "GIT_TERMINAL_PROMPT=0")
+	if os.Getenv("GIT_SSH_COMMAND") == "" { // ssh must fail, not ask, when it has no usable key
+		env = append(env, "GIT_SSH_COMMAND=ssh -o BatchMode=yes")
+	}
+	return env
 }
 
 func (g git) command(ctx context.Context, args ...string) *exec.Cmd {
-	full := append([]string{"-C", g.repo, "--no-optional-locks"}, args...)
+	full := append([]string{"--no-optional-locks"}, args...)
+	if g.repo != "" { // a runner without repository serves commands such as ls-remote
+		full = append([]string{"-C", g.repo}, full...)
+	}
 	cmd := exec.CommandContext(ctx, g.bin, full...)
 	cmd.Env = g.env()
 	return cmd

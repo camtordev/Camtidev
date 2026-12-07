@@ -55,6 +55,12 @@ func checkoutCommit(ctx context.Context, repo git, sha, dir string, n needs) err
 		return err
 	}
 	clone := git{bin: repo.bin, repo: dir}
+	if origin, err := repo.line(ctx, "remote", "get-url", "origin"); err == nil && origin != "" {
+		// A fetch of a remote repository: its submodules and LFS files come from the real remote.
+		if _, err := clone.output(ctx, "remote", "set-url", "origin", origin); err != nil {
+			return err
+		}
+	}
 	if _, err := clone.output(ctx, "checkout", "--detach", sha); err != nil {
 		return err
 	}
