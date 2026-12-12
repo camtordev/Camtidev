@@ -28,4 +28,6 @@ Todas las piezas están decididas y verificadas; solo MySQL depende del resultad
 | YAML | go.yaml.in/yaml/v3 (gopkg.in/yaml.v3 está archivado desde abril de 2025) | Decidido |
 | Estado del servidor de réplica | SQLite con modernc.org/sqlite (Go puro, sin cgo) | Decidido |
 | Router HTTP | net/http de la biblioteca estándar (rutas por método desde Go 1.22) | Decidido |
+| Límite de tasa | `golang.org/x/time/rate` (HU-REP-10) | Decidido (D-02) |
+| Compilación del widget | `github.com/evanw/esbuild` (`pkg/api`), invocado desde `go generate` | Decidido (ADR-019, D-02) |
 | Markdown en el widget | markdown-it con HTML desactivado más DOMPurify | Decidido |

@@ -1,0 +1,170 @@
+package synth
+
+import (
+	"fmt"
+	"regexp"
+	"strings"
+	"time"
+
+	"github.com/brianvoe/gofakeit/v7"
+)
+
+// Generators are the names a column can be mapped to, also by the language model (closed set).
+var Generators = []string{"email", "first_name", "last_name", "name", "username", "phone", "amount", "quantity",
+	"address", "city", "country", "zip", "url", "slug", "title", "paragraph", "company", "word", "uuid", "date",
+	"datetime", "bool", "int", "float", "ip", "password_hash"}
+
+// nameRules map the name of a column to a generator; the first rule that matches wins.
+var nameRules = []struct {
+	re  *regexp.Regexp
+	gen string
+}{
+	{regexp.MustCompile(`email|correo`), "email"},
+	{regexp.MustCompile(`password|passwd|hash|clave`), "password_hash"},
+	{regexp.MustCompile(`first_?name|given_?name|^nombres?$`), "first_name"},
+	{regexp.MustCompile(`last_?name|surname|apellido`), "last_name"},
+	{regexp.MustCompile(`user_?name|^login$`), "username"},
+	{regexp.MustCompile(`(^|_)name$|^nombre|full_?name`), "name"},
+	{regexp.MustCompile(`phone|telefono|celular|mobile|whatsapp`), "phone"},
+	{regexp.MustCompile(`amount|monto|price|precio|total|cost|balance|saldo|importe|salary|salario`), "amount"},
+	{regexp.MustCompile(`quantity|cantidad|qty|stock`), "quantity"},
+	{regexp.MustCompile(`address|direccion`), "address"},
+	{regexp.MustCompile(`city|ciudad`), "city"},
+	{regexp.MustCompile(`country|pais`), "country"},
+	{regexp.MustCompile(`zip|postal`), "zip"},
+	{regexp.MustCompile(`url|website|sitio`), "url"},
+	{regexp.MustCompile(`slug`), "slug"},
+	{regexp.MustCompile(`title|titulo|subject|asunto`), "title"},
+	{regexp.MustCompile(`description|descripcion|body|content|contenido|notes?$|notas?$|comment|comentario|bio`),
+		"paragraph"},
+	{regexp.MustCompile(`company|empresa|organization`), "company"},
+	{regexp.MustCompile(`(^|_)ip(_|$)`), "ip"},
+}
+
+// kindOf picks the generator of a column and says whether it was recognized by name or by a non text type.
+func kindOf(c Column) (gen string, recognized bool) {
+	n := strings.ToLower(c.Name)
+	for _, r := range nameRules {
+		if r.re.MatchString(n) {
+			return r.gen, true
+		}
+	}
+	switch {
+	case c.Type == "uuid":
+		return "uuid", true
+	case strings.Contains(c.Type, "bool") || c.Type == "tinyint" && c.Len == 0 && strings.HasPrefix(n, "is_"):
+		return "bool", true
+	case strings.Contains(c.Type, "timestamp") || strings.Contains(c.Type, "datetime"):
+		return "datetime", true
+	case c.Type == "date":
+		return "date", true
+	case isInt(c.Type):
+		return "int", true
+	case isFloat(c.Type):
+		return "float", true
+	case strings.Contains(c.Type, "json"):
+		return "json", true
+	}
+	return "word", false
+}
+
+func isInt(t string) bool { return strings.Contains(t, "int") || t == "serial" }
+func isFloat(t string) bool {
+	return strings.Contains(t, "decimal") || strings.Contains(t, "numeric") || strings.Contains(t, "float") ||
+		strings.Contains(t, "double") || t == "real"
+}
+
+// epoch is the fixed point dates are drawn around, so the same seed gives the same dates on any day.
+var epoch = time.Date(2025, 6, 1, 12, 0, 0, 0, time.UTC)
+
+// gen draws values with a seeded generator and the words of the language.
+type gen struct {
+	f    *gofakeit.Faker
+	lang lang
+}
+
+func newGen(seed int64, language string) *gen {
+	return &gen{f: gofakeit.New(uint64(seed)), lang: langFor(language)}
+}
+
+func (g *gen) value(name string, c Column) any {
+	if len(c.Enum) > 0 {
+		return c.Enum[g.f.IntN(len(c.Enum))]
+	}
+	v := g.byName(name, c)
+	if s, ok := v.(string); ok && c.Len > 0 && len(s) > c.Len {
+		return s[:c.Len]
+	}
+	if f, ok := v.(float64); ok && c.Min != nil && f < *c.Min {
+		return *c.Min + f
+	}
+	if i, ok := v.(int); ok && c.Min != nil && float64(i) < *c.Min {
+		return int(*c.Min) + i
+	}
+	return v
+}
+
+type valueFunc func(g *gen, c Column) any
+
+// makers draw the value of each generator; a table keeps every generator small.
+var makers = map[string]valueFunc{
+	"email": func(g *gen, _ Column) any {
+		return fmt.Sprintf("%s.%s%d@example.test", g.lang.ascii(g.lang.first(g.f)), g.lang.ascii(g.lang.last(g.f)),
+			g.f.IntN(1000))
+	},
+	"first_name": func(g *gen, _ Column) any { return g.lang.first(g.f) },
+	"last_name":  func(g *gen, _ Column) any { return g.lang.last(g.f) },
+	"name":       func(g *gen, _ Column) any { return g.lang.first(g.f) + " " + g.lang.last(g.f) },
+	"username": func(g *gen, _ Column) any {
+		return fmt.Sprintf("%s%d", g.lang.ascii(g.lang.first(g.f)), g.f.IntN(10000))
+	},
+	"phone":    func(g *gen, _ Column) any { return fmt.Sprintf("+1555%07d", g.f.IntN(10000000)) },
+	"amount":   func(g *gen, _ Column) any { return float64(g.f.IntN(500000)) / 100 },
+	"quantity": func(g *gen, _ Column) any { return 1 + g.f.IntN(20) },
+	"address": func(g *gen, _ Column) any {
+		return fmt.Sprintf("%s %d", g.lang.street(g.f), 1+g.f.IntN(999))
+	},
+	"city":    func(g *gen, _ Column) any { return g.lang.city(g.f) },
+	"country": func(g *gen, _ Column) any { return g.lang.country(g.f) },
+	"zip":     func(g *gen, _ Column) any { return fmt.Sprintf("%05d", g.f.IntN(100000)) },
+	"url": func(g *gen, _ Column) any {
+		return fmt.Sprintf("https://%s.example.test/%s", g.lang.word(g.f), g.lang.word(g.f))
+	},
+	"slug":  func(g *gen, _ Column) any { return g.lang.word(g.f) + "-" + g.lang.word(g.f) },
+	"title": func(g *gen, _ Column) any { return g.lang.sentence(g.f, 3+g.f.IntN(3)) },
+	"paragraph": func(g *gen, _ Column) any {
+		return g.lang.sentence(g.f, 12+g.f.IntN(10)) + "."
+	},
+	"company": func(g *gen, _ Column) any { return g.lang.last(g.f) + " " + g.lang.word(g.f) },
+	"ip": func(g *gen, _ Column) any {
+		return fmt.Sprintf("10.%d.%d.%d", g.f.IntN(256), g.f.IntN(256), 1+g.f.IntN(254))
+	},
+	"uuid": func(g *gen, _ Column) any { return g.f.UUID() },
+	"date": func(g *gen, _ Column) any { return epoch.AddDate(0, 0, -g.f.IntN(720)).Format("2006-01-02") },
+	"datetime": func(g *gen, _ Column) any {
+		return epoch.Add(-time.Duration(g.f.IntN(720*24*60)) * time.Minute).Format("2006-01-02 15:04:05")
+	},
+	"bool":  func(g *gen, _ Column) any { return g.f.IntN(2) == 1 },
+	"int":   func(g *gen, c Column) any { return g.f.IntN(intMax(c)) },
+	"float": func(g *gen, _ Column) any { return float64(g.f.IntN(100000)) / 100 },
+	"json":  func(*gen, Column) any { return "{}" },
+	"password_hash": func(*gen, Column) any {
+		return "$2y$10$abcdefghijklmnopqrstuuABCDEFGHIJKLMNOPQRSTUVWXYZ01234"
+	},
+}
+
+func (g *gen) byName(name string, c Column) any {
+	if mk, ok := makers[name]; ok {
+		return mk(g, c)
+	}
+	return g.lang.word(g.f)
+}
+
+func intMax(c Column) int {
+	switch c.Type {
+	case "tinyint", "smallint":
+		return 100
+	default:
+		return 10000
+	}
+}

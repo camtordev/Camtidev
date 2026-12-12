@@ -1,0 +1,111 @@
+package cascade
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+
+	"github.com/camtordev/bunji/internal/execution/recipe"
+	"github.com/camtordev/bunji/internal/execution/sandbox"
+)
+
+// ErrNoComponent reports a project where the detection finds nothing to build.
+var ErrNoComponent = fmt.Errorf("cascade: no buildable component detected")
+
+// composeRecipe returns the recipe that runs the compose file of the project, with its web service
+// and port (CA-EJE-01.2).
+func composeRecipe(src string, rep Report) (recipe.Recipe, error) {
+	data, err := os.ReadFile(filepath.Join(src, filepath.FromSlash(rep.ComposeFile)))
+	if err != nil {
+		return recipe.Recipe{}, fmt.Errorf("cascade: read compose: %w", err)
+	}
+	pc, err := sandbox.ParseProjectCompose(data)
+	if err != nil {
+		return recipe.Recipe{}, err
+	}
+	web, port, ok := pc.WebService()
+	if !ok {
+		return recipe.Recipe{}, fmt.Errorf("cascade: compose file %s publishes no port", rep.ComposeFile)
+	}
+	rc := recipe.Recipe{Method: recipe.MethodCompose,
+		Compose: &recipe.Compose{File: rep.ComposeFile, WebService: web, Port: port}}
+	rc.Normalize()
+	return rc, nil
+}
+
+// draftRailpack returns the first Railpack recipe of the project: one component per detected part,
+// the database and mail services of the sandbox, images by digest.
+func draftRailpack(rep Report, project string) (recipe.Recipe, error) {
+	if len(rep.Components) == 0 {
+		return recipe.Recipe{}, ErrNoComponent
+	}
+	rc := recipe.Recipe{Method: recipe.MethodRailpack}
+	for _, c := range rep.Components {
+		name := componentName(c.Path)
+		rc.Components = append(rc.Components, recipe.Component{
+			Name: name, Path: c.Path, Language: c.Language, Framework: c.Framework, Port: c.Port,
+			Image: fmt.Sprintf("bunji/%s-%s:latest", project, name),
+		})
+	}
+	for _, engine := range rep.Databases {
+		if db, ok := sandbox.DatabaseService(engine); ok {
+			rc.Services = append(rc.Services, db)
+			break
+		}
+	}
+	if rep.Mail {
+		rc.Services = append(rc.Services, sandbox.MailCatcher())
+	}
+	addGateway(&rc, rep)
+	rep.Background.apply(&rc)
+	rc.Normalize()
+	return rc, nil
+}
+
+// SameOriginMarker is compiled into a frontend as its API URL and removed from the built files afterwards. An
+// empty value does not survive Railpack and BuildKit (the build receives the variable as unset), so the
+// browser would call "undefined/api/...".
+const SameOriginMarker = "http://bunji-same-origin.invalid"
+
+// apiPrefix is the path prefix the gateway sends to the backend.
+const apiPrefix = "/api"
+
+// addGateway adds the gateway when the project has a frontend with an API variable and a backend: the
+// frontend is built with the same-origin marker and the gateway sends /api to the backend, so the
+// browser needs no CORS (RP-03, HU-EJE-08).
+func addGateway(rc *recipe.Recipe, rep Report) {
+	front, back := -1, -1
+	for i, c := range rep.Components {
+		switch {
+		case front < 0 && isFrontend(c) && (c.APIVar != "" || c.HardcodedAPI != ""):
+			front = i
+		case back < 0 && !isFrontend(c) && c.Language != "static":
+			back = i
+		}
+	}
+	if front < 0 || back < 0 {
+		return
+	}
+	f, b := rc.Components[front], rc.Components[back]
+	if f.BuildEnv == nil && rep.Components[front].APIVar != "" {
+		f.BuildEnv = map[string]string{}
+	}
+	if v := rep.Components[front].APIVar; v != "" {
+		f.BuildEnv[v] = SameOriginMarker
+		f.StripOrigins = append(f.StripOrigins, SameOriginMarker)
+	} else {
+		f.StripOrigins = append(f.StripOrigins, rep.Components[front].HardcodedAPI)
+	}
+	rc.Components[front] = f
+	rc.Gateway = &recipe.Gateway{Image: sandbox.GatewayImage, Port: sandbox.GatewayPort, Default: f.Name,
+		Routes: []recipe.Route{{Prefix: apiPrefix, Component: b.Name}}}
+}
+
+func componentName(path string) string {
+	if path == "." || path == "" {
+		return "app"
+	}
+	name := strings.ToLower(strings.NewReplacer("/", "-", ".", "-", " ", "-").Replace(path))
+	return strings.Trim(name, "-_")
+}

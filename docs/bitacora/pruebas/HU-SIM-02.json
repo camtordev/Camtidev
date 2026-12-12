@@ -1,0 +1,34 @@
+[
+  {
+    "id": "T-SIM-02.1",
+    "ca": "02.1",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestSIM_SimulatedComponentsAreWiredThroughTheEnvironment; la A con F-OAU está pendiente (Docker)"
+  },
+  {
+    "id": "T-SIM-02.2",
+    "ca": "02.2",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestSIM02_FixedGoogleURLsGoToTheOIDCSimulatorWithBanner: URLs fijas reenviadas, registro 'google'; A pendiente"
+  },
+  {
+    "id": "T-SIM-02.3",
+    "ca": "02.3",
+    "tipo": "A",
+    "resultado": "pendiente",
+    "duracion_ms": 0,
+    "evidencia": "requiere F-OAU y Docker; el usuario de prueba va en la configuración del simulador"
+  },
+  {
+    "id": "T-SIM-02.4",
+    "ca": "02.4",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "el banner SIMULACIÓN se añade a la página HTML; la captura de pantalla (A) está pendiente"
+  }
+]

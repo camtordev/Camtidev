@@ -1,12 +1,17 @@
-# Camtidev — instrucciones para Claude Code
+# Bunji — instrucciones para Claude Code
 
-Camtidev analiza un repositorio web, lo ejecuta en contenedores con datos ficticios y genera una
+Bunji analiza un repositorio web, lo ejecuta en contenedores con datos ficticios y genera una
 réplica navegable del sistema real con un agente que guía al cliente final dentro de ella.
-Dos programas en Go: la CLI `camtidev` (máquina del dev) y el servidor `camtidev-replica`
+Dos programas en Go: la CLI `bunji` (máquina del dev) y el servidor `bunji-replica`
 (servidor del cliente).
 
 La especificación completa está en `docs/spec/` y es la **fuente de verdad**. Este archivo solo
 resume cómo trabajar; ante cualquier duda, manda la especificación.
+
+**Para continuar el trabajo, lee primero `docs/estado-del-proyecto.md`** (qué está hecho, qué falló y qué falta).
+El plan detallado por módulo, con diseño, conexiones y pruebas, está en `docs/plan-de-implementacion.md`.
+Los objetivos posteriores al MVP (mapa del sistema, pruebas generadas, LLM propio y pequeño, formato
+portable, reportes) están en `docs/vision.md`; no forman parte del alcance actual.
 
 ## Cómo leer la especificación
 
@@ -14,24 +19,35 @@ No la cargues entera. Lee primero `docs/spec/00-indice.md`, que enlaza un archiv
 y luego, en cada hito, solo los archivos que necesitas:
 
 - Siempre a mano: decisiones de arquitectura (ADR), stack tecnológico, arquitectura de código,
-  convenciones de pruebas y protocolo.
+  reglas de código, convenciones de pruebas y protocolo.
 - Para cada hito: el plan de entrega indica qué historias entran; abre solo los archivos de
   los módulos involucrados.
 - Seguridad: modelo de amenazas. Problemas abiertos: registro de problemas.
 
 ## Orden de trabajo
 
-1. **H0 — Prototipo P1** (sección Fase 0), en el repositorio separado `camtidev-spikes`. Si P1 no cumple
-   su criterio de éxito, **detente** y reporta; no se empieza el producto.
+1. **H0 — Prototipo P1** (sección Fase 0), en `spikes/p1/` dentro de este repositorio, como módulo Go
+   propio y desechable que el producto nunca importa, fuera de golangci-lint y de las reglas de
+   dependencia; se borra al cerrar H0 dejando sus resultados en la bitácora. Si P1 no cumple su
+   criterio de éxito, **detente** y reporta; no se empieza el producto. Con P1 en curso y sin fallos se
+   puede avanzar de H1 a H4 (D-08); H5 no empieza hasta que P1 pase. Por D-11, P1 avanza provisionalmente
+   con peliculas y realworld (2 de 2) y eso habilita la ejecución. Por D-13, H0 se cierra con esos 2.
 2. **H1 a H10** en el orden del plan de entrega. Trabajo continuo: no esperes aprobación entre hitos.
 3. Por cada historia: implementa, escribe sus pruebas con los IDs de la especificación
    (`T-XXX-NN.n`), ejecuta sus pruebas U, I y A y la suite completa del módulo.
 4. Al terminar cada módulo: escribe su bitácora (ver abajo).
 5. Al terminar cada hito: pruebas de integración entre sus módulos y los anteriores, más la
-   suite completa. Un hito termina solo si todo está en verde, también en CI.
+   suite completa. Un hito termina solo si todo está en verde. CI suspendido por D-15: la suite se corre
+   en local, y lo que la nube no puede construir (BL-001, BL-002) en una máquina con red normal.
 6. Prueba final de punta a punta sobre F-LAR y F-RS (definida en convenciones de pruebas y protocolo).
 
 Solo te detienes si P1 falla o si no queda trabajo independiente de un bloqueo abierto.
+
+**Alcance (D-14):** el MVP es el plan completo H1–H10 (se revocó el MVP reducido de D-09). Continúa por
+las historias pendientes en el orden del plan de entrega (ver `docs/estado-del-proyecto.md`, sección 8).
+Agentes: uno por vez, o en paralelo solo para módulos sin relación entre sí. En el chat y en las
+instrucciones a subagentes usa el estilo caveman (`.claude/skills/caveman`) para ahorrar tokens; código,
+commits y documentos van en prosa normal.
 
 ## Reglas no negociables
 
@@ -39,10 +55,13 @@ Solo te detienes si P1 falla o si no queda trabajo independiente de un bloqueo a
   Si parece incorrecto, regístralo como bloqueo y sigue con lo independiente.
 - **No agregues dependencias** fuera del stack tecnológico de la especificación. Si hace falta una, es un bloqueo.
 - **No contradigas ningún ADR.** Un cambio de decisión es un bloqueo.
-- **Reglas de dependencia** (hay una prueba automática que las verifica):
-  - `cmd/camtidev-replica` solo depende de `replica`, `agent`, `model`, `llm`, `telemetry` y `config`.
+- **Reglas de dependencia** (las verifica una prueba automática en `internal/archtest`):
+  - `cmd/bunji-replica` solo depende de `replica`, `agent`, `model`, `llm`, `telemetry`, `config`,
+    `dbclone`, `manifest` e `i18n`. Nunca de `seed` ni de `pack`.
   - Ningún paquete fuera de `ee/` importa `ee/`.
   - `model` no importa ningún otro módulo de dominio.
+  - `dbclone`, `manifest` e `i18n` no importan ningún otro módulo de dominio, salvo que `manifest`
+    puede importar `model`.
 - **Idioma:** código, identificadores, nombres de archivo y commits en inglés. Bitácora y
   documentación en español.
 - **Secretos:** la API key solo por variable de entorno. Nunca en código, archivos generados,
@@ -59,7 +78,8 @@ Solo te detienes si P1 falla o si no queda trabajo independiente de un bloqueo a
 
 - Máximo 500 líneas por archivo (Go, TS, YAML; también `_test.go`). Máximo 60 líneas y 40
   sentencias por función. Ciclomática ≤ 15, cognitiva ≤ 20, anidamiento ≤ 4, líneas ≤ 120.
-- Excepciones: código generado, `schemas/` y `testdata/`.
+- Excepciones: código generado, `schemas/`, `testdata/` y `spikes/`. `internal/archtest` aplica el
+  límite de 500 líneas también a `.ts`, `.tsx` y `.yaml`.
 - Si algo excede el límite, divide por responsabilidad. Nunca subas un límite, nunca uses
   `//nolint` y nunca crees archivos tipo `parte2.go`: si parece necesario, es un bloqueo.
 - Paquete: `doc.go`, `<módulo>.go` con interfaces y `New(...)`, un archivo por responsabilidad,

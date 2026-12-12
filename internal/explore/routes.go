@@ -1,0 +1,89 @@
+package explore
+
+import (
+	"net/url"
+	"path"
+	"regexp"
+	"strings"
+)
+
+// idSegment matches a path segment that holds data: a number, a UUID or a long hex or base64 key.
+var idSegment = regexp.MustCompile(`^(\d+|` +
+	`[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[0-9a-fA-F]{24,})$`)
+
+// logoutPath matches links that end the session; following them would log the role out.
+var logoutPath = regexp.MustCompile(`(?i)(^|/)(logout|log-out|signout|sign-out|salir|cerrar-sesion)(/|$)`)
+
+// paramSegment is the placeholder of a data segment in a route pattern.
+const paramSegment = "{id}"
+
+// pattern returns the route pattern of a path: every data segment becomes "{id}", so the detail
+// of two customers is one route.
+func pattern(p string) string {
+	if p == "" {
+		return "/"
+	}
+	parts := strings.Split(p, "/")
+	for i, s := range parts {
+		if idSegment.MatchString(s) {
+			parts[i] = paramSegment
+		}
+	}
+	out := strings.Join(parts, "/")
+	if len(out) > 1 {
+		out = strings.TrimSuffix(out, "/")
+	}
+	return out
+}
+
+// target is a link of a page resolved against the base URL.
+type target struct {
+	path    string
+	pattern string
+}
+
+// linkTarget resolves href against base and returns its path when it stays in the same origin and
+// is not a logout link. The fragment and the query are dropped.
+func linkTarget(base *url.URL, href string) (target, bool) {
+	u, err := base.Parse(href)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host != base.Host {
+		return target{}, false
+	}
+	p := u.EscapedPath()
+	if p == "" {
+		p = "/"
+	}
+	if logoutPath.MatchString(p) {
+		return target{}, false
+	}
+	return target{path: p, pattern: pattern(p)}, true
+}
+
+// pathOf returns the path of an absolute URL, or "" when it does not parse.
+func pathOf(raw string) string {
+	u, err := url.Parse(raw)
+	if err != nil {
+		return ""
+	}
+	if u.EscapedPath() == "" {
+		return "/"
+	}
+	return u.EscapedPath()
+}
+
+// excluded reports whether p matches one of the exclude_paths: an exact path, a path.Match
+// pattern or a prefix ending in "*".
+func excluded(rules []string, p string) bool {
+	for _, r := range rules {
+		if r == p || r == pattern(p) {
+			return true
+		}
+		if ok, err := path.Match(r, p); err == nil && ok {
+			return true
+		}
+		if prefix, found := strings.CutSuffix(r, "*"); found && strings.HasPrefix(p, prefix) {
+			return true
+		}
+	}
+	return false
+}

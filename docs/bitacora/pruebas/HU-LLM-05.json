@@ -1,0 +1,26 @@
+[
+  {
+    "id": "T-LLM-05.1",
+    "ca": "CA-LLM-05.1",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestLLM05_1_SamePromptSameAnswer: --- PASS"
+  },
+  {
+    "id": "T-LLM-05.2",
+    "ca": "CA-LLM-05.2",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestLLM05_2_FailureModes: --- PASS"
+  },
+  {
+    "id": "T-LLM-05.3",
+    "ca": "CA-LLM-05.3",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestLLM05_3_UnknownPrompt: --- PASS"
+  }
+]

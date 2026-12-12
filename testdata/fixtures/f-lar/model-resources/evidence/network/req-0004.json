@@ -1,0 +1,2 @@
+{"request": {"method": "POST", "url": "/customers", "body": {"name": "Ana", "email": "no-es-correo"}},
+ "response": {"status": 422, "body": {"errors": {"email": ["El campo correo electrónico debe ser una dirección de correo válida."]}}}}

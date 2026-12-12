@@ -1,0 +1,42 @@
+# PROPUESTA de respuestas del flujo asistido para `peliculas` (commit 06b8acd).
+# Estado: pendiente de aprobación del dev. Mientras no se apruebe, el resultado de P1 para este
+# proyecto no cuenta. Fuente de cada respuesta: README.md del proyecto.
+
+# Pregunta 1: FUSEKI_URL apunta por defecto a http://localhost:3030/peliculas/query.
+# El README indica Apache Jena Fuseki 6.1.0 con `--update --mem /peliculas` y una carga inicial del
+# OWL convertido a RDF/XML (debe dar "tripleCount": 4168). No hay imagen oficial de Apache: se propone
+# secoresearch/fuseki 6.1.0, fijada por digest.
+service.FUSEKI_URL: |
+  url: http://fuseki:3030/peliculas/query
+  services:
+    - name: fuseki
+      image: secoresearch/fuseki:6.1.0@sha256:684f47c04deb2d60886fb112d048b4a526992e251771a548eb6ce9e5a7d09055
+      command: ["java", "-cp", "*:/javalibs/*", "org.apache.jena.fuseki.main.cmds.FusekiServerCmd",
+                "--update", "--mem", "/peliculas"]
+      port: 3030
+      ready: /$/ping
+  seed:
+    - name: load-ontology
+      image: python:3.12-slim@sha256:aa943ce411423c7582288f18707ff66eddcbaeb510502d747a72aeb34f30d159
+      mountSource: true
+      command:
+        - sh
+        - -c
+        - |
+          pip install --quiet --disable-pip-version-check owlready2==0.51 && python - <<'PY'
+          import json, urllib.request
+          from owlready2 import get_ontology
+          onto = get_ontology("file:///src/OntologiaPeliculasTerror.owl").load()
+          onto.save(file="/tmp/ontologia.rdf", format="rdfxml")
+          req = urllib.request.Request("http://fuseki:3030/peliculas/data",
+                                       data=open("/tmp/ontologia.rdf", "rb").read(), method="POST",
+                                       headers={"Content-Type": "application/rdf+xml"})
+          result = json.load(urllib.request.urlopen(req))
+          print("fuseki load:", result)
+          if result.get("tripleCount", 0) != 4168:
+              raise SystemExit("unexpected tripleCount (README says 4168)")
+          PY
+
+# Pregunta 2: ruta de salud. `/` responde 404 sin depender de Fuseki (falso positivo). El listado
+# consulta Fuseki y responde 500 si no está.
+health.path: /api/peliculas

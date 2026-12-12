@@ -1,0 +1,18 @@
+[
+  {
+    "id": "T-LLM-01.1",
+    "ca": "CA-LLM-01.1",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 10,
+    "evidencia": "TestLLM01_1_SameNormalizedResult: --- PASS"
+  },
+  {
+    "id": "T-LLM-01.2",
+    "ca": "CA-LLM-01.2",
+    "tipo": "I",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestLLM01_2_LocalOpenAICompatible: --- PASS"
+  }
+]

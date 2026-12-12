@@ -18,14 +18,14 @@ Decisiones cerradas. Cambiar cualquiera requiere un ADR nuevo que la reemplace, 
 | ADR-012 | El cliente final entra con la sesión iniciada en un rol por defecto y puede cambiar de rol (RP-11) | Menor fricción para el cliente |
 | ADR-013 | Tras la inactividad, la sesión se reinicia desde la plantilla con aviso (RP-10) | Más simple y barato que conservar bases clonadas |
 | ADR-014 | Git se invoca con su CLI desde Go | Cubre submódulos y LFS sin depender de una librería parcial |
-| ADR-015 | Nombre del proyecto: Camtidev. Módulo Go github.com/camtordev/camtidev | Sin conflictos encontrados; disponibilidad de organización y dominio por confirmar antes de publicar |
+| ADR-015 | Nombre del proyecto: Bunji. Módulo Go github.com/camtordev/bunji | Sin conflictos encontrados; disponibilidad de organización y dominio por confirmar antes de publicar |
 | ADR-016 | Un solo módulo Go: cmd/ con un ejecutable por programa, internal/ con un paquete por módulo, ee/ con build tags; adaptadores, simuladores y esquemas como carpetas de datos | Convención de Go; mínima complejidad para un solo desarrollador |
 | ADR-017 | Archivos que edita el dev (configuración, receta, decisiones) en YAML validado con JSON Schema; artefactos internos en JSON canónico | Formato habitual para devs, admite comentarios |
 | ADR-018 | Esos archivos viven en una carpeta propia en el repo del dev y solo se escriben por comando explícito (init, review, guardar receta); la generación nunca escribe en el repo; caché y artefactos fuera del repo | Versionables en git sin violar CA-ING-01.1 |
 | ADR-019 | Widget del agente en TypeScript con Preact, compilado con esbuild desde Go y embebido en el binario del servidor de réplica | Componentes livianos; sin cadena de herramientas separada |
 | ADR-020 | Respuestas del agente por Server-Sent Events; las preguntas por POST | Streaming de una vía con HTTP simple |
 | ADR-021 | Los módulos corren en el mismo proceso, conectados por interfaces Go; las etapas se pasan artefactos en disco | Simple, depurable y fácil de probar con dobles |
-| ADR-022 | Dos ejecutables: camtidev (CLI) y camtidev-replica (servidor); el servidor no importa análisis, ejecución ni exploración | Imagen del servidor más chica, sin cgo, y menor superficie de ataque |
+| ADR-022 | Dos ejecutables: bunji (CLI) y bunji-replica (servidor); el servidor no importa análisis, ejecución ni exploración | Imagen del servidor más chica, sin cgo, y menor superficie de ataque |
 | ADR-023 | Código, nombres de archivos y commits en inglés; documentación en inglés y español | Adopción y contribuciones fuera de la región |
 | ADR-024 | Dependencias conectadas a mano por constructores que reciben interfaces; sin framework de inyección | Explícito y fácil de probar |
 | ADR-025 | El servidor de réplica accede a Docker solo a través de wollomatic/socket-proxy, con lista blanca de llamadas y restricción de montajes | El socket directo equivale a root en el servidor del cliente |

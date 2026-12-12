@@ -1,0 +1,83 @@
+version: 1
+key: dc68a336216f7c99
+method: railpack
+components:
+    - name: backend
+      path: backend
+      method: railpack
+      image: bunji-p1/dc68a336216f7c99-backend:latest
+      port: 4000
+      env:
+        FUSEKI_URL: http://fuseki:3030/peliculas/query
+        PORT: "4000"
+services:
+    - name: fuseki
+      image: secoresearch/fuseki:6.1.0@sha256:684f47c04deb2d60886fb112d048b4a526992e251771a548eb6ce9e5a7d09055
+      command:
+        - java
+        - -cp
+        - '*:/javalibs/*'
+        - org.apache.jena.fuseki.main.cmds.FusekiServerCmd
+        - --update
+        - --mem
+        - /peliculas
+      port: 3030
+      ready: /$/ping
+seed:
+    - name: load-ontology
+      image: python:3.12-slim@sha256:aa943ce411423c7582288f18707ff66eddcbaeb510502d747a72aeb34f30d159
+      command:
+        - sh
+        - -c
+        - |
+          pip install --quiet --disable-pip-version-check owlready2==0.51 && python - <<'PY'
+          import json, urllib.request
+          from owlready2 import get_ontology
+          onto = get_ontology("file:///src/OntologiaPeliculasTerror.owl").load()
+          onto.save(file="/tmp/ontologia.rdf", format="rdfxml")
+          req = urllib.request.Request("http://fuseki:3030/peliculas/data",
+                                       data=open("/tmp/ontologia.rdf", "rb").read(), method="POST",
+                                       headers={"Content-Type": "application/rdf+xml"})
+          result = json.load(urllib.request.urlopen(req))
+          print("fuseki load:", result)
+          if result.get("tripleCount", 0) != 4168:
+              raise SystemExit("unexpected tripleCount (README says 4168)")
+          PY
+      mountSource: true
+health:
+    component: backend
+    path: /api/peliculas
+    timeoutSec: 120
+answers:
+    health.path: /api/peliculas
+    service.FUSEKI_URL: |
+        url: http://fuseki:3030/peliculas/query
+        services:
+          - name: fuseki
+            image: secoresearch/fuseki:6.1.0@sha256:684f47c04deb2d60886fb112d048b4a526992e251771a548eb6ce9e5a7d09055
+            command: ["java", "-cp", "*:/javalibs/*", "org.apache.jena.fuseki.main.cmds.FusekiServerCmd",
+                      "--update", "--mem", "/peliculas"]
+            port: 3030
+            ready: /$/ping
+        seed:
+          - name: load-ontology
+            image: python:3.12-slim@sha256:aa943ce411423c7582288f18707ff66eddcbaeb510502d747a72aeb34f30d159
+            mountSource: true
+            command:
+              - sh
+              - -c
+              - |
+                pip install --quiet --disable-pip-version-check owlready2==0.51 && python - <<'PY'
+                import json, urllib.request
+                from owlready2 import get_ontology
+                onto = get_ontology("file:///src/OntologiaPeliculasTerror.owl").load()
+                onto.save(file="/tmp/ontologia.rdf", format="rdfxml")
+                req = urllib.request.Request("http://fuseki:3030/peliculas/data",
+                                             data=open("/tmp/ontologia.rdf", "rb").read(), method="POST",
+                                             headers={"Content-Type": "application/rdf+xml"})
+                result = json.load(urllib.request.urlopen(req))
+                print("fuseki load:", result)
+                if result.get("tripleCount", 0) != 4168:
+                    raise SystemExit("unexpected tripleCount (README says 4168)")
+                PY
+lockHash: eef2821efb93b534510e63f328145e9e207031ec1eb03484c9f42912f0bf5f8a

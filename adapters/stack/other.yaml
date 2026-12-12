@@ -1,0 +1,14 @@
+# Manifests of languages without a framework rule: they are reported, as unknown, never guessed.
+rules:
+  - {id: ruby, language: ruby, framework: "", kind: backend, priority: 10, manifest: Gemfile, package_manager: bundler, port: 3000}
+  - {id: go, language: go, framework: "", kind: backend, priority: 10, manifest: go.mod, package_manager: go, port: 8080}
+  - {id: rust, language: rust, framework: "", kind: backend, priority: 10, manifest: Cargo.toml, package_manager: cargo, port: 8080}
+  - {id: dotnet, language: csharp, framework: "", kind: backend, priority: 10, manifest: "*.csproj", package_manager: nuget, port: 8080}
+  - id: static
+    language: static
+    framework: static
+    kind: frontend
+    priority: 5
+    manifest: index.html
+    only_in: [".", "public"]
+    port: 8080

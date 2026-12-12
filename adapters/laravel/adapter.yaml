@@ -1,0 +1,51 @@
+id: laravel
+version: 1
+frameworks: [laravel]
+language: php
+maps:
+  # Names of the validation rules of Laravel in the vocabulary of the model.
+  rule:
+    required: required
+    email: email
+    unique: unique
+    exists: exists
+    min: min
+    max: max
+    in: enum
+    regex: pattern
+    "*": custom
+queries:
+  - id: routes
+    file: routes.scm
+    applies_to: ["routes/*.php"]
+    facts:
+      - subject: "route:{method|upper} {uri}"
+        predicate: route
+        value: "{class}@{action}"
+        line: route
+      - subject: "route:{method|upper} {uri}"
+        predicate: route
+        value: "{invokable}"
+        line: route
+      - subject: "route:{method|upper} {uri}"
+        predicate: route.middleware
+        value: "{middleware}"
+        needs: [chained]
+        line: route
+  - id: rules
+    file: rules.scm
+    applies_to: ["app/Http/Requests/**/*.php"]
+    scope: {from: field, type: class_declaration, field: name}
+    facts:
+      - subject: "field:{scope}.{field|unquote}"
+        predicate: "rule:{rule|kind|lower|map:rule}"
+        value: "{rule|params}"
+        needs: [scope]
+        line: field
+        split: {var: rule, sep: "|"}
+        derive: {when: "rule|kind|lower", is: required, predicate: required, value: "true"}
+      - subject: "field:{scope}.{field|unquote}"
+        predicate: "rule:unique"
+        value: "{table},{column}"
+        needs: [scope, ruleclass]
+        line: field

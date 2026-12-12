@@ -1,0 +1,86 @@
+package execution
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"os"
+
+	"github.com/camtordev/bunji/internal/execution/recipe"
+	"github.com/camtordev/bunji/internal/execution/sandbox"
+)
+
+// System is a running system with its addresses. It is saved as system.json.
+type System struct {
+	// Project is the compose project name.
+	Project string `json:"project"`
+	// URL is the base URL of the web interface on the host.
+	URL string `json:"url"`
+	// HealthURL is the URL that answered the health check.
+	HealthURL string `json:"healthUrl"`
+	// Web is the component or compose service that serves the web interface.
+	Web string `json:"web"`
+	// Framework is the framework of the web component, if known.
+	Framework string `json:"framework,omitempty"`
+	// Compose describes the compose files of the system.
+	Compose sandbox.Compose `json:"compose"`
+	// GeneratedEnv lists, per component, the variables that got a new random value.
+	GeneratedEnv map[string][]string `json:"generatedEnv,omitempty"`
+
+	cmd sandbox.Commander
+	// stopScheduler ends the scheduler of the system; nil when it has none.
+	stopScheduler context.CancelFunc
+}
+
+func newSystem(t sandbox.Target, rc recipe.Recipe, run *sandbox.Running, cmd sandbox.Commander) *System {
+	sys := &System{cmd: cmd, Project: t.Project, URL: run.URL, HealthURL: run.URL + rc.Health.Path, Web: rc.WebName(),
+		Compose: *run.Compose, GeneratedEnv: map[string][]string{}}
+	if c, ok := rc.Component(sys.Web); ok {
+		sys.Framework = c.Framework
+	}
+	for name, env := range run.Env {
+		sys.GeneratedEnv[name] = env.Generated
+	}
+	return sys
+}
+
+// LoadSystem reads system.json, for a later stage that runs commands in the system.
+func LoadSystem(path string, cmd sandbox.Commander) (*System, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, fmt.Errorf("execution: read system: %w", err)
+	}
+	var sys System
+	if err := json.Unmarshal(data, &sys); err != nil {
+		return nil, fmt.Errorf("execution: decode system: %w", err)
+	}
+	sys.cmd = cmd
+	return &sys, nil
+}
+
+func (s *System) compose(fallback sandbox.Commander) *sandbox.Compose {
+	cmd := s.cmd
+	if cmd == nil {
+		cmd = fallback
+	}
+	if cmd == nil {
+		cmd = sandbox.ExecCommander{}
+	}
+	return s.Compose.WithCommander(cmd)
+}
+
+// Exec runs command in the container of component with the extra variables env and returns its
+// output.
+func (s *System) Exec(ctx context.Context, component string, env map[string]string, command ...string) (string, error) {
+	out, err := s.compose(nil).Exec(ctx, component, env, command...)
+	if err != nil {
+		return out, fmt.Errorf("execution: exec in %s: %w", component, err)
+	}
+	return out, nil
+}
+
+// WebComponent returns the component or service that serves the web interface.
+func (s *System) WebComponent() string { return s.Web }
+
+// WebFramework returns the framework of the web component, or "".
+func (s *System) WebFramework() string { return s.Framework }

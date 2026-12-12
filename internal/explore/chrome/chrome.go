@@ -1,0 +1,209 @@
+package chrome
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"sync"
+	"time"
+
+	"github.com/chromedp/cdproto/page"
+	"github.com/chromedp/chromedp"
+
+	"github.com/camtordev/bunji/internal/explore"
+)
+
+// Defaults of Options.
+const (
+	// DefaultPageTimeout bounds the load of one page.
+	DefaultPageTimeout = 20 * time.Second
+	// DefaultQuiet is how long the network must stay idle after a load or a click.
+	DefaultQuiet = 300 * time.Millisecond
+	// DefaultSettle bounds the wait for the network to become idle.
+	DefaultSettle = 5 * time.Second
+)
+
+// Viewport of every tab, in CSS pixels.
+const (
+	viewportWidth  = 1280
+	viewportHeight = 800
+)
+
+// Options configure a Browser; zero values take the defaults.
+type Options struct {
+	PageTimeout time.Duration
+	Quiet       time.Duration
+	Settle      time.Duration
+}
+
+func (o Options) withDefaults() Options {
+	if o.PageTimeout <= 0 {
+		o.PageTimeout = DefaultPageTimeout
+	}
+	if o.Quiet <= 0 {
+		o.Quiet = DefaultQuiet
+	}
+	if o.Settle <= 0 {
+		o.Settle = DefaultSettle
+	}
+	return o
+}
+
+// Browser is the explore.Browser over one Chromium.
+type Browser struct {
+	ctx    context.Context
+	cancel context.CancelFunc
+	opts   Options
+	mu     sync.Mutex
+}
+
+var _ explore.Browser = (*Browser)(nil)
+
+// NewBrowser starts the browser of the allocator context allocCtx (see the launchers).
+func NewBrowser(allocCtx context.Context, opts Options) (*Browser, error) {
+	ctx, cancel := chromedp.NewContext(allocCtx)
+	if err := chromedp.Do(ctx); err != nil {
+		cancel()
+		return nil, fmt.Errorf("%w: start: %w", explore.ErrBrowser, err)
+	}
+	return &Browser{ctx: ctx, cancel: cancel, opts: opts.withDefaults()}, nil
+}
+
+// Close closes the browser.
+func (b *Browser) Close() {
+	b.cancel()
+}
+
+// Open returns a tab in a new browser context, so each role has its own cookies. ctx only bounds
+// the opening; the tab lives until Close.
+func (b *Browser) Open(ctx context.Context) (explore.Tab, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	tctx, cancel := chromedp.NewContext(b.ctx, chromedp.WithNewBrowserContext())
+	t := &tab{ctx: tctx, cancel: cancel, opts: b.opts, log: &eventLog{}}
+	if err := chromedp.Do(tctx, chromedp.EmulateViewport(viewportWidth, viewportHeight)); err != nil {
+		cancel()
+		return nil, fmt.Errorf("%w: open tab: %w", explore.ErrBrowser, err)
+	}
+	if err := ctx.Err(); err != nil {
+		cancel()
+		return nil, fmt.Errorf("chrome: open tab: %w", err)
+	}
+	t.log.listen(tctx)
+	return t, nil
+}
+
+// tab is one explore.Tab.
+type tab struct {
+	ctx    context.Context
+	cancel context.CancelFunc
+	opts   Options
+	log    *eventLog
+}
+
+// Visit navigates to url and waits for the load and for the network to become idle. A load beyond
+// the page timeout is stopped and reported in the page.
+func (t *tab) Visit(ctx context.Context, url string) (explore.Page, error) {
+	m := t.log.mark()
+	lctx, cancel := t.limit(ctx, t.opts.PageTimeout)
+	resp, err := chromedp.Run(lctx, chromedp.NavigateResponse(url))
+	cancel()
+	p := explore.Page{}
+	switch {
+	case errors.Is(err, context.DeadlineExceeded) && ctx.Err() == nil:
+		p.TimedOut = true
+		_, _ = chromedp.Call(t.ctx, page.StopLoading, struct{}{})
+	case err != nil && !isLoadError(err):
+		return explore.Page{}, fmt.Errorf("chrome: navigate %s: %w", url, err)
+	case resp != nil:
+		p.Status = int(resp.Status)
+	}
+	return t.finish(ctx, m, p)
+}
+
+// Submit types each value into its field, clicks the submit element and waits for the page.
+func (t *tab) Submit(ctx context.Context, fills []explore.Fill, submit string) (explore.Page, error) {
+	m := t.log.mark()
+	lctx, cancel := t.limit(ctx, t.opts.PageTimeout)
+	defer cancel()
+	for _, f := range fills {
+		if err := chromedp.Do(lctx, chromedp.Clear(chromedp.CSS(f.Selector)),
+			chromedp.SendKeys(chromedp.CSS(f.Selector), f.Value)); err != nil {
+			return explore.Page{}, fmt.Errorf("chrome: fill %s: %w", f.Selector, err)
+		}
+	}
+	if err := chromedp.Do(lctx, chromedp.Click(chromedp.CSS(submit))); err != nil {
+		return explore.Page{}, fmt.Errorf("chrome: click %s: %w", submit, err)
+	}
+	return t.finish(ctx, m, explore.Page{})
+}
+
+// finish waits for the network to settle and reads the page.
+func (t *tab) finish(ctx context.Context, m mark, p explore.Page) (explore.Page, error) {
+	t.settle(ctx, m)
+	sctx, cancel := t.limit(ctx, t.opts.PageTimeout)
+	defer cancel()
+	url, err := chromedp.Run(sctx, chromedp.Location())
+	if err != nil {
+		return explore.Page{}, fmt.Errorf("chrome: location: %w", err)
+	}
+	p.URL = url
+	p.Requests, p.Exceptions = t.log.since(m)
+	if p.Status == 0 {
+		p.Status = lastDocumentStatus(p.Requests)
+	}
+	if err := snapshot(sctx, &p); err != nil {
+		return explore.Page{}, err
+	}
+	return p, nil
+}
+
+// settle waits until no request is in flight and the network stayed idle for the quiet period,
+// up to the settle limit.
+func (t *tab) settle(ctx context.Context, m mark) {
+	start := time.Now()
+	deadline := start.Add(t.opts.Settle)
+	tick := time.NewTicker(50 * time.Millisecond)
+	defer tick.Stop()
+	for !t.log.quiet(m, start, t.opts.Quiet) && time.Now().Before(deadline) {
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.ctx.Done():
+			return
+		case <-tick.C:
+		}
+	}
+}
+
+// limit derives from the tab a context bounded by d that also ends with ctx.
+func (t *tab) limit(ctx context.Context, d time.Duration) (context.Context, context.CancelFunc) {
+	lctx, cancel := context.WithTimeout(t.ctx, d)
+	stop := context.AfterFunc(ctx, cancel)
+	return lctx, func() {
+		stop()
+		cancel()
+	}
+}
+
+// Close closes the tab and disposes its browser context.
+func (t *tab) Close(context.Context) error {
+	t.cancel()
+	t.log.wg.Wait()
+	return nil
+}
+
+func lastDocumentStatus(reqs []explore.Request) int {
+	status := 0
+	for _, r := range reqs {
+		if r.Type == "Document" {
+			status = r.Status
+		}
+	}
+	return status
+}
+
+func isLoadError(err error) bool {
+	var le *chromedp.LoadError
+	return errors.As(err, &le)
+}

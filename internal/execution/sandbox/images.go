@@ -1,0 +1,82 @@
+package sandbox
+
+import (
+	"maps"
+	"slices"
+
+	"github.com/camtordev/bunji/internal/execution/recipe"
+)
+
+// Sandbox credentials of the database service. They only exist inside the sandbox network.
+const (
+	DBName     = "app"
+	DBUser     = "sandbox"
+	DBPassword = "sandbox"
+	// MailService is the name of the mail catcher service.
+	MailService = "mail"
+	// MailSMTPPort is the SMTP port of the mail catcher.
+	MailSMTPPort = 1025
+	// DBService is the name of the database service.
+	DBService = "db"
+)
+
+// Official images pinned by digest (multi-architecture index digests).
+const (
+	imageMySQL    = "mysql:8.4@sha256:a0225d1ea6631c8bc2385dc4c2faba17bbf1834ecf369e1659a9a382bd8d5dd7"
+	imagePostgres = "postgres:17-alpine@sha256:266d3c257594e195b309ae9d1805e54c788f1d7b375f56bf6c367aac6c917e7b"
+	imageCaddy    = "caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d"
+	imageMailpit  = "axllent/mailpit:v1.27@sha256:e22dce5b36f93c77082e204a3942fb6b283b7896e057458400a4c88344c3df68"
+)
+
+// GatewayImage is the reverse proxy of the gateway (HU-EJE-08) and GatewayPort the port it listens on.
+const (
+	GatewayImage = imageCaddy
+	GatewayPort  = 80
+)
+
+// Database engines the sandbox can start.
+const (
+	EngineMySQL    = "mysql"
+	EnginePostgres = "postgresql"
+	EngineSQLite   = "sqlite"
+)
+
+// DatabaseService returns the database service of engine (mysql, mariadb, postgresql or pgsql).
+// SQLite needs no service.
+func DatabaseService(engine string) (recipe.Service, bool) {
+	switch engine {
+	case "mysql", "mariadb":
+		return recipe.Service{Name: DBService, Kind: recipe.KindDatabase, Engine: EngineMySQL, Image: imageMySQL,
+			Port: 3306, Env: map[string]string{
+				"MYSQL_DATABASE": DBName, "MYSQL_USER": DBUser, "MYSQL_PASSWORD": DBPassword,
+				"MYSQL_ROOT_PASSWORD": DBPassword,
+			},
+			Healthcheck: []string{"CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u" + DBUser, "-p" + DBPassword},
+		}, true
+	case "postgresql", "pgsql", "postgres":
+		return recipe.Service{Name: DBService, Kind: recipe.KindDatabase, Engine: EnginePostgres, Image: imagePostgres,
+			Port: 5432, Env: map[string]string{"POSTGRES_DB": DBName, "POSTGRES_USER": DBUser,
+				"POSTGRES_PASSWORD": DBPassword},
+			Healthcheck: []string{"CMD", "pg_isready", "-U", DBUser, "-d", DBName},
+		}, true
+	default:
+		return recipe.Service{}, false
+	}
+}
+
+// MailCatcher returns the mail catcher service (Mailpit).
+func MailCatcher() recipe.Service {
+	return recipe.Service{Name: MailService, Kind: recipe.KindMail, Engine: "mailpit", Image: imageMailpit,
+		Port: MailSMTPPort}
+}
+
+// serviceOf returns the first service of kind in rc.
+func serviceOf(rc recipe.Recipe, kind recipe.ServiceKind) (recipe.Service, bool) {
+	i := slices.IndexFunc(rc.Services, func(s recipe.Service) bool { return s.Kind == kind })
+	if i < 0 {
+		return recipe.Service{}, false
+	}
+	s := rc.Services[i]
+	s.Env = maps.Clone(s.Env)
+	return s, true
+}

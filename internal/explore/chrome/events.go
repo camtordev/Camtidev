@@ -1,0 +1,199 @@
+package chrome
+
+import (
+	"context"
+	"iter"
+	"slices"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/chromedp/cdproto/network"
+	"github.com/chromedp/cdproto/page"
+	"github.com/chromedp/cdproto/runtime"
+	"github.com/chromedp/chromedp"
+
+	"github.com/camtordev/bunji/internal/explore"
+)
+
+// entry is one hop of a request seen by the tab; a redirect adds a hop with the same ID.
+type entry struct {
+	id   network.RequestID
+	req  explore.Request
+	done bool
+}
+
+// hop identifies one hop: the events of the protocol arrive on separate iterators, so a response
+// can come before the hop it answers is recorded.
+type hop struct {
+	id  network.RequestID
+	url string
+}
+
+// eventLog collects the network requests and the uncaught exceptions of a tab, in arrival order.
+type eventLog struct {
+	mu         sync.Mutex
+	entries    []entry
+	early      map[hop]int
+	ended      map[network.RequestID]*network.EventLoadingFailed
+	exceptions []string
+	last       time.Time
+	wg         sync.WaitGroup
+}
+
+// mark is a position in the log; an action reads what happened after its mark.
+type mark struct{ entries, exceptions int }
+
+// listen subscribes to the events of the tab of ctx until ctx ends. JavaScript dialogs are
+// dismissed so they never block the page.
+func (l *eventLog) listen(ctx context.Context) {
+	l.early, l.ended = map[hop]int{}, map[network.RequestID]*network.EventLoadingFailed{}
+	sent := chromedp.Events(ctx, network.RequestWillBeSent)
+	got := chromedp.Events(ctx, network.ResponseReceived)
+	finished := chromedp.Events(ctx, network.LoadingFinished)
+	failed := chromedp.Events(ctx, network.LoadingFailed)
+	thrown := chromedp.Events(ctx, runtime.ExceptionThrown)
+	dialogs := chromedp.Events(ctx, page.JavascriptDialogOpening)
+	consume(l, sent, func(ev network.EventRequestWillBeSent) { l.sent(&ev) })
+	consume(l, got, func(ev network.EventResponseReceived) {
+		l.response(hop{id: ev.RequestID, url: ev.Response.URL}, int(ev.Response.Status))
+	})
+	consume(l, finished, func(ev network.EventLoadingFinished) { l.end(ev.RequestID, nil) })
+	consume(l, failed, func(ev network.EventLoadingFailed) { l.end(ev.RequestID, &ev) })
+	consume(l, thrown, func(ev runtime.EventExceptionThrown) { l.exception(&ev) })
+	consume(l, dialogs, func(page.EventJavascriptDialogOpening) {
+		_, _ = chromedp.Call(ctx, page.HandleJavaScriptDialog, page.HandleJavaScriptDialogParams{Accept: false})
+	})
+}
+
+// consume ranges over events in a goroutine of the log until the tab ends.
+func consume[E any](l *eventLog, events iter.Seq2[E, error], f func(E)) {
+	l.wg.Add(1)
+	go func() {
+		defer l.wg.Done()
+		for ev, err := range events {
+			if err != nil {
+				return
+			}
+			f(ev)
+		}
+	}()
+}
+
+// sent adds a hop; a redirect closes the previous hop of the same request with its status.
+func (l *eventLog) sent(ev *network.EventRequestWillBeSent) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.last = time.Now()
+	if rr := ev.RedirectResponse; rr != nil {
+		for i := len(l.entries) - 1; i >= 0; i-- {
+			if e := &l.entries[i]; e.id == ev.RequestID && e.req.URL == rr.URL {
+				e.req.Status, e.done = int(rr.Status), true
+				break
+			}
+		}
+	}
+	e := entry{id: ev.RequestID, req: explore.Request{Method: ev.Request.Method, URL: ev.Request.URL,
+		Type: string(ev.Type)}}
+	h := hop{id: ev.RequestID, url: ev.Request.URL}
+	if status, ok := l.early[h]; ok {
+		e.req.Status = status
+		delete(l.early, h)
+	}
+	if f, ok := l.ended[ev.RequestID]; ok {
+		e.done = true
+		applyFailure(&e.req, f)
+	}
+	l.entries = append(l.entries, e)
+}
+
+// response sets the status of its hop, or keeps it until the hop is recorded.
+func (l *eventLog) response(h hop, status int) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.last = time.Now()
+	for i := len(l.entries) - 1; i >= 0; i-- {
+		if e := &l.entries[i]; e.id == h.id && e.req.URL == h.url {
+			e.req.Status = status
+			return
+		}
+	}
+	l.early[h] = status
+}
+
+// end marks every hop of a request as finished; a failure goes to its last hop.
+func (l *eventLog) end(id network.RequestID, failure *network.EventLoadingFailed) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.last = time.Now()
+	l.ended[id] = failure
+	lastHop := -1
+	for i := range l.entries {
+		if l.entries[i].id == id {
+			l.entries[i].done = true
+			lastHop = i
+		}
+	}
+	if lastHop >= 0 {
+		applyFailure(&l.entries[lastHop].req, failure)
+	}
+}
+
+func applyFailure(r *explore.Request, f *network.EventLoadingFailed) {
+	if f != nil && !f.Canceled {
+		r.Failed, r.Error = true, f.ErrorText
+	}
+}
+
+func (l *eventLog) exception(ev *runtime.EventExceptionThrown) {
+	text := ev.ExceptionDetails.Text
+	if ex := ev.ExceptionDetails.Exception; ex != nil && ex.Description != "" {
+		text, _, _ = strings.Cut(ex.Description, "\n")
+	}
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.last = time.Now()
+	l.exceptions = append(l.exceptions, text)
+}
+
+func (l *eventLog) mark() mark {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return mark{entries: len(l.entries), exceptions: len(l.exceptions)}
+}
+
+// quiet reports whether no request is in flight and no event arrived for d, counted from the
+// last event or from start, whichever is later.
+func (l *eventLog) quiet(m mark, start time.Time, d time.Duration) bool {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	for _, e := range l.entries[m.entries:] {
+		if !e.done {
+			return false
+		}
+	}
+	last := l.last
+	if start.After(last) {
+		last = start
+	}
+	return time.Since(last) >= d
+}
+
+// since returns the requests and exceptions after m. Documents keep their order, which is the
+// redirect chain; the other requests are sorted by URL so that two runs list them alike.
+func (l *eventLog) since(m mark) ([]explore.Request, []string) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	var docs, rest []explore.Request
+	for _, e := range l.entries[m.entries:] {
+		if e.req.Type == string(network.ResourceTypeDocument) {
+			docs = append(docs, e.req)
+		} else {
+			rest = append(rest, e.req)
+		}
+	}
+	slices.SortStableFunc(rest, func(a, b explore.Request) int {
+		return strings.Compare(a.Method+" "+a.URL, b.Method+" "+b.URL)
+	})
+	return append(docs, rest...), slices.Clone(l.exceptions[m.exceptions:])
+}

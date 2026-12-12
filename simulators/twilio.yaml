@@ -1,0 +1,11 @@
+id: twilio
+version: 1
+description: Twilio SMS. The message is captured so its code can be read.
+hosts: [api.twilio.com]
+routes:
+  - {method: POST, path: /2010-04-01/Accounts/*/Messages.json, capture: true, status: 201,
+     headers: {Content-Type: application/json},
+     body: '{"sid":"SM{{seq}}","status":"queued","to":"{{param "To"}}","body":{{json (param "Body")}}}'}
+  - {method: POST, path: /2010-04-01/Accounts/*/Messages, capture: true, status: 201,
+     headers: {Content-Type: application/json},
+     body: '{"sid":"SM{{seq}}","status":"queued","to":"{{param "To"}}","body":{{json (param "Body")}}}'}

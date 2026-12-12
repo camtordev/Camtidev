@@ -1,0 +1,26 @@
+[
+  {
+    "id": "T-OBS-01.1",
+    "ca": "CA-OBS-01.1",
+    "tipo": "I",
+    "resultado": "diferida",
+    "duracion_ms": 0,
+    "evidencia": "Diferida (D-04): requiere la generación completa de F-LAR con LLM simulado (pipeline y etapas de H2 a H7). Mientras tanto, la prueba extra U TestOBS01_ExtraOneRecordPerCall verifica un registro por llamada con etapa, modelo y tokens de entrada y salida: PASS."
+  },
+  {
+    "id": "T-OBS-01.2",
+    "ca": "CA-OBS-01.2",
+    "tipo": "A",
+    "resultado": "diferida",
+    "duracion_ms": 0,
+    "evidencia": "Diferida (D-04): requiere el servidor de réplica y el agente con dos sesiones (H8). Mientras tanto, la prueba extra U TestOBS01_ExtraRecordsSeparatedBySession verifica que los registros con sesión quedan separados por sesión en el informe: PASS."
+  },
+  {
+    "id": "T-OBS-01.3",
+    "ca": "CA-OBS-01.3",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "go test -count=1 -run TestOBS01_PricingCost ./internal/telemetry/ -> PASS en los 3 casos T-OBS-01.3 con igualdad exacta (assert.Equal): 1M+1M tokens a 3/15 USD por millón = 18; 1500+200 tokens = 0.0075; 2M+400k a 0.25/1.25 = 1"
+  }
+]

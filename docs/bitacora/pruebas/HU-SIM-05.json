@@ -1,0 +1,34 @@
+[
+  {
+    "id": "T-SIM-05.1",
+    "ca": "05.1",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestSIM05_1_MapsAnswerWithValidShape"
+  },
+  {
+    "id": "T-SIM-05.2",
+    "ca": "05.2",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestSIM05_2_TwoCardsOneApprovedOneDeclined; A con F-EXT pendiente"
+  },
+  {
+    "id": "T-SIM-05.3",
+    "ca": "05.3",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestSIM05_3_UnknownHostIsRecordedAsUnavailable; falta marcar el modelo (H7)"
+  },
+  {
+    "id": "T-SIM-05.4",
+    "ca": "05.4",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestSIM05_4_S3VirtualHostBecomesPathStyleOnTheLocalStore; I con S3Mock real pendiente (Docker)"
+  }
+]

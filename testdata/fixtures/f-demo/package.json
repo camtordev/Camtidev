@@ -1,0 +1,16 @@
+{
+  "name": "f-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "F-DEMO: small CRM used as the demo app of Bunji (D-13)",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": "22"
+  },
+  "dependencies": {
+    "express": "4.21.2",
+    "express-session": "1.18.1"
+  }
+}

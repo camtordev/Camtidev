@@ -1,0 +1,269 @@
+# Módulo `execution`
+
+Levanta el sistema en contenedores con la cascada de P1 portada al producto: receta guardada, compose
+del proyecto (HU-EJE-01), Railpack (HU-EJE-02), agente de reparación (HU-EJE-03, fuera del MVP:
+`Repairer` nil) y flujo asistido (HU-EJE-04); receta reproducible (HU-EJE-05) y entorno seguro con
+verificación de salud (HU-EJE-06). Cableado en `bunji generate` (etapas `ingest` → `execution` →
+`seed`).
+
+## Historias y pruebas
+
+| Prueba | Tipo | Resultado | Prueba Go |
+| --- | --- | --- | --- |
+| T-EJE-01.1 | I | pasa | `execution` `TestEJE01_1_ComposeUnchanged` |
+| T-EJE-01.2 | I | pasa | `TestEJE01_2_WebServiceAndPort` |
+| T-EJE-01.3 | I | pasa | `TestEJE01_3_ComposeFailureTriesRailpack` |
+| T-EJE-02.1 | I | no ejecutable en la sesión (BL-001) | `TestEJE02_1_RailpackImageRuns` |
+| T-EJE-02.2 | I | no ejecutable en la sesión (BL-001) | `TestEJE02_2_DatabaseReachableFromApp` |
+| T-EJE-02.3 | I | no ejecutable en la sesión (BL-002) | `TestEJE02_3_FrontendReachesBackend` |
+| T-EJE-04.1 | I | pasa | `TestEJE04_1_QuestionNamesVariableWithError` |
+| T-EJE-04.2 | I | pasa | `TestEJE04_2_AnswerStaysInRecipe` |
+| T-EJE-04.3 | I | pasa | `cli` `TestEJE04_3_NonInteractiveExitCode2` |
+| T-EJE-05.1 | I | no ejecutable en la sesión (BL-001) | `TestEJE05_1_RecipeSavedWithKey` |
+| T-EJE-05.2 | I | no ejecutable en la sesión (BL-001) | `TestEJE05_2_SecondRunWithoutLLM` |
+| T-EJE-05.3 | I | no ejecutable en la sesión (BL-001) | `TestEJE05_3_DependencyChangeRevalidates` |
+| T-EJE-05.4 | I | no ejecutable en la sesión (BL-001) | `TestEJE05_4_EditedPortIsRespected` |
+| T-EJE-06.1 | I | no ejecutable en la sesión (BL-001) | `TestEJE06_1_GeneratedEnvironment` |
+| T-EJE-06.2 | I | no ejecutable en la sesión (BL-001) | `TestEJE06_2_ActiveOnlyAfterValidAnswer` |
+| T-EJE-06.3 | I | pasa | `TestEJE06_3_LogsSavedWhenStartFails`, `cli` `TestEJE06_3_BrokenStartSavesLogsExitCode2` |
+
+- Las pruebas sobre F-LAR y F-RS están escritas según la especificación y corren en CI (red normal).
+  Aquí fallan al construir: `composer install` no llega a GitHub y sale con código 100 (BL-001) y Maven
+  no confía en la CA del proxy (BL-002).
+- Extra U (lógica de cada criterio sin Docker): `cascade` `TestEJE01_ComposeFailureFallsBackToRailpack`,
+  `TestEJE04_QuestionNamesVariableAndError`, `TestEJE04_AnswerKeptInRecipe`, `TestEJE05_ValidRecipeIsUsedAsIs`,
+  `TestEJE05_StaleRecipeIsRevalidated`, `TestTypedQuestions`, `TestRepairerRunsBeforeAssistedFlow`,
+  `TestServiceHintAskedBeforeBuild`, detección; `sandbox` `TestEJE06_GenerateEnv`,
+  `TestEJE06_HealthActiveOnlyAfterValidAnswer`, `TestEJE06_HealthTimeout`, `TestEJE01_WebServiceAndPort`,
+  `TestUpFailureSavesLogsOfEveryContainer`, builder y compose con dobles; `recipe` esquema, ida y vuelta,
+  hash de lockfiles; `cli` `TestEJE04_JSONQuestionExitCode2`, `TestEJE04_TerminalQuestion`,
+  `TestGenerateTargetFailuresExitCode2`.
+- Extra I: `cli` `TestGenerateStartsSeedsAndStops` (generate completo sobre F-INC; al final no queda
+  ningún contenedor).
+
+## Paquetes y archivos
+
+- `internal/execution/`: `doc.go`, `execution.go` (interfaces, tipos, `New`), `engine.go` (`Engine`),
+  `system.go` (`System`, `LoadSystem`), `stage.go` (etapa del pipeline); pruebas I por fixture.
+- `internal/execution/recipe/`: `recipe.go` (tipos), `file.go` (lectura, escritura y validación con el
+  esquema embebido), `lock.go` (hash de lockfiles), `recipe.schema.json` (copia de
+  `schemas/recipe.schema.json`, igualdad verificada por prueba).
+- `internal/execution/sandbox/`: `command.go` (`Commander`), `compose.go` (CLI de `docker compose`),
+  `render.go` (compose generado y archivo de sobrescritura), `railpack.go` (`Builder`), `env.go` y
+  `dotenv.go` (entorno), `health.go` (verificación), `images.go` (imágenes por digest), `sandbox.go`
+  y `files.go` (`Sandbox`).
+- `internal/execution/cascade/`: `cascade.go` (orden de la cascada), `assisted.go` (bucle de Railpack,
+  reparación y preguntas), `assist.go` (preguntas tipadas y aplicación de respuestas), `detect.go`
+  (detección mínima de stack), `draft.go` (recetas iniciales).
+- `internal/execution/executiontest/`: `Launcher`, `Asker`, `Clock`, `Commander`, `Repairer` (dobles),
+  `Fixture`, `RemoveProject`, `RemoveImages`, `ProxyPatcher`/`SessionPatcher` (solo pruebas).
+- `schemas/recipe.schema.json` (draft 2020-12).
+- Fixtures: `testdata/fixtures/f-cmp/`, `f-inc/`, `f-lar/` (aplicación; `model.json` y
+  `model-resources/` sin tocar), `f-rs/`; cada uno con `README.md`.
+- `internal/cli/`: `generator.go` (etapas `execution` y `seed`, parada al final), `generate.go`
+  (`--json`, preguntas en la terminal), `generate_target.go` (código 2 y salida JSON), `prompt.go`
+  (preguntas en la terminal); `cmd/bunji/main.go` (cableado); `i18n/*.yaml` (`cli.question.*`,
+  `cli.error.needs_answer|not_started|seed_failed|recipe_invalid`).
+
+## API exportada
+
+- `execution`: `Runner` (`Prepare(ctx, Project) (*Plan, error)`, `Start(ctx, *Plan) (*System, error)`,
+  `Stop(ctx, *System)`); `Engine`, `New(Deps{Commander, Patcher, Checker, Repairer, MaxRepairs,
+  Logger})`; `Project{Key, SrcDir, WorkDir, RecipePath, Env, Asker}`; `Plan{Recipe, Report}`;
+  `System{Project, URL, HealthURL, Web, Framework, Compose, GeneratedEnv}` con `Exec`,
+  `WebComponent`, `WebFramework`; `LoadSystem`; `ProjectName(key)`; `NewStage`, `Stage.Stop`,
+  `RecipeArtifact`, `SystemArtifact`, `ReportArtifact`; alias `Question`, `QuestionError`, `Asker`,
+  `Repairer`; errores `ErrNotStarted`, `ErrNeedsAnswer`, `ErrInvalidRecipe`, `ErrNotPrepared`.
+- `recipe`: `Recipe` (`Runnable`, `Normalize`, `WebName`, `WebPort`, `Component`, `Clone`), `Compose`,
+  `Component`, `Service`, `Health`, `Method`, `ServiceKind`; `Parse`, `Load`, `Encode`, `Save`,
+  `Check`, `LockHash`, `Schema`; `ErrInvalid`, `ErrStale`, `ErrRead`.
+- `sandbox`: `Sandbox` (`Build`, `Up`, `Down`, `SaveLogs`, `CheckTools`), `New(Options)`, `Target`,
+  `Running`, `Failure` (etapa `prepare|build|start`, componente, log); `Compose` (`Up`, `Down`,
+  `Services`, `Logs`, `Port`, `Exec`, `Exited`); `Builder`, `BuildRequest`, `PlanPatcher`,
+  `RailpackVersion` (0.43.0); `GenerateEnv`, `EnvInput`, `Env`, `ParseDotenv`, `ReadExample`,
+  `HasMail`; `Checker`, `Clock`, `SystemClock`; `RenderRecipe`, `RenderOverride`,
+  `ParseProjectCompose`, `ProjectCompose.WebService`; `DatabaseService`, `MailCatcher`.
+- `cascade`: `Cascade{Launcher, Asker, Repairer, MaxRepairs, Logger}.Run`, `Input`, `Result`,
+  `Attempt`, `Launcher`, `Repairer`, `Asker`, `NonInteractive`, `Question`, `Kind` (`variable`,
+  `version`, `command`, `build_variable`, `service`, `choice`), `QuestionError`, `Detect`, `Report`,
+  `Component`, `ServiceHint`; `ErrNotStarted`, `ErrNeedsAnswer`, `ErrNoComponent`.
+
+## Integraciones
+
+- `ingest`: la etapa lee `ingest/src` (`SourceArtifact`) y busca la receta del dev en
+  `.bunji/recipe.yml` de la copia.
+- `pipeline`: `execution.Stage` escribe `recipe.yml`, `system.json` y `report.json`; los logs de los
+  contenedores quedan en `execution/logs/<servicio>.log`.
+- `seed`: lee `system.json` con `LoadSystem` y ejecuta comandos en el componente web.
+- `cli`: `LocalGenerator` arma las etapas si hay `Runner` y para el sandbox al terminar; los errores
+  `ErrNeedsAnswer`, `ErrNotStarted` y de `seed` salen con código 2 (`ErrTargetSystem`); `--json`
+  escribe `status`, `questions` y `logs`.
+
+## Decisiones dentro del margen
+
+- **Docker por CLI:** `docker compose` y `docker buildx` en lugar de `github.com/moby/moby/client`
+  (las filas de HU-EJE-01/02 nombran compose y Railpack CLI); sin dependencias nuevas. Los logs se
+  leen con `docker compose logs`.
+- **Detección de stack mínima** dentro de `cascade` (manifiestos, `.env.example`, nombres de
+  dependencias, `server.port`, valores por defecto a `localhost`, P1-H01); HU-ANA-01 la reemplaza.
+- **Receta:** se guarda en el espacio de trabajo (`execution/recipe.yml`, asociada a la clave). La del
+  dev se lee de `.bunji/recipe.yml`; una receta solo con `answers` es válida y alimenta la cascada.
+  Receta válida: se usa tal cual y su fallo es final (respeta ediciones, CA-EJE-05.4). Receta vieja:
+  se revalida y, si falla, sigue la cascada. Las imágenes se reconstruyen en cada ejecución (P1-H04);
+  los servicios usan imágenes oficiales por digest.
+- **Preguntas tipadas:** `variable` (variable vacía de `.env.example` nombrada en los logs del
+  arranque), `version` (`requires php|node|java` en la construcción), `command` (Railpack sin comando
+  de arranque), `build_variable` (resto de fallos de construcción o arranque, P1-H06) y `service`
+  (P1-H01). Una pregunta ya respondida no se repite: la cascada termina con `ErrNotStarted`. No se
+  pregunta la ruta de salud: `/` por defecto y editable en la receta (`health.path`, P1-H02).
+- **Entorno:** credenciales fijas del sandbox (`sandbox`/`sandbox`, base `app`) que solo existen en su
+  red; `APP_KEY` (formato Laravel `base64:` de 32 bytes) y otras claves de aplicación nuevas con
+  `crypto/rand` en cada arranque, sin guardarlas en la receta; correo a Mailpit (`mail:1025`) cuando
+  `.env.example` configura correo. Precedencia: `.env.example` < sandbox < `config.yml` < receta.
+- **Salud:** respuesta < 500 en la ruta de salud dentro del tiempo límite (180 s por defecto); la
+  espera termina antes si un contenedor se detiene. Al fallar se guardan los logs de todos los
+  servicios.
+- **Sobrescritura de compose:** el servicio web publica su puerto en un puerto aleatorio de
+  `127.0.0.1` (`!override`), los demás no publican (`!reset`) y todos llevan `bunji.run`.
+- **`generate` para el sandbox al terminar** (la exploración y la réplica lo levantan con la receta).
+- **Gancho de red de la sesión:** `sandbox.PlanPatcher` (nil en producción); el ajuste de proxy y CA
+  vive solo en `executiontest.ProxyPatcher`, activado por `BUNJI_TEST_BUILD_PROXY` y
+  `BUNJI_TEST_BUILD_CA`.
+- **T-EJE-02.3:** la comunicación se comprueba desde el contenedor del frontend hacia `backend:8080`
+  por nombre de servicio (la SPA en el navegador con mismo origen es HU-EJE-08).
+- **T-EJE-05.3:** F-LAR no versiona `composer.lock`; el cambio es el lock que composer escribió en la
+  imagen de la primera ejecución, copiado al proyecto.
+
+## Problemas encontrados
+
+- CI no instala la CLI de Railpack 0.43.0: las pruebas I que construyen fallan en `CheckTools` hasta
+  agregar ese paso a `.github/workflows/ci.yml` (fuera del alcance de esta tarea).
+- La salida `generate --json` aún no tiene esquema publicado en `schemas/` (CA-CLI-05.3); pendiente.
+- En la sesión, mise (Railpack) no confía en la CA del proxy sin el `ProxyPatcher`; con él, Node
+  construye.
+- Docker Hub limitó las descargas anónimas (429) durante la sesión; las pruebas de F-CMP se
+  ejecutaron al levantarse el límite.
+- La copia de un fixture debe conservar los permisos de lectura: nginx (otro usuario del
+  contenedor) respondía 403 con archivos 0600 (`executiontest.Fixture` copia los permisos).
+
+## Espera de todos los componentes (Paso 0, B.1.a)
+
+- `sandbox.WaitReady` espera, tras la verificación de salud del componente web, a que cada otro componente acepte
+  conexiones TCP en su puerto publicado; un contenedor que sale detiene la espera con `ErrExited`.
+- Causa probable del fallo de `TestEJE02_3_FrontendReachesBackend` en CI: el sistema se daba por iniciado cuando
+  respondía el frontend y el backend de Spring seguía arrancando. No se pudo reproducir aquí (Maven, BL-002):
+  hay que confirmarlo en una máquina con red normal.
+- Pruebas: 3 U en `internal/execution/sandbox/ready_test.go`.
+
+## HU-EJE-08: frontend con mismo origen (Paso 0)
+
+- Receta: sección `gateway` (imagen Caddy 2.10 por digest, puerto, componente por defecto y rutas por prefijo) y
+  `strip_origins` por componente, en el esquema y sus dos copias. Con gateway, la entrada web es el servicio `gateway`.
+- Detección: variable de API del frontend (`VITE_*`, `REACT_APP_*`, `NEXT_PUBLIC_*`, `VUE_APP_*`) en su `.env.example`,
+  o, si no hay variable, un origen de API escrito en el código (`API_ROOT = 'https://host/api'`).
+- Hallazgo con un sistema real: un valor **vacío** para la variable no sirve como "mismo origen". Railpack y BuildKit lo
+  tratan como no definido y el bundle quedó con `"UNSET"` (la prueba lo detectó). Solución: el frontend se compila con
+  un origen marcador (`http://bunji-same-origin.invalid`) y un paso posterior (`Builder.stripOrigins`, imagen derivada
+  con `sed` sobre los `.js`, `.mjs`, `.html` y `.css` de `/app`) lo borra. El mismo paso quita un origen fijo en el código.
+- `execution/pending.json`: lista los orígenes fijos reemplazados (`hardcoded_api_url`) para la revisión (HU-REV-03); el
+  marcador no cuenta. Es una salida de la etapa y siempre existe, aunque sea una lista vacía.
+- `explore.TargetOf` conoce el puerto del gateway.
+- Fixture `testdata/fixtures/f-split` (frontend Vite + backend Node sin dependencias): construye en la nube.
+
+Pruebas (la spec nombra F-RS, cuyo build de Maven no corre en la nube, BL-002; se usó F-SPLIT y la variante de F-RS
+queda por confirmar en una máquina con red normal):
+- ✅ T-EJE-08.1 `TestEJE08_1_SPAReachesBackendThroughGateway` (I): `/api/health` llega al backend por el gateway y el
+  bundle no trae `UNSET`, el marcador ni `localhost:3000`.
+- ✅ T-EJE-08.2 `TestEJE08_2_NoCORSErrorsInTheBrowser` (I, Chromium local): sin peticiones fallidas ni errores de
+  script. No se probó con una mutación que reintroduzca el CORS.
+- ✅ T-EJE-08.3 `TestEJE08_3_HardcodedAPIURLIsReplaced` (I): URL fija reemplazada, API por el gateway y aviso en
+  `pending.json`.
+- U: detección, borrador, Caddyfile, servicio del gateway, paso de reescritura (también rechaza un origen con comilla) y
+  `pending.json`.
+- ☁ Pendiente de confirmar fuera de la nube: `TestEJE02_3_FrontendReachesBackend` y `TestDAT04_2_LoginThroughUIFRs` (F-RS).
+
+# HU-EJE-03 · Agente de reparación
+
+Pruebas: T-EJE-03.1 a 03.4 pasan con el lanzador simulado de `executiontest` y un LLM simulado, a nivel de la cascada
+(el plan las pedía como I con Docker y F-LAR; esa variante se repite en una máquina con red normal, BL-001).
+Detalle en `pruebas/HU-EJE-03.json`.
+
+## Archivos
+
+- `cascade/repair.go`: `LLMRepairer` (`NewLLMRepairer(gateway, logger)`), `WithTarget`/`TargetFrom` (la cascada pasa el
+  destino por el contexto para que el agente sepa el directorio de trabajo y el código que no debe tocar).
+- `cascade/repair_ops.go`: conjunto cerrado de operaciones (`set_build_variable`, `set_start_command`,
+  `add_system_package`, `set_runtime_version`, `set_env`, `add_service`, `write_recipe_file`), cada una validada y
+  aplicada sobre una copia de la receta que luego se valida contra su esquema.
+- `cascade/repair_files.go`: `write_recipe_file` solo escribe dentro del directorio de trabajo (`os.Root`) y
+  `treeHash` comprueba antes y después que el código fuente no cambió.
+- `cascade/repair_log.go`: `repair-log.jsonl` con `{iteration, stage, component, error, operations, rejected}`.
+- `assisted.go`: al llegar a `llm.ErrBudgetExceeded` el agente se apaga y sigue el flujo asistido (CA-EJE-03.2).
+
+## Decisiones
+
+- `add_system_package` fija `RAILPACK_BUILD_APT_PACKAGES` y `RAILPACK_DEPLOY_APT_PACKAGES`; la versión de runtime usa las
+  mismas variables de Railpack que las preguntas del flujo asistido.
+- El plan permitía escribir `.bunji/recipe.yml`; se rechaza porque está dentro de la copia del código y CA-EJE-03.3 dice
+  que el agente nunca modifica el código del proyecto.
+- El error y el log que ven el modelo y el registro pasan por el enmascarador de secretos de `telemetry`.
+- Una respuesta inválida del modelo cuenta como una iteración sin cambios, no como error.
+
+## Pendiente
+
+- Cablear `LLMRepairer` en `cmd/bunji`: la pasarela se construye con la configuración de `config.yml`, que llega con
+  HU-CLI-01 (parcial). `execution.Deps.Repairer` ya lo acepta.
+
+# HU-EJE-07 · Procesos en segundo plano
+
+Pruebas: T-EJE-07.3 pasa; las pruebas I 07.1 y 07.2 (`integration_background_test.go`) están escritas sobre F-LAR y se
+corren en una máquina con red normal (BL-001), junto con sus equivalentes U, que sí pasan. Detalle en
+`pruebas/HU-EJE-07.json`.
+
+## Archivos
+
+- `recipe`: `Process{name, component, command, source}` y `Scheduler{component, command}` (esquema en las dos copias).
+- `cascade/processes.go`: `detectBackground` lee, en orden, el `Procfile` (todo salvo `web` y `release`), los comandos del
+  adaptador (Laravel: `php artisan queue:work` si `QUEUE_CONNECTION` no es `sync`; `php artisan schedule:run` si
+  `routes/console.php` o `app/Console/Kernel.php` programan tareas) y los scripts de `package.json` que parecen workers.
+  Los dos primeros entran en la receta; el tercero queda como `Undeclared` en `report.json` y en `pending.json`
+  (`{type: "undeclared_process", component, hint}`).
+- `sandbox/render.go`: cada proceso es un servicio `proc-<nombre>` con la imagen y el entorno de su componente, su comando
+  y `restart: unless-stopped`.
+- `sandbox/scheduler.go`: `Scheduler` ejecuta su comando con `System.Exec` en cada tick de un `TickClock` (D-05); el
+  motor lo inicia con el sistema (`execution/scheduler.go`) y lo detiene en `Stop`. `executiontest.TickClock` es el
+  reloj controlable (`Advance`, `Pending`) y `Deps.TickClock` lo inyecta.
+
+## Decisiones
+
+- Los scripts con nombre de worker no se levantan solos: no se sabe cómo deben correr, así que se reportan.
+- Un proceso que termina se reinicia; el chequeo de salud del arranque sigue fallando si un contenedor sale (`Exited`).
+- Spring `@Scheduled` y similares no agregan nada: corren dentro del proceso web.
+- No hay campo `processes:` en `config.yml`: el dev los declara en `.bunji/recipe.yml`, que ya respeta.
+
+## Estado de HU-EJE-08
+
+El estado del proyecto la daba por pendiente, pero ya estaba hecha (sección "HU-EJE-08" más arriba); se corrigió el estado.
+
+## HU-EJE-09 — Aislamiento y recursos
+
+Estado: hecha en el render, el reparto de redes, los límites y el barrido; las I con Docker están escritas y faltan por correr.
+
+- `sandbox.Isolation{Limits, Simulators}` (opción de `sandbox.New` y `execution.Deps.Isolation`; nil deja todo como antes).
+  `RenderIsolated` (y `RenderRecipe` como atajo sin aislamiento): red `sandbox` con `internal: true` para app, servicios y
+  procesos, red `edge` solo para el punto de entrada y el contenedor de simuladores; solo el gateway publica puerto y solo en
+  `127.0.0.1`; `mem_limit`, `cpus`, `pids_limit` en cada servicio; la etiqueta `bunji.run` también en las redes.
+- `WithEntryGateway(rc)`: una receta Railpack sin gateway recibe uno delante del componente web, para que la app nunca necesite
+  una ruta de salida para publicar su puerto; `Up` lo aplica y apunta la salud al gateway.
+- Contenedor de simuladores (`SimulatorsService`): en ambas redes, IP fija en una subred /24 propia del proyecto
+  (`10.77.<hash>.0/24`), y es el DNS de todos los demás servicios. Si es nil, la red interna simplemente no tiene salida.
+- `config.Limits{MemoryMB, CPUs, PIDs}` (`limits.memory_mb|cpus|pids`, esquema en sus dos copias), `Config.ContainerLimits()`
+  con defaults 1024 MB, 2 CPU y 512 procesos.
+- `sandbox.Sweep` y `Engine.Sweep`: borran contenedores, redes y volúmenes con `bunji.run` cuyo run no está activo.
+  La CLI debe llamarlo al arrancar (HU-CLI-01).
+- Pruebas: T-EJE-09.1/.2/.3 (U) de render, límites, etiquetas y barrido pasan. I escritas en
+  `integration_isolation_test.go` (conexión directa a 1.1.1.1 bloqueada, proceso que pasa de 512 MB muerto, nada que sobre tras `Stop`): falta correrlas.
+- Límite: los proyectos con su propio compose (`method: compose`) solo reciben etiquetas y límites en este MVP; cerrar su red
+  requeriría un gateway en el override. Se anota para la revisión.
+- Pendiente: la imagen/comando del contenedor de simuladores (el proxy de HU-SIM-01 corre hoy en el proceso del dev) y pasar
+  `Isolation` desde `bunji generate` con los límites de `config.yml`.

@@ -1,0 +1,26 @@
+[
+ {
+  "id": "T-REP-08.1",
+  "ca": "CA-REP-08.1",
+  "tipo": "A",
+  "resultado": "pasa",
+  "duracion_ms": 330,
+  "evidencia": "internal/replica (-tags integration,acceptance) TestReplicaFDemo: bunji generate --keep-running sobre F-DEMO (D-13; F-LAR y F-RS no se construyen en la sesión, BL-001/BL-002), modelo guardado, bunji-replica (replica.New) con token y LLM simulado (llmtest), Chromium local y también headless-shell en contenedor; widget (panel o botón) y un único script inyectado en las 5 pantallas recorridas de F-DEMO; F-RS no ejecutable en la sesión (BL-002). U extra: TestREP08_1_WidgetInjectedInHTML (HTML, gzip, no HTML intacto, Location reescrita, cookie de la réplica no llega a la app), TestREP08_InsertWithoutHead. Extra I: internal/replica (-tags integration): TestREP08_WebSocketPassesThrough (upgrade 101 y eco por el proxy), TestREP08_UpgradeWithoutSessionIs403, TestREP08_UpstreamDownIs502."
+ },
+ {
+  "id": "T-REP-08.2",
+  "ca": "CA-REP-08.2",
+  "tipo": "A",
+  "resultado": "pasa",
+  "duracion_ms": 600,
+  "evidencia": "internal/replica (-tags integration,acceptance) TestReplicaFDemo: bunji generate --keep-running sobre F-DEMO (D-13; F-LAR y F-RS no se construyen en la sesión, BL-001/BL-002), modelo guardado, bunji-replica (replica.New) con token y LLM simulado (llmtest), Chromium local y también headless-shell en contenedor; mismas 5 pantallas directo contra la app y a través de la réplica: mismo conjunto de errores de consola (vacío en ambos; se ignora favicon.ico, que pide el navegador). El login de F-DEMO funciona a través de la réplica."
+ },
+ {
+  "id": "T-REP-08.3",
+  "ca": "CA-REP-08.3",
+  "tipo": "A",
+  "resultado": "pasa",
+  "duracion_ms": 200,
+  "evidencia": "internal/replica (-tags integration,acceptance) TestReplicaFDemo: bunji generate --keep-running sobre F-DEMO (D-13; F-LAR y F-RS no se construyen en la sesión, BL-001/BL-002), modelo guardado, bunji-replica (replica.New) con token y LLM simulado (llmtest), Chromium local y también headless-shell en contenedor; minimizar en /panel y navegar a /clientes: sigue minimizado (localStorage); se vuelve a abrir."
+ }
+]

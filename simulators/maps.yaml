@@ -1,0 +1,11 @@
+id: maps
+version: 1
+description: Google Maps geocoding, places and directions with fixed results.
+hosts: [maps.googleapis.com]
+routes:
+  - {method: GET, path: /maps/api/geocode/json, status: 200, headers: {Content-Type: application/json},
+     body: '{"status":"OK","results":[{"formatted_address":"Calle Falsa 123","place_id":"sim_place_1","geometry":{"location":{"lat":4.65,"lng":-74.05}}}]}'}
+  - {method: GET, path: /maps/api/place/**, status: 200, headers: {Content-Type: application/json},
+     body: '{"status":"OK","results":[{"name":"Lugar simulado","place_id":"sim_place_1","geometry":{"location":{"lat":4.65,"lng":-74.05}}}]}'}
+  - {method: GET, path: /maps/api/directions/json, status: 200, headers: {Content-Type: application/json},
+     body: '{"status":"OK","routes":[{"summary":"Ruta simulada","legs":[{"distance":{"text":"1 km","value":1000},"duration":{"text":"3 mins","value":180}}]}]}'}

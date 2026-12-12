@@ -1,0 +1,26 @@
+[
+  {
+    "id": "T-ANA-05.1",
+    "ca": "05.1",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestANA05_1_OnlyFilesWithoutARuleAreSent: solo app.rb de F-UNK llega al LLM; un componente con adaptador no envía nada"
+  },
+  {
+    "id": "T-ANA-05.2",
+    "ca": "05.2",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestANA05_2_OnlyValidFactsAreKeptWithLowConfidence: de 4 hechos queda el válido, origen llm, evidencia llm archivo:línea, confianza baja"
+  },
+  {
+    "id": "T-ANA-05.3",
+    "ca": "05.3",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestANA05_3_BudgetStopsAndReportsPending: presupuesto de etapa 1 con 3 archivos: 1 llamada, main.rb y server.rb pendientes"
+  }
+]

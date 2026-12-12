@@ -1,0 +1,18 @@
+[
+  {
+    "id": "T-ING-04.1",
+    "ca": "04.1",
+    "tipo": "I",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestING04_1_KilledProcessScratchIsSweptByTheNextRun: proceso hijo con SIGKILL; el barrido siguiente borra su directorio. TestING04_1_{Successful,Failed}IngestLeavesNoScratch: sin restos en éxito ni error; scratch_internal_test.go cubre Create/Sweep con PIDs vivos y muertos"
+  },
+  {
+    "id": "T-ING-04.2",
+    "ca": "04.2",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestING04_2_RepoOverTheLimitStops (commit y estado actual, 5 MB con límite de 1 MB: *SizeError con ambos tamaños, nada copiado), TestING04_2_RepoUnderTheLimitIsCopied, TestING04_2_TooLargeErrorShowsBothSizes (CLI, mensaje con MB)"
+  }
+]

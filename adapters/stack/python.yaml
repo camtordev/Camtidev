@@ -1,0 +1,39 @@
+rules:
+  - id: django
+    language: python
+    framework: django
+    kind: backend
+    priority: 100
+    manifest: requirements.txt
+    contains_regex: '(?mi)^django\b'
+    package_manager: pip
+    version: {file: requirements.txt, regex: ['(?mi)^django==([\w.]+)']}
+    port: 8000
+  - id: fastapi
+    language: python
+    framework: fastapi
+    kind: backend
+    priority: 100
+    manifest: requirements.txt
+    contains_regex: '(?mi)^fastapi\b'
+    package_manager: pip
+    version: {file: requirements.txt, regex: ['(?mi)^fastapi==([\w.]+)']}
+    port: 8000
+  - id: flask
+    language: python
+    framework: flask
+    kind: backend
+    priority: 100
+    manifest: requirements.txt
+    contains_regex: '(?mi)^flask\b'
+    package_manager: pip
+    version: {file: requirements.txt, regex: ['(?mi)^flask==([\w.]+)']}
+    port: 5000
+  - id: python
+    language: python
+    framework: ""
+    kind: backend
+    priority: 10
+    manifest: requirements.txt
+    package_manager: pip
+    port: 8000

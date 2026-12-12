@@ -1,0 +1,61 @@
+# Bloqueos
+
+Cada bloqueo lleva ID (`BL-NNN`), historia afectada, descripción, análisis, opciones posibles y qué se
+hizo mientras tanto.
+
+## BL-001 — Laravel (pingcrm) no se puede construir en la sesión en la nube
+
+- **Historia afectada:** H0 (P1), proyecto `inertiajs/pingcrm`; app de demo elegida en D-10.
+- **Descripción:** `composer install` descarga los paquetes como zip desde la API de GitHub
+  (`api.github.com`, `codeload.github.com`), y el proxy de salida de esta sesión responde 403 para
+  repositorios que no están conectados a la sesión.
+- **Análisis:** no es un fallo de la cascada ni del proyecto. Con `--prefer-source` Composer clona cada
+  paquete con git (que sí funciona), pero el historial completo de unos 120 paquetes llenó el disco de la
+  sesión (unos 20 GB) y se abandonó. Probar espejos de Packagist fue bloqueado por los permisos de la
+  sesión, porque equivale a rodear la restricción de GitHub.
+- **Opciones:** (1) correr pingcrm en la máquina del dev o en un entorno con acceso normal a GitHub;
+  (2) que el dev amplíe el acceso de red del entorno; (3) usar como demo un proyecto cuyas dependencias
+  vengan de registros accesibles (npm, Maven Central, PyPI).
+- **Mientras tanto:** se revirtió el ajuste de Composer en `spikes/p1`; se sigue con los proyectos que usan
+  npm y Maven.
+
+## BL-002 — Java/Maven (petclinic-reactjs) no se puede construir en la sesión en la nube
+
+- **Historia afectada:** H0 (P1), proyecto `spring-petclinic/spring-petclinic-reactjs`.
+- **Descripción:** la cascada resolvió el primer fallo (`./mvnw` deduce mal `JAVA_HOME` desde el shim de
+  mise; se respondió con `JAVA_HOME` como variable de construcción). Luego Maven falla con
+  `unable to find valid certification path to requested target`: Java no usa el certificado PEM del proxy
+  ni `HTTPS_PROXY`.
+- **Análisis:** hace falta un truststore Java con la CA del proxy dentro de los contenedores de
+  construcción; esa acción fue bloqueada por los permisos de la sesión. No es un fallo de la cascada.
+- **Opciones:** (1) que el dev autorice esa acción o amplíe la red del entorno; (2) correr el proyecto en la
+  máquina del dev; (3) usar proyectos cuyas dependencias se descarguen sin Java (npm, PyPI).
+- **Mientras tanto:** se revirtió el cambio del truststore; se conservan la detección de `server.port`, la
+  pregunta por fallo de construcción y el paso de variables a Railpack como secrets de BuildKit.
+
+## BL-003 — El servidor de réplica no puede usar el paquete raíz `i18n`
+
+- **Historia afectada:** HU-REP-07, HU-REP-08, HU-AGE-06 (textos es/en del servidor de réplica y del agente).
+- **Descripción:** la regla de dependencia de `cmd/bunji-replica` (D-01) permite `internal/i18n`, pero no el
+  paquete raíz `i18n/`, que embebe los archivos de traducción. `internal/archtest` lo rechaza.
+- **Análisis:** D-01 separó el cargador (`internal/i18n`) de los datos (`i18n/`) y no previó que los datos
+  también son un paquete Go.
+- **Opciones:** (1) agregar `i18n` (datos) a la lista permitida de D-01; (2) mover el `go:embed` de los
+  archivos a `internal/i18n`; (3) mantener textos propios de la réplica.
+- **Mientras tanto:** los textos de la réplica, el agente y el widget viven en `internal/replica/locales`, con
+  una prueba de paridad de claves es/en. Requiere decisión del dueño.
+
+## BL-004 — F-UNK es Ruby y el binario no trae la gramática de Ruby
+
+- **Historia afectada:** HU-ANA-06, T-ANA-06.1 (extraer las rutas de F-UNK con un adaptador agregado al binario compilado).
+- **Descripción:** F-UNK es una app Sinatra (Ruby). Un adaptador del usuario ya logra que deje de ser `desconocido`
+  (regla de stack en la carpeta del usuario), pero extraer sus rutas con tree-sitter necesita la gramática de Ruby, y el
+  binario solo trae php, java, javascript, typescript y tsx. La propia historia lo dice: un lenguaje nuevo exige
+  recompilar.
+- **Análisis:** agregar `tree-sitter/tree-sitter-ruby` es una dependencia fuera del stack tecnológico de la
+  especificación, así que es un bloqueo. Cambiar F-UNK a Node rompería T-ANA-01.4 (evidencia `Gemfile`).
+- **Opciones:** (1) autorizar la dependencia `tree-sitter-ruby` (el dueño); (2) crear un segundo fixture sin adaptador
+  en un lenguaje ya soportado y apuntar T-ANA-06.1 a él; (3) dejar la prueba parcial.
+- **Mientras tanto:** T-ANA-06.1 comprueba lo que sí se puede: el binario ya compilado lista el adaptador del usuario, F-UNK
+  pasa a `sinatra` y el cargador dice que Ruby no está compilado. La prueba equivalente con un framework de JavaScript
+  (koa) cubre la extracción de rutas sin recompilar (`TestANA06_UserAdapterIsAppliedWithoutRecompiling`).

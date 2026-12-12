@@ -1,0 +1,74 @@
+[
+  {
+    "id": "T-ORQ-01.1",
+    "ca": "CA-ORQ-01.1",
+    "tipo": "I",
+    "resultado": "diferida",
+    "duracion_ms": 0,
+    "evidencia": "D-04: requiere la generación completa de F-LAR (etapas reales de ingesta a empaquetado, H2-H7) y el comando status (HU-CLI-05). La lógica se verifica con etapas simuladas en las pruebas extra."
+  },
+  {
+    "id": "T-ORQ-01.2",
+    "ca": "CA-ORQ-01.2",
+    "tipo": "I",
+    "resultado": "diferida",
+    "duracion_ms": 0,
+    "evidencia": "D-04: requiere F-INC con fallo de arranque en la etapa de ejecución real (H5). La lógica se verifica con etapas simuladas en las pruebas extra."
+  },
+  {
+    "id": "EXTRA-ORQ-01.1 TestOrchestrator_StatusStatesAndDurations_ExtraORQ01_1",
+    "ca": "CA-ORQ-01.1",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 20,
+    "evidencia": "go test -count=1 ./internal/pipeline/... -> ok; run.json durante la etapa 2: completed/running/pending/pending; al final las 4 etapas completed con durationMs=1000 (reloj simulado de 1 s por lectura); eventos started/finished en orden"
+  },
+  {
+    "id": "EXTRA-ORQ-01.2 TestOrchestrator_StatusFailure_ExtraORQ01_2",
+    "ca": "CA-ORQ-01.2",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 10,
+    "evidencia": "go test -count=1 ./internal/pipeline/... -> ok; etapa execution fallida: reason con el error, logPath = logs/execution.log, 3 líneas JSON con time, level, msg y stage=execution; explore queda pending"
+  },
+  {
+    "id": "EXTRA-ORQ-01 TestOrchestrator_Canceled_ExtraORQ01",
+    "ca": "CA-ORQ-01.1",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 10,
+    "evidencia": "go test -count=1 ./internal/pipeline/... -> ok; contexto cancelado durante una etapa: failed; cancelado antes: pending y error context.Canceled"
+  },
+  {
+    "id": "EXTRA-ORQ-01 TestWorkspace_ReadStatusMissing_ExtraORQ01",
+    "ca": "CA-ORQ-01.1",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "go test -count=1 ./internal/pipeline/... -> ok; sin run.json: ErrNoStatus; run.json corrupto: error de decodificación"
+  },
+  {
+    "id": "EXTRA-ORQ-01 TestWorkspace_Paths_ExtraORQ01",
+    "ca": "CA-ORQ-01.2",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "go test -count=1 ./internal/pipeline/... -> ok; <cache>/bunji/<clave>/{run.json,logs/<etapa>.log,<etapa>/}; claves inválidas rechazadas con ErrInvalidName"
+  },
+  {
+    "id": "EXTRA-ORQ-01 TestRunStatus_Schema_ExtraORQ01",
+    "ca": "CA-ORQ-01.1",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 120,
+    "evidencia": "go test -count=1 ./internal/pipeline/... -> ok; RunStatus completado, fallido y en curso valida contra schemas/status.schema.json (draft 2020-12, formatos afirmados)"
+  },
+  {
+    "id": "EXTRA-ORQ-01 TestRunStatus_SchemaRejects_ExtraORQ01",
+    "ca": "CA-ORQ-01.2",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "go test -count=1 ./internal/pipeline/... -> ok; el esquema rechaza estado desconocido, failed sin reason/logPath, fecha inválida, sin stages y otra versión de formato"
+  }
+]

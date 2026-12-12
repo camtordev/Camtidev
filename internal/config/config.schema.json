@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bunji.dev/schemas/config.schema.json",
+  "title": "Bunji project configuration (.bunji/config.yml)",
+  "description": "What the tool cannot deduce from the repository. Secrets never go here: the LLM key is read from the environment variable named by llm.api_key_env.",
+  "type": "object",
+  "required": ["version", "llm"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "description": "Format version of this file.",
+      "type": "integer",
+      "const": 1
+    },
+    "language": {
+      "description": "Default language of the replica and its agent.",
+      "type": "string",
+      "enum": ["es", "en"]
+    },
+    "llm": {
+      "type": "object",
+      "required": ["provider", "model"],
+      "additionalProperties": false,
+      "properties": {
+        "provider": {"type": "string", "enum": ["anthropic", "openai"]},
+        "model": {"description": "Strong model, required.", "type": "string", "minLength": 1},
+        "fast_model": {"description": "Cheap model; llm.model is used when absent.", "type": "string", "minLength": 1},
+        "base_url": {"description": "Endpoint override, e.g. a local OpenAI-compatible server.", "type": "string", "minLength": 1},
+        "api_key_env": {
+          "description": "Name of the environment variable that holds the API key.",
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "run_tokens": {"description": "Input plus output tokens for the whole run; 0 is unlimited.", "type": "integer", "minimum": 0},
+        "stage_tokens": {
+          "description": "Token limit per stage name.",
+          "type": "object",
+          "additionalProperties": {"type": "integer", "minimum": 0}
+        }
+      }
+    },
+    "roles": {
+      "description": "Roles of the application with their test users.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "users"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "users": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["login", "password"],
+              "additionalProperties": false,
+              "properties": {
+                "login": {"description": "User name or email of a test user.", "type": "string", "minLength": 1},
+                "password": {"description": "Password of a test user; never a real credential.", "type": "string"},
+                "totp_secret": {"description": "Base32 secret seeded for the user for TOTP codes; fictitious.", "type": "string", "pattern": "^[A-Za-z2-7=]+$"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "exclude_paths": {
+      "description": "Routes that the exploration must not visit.",
+      "type": "array",
+      "items": {"type": "string", "minLength": 1}
+    },
+    "seed": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "commands": {"description": "Seed commands run inside the application container.", "type": "array", "items": {"type": "string", "minLength": 1}},
+        "rows_per_table": {
+          "description": "Rows to generate per table.",
+          "type": "object",
+          "additionalProperties": {"type": "integer", "minimum": 0}
+        }
+      }
+    },
+    "env": {
+      "description": "Non-secret environment variables of the application.",
+      "type": "object",
+      "additionalProperties": {"type": "string"}
+    },
+    "processes": {
+      "description": "Processes declared by the dev (workers, schedulers).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "command"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "command": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "explore": {
+      "description": "Exploration limits.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_states": {"type": "integer", "minimum": 1},
+        "timeout_minutes": {"type": "integer", "minimum": 1}
+      }
+    },
+    "limits": {
+      "description": "Resource limits of the run.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_repo_mb": {"type": "integer", "minimum": 1},
+        "memory_mb": {"type": "integer", "minimum": 64, "description": "Memory limit of each container, in MB."},
+        "cpus": {"type": "number", "exclusiveMinimum": 0, "description": "CPU limit of each container."},
+        "pids": {"type": "integer", "minimum": 16, "description": "Process limit of each container."}
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+[
+ {
+  "id": "T-AGE-04.1",
+  "ca": "CA-AGE-04.1",
+  "tipo": "U",
+  "resultado": "pasa",
+  "duracion_ms": 90,
+  "evidencia": "internal/agent TestAGE04_1_ClaimWithoutReferenceIsReplacedByAbstention (afirmación sin refs, ref inexistente y sin afirmaciones → toda la respuesta pasa a «No lo sé…») y TestAGE04_1_HiddenScreenIsNotAValidReference. Mutación verificada: sin el chequeo de refs la prueba falla."
+ },
+ {
+  "id": "T-AGE-04.2",
+  "ca": "CA-AGE-04.2",
+  "tipo": "A",
+  "resultado": "pasa",
+  "duracion_ms": 150,
+  "evidencia": "internal/replica (-tags integration,acceptance) TestReplicaFDemo sobre F-DEMO (D-13; F-LAR no se construye en la sesión, BL-001), LLM simulado (llmtest) con la petición calculada por agent.Guide.Request; «¿Cómo exporto a Excel?» → abstención «No lo sé: el modelo del sistema no tiene información…». U extra: TestAGE04_2_NoEvidenceSaysItDoesNotKnow (ninguna función del modelo coincide)."
+ },
+ {
+  "id": "T-AGE-04.3",
+  "ca": "CA-AGE-04.3",
+  "tipo": "E",
+  "resultado": "no ejecutable en la sesión",
+  "duracion_ms": 0,
+  "evidencia": "internal/agent (-tags eval) TestAGE04_3_EvidenceAndAbstention escrita (30 preguntas generadas desde F-LAR y 10 sin respuesta); requiere la API key del dev, que aún no está."
+ }
+]

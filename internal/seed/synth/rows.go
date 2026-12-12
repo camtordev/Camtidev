@@ -1,0 +1,219 @@
+package synth
+
+import (
+	"context"
+	"fmt"
+	"strings"
+)
+
+type deferredRow struct {
+	table string
+	fk    FK
+	pk    map[string]any
+}
+
+// generate draws n valid rows of t.
+func (r *run) generate(t *Table, n int) ([]map[string]any, error) {
+	groups := uniqueGroups(t)
+	seen := make([]map[string]bool, len(groups))
+	for i := range seen {
+		seen[i] = map[string]bool{}
+	}
+	rows := make([]map[string]any, 0, n)
+	for i := 0; i < n; i++ {
+		row, err := r.validRow(t, i, rows, groups, seen)
+		if err != nil {
+			return nil, err
+		}
+		rows = append(rows, row)
+	}
+	return rows, nil
+}
+
+func uniqueGroups(t *Table) [][]string {
+	var g [][]string
+	if len(t.PK) > 0 {
+		g = append(g, t.PK)
+	}
+	return append(g, t.Uniques...)
+}
+
+func groupKey(row map[string]any, cols []string) string {
+	parts := make([]string, len(cols))
+	for i, c := range cols {
+		parts[i] = fmt.Sprint(row[c])
+	}
+	return strings.Join(parts, "\x00")
+}
+
+// validRow redraws the row until it is unique in every group; from the tenth attempt it makes the values distinct
+// on purpose, so a column with few possible values still gets its rows.
+func (r *run) validRow(t *Table, i int, prev []map[string]any, groups [][]string, seen []map[string]bool) (
+	map[string]any, error) {
+	for attempt := 0; attempt < maxAttempts; attempt++ {
+		row, err := r.build(t, i, attempt, prev)
+		if err != nil {
+			return nil, err
+		}
+		if !fits(row, groups, seen) {
+			continue
+		}
+		for gi, cols := range groups {
+			seen[gi][groupKey(row, cols)] = true
+		}
+		return row, nil
+	}
+	return nil, fmt.Errorf("%w: table %s, row %d", ErrConstraint, t.Name, i+1)
+}
+
+func fits(row map[string]any, groups [][]string, seen []map[string]bool) bool {
+	for gi, cols := range groups {
+		if seen[gi][groupKey(row, cols)] {
+			return false
+		}
+	}
+	return true
+}
+
+func (r *run) build(t *Table, i, attempt int, prev []map[string]any) (map[string]any, error) {
+	row := map[string]any{}
+	fks := map[string]FK{}
+	for _, fk := range t.FKs {
+		fks[fk.Column] = fk
+	}
+	for _, c := range t.Columns {
+		if _, isFK := fks[c.Name]; !isFK {
+			row[c.Name] = r.plain(t, c, i, attempt)
+		}
+	}
+	// Foreign keys come last so a table that refers to itself can use the key of its own row.
+	for _, c := range t.Columns {
+		if fk, isFK := fks[c.Name]; isFK {
+			v, err := r.fkValue(t, c, fk, row, prev)
+			if err != nil {
+				return nil, err
+			}
+			row[c.Name] = v
+		}
+	}
+	return row, nil
+}
+
+func (r *run) plain(t *Table, c Column, i, attempt int) any {
+	if c.Auto || (len(t.PK) == 1 && t.PK[0] == c.Name && isInt(c.Type)) {
+		return i + 1
+	}
+	name, _ := kindOf(c)
+	if m, ok := r.rep.Mapping[t.Name+"."+c.Name]; ok {
+		name = m
+	}
+	v := r.g.value(name, c)
+	if attempt < 10 {
+		return v
+	}
+	switch x := v.(type) {
+	case string:
+		if at := strings.IndexByte(x, '@'); at > 0 {
+			return fmt.Sprintf("%s%d%s", x[:at], i+1, x[at:])
+		}
+		return fmt.Sprintf("%s-%d", x, i+1)
+	case int:
+		return x + (i+1)*1000
+	}
+	return v
+}
+
+func (r *run) fkValue(t *Table, c Column, fk FK, row map[string]any, prev []map[string]any) (any, error) {
+	for _, d := range r.deferred {
+		if d.Table == t.Name && d.Column == fk.Column {
+			return nil, nil
+		}
+	}
+	candidates := r.rows[fk.RefTable]
+	if fk.RefTable == t.Name {
+		candidates = prev
+		if len(prev) == 0 {
+			if own, ok := row[fk.RefColumn]; ok {
+				return own, nil
+			}
+		}
+	}
+	if len(candidates) == 0 {
+		if c.Nullable {
+			return nil, nil
+		}
+		return nil, fmt.Errorf("%w: %s.%s needs rows in %s", ErrConstraint, t.Name, c.Name, fk.RefTable)
+	}
+	return candidates[r.g.f.IntN(len(candidates))][fk.RefColumn], nil
+}
+
+func (r *run) insert(ctx context.Context, t *Table, rows []map[string]any) error {
+	cols := make([]string, len(t.Columns))
+	for i, c := range t.Columns {
+		cols[i] = c.Name
+	}
+	data := make([][]any, len(rows))
+	for ri, row := range rows {
+		data[ri] = make([]any, len(cols))
+		for ci, c := range cols {
+			data[ri][ci] = row[c]
+		}
+		r.noteDeferred(t, row)
+	}
+	for _, sql := range r.d.inserts(t.Name, cols, data) {
+		if _, err := r.cfg.Runner.Query(ctx, sql); err != nil {
+			return fmt.Errorf("synth: insert into %s: %w", t.Name, err)
+		}
+	}
+	return r.syncSequence(ctx, t)
+}
+
+func (r *run) noteDeferred(t *Table, row map[string]any) {
+	for _, d := range r.deferred {
+		if d.Table != t.Name {
+			continue
+		}
+		pk := map[string]any{}
+		for _, c := range t.PK {
+			pk[c] = row[c]
+		}
+		r.deferredRows = append(r.deferredRows, deferredRow{table: t.Name, fk: d.FK, pk: pk})
+	}
+}
+
+// syncSequence moves the serial of PostgreSQL past the ids that were inserted explicitly.
+func (r *run) syncSequence(ctx context.Context, t *Table) error {
+	if r.cfg.Engine != EnginePostgres || len(t.PK) != 1 {
+		return nil
+	}
+	if c, ok := t.Column(t.PK[0]); !ok || !c.Auto {
+		return nil
+	}
+	sql := fmt.Sprintf("SELECT setval(pg_get_serial_sequence('%s', '%s'), (SELECT max(%s) FROM %s))",
+		r.d.ident(t.Name), t.PK[0], r.d.ident(t.PK[0]), r.d.ident(t.Name))
+	if _, err := r.cfg.Runner.Query(ctx, sql); err != nil {
+		return fmt.Errorf("synth: sequence of %s: %w", t.Name, err)
+	}
+	return nil
+}
+
+// fillDeferred completes the foreign keys that were left NULL to break a cycle.
+func (r *run) fillDeferred(ctx context.Context) error {
+	for _, d := range r.deferredRows {
+		parents := r.rows[d.fk.RefTable]
+		if len(parents) == 0 || len(d.pk) == 0 {
+			r.rep.Warnings = append(r.rep.Warnings, fmt.Sprintf("%s.%s left NULL", d.table, d.fk.Column))
+			continue
+		}
+		var where []string
+		for _, c := range sortedKeys(d.pk) {
+			where = append(where, r.d.ident(c)+" = "+r.d.literal(d.pk[c]))
+		}
+		sql := fmt.Sprintf("UPDATE %s SET %s = %s WHERE %s", r.d.ident(d.table), r.d.ident(d.fk.Column),
+			r.d.literal(parents[r.g.f.IntN(len(parents))][d.fk.RefColumn]), strings.Join(where, " AND "))
+		if _, err := r.cfg.Runner.Query(ctx, sql); err != nil {
+			return fmt.Errorf("synth: complete %s.%s: %w", d.table, d.fk.Column, err)
+		}
+	}
+	return nil
+}

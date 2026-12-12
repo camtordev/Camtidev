@@ -1,0 +1,26 @@
+[
+ {
+  "id": "T-REP-07.1",
+  "ca": "CA-REP-07.1",
+  "tipo": "A",
+  "resultado": "pasa",
+  "duracion_ms": 330,
+  "evidencia": "internal/replica (-tags integration,acceptance) TestReplicaFDemo: bunji generate --keep-running sobre F-DEMO (D-13; F-LAR y F-RS no se construyen en la sesión, BL-001/BL-002), modelo guardado, bunji-replica (replica.New) con token y LLM simulado (llmtest), Chromium local y también headless-shell en contenedor; subprueba «T-REP-07.1 and T-REP-08.1»: indicador «Entorno de demostración con datos ficticios» en /panel, /clientes, /clientes/nuevo, /clientes/3 y /admin/usuarios. U extra: TestREP07_1_BannerOnEveryPage."
+ },
+ {
+  "id": "T-REP-07.2",
+  "ca": "CA-REP-07.2",
+  "tipo": "A",
+  "resultado": "diferida",
+  "duracion_ms": 100,
+  "evidencia": "Requiere F-EXT con simuladores (HU-SIM, fuera del MVP reducido; D-04). Mecanismo verificado: U TestREP07_2_SimulatedOrUnavailableIntegrations (avisos de integración simulada y no disponible desde el modelo) y A extra en TestReplicaFDemo con un host simulado agregado al modelo: al seguir un enlace a pagos.example.test aparece ««pagos.example.test» está simulado…»."
+ },
+ {
+  "id": "T-REP-07.3",
+  "ca": "CA-REP-07.3",
+  "tipo": "A",
+  "resultado": "pasa",
+  "duracion_ms": 180,
+  "evidencia": "internal/replica (-tags integration,acceptance) TestReplicaFDemo: bunji generate --keep-running sobre F-DEMO (D-13; F-LAR y F-RS no se construyen en la sesión, BL-001/BL-002), modelo guardado, bunji-replica (replica.New) con token y LLM simulado (llmtest), Chromium local y también headless-shell en contenedor; /clientes marcada como advertencia con mensaje del dev en el modelo publicado (como haría review): aviso «Advertencia La lista se está revisando.»; /panel sin aviso. U extra: TestREP07_3_ScreenNotice (advertencia y en desarrollo)."
+ }
+]

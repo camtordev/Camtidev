@@ -1,0 +1,10 @@
+id: qr-bank
+version: 1
+description: Generic bank QR collection (RP-14). Generate a QR, query its status, notify the payment by webhook.
+hosts: [api.qr-bank.example]
+routes:
+  - {method: POST, path: /qr/generate, status: 201, headers: {Content-Type: application/json},
+     body: '{"id":"qr_sim_{{seq}}","status":"pending","amount":"{{param "amount"}}","image":"data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\"/>"}',
+     webhook: {url: '{{param "callback_url"}}', body: '{"id":"qr_sim_{{seq}}","status":"paid","amount":"{{param "amount"}}"}'}}
+  - {method: GET, path: /qr/*/status, status: 200, headers: {Content-Type: application/json},
+     body: '{"status":"paid"}'}

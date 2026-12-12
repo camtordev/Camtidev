@@ -1,0 +1,166 @@
+package seed
+
+import (
+	"context"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"io"
+	"strings"
+
+	"github.com/camtordev/bunji/internal/execution"
+	"github.com/camtordev/bunji/internal/execution/cascade"
+)
+
+// Preparer is the Seeder that runs commands inside the web component.
+type Preparer struct {
+	deps Deps
+}
+
+var _ Seeder = (*Preparer)(nil)
+
+// Prepare runs the seed commands, then creates the test users.
+func (p *Preparer) Prepare(ctx context.Context, in Input) (*Report, error) {
+	rep := &Report{Source: "adapter"}
+	ad, known := adapters[in.System.WebFramework()]
+	commands := in.Commands
+	if len(commands) > 0 {
+		rep.Source = "config"
+	} else if known {
+		commands = ad.commands(in.SrcDir)
+	}
+	// The migrations come first and are replaced, like the seeders, by the commands of config.yml (CA-DAT-02.2).
+	if len(in.Commands) == 0 && known && ad.migrate != "" {
+		if err := p.migrate(ctx, in, ad, rep); err != nil {
+			return rep, err
+		}
+		p.readSchema(ctx, in, rep)
+	}
+	if err := p.runCommands(ctx, in, commands, rep); err != nil {
+		return rep, err
+	}
+	if err := p.synthesize(ctx, in, rep); err != nil {
+		return rep, err
+	}
+	return rep, p.createUsers(ctx, in, ad, known, rep)
+}
+
+func (p *Preparer) runCommands(ctx context.Context, in Input, commands []string, rep *Report) error {
+	for _, c := range commands {
+		p.deps.Logger.InfoContext(ctx, "seed command", "command", c)
+		out, err := in.System.Exec(ctx, in.System.WebComponent(), nil, "sh", "-c", c)
+		run := CommandRun{Command: c, OK: err == nil}
+		if err == nil {
+			rep.Commands = append(rep.Commands, run)
+			continue
+		}
+		run.Error = lastLine(out, err)
+		rep.Commands = append(rep.Commands, run)
+		if cerr := p.offerContinue(ctx, in, run, rep); cerr != nil {
+			return cerr
+		}
+		break
+	}
+	return nil
+}
+
+// offerContinue reports the failed seeder and offers to continue (CA-DAT-02.3). Without synthetic
+// data in the MVP, continuing keeps whatever the seeder created.
+func (p *Preparer) offerContinue(ctx context.Context, in Input, run CommandRun, rep *Report) error {
+	q := execution.Question{ID: ContinueID, Kind: cascade.KindChoice, Component: in.System.WebComponent(),
+		Subject: run.Command, Error: run.Error, Options: []string{AnswerContinue, AnswerStop}}
+	rep.Questions = append(rep.Questions, q)
+	answer, ok := in.Answers[ContinueID]
+	if !ok {
+		asker := in.Asker
+		if asker == nil {
+			asker = cascade.NonInteractive{}
+		}
+		var err error
+		if answer, err = asker.Ask(ctx, q); err != nil {
+			return errors.Join(fmt.Errorf("%w: %s: %s", ErrSeedFailed, run.Command, run.Error), err)
+		}
+	}
+	if strings.TrimSpace(answer) != AnswerContinue {
+		return fmt.Errorf("%w: %s: %s", ErrSeedFailed, run.Command, run.Error)
+	}
+	rep.Continued = true
+	rep.Warnings = append(rep.Warnings, "seeder failed, continued without its data: "+run.Command)
+	return nil
+}
+
+// createUsers creates one user per declared user of each role (CA-DAT-04.1); an empty password is
+// generated and recorded (CA-DAT-04.3).
+func (p *Preparer) createUsers(ctx context.Context, in Input, ad adapter, known bool, rep *Report) error {
+	for _, role := range in.Roles {
+		for _, u := range role.Users {
+			rec := UserRecord{Role: role.Name, Login: u.Login, Password: u.Password}
+			if rec.Password == "" {
+				pw, err := p.password()
+				if err != nil {
+					return err
+				}
+				rec.Password, rec.Generated = pw, true
+			}
+			if !known {
+				rep.Warnings = append(rep.Warnings, fmt.Sprintf("no user mechanism for framework %q: create %s (%s)",
+					in.System.WebFramework(), rec.Login, rec.Role))
+				rep.Users = append(rep.Users, rec)
+				continue
+			}
+			if err := p.createUser(ctx, in.System, ad, rec); err != nil {
+				return err
+			}
+			rep.Users = append(rep.Users, rec)
+		}
+	}
+	return nil
+}
+
+func (p *Preparer) createUser(ctx context.Context, sys System, ad adapter, u UserRecord) error {
+	name, _, _ := strings.Cut(u.Login, "@")
+	env := map[string]string{"BUNJI_LOGIN": u.Login, "BUNJI_PASSWORD": u.Password, "BUNJI_ROLE": u.Role,
+		"BUNJI_NAME": name}
+	out, err := sys.Exec(ctx, sys.WebComponent(), env, ad.userCommand...)
+	if err != nil || !strings.Contains(out, "bunji-user-ok") {
+		return fmt.Errorf("%w: %s (%s): %s", ErrUserFailed, u.Login, u.Role, lastLine(out, err))
+	}
+	p.deps.Logger.InfoContext(ctx, "test user created", "role", u.Role, "login", u.Login)
+	return nil
+}
+
+func (p *Preparer) password() (string, error) {
+	buf := make([]byte, 12)
+	if _, err := io.ReadFull(p.deps.Random, buf); err != nil {
+		return "", fmt.Errorf("seed: random password: %w", err)
+	}
+	return hex.EncodeToString(buf), nil
+}
+
+// lastLine returns the last non-empty line of out, or the error.
+func lastLine(out string, err error) string {
+	lines := strings.Split(strings.TrimSpace(out), "\n")
+	for i := len(lines) - 1; i >= 0; i-- {
+		if l := strings.TrimSpace(lines[i]); l != "" && !strings.HasPrefix(l, "sandbox:") {
+			return l
+		}
+	}
+	if err != nil {
+		return err.Error()
+	}
+	return ""
+}
+
+// readSchema keeps the schema the migrations left; failing to read it is a warning, not a stop.
+func (p *Preparer) readSchema(ctx context.Context, in Input, rep *Report) {
+	if in.Database == nil {
+		return
+	}
+	s, err := introspect(ctx, in.System, *in.Database)
+	if err != nil {
+		p.deps.Logger.WarnContext(ctx, "schema not read", "error", err)
+		rep.Warnings = append(rep.Warnings, err.Error())
+		return
+	}
+	rep.Schema = &s
+}

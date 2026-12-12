@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Divide la especificacion exportada de Camtidev en archivos por seccion.
+"""Divide la especificacion exportada de Bunji en archivos por seccion.
 
 Uso:
     python3 split_spec.py <especificacion.md> [carpeta_destino]

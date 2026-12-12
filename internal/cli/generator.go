@@ -1,0 +1,258 @@
+package cli
+
+import (
+	"context"
+	"fmt"
+	"io"
+	"log/slog"
+	"os"
+	"time"
+
+	"github.com/camtordev/bunji/adapters"
+	"github.com/camtordev/bunji/internal/analysis/adapter"
+
+	"github.com/camtordev/bunji/internal/analysis"
+	"github.com/camtordev/bunji/internal/analysis/llmextract"
+	"github.com/camtordev/bunji/internal/analysis/openapi"
+	"github.com/camtordev/bunji/internal/analysis/stack"
+	"github.com/camtordev/bunji/internal/analysis/treesitter"
+
+	"github.com/camtordev/bunji/internal/config"
+	"github.com/camtordev/bunji/internal/execution"
+	"github.com/camtordev/bunji/internal/explore"
+	"github.com/camtordev/bunji/internal/ingest"
+	"github.com/camtordev/bunji/internal/llm"
+	"github.com/camtordev/bunji/internal/pipeline"
+	"github.com/camtordev/bunji/internal/seed"
+	"github.com/camtordev/bunji/internal/telemetry"
+)
+
+// Generator runs the generation pipeline of the generate command.
+type Generator interface {
+	// Generate computes the analysis key of the source, then runs the stages in its workspace.
+	Generate(ctx context.Context, req GenerateRequest) (GenerateResult, error)
+}
+
+// GenerateRequest is what the generate command asks for.
+type GenerateRequest struct {
+	// Path is the root of the local repository. Exclusive with URL.
+	Path string
+	// URL is a remote repository; it needs Ref.
+	URL string
+	// Ref is a commit, branch or tag; empty means the current state.
+	Ref string
+	// Config is the validated config.yml, or its defaults.
+	Config config.Config
+	// Events receives the orchestrator events, for the progress printer. Optional.
+	Events pipeline.EventSink
+	// Asker answers the questions of the assisted flow; nil means non-interactive (CA-EJE-04.3).
+	Asker execution.Asker
+	// KeepRunning leaves the system of the sandbox running after the run, so bunji-replica can
+	// serve it (reduced MVP, D-09). The dev stops it with docker compose down.
+	KeepRunning bool
+}
+
+// GenerateResult describes a finished run.
+type GenerateResult struct {
+	// Identity is the identity of the analysis.
+	Identity ingest.Identity
+	// Workspace is the folder of the analysis key.
+	Workspace string
+	// Status is the final run status, also in run.json.
+	Status pipeline.RunStatus
+}
+
+// GeneratorDeps are the dependencies of NewGenerator. Every nil field gets a production default
+// except Ingestor.
+type GeneratorDeps struct {
+	// Ingestor materializes the source. Required.
+	Ingestor ingest.Ingestor
+	// ScratchRoot holds the temporary directories of the ingest; the generate command sweeps the ones an
+	// interrupted run left behind. Empty skips the sweep.
+	ScratchRoot string
+	// AdaptersDir is the folder of the adapters the user added (HU-ANA-06); empty means only the embedded ones.
+	AdaptersDir string
+	// Detector finds the stack of the project for the analysis stage; defaults to the embedded rules.
+	Detector analysis.Detector
+	// LLM, when set, enables the fallback extractor for files no adapter covers (HU-ANA-05).
+	LLM llm.Gateway
+	// Extractors extract facts in the analysis stage; defaults to tree-sitter with the embedded adapters.
+	Extractors []analysis.Extractor
+	// CacheDir returns the user cache folder; defaults to os.UserCacheDir.
+	CacheDir func() (string, error)
+	// Clock stamps run.json; defaults to the system clock.
+	Clock pipeline.Clock
+	// Logger is the injected logger.
+	Logger *slog.Logger
+	// LogHandler builds the handler of each stage log file; defaults to the telemetry logger, which masks
+	// secrets (HU-ORQ-04).
+	LogHandler pipeline.HandlerFactory
+	// Runner starts the system in the sandbox; nil runs only the ingest stage.
+	Runner execution.Runner
+	// Seeder prepares the data; nil skips the seed stage.
+	Seeder seed.Seeder
+	// Launcher starts the browser of the exploration; nil skips the explore and model stages, which
+	// also need the seed stage.
+	Launcher explore.Launcher
+}
+
+// LocalGenerator generates from a local repository: ingest, execution, seed, explore and model. The
+// system started by the execution stage keeps running through the exploration and is stopped when
+// the run ends.
+type LocalGenerator struct {
+	deps GeneratorDeps
+}
+
+var _ Generator = (*LocalGenerator)(nil)
+
+// NewGenerator returns a LocalGenerator wired with deps.
+func NewGenerator(deps GeneratorDeps) *LocalGenerator {
+	if deps.CacheDir == nil {
+		deps.CacheDir = os.UserCacheDir
+	}
+	if deps.Logger == nil {
+		deps.Logger = slog.New(slog.DiscardHandler)
+	}
+	rules := adapter.LoadAll(adapters.Files(), deps.AdaptersDir)
+	for _, p := range rules.Problems {
+		deps.Logger.Warn("adapter not loaded", "file", p.File, "line", p.Line, "reason", p.Reason)
+	}
+	if deps.Extractors == nil {
+		deps.Extractors = []analysis.Extractor{openapi.New(deps.Logger)}
+		if ex, _ := treesitter.New(rules.Adapters, deps.Logger); ex != nil {
+			deps.Extractors = append(deps.Extractors, ex)
+		}
+		if deps.LLM != nil {
+			covered := coveredFrameworks(rules.Adapters)
+			deps.Extractors = append(deps.Extractors, llmextract.New(deps.LLM, covered, deps.Logger))
+		}
+	}
+	if deps.Detector == nil {
+		if d, err := stack.New(rules.Files); err == nil {
+			deps.Detector = d
+		}
+	}
+	if deps.Clock == nil {
+		deps.Clock = pipeline.SystemClock{}
+	}
+	if deps.LogHandler == nil {
+		deps.LogHandler = func(w io.Writer) slog.Handler {
+			return telemetry.NewLogger(w, telemetry.LoggerOptions{}).Handler()
+		}
+	}
+	return &LocalGenerator{deps: deps}
+}
+
+// Generate identifies the source, opens the workspace of its key and runs the pipeline there. The
+// workspace lives in the user cache folder, never in the repository of the dev.
+func (g *LocalGenerator) Generate(ctx context.Context, req GenerateRequest) (GenerateResult, error) {
+	if g.deps.Ingestor == nil {
+		return GenerateResult{}, fmt.Errorf("cli: generate: %w", ErrNotImplemented)
+	}
+	g.sweepScratch()
+	src := ingest.Source{
+		Path: req.Path, URL: req.URL, Ref: req.Ref, ConfigHash: req.Config.Hash(), MaxBytes: req.Config.MaxRepoBytes(),
+	}
+	id, err := g.deps.Ingestor.Identify(ctx, src)
+	if err != nil {
+		return GenerateResult{}, fmt.Errorf("cli: identify source: %w", err)
+	}
+	ws, err := pipeline.DefaultWorkspace(g.deps.CacheDir, id.Key)
+	if err != nil {
+		return GenerateResult{}, fmt.Errorf("cli: workspace: %w", err)
+	}
+	stages, exec := g.stages(req, src, id)
+	if exec != nil && !req.KeepRunning {
+		defer g.stop(ctx, exec)
+	}
+	orch, err := pipeline.New(pipeline.Config{
+		Workspace:  ws,
+		Stages:     stages,
+		Clock:      g.deps.Clock,
+		Events:     req.Events,
+		Logger:     g.deps.Logger,
+		LogHandler: g.deps.LogHandler,
+	})
+	if err != nil {
+		return GenerateResult{}, fmt.Errorf("cli: pipeline: %w", err)
+	}
+	st, err := orch.Run(ctx)
+	res := GenerateResult{Identity: id, Workspace: ws.Root(), Status: st}
+	if err != nil {
+		return res, fmt.Errorf("cli: run pipeline: %w", err)
+	}
+	return res, nil
+}
+
+// stages returns the stages of the run and the execution stage, when there is one.
+func (g *LocalGenerator) stages(req GenerateRequest, src ingest.Source, id ingest.Identity) (
+	[]pipeline.Stage, *execution.Stage) {
+	stages := []pipeline.Stage{ingest.NewStage(g.deps.Ingestor, src, id)}
+	if g.deps.Runner == nil {
+		return stages, nil
+	}
+	if g.deps.Detector != nil {
+		stages = append(stages, analysis.NewStage(g.deps.Detector, g.deps.Extractors...))
+	}
+	exec := execution.NewStage(g.deps.Runner, execution.StageOptions{Env: req.Config.Env, Asker: req.Asker})
+	stages = append(stages, exec)
+	if g.deps.Seeder == nil {
+		return stages, exec
+	}
+	stages = append(stages, seed.NewStage(g.deps.Seeder, seed.StageOptions{
+		Commands: req.Config.Seed.Commands, Roles: seedRoles(req.Config.Roles), Asker: req.Asker,
+	}))
+	if g.deps.Launcher != nil {
+		stages = append(stages, explore.NewStage(explore.StageOptions{Launcher: g.deps.Launcher,
+			Exclude: req.Config.ExcludePaths, Limits: exploreLimits(req.Config.Explore)}), modelStage{})
+	}
+	return stages, exec
+}
+
+// exploreLimits maps the explore section of config.yml; 0 keeps the defaults of the stage.
+func exploreLimits(e config.Explore) explore.Limits {
+	return explore.Limits{MaxStates: e.MaxStates, Timeout: time.Duration(e.TimeoutMinutes) * time.Minute}
+}
+
+// stop removes the containers of the run, also when the context was cancelled.
+func (g *LocalGenerator) stop(ctx context.Context, exec *execution.Stage) {
+	if err := exec.Stop(context.WithoutCancel(ctx)); err != nil && g.deps.Logger != nil {
+		g.deps.Logger.WarnContext(ctx, "stop sandbox", "error", err)
+	}
+}
+
+func seedRoles(roles []config.Role) []seed.Role {
+	out := make([]seed.Role, 0, len(roles))
+	for _, r := range roles {
+		role := seed.Role{Name: r.Name}
+		for _, u := range r.Users {
+			role.Users = append(role.Users, seed.User{Login: u.Login, Password: u.Password})
+		}
+		out = append(out, role)
+	}
+	return out
+}
+
+// sweepScratch removes the scratch directories of runs that were killed before they could clean up
+// (CA-ING-04.1). A failure is only logged: it must not stop the generation.
+func (g *LocalGenerator) sweepScratch() {
+	if g.deps.ScratchRoot == "" {
+		return
+	}
+	removed, err := (ingest.Scratch{Root: g.deps.ScratchRoot}).Sweep()
+	if err != nil && g.deps.Logger != nil {
+		g.deps.Logger.Warn("scratch sweep failed", "error", err)
+	}
+	if len(removed) > 0 && g.deps.Logger != nil {
+		g.deps.Logger.Info("removed orphan scratch directories", "count", len(removed))
+	}
+}
+
+// coveredFrameworks lists the frameworks that have an adapter; the LLM extractor leaves them alone.
+func coveredFrameworks(list []adapter.Adapter) []string {
+	var out []string
+	for _, a := range list {
+		out = append(out, a.Frameworks...)
+	}
+	return out
+}

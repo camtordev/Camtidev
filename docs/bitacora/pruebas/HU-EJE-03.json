@@ -1,0 +1,34 @@
+[
+  {
+    "id": "T-EJE-03.1",
+    "ca": "03.1",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestEJE03_1_RepairFixesTheBuildInTheSecondIteration: un paquete de sistema faltante: el LLM simulado lo agrega y la segunda construcción funciona"
+  },
+  {
+    "id": "T-EJE-03.2",
+    "ca": "03.2",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestEJE03_2_IterationLimitHandsOverToTheAssistedFlow: límite 2: exactamente 2 llamadas y empieza el flujo asistido; también corta por presupuesto de la etapa"
+  },
+  {
+    "id": "T-EJE-03.3",
+    "ca": "03.3",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestEJE03_3_SourceEditsAreRejected: 6 operaciones rechazadas (rutas de ingest, .., absoluta, operación desconocida, componente inexistente, variable inválida); hash del código igual"
+  },
+  {
+    "id": "T-EJE-03.4",
+    "ca": "03.4",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestEJE03_4_RepairLogHasTheErrorAndTheChange: repair-log.jsonl con iteración, error y operación aplicada"
+  }
+]

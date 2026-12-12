@@ -1,0 +1,211 @@
+package explore
+
+import (
+	"context"
+	"fmt"
+	"net/url"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/camtordev/bunji/internal/model"
+)
+
+// Explore implements Explorer. Roles are explored in name order; each one first logs in and
+// follows the links from its landing page, then every known route it has not reached is visited
+// directly, until no role has a known route left or a limit is reached.
+func (c *Crawler) Explore(ctx context.Context, in Input) (*Result, error) {
+	base, err := url.Parse(strings.TrimSuffix(in.BaseURL, "/"))
+	if err != nil || base.Host == "" {
+		return nil, fmt.Errorf("%w: base URL %q", ErrInvalidInput, in.BaseURL)
+	}
+	if c.deps.Browser == nil {
+		return nil, fmt.Errorf("%w: no browser", ErrInvalidInput)
+	}
+	r := newRun(c, in, base)
+	defer r.closeTabs(ctx)
+	for _, role := range r.roles {
+		if err := r.exploreRole(ctx, role); err != nil {
+			return nil, err
+		}
+	}
+	if err := r.visitKnown(ctx); err != nil {
+		return nil, err
+	}
+	return r.result(), nil
+}
+
+// run is the state of one exploration.
+type run struct {
+	c         *Crawler
+	in        Input
+	base      *url.URL
+	roles     []Role
+	rec       *recorder
+	report    Report
+	deadline  time.Time
+	maxStates int
+	tabs      map[string]Tab
+	known     map[string]*knownRoute
+	visited   map[string]map[string]bool
+}
+
+// knownRoute is a route found by a link or declared by the analysis.
+type knownRoute struct {
+	sample           string
+	declared, linked bool
+}
+
+// item is a route to visit, with the page when it is already loaded and the action that leads to it.
+type item struct {
+	path, route, via string
+	page             *Page
+}
+
+func newRun(c *Crawler, in Input, base *url.URL) *run {
+	r := &run{c: c, in: in, base: base, rec: newRecorder(base), tabs: map[string]Tab{},
+		known: map[string]*knownRoute{}, visited: map[string]map[string]bool{}}
+	r.roles = slices.Clone(in.Roles)
+	if len(r.roles) == 0 {
+		r.roles = []Role{{Name: AnonymousRole}}
+	}
+	slices.SortStableFunc(r.roles, func(a, b Role) int { return strings.Compare(a.Name, b.Name) })
+	r.maxStates = in.Limits.MaxStates
+	if r.maxStates <= 0 {
+		r.maxStates = DefaultMaxStates
+	}
+	timeout := in.Limits.Timeout
+	if timeout <= 0 {
+		timeout = DefaultTimeout
+	}
+	r.deadline = c.deps.Clock.Now().Add(timeout)
+	for _, role := range r.roles {
+		r.rec.roles[role.Name] = model.RoleID(role.Name)
+		r.visited[role.Name] = map[string]bool{}
+	}
+	for _, p := range in.Routes {
+		if excluded(in.Exclude, p) {
+			r.addExcluded(p)
+			continue
+		}
+		r.known[pattern(p)] = &knownRoute{sample: p, declared: true}
+	}
+	return r
+}
+
+// limit returns the reason to stop, or "".
+func (r *run) limit() string {
+	switch {
+	case len(r.rec.states) >= r.maxStates:
+		return StopMaxStates
+	case !r.c.deps.Clock.Now().Before(r.deadline):
+		return StopTimeout
+	default:
+		return ""
+	}
+}
+
+// stop records the reason and the route left pending.
+func (r *run) stop(reason, route string) {
+	r.report.Stopped = reason
+	if !slices.Contains(r.report.Pending, route) {
+		r.report.Pending = append(r.report.Pending, route)
+	}
+}
+
+// exploreRole logs in and follows the links breadth first.
+func (r *run) exploreRole(ctx context.Context, role Role) error {
+	tab, err := r.c.deps.Browser.Open(ctx)
+	if err != nil {
+		return fmt.Errorf("%w: open tab: %w", ErrBrowser, err)
+	}
+	r.tabs[role.Name] = tab
+	start, err := r.login(ctx, tab, role)
+	if err != nil || start == nil {
+		return err
+	}
+	queue := []item{*start}
+	queued := map[string]bool{start.route: true}
+	for len(queue) > 0 {
+		it := queue[0]
+		queue = queue[1:]
+		if reason := r.limit(); reason != "" {
+			r.stop(reason, it.route)
+			continue
+		}
+		links, err := r.visit(ctx, tab, role.Name, it)
+		if err != nil {
+			return err
+		}
+		for _, l := range links {
+			if !queued[l.route] && !r.visited[role.Name][l.route] {
+				queued[l.route] = true
+				queue = append(queue, l)
+			}
+		}
+	}
+	return nil
+}
+
+// visitKnown visits directly every known route a role has not reached (CA-EXP-01.2). A visit can
+// find new routes, so it repeats until nothing is left.
+func (r *run) visitKnown(ctx context.Context) error {
+	for changed := true; changed; {
+		changed = false
+		for _, role := range r.roles {
+			tab, ok := r.tabs[role.Name]
+			if !ok || !r.loggedIn(role.Name) {
+				continue
+			}
+			visited, err := r.visitPending(ctx, tab, role.Name)
+			if err != nil {
+				return err
+			}
+			changed = changed || visited
+		}
+	}
+	return nil
+}
+
+// visitPending visits the known routes role has not reached and reports whether it visited any.
+func (r *run) visitPending(ctx context.Context, tab Tab, role string) (bool, error) {
+	visited := false
+	for _, route := range sortedKeys(r.known) {
+		if r.visited[role][route] {
+			continue
+		}
+		if reason := r.limit(); reason != "" {
+			r.stop(reason, route)
+			continue
+		}
+		visited = true
+		if _, err := r.visit(ctx, tab, role, item{path: r.known[route].sample, route: route}); err != nil {
+			return visited, err
+		}
+	}
+	return visited, nil
+}
+
+func (r *run) loggedIn(role string) bool {
+	for _, l := range r.report.Logins {
+		if l.Role == role {
+			return l.OK
+		}
+	}
+	return false
+}
+
+func (r *run) closeTabs(ctx context.Context) {
+	for _, name := range sortedKeys(r.tabs) {
+		if err := r.tabs[name].Close(context.WithoutCancel(ctx)); err != nil {
+			r.c.deps.Logger.WarnContext(ctx, "close tab", "role", name, "error", err)
+		}
+	}
+}
+
+func (r *run) addExcluded(p string) {
+	if !slices.Contains(r.report.Excluded, p) {
+		r.report.Excluded = append(r.report.Excluded, p)
+		slices.Sort(r.report.Excluded)
+	}
+}

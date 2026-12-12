@@ -1,0 +1,20 @@
+id: stripe
+version: 1
+description: Stripe. Card 4242424242424242 and any token but tok_chargeDeclined are approved; 4000000000000002 is declined.
+hosts: [api.stripe.com]
+routes:
+  - {method: POST, path: /v1/charges, when: {param: source, equals: tok_chargeDeclined}, status: 402,
+     headers: {Content-Type: application/json},
+     body: '{"error":{"type":"card_error","code":"card_declined","message":"Your card was declined."}}'}
+  - {method: POST, path: /v1/charges, when: {param: "card[number]", prefix: "4000000000000002"}, status: 402,
+     headers: {Content-Type: application/json},
+     body: '{"error":{"type":"card_error","code":"card_declined","message":"Your card was declined."}}'}
+  - {method: POST, path: /v1/charges, status: 200, headers: {Content-Type: application/json},
+     body: '{"id":"ch_sim_{{seq}}","object":"charge","amount":{{with param "amount"}}{{.}}{{else}}0{{end}},"status":"succeeded","paid":true}'}
+  - {method: POST, path: /v1/payment_intents, when: {param: payment_method, equals: pm_card_chargeDeclined},
+     status: 402, headers: {Content-Type: application/json},
+     body: '{"error":{"type":"card_error","code":"card_declined","message":"Your card was declined."}}'}
+  - {method: POST, path: /v1/payment_intents, status: 200, headers: {Content-Type: application/json},
+     body: '{"id":"pi_sim_{{seq}}","object":"payment_intent","status":"succeeded","client_secret":"pi_sim_{{seq}}_secret"}'}
+  - {method: GET, path: /v1/charges, status: 200, headers: {Content-Type: application/json},
+     body: '{"object":"list","data":[]}'}

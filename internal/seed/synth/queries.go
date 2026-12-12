@@ -1,0 +1,63 @@
+package synth
+
+import "fmt"
+
+type queries struct{ columns, fks, uniques, checks string }
+
+func queriesFor(engine, db string) (queries, error) {
+	switch engine {
+	case EngineMySQL:
+		return mysqlQueries(db), nil
+	case EnginePostgres:
+		return postgresQueries(), nil
+	default:
+		return queries{}, fmt.Errorf("synth: engine %q is not supported", engine)
+	}
+}
+
+// Every query returns the same columns for both engines, so one parser serves them.
+func mysqlQueries(db string) queries {
+	return queries{
+		columns: "SELECT table_name, column_name, data_type, is_nullable, IF(column_key='PRI','PRI',''), " +
+			"IF(extra LIKE '%auto_increment%','auto',''), IFNULL(character_maximum_length,0) " +
+			"FROM information_schema.columns WHERE table_schema='" + db + "' ORDER BY table_name, ordinal_position",
+		fks: "SELECT table_name, column_name, referenced_table_name, referenced_column_name " +
+			"FROM information_schema.key_column_usage WHERE table_schema='" + db + "' " +
+			"AND referenced_table_name IS NOT NULL ORDER BY table_name, constraint_name, ordinal_position",
+		uniques: "SELECT table_name, index_name, column_name FROM information_schema.statistics " +
+			"WHERE table_schema='" + db + "' AND non_unique=0 AND index_name<>'PRIMARY' " +
+			"ORDER BY table_name, index_name, seq_in_index",
+		checks: "SELECT tc.table_name, cc.check_clause FROM information_schema.table_constraints tc " +
+			"JOIN information_schema.check_constraints cc ON cc.constraint_name=tc.constraint_name " +
+			"AND cc.constraint_schema=tc.constraint_schema WHERE tc.constraint_type='CHECK' " +
+			"AND tc.table_schema='" + db + "'",
+	}
+}
+
+func postgresQueries() queries {
+	return queries{
+		columns: "SELECT c.table_name, c.column_name, c.data_type, c.is_nullable, " +
+			"CASE WHEN pk.column_name IS NULL THEN '' ELSE 'PRI' END, " +
+			"CASE WHEN c.column_default LIKE 'nextval%' OR c.is_identity='YES' THEN 'auto' ELSE '' END, " +
+			"COALESCE(c.character_maximum_length,0) FROM information_schema.columns c LEFT JOIN (" +
+			"SELECT k.table_name, k.column_name FROM information_schema.table_constraints t " +
+			"JOIN information_schema.key_column_usage k ON k.constraint_name=t.constraint_name " +
+			"AND k.table_schema=t.table_schema WHERE t.constraint_type='PRIMARY KEY' AND t.table_schema='public') pk " +
+			"ON pk.table_name=c.table_name AND pk.column_name=c.column_name " +
+			"WHERE c.table_schema='public' ORDER BY c.table_name, c.ordinal_position",
+		fks: "SELECT kcu.table_name, kcu.column_name, ccu.table_name, ccu.column_name " +
+			"FROM information_schema.table_constraints tc JOIN information_schema.key_column_usage kcu " +
+			"ON tc.constraint_name=kcu.constraint_name AND tc.table_schema=kcu.table_schema " +
+			"JOIN information_schema.constraint_column_usage ccu ON ccu.constraint_name=tc.constraint_name " +
+			"AND ccu.table_schema=tc.table_schema WHERE tc.constraint_type='FOREIGN KEY' " +
+			"AND tc.table_schema='public' " +
+			"ORDER BY kcu.table_name, kcu.column_name",
+		uniques: "SELECT tc.table_name, tc.constraint_name, kcu.column_name " +
+			"FROM information_schema.table_constraints tc " +
+			"JOIN information_schema.key_column_usage kcu ON tc.constraint_name=kcu.constraint_name " +
+			"AND tc.table_schema=kcu.table_schema WHERE tc.constraint_type='UNIQUE' AND tc.table_schema='public' " +
+			"ORDER BY tc.table_name, tc.constraint_name, kcu.ordinal_position",
+		checks: "SELECT conrelid::regclass::text, pg_get_constraintdef(oid) FROM pg_constraint " +
+			"WHERE contype='c' AND connamespace='public'::regnamespace",
+	}
+}

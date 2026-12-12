@@ -1,0 +1,42 @@
+[
+  {
+    "id": "T-CLI-02.1",
+    "ca": "02.1",
+    "tipo": "I",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestCLI02_1_CommitOfARemote: servidor http-backend local con copia de F-LAR; SHA en la identidad, contenido igual al commit, un commit posterior no aparece"
+  },
+  {
+    "id": "T-CLI-02.2",
+    "ca": "02.2",
+    "tipo": "I",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestCLI02_2_BranchAndTagResolveToSHA: main y el tag anotado v1 resuelven al SHA correcto; ref y SHA en la identidad"
+  },
+  {
+    "id": "T-CLI-02.3",
+    "ca": "02.3",
+    "tipo": "I",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestCLI02_3_CredentialsFromHelperAreNotPersisted: servidor con auth básica, credenciales en helper store de un HOME temporal; clonado correcto y ningún archivo del espacio de trabajo ni del scratch contiene la contraseña"
+  },
+  {
+    "id": "T-CLI-02.4",
+    "ca": "02.4",
+    "tipo": "I",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestCLI02_4_UnknownReferenceNamesIt (SHA inexistente y rama inexistente: ErrRefNotFound nombra la referencia, sin destino) y TestCLI02_4_UnknownReferenceFailsWithItsName (comando: código 1, mensaje con la referencia)"
+  },
+  {
+    "id": "T-CLI-02.5",
+    "ca": "02.5",
+    "tipo": "I",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestCLI02_5_NetworkAndAuthenticationAreDistinct (ErrNetwork vs ErrAuth) y TestCLI02_5_NetworkAndAuthMessagesDiffer (comando: mensajes distintos); TestCLI02_URLFlagsAreValidated (U): --url exige --ref y excluye --path"
+  }
+]

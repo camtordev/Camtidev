@@ -1,0 +1,21 @@
+# Stack rules for PHP projects. A rule matches a directory that holds its manifest and, when "contains" is set,
+# whose manifest mentions it. The rule with the highest priority wins in each directory.
+rules:
+  - id: laravel
+    language: php
+    framework: laravel
+    kind: backend
+    priority: 100
+    manifest: composer.json
+    contains: '"laravel/framework"'
+    package_manager: composer
+    version: {file: composer.json, json: [require.laravel/framework]}
+    port: 8080
+  - id: php
+    language: php
+    framework: ""
+    kind: backend
+    priority: 10
+    manifest: composer.json
+    package_manager: composer
+    port: 8080

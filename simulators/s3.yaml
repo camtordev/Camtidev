@@ -1,0 +1,10 @@
+id: s3
+version: 1
+description: Amazon S3 served by the local storage component of the sandbox.
+hosts: [s3.amazonaws.com, "*.s3.amazonaws.com"]
+routes:
+  - {method: GET, path: /**, forward: {to: s3, path_style_bucket: true}}
+  - {method: PUT, path: /**, forward: {to: s3, path_style_bucket: true}}
+  - {method: HEAD, path: /**, forward: {to: s3, path_style_bucket: true}}
+  - {method: DELETE, path: /**, forward: {to: s3, path_style_bucket: true}}
+  - {method: POST, path: /**, forward: {to: s3, path_style_bucket: true}}

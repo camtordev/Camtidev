@@ -1,0 +1,136 @@
+package seed
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+
+	"github.com/camtordev/bunji/internal/execution"
+	"github.com/camtordev/bunji/internal/execution/recipe"
+	"github.com/camtordev/bunji/internal/ingest"
+	"github.com/camtordev/bunji/internal/pipeline"
+)
+
+// Names of the stage and its artifacts.
+const (
+	// StageName is the pipeline stage that prepares the data.
+	StageName = "seed"
+	// ReportFile is the report of the stage.
+	ReportFile = "report.json"
+	// SchemaFile is the schema of the sandbox database after the migrations (CA-DAT-01.1).
+	SchemaFile = "schema.json"
+	// UsersFile lists the test users and their credentials.
+	UsersFile = "users.json"
+	// MappingFile is the column mapping of the generator, to save in the recipe (column_mapping).
+	MappingFile = "column-mapping.json"
+)
+
+// StageOptions configure NewStage.
+type StageOptions struct {
+	// Commands are the seed commands of config.yml.
+	Commands []string
+	// Roles are the roles of config.yml.
+	Roles []Role
+	// Asker answers questions; nil means non-interactive.
+	Asker execution.Asker
+	// Synthetic, when set, generates data for the tables the seeders left empty; Mapping is filled from the recipe.
+	Synthetic *Synthetic
+}
+
+// Stage is the pipeline stage that prepares the data of the running system.
+type Stage struct {
+	seeder Seeder
+	opts   StageOptions
+}
+
+var _ pipeline.Stage = (*Stage)(nil)
+
+// NewStage returns the seed stage.
+func NewStage(seeder Seeder, opts StageOptions) *Stage { return &Stage{seeder: seeder, opts: opts} }
+
+// Name returns StageName.
+func (s *Stage) Name() string { return StageName }
+
+// Inputs returns the source copy, the running system and the recipe.
+func (s *Stage) Inputs() []pipeline.ArtifactRef {
+	return []pipeline.ArtifactRef{ingest.SourceArtifact(), execution.SystemArtifact(), execution.RecipeArtifact()}
+}
+
+// Outputs returns report.json and users.json.
+func (s *Stage) Outputs() []pipeline.ArtifactRef {
+	return []pipeline.ArtifactRef{
+		{Stage: StageName, Name: ReportFile, FormatVersion: 1},
+		{Stage: StageName, Name: UsersFile, FormatVersion: 1},
+		{Stage: StageName, Name: SchemaFile, FormatVersion: 1},
+		{Stage: StageName, Name: MappingFile, FormatVersion: 1},
+	}
+}
+
+// Run prepares the data and writes the report and the users.
+func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
+	sys, err := execution.LoadSystem(env.InputPath(execution.SystemArtifact()), nil)
+	if err != nil {
+		return err
+	}
+	rc, err := recipe.Load(env.InputPath(execution.RecipeArtifact()))
+	if err != nil {
+		return err
+	}
+	rep, runErr := s.seeder.Prepare(ctx, Input{System: sys, SrcDir: env.InputPath(ingest.SourceArtifact()),
+		Database: databaseOf(rc), Synthetic: s.synthetic(rc),
+		Commands: s.opts.Commands, Roles: s.opts.Roles, Answers: rc.Answers, Asker: s.opts.Asker})
+	if rep != nil {
+		err = errors.Join(writeJSON(env.OutputPath(ReportFile), rep), writeJSON(env.OutputPath(UsersFile), rep.Users),
+			writeSchema(env.OutputPath(SchemaFile), rep.Schema), writeJSON(env.OutputPath(MappingFile), mappingOf(rep)))
+	}
+	return errors.Join(runErr, err)
+}
+
+// databaseOf returns the database service of the recipe, or nil.
+func databaseOf(rc recipe.Recipe) *Database {
+	for _, s := range rc.Services {
+		if s.Kind == recipe.KindDatabase {
+			return &Database{Service: s.Name, Engine: s.Engine}
+		}
+	}
+	return nil
+}
+
+// writeSchema writes schema.json; without a schema it is an empty list of tables.
+func writeSchema(path string, s *Schema) error {
+	if s == nil {
+		s = &Schema{Tables: []Table{}}
+	}
+	return writeJSON(path, s)
+}
+
+func writeJSON(path string, v any) error {
+	data, err := json.MarshalIndent(v, "", "  ")
+	if err != nil {
+		return fmt.Errorf("seed: encode: %w", err)
+	}
+	if err := os.WriteFile(path, append(data, '\n'), 0o600); err != nil {
+		return fmt.Errorf("seed: write %s: %w", path, err)
+	}
+	return nil
+}
+
+// synthetic returns the generator options with the column mapping saved in the recipe.
+func (s *Stage) synthetic(rc recipe.Recipe) *Synthetic {
+	if s.opts.Synthetic == nil {
+		return nil
+	}
+	syn := *s.opts.Synthetic
+	syn.Mapping = rc.ColumnMapping
+	return &syn
+}
+
+// mappingOf is the mapping the generator ended with; empty when it did not run.
+func mappingOf(rep *Report) map[string]string {
+	if rep.Synthetic == nil || rep.Synthetic.Mapping == nil {
+		return map[string]string{}
+	}
+	return rep.Synthetic.Mapping
+}

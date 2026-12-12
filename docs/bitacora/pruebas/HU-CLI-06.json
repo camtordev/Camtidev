@@ -1,0 +1,8 @@
+[
+  {"id": "T-CLI-06.1", "ca": "CA-CLI-06.1", "tipo": "U", "resultado": "pasa", "duracion_ms": 1,
+   "evidencia": "internal/cli/lang_test.go TestLanguageOfMessages: con --lang en, 'the \"generate\" command is not implemented yet'; internal/i18n TestT"},
+  {"id": "T-CLI-06.2", "ca": "CA-CLI-06.2", "tipo": "U", "resultado": "pasa", "duracion_ms": 1,
+   "evidencia": "i18n/i18n_test.go TestTranslationFiles: claves de es y en idénticas, mismos verbos fmt, ningún mensaje vacío"},
+  {"id": "T-CLI-06.3", "ca": "CA-CLI-06.3", "tipo": "U", "resultado": "pasa", "duracion_ms": 1,
+   "evidencia": "internal/i18n TestLanguages: pt.yaml en un fstest.MapFS aparece en Languages(); internal/cli TestNewLanguageInCLI: --lang pt aceptado"}
+]
