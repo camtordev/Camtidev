@@ -56,7 +56,7 @@ func run(args []string, stdout, stderr io.Writer) cli.ExitCode {
 	generator := cli.NewGenerator(cli.GeneratorDeps{Ingestor: ing, ScratchRoot: scratch, CacheDir: os.UserCacheDir,
 		AdaptersDir: cli.UserAdaptersDir(), Logger: logger,
 		Runner: execution.New(execution.Deps{Logger: logger}), Seeder: seed.New(seed.Deps{Logger: logger}),
-		Launcher: chrome.ContainerLauncher{}})
+		Launcher: chrome.ContainerLauncher{}, Wire: newWire(logger)})
 	docker := pack.ExecDocker{}
 	app := cli.New(cli.Deps{
 		Out:         stdout,

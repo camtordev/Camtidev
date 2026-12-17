@@ -89,3 +89,35 @@ Detalle en `pruebas/HU-CLI-05.json` y `pruebas/HU-CLI-06.json`.
 - Con `--url` se usa la configuración por defecto (ver bitácora de `ingest`). Pruebas: T-CLI-02.1–02.5 en
   `internal/ingest/remote_integration_test.go` y `internal/cli/remote*_test.go`; resultados en
   `docs/bitacora/pruebas/HU-CLI-02.json`.
+
+## Cableado de `generate` en `bunji` (2026-12-17)
+
+`cmd/bunji` ya no arma el runner, el sembrador y el LLM una sola vez: pasa a `GeneratorDeps.Wire` una función
+(`cmd/bunji/wire.go`) que el generador llama **una vez por corrida**, con la configuración ya cargada, el espacio de
+trabajo y el identificador del repositorio (`cli.WireRequest`). Devuelve un `cli.Wiring`:
+
+- **Pasarela LLM**, solo si `llm.provider` está en `config.yml`. Su consumo se registra en `<espacio>/usage.jsonl`, que
+  es lo que lee `bunji cost`. Con ella se activan el extractor LLM del análisis, el llenado de formularios y el sondeo
+  de la exploración, el agente de reparación (`cascade.LLMRepairer`) y el mapeo de columnas de los datos sintéticos.
+  Sin proveedor, la corrida es la de antes.
+- **Runner con aislamiento** (HU-EJE-09): red `sandbox` cerrada, gateway como única entrada y límites por contenedor
+  tomados de `limits` en `config.yml`. Solo se aísla lo que Bunji renderiza; un proyecto con su propio compose conserva
+  su red. `execution.System.Network` lleva la red que debe unir el navegador (`<proyecto>_sandbox`), y
+  `explore.TargetOf` la usa en lugar de `<proyecto>_default`.
+- **Datos sintéticos** (HU-DAT-03) con semilla derivada del repositorio (la misma para todas sus versiones) y el idioma
+  de la corrida.
+- **`Engine.Sweep`** al iniciar la corrida (CA-EJE-09.3). Un fallo solo se registra. Efecto a tener en cuenta: barre
+  los sandboxes que este proceso no tiene en marcha, así que dos `bunji generate` a la vez se estorban.
+
+Pruebas U: `TestEJE09_WireRunsOncePerRunBeforeTheStages`, `TestEJE09_FailedSweepDoesNotStopTheRun`,
+`TestWireErrorStopsTheRun`, `TestWithWiringAddsTheLLMExtractorWithoutTouchingTheBase`,
+`TestSyntheticTakesTheLanguageOfTheRun`, `TestEJE09_TargetOfJoinsTheNetworkOfTheSandbox`,
+`TestEJE09_OnlyRenderedRecipesAreIsolated`.
+
+**Sin validar de punta a punta:** el camino aislado con una app real (Railpack, gateway, navegador en la red
+`sandbox`) no se pudo correr en la sesión porque el build falla en `mise install` (BL-005). Hay que correr
+`TestEJE09_*` (I) y la prueba A de F-DEMO en una máquina con red normal antes de darlo por bueno.
+
+Con Docker real en la sesión (sin Railpack) pasaron las I de `dbclone` (PostgreSQL, MySQL y la restauración de
+HU-EXP-04), la de datos sintéticos con PostgreSQL y la de Mailpit. Las dos primeras ejecuciones de MySQL y Mailpit
+fallaron por tiempos de arranque de la imagen y pasaron al repetirlas, sin cambiar ninguna prueba.

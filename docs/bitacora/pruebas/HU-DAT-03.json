@@ -1,42 +1,42 @@
 [
-  {
-    "id": "T-DAT-03.1",
-    "ca": "03.1",
-    "tipo": "U",
-    "resultado": "pasa",
-    "duracion_ms": 0,
-    "evidencia": "sin violaciones y FKs a filas existentes; la I TestDAT03_RealPostgresAcceptsTheGeneratedData está escrita (Docker)"
-  },
-  {
-    "id": "T-DAT-03.2",
-    "ca": "03.2",
-    "tipo": "U",
-    "resultado": "pasa",
-    "duracion_ms": 0,
-    "evidencia": "correos válidos, nombres no vacíos, montos no negativos"
-  },
-  {
-    "id": "T-DAT-03.3",
-    "ca": "03.3",
-    "tipo": "U",
-    "resultado": "pasa",
-    "duracion_ms": 0,
-    "evidencia": "misma semilla, mismas sentencias"
-  },
-  {
-    "id": "T-DAT-03.4",
-    "ca": "03.4",
-    "tipo": "U",
-    "resultado": "pasa",
-    "duracion_ms": 0,
-    "evidencia": "idioma en/es verificado"
-  },
-  {
-    "id": "T-DAT-03.5",
-    "ca": "03.5",
-    "tipo": "U",
-    "resultado": "pasa",
-    "duracion_ms": 0,
-    "evidencia": "25 filas por tabla; I con PostgreSQL real escrita"
-  }
+ {
+  "id": "T-DAT-03.1",
+  "ca": "03.1",
+  "tipo": "U",
+  "resultado": "pasa",
+  "duracion_ms": 0,
+  "evidencia": "sin violaciones y FKs a filas existentes; la I TestDAT03_RealPostgresAcceptsTheGeneratedData pasa con PostgreSQL real (2026-12-17, Docker real)"
+ },
+ {
+  "id": "T-DAT-03.2",
+  "ca": "03.2",
+  "tipo": "U",
+  "resultado": "pasa",
+  "duracion_ms": 0,
+  "evidencia": "correos válidos, nombres no vacíos, montos no negativos"
+ },
+ {
+  "id": "T-DAT-03.3",
+  "ca": "03.3",
+  "tipo": "U",
+  "resultado": "pasa",
+  "duracion_ms": 0,
+  "evidencia": "misma semilla, mismas sentencias"
+ },
+ {
+  "id": "T-DAT-03.4",
+  "ca": "03.4",
+  "tipo": "U",
+  "resultado": "pasa",
+  "duracion_ms": 0,
+  "evidencia": "idioma en/es verificado"
+ },
+ {
+  "id": "T-DAT-03.5",
+  "ca": "03.5",
+  "tipo": "U",
+  "resultado": "pasa",
+  "duracion_ms": 0,
+  "evidencia": "25 filas por tabla; I con PostgreSQL real pasa (2026-12-17, Docker real)"
+ }
 ]

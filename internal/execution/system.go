@@ -22,6 +22,9 @@ type System struct {
 	Web string `json:"web"`
 	// Framework is the framework of the web component, if known.
 	Framework string `json:"framework,omitempty"`
+	// Network is the Docker network the browser joins to reach the web service; empty means the default network of
+	// the compose project. An isolated sandbox has its own (HU-EJE-09).
+	Network string `json:"network,omitempty"`
 	// Compose describes the compose files of the system.
 	Compose sandbox.Compose `json:"compose"`
 	// GeneratedEnv lists, per component, the variables that got a new random value.
@@ -32,11 +35,15 @@ type System struct {
 	stopScheduler context.CancelFunc
 }
 
-func newSystem(t sandbox.Target, rc recipe.Recipe, run *sandbox.Running, cmd sandbox.Commander) *System {
+func newSystem(t sandbox.Target, rc recipe.Recipe, run *sandbox.Running, cmd sandbox.Commander,
+	isolated bool) *System {
 	sys := &System{cmd: cmd, Project: t.Project, URL: run.URL, HealthURL: run.URL + rc.Health.Path, Web: rc.WebName(),
 		Compose: *run.Compose, GeneratedEnv: map[string][]string{}}
 	if c, ok := rc.Component(sys.Web); ok {
 		sys.Framework = c.Framework
+	}
+	if isolated {
+		sys.Network = t.Project + "_" + sandbox.NetworkSandbox
 	}
 	for name, env := range run.Env {
 		sys.GeneratedEnv[name] = env.Generated

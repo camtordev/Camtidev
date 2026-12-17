@@ -80,7 +80,7 @@ func (e *Engine) Prepare(ctx context.Context, p Project) (*Plan, error) {
 	if err := writePendingWith(p.WorkDir, res.Recipe, res.Undeclared); err != nil {
 		return nil, err
 	}
-	sys := newSystem(e.target(p), res.Recipe, res.Running, e.deps.Commander)
+	sys := newSystem(e.target(p), res.Recipe, res.Running, e.deps.Commander, e.isolated(res.Recipe))
 	e.mu.Lock()
 	e.running[sys.Project] = sys
 	e.mu.Unlock()
@@ -109,7 +109,7 @@ func (e *Engine) Start(ctx context.Context, plan *Plan) (*System, error) {
 			return nil, errors.Join(fmt.Errorf("execution: %w: %w", ErrNotStarted, err),
 				e.sandbox.Down(context.WithoutCancel(ctx), t, plan.Recipe))
 		}
-		sys = newSystem(t, plan.Recipe, run, e.deps.Commander)
+		sys = newSystem(t, plan.Recipe, run, e.deps.Commander, e.isolated(plan.Recipe))
 		e.mu.Lock()
 		e.running[t.Project] = sys
 		e.mu.Unlock()
@@ -184,3 +184,7 @@ func (e *Engine) Sweep(ctx context.Context) ([]string, error) {
 	}
 	return cleaned, nil
 }
+
+// isolated reports whether rc runs in a closed sandbox: only recipes Bunji renders itself are isolated, a project
+// with its own compose file keeps its network (HU-EJE-09).
+func (e *Engine) isolated(rc recipe.Recipe) bool { return e.deps.Isolation != nil && rc.Compose == nil }

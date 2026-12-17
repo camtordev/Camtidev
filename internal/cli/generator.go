@@ -102,6 +102,11 @@ type GeneratorDeps struct {
 	// Launcher starts the browser of the exploration; nil skips the explore and model stages, which
 	// also need the seed stage.
 	Launcher explore.Launcher
+	// Synthetic fills the tables the seeders left empty; Wire sets it for each run.
+	Synthetic *seed.Synthetic
+	// Wire builds, for each run, the pieces that depend on config.yml: the LLM gateway, the isolated runner,
+	// the synthetic data and the sweep. Nil keeps the dependencies as given.
+	Wire WireFunc
 }
 
 // LocalGenerator generates from a local repository: ingest, execution, seed, explore and model. The
@@ -111,6 +116,8 @@ type LocalGenerator struct {
 	deps GeneratorDeps
 	// adapters are the loaded adapters, for the introspection of the running system.
 	adapters []adapter.Adapter
+	// covered are the frameworks that have an adapter; the LLM extractor leaves them alone.
+	covered []string
 }
 
 var _ Generator = (*LocalGenerator)(nil)
@@ -150,7 +157,7 @@ func NewGenerator(deps GeneratorDeps) *LocalGenerator {
 			return telemetry.NewLogger(w, telemetry.LoggerOptions{}).Handler()
 		}
 	}
-	return &LocalGenerator{deps: deps, adapters: rules.Adapters}
+	return &LocalGenerator{deps: deps, adapters: rules.Adapters, covered: coveredFrameworks(rules.Adapters)}
 }
 
 // Generate identifies the source, opens the workspace of its key and runs the pipeline there. The
@@ -176,9 +183,18 @@ func (g *LocalGenerator) Generate(ctx context.Context, req GenerateRequest) (Gen
 			return GenerateResult{}, fmt.Errorf("cli: forced regeneration: %w", err)
 		}
 	}
-	stages, exec := g.stages(req, src, id)
+	run := g
+	if g.deps.Wire != nil {
+		w, err := g.deps.Wire(WireRequest{Config: req.Config, Workspace: ws.Root(), RepoID: id.RepoID})
+		if err != nil {
+			return GenerateResult{}, fmt.Errorf("cli: prepare run: %w", err)
+		}
+		g.sweep(ctx, w)
+		run = g.withWiring(w)
+	}
+	stages, exec := run.stages(req, src, id)
 	if exec != nil && !req.KeepRunning {
-		defer g.stop(ctx, exec)
+		defer run.stop(ctx, exec)
 	}
 	orch, err := pipeline.New(pipeline.Config{
 		Workspace:  ws,
@@ -218,6 +234,7 @@ func (g *LocalGenerator) stages(req GenerateRequest, src ingest.Source, id inges
 	}
 	stages = append(stages, seed.NewStage(g.deps.Seeder, seed.StageOptions{
 		Commands: req.Config.Seed.Commands, Roles: seedRoles(req.Config.Roles), Asker: req.Asker,
+		Synthetic: g.synthetic(req.Config),
 	}))
 	static := g.deps.Detector != nil
 	if static {
@@ -295,4 +312,16 @@ func coveredFrameworks(list []adapter.Adapter) []string {
 		out = append(out, a.Frameworks...)
 	}
 	return out
+}
+
+// synthetic returns the options of the synthetic data with the language of the run; nil when the run has none.
+func (g *LocalGenerator) synthetic(cfg config.Config) *seed.Synthetic {
+	if g.deps.Synthetic == nil {
+		return nil
+	}
+	syn := *g.deps.Synthetic
+	if syn.Lang == "" {
+		syn.Lang = cfg.Language
+	}
+	return &syn
 }

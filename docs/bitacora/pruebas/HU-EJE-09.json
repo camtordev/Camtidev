@@ -1,26 +1,26 @@
 [
-  {
-    "id": "T-EJE-09.1",
-    "ca": "09.1",
-    "tipo": "U",
-    "resultado": "pasa",
-    "duracion_ms": 0,
-    "evidencia": "TestEJE09_1_OnlyTheEntryPointHasARouteOutAndPublishesAPort; I TestEJE09_1_DirectConnectionToAnExternalAddressIsBlocked escrita (Docker)"
-  },
-  {
-    "id": "T-EJE-09.2",
-    "ca": "09.2",
-    "tipo": "U",
-    "resultado": "pasa",
-    "duracion_ms": 0,
-    "evidencia": "TestEJE09_2_LimitsAndLabelsOnEverything; I TestEJE09_2_MemoryHogIsStoppedAtTheLimit escrita"
-  },
-  {
-    "id": "T-EJE-09.3",
-    "ca": "09.3",
-    "tipo": "U",
-    "resultado": "pasa",
-    "duracion_ms": 0,
-    "evidencia": "TestEJE09_3_SweepRemovesWhatNobodyOwns; I TestEJE09_3_NothingIsLeftAfterTheRun escrita"
-  }
+ {
+  "id": "T-EJE-09.1",
+  "ca": "09.1",
+  "tipo": "U",
+  "resultado": "pasa",
+  "duracion_ms": 0,
+  "evidencia": "TestEJE09_1_OnlyTheEntryPointHasARouteOutAndPublishesAPort; I TestEJE09_1_DirectConnectionToAnExternalAddressIsBlocked escrita; sin correr (BL-005); sin correr: el build con Railpack falla en `mise install` por la red de la sesión (BL-005)"
+ },
+ {
+  "id": "T-EJE-09.2",
+  "ca": "09.2",
+  "tipo": "U",
+  "resultado": "pasa",
+  "duracion_ms": 0,
+  "evidencia": "TestEJE09_2_LimitsAndLabelsOnEverything; I TestEJE09_2_MemoryHogIsStoppedAtTheLimit escrita; sin correr (BL-005)"
+ },
+ {
+  "id": "T-EJE-09.3",
+  "ca": "09.3",
+  "tipo": "U",
+  "resultado": "pasa",
+  "duracion_ms": 0,
+  "evidencia": "TestEJE09_3_SweepRemovesWhatNobodyOwns; I TestEJE09_3_NothingIsLeftAfterTheRun escrita; sin correr (BL-005)"
+ }
 ]

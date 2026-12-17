@@ -184,8 +184,9 @@ func (s *Stage) only(env pipeline.StageEnv) ([]string, error) {
 	return append([]string{}, p.Routes...), nil
 }
 
-// TargetOf returns where the browser finds the system: the host URL, the default network of its
-// compose project and the web service by name with its container port.
+// TargetOf returns where the browser finds the system: the host URL, the network of its
+// sandbox (the default one of its compose project unless it is isolated) and the web service by name with its
+// container port.
 func TargetOf(sys *execution.System, rc recipe.Recipe) Target {
 	port := 0
 	if rc.Compose != nil {
@@ -195,7 +196,11 @@ func TargetOf(sys *execution.System, rc recipe.Recipe) Target {
 	} else if c, ok := rc.Component(sys.Web); ok {
 		port = c.Port
 	}
-	t := Target{HostURL: sys.URL, Network: sys.Project + "_default"}
+	network := sys.Network
+	if network == "" {
+		network = sys.Project + "_default"
+	}
+	t := Target{HostURL: sys.URL, Network: network}
 	if port > 0 {
 		t.InternalURL = "http://" + sys.Web + ":" + strconv.Itoa(port)
 	}
