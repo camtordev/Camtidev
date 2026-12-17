@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"os"
-	"path/filepath"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -168,25 +167,6 @@ func TestEXP02_LoginFormNotExpanded(t *testing.T) {
 	for _, c := range site.Clicks() {
 		assert.NotContains(t, c, "/login ")
 	}
-}
-
-// TestEXP02_FrontierFileWritten: Write saves frontier.json, an empty list when nothing was left.
-func TestEXP02_FrontierFileWritten(t *testing.T) {
-	in := adminInput()
-	in.Limits.MaxStates = 3
-	res, err := explore.New(explore.Deps{Browser: statesSite()}).Explore(context.Background(), in)
-	require.NoError(t, err)
-	dir := t.TempDir()
-	require.NoError(t, explore.Write(context.Background(), dir, res))
-	var got []explore.Frontier
-	readJSON(t, filepath.Join(dir, explore.FrontierFile), &got)
-	assert.Equal(t, res.Report.Frontier, got)
-
-	empty := t.TempDir()
-	require.NoError(t, explore.Write(context.Background(), empty, explored(t, exploretest.DemoSite(), demoInput())))
-	data, err := os.ReadFile(filepath.Join(empty, explore.FrontierFile))
-	require.NoError(t, err)
-	assert.JSONEq(t, "[]", string(data))
 }
 
 func readJSON(t *testing.T, path string, v any) {

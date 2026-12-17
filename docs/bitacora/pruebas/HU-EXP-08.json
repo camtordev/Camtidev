@@ -1,0 +1,4 @@
+[
+  {"id": "T-EXP-08.1", "ca": "CA-EXP-08.1", "tipo": "A", "resultado": "sin correr", "duracion_ms": 0, "evidencia": "TestEXP08_1_MaxFiveStatesFDemo escrita sobre F-DEMO (F-LAR no se construye, BL-001); sin correr por BL-005. Con Chromium real: TestCrawlMaxStatesInBrowser (internal/explore/chrome, -tags integration) se detiene en 5 estados con lista de pendientes, pasa. U: TestEXP08_1_MaxStatesStopsAtTheLimit, TestEXP08_1_PendingFileWritten, TestEXP08_1_TimeLimitWritesPending."},
+  {"id": "T-EXP-08.2", "ca": "CA-EXP-08.2", "tipo": "A", "resultado": "pasa", "duracion_ms": 5670, "evidencia": "Con Chromium real y dos páginas que se enlazan mutuamente servidas con httptest (opción del plan F.2): TestCrawlStatesInBrowser termina sin tope, un estado por página. U: TestEXP08_2_MutualLinksEnd (cada página una vez)."}
+]

@@ -76,3 +76,16 @@ func TestEXP02_4_EveryStateHasIncomingTransition(t *testing.T) {
 		assert.True(t, incoming[s.ID], "state %s of %s (%s) has no incoming transition", s.ID, s.Screen, s.Kind)
 	}
 }
+
+// TestEXP08_1_MaxFiveStatesFDemo (T-EXP-08.1): with a maximum of 5 states F-DEMO stops at 5 and the
+// report and the pending list are present.
+func TestEXP08_1_MaxFiveStatesFDemo(t *testing.T) {
+	f := start(t, "f-demo")
+	res := exploreFixture(t, f, explore.Input{Roles: seedUsers(t, f, demoRoles()),
+		Limits: explore.Limits{MaxStates: 5}})
+	assert.Equal(t, explore.StopMaxStates, res.Report.Stopped)
+	assert.Len(t, res.Model.Entities.States, 5)
+	assert.NotEmpty(t, res.Report.Coverage)
+	list := res.Report.PendingList()
+	assert.NotEmpty(t, len(list.Visits)+len(list.Clicks))
+}

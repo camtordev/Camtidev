@@ -22,8 +22,8 @@ const (
 	StageName = "explore"
 	// ReportFile is the report: logins, routes, coverage, content and limits.
 	ReportFile = "report.json"
-	// FrontierFile lists the clicks left undone when a limit cut the run (HU-EXP-02).
-	FrontierFile = "frontier.json"
+	// PendingFile lists the visits and clicks left undone when a limit cut the run (HU-EXP-08).
+	PendingFile = "pending.json"
 	// InputFile is the model input: entities and claims for the model Builder.
 	InputFile = "model-input.json"
 	// EvidenceDir holds screenshots/<state ID>.png and network/<request ID>.json.
@@ -200,12 +200,9 @@ func Write(ctx context.Context, dir string, res *Result) error {
 	if err := model.WriteEvidenceIndex(ctx, dir, idx); err != nil {
 		return err
 	}
-	frontier := res.Report.Frontier
-	if frontier == nil {
-		frontier = []Frontier{}
-	}
 	return errors.Join(writeJSON(filepath.Join(dir, InputFile), res.Model),
-		writeJSON(filepath.Join(dir, ReportFile), res.Report), writeJSON(filepath.Join(dir, FrontierFile), frontier))
+		writeJSON(filepath.Join(dir, ReportFile), res.Report),
+		writeJSON(filepath.Join(dir, PendingFile), res.Report.PendingList()))
 }
 
 func writeJSON(path string, v any) error {

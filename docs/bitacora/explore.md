@@ -28,10 +28,12 @@ forma determinista. Se construye con Railpack.
 | T-EXP-06.3 | A | pasa con el POST del login; «guardar un cliente» diferida | `TestEXP06_3_LoginPostOnItsAction` |
 | T-EXP-09.1 | A | pasa (nota en F-DEMO en lugar de F-INJ) | `TestEXP09_1_InstructionTextIsContent` |
 | T-DAT-04.2 | A | pasa en F-DEMO; F-LAR y F-RS no ejecutables (BL-001, BL-002) | `TestDAT04_2_LoginThroughUI{FDemo,FLar,FRs}` |
-| T-EXP-02.1 | A | escrita, sin correr (BL-005) | `TestEXP02_1_PanelModalAndTabs` |
-| T-EXP-02.2 | A | escrita, sin correr (BL-005) | `TestEXP02_2_DetailsAreOneState` |
+| T-EXP-02.1 | A | sin correr en F-DEMO (BL-005); pasa con Chromium real en `TestCrawlStatesInBrowser` | `TestEXP02_1_PanelModalAndTabs` |
+| T-EXP-02.2 | A | sin correr en F-DEMO (BL-005); pasa con Chromium real en `TestCrawlStatesInBrowser` | `TestEXP02_2_DetailsAreOneState` |
 | T-EXP-02.3 | U | pasa | `TestEXP02_3_GranularityChangesStateCount` |
-| T-EXP-02.4 | A | escrita, sin correr (BL-005) | `TestEXP02_4_EveryStateHasIncomingTransition` |
+| T-EXP-02.4 | A | sin correr en F-DEMO (BL-005); pasa con Chromium real en `TestCrawlStatesInBrowser` | `TestEXP02_4_EveryStateHasIncomingTransition` |
+| T-EXP-08.1 | A | sin correr en F-DEMO (BL-005); pasa con Chromium real en `TestCrawlMaxStatesInBrowser` | `TestEXP08_1_MaxFiveStatesFDemo` |
+| T-EXP-08.2 | A | pasa (Chromium real, dos páginas con httptest) | `TestCrawlStatesInBrowser` |
 
 - Las pruebas de la especificación nombran F-LAR; por D-13 la demo es F-DEMO y F-LAR no se construye
   en la sesión (BL-001). T-EXP-05.1 y 05.2 usan F-INC, como dice la especificación.
@@ -152,8 +154,19 @@ forma determinista. Se construye con Railpack.
   prueba de `states_test.go`, `fine` da 2 estados de pestaña y `coarse` 1 (un estado menos en total).
 - **Datos distintos, un estado (CA-EXP-02.2):** las rutas con IDs se agrupan por patrón y la huella no
   lleva textos ni valores.
-- **Frontera:** si un tope corta la exploración, los clics que faltaban se guardan en
-  `explore/frontier.json` (rol, ruta, estado, acción y selector).
+- **Frontera:** si un tope corta la exploración, los clics que faltaban quedan en el reporte y en
+  `explore/pending.json` (rol, ruta, estado, acción y selector).
+
+## HU-EXP-08 — límites (2026-12-17)
+
+- **Topes:** `explore.max_states` y `explore.timeout_minutes` (ya existían en `config.yml`; el plan
+  dice `max_duration`, se mantuvo el nombre publicado para no romper archivos existentes). Se
+  comprueban antes de cada visita y de cada clic con el reloj inyectado, así un tope de 5 da 5 estados.
+- **Pendientes:** `explore/pending.json` se escribe siempre: `stopped`, `visits` (rol y ruta) y
+  `clicks` (frontera de HU-EXP-02); listas vacías si no se cortó nada. El reporte trae lo mismo y la
+  cobertura por rol.
+- **Ciclos:** las rutas se agrupan por patrón y cada rol visita cada patrón una vez; cada estado se
+  expande una vez por rol.
 
 ## Problemas encontrados
 

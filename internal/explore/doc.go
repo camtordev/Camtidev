@@ -18,5 +18,5 @@
 // are clicked once per role and state, and every view they open is a state of the screen with a
 // transition from the page. The granularity (fine or coarse) sets when two views are the same state.
 // Destructive actions and login forms are never clicked; the clicks left when a limit stops the run
-// are written to the frontier.
+// are written to explore/pending.json with the visits a limit left undone (HU-EXP-08).
 package explore

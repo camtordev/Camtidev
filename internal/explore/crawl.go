@@ -106,11 +106,15 @@ func (r *run) limit() string {
 	}
 }
 
-// stop records the reason and the route left pending.
-func (r *run) stop(reason, route string) {
+// stop records the reason and the route left pending for role.
+func (r *run) stop(reason, role, route string) {
 	r.report.Stopped = reason
 	if !slices.Contains(r.report.Pending, route) {
 		r.report.Pending = append(r.report.Pending, route)
+	}
+	v := PendingVisit{Role: role, Route: route}
+	if !slices.Contains(r.report.PendingVisits, v) {
+		r.report.PendingVisits = append(r.report.PendingVisits, v)
 	}
 }
 
@@ -131,7 +135,7 @@ func (r *run) exploreRole(ctx context.Context, role Role) error {
 		it := queue[0]
 		queue = queue[1:]
 		if reason := r.limit(); reason != "" {
-			r.stop(reason, it.route)
+			r.stop(reason, role.Name, it.route)
 			continue
 		}
 		links, err := r.visit(ctx, tab, role.Name, it)
@@ -176,7 +180,7 @@ func (r *run) visitPending(ctx context.Context, tab Tab, role string) (bool, err
 			continue
 		}
 		if reason := r.limit(); reason != "" {
-			r.stop(reason, route)
+			r.stop(reason, role, route)
 			continue
 		}
 		visited = true

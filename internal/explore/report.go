@@ -117,8 +117,36 @@ type Report struct {
 	// Stopped is StopMaxStates or StopTimeout when a limit cut the run, with the routes left.
 	Stopped string   `json:"stopped,omitempty"`
 	Pending []string `json:"pending,omitempty"`
+	// PendingVisits are the visits left undone, per role (HU-EXP-08).
+	PendingVisits []PendingVisit `json:"pending_visits,omitempty"`
 	// Frontier are the clicks left undone when a limit cut the run (HU-EXP-02).
 	Frontier []Frontier `json:"frontier,omitempty"`
+}
+
+// PendingVisit is a route a role did not visit because a limit cut the run.
+type PendingVisit struct {
+	Role  string `json:"role"`
+	Route string `json:"route"`
+}
+
+// PendingList is explore/pending.json: what a limit left undone (CA-EXP-08.1). It is written on
+// every run, with empty lists when nothing was left.
+type PendingList struct {
+	Stopped string         `json:"stopped,omitempty"`
+	Visits  []PendingVisit `json:"visits"`
+	Clicks  []Frontier     `json:"clicks"`
+}
+
+// PendingList returns the pending list of the report.
+func (r Report) PendingList() PendingList {
+	out := PendingList{Stopped: r.Stopped, Visits: r.PendingVisits, Clicks: r.Frontier}
+	if out.Visits == nil {
+		out.Visits = []PendingVisit{}
+	}
+	if out.Clicks == nil {
+		out.Clicks = []Frontier{}
+	}
+	return out
 }
 
 // NetworkRecord is one request saved as evidence/network/<ID>.json.
