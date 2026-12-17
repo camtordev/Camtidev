@@ -101,6 +101,9 @@ func New(ctx context.Context, opts Options, deps Deps) (*Server, error) {
 		return nil, err
 	}
 	s := &Server{opts: opts, deps: deps}
+	if f, ok := deps.Agent.(interface{ Forget(session string) }); ok && deps.Sessions != nil {
+		deps.Sessions.OnClose = f.Forget
+	}
 	pg := pages{tr: deps.Translator, lang: opts.Config.Language}
 	s.guard = &guard{access: deps.Access, key: key, cfg: opts.Config.Access, password: opts.Password,
 		clock: deps.Clock, pages: pg, limiters: map[string]*rate.Limiter{}}

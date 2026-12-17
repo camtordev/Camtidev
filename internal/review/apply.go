@@ -89,7 +89,7 @@ func (a Applier) applyScreens(m *model.Model, d Decisions, rep *Report) {
 		}
 		rep.Hidden = append(rep.Hidden, s.ID)
 		if blocked && s.Method == "GET" {
-			rep.Blocked = append(rep.Blocked, model.BlockedRoute{Route: s.Route, Method: s.Method})
+			rep.Blocked = append(rep.Blocked, model.BlockedRoute{Route: s.Route, Method: s.Method, Title: s.Title})
 		}
 	}
 }

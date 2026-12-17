@@ -10,6 +10,11 @@ type Question struct {
 	Path string `json:"path"`
 	// Selection is the element the client selected on the page, if any (CA-AGE-03.2).
 	Selection *Selection `json:"selection,omitempty"`
+	// Session is the client session, set by the replica and never read from the client; it keys the
+	// conversation memory (HU-AGE-09) and the usage records (CA-OBS-01.2).
+	Session string `json:"-"`
+	// Role is the role of the session when the replica knows it; empty uses the role of the agent.
+	Role string `json:"-"`
 }
 
 // Selection describes an element selected in the page by its accessible role and name, plus the
@@ -59,6 +64,10 @@ const (
 	KindNoRoute Kind = "no_route"
 	// KindUnavailable tells that the agent is not available (no API key).
 	KindUnavailable Kind = "unavailable"
+	// KindHidden tells that the screen asked about is not available, without describing it (CA-AGE-05.1).
+	KindHidden Kind = "hidden"
+	// KindLimit tells that a usage limit was reached (CA-AGE-07.1).
+	KindLimit Kind = "limit"
 )
 
 // Answer is a verified answer. Text is Markdown that the widget renders sanitized (HU-AGE-10).

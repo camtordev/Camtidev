@@ -1,0 +1,18 @@
+[
+ {
+  "id": "T-AGE-06.1",
+  "ca": "CA-AGE-06.1",
+  "tipo": "E",
+  "resultado": "bloqueada",
+  "duracion_ms": 0,
+  "evidencia": "Prueba E: requiere la API key (BL-003). Lo que no depende del LLM: los mensajes fijos siguen el idioma detectado de la pregunta (U TestAGE06_FixedMessagesFollowTheQuestionLanguage: PASS); la instrucción 6 pide responder en el idioma de la pregunta."
+ },
+ {
+  "id": "T-AGE-06.2",
+  "ca": "CA-AGE-06.2",
+  "tipo": "A",
+  "resultado": "no corrida (U parcial)",
+  "duracion_ms": 0,
+  "evidencia": "U TestAGE06_2_LabelsAsShownOnScreen: la instrucción pide nombrar las etiquetas tal como aparecen aunque estén en otro idioma, y «Guardar» llega al LLM sin traducir: PASS. Que la respuesta en inglés nombre «Guardar» depende del LLM real: no verificado."
+ }
+]

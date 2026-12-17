@@ -11,9 +11,9 @@
     "id": "T-OBS-01.2",
     "ca": "CA-OBS-01.2",
     "tipo": "A",
-    "resultado": "diferida",
+    "resultado": "no corrida (U pasa)",
     "duracion_ms": 0,
-    "evidencia": "Diferida (D-04): requiere el servidor de réplica y el agente con dos sesiones (H8). Mientras tanto, la prueba extra U TestOBS01_ExtraRecordsSeparatedBySession verifica que los registros con sesión quedan separados por sesión en el informe: PASS."
+    "evidencia": "La A con dos sesiones y navegador no corre (BL-005). U: internal/agent TestAGE09_HistoryPerSession verifica que cada llamada del agente lleva su sesión; internal/telemetry TestOBS01_SQLiteStoreKeepsTheSessionOfEachCall guarda la sesión en SQLite; cmd/bunji-replica TestOBS01_CostCommand informa por sesión y por día en texto y JSON: PASS."
   },
   {
     "id": "T-OBS-01.3",

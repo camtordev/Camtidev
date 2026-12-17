@@ -52,7 +52,7 @@ func TestREV01_2_ErrorScreenHiddenByDefault(t *testing.T) {
 	pub, rep, err := applier().Apply(*m, review.New())
 	require.NoError(t, err)
 	assert.Equal(t, []string{id}, rep.Hidden)
-	assert.Equal(t, []model.BlockedRoute{{Route: "/users", Method: "GET"}}, rep.Blocked)
+	assert.Equal(t, []model.BlockedRoute{{Route: "/users", Method: "GET", Title: "Usuarios"}}, rep.Blocked)
 	for _, s := range pub.Screens {
 		assert.NotEqual(t, id, s.ID)
 	}

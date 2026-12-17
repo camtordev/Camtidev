@@ -17,6 +17,7 @@ import (
 	"github.com/camtordev/bunji/internal/manifest"
 	"github.com/camtordev/bunji/internal/model"
 	"github.com/camtordev/bunji/internal/replica"
+	"github.com/camtordev/bunji/internal/telemetry"
 )
 
 // serveOptions are the flags of serve.
@@ -62,7 +63,12 @@ func serve(ctx context.Context, opts serveOptions, tr *i18n.Catalog, e env, logg
 		return err
 	}
 	defer func() { _ = access.Close() }()
-	ag, err := newAgent(cfg, m, tr, e, logger)
+	usage, err := telemetry.OpenSQLiteStore(ctx, cfg.StateDB)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = usage.Close() }()
+	ag, err := newAgent(cfg, published{m, blocked}, tr, e, usage, logger)
 	if err != nil {
 		return err
 	}
@@ -82,11 +88,16 @@ func serve(ctx context.Context, opts serveOptions, tr *i18n.Catalog, e env, logg
 	if err != nil {
 		return err
 	}
+	return listenAndServe(ctx, opts, srv.Handler(), e, logger)
+}
+
+// listenAndServe serves h on --listen until ctx ends.
+func listenAndServe(ctx context.Context, opts serveOptions, h http.Handler, e env, logger *slog.Logger) error {
 	ln, err := net.Listen("tcp", opts.listen)
 	if err != nil {
 		return fmt.Errorf("listen %s: %w", opts.listen, err)
 	}
-	httpSrv := &http.Server{Handler: srv.Handler(), ReadHeaderTimeout: 10 * time.Second}
+	httpSrv := &http.Server{Handler: h, ReadHeaderTimeout: 10 * time.Second}
 	logger.InfoContext(ctx, "replica listening", "addr", ln.Addr().String(), "upstream", opts.upstream,
 		"sessions", opts.sessions != "")
 	if e.ready != nil {
@@ -124,16 +135,29 @@ func loadPublished(ctx context.Context, dir string) (*model.Model, []model.Block
 	return m, blocked, nil
 }
 
-// newAgent builds the agent over the LLM of the configuration. Without an LLM section or without
-// its API key the replica still works and the agent answers that it is not available.
-func newAgent(cfg replica.Config, m *model.Model, tr *i18n.Catalog, e env, logger *slog.Logger) (agent.Agent, error) {
+// published is the published model with the routes the review blocked.
+type published struct {
+	m       *model.Model
+	blocked []model.BlockedRoute
+}
+
+// newAgent builds the agent over the LLM of the configuration; every call is recorded in usage with
+// its session (HU-OBS-01). Without an LLM section or without its API key the replica still works and
+// the agent answers that it is not available.
+func newAgent(cfg replica.Config, p published, tr *i18n.Catalog, e env, usage telemetry.UsageStore,
+	logger *slog.Logger) (agent.Agent, error) {
 	unavailable := agent.Unavailable{Translator: tr, Lang: cfg.Language}
 	if cfg.LLM == nil {
 		logger.Warn("agent unavailable: no llm section in the configuration")
 		return unavailable, nil
 	}
+	rec, err := telemetry.New(telemetry.Options{Store: usage, Prices: cfg.LLM.Prices, Logger: logger})
+	if err != nil {
+		return nil, err
+	}
 	gw, err := llm.New(llm.Config{Provider: cfg.LLM.Provider, Model: cfg.LLM.Model, FastModel: cfg.LLM.FastModel,
-		BaseURL: cfg.LLM.BaseURL, APIKeyEnv: cfg.LLM.APIKeyEnv}, llm.Deps{LookupEnv: e.lookup, Logger: logger})
+		BaseURL: cfg.LLM.BaseURL, APIKeyEnv: cfg.LLM.APIKeyEnv},
+		llm.Deps{LookupEnv: e.lookup, Logger: logger, Recorder: rec, Provider: e.provider})
 	if errors.Is(err, llm.ErrMissingAPIKey) {
 		logger.Warn("agent unavailable: missing API key", "variable", cfg.LLM.APIKeyEnv)
 		return unavailable, nil
@@ -141,6 +165,10 @@ func newAgent(cfg replica.Config, m *model.Model, tr *i18n.Catalog, e env, logge
 	if err != nil {
 		return nil, err
 	}
+	hidden := make([]string, 0, len(p.blocked))
+	for _, b := range p.blocked {
+		hidden = append(hidden, b.Title)
+	}
 	return agent.New(agent.Config{Role: cfg.Role, Lang: cfg.Language},
-		agent.Deps{Model: m, Gateway: gw, Translator: tr, Logger: logger})
+		agent.Deps{Model: p.m, Gateway: gw, Translator: tr, Logger: logger, Hidden: hidden})
 }

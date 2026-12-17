@@ -153,6 +153,16 @@ func (m *Manager) Roles() []string {
 	return names
 }
 
+// RoleOf returns the role of the session id; empty when it has none.
+func (m *Manager) RoleOf(id string) string {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if s := m.sessions[id]; s != nil {
+		return s.Role
+	}
+	return ""
+}
+
 // Run prepares the queued sessions and closes the idle ones until ctx is done; every holds the period
 // of the idle check. Sessions left by a previous run are closed first.
 func (m *Manager) Run(ctx context.Context, every time.Duration) error {

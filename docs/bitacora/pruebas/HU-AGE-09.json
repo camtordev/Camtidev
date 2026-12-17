@@ -1,0 +1,26 @@
+[
+ {
+  "id": "T-AGE-09.1",
+  "ca": "CA-AGE-09.1",
+  "tipo": "A",
+  "resultado": "no corrida (U parcial)",
+  "duracion_ms": 0,
+  "evidencia": "U internal/agent TestAGE09_HistoryPerSession: la segunda pregunta lleva la primera y su respuesta («Nuevo cliente») como <history>; TestAGE09_HistoryKeepsTheLastTurns limita a 6 turnos; internal/replica TestAGE09_QuestionsCarryTheSession: la pregunta lleva la sesión del enlace: PASS. Que la respuesta real «se refiera a clientes» depende del LLM: no verificado."
+ },
+ {
+  "id": "T-AGE-09.2",
+  "ca": "CA-AGE-09.2",
+  "tipo": "A",
+  "resultado": "no corrida (U parcial)",
+  "duracion_ms": 0,
+  "evidencia": "U: tras Forget (que la réplica llama al cerrar o reiniciar la sesión) la pregunta ya no lleva <history>: PASS. Que el agente pida aclarar depende del LLM real."
+ },
+ {
+  "id": "T-AGE-09.3",
+  "ca": "CA-AGE-09.3",
+  "tipo": "A",
+  "resultado": "no corrida (U pasa)",
+  "duracion_ms": 0,
+  "evidencia": "U: otra sesión nunca recibe el historial de la primera: PASS."
+ }
+]

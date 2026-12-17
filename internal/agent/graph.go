@@ -181,3 +181,32 @@ func matchRoute(pattern, segs []string) (int, bool) {
 	}
 	return params, true
 }
+
+// screenOfID returns the screen a visible screen, state, element, action, field or rule belongs to.
+func (g *graph) screenOfID(id string) string {
+	if _, ok := g.screens[id]; ok {
+		return id
+	}
+	if st, ok := g.states[id]; ok {
+		return st.Screen
+	}
+	if e, ok := g.elements[id]; ok {
+		return g.states[e.State].Screen
+	}
+	if ac, ok := g.actions[id]; ok {
+		return g.screenOfID(ac.Element)
+	}
+	for screen, fields := range g.fields {
+		for _, f := range fields {
+			if f.ID == id {
+				return screen
+			}
+		}
+	}
+	for _, r := range g.m.Rules {
+		if r.ID == id {
+			return g.screenOfID(r.Field)
+		}
+	}
+	return ""
+}

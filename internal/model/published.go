@@ -17,6 +17,9 @@ type BlockedRoute struct {
 	// Route is the route pattern, with "{id}" for the data segments.
 	Route  string `json:"route"`
 	Method string `json:"method"`
+	// Title is the title of the screen, so the agent can say it is not available without describing
+	// it (CA-AGE-05.1).
+	Title string `json:"title,omitempty"`
 }
 
 // Blocked is blocked.json.

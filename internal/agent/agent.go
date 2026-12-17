@@ -60,6 +60,9 @@ type Deps struct {
 	Translator Translator
 	// Logger is the injected logger; nil discards.
 	Logger *slog.Logger
+	// Hidden are the titles of the screens the review hid; the published model no longer has them,
+	// so only their names are known (CA-AGE-05.1).
+	Hidden []string
 }
 
 // Guide is the default Agent.
@@ -68,6 +71,8 @@ type Guide struct {
 	deps   Deps
 	roleID string
 	graph  *graph
+	hidden []string
+	hist   *history
 }
 
 var _ Agent = (*Guide)(nil)
@@ -93,5 +98,6 @@ func New(cfg Config, deps Deps) (*Guide, error) {
 		return nil, err
 	}
 	cfg.Role = role.Name
-	return &Guide{cfg: cfg, deps: deps, roleID: role.ID, graph: g}, nil
+	return &Guide{cfg: cfg, deps: deps, roleID: role.ID, graph: g, hidden: hiddenTitles(deps.Hidden, deps.Model),
+		hist: newHistory()}, nil
 }

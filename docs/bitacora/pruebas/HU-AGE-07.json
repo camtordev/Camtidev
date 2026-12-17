@@ -1,0 +1,18 @@
+[
+ {
+  "id": "T-AGE-07.1",
+  "ca": "CA-AGE-07.1",
+  "tipo": "A",
+  "resultado": "no corrida (U pasa)",
+  "duracion_ms": 0,
+  "evidencia": "U internal/replica TestAGE07_1_LimitStopsTheAgent: límite 2 por sesión; la tercera pregunta recibe el mensaje fijo (tipo limit) y el agente recibe solo 2 preguntas; otra sesión sigue preguntando; el mensaje sigue el idioma de la pregunta: PASS. La A con navegador no corre (BL-005)."
+ },
+ {
+  "id": "T-AGE-07.2",
+  "ca": "CA-AGE-07.2",
+  "tipo": "U",
+  "resultado": "pasa",
+  "duracion_ms": 0,
+  "evidencia": "internal/replica TestAGE07_2_DailyCounterStartsOverAtMidnight: con reloj controlable, el límite diario se alcanza y al cruzar la medianoche UTC el contador vuelve a 0: PASS."
+ }
+]

@@ -13,6 +13,8 @@ import (
 
 	"github.com/santhosh-tekuri/jsonschema/v6"
 	"go.yaml.in/yaml/v3"
+
+	"github.com/camtordev/bunji/internal/telemetry"
 )
 
 // Copy of schemas/replica.schema.json; a test keeps them identical.
@@ -97,6 +99,8 @@ type LLMCfg struct {
 	FastModel string `yaml:"fast_model"`
 	BaseURL   string `yaml:"base_url"`
 	APIKeyEnv string `yaml:"api_key_env"`
+	// Prices are the prices per million tokens by model, for the estimated cost (CA-OBS-01.3).
+	Prices telemetry.Pricing `yaml:"prices"`
 }
 
 // LoadConfig reads, validates and completes the configuration at path.

@@ -80,8 +80,8 @@ sistema (ADR-009). Historias HU-AGE-01, 03, 04, 08 y 10 (esta última junto con 
 - `refuse` y `out_of_scope` se responden con textos fijos traducidos, nunca con texto del LLM.
 - Estado actual: entre los estados de la pantalla, el observado para el rol (`observed_by:<rol>`),
   luego el que tiene transiciones del rol, luego el menor ID.
-- MVP con una sola sesión compartida: el rol del agente sale de la configuración del despliegue
-  (`role`), o el primero del modelo. Sin historial de conversación (HU-AGE-09 fuera del MVP).
+- El rol del agente sale de la sesión del enlace cuando hay sesiones por enlace (HU-REP-03), si no de
+  la configuración del despliegue (`role`), o el primero del modelo.
 
 ## Problemas
 
@@ -90,3 +90,34 @@ sistema (ADR-009). Historias HU-AGE-01, 03, 04, 08 y 10 (esta última junto con 
   observados. La A llega al formulario y verifica obligatoriedad y reglas; los mensajes se verifican
   con F-LAR en U.
 - Las pruebas E esperan la API key del dev.
+
+## Visibilidad, idioma, límites e historial (HU-AGE-05, 06, 07, 09; HU-OBS-01)
+
+Hecho:
+
+- HU-AGE-05: `blocked.json` ahora guarda también el título de cada pantalla oculta. Si la pregunta
+  nombra un título oculto (4 letras o más) que ninguna pantalla visible comparte, el agente responde
+  con el texto fijo `agent.hidden` sin llamar al LLM, así no describe nada de la pantalla. Las
+  respuestas que citan una pantalla con advertencia o «en desarrollo» empiezan con el mensaje del dev
+  (`> mensaje`). 05.3 ya lo cubría `ShortestPath` sin pantallas ocultas.
+- HU-AGE-06: `DetectLang` puntúa palabras frecuentes, tildes y ¿¡ñ de la pregunta; los textos fijos
+  y los datos de la app (descripciones, mensajes del dev) van en ese idioma, con el del despliegue
+  como respaldo. La instrucción 6 pide responder en el idioma de la pregunta y nombrar las etiquetas
+  tal como se ven aunque estén en otro idioma.
+- HU-AGE-07: contadores en SQLite de la réplica (`agent_usage` por sesión, `agent_daily` por día UTC),
+  dentro de una transacción antes de llamar al agente. Al alcanzar el límite responde el texto fijo
+  `agent.limit.session` o `agent.limit.day`; al pasar el 80 % del límite diario deja un aviso en el log.
+- HU-AGE-09: historial en memoria por sesión, últimos 6 turnos y hasta 1000 sesiones. Va como
+  `<history>` (JSON, datos) en el mensaje del usuario; la regla 7 lo declara solo contexto. Al cerrar
+  o reiniciar la sesión la réplica llama `Forget`.
+- HU-OBS-01: cada llamada del agente se guarda en la tabla `llm_usage` de la misma base SQLite con
+  etapa, sesión, proveedor, modelo, tokens y costo (precios en `llm.prices` de `replica.yml`).
+  `bunji-replica cost --config replica.yml [--json]` informa total, por etapa, por sesión y por día.
+
+Cambio de formato: `BlockedRoute` gana `title`; dos pruebas U de H7 (`TestREV01_2_…` y
+`TestREV_ReviewStagePublishes`) comparaban el formato anterior y se actualizaron a esperar el título.
+No cambia ningún criterio.
+
+No verificado: todas las A de estas historias (BL-005) y T-AGE-06.1 (E, BL-003). Que el LLM real use
+el historial o responda en el idioma pedido no está probado. La detección de idioma es heurística
+para español e inglés; con otros idiomas usa el del despliegue.

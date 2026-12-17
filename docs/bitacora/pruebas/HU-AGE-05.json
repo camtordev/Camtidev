@@ -1,0 +1,26 @@
+[
+ {
+  "id": "T-AGE-05.1",
+  "ca": "CA-AGE-05.1",
+  "tipo": "A",
+  "resultado": "no corrida (U pasa)",
+  "duracion_ms": 0,
+  "evidencia": "La A requiere la réplica de F-LAR con navegador (BL-005 impide las A con Railpack). U: internal/agent TestAGE05_1_HiddenScreenIsNotAvailable: pregunta por el título de una pantalla oculta → tipo hidden, texto fijo, sin refs ni pasos y sin llamada al LLM simulado: PASS."
+ },
+ {
+  "id": "T-AGE-05.2",
+  "ca": "CA-AGE-05.2",
+  "tipo": "A",
+  "resultado": "no corrida (U pasa)",
+  "duracion_ms": 0,
+  "evidencia": "U: TestAGE05_2_DevMessageOfAWarningScreen: pantalla «en desarrollo» con mensaje; la respuesta empieza con el mensaje del dev: PASS. La A no corre (BL-005)."
+ },
+ {
+  "id": "T-AGE-05.3",
+  "ca": "CA-AGE-05.3",
+  "tipo": "A",
+  "resultado": "no corrida (U pasa)",
+  "duracion_ms": 0,
+  "evidencia": "U: TestAGE01_GuideWithoutRouteOrCurrentScreen: ocultar /customers/create deja la guía sin ruta (no_route): PASS. La A no corre (BL-005)."
+ }
+]

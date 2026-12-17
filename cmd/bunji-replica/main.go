@@ -12,6 +12,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/camtordev/bunji/internal/i18n"
+	"github.com/camtordev/bunji/internal/llm"
 	"github.com/camtordev/bunji/internal/replica"
 	"github.com/camtordev/bunji/internal/telemetry"
 )
@@ -32,6 +33,8 @@ type env struct {
 	lookup   func(string) (string, bool)
 	// ready, when set, receives the address the server listens on.
 	ready func(addr string)
+	// provider, when set, replaces the LLM provider of the configuration (tests).
+	provider llm.Provider
 }
 
 // run executes args and returns the exit code: 0 on success, 1 on failure.
@@ -46,7 +49,8 @@ func run(ctx context.Context, args []string, e env) int {
 		SilenceUsage: true, SilenceErrors: true}
 	root.SetOut(e.out)
 	root.SetErr(e.err)
-	root.AddCommand(serveCommand(catalog, e, logger), tokenCommand(catalog, e), guardCommand(catalog, e, logger))
+	root.AddCommand(serveCommand(catalog, e, logger), tokenCommand(catalog, e), guardCommand(catalog, e, logger),
+		costCommand(catalog, e))
 	root.SetArgs(args)
 	if err := root.ExecuteContext(ctx); err != nil {
 		_, _ = fmt.Fprintln(e.err, "bunji-replica:", err)

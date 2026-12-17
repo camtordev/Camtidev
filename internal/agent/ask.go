@@ -17,6 +17,13 @@ var errTooManyTools = errors.New("agent: too many tool calls")
 // Ask implements Agent. The LLM may call read-only tools up to Config.MaxToolRounds times; the
 // final output is verified against the model before it is emitted.
 func (a *Guide) Ask(ctx context.Context, q Question, emit Emit) error {
+	a = a.forQuestion(q)
+	if a.asksHidden(q.Text) {
+		ans := &Answer{Kind: KindHidden, Text: a.t("agent.hidden")}
+		a.remember(q, ans)
+		emit(Event{Type: EventAnswer, Answer: ans})
+		return nil
+	}
 	req, err := a.Request(q)
 	if err != nil {
 		emit(Event{Type: EventError, Message: a.t("agent.error.empty")})
@@ -33,7 +40,9 @@ func (a *Guide) Ask(ctx context.Context, q Question, emit Emit) error {
 		emit(Event{Type: EventError, Message: a.t("agent.error.failed")})
 		return fmt.Errorf("agent: ask: %w", err)
 	}
-	emit(Event{Type: EventAnswer, Answer: a.answer(ctx, q, out)})
+	ans := a.answer(ctx, q, out)
+	a.remember(q, ans)
+	emit(Event{Type: EventAnswer, Answer: ans})
 	return nil
 }
 
@@ -82,9 +91,9 @@ func (a *Guide) answer(ctx context.Context, q Question, out output) *Answer {
 	}
 	ans := &Answer{Kind: Kind(out.Kind), Text: claimsText(out.Claims), Refs: refs}
 	if ans.Kind == KindGuide {
-		return a.guide(q, out.Target, ans)
+		ans = a.guide(q, out.Target, ans)
 	}
-	return ans
+	return a.withNotices(ans)
 }
 
 // verify checks that there is at least one claim, that every claim has references and that every

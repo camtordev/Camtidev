@@ -30,7 +30,10 @@ Rules:
    shortest_path (id of the target), field_detail (id), screen_status (id), element_locators (id).
    To call one, reply with kind "tool" and "tool".
 6. Write the claims in the language of the question, naming interface elements with their exact
-   labels as shown on screen.`
+   labels as shown on screen, even when they are in another language.
+7. <history> holds the previous questions of this user and the answers given, as JSON data. Use it
+   only to understand a follow-up question; facts still need refs from <app_data> or <tool_result>.
+   If a follow-up is unclear without history, reply with kind "unknown".`
 
 // outputSchema is the structured output of every LLM call of the agent. Claims may lack refs in
 // the schema on purpose: the agent itself rejects them and abstains (CA-AGE-04.1).
@@ -80,6 +83,7 @@ type claim struct {
 // Request returns the first LLM request of a question: the instructions, and the question and the
 // application data as delimited JSON. Tests use it to record the answers of the fake provider.
 func (a *Guide) Request(q Question) (llm.Request, error) {
+	a = a.forQuestion(q)
 	text := strings.TrimSpace(q.Text)
 	if text == "" {
 		return llm.Request{}, ErrEmptyQuestion
@@ -97,8 +101,15 @@ func (a *Guide) Request(q Question) (llm.Request, error) {
 		return llm.Request{}, fmt.Errorf("agent: encode data: %w", err)
 	}
 	user := "<question>\n" + string(question) + "\n</question>\n<app_data>\n" + string(data) + "\n</app_data>"
+	if past := a.hist.get(q.Session); len(past) > 0 {
+		hist, err := json.Marshal(past)
+		if err != nil {
+			return llm.Request{}, fmt.Errorf("agent: encode history: %w", err)
+		}
+		user = "<history>\n" + string(hist) + "\n</history>\n" + user
+	}
 	return llm.Request{
-		Stage: Stage, Tier: llm.TierStrong, System: systemPrompt, Schema: []byte(outputSchema),
+		Stage: Stage, Session: q.Session, Tier: llm.TierStrong, System: systemPrompt, Schema: []byte(outputSchema),
 		Messages: []llm.Message{{Role: llm.RoleUser, Content: user}},
 	}, nil
 }

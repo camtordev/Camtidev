@@ -68,7 +68,8 @@ func TestREV_ReviewStagePublishes(t *testing.T) {
 	}
 	blocked, err := model.ReadBlocked(context.Background(), pubDir)
 	require.NoError(t, err)
-	assert.Equal(t, []model.BlockedRoute{{Route: "/users", Method: "GET"}}, blocked)
+	assert.Equal(t, []model.BlockedRoute{{Route: "/users", Method: "GET", Title: "Usuarios"}}, blocked,
+		"the title lets the agent recognise questions about the hidden screen (CA-AGE-05.1)")
 	idx, err := model.ReadEvidenceIndex(context.Background(), pubDir)
 	require.NoError(t, err)
 	require.NoError(t, model.VerifyEvidence(context.Background(), pub, model.Resources{

@@ -52,7 +52,20 @@
         "model": {"type": "string", "minLength": 1},
         "fast_model": {"type": "string", "minLength": 1},
         "base_url": {"type": "string", "pattern": "^https?://"},
-        "api_key_env": {"type": "string", "pattern": "^[A-Z_][A-Z0-9_]*$"}
+        "api_key_env": {"type": "string", "pattern": "^[A-Z_][A-Z0-9_]*$"},
+        "prices": {
+          "description": "USD per million tokens by model, for the estimated cost of the agent calls.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["input_per_million", "output_per_million"],
+            "additionalProperties": false,
+            "properties": {
+              "input_per_million": {"type": "number", "minimum": 0},
+              "output_per_million": {"type": "number", "minimum": 0}
+            }
+          }
+        }
       }
     }
   }
