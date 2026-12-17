@@ -15,8 +15,20 @@ type Adapter struct {
 	Maps map[string]map[string]string `yaml:"maps"`
 	// Queries are the tree-sitter queries with how to turn their matches into facts.
 	Queries []Query `yaml:"queries"`
+	// Introspection, when present, is how the running framework lists its routes (HU-ANA-02).
+	Introspection *Introspection `yaml:"introspection"`
 	// Origin is OriginEmbedded or OriginUser; the loader fills it.
 	Origin string `yaml:"-"`
+}
+
+// Introspection is the command of the running framework that lists its routes, and the parser of its output.
+type Introspection struct {
+	// Command runs in the container of the component, such as ["php", "artisan", "route:list", "--json"].
+	Command []string `yaml:"command"`
+	// Endpoint is an HTTP path that lists the routes; no parser reads one yet.
+	Endpoint string `yaml:"endpoint"`
+	// Parser names the reader of the output, such as laravel-routes.
+	Parser string `yaml:"parser"`
 }
 
 // Query is one tree-sitter query of an adapter.

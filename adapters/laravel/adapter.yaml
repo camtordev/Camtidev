@@ -14,6 +14,10 @@ maps:
     in: enum
     regex: pattern
     "*": custom
+# The running framework lists its routes (HU-ANA-02).
+introspection:
+  command: ["php", "artisan", "route:list", "--json"]
+  parser: laravel-routes
 queries:
   - id: routes
     file: routes.scm

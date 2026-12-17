@@ -8,6 +8,8 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/camtordev/bunji/internal/analysis"
+	"github.com/camtordev/bunji/internal/analysis/introspect"
 	"github.com/camtordev/bunji/internal/explore"
 	"github.com/camtordev/bunji/internal/ingest"
 	"github.com/camtordev/bunji/internal/model"
@@ -18,17 +20,29 @@ import (
 const modelStageName = "model"
 
 // modelStage reconciles the claims of the sources into the model and saves it as canonical JSON,
-// with the evidence folder and its index next to it. In the reduced MVP the only source is the
-// exploration.
-type modelStage struct{}
+// with the evidence folder and its index next to it. The sources are the exploration and, when their stages
+// ran, the static analysis and the introspection of the running system (HU-ANA-02).
+type modelStage struct {
+	// static adds the facts of analysis/facts.json.
+	static bool
+	// introspect adds introspect/facts.json and its evidence.
+	introspect bool
+}
 
 var _ pipeline.Stage = modelStage{}
 
 func (modelStage) Name() string { return modelStageName }
 
-func (modelStage) Inputs() []pipeline.ArtifactRef {
-	return []pipeline.ArtifactRef{ingest.SourceArtifact(), explore.InputArtifact(), explore.EvidenceArtifact(),
+func (s modelStage) Inputs() []pipeline.ArtifactRef {
+	in := []pipeline.ArtifactRef{ingest.SourceArtifact(), explore.InputArtifact(), explore.EvidenceArtifact(),
 		explore.IndexArtifact()}
+	if s.static {
+		in = append(in, analysis.FactsArtifact())
+	}
+	if s.introspect {
+		in = append(in, introspect.FactsArtifact(), introspect.EvidenceArtifact())
+	}
+	return in
 }
 
 func (modelStage) Outputs() []pipeline.ArtifactRef {
@@ -40,14 +54,10 @@ func (modelStage) Outputs() []pipeline.ArtifactRef {
 }
 
 // Run builds the model, saves it, copies the evidence and checks that every evidence resolves.
-func (modelStage) Run(ctx context.Context, env pipeline.StageEnv) error {
-	data, err := os.ReadFile(env.InputPath(explore.InputArtifact()))
+func (s modelStage) Run(ctx context.Context, env pipeline.StageEnv) error {
+	in, err := s.input(env)
 	if err != nil {
-		return fmt.Errorf("cli: read model input: %w", err)
-	}
-	var in model.Input
-	if err := json.Unmarshal(data, &in); err != nil {
-		return fmt.Errorf("cli: decode model input: %w", err)
+		return err
 	}
 	builder, err := model.NewBuilder()
 	if err != nil {
@@ -68,6 +78,11 @@ func (modelStage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	if err := copyTree(env.InputPath(explore.EvidenceArtifact()), evidence); err != nil {
 		return err
 	}
+	if s.introspect {
+		if err := copyTree(env.InputPath(introspect.EvidenceArtifact()), evidence); err != nil {
+			return err
+		}
+	}
 	idx, err := model.ReadEvidenceIndex(ctx, filepath.Dir(env.InputPath(explore.IndexArtifact())))
 	if err != nil {
 		return err
@@ -79,6 +94,36 @@ func (modelStage) Run(ctx context.Context, env pipeline.StageEnv) error {
 		"facts", len(m.Facts))
 	return model.VerifyEvidence(ctx, m, model.Resources{SourceDir: env.InputPath(ingest.SourceArtifact()),
 		EvidenceDir: evidence, Index: idx})
+}
+
+// input is the input of the exploration with the claims of the static analysis and the introspection.
+func (s modelStage) input(env pipeline.StageEnv) (model.Input, error) {
+	var in model.Input
+	data, err := os.ReadFile(env.InputPath(explore.InputArtifact()))
+	if err != nil {
+		return in, fmt.Errorf("cli: read model input: %w", err)
+	}
+	if err := json.Unmarshal(data, &in); err != nil {
+		return in, fmt.Errorf("cli: decode model input: %w", err)
+	}
+	var files []string
+	if s.static {
+		files = append(files, env.InputPath(analysis.FactsArtifact()))
+	}
+	if s.introspect {
+		files = append(files, env.InputPath(introspect.FactsArtifact()))
+	}
+	for _, f := range files {
+		facts, err := analysis.ReadFacts(f)
+		if err != nil {
+			return in, err
+		}
+		claims, skipped := analysis.ToModel(facts, &in.Entities)
+		in.Claims = append(in.Claims, claims...)
+		env.Logger.Info("facts added to the model", "file", filepath.Base(filepath.Dir(f))+"/"+filepath.Base(f),
+			"claims", len(claims), "skipped", skipped)
+	}
+	return in, nil
 }
 
 // copyTree copies the regular files of src into dst.

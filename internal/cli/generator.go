@@ -12,6 +12,7 @@ import (
 	"github.com/camtordev/bunji/internal/analysis/adapter"
 
 	"github.com/camtordev/bunji/internal/analysis"
+	"github.com/camtordev/bunji/internal/analysis/introspect"
 	"github.com/camtordev/bunji/internal/analysis/llmextract"
 	"github.com/camtordev/bunji/internal/analysis/openapi"
 	"github.com/camtordev/bunji/internal/analysis/stack"
@@ -101,6 +102,8 @@ type GeneratorDeps struct {
 // the run ends.
 type LocalGenerator struct {
 	deps GeneratorDeps
+	// adapters are the loaded adapters, for the introspection of the running system.
+	adapters []adapter.Adapter
 }
 
 var _ Generator = (*LocalGenerator)(nil)
@@ -140,7 +143,7 @@ func NewGenerator(deps GeneratorDeps) *LocalGenerator {
 			return telemetry.NewLogger(w, telemetry.LoggerOptions{}).Handler()
 		}
 	}
-	return &LocalGenerator{deps: deps}
+	return &LocalGenerator{deps: deps, adapters: rules.Adapters}
 }
 
 // Generate identifies the source, opens the workspace of its key and runs the pipeline there. The
@@ -202,10 +205,15 @@ func (g *LocalGenerator) stages(req GenerateRequest, src ingest.Source, id inges
 	stages = append(stages, seed.NewStage(g.deps.Seeder, seed.StageOptions{
 		Commands: req.Config.Seed.Commands, Roles: seedRoles(req.Config.Roles), Asker: req.Asker,
 	}))
+	static := g.deps.Detector != nil
+	if static {
+		stages = append(stages, introspect.NewStage(introspect.StageOptions{Adapters: g.adapters}))
+	}
 	if g.deps.Launcher != nil {
 		stages = append(stages, explore.NewStage(explore.StageOptions{Launcher: g.deps.Launcher,
 			Exclude: req.Config.ExcludePaths, Limits: exploreLimits(req.Config.Explore),
-			Granularity: explore.Granularity(req.Config.Explore.Granularity), LLM: g.deps.LLM}), modelStage{})
+			Granularity: explore.Granularity(req.Config.Explore.Granularity), LLM: g.deps.LLM}),
+			modelStage{static: static, introspect: static})
 	}
 	return stages, exec
 }

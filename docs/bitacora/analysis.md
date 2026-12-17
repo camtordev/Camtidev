@@ -1,6 +1,6 @@
 # Módulo `analysis`
 
-Análisis estático del proyecto. Por ahora solo HU-ANA-01 (detección de stack); HU-ANA-02 a 06 siguen en H4.
+Análisis estático del proyecto (HU-ANA-01, 03 a 06) e introspección de rutas en ejecución (HU-ANA-02).
 
 ## HU-ANA-01 · Detección de stack
 
@@ -175,3 +175,41 @@ Pruebas: T-ANA-06.2 y 06.3 (U) pasan; T-ANA-06.1 (I) pasa en lo posible y queda 
 ## Problemas
 
 - BL-004: F-UNK es Ruby y no hay gramática de Ruby (dependencia fuera del stack).
+
+# HU-ANA-02 · Introspección de rutas en ejecución
+
+Pruebas: T-ANA-02.1, 02.2 y 02.3 son I y quedan **sin correr**: F-LAR y F-RS no se construyen en la sesión (BL-001,
+BL-005). Se cubren con U usando un `Exec` falso, todas pasan. Detalle en `pruebas/HU-ANA-02.json`.
+
+## Paquetes y archivos
+
+- `adapter.Introspection` (`command`, `endpoint`, `parser`) en `adapter.yaml`; Laravel declara
+  `php artisan route:list --json` con el parser `laravel-routes`.
+- `internal/analysis/introspect`: `Introspector.Run` ejecuta el comando en el contenedor de cada componente cuyo
+  framework lo declara (`Exec`, que cumple `*execution.System`), `ParseLaravelRoutes` lee la salida y cada ruta da
+  hechos con origen `introspection`: `route` (controlador@método, sin espacio de nombres, como lo nombra el análisis
+  estático), `route.name` y `route.middlewares` (lista separada por coma). La salida se guarda una ruta por línea en
+  `evidence/introspection/<componente>-routes.json`; la evidencia de cada hecho es esa línea con su sha256.
+- Etapa `introspect` (después de `seed`, antes de `explore`, solo si corrió el análisis): entradas `execution/system.json`
+  y `recipe.yml`; salidas `introspect/facts.json`, `report.json` (origen, rutas y error por componente) y `evidence/`.
+- `analysis.ToModel`: convierte los hechos `route:<MÉTODO> <uri>` en afirmaciones sobre pantallas. La URI se normaliza
+  como la exploración (`/` inicial, cada parámetro `{x}` pasa a `{id}`); una ruta sin pantalla explorada crea una
+  pantalla oculta (`hidden`) para que el dev decida en la revisión.
+- La etapa `model` ahora suma `analysis/facts.json` e `introspect/facts.json` y copia la evidencia de la introspección.
+
+## Decisiones
+
+- Una entrada de `route:list` es una ruta: su método es el primero que no sea `HEAD` (`PUT|PATCH` queda `PUT`), para
+  que el número de rutas del modelo coincida con la salida.
+- Los middlewares de la introspección van en `route.middlewares` (lista) y no en `route.middleware` (uno por hecho del
+  análisis estático), para no crear discrepancias falsas entre ambos orígenes.
+- Fallo del comando o de su salida: advertencia en el log de la etapa, error en `report.json`, la etapa termina bien y
+  quedan las rutas estáticas (CA-ANA-02.3).
+
+## Limitaciones
+
+- No hay parser de endpoints (`/actuator/mappings` de Spring): Spring queda con rutas estáticas, como pide T-ANA-02.2.
+- Solo los hechos de rutas llegan al modelo; los demás hechos estáticos (campos, reglas) todavía no tienen entidad y se
+  cuentan como omitidos en el log de la etapa `model`.
+- Una pantalla creada solo por análisis o introspección queda con `tech_status: ok` porque el enum no tiene un valor de
+  "no observada"; su visibilidad es `hidden`.
