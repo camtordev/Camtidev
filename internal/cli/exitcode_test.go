@@ -77,7 +77,7 @@ func TestRunExitCodes(t *testing.T) {
 }
 
 func TestNotImplementedCommands(t *testing.T) {
-	for _, name := range []string{"init", "generate", "package"} {
+	for _, name := range []string{"init", "generate"} {
 		t.Run("T-CLI-05.2-U "+name, func(t *testing.T) {
 			h := newHarness(t)
 			assert.Equal(t, cli.ExitUsage, h.run(name))

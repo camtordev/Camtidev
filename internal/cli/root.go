@@ -34,11 +34,11 @@ func (a *App) newRoot(lang string) *cobra.Command {
 		return usageError(keyErrorUsage, err, err.Error())
 	})
 	// Commands without behavior yet.
-	for _, name := range []string{"init", "package"} {
+	for _, name := range []string{"init"} {
 		root.AddCommand(a.stubCommand(lang, name))
 	}
 	root.AddCommand(a.generateCommand(lang), a.statusCommand(lang), a.costCommand(lang), a.adaptersCommand(lang),
-		a.reviewCommand(lang))
+		a.reviewCommand(lang), a.packageCommand(lang), a.deployCommand(lang))
 	a.localizeHelp(root, lang)
 	return root
 }

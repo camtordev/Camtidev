@@ -1,0 +1,5 @@
+[
+  {"id": "T-EMP-02.1", "ca": "CA-EMP-02.1", "tipo": "A", "resultado": "no ejecutada", "duracion_ms": 0, "evidencia": "Necesita el paquete de F-LAR (BL-001). Variante I con Docker real: internal/pack TestEMP02_DeployAPackageWithDocker (un solo Deploy levanta db, web y bunji-replica; la réplica muestra la página del sistema empaquetado)."},
+  {"id": "T-EMP-02.2", "ca": "CA-EMP-02.2", "tipo": "A", "resultado": "no ejecutada", "duracion_ms": 0, "evidencia": "Igual que T-EMP-02.1. En la variante I: compose up --wait con healthcheck; /__bunji/health responde 200 y se imprime el enlace con token."},
+  {"id": "T-EMP-02.3", "ca": "CA-EMP-02.3", "tipo": "I", "resultado": "pasa", "duracion_ms": 0, "evidencia": "internal/pack TestEMP02_3_BusyPort (Docker real: puerto ocupado, error que nombra bunji-replica y el puerto, nada levantado, logs/<versión>/deploy.log). Fallo de salud: TestDeployFailureNamesTheServiceAndKeepsItsLogs (U)."}
+]

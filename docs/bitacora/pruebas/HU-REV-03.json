@@ -1,4 +1,4 @@
 [
   {"id": "T-REV-03.1", "ca": "CA-REV-03.1", "tipo": "I", "resultado": "no ejecutada", "duracion_ms": 0, "evidencia": "Requiere generar F-INC (BL-005). Cubierto en U: internal/review TestREV03_1_PendingListsEveryKind (pantalla con error, inaccesible, discrepancia, integración no disponible, edición marcada, decisión huérfana); internal/cli TestREV_ReviewStagePublishes (pendientes de explore y execution en review/pending.json) y TestREV03_ReviewCommandListsPending (bunji review --json)."},
-  {"id": "T-REV-03.2", "ca": "CA-REV-03.2", "tipo": "I", "resultado": "no ejecutada", "duracion_ms": 0, "evidencia": "Depende de bunji package (HU-EMP) y de generar F-LAR (BL-001). En U: internal/review TestREV03_2_EverythingDecided (con todo decidido no quedan pendientes sin decidir)."}
+  {"id": "T-REV-03.2", "ca": "CA-REV-03.2", "tipo": "I", "resultado": "no ejecutada", "duracion_ms": 0, "evidencia": "La variante I necesita generar F-LAR (BL-001). bunji package avisa con el número de pendientes sin decidir y empaqueta igual: internal/cli TestPackageCommandWarnsAboutUndecidedItems (U); internal/review TestREV03_2_EverythingDecided."}
 ]

@@ -8,22 +8,43 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"path/filepath"
 	"time"
 
 	"github.com/camtordev/bunji/internal/agent"
 	"github.com/camtordev/bunji/internal/i18n"
 	"github.com/camtordev/bunji/internal/llm"
+	"github.com/camtordev/bunji/internal/manifest"
 	"github.com/camtordev/bunji/internal/model"
 	"github.com/camtordev/bunji/internal/replica"
 )
 
 // serveOptions are the flags of serve.
 type serveOptions struct {
-	model, upstream, listen, config string
+	model, upstream, listen, config, pkg string
+}
+
+// modelDir returns the model folder: --model, or the model folder of --package once its manifest is
+// verified, so an altered package does not start (CA-EMP-01.3).
+func (o serveOptions) modelDir() (string, error) {
+	if o.pkg == "" {
+		if o.model == "" {
+			return "", errors.New("one of --model or --package is required")
+		}
+		return o.model, nil
+	}
+	if _, err := manifest.Verify(o.pkg); err != nil {
+		return "", err
+	}
+	return filepath.Join(o.pkg, "model"), nil
 }
 
 // serve wires the replica: configuration, model, state database, agent and HTTP server.
 func serve(ctx context.Context, opts serveOptions, tr *i18n.Catalog, e env, logger *slog.Logger) error {
+	modelDir, err := opts.modelDir()
+	if err != nil {
+		return err
+	}
 	cfg, err := replica.LoadConfig(opts.config)
 	if err != nil {
 		return err
@@ -32,15 +53,7 @@ func serve(ctx context.Context, opts serveOptions, tr *i18n.Catalog, e env, logg
 	if err != nil || (up.Scheme != "http" && up.Scheme != "https") || up.Host == "" {
 		return fmt.Errorf("invalid --upstream %q: want an http or https URL", opts.upstream)
 	}
-	store, err := model.NewStore()
-	if err != nil {
-		return err
-	}
-	m, err := store.Load(ctx, opts.model)
-	if err != nil {
-		return err
-	}
-	blocked, err := model.ReadBlocked(ctx, opts.model)
+	m, blocked, err := loadPublished(ctx, modelDir)
 	if err != nil {
 		return err
 	}
@@ -73,6 +86,23 @@ func serve(ctx context.Context, opts serveOptions, tr *i18n.Catalog, e env, logg
 		e.ready(ln.Addr().String())
 	}
 	return replica.Serve(ctx, httpSrv, func() error { return httpSrv.Serve(ln) })
+}
+
+// loadPublished reads the published model and the routes the review blocked.
+func loadPublished(ctx context.Context, dir string) (*model.Model, []model.BlockedRoute, error) {
+	store, err := model.NewStore()
+	if err != nil {
+		return nil, nil, err
+	}
+	m, err := store.Load(ctx, dir)
+	if err != nil {
+		return nil, nil, err
+	}
+	blocked, err := model.ReadBlocked(ctx, dir)
+	if err != nil {
+		return nil, nil, err
+	}
+	return m, blocked, nil
 }
 
 // newAgent builds the agent over the LLM of the configuration. Without an LLM section or without

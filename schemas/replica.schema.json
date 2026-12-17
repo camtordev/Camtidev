@@ -9,7 +9,20 @@
   "properties": {
     "version": {"const": 1},
     "language": {"enum": ["es", "en"]},
-    "public_url": {"type": "string", "pattern": "^https?://", "description": "Base URL of the replica, used to print the access links."},
+    "public_url": {"type": "string", "pattern": "^https?://", "description": "Base URL of the replica, used to print the access links. Its path, such as /demo, is the base path the replica serves under (HU-EMP-04)."},
+    "port": {"type": "integer", "minimum": 1, "maximum": 65535, "description": "Host port of the deployment (HU-EMP-04)."},
+    "max_sessions": {"type": "integer", "minimum": 1, "description": "Maximum simultaneous sessions; the next client waits (HU-REP-05)."},
+    "idle_timeout": {"type": "string", "pattern": "^[0-9]+(s|m|h)$", "description": "Inactivity after which a session ends, such as 30m (HU-REP-06)."},
+    "agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Limits of the agent (HU-EMP-04).",
+      "properties": {
+        "questions_per_session": {"type": "integer", "minimum": 1},
+        "questions_per_day": {"type": "integer", "minimum": 1}
+      }
+    },
+    "gvisor": {"type": "boolean", "description": "Run the session containers with the runsc runtime (HU-REP-11)."},
     "state_db": {"type": "string", "minLength": 1, "description": "SQLite file with tokens, revocations and sessions; relative to this file."},
     "role": {"type": "string", "minLength": 1, "description": "Role the agent guides with. The reduced MVP has one shared session."},
     "access": {

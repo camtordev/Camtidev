@@ -6,6 +6,7 @@ import (
 	"io"
 	"log/slog"
 	"os"
+	"os/exec"
 	"os/signal"
 	"path/filepath"
 	"syscall"
@@ -17,6 +18,7 @@ import (
 	"github.com/camtordev/bunji/internal/i18n"
 	"github.com/camtordev/bunji/internal/ingest"
 	"github.com/camtordev/bunji/internal/llm"
+	"github.com/camtordev/bunji/internal/pack"
 	"github.com/camtordev/bunji/internal/seed"
 	"github.com/camtordev/bunji/internal/telemetry"
 )
@@ -26,6 +28,9 @@ const defaultLang = "es"
 
 // toolVersion is the bunji version; it is part of every analysis key (HU-ING-03).
 const toolVersion = "0.1.0-dev"
+
+// replicaImage is the local image of bunji-replica that bunji package uses; it is built when missing.
+const replicaImage = "bunji-replica:" + toolVersion
 
 func main() {
 	os.Exit(int(run(os.Args[1:], os.Stdout, os.Stderr)))
@@ -52,6 +57,7 @@ func run(args []string, stdout, stderr io.Writer) cli.ExitCode {
 		AdaptersDir: cli.UserAdaptersDir(), Logger: logger,
 		Runner: execution.New(execution.Deps{Logger: logger}), Seeder: seed.New(seed.Deps{Logger: logger}),
 		Launcher: chrome.ContainerLauncher{}})
+	docker := pack.ExecDocker{}
 	app := cli.New(cli.Deps{
 		Out:         stdout,
 		Err:         stderr,
@@ -66,7 +72,12 @@ func run(args []string, stdout, stderr io.Writer) cli.ExitCode {
 		Status:      cli.WorkspaceStatus{CacheDir: os.UserCacheDir},
 		Cost:        cli.WorkspaceCost{CacheDir: os.UserCacheDir},
 		Review:      cli.WorkspaceReview{CacheDir: os.UserCacheDir},
-		Interactive: isTerminal(stderr),
+		Packager: cli.WorkspacePackager{CacheDir: os.UserCacheDir, ToolVersion: toolVersion, Docker: docker,
+			EnsureReplica: func(ctx context.Context, ref string) error {
+				return docker.EnsureReplica(ctx, ref, findReplicaBinary)
+			}},
+		ReplicaImage: replicaImage,
+		Interactive:  isTerminal(stderr),
 	})
 	return app.Run(ctx, args)
 }
@@ -90,4 +101,19 @@ func scratchRoot() string {
 		return ""
 	}
 	return filepath.Join(base, "bunji-scratch")
+}
+
+// findReplicaBinary looks for bunji-replica next to bunji, then in PATH, to build its image.
+func findReplicaBinary() (string, error) {
+	if self, err := os.Executable(); err == nil {
+		candidate := filepath.Join(filepath.Dir(self), "bunji-replica")
+		if info, err := os.Stat(candidate); err == nil && !info.IsDir() {
+			return candidate, nil
+		}
+	}
+	path, err := exec.LookPath("bunji-replica")
+	if err != nil {
+		return "", fmt.Errorf("bunji-replica: %w", err)
+	}
+	return path, nil
 }

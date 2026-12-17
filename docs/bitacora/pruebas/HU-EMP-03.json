@@ -1,0 +1,5 @@
+[
+  {"id": "T-EMP-03.1", "ca": "CA-EMP-03.1", "tipo": "U", "resultado": "pasa", "duracion_ms": 0, "evidencia": "internal/pack TestEMP03_1_PackageHasNoKey y TestEMP03_1_ComposeHasNoKey: 0 coincidencias de sk-test-SECRETO con la variable puesta en el host."},
+  {"id": "T-EMP-03.2", "ca": "CA-EMP-03.2", "tipo": "A", "resultado": "no ejecutada", "duracion_ms": 0, "evidencia": "Requiere la API key (H10) y F-LAR (BL-001). La key solo entra como variable del contenedor bunji-replica (${VAR:-}); el navegador habla con /__bunji/ask, no con el proveedor."},
+  {"id": "T-EMP-03.3", "ca": "CA-EMP-03.3", "tipo": "A", "resultado": "no ejecutada", "duracion_ms": 0, "evidencia": "Requiere F-LAR (BL-001). La variante I de despliegue corre sin key: la réplica sirve el sistema; el mensaje de agente no disponible está cubierto en internal/replica y cmd/bunji-replica."}
+]

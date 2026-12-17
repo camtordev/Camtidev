@@ -77,6 +77,12 @@ type Deps struct {
 	Cost CostSource
 	// Review is the source of the review command; nil means no run is recorded.
 	Review ReviewSource
+	// Packager makes the package of the last run; nil means no run is recorded.
+	Packager Packager
+	// ReplicaImage is the default local image of bunji-replica for the package command.
+	ReplicaImage string
+	// Deployer starts a package; nil uses Docker on this machine.
+	Deployer Deployer
 	// AdaptersDir is the folder of the adapters the user added; empty means none.
 	AdaptersDir string
 	// Generator runs the generate command; nil leaves generate as a "not implemented" stub.

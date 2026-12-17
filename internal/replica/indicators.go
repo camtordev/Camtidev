@@ -42,7 +42,8 @@ func widgetTexts() []string {
 func (s *Server) pageConfig(path string) pageConfig {
 	lang := s.opts.Config.Language
 	tr := s.deps.Translator
-	cfg := pageConfig{Lang: lang, API: AskPath, Banner: tr.T(lang, "replica.banner"), Texts: map[string]string{}}
+	cfg := pageConfig{Lang: lang, API: s.opts.Config.BasePath() + AskPath, Banner: tr.T(lang, "replica.banner"),
+		Texts: map[string]string{}}
 	for _, k := range widgetTexts() {
 		cfg.Texts[k] = tr.T(lang, k)
 	}

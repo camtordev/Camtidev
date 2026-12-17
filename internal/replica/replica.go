@@ -104,8 +104,22 @@ func New(ctx context.Context, opts Options, deps Deps) (*Server, error) {
 	mux.HandleFunc("POST "+AskPath, s.ask)
 	mux.HandleFunc(PathPrefix, func(w http.ResponseWriter, r *http.Request) { http.NotFound(w, r) })
 	mux.Handle("/", s.blockHidden(pg, s.proxy))
-	s.handler = s.guard.wrap(mux)
+	s.handler = withHealth(underBase(opts.Config.BasePath(), s.guard.wrap(mux)))
 	return s, nil
+}
+
+// HealthPath answers 200 without a token, for the healthcheck of the deployment (HU-EMP-02).
+const HealthPath = PathPrefix + "health"
+
+func withHealth(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == HealthPath {
+			w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+			_, _ = w.Write([]byte("ok\n"))
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
 }
 
 // blockHidden answers 404 with the "not available" page for a GET of a blocked route and passes the rest.

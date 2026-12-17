@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -41,6 +42,34 @@ type Config struct {
 	Role    string    `yaml:"role"`
 	Access  AccessCfg `yaml:"access"`
 	LLM     *LLMCfg   `yaml:"llm"`
+	// Port is the host port of the deployment (HU-EMP-04); bunji deploy publishes the replica on it.
+	Port int `yaml:"port"`
+	// MaxSessions is the maximum of simultaneous sessions; 0 means no limit (HU-REP-05).
+	MaxSessions int `yaml:"max_sessions"`
+	// IdleTimeout ends a session after this inactivity, such as "30m" (HU-REP-06).
+	IdleTimeout string `yaml:"idle_timeout"`
+	// Agent limits the questions to the agent (HU-EMP-04).
+	Agent AgentCfg `yaml:"agent"`
+	// GVisor runs the session containers with runsc (HU-REP-11).
+	GVisor bool `yaml:"gvisor"`
+}
+
+// AgentCfg limits the questions to the agent; 0 means no limit.
+type AgentCfg struct {
+	QuestionsPerSession int `yaml:"questions_per_session"`
+	QuestionsPerDay     int `yaml:"questions_per_day"`
+}
+
+// DefaultPort is the host port of a deployment without port.
+const DefaultPort = 8080
+
+// BasePath returns the path of PublicURL without the trailing slash, such as "/demo"; empty for the root.
+func (c Config) BasePath() string {
+	u, err := url.Parse(c.PublicURL)
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSuffix(u.Path, "/")
 }
 
 // AccessCfg limits the access to the replica (ADR-027).
@@ -122,6 +151,9 @@ func (c Config) withDefaults() Config {
 		}
 	}
 	c.PublicURL = strings.TrimSuffix(c.PublicURL, "/")
+	if c.Port == 0 {
+		c.Port = DefaultPort
+	}
 	return c
 }
 

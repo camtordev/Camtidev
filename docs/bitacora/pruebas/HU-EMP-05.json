@@ -1,0 +1,4 @@
+[
+  {"id": "T-EMP-05.1", "ca": "CA-EMP-05.1", "tipo": "A", "resultado": "no ejecutada", "duracion_ms": 0, "evidencia": "Necesita F-LAR (BL-001). Variante I con Docker real: internal/pack TestEMP05_UpgradeAndRollbackWithDocker (v2 reemplaza a v1 en el puerto de deploy.yml); U TestUpgradeKeepsTheConfigurationAndRollbackReturns."},
+  {"id": "T-EMP-05.2", "ca": "CA-EMP-05.2", "tipo": "A", "resultado": "no ejecutada", "duracion_ms": 0, "evidencia": "Igual que T-EMP-05.1: en la variante I el rollback vuelve a v1 y la réplica activa corre esa versión."}
+]

@@ -1,0 +1,5 @@
+[
+  {"id": "T-EMP-04.1", "ca": "CA-EMP-04.1", "tipo": "I", "resultado": "pasa", "duracion_ms": 0, "evidencia": "internal/replica TestEMP04_1_ReplicaUnderBasePath: navegación, redirecciones, cookies y enlaces bajo /demo según public_url."},
+  {"id": "T-EMP-04.2", "ca": "CA-EMP-04.2", "tipo": "I", "resultado": "no ejecutada", "duracion_ms": 0, "evidencia": "max_sessions, idle_timeout y límites del agente se validan en deploy.yml; su efecto depende de HU-REP-05/06 (H8)."},
+  {"id": "T-EMP-04.3", "ca": "CA-EMP-04.3", "tipo": "U", "resultado": "pasa", "duracion_ms": 0, "evidencia": "internal/replica TestEMP04_3_InvalidPortNamesTheField; internal/pack TestDeployRefusesAnInvalidConfiguration (port: abc nombra el campo y no se llama a compose)."}
+]

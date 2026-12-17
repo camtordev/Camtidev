@@ -1,0 +1,5 @@
+[
+  {"id": "T-EMP-01.1", "ca": "CA-EMP-01.1", "tipo": "I", "resultado": "pasa con sistema sintético", "duracion_ms": 0, "evidencia": "internal/pack TestEMP02_DeployAPackageWithDocker y TestPackageHasTheSixComponents: los seis componentes (imágenes del sistema, servidor de réplica, agente, modelo publicado, plantilla de datos, configuración). La variante con F-LAR no corre (BL-001); el sistema empaquetado es Postgres + nginx levantados con Docker real."},
+  {"id": "T-EMP-01.2", "ca": "CA-EMP-01.2", "tipo": "U", "resultado": "pasa", "duracion_ms": 0, "evidencia": "internal/manifest TestEMP01_2_ManifestVersionAndHashes; internal/pack TestPackageHasTheSixComponents (versión <sha12>-<herramienta>, hash por componente)."},
+  {"id": "T-EMP-01.3", "ca": "CA-EMP-01.3", "tipo": "I", "resultado": "pasa", "duracion_ms": 0, "evidencia": "internal/pack TestEMP01_3_AlteredPackageIsRefused (Docker real: un byte del modelo cambiado, despliegue rechazado y ningún contenedor creado); cmd/bunji-replica TestEMP01_3_AlteredPackageDoesNotStart (la réplica tampoco arranca)."}
+]

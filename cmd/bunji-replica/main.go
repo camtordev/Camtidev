@@ -69,7 +69,10 @@ func serveCommand(tr *i18n.Catalog, e env, logger *slog.Logger) *cobra.Command {
 	cmd.Flags().StringVar(&opts.upstream, "upstream", "", "base URL of the running application")
 	cmd.Flags().StringVar(&opts.listen, "listen", "127.0.0.1:8080", "address to listen on")
 	cmd.Flags().StringVar(&opts.config, "config", "", "deployment configuration (replica.yml)")
-	for _, f := range []string{"model", "upstream", "config"} {
+	cmd.Flags().StringVar(&opts.pkg, "package", "",
+		"package folder; its manifest is verified before start (bunji package)")
+	cmd.MarkFlagsMutuallyExclusive("model", "package")
+	for _, f := range []string{"upstream", "config"} {
 		_ = cmd.MarkFlagRequired(f)
 	}
 	return cmd

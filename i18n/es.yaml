@@ -7,6 +7,7 @@ cli.cmd.init.short: Crea la configuración del proyecto en .bunji/
 cli.cmd.generate.short: Genera la réplica del proyecto
 cli.cmd.review.short: Revisa y aprueba lo que verá el cliente
 cli.cmd.package.short: Empaqueta la réplica para desplegarla
+cli.cmd.deploy.short: Despliega un paquete con Docker en esta máquina
 cli.cmd.status.short: Muestra el estado de la última ejecución
 cli.cmd.cost.short: Muestra el consumo de tokens y su costo
 cli.cmd.adapters.short: Lista los adaptadores (reglas por framework) y de dónde vienen
@@ -93,6 +94,17 @@ cli.error.review_invalid: "archivo de decisiones no válido: %s"
 cli.review.header: "Pendientes de revisión: %d (sin decidir: %d)"
 cli.review.written: "Decisiones guardadas en %s. Ejecuta bunji generate para publicarlas."
 cli.review.not_written: "No se escribió nada: agrega --write para guardar las decisiones."
+cli.error.package_method: "solo se pueden empaquetar sistemas construidos con Railpack; este se levantó con el compose del proyecto"
+cli.error.package_not_running: "el sistema de la última ejecución ya no está levantado, así que no se puede volcar su base: ejecuta bunji generate --keep-running y luego bunji package (%s)"
+cli.package.undecided: "Aviso: quedan %d pendientes de revisión sin decidir (bunji review)."
+cli.package.done: "Paquete %s listo en %s"
+cli.flag.package_out: carpeta del paquete (por defecto bunji-<versión>)
+cli.flag.replica_image: imagen local de bunji-replica
+cli.error.deploy_args: "indica un paquete o --rollback <versión>, no ambos"
+cli.error.deploy_failed: "el despliegue falló: %s"
+cli.deploy.done: "Versión %s desplegada en el puerto %d."
+cli.flag.deploy_dir: carpeta del despliegue; guarda deploy.yml y cada versión
+cli.flag.rollback: vuelve a una versión ya desplegada en la carpeta
 cli.flag.review_hide: oculta la pantalla con ese ID
 cli.flag.review_show: muestra la pantalla con ese ID
 cli.flag.review_status: "visibilidad de una pantalla: <id>=visible|warning|in_development|hidden"

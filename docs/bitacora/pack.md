@@ -1,0 +1,71 @@
+# Módulo `pack` y comandos `bunji package` / `bunji deploy` (H7, HU-EMP-01 a 05)
+
+`internal/pack` arma el paquete de la última ejecución y lo despliega con Docker Compose. `internal/manifest`
+(solo importa `model`) escribe y verifica `manifest.json`; `bunji-replica serve --package` lo verifica al arrancar.
+
+## Paquete (`bunji package [ruta] [--out carpeta] [--replica-image imagen]`)
+
+| Archivo | Componente del manifiesto |
+| --- | --- |
+| `images.tar`, `compose.yml`, `files/` | `system-images` (cada servicio fijado por ID de imagen `sha256:…`) |
+| `replica.tar` | `replica-server` y `agent` (el agente corre dentro de `bunji-replica`) |
+| `model/` | `published-model`: el modelo con las decisiones actuales de `.bunji/review.yml` |
+| `data/bunji.sql` o `data/NO-DATABASE.txt` | `data-template` |
+| `deploy.yml`, `recipe.yml` | `configuration` |
+
+Versión: `<12 primeros del SHA>-<versión de bunji>`. El `compose.yml` del paquete sale del compose que generó la
+ejecución (método Railpack): quita nombre de proyecto, puertos, `build` y etiquetas `bunji.run` (para que el barrido
+de ejecuciones no lo borre), fija cada imagen con `pull_policy: never`, monta `data/bunji.sql` en
+`/docker-entrypoint-initdb.d` y agrega `bunji-replica` delante del servicio que publicaba el puerto. La key solo
+aparece como `${ANTHROPIC_API_KEY:-}` (y las demás variables posibles); nunca su valor.
+
+## Despliegue (`bunji deploy <paquete> [--dir carpeta] | --rollback <versión>`)
+
+Carpeta del despliegue: `deploy.yml` (se copia del paquete la primera vez y luego se conserva), `versions/<versión>/`,
+`current`, `logs/<versión>/`. Orden: verificar el manifiesto, validar `deploy.yml` con el esquema (falla antes de
+levantar nada), revisar que el puerto esté libre (solo en el primer despliegue), `docker load` de los dos `.tar`,
+`docker compose up -d --wait`, y `bunji-replica token create` dentro del contenedor para imprimir el enlace. Ante
+un fallo se nombra cada servicio no sano y se guardan sus logs. El proyecto compose es estable por carpeta, así una
+versión nueva reemplaza a la anterior y el rollback vuelve a levantar `versions/<versión>/compose.yml`.
+
+## Pruebas
+
+| Prueba | Tipo | Resultado | Prueba Go |
+| --- | --- | --- | --- |
+| T-EMP-01.1 | I | pasa con sistema sintético (F-LAR: BL-001) | `TestEMP02_DeployAPackageWithDocker`, `TestPackageHasTheSixComponents` |
+| T-EMP-01.2 | U | pasa | `TestEMP01_2_ManifestVersionAndHashes` |
+| T-EMP-01.3 | I | pasa | `TestEMP01_3_AlteredPackageIsRefused`, `TestEMP01_3_AlteredPackageDoesNotStart` |
+| T-EMP-02.1/02.2 | A | no ejecutadas (F-LAR); variante I pasa | `TestEMP02_DeployAPackageWithDocker` |
+| T-EMP-02.3 | I | pasa | `TestEMP02_3_BusyPort` |
+| T-EMP-03.1 | U | pasa | `TestEMP03_1_PackageHasNoKey`, `TestEMP03_1_ComposeHasNoKey` |
+| T-EMP-03.2/03.3 | A | no ejecutadas (key, F-LAR) | — |
+| T-EMP-04.1 | I | pasa | `TestEMP04_1_ReplicaUnderBasePath` |
+| T-EMP-04.2 | I | no ejecutada (depende de HU-REP-05/06) | — |
+| T-EMP-04.3 | U | pasa | `TestEMP04_3_InvalidPortNamesTheField`, `TestDeployRefusesAnInvalidConfiguration` |
+| T-EMP-05.1/05.2 | A | no ejecutadas (F-LAR); variante I pasa | `TestEMP05_UpgradeAndRollbackWithDocker` |
+
+Las pruebas I usan Docker real con imágenes ya fijadas en el repo (Postgres 17, nginx) y construyen la imagen de
+`bunji-replica` desde el código.
+
+## Decisiones y límites del MVP
+
+- **Solo `.tar`, sin registro.** El diseño RP-06 pide publicar en un registro por defecto y `.tar` como opción. Se
+  implementó solo el `.tar` (`images.tar`, `replica.tar`): todo despliega sin red ni credenciales. Publicar en un
+  registro queda pendiente.
+- **Imágenes por ID (`sha256:…`).** Un `docker save`/`load` no conserva los digests de registro; el ID sí, y
+  Compose lo acepta como imagen con `pull_policy: never` (probado).
+- **Solo método Railpack.** Un sistema levantado con el compose del propio proyecto da un error claro: su compose
+  depende de rutas y `build` del repositorio.
+- **Plantilla de datos = volcado SQL al empaquetar.** Requiere que el sistema siga arriba (`bunji generate
+  --keep-running`); si no, el error lo dice. Postgres, MySQL y MariaDB; SQLite u otros motores quedan con la nota
+  `NO-DATABASE.txt` y los datos que traiga la imagen.
+- **Una sesión compartida.** El contenedor por sesión del diseño (HU-REP) no está; el paquete levanta una sola
+  instancia del sistema.
+- **`bunji deploy` es un comando del CLI.** La prueba "máquina limpia con Docker" necesita además el binario
+  `bunji` en esa máquina (un solo archivo estático). No se agregó un script de despliegue sin `bunji`.
+- **Imagen de la réplica.** `bunji package` usa `bunji-replica:<versión>`; si falta, la construye desde el binario
+  `bunji-replica` junto a `bunji` o en el `PATH` (`FROM alpine:3.20`, por `wget` del healthcheck).
+- **Modos de archivo.** Los montajes del paquete conservan los permisos del origen y el volcado queda legible
+  (0644): Postgres y nginx leen como otro usuario.
+- **Mantenimiento de pruebas.** `TestNotImplementedCommands` ya no incluye `package` (ahora existe); el criterio
+  T-CLI-05.2 sigue cubierto con `init` y `generate`.
