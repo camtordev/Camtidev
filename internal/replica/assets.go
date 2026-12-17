@@ -7,7 +7,7 @@ import (
 
 // assets holds the widget bundle written by `go generate ./web/widget/...` (esbuild, ADR-019).
 //
-//go:embed assets/widget.js assets/widget.css
+//go:embed assets/widget.js assets/widget.css assets/session.js
 var assets embed.FS
 
 // widgetCSP is the Content-Security-Policy of every resource of the replica itself: only scripts,

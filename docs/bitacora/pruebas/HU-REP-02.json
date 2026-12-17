@@ -1,0 +1,18 @@
+[
+ {
+  "id": "T-REP-02.1",
+  "ca": "CA-REP-02.1",
+  "tipo": "A",
+  "resultado": "pasa con sistema sintético (I, sin navegador)",
+  "duracion_ms": 0,
+  "evidencia": "internal/pack (-tags integration) TestREP_SessionsWithDocker: A guarda una nota en su base; B no la ve y sí ve la plantilla. sistema sintético con Docker real (F-LAR no se construye, BL-001)."
+ },
+ {
+  "id": "T-REP-02.2",
+  "ca": "CA-REP-02.2",
+  "tipo": "A",
+  "resultado": "pasa con sistema sintético (I, sin navegador)",
+  "duracion_ms": 0,
+  "evidencia": "internal/pack (-tags integration) TestREP_SessionsWithDocker: A y B suben doc.txt con contenido distinto y cada una lee el suyo (cada sesión tiene su contenedor)."
+ }
+]

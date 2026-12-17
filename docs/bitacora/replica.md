@@ -122,3 +122,49 @@ esas sesiones. El cliente inicia sesión en la app con su propio login (ADR-012 
 - T-REP-07.2 queda diferida (F-EXT y simuladores fuera del MVP reducido).
 - Chromium comparte cookies entre puertos del mismo host: en la A la sesión de la app abierta por la
   réplica también vale contra la app directa; la prueba lo tiene en cuenta.
+
+## Sesiones por enlace y Docker restringido (HU-REP-01..06, HU-REP-11), 2026-12-17
+
+### Qué se hizo
+
+- `internal/replica/session.go`, `session_store.go`, `session_http.go`, `assets/session.js`: gestor de
+  sesiones (una por cookie de la réplica), cola con lugar en la fila cuando se llega al máximo
+  (`max_sessions`), cierre por inactividad con reloj inyectado (10 min por defecto), reinicio, cambio de
+  rol, tiempos de preparación en SQLite (`app_sessions.prepare_ms`, -1 mientras no está lista) y página de
+  carga que consulta `/__bunji/session/status`.
+- `session_docker.go`, `docker.go`: backend real. Por sesión: clon de la base (`dbclone`, nombre `s_…`)
+  y contenedor de la app (`bunji-s-<hash>g<n>`) con `cap_drop ALL`, `no-new-privileges`, límites de CPU,
+  memoria y PIDs, en la red interna del sistema (`<proyecto>_sandbox`), sin puertos publicados.
+- `login.go`: inicio de sesión por formulario HTML (con token CSRF) del usuario de prueba del rol; las
+  cookies de la app se entregan al navegador. Si falla, la sesión sigue sin login y se registra.
+- `dockerguard.go` y `bunji-replica docker-guard`: la réplica nunca ve el socket. Cadena:
+  réplica → `bunji-docker-guard` (lista de rutas por método; revisa y **reescribe** el cuerpo de creación,
+  así un campo no revisado no llega a Docker) → `bunji-socket-proxy` (wollomatic/socket-proxy fijado por
+  digest, mismo filtro por expresiones, único servicio con el socket montado en solo lectura) → Docker.
+- `internal/pack/session.go`, `internal/cli/sessions.go`: el paquete agrega guardia, socket-proxy,
+  `session.json` y el perfil `bunji-template` al servicio web (no arranca solo; es la plantilla de
+  sesiones). `bunji deploy` define `BUNJI_PROJECT` y `BUNJI_DOCKER_GID`.
+- Widget: botón «Reiniciar la demostración» y selector «Ver como» (si hay más de un rol).
+- gVisor: con `gvisor: true` la réplica exige `runsc`; si no existe, el despliegue se detiene con mensaje.
+
+### Decisiones
+
+- Sesiones por enlace solo cuando el sistema tiene un componente web y no tiene gateway; si no, se
+  mantiene la sesión compartida del MVP reducido.
+- La plantilla de la base se hace al arrancar `serve`, tras comprobar por TCP que el motor responde
+  (el servidor temporal del init de Postgres solo escucha por socket).
+- La guardia arranca y detiene por nombre (prefijo `bunji-s-`), no por ID.
+- Los contenedores de sesión no los gestiona Compose: la réplica limpia los suyos al arrancar. Un
+  `docker compose down` con sesiones vivas puede fallar al quitar la red; hay que cerrarlas antes.
+
+### Pruebas
+
+- U (`internal/replica`): TestREP01_*, TestREP02_*, TestREP03_*, TestREP04_*, TestREP05_*, TestREP06_*,
+  TestREP10_2_RevokedTokenClosesItsSessions, TestREP11_* (guardia).
+- I con Docker real (`internal/pack`, `-tags integration`): TestREP_SessionsWithDocker (dos visitantes
+  aislados en datos y archivos, rol por defecto con sesión iniciada, contenedor endurecido, sin salida a
+  internet, guardia con 403, socket-proxy sin puertos e inalcanzable, reinicio que borra el clon) y
+  TestREP11_3_GVisorMissingStopsTheDeployment. Sistema sintético: F-LAR no se construye (BL-001).
+- Sin verificar: pruebas A con Chromium y F-LAR (BL-001, BL-005), gVisor con `runsc` instalado (aquí
+  solo hay runc), denegación de la ruta de administrador al cambiar de rol (depende de F-LAR), inicio de
+  sesión de apps que no usan formulario HTML (SPA con JS).

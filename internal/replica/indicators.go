@@ -13,7 +13,16 @@ type pageConfig struct {
 	Banner       string              `json:"banner"`
 	Notice       *screenNotice       `json:"notice,omitempty"`
 	Integrations []integrationNotice `json:"integrations,omitempty"`
-	Texts        map[string]string   `json:"texts"`
+	// Session holds the paths of the reset and the role change when each link has its own session.
+	Session *sessionPaths     `json:"session,omitempty"`
+	Texts   map[string]string `json:"texts"`
+}
+
+// sessionPaths are the endpoints the widget calls to reset the session or change its role (HU-REP-03, 04).
+type sessionPaths struct {
+	Reset string `json:"reset"`
+	Roles string `json:"roles"`
+	Role  string `json:"role"`
 }
 
 // screenNotice is the warning or in-development message of the dev for a screen (CA-REP-07.3).
@@ -36,7 +45,7 @@ const noteKind = "note"
 func widgetTexts() []string {
 	return []string{"widget.close", "widget.done", "widget.error", "widget.minimize", "widget.next",
 		"widget.not_found", "widget.open", "widget.placeholder", "widget.select", "widget.selected",
-		"widget.send", "widget.step", "widget.title"}
+		"widget.send", "widget.step", "widget.title", "widget.reset", "widget.role"}
 }
 
 func (s *Server) pageConfig(path string) pageConfig {
@@ -46,6 +55,12 @@ func (s *Server) pageConfig(path string) pageConfig {
 		Texts: map[string]string{}}
 	for _, k := range widgetTexts() {
 		cfg.Texts[k] = tr.T(lang, k)
+	}
+	if s.deps.Sessions != nil {
+		base := s.opts.Config.BasePath()
+		cfg.Session = &sessionPaths{
+			Reset: base + SessionResetPath, Roles: base + RolesPath, Role: base + SessionRolePath,
+		}
 	}
 	if scr, ok := agent.MatchScreen(s.opts.Model, path); ok {
 		switch scr.Visibility {

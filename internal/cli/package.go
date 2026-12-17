@@ -64,6 +64,8 @@ type WorkspacePackager struct {
 	Docker pack.Docker
 	// EnsureReplica makes sure the replica image exists; nil only checks it.
 	EnsureReplica ReplicaImager
+	// EnsureImage pulls an image the package needs when it is missing, such as the socket proxy; nil only checks it.
+	EnsureImage ReplicaImager
 }
 
 // Package applies the current decisions to the model of the last run and writes the package.
@@ -83,6 +85,11 @@ func (p WorkspacePackager) Package(ctx context.Context, req PackageRequest) (Pac
 	}
 	if p.EnsureReplica != nil {
 		if err := p.EnsureReplica(ctx, src.ReplicaImage); err != nil {
+			return PackageResult{}, err
+		}
+	}
+	if src.Sessions != nil && p.EnsureImage != nil {
+		if err := p.EnsureImage(ctx, src.Sessions.SocketProxyImage); err != nil {
 			return PackageResult{}, err
 		}
 	}
@@ -140,6 +147,7 @@ func (p WorkspacePackager) source(ctx context.Context, ws pipeline.Workspace, re
 		ProjectDir: projectDir(sys.Compose.ProjectDir, sys.Compose.Files[0]),
 		Database:   database(rc), PublishedDir: published, RecipeFile: ws.ArtifactPath(execution.RecipeArtifact()),
 		ReplicaImage: req.ReplicaImage, Deploy: defaultDeploy(req.Lang, cfg.LLM), KeyEnv: keyEnv(cfg.LLM),
+		Sessions: sessions(rc, cfg),
 	}, undecided, nil
 }
 

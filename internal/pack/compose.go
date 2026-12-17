@@ -60,6 +60,12 @@ type RenderInput struct {
 	ReplicaImage string
 	// KeyEnv are the variables that may hold the key of the LLM; they pass from the host, never with a value.
 	KeyEnv []string
+	// DatabaseEngine is the engine of Database (postgresql or mysql).
+	DatabaseEngine string
+	// Sessions, when set, gives each link its own container and database; SocketProxyImage is then the image
+	// of wollomatic/socket-proxy, pinned by ID.
+	Sessions         *Sessions
+	SocketProxyImage string
 }
 
 // Render returns compose.yml of the package: the services of the run with pinned images, no host ports and no
@@ -97,6 +103,11 @@ func Render(in RenderInput) ([]byte, error) {
 		return nil, fmt.Errorf("%w: a service is already called %s", ErrCompose, ReplicaService)
 	}
 	services[ReplicaService] = replicaService(in, services)
+	if in.Sessions != nil {
+		if err := withSessions(doc, services, in); err != nil {
+			return nil, err
+		}
+	}
 	out, err := yaml.Marshal(doc)
 	if err != nil {
 		return nil, fmt.Errorf("pack: encode compose: %w", err)

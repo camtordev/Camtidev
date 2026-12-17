@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 
-import { ask, type AgentEvent, type Answer, type Selection } from "./api";
+import { ask, changeRole, listRoles, resetSession, type AgentEvent, type Answer, type Roles, type Selection } from "./api";
 import { fmt, type PageConfig } from "./config";
 import { Highlighter, loadGuide, saveGuide, type GuideState } from "./guide";
 import { describe } from "./locate";
@@ -34,6 +34,7 @@ export function App({ cfg, host }: Props) {
   const [current, setCurrent] = useState("");
   const [missing, setMissing] = useState("");
   const [integration, setIntegration] = useState("");
+  const [roles, setRoles] = useState<Roles | null>(null);
   const hl = useMemo(() => new Highlighter(document, host, { done: t("widget.done") }), []);
   const timer = useRef<number | undefined>(undefined);
   const input = useRef<HTMLInputElement>(null);
@@ -127,6 +128,38 @@ export function App({ cfg, host }: Props) {
     document.addEventListener("click", pick, { capture: true, once: true });
   };
 
+  useEffect(() => {
+    if (cfg.session) {
+      listRoles(cfg.session.roles).then(setRoles).catch(() => setRoles(null));
+    }
+  }, []);
+
+  const home = () => window.location.assign(cfg.api.slice(0, cfg.api.indexOf("/__bunji/")) + "/");
+
+  const reset = async () => {
+    if (!cfg.session) {
+      return;
+    }
+    try {
+      await resetSession(cfg.session.reset);
+      home();
+    } catch {
+      setMessages((m) => [...m, { from: "agent", text: t("widget.error"), kind: "error" }]);
+    }
+  };
+
+  const pickRole = async (role: string) => {
+    if (!cfg.session) {
+      return;
+    }
+    try {
+      await changeRole(cfg.session.role, role);
+      home();
+    } catch {
+      setMessages((m) => [...m, { from: "agent", text: t("widget.error"), kind: "error" }]);
+    }
+  };
+
   return (
     <div class="ctd-root" lang={cfg.lang}>
       <div class="ctd-banner" role="status" data-ctd="banner">
@@ -154,6 +187,23 @@ export function App({ cfg, host }: Props) {
         <section class="ctd-panel" aria-label={t("widget.title")} data-ctd="panel">
           <header class="ctd-head">
             <h2>{t("widget.title")}</h2>
+            {roles && roles.roles.length > 1 && (
+              <label class="ctd-role">
+                {t("widget.role")}{" "}
+                <select data-ctd="role" value={roles.role} onChange={(e) => pickRole((e.target as HTMLSelectElement).value)}>
+                  {roles.roles.map((r) => (
+                    <option key={r} value={r}>
+                      {r}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {cfg.session && (
+              <button type="button" class="ctd-reset" data-ctd="reset" onClick={reset}>
+                {t("widget.reset")}
+              </button>
+            )}
             <button type="button" class="ctd-x" data-ctd="minimize" aria-label={t("widget.minimize")} onClick={() => toggle(true)}>
               –
             </button>

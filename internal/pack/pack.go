@@ -58,6 +58,8 @@ type Source struct {
 	Deploy []byte
 	// KeyEnv are the variables that may hold the key of the LLM on the server.
 	KeyEnv []string
+	// Sessions, when set, gives each link of the deployment its own container and database (HU-REP-01).
+	Sessions *Sessions
 }
 
 // Docker is what the packager needs from Docker.
@@ -93,6 +95,15 @@ func Package(ctx context.Context, src Source, out string, d Docker) (manifest.Ma
 	if err := writeFile(filepath.Join(out, ComposeFile), composeOut); err != nil {
 		return manifest.Manifest{}, err
 	}
+	if in.Sessions != nil {
+		spec, err := SessionSpec(in)
+		if err != nil {
+			return manifest.Manifest{}, err
+		}
+		if err := writeFile(filepath.Join(out, SessionFile), spec); err != nil {
+			return manifest.Manifest{}, err
+		}
+	}
 	if err := copyContent(src, out); err != nil {
 		return manifest.Manifest{}, err
 	}
@@ -115,9 +126,19 @@ func renderInput(ctx context.Context, src Source, system []byte, d Docker) (Rend
 	if err != nil {
 		return RenderInput{}, err
 	}
-	in := RenderInput{System: system, Images: map[string]string{}, Web: web, WebPort: port, KeyEnv: src.KeyEnv}
+	in := RenderInput{System: system, Images: map[string]string{}, Web: web, WebPort: port, KeyEnv: src.KeyEnv,
+		Sessions: src.Sessions}
 	if src.Database != nil {
 		in.Database = src.Database.Service
+		in.DatabaseEngine = "mysql"
+		if engineFamily(src.Database.Engine) == "postgres" {
+			in.DatabaseEngine = "postgresql"
+		}
+	}
+	if src.Sessions != nil {
+		if in.SocketProxyImage, err = d.ImageID(ctx, src.Sessions.SocketProxyImage); err != nil {
+			return RenderInput{}, fmt.Errorf("pack: image of %s: %w", SocketProxyService, err)
+		}
 	}
 	for _, name := range slices.Sorted(maps.Keys(refs)) {
 		id, err := d.ImageID(ctx, refs[name])
@@ -220,7 +241,11 @@ func saveImages(ctx context.Context, in RenderInput, out string, d Docker) error
 	if err := d.Save(ctx, filepath.Join(out, ImagesFile), ids); err != nil {
 		return fmt.Errorf("pack: save images of the system: %w", err)
 	}
-	if err := d.Save(ctx, filepath.Join(out, ReplicaImagesFile), []string{in.ReplicaImage}); err != nil {
+	replicaImages := []string{in.ReplicaImage}
+	if in.SocketProxyImage != "" {
+		replicaImages = append(replicaImages, in.SocketProxyImage)
+	}
+	if err := d.Save(ctx, filepath.Join(out, ReplicaImagesFile), replicaImages); err != nil {
 		return fmt.Errorf("pack: save image of %s: %w", ReplicaService, err)
 	}
 	return nil
@@ -236,6 +261,11 @@ func packageManifest(src Source, in RenderInput, hasFiles bool) manifest.Manifes
 		images = append(images, manifest.Image{Service: name, Ref: in.Images[name]})
 	}
 	replica := []manifest.Image{{Service: ReplicaService, Ref: in.ReplicaImage}}
+	config := []string{DeployFile, RecipeFile}
+	if in.Sessions != nil {
+		replica = append(replica, manifest.Image{Service: SocketProxyService, Ref: in.SocketProxyImage})
+		config = append(config, SessionFile)
+	}
 	return manifest.Manifest{
 		Version:     manifest.Version(src.ProjectSHA, src.ToolVersion),
 		ToolVersion: src.ToolVersion,
@@ -243,11 +273,11 @@ func packageManifest(src Source, in RenderInput, hasFiles bool) manifest.Manifes
 		Components: []manifest.Component{
 			{Name: manifest.ComponentSystemImages, Paths: system, Images: images},
 			{Name: manifest.ComponentReplica, Paths: []string{ReplicaImagesFile}, Images: replica},
-			{Name: manifest.ComponentAgent, Paths: []string{ReplicaImagesFile}, Images: replica,
+			{Name: manifest.ComponentAgent, Paths: []string{ReplicaImagesFile}, Images: replica[:1],
 				Note: "The agent runs inside the replica server (" + ReplicaService + ")."},
 			{Name: manifest.ComponentModel, Paths: []string{ModelDir}},
 			{Name: manifest.ComponentData, Paths: []string{DataDir}},
-			{Name: manifest.ComponentConfig, Paths: []string{DeployFile, RecipeFile}},
+			{Name: manifest.ComponentConfig, Paths: config},
 		},
 	}
 }

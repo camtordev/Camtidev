@@ -89,3 +89,36 @@ export async function ask(api: string, q: Question, onEvent: (e: AgentEvent) => 
   }
   parseEvents(buffer + "\n\n").events.forEach(onEvent);
 }
+
+// Roles lists the roles of the session and the current one.
+export interface Roles {
+  roles: string[];
+  role: string;
+}
+
+async function post(path: string, body?: unknown): Promise<void> {
+  const resp = await fetch(path, {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (!resp.ok) {
+    throw new Error("request failed: " + resp.status);
+  }
+}
+
+// listRoles returns the roles a session can be viewed as.
+export async function listRoles(path: string): Promise<Roles> {
+  const resp = await fetch(path, { credentials: "same-origin" });
+  if (!resp.ok) {
+    throw new Error("roles failed: " + resp.status);
+  }
+  return (await resp.json()) as Roles;
+}
+
+// resetSession asks for a new session from the template.
+export const resetSession = (path: string) => post(path);
+
+// changeRole logs the session in again with another role.
+export const changeRole = (path: string, role: string) => post(path, { role });

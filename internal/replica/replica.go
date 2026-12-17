@@ -37,7 +37,8 @@ type Translator interface {
 
 // Options configure a Server.
 type Options struct {
-	// Upstream is the base URL of the running application.
+	// Upstream is the base URL of the running application, shared by every client; nil when Deps.Sessions
+	// gives each client its own application.
 	Upstream *url.URL
 	// Config is the deployment configuration.
 	Config Config
@@ -62,6 +63,10 @@ type Deps struct {
 	Clock Clock
 	// Logger is the injected logger; nil discards.
 	Logger *slog.Logger
+	// Sessions gives each client its own container and database (HU-REP-01); nil serves Options.Upstream.
+	Sessions *Manager
+	// OnReset is called with the session ID after a reset, such as to forget the conversation (HU-AGE-09).
+	OnReset func(id string)
 }
 
 // Server is the replica server.
@@ -75,8 +80,10 @@ type Server struct {
 
 // New builds the server. The basic authentication is enabled only with a password.
 func New(ctx context.Context, opts Options, deps Deps) (*Server, error) {
-	if opts.Upstream == nil || opts.Model == nil || deps.Agent == nil || deps.Access == nil || deps.Translator == nil {
-		return nil, fmt.Errorf("%w: upstream, model, agent, access and translator are required", ErrInvalidOptions)
+	if (opts.Upstream == nil) == (deps.Sessions == nil) || opts.Model == nil || deps.Agent == nil ||
+		deps.Access == nil || deps.Translator == nil {
+		return nil, fmt.Errorf("%w: upstream or sessions, model, agent, access and translator are required",
+			ErrInvalidOptions)
 	}
 	if opts.Config.Access.BasicAuth != nil && opts.Password == "" {
 		return nil, fmt.Errorf("%w: basic authentication without password (set %s)", ErrInvalidOptions,
@@ -102,8 +109,9 @@ func New(ctx context.Context, opts Options, deps Deps) (*Server, error) {
 	mux.HandleFunc("GET "+WidgetJSPath, s.serveAsset("widget.js", "text/javascript; charset=utf-8"))
 	mux.HandleFunc("GET "+WidgetCSSPath, s.serveAsset("widget.css", "text/css; charset=utf-8"))
 	mux.HandleFunc("POST "+AskPath, s.ask)
+	s.sessionRoutes(mux, pg)
 	mux.HandleFunc(PathPrefix, func(w http.ResponseWriter, r *http.Request) { http.NotFound(w, r) })
-	mux.Handle("/", s.blockHidden(pg, s.proxy))
+	mux.Handle("/", s.blockHidden(pg, s.toSession(pg, s.proxy)))
 	s.handler = withHealth(underBase(opts.Config.BasePath(), s.guard.wrap(mux)))
 	return s, nil
 }

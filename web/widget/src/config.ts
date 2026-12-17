@@ -11,12 +11,20 @@ export interface IntegrationNotice {
   message: string;
 }
 
+// SessionPaths are present when each link has its own session (HU-REP-03, HU-REP-04).
+export interface SessionPaths {
+  reset: string;
+  roles: string;
+  role: string;
+}
+
 export interface PageConfig {
   lang: string;
   api: string;
   banner: string;
   notice?: Notice;
   integrations?: IntegrationNotice[];
+  session?: SessionPaths;
   texts: Record<string, string>;
 }
 

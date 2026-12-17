@@ -1,0 +1,18 @@
+[
+ {
+  "id": "T-REP-04.1",
+  "ca": "CA-REP-04.1",
+  "tipo": "A",
+  "resultado": "pasa en U (sin F-LAR)",
+  "duracion_ms": 0,
+  "evidencia": "internal/replica TestREP04_RolesAndRoleChange: 2 roles listados. Con Docker real el rol por defecto inicia sesión por formulario (TestREP_SessionsWithDocker). El selector no se probó en navegador."
+ },
+ {
+  "id": "T-REP-04.2",
+  "ca": "CA-REP-04.2",
+  "tipo": "A",
+  "resultado": "pasa en U (parcial)",
+  "duracion_ms": 0,
+  "evidencia": "TestREP04_RolesAndRoleChange: el cambio de rol inicia sesión con el usuario elegido; TestREP04_FormLoginWithCSRF. La denegación de la ruta de administrador depende de la app (F-LAR) y no se verificó."
+ }
+]

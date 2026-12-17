@@ -1,0 +1,34 @@
+[
+ {
+  "id": "T-REP-11.1",
+  "ca": "CA-REP-11.1",
+  "tipo": "I",
+  "resultado": "pasa",
+  "duracion_ms": 0,
+  "evidencia": "internal/pack (-tags integration) TestREP_SessionsWithDocker (assertGuarded): desde el contenedor de la réplica, crear un contenedor privilegiado, montar / y listar imágenes → 403 de la guardia; U: TestREP11_1_GuardRefusesCallsOutsideTheList, TestREP11_2_GuardRefusesUnsafeContainers, TestREP11_2_GuardDropsUnknownFields."
+ },
+ {
+  "id": "T-REP-11.2",
+  "ca": "CA-REP-11.2",
+  "tipo": "I",
+  "resultado": "pasa",
+  "duracion_ms": 0,
+  "evidencia": "internal/pack (-tags integration) TestREP_SessionsWithDocker (assertHardened, assertNoEgress): cap_drop ALL, no-new-privileges, límites de CPU/memoria/PIDs, red interna; nc a una IP externa falla."
+ },
+ {
+  "id": "T-REP-11.3",
+  "ca": "CA-REP-11.3",
+  "tipo": "I",
+  "resultado": "pasa a medias",
+  "duracion_ms": 0,
+  "evidencia": "internal/pack (-tags integration) TestREP11_3_GVisorMissingStopsTheDeployment: sin runsc el despliegue se detiene con mensaje claro. El caso con runsc no corre: el servidor solo tiene runc."
+ },
+ {
+  "id": "T-REP-11.4",
+  "ca": "CA-REP-11.4",
+  "tipo": "I",
+  "resultado": "pasa (parcial)",
+  "duracion_ms": 0,
+  "evidencia": "internal/pack (-tags integration) TestREP_SessionsWithDocker: el socket-proxy no publica puertos y no es alcanzable desde la réplica. No se hizo un escaneo de puertos desde otra máquina."
+ }
+]

@@ -46,7 +46,7 @@ func run(ctx context.Context, args []string, e env) int {
 		SilenceUsage: true, SilenceErrors: true}
 	root.SetOut(e.out)
 	root.SetErr(e.err)
-	root.AddCommand(serveCommand(catalog, e, logger), tokenCommand(catalog, e))
+	root.AddCommand(serveCommand(catalog, e, logger), tokenCommand(catalog, e), guardCommand(catalog, e, logger))
 	root.SetArgs(args)
 	if err := root.ExecuteContext(ctx); err != nil {
 		_, _ = fmt.Fprintln(e.err, "bunji-replica:", err)
@@ -71,9 +71,11 @@ func serveCommand(tr *i18n.Catalog, e env, logger *slog.Logger) *cobra.Command {
 	cmd.Flags().StringVar(&opts.config, "config", "", "deployment configuration (replica.yml)")
 	cmd.Flags().StringVar(&opts.pkg, "package", "",
 		"package folder; its manifest is verified before start (bunji package)")
+	cmd.Flags().StringVar(&opts.sessions, "sessions", "",
+		"session recipe (session.json): one container and one database per link, through DOCKER_HOST")
 	cmd.MarkFlagsMutuallyExclusive("model", "package")
-	for _, f := range []string{"upstream", "config"} {
-		_ = cmd.MarkFlagRequired(f)
-	}
+	cmd.MarkFlagsMutuallyExclusive("upstream", "sessions")
+	cmd.MarkFlagsOneRequired("upstream", "sessions")
+	_ = cmd.MarkFlagRequired("config")
 	return cmd
 }

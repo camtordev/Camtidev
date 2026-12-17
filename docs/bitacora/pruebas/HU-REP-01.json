@@ -1,0 +1,26 @@
+[
+ {
+  "id": "T-REP-01.1",
+  "ca": "CA-REP-01.1",
+  "tipo": "A",
+  "resultado": "pasa con sistema sintético (I, sin navegador)",
+  "duracion_ms": 0,
+  "evidencia": "internal/pack (-tags integration) TestREP_SessionsWithDocker: cada visitante recibe su contenedor y su clon de la base, con la sesión iniciada con el rol por defecto. sistema sintético con Docker real (F-LAR no se construye, BL-001); la A con F-LAR y Chromium no corre."
+ },
+ {
+  "id": "T-REP-01.2",
+  "ca": "CA-REP-01.2",
+  "tipo": "A",
+  "resultado": "pasa en U (sin navegador)",
+  "duracion_ms": 0,
+  "evidencia": "internal/replica TestREP01_LoadingPageThenOwnApplication: backend falso demorado; mientras se prepara se sirve la página de carga con el indicador y luego la app propia. No verificado en navegador."
+ },
+ {
+  "id": "T-REP-01.3",
+  "ca": "CA-REP-01.3",
+  "tipo": "I",
+  "resultado": "pasa en U",
+  "duracion_ms": 0,
+  "evidencia": "internal/replica TestREP01_3_PreparationTimesRecorded: 10 sesiones, 10 tiempos en SQLite (backend falso). Con Docker real el registro se ejerce en TestREP_SessionsWithDocker, sin contar 10."
+ }
+]

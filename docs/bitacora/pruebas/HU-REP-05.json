@@ -1,0 +1,18 @@
+[
+ {
+  "id": "T-REP-05.1",
+  "ca": "CA-REP-05.1",
+  "tipo": "A",
+  "resultado": "pasa en U (sin navegador)",
+  "duracion_ms": 0,
+  "evidencia": "internal/replica TestREP05_1_QueueWhenFull: máximo 1; el segundo cliente espera con su lugar en la fila y entra al cerrarse la primera."
+ },
+ {
+  "id": "T-REP-05.2",
+  "ca": "CA-REP-05.2",
+  "tipo": "I",
+  "resultado": "pasa en U",
+  "duracion_ms": 0,
+  "evidencia": "TestREP05_2_WaitingClientsDoNotTouchActiveSessions: máximo 2, 10 intentos; solo 2 se preparan y las activas siguen respondiendo (backend falso, no Docker)."
+ }
+]

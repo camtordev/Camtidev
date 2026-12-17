@@ -192,3 +192,19 @@ func (x ExecDocker) EnsureReplica(ctx context.Context, ref string, find func() (
 	}
 	return x.BuildReplica(ctx, binary, ref)
 }
+
+// SocketProxyImage is wollomatic/socket-proxy pinned by digest: the only service of a deployment with
+// sessions that mounts the Docker socket (HU-REP-11).
+const SocketProxyImage = "wollomatic/socket-proxy:1@" +
+	"sha256:fead157c4de4092461267092be49c993c2e6dd296a54c89ed04b8c870016b045"
+
+// EnsureImage pulls ref when it is not a local image.
+func (x ExecDocker) EnsureImage(ctx context.Context, ref string) error {
+	if _, err := x.ImageID(ctx, ref); err == nil {
+		return nil
+	}
+	if _, err := x.run(ctx, nil, "pull", "--quiet", ref); err != nil {
+		return fmt.Errorf("pack: pull %s: %w", ref, err)
+	}
+	return nil
+}

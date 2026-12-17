@@ -145,3 +145,13 @@
   font: inherit;
   cursor: pointer;
 }
+
+.ctd-role {
+  font-size: 12px;
+  margin-left: auto;
+}
+
+.ctd-reset {
+  font-size: 12px;
+  margin-left: 8px;
+}

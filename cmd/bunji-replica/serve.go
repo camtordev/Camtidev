@@ -21,7 +21,7 @@ import (
 
 // serveOptions are the flags of serve.
 type serveOptions struct {
-	model, upstream, listen, config, pkg string
+	model, upstream, listen, config, pkg, sessions string
 }
 
 // modelDir returns the model folder: --model, or the model folder of --package once its manifest is
@@ -49,9 +49,9 @@ func serve(ctx context.Context, opts serveOptions, tr *i18n.Catalog, e env, logg
 	if err != nil {
 		return err
 	}
-	up, err := url.Parse(opts.upstream)
-	if err != nil || (up.Scheme != "http" && up.Scheme != "https") || up.Host == "" {
-		return fmt.Errorf("invalid --upstream %q: want an http or https URL", opts.upstream)
+	up, err := upstreamURL(opts)
+	if err != nil {
+		return err
 	}
 	m, blocked, err := loadPublished(ctx, modelDir)
 	if err != nil {
@@ -70,9 +70,15 @@ func serve(ctx context.Context, opts serveOptions, tr *i18n.Catalog, e env, logg
 	if ba := cfg.Access.BasicAuth; ba != nil {
 		password, _ = e.lookup(ba.PasswordEnv)
 	}
+	deps := replica.Deps{Agent: ag, Access: access, Translator: tr, Logger: logger}
+	if opts.sessions != "" {
+		if deps.Sessions, err = newSessions(ctx, cfg, opts.sessions, access, e, logger); err != nil {
+			return err
+		}
+		go func() { _ = deps.Sessions.Run(ctx, reapEvery) }()
+	}
 	srv, err := replica.New(ctx, replica.Options{Upstream: up, Config: cfg, Model: m, Blocked: blocked,
-		Password: password},
-		replica.Deps{Agent: ag, Access: access, Translator: tr, Logger: logger})
+		Password: password}, deps)
 	if err != nil {
 		return err
 	}
@@ -81,11 +87,24 @@ func serve(ctx context.Context, opts serveOptions, tr *i18n.Catalog, e env, logg
 		return fmt.Errorf("listen %s: %w", opts.listen, err)
 	}
 	httpSrv := &http.Server{Handler: srv.Handler(), ReadHeaderTimeout: 10 * time.Second}
-	logger.InfoContext(ctx, "replica listening", "addr", ln.Addr().String(), "upstream", up.String())
+	logger.InfoContext(ctx, "replica listening", "addr", ln.Addr().String(), "upstream", opts.upstream,
+		"sessions", opts.sessions != "")
 	if e.ready != nil {
 		e.ready(ln.Addr().String())
 	}
 	return replica.Serve(ctx, httpSrv, func() error { return httpSrv.Serve(ln) })
+}
+
+// upstreamURL is --upstream, or nil with --sessions, where each session has its own application.
+func upstreamURL(opts serveOptions) (*url.URL, error) {
+	if opts.sessions != "" {
+		return nil, nil
+	}
+	up, err := url.Parse(opts.upstream)
+	if err != nil || (up.Scheme != "http" && up.Scheme != "https") || up.Host == "" {
+		return nil, fmt.Errorf("invalid --upstream %q: want an http or https URL", opts.upstream)
+	}
+	return up, nil
 }
 
 // loadPublished reads the published model and the routes the review blocked.

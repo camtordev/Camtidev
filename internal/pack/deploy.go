@@ -109,6 +109,10 @@ func Deploy(ctx context.Context, opts DeployOptions, rt Runtime) (Deployment, er
 	}
 	p := Project{Name: ProjectNameOf(root), File: filepath.Join(dir, ComposeFile),
 		Env: []string{EnvPort + "=" + strconv.Itoa(cfg.Port), EnvDeployDir + "=" + root}}
+	p.Env = append(p.Env, EnvProject+"="+p.Name)
+	if gid, ok := dockerGID(); ok {
+		p.Env = append(p.Env, EnvDockerGID+"="+gid)
+	}
 	if err := start(ctx, rt, p, dir, opts.Wait); err != nil {
 		return Deployment{}, failure(ctx, rt, p, root, version, err)
 	}

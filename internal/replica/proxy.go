@@ -10,10 +10,9 @@ import (
 // newProxy returns the reverse proxy to the application. WebSocket upgrades pass through, since
 // httputil.ReverseProxy handles them itself; HTML responses get the widget (CA-REP-08.1).
 func (s *Server) newProxy(pg pages) *httputil.ReverseProxy {
-	up := s.opts.Upstream
 	return &httputil.ReverseProxy{
 		Rewrite: func(r *httputil.ProxyRequest) {
-			r.SetURL(up)
+			r.SetURL(s.upstream(r.In))
 			r.SetXForwarded()
 			stripReplicaCredentials(r.Out, s.opts.Config.Access.BasicAuth != nil)
 			// Ask for an identity body so HTML can be rewritten; gzip is still decoded if sent.
@@ -25,6 +24,18 @@ func (s *Server) newProxy(pg pages) *httputil.ReverseProxy {
 			pg.error(w, r, http.StatusBadGateway, "replica.upstream.unavailable")
 		},
 	}
+}
+
+// upstreamKey carries the URL of the application of the session in the request context.
+type upstreamKey struct{}
+
+// upstream returns the application a request goes to: the container of its session, or the single
+// upstream of a replica without sessions.
+func (s *Server) upstream(r *http.Request) *url.URL {
+	if u, ok := r.Context().Value(upstreamKey{}).(*url.URL); ok {
+		return u
+	}
+	return s.opts.Upstream
 }
 
 // stripReplicaCredentials removes the session cookie of the replica and, when the replica uses

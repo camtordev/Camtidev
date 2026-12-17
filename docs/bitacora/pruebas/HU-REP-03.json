@@ -1,0 +1,10 @@
+[
+ {
+  "id": "T-REP-03.1",
+  "ca": "CA-REP-03.1",
+  "tipo": "A",
+  "resultado": "pasa con sistema sintético (I, sin navegador)",
+  "duracion_ms": 0,
+  "evidencia": "internal/pack (-tags integration) TestREP_SessionsWithDocker: tras reiniciar, la nota de A ya no está y vuelve la plantilla. U: TestREP03_ResetGivesANewSession y TestREP03_WidgetGetsTheSessionControls (botón del widget). El botón no se probó en navegador."
+ }
+]

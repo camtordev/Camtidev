@@ -75,7 +75,7 @@ func run(args []string, stdout, stderr io.Writer) cli.ExitCode {
 		Packager: cli.WorkspacePackager{CacheDir: os.UserCacheDir, ToolVersion: toolVersion, Docker: docker,
 			EnsureReplica: func(ctx context.Context, ref string) error {
 				return docker.EnsureReplica(ctx, ref, findReplicaBinary)
-			}},
+			}, EnsureImage: docker.EnsureImage},
 		ReplicaImage: replicaImage,
 		Interactive:  isTerminal(stderr),
 	})

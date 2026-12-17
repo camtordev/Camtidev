@@ -64,7 +64,7 @@ CREATE TABLE IF NOT EXISTS tokens (
 CREATE TABLE IF NOT EXISTS sessions (
   id TEXT PRIMARY KEY, token_id TEXT NOT NULL REFERENCES tokens(id),
   created_at TEXT NOT NULL, closed_at TEXT);
-CREATE TABLE IF NOT EXISTS settings (name TEXT PRIMARY KEY, value BLOB NOT NULL);`
+CREATE TABLE IF NOT EXISTS settings (name TEXT PRIMARY KEY, value BLOB NOT NULL);` + appSessionsSchema
 
 // OpenAccess opens or creates the state database at path.
 func OpenAccess(ctx context.Context, path string, clock Clock) (*Access, error) {

@@ -1,6 +1,7 @@
 package replica
 
 import (
+	"context"
 	"crypto/hmac"
 	"crypto/sha256"
 	"crypto/subtle"
@@ -21,6 +22,15 @@ const (
 	// CookieName is the name of the signed session cookie.
 	CookieName = "bunji_session"
 )
+
+// sessionKey carries the access session of a request in its context.
+type sessionKey struct{}
+
+// sessionOf returns the access session the guard checked for r.
+func sessionOf(r *http.Request) (Session, bool) {
+	s, ok := r.Context().Value(sessionKey{}).(Session)
+	return s, ok
+}
 
 // guard protects every path of the replica: optional basic authentication (401), a valid session
 // of a valid token (403) and a rate limit per token (429).
@@ -60,7 +70,7 @@ func (g *guard) wrap(next http.Handler) http.Handler {
 			g.pages.error(w, r, http.StatusTooManyRequests, "replica.access.rate_limited")
 			return
 		}
-		next.ServeHTTP(w, r)
+		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), sessionKey{}, s)))
 	})
 }
 
