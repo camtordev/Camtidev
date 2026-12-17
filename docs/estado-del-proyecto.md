@@ -1,6 +1,10 @@
 # Estado del proyecto Bunji y guía para continuar
 
-Fecha de corte: 2026-11-01. Rama: `claude/beautiful-wozniak-5stryr`. Este documento es el punto de entrada
+> **Aviso (2026-12-17):** las secciones 4 a 9 de este archivo describen el estado del 2026-11-01 y están **desactualizadas**.
+> El estado vigente, la estructura del repositorio y la lista de lo que falta están en `docs/resumen-completo.md`
+> (H0 a H9 completos en código, 96 de 96 historias). Aquí solo se corrigieron el avance, la sección 4.7 y la cabecera.
+
+Fecha de corte original: 2026-11-01. Rama: `claude/beautiful-wozniak-5stryr`. Este documento es el punto de entrada
 para quien continúe el trabajo (persona o IA). La especificación (`docs/spec/`) sigue siendo la fuente de
 verdad; este archivo resume qué se hizo, cómo, qué falló y qué falta, con referencias a la especificación.
 
@@ -22,8 +26,8 @@ Leyenda de pruebas: **✅** pasa · **☁** escrita según la spec, solo se pued
   con un navegador y produce un modelo del sistema; y servidor `bunji-replica` que sirve una réplica
   navegable con un agente que guía al cliente final (`docs/spec/01-contexto-y-alcance.md`).
 - **Alcance vigente (D-14):** el MVP es el plan completo H1–H10; el MVP reducido de D-09 fue revocado.
-- **Avance aproximado del MVP completo:** ~44 % por historias (42 de 96) y ~35 % por esfuerzo. El recorrido
-  reducido (D-09) quedó implementado y sirve de base.
+- **Avance aproximado del MVP completo:** todas las historias de H1 a H9 están en código (96 de 96); lo que falta son pruebas
+  I/A que necesitan Docker con red normal, la prueba E y H10 (necesita la API key). Ver `docs/resumen-completo.md`.
 - **Recorrido que ya funciona de punta a punta (local):** `bunji generate --path testdata/fixtures/f-demo`
   → ingesta → ejecución (Railpack) → seed → exploración (chromedp) → modelo guardado → `bunji-replica serve`
   con token → banner + widget → agente responde "¿cómo creo un cliente?" con pasos y resaltado real
@@ -182,12 +186,13 @@ Docker se usa por CLI (`docker compose`, `docker buildx`), no con `moby/moby/cli
 | HU-DAT-04 Usuarios por rol | Hecha | ☁ 04.1, ✅◐ 04.2 (A: login por la interfaz en f-demo; variantes F-LAR/F-RS ☁), ☁ 04.3 |
 | HU-DAT-05 Plantilla y clonación | Hecha (`internal/dbclone`; uso desde `replica` en H8) | ✅ U 05.1–05.4 · I con PostgreSQL/MySQL escritas, sin correr |
 
-### 4.7 Simuladores (`docs/spec/16-modulo-simuladores.md`) — HU-SIM-01 a 05 hechas en el motor
+### 4.7 Simuladores (`docs/spec/16-modulo-simuladores.md`) — HU-SIM-01 a 05 hechas
 
-HU-SIM-01 (proxy + DNS + autoridad propia) ✅ · HU-SIM-02 (login: perfiles Google/Microsoft/GitHub, banner de simulación) ✅ U ·
-HU-SIM-03 (cliente de Mailpit) ✅ U · HU-SIM-04 (SMS capturado, TOTP RFC 6238) ✅ U · HU-SIM-05 (Stripe, PayPal, mapas, QR con
-webhook, S3, host sin simulador) ✅ U. Pendiente: la etapa `simulators` y el contenedor que corre el proxy dentro de la red
-interna, los fixtures F-OAU, F-2FA, F-EXT y todas las I/A con Docker; marcar la integración no disponible en el modelo (H7).
+HU-SIM-01 a 05 hechas en código, con la etapa `simulators` antes de `execution`, el ejecutable `cmd/bunji-sim` (DNS y proxy
+dentro de la red interna) y la imagen `bunji-sim:<versión>`. La cascada declara `oidc` y `s3` desde el `.env.example`. Las I con
+Docker real de SIM-01, SIM-02/05 y SIM-03 pasan. Los fixtures F-OAU, F-2FA y F-EXT existen. Pendiente: sus pruebas A (Docker
+con Railpack, BL-005), el `iss` de los tokens del login y marcar la integración no disponible en el modelo (H7). Detalle en
+`docs/bitacora/simulators.md`.
 
 ### 4.8 Exploración (`docs/spec/17-modulo-exploracion.md`)
 

@@ -29,11 +29,11 @@ Está escrito para que quien programe (persona o IA) no tenga que decidir el dis
 
 ## A.1 Situación de partida
 
-- Rama `claude/beautiful-wozniak-5stryr`, último commit de código `fa76be6`.
-- Hechas 42 de 96 historias MVP. Módulos completos: modelo (HU-MOD-01…05), orquestador (HU-ORQ-01…04), pasarela LLM
-  (HU-LLM-01…05), observabilidad (HU-OBS-01…03). Parciales: CLI (4/6), ingesta (2/4), ejecución (5/9), datos (2/5),
-  exploración (4/9), réplica (3/11), agente (5/10). Sin empezar: análisis, simuladores, revisión, empaquetado,
-  regeneración.
+- Rama `claude/beautiful-wozniak-5stryr`. Estado al 2026-12-17: las 96 historias de H1 a H9 están en código. Lo que falta
+  son pruebas I/A con Docker y red normal (BL-001, BL-002, BL-005), la prueba E y H10 (necesita la API key, BL-006) y los
+  fixtures F-NOS, F-SUB y F-PRV. El estado detallado está en `docs/resumen-completo.md`; el texto de esta parte A es de la
+  situación original y se conserva como referencia de cómo se trabajó.
+- Situación original (2026-11-01): hechas 42 de 96 historias.
 - Ya fijadas en `go.mod` (no volver a agregarlas): cobra v1.10.2, yaml v3.0.6, testify v1.12.1, jsonschema/v6 v6.0.3,
   anthropic-sdk-go v1.82.0, openai-go/v3 v3.81.0, chromedp v0.21.0, cdproto v0.157.8, modernc.org/sqlite v1.60.1,
   golang.org/x/time v0.16.0, esbuild v0.28.2, go-tree-sitter v0.25.0, tree-sitter-php v0.25.1, tree-sitter-java
