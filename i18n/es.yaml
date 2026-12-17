@@ -16,6 +16,7 @@ cli.adapters.problem: "adaptador no cargado, %s: %s"
 cli.cmd.help.short: Muestra la ayuda de cualquier comando
 cli.flag.lang: "`idioma` de los mensajes (%s)"
 cli.flag.keep_running: deja el sistema en ejecución al terminar, para servirlo con bunji-replica
+cli.flag.force: ignora la caché de ejecuciones anteriores y genera todo de nuevo
 cli.flag.json: salida en JSON legible por máquina
 cli.flag.help: muestra esta ayuda
 cli.help.usage: "Uso:"

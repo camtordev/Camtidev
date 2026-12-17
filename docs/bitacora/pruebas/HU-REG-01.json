@@ -1,0 +1,18 @@
+[
+ {
+  "id": "T-REG-01.1",
+  "ca": "CA-REG-01.1",
+  "tipo": "A",
+  "resultado": "sin correr",
+  "duracion_ms": 0,
+  "evidencia": "A con F-LAR no corre (BL-001, BL-005). U (internal/pipeline) TestREG01_1_RegenerateWithoutChangesStartsNothing: con la misma clave todas las etapas se reutilizan, la exploración no se repite y la etapa de revisión (que siempre corre) no levanta el sistema; U (internal/cli) TestREG01_SameKeyReusesForceRuns: segunda ejecución del mismo commit, solo eventos stage_skipped."
+ },
+ {
+  "id": "T-REG-01.2",
+  "ca": "CA-REG-01.2",
+  "tipo": "A",
+  "resultado": "sin correr",
+  "duracion_ms": 0,
+  "evidencia": "A sin correr (BL-005). U TestREG01_2_ForcedRegenerationIgnoresTheCache (Workspace.Forget: todas las etapas corren de nuevo), TestREG01_2_ForceFlag (generate --force), TestREG01_SameKeyReusesForceRuns (con Force solo stage_started)."
+ }
+]

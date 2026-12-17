@@ -44,8 +44,10 @@ func (o *Orchestrator) runStage(ctx context.Context, t *tracker, i int, s Stage)
 		}
 		return t.skipped(i)
 	}
-	if err := o.reviveSkipped(ctx, t); err != nil {
-		return err
+	if !standalone(s) {
+		if err := o.reviveSkipped(ctx, t); err != nil {
+			return err
+		}
 	}
 	if err := t.started(i); err != nil {
 		return err
@@ -54,6 +56,12 @@ func (o *Orchestrator) runStage(ctx context.Context, t *tracker, i int, s Stage)
 		return errors.Join(err, t.failed(i, err))
 	}
 	return t.finished(i)
+}
+
+// standalone reports whether s runs without the effect of the reused stages.
+func standalone(s Stage) bool {
+	st, ok := s.(Standalone)
+	return ok && st.Standalone()
 }
 
 // execute runs a stage from a clean directory and, on success, writes its manifest last so that a directory

@@ -75,6 +75,7 @@ const (
 	keyRemoteNetwork     = "cli.error.remote_network"
 	keyRemoteAuth        = "cli.error.remote_auth"
 	keyFlagKeepRunning   = "cli.flag.keep_running"
+	keyFlagForce         = "cli.flag.force"
 	keyGenerateRunning   = "cli.generate.running"
 	keyNotGitRepo        = "cli.error.not_git_repo"
 	keyUnknownRef        = "cli.error.unknown_ref"
@@ -109,6 +110,7 @@ const (
 	refFlag    = "ref"
 	urlFlag    = "url"
 	keepFlag   = "keep-running"
+	forceFlag  = "force"
 	helpName   = "help"
 	endOfFlags = "--"
 )

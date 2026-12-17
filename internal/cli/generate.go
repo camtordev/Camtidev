@@ -38,6 +38,7 @@ func (a *App) generateCommand(lang string) *cobra.Command {
 	cmd.Flags().StringVar(&opts.ref, refFlag, "", a.tr.T(lang, keyFlagRef))
 	cmd.Flags().BoolVar(&opts.json, jsonFlag, false, a.tr.T(lang, keyFlagJSON))
 	cmd.Flags().BoolVar(&opts.keepRunning, keepFlag, false, a.tr.T(lang, keyFlagKeepRunning))
+	cmd.Flags().BoolVar(&opts.force, forceFlag, false, a.tr.T(lang, keyFlagForce))
 	return cmd
 }
 
@@ -48,6 +49,7 @@ type generateOptions struct {
 	pathSet     bool
 	json        bool
 	keepRunning bool
+	force       bool
 }
 
 // runGenerate loads config.yml before anything else, so an invalid file starts no stage
@@ -72,7 +74,7 @@ func (a *App) runGenerate(ctx context.Context, out io.Writer, lang string, opts 
 		opts.path = "" // the default "." is not a local source
 	}
 	req := GenerateRequest{Path: opts.path, URL: opts.url, Ref: opts.ref, Config: loaded.Config,
-		Events: pipeline.EventFunc(progress.Handle), KeepRunning: opts.keepRunning}
+		Events: pipeline.EventFunc(progress.Handle), KeepRunning: opts.keepRunning, Force: opts.force}
 	if a.deps.Prompt && !opts.json {
 		req.Asker = a.newTerminalAsker(lang)
 	}

@@ -45,17 +45,24 @@ type reviewStage struct {
 	decisions string
 	// lang is the language of the messages of the dev.
 	lang string
+	// standalone keeps a fully reused run from starting the system; false when the system must stay up.
+	standalone bool
 }
 
 var (
-	_ pipeline.Stage     = reviewStage{}
-	_ pipeline.Refresher = reviewStage{}
+	_ pipeline.Stage      = reviewStage{}
+	_ pipeline.Refresher  = reviewStage{}
+	_ pipeline.Standalone = reviewStage{}
 )
 
 func (reviewStage) Name() string { return reviewStageName }
 
 // Refresh makes the stage reapply the decisions on every run.
 func (reviewStage) Refresh() bool { return true }
+
+// Standalone keeps a run with nothing else to do from starting the system: the stage reads only artifacts
+// (HU-REG-01). With --keep-running the reused system is started, so it can be served.
+func (s reviewStage) Standalone() bool { return s.standalone }
 
 func (reviewStage) Inputs() []pipeline.ArtifactRef {
 	return []pipeline.ArtifactRef{ingest.SourceArtifact(), modelArtifact(model.ManifestFileName),

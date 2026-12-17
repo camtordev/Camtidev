@@ -58,6 +58,14 @@ type Refresher interface {
 	Refresh() bool
 }
 
+// Standalone is implemented by a stage that reads only saved artifacts and needs no effect of an earlier
+// stage, such as the running system. When Standalone is true, running the stage does not revive the reused
+// stages before it: a run with nothing else to do starts nothing (HU-REG-01).
+type Standalone interface {
+	// Standalone reports whether the stage needs no revived stage.
+	Standalone() bool
+}
+
 // EventSink receives orchestrator events, for example to print progress in the CLI (CA-CLI-05.4).
 type EventSink interface {
 	// Emit receives one event. It is called synchronously, in order, from the goroutine running the pipeline.

@@ -16,6 +16,7 @@ cli.adapters.problem: "adapter not loaded, %s: %s"
 cli.cmd.help.short: Shows help for any command
 cli.flag.lang: "language `code` of the messages (%s)"
 cli.flag.keep_running: leaves the system running at the end, to serve it with bunji-replica
+cli.flag.force: ignores the cache of earlier runs and generates everything again
 cli.flag.json: machine-readable JSON output
 cli.flag.help: shows this help
 cli.help.usage: "Usage:"

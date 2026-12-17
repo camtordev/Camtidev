@@ -62,6 +62,28 @@ func (w Workspace) manifestPath(stage string) string {
 	return filepath.Join(w.StageDir(stage), manifestFile)
 }
 
+// Forget removes the manifest of every stage, so the next run ignores the cache and runs every stage again
+// (CA-REG-01.2). The artifacts stay until each stage starts from a clean directory.
+func (w Workspace) Forget() error {
+	entries, err := os.ReadDir(w.root)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("pipeline: read workspace: %w", err)
+	}
+	for _, e := range entries {
+		if !e.IsDir() {
+			continue
+		}
+		err := os.Remove(w.manifestPath(e.Name()))
+		if err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return fmt.Errorf("pipeline: forget %s: %w", e.Name(), err)
+		}
+	}
+	return nil
+}
+
 // ReadStatus reads run.json, as the `status` command does. It fails with ErrNoStatus when there is none.
 func (w Workspace) ReadStatus(ctx context.Context) (RunStatus, error) {
 	if err := ctx.Err(); err != nil {

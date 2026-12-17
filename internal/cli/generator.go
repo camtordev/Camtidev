@@ -52,6 +52,8 @@ type GenerateRequest struct {
 	// KeepRunning leaves the system of the sandbox running after the run, so bunji-replica can
 	// serve it (reduced MVP, D-09). The dev stops it with docker compose down.
 	KeepRunning bool
+	// Force ignores the cache of the analysis key: every stage runs again (CA-REG-01.2).
+	Force bool
 }
 
 // GenerateResult describes a finished run.
@@ -165,6 +167,11 @@ func (g *LocalGenerator) Generate(ctx context.Context, req GenerateRequest) (Gen
 	if err != nil {
 		return GenerateResult{}, fmt.Errorf("cli: workspace: %w", err)
 	}
+	if req.Force {
+		if err := ws.Forget(); err != nil {
+			return GenerateResult{}, fmt.Errorf("cli: forced regeneration: %w", err)
+		}
+	}
 	stages, exec := g.stages(req, src, id)
 	if exec != nil && !req.KeepRunning {
 		defer g.stop(ctx, exec)
@@ -220,7 +227,7 @@ func (g *LocalGenerator) stages(req GenerateRequest, src ingest.Source, id inges
 			Granularity: explore.Granularity(req.Config.Explore.Granularity), LLM: g.deps.LLM,
 			RouteFacts: routeFacts}),
 			modelStage{static: static, introspect: static},
-			reviewStage{decisions: decisionsPath(req), lang: req.Config.Language})
+			reviewStage{decisions: decisionsPath(req), lang: req.Config.Language, standalone: !req.KeepRunning})
 	}
 	return stages, exec
 }
