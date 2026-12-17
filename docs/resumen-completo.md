@@ -98,7 +98,8 @@ Camtidev/  (módulo Go: github.com/camtordev/bunji)
 │
 ├── cmd/
 │   ├── bunji/                    CLI (Cobra): generate, status, cost, adapters; init/review/package son stubs
-│   └── bunji-replica/            servidor: serve, token create|list|revoke
+│   ├── bunji-replica/            servidor: serve, token create|list|revoke
+│   └── bunji-sim/                simuladores dentro de la red del sandbox (DNS + proxy); su imagen la construye bunji
 │
 ├── internal/
 │   ├── archtest/                 prueba automática de reglas de dependencia y límite de 500 líneas
@@ -358,10 +359,10 @@ modelo y la réplica sirve el banner, el widget y un agente que responde "¿cóm
 1. ~~**Cableado de `bunji generate`**~~ **Hecho (2026-12-17):** `cmd/bunji/wire.go` arma por corrida la pasarela LLM (solo si hay
    proveedor), el agente de reparación, el aislamiento con límites, los datos sintéticos y `Sweep`. Pendiente de validar de
    punta a punta con una app real (BL-005): la red del navegador pasó a `<proyecto>_sandbox` en un sandbox aislado.
-2. **Etapa `simulators`** antes de `execution` y **contenedor del proxy** dentro de la red interna (hoy el proxy corre en el proceso
-   del dev y no lo alcanzan los contenedores de la red `internal: true`). Falta decidir cómo se entrega la imagen (el plan E.9
-   pide un subcomando `bunji sim-serve` y una imagen mínima; ver `EnsureReplica` de `pack` como precedente), montar la CA y sus
-   variables de confianza en cada componente, y añadir Mailpit, el login simulado y S3 al compose.
+2. ~~**Etapa `simulators` y contenedor del proxy**~~ **Hecho (2026-12-17):** `cmd/bunji-sim` (tercer ejecutable), imagen
+   `bunji-sim:<versión>` construida con `EnsureSimulatorsImage`, etapa `simulators` antes de `execution` y CA montada en cada
+   componente. La I con Docker real pasa. **Falta** que la cascada añada `oidc` y `s3` a la receta (hoy solo el correo), F-EXT/F-OAU/
+   F-2FA y una corrida con una app real. Detalle en `docs/bitacora/simulators.md`.
 3. **Comando `bunji init`** (único stub que queda): la spec no define su comportamiento y implementarlo exige cambiar `TestNotImplementedCommands`; espera decisión del dueño.
 4. ~~**`schemas/generate.schema.json`**~~ **Hecho (2026-12-17)**, con prueba de las cinco formas de salida.
 5. **Emisor de tokens del login simulado:** el `iss` es `http://<host>/default`; una app que lo valide contra

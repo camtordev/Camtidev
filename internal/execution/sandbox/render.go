@@ -112,6 +112,7 @@ func RenderIsolated(project, runID string, rc recipe.Recipe, env map[string]map[
 		if err := isolate(&cf, project, runID, iso); err != nil {
 			return nil, err
 		}
+		trustSimulators(&cf, rc, iso)
 	}
 	out, err := yaml.Marshal(cf)
 	if err != nil {

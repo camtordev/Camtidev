@@ -91,3 +91,39 @@ variables `AWS_*`. Host sin simulador: 502 controlado + registro + `Manager.Unav
 - Pendiente: marcar la funcionalidad en el modelo (entidad `int_` con `disponible: false`) — el modelo es de H7; por ahora
   `Unavailable()` entrega la lista y la etapa la escribirá en `simulators/unavailable.json`. Fixtures F-EXT, F-OAU, F-2FA y
   las I/A con Docker (no corre en la nube) quedan para la máquina del dev.
+
+## Etapa `simulators` y contenedor `bunji-sim` (2026-12-17)
+
+Los simuladores ya corren dentro de la red del sandbox, que es la única forma de que los contenedores los alcancen cuando
+la red `sandbox` es interna (HU-EJE-09).
+
+- **`cmd/bunji-sim`**: tercer ejecutable del repositorio (el plan E.9 lo permitía: «o `cmd/bunji-sim`»). Arranca el DNS y el
+  proxy con el catálogo embebido (`simulators/`). Lee `BUNJI_SIM_PROXY_IP` (su propia IP en la red, la pone el sandbox),
+  `BUNJI_SIM_DIR` (`/sim` por defecto) y `BUNJI_SIM_UPSTREAM` (`127.0.0.11:53`). Los servicios `oidc` y `s3` quedan como
+  destinos de los reenvíos (`simulators.DefaultComponents`).
+- **Imagen**: `bunji-sim:<versión>`, `FROM alpine` con el binario. `sandbox.EnsureSimulatorsImage` la construye si falta, a
+  partir del `bunji-sim` que esté junto a `bunji` o en el `PATH`, igual que `pack` con `bunji-replica`. Si no hay imagen ni
+  binario, la corrida sigue con el sandbox cerrado y sin simuladores (se avisa en el log): el sistema no alcanza nada
+  externo.
+- **Etapa `simulators`** (`internal/simulators/stage.go`), antes de `execution`: crea la autoridad en `simulators/ca` y deja
+  en `simulators/trust` solo lo público: `ca.pem` (0644) y el ini de PHP. La carpeta del espacio de trabajo se monta en el
+  contenedor en `/sim`, donde escribe `log.jsonl`. La clave nunca sale de `simulators/ca`.
+- **Confianza en la CA** (`sandbox/trust.go`): cada componente monta `ca.pem` en `/etc/bunji/ca.pem` y recibe las variables
+  de su lenguaje (`ca.TrustFor`); las que el proyecto ya fija se respetan. PHP monta su ini; Java importa la autoridad en el
+  almacén antes de su comando.
+- **Cableado**: `cmd/bunji/wire.go` (`withSimulators`) fija `Isolation.Simulators` y `Isolation.TrustDir`. El render pone el
+  servicio en ambas redes con IP fija, como DNS de todos los demás.
+
+Pruebas U: `TestSIM01_2_ComponentTrustsTheAuthority`, `..._PHPMountsItsIni`, `..._JavaImportsTheAuthorityBeforeItsCommand`,
+`TestSIM01_SimulatorsContainerKnowsItsAddress`, `TestSIM01_NoTrustWithoutSimulators`,
+`TestSIM_DefaultComponentsMatchTheSandbox`, `TestEnsureSimulatorsImage`, `TestSIM01_StageWritesTheAuthorityAndTheTrustFiles`
+y las de `cmd/bunji-sim`. Prueba I (Docker real, pasa): `TestSIM01_ContainerAnswersExternalHostsInsideTheInternalNetwork`.
+Esa prueba encontró un fallo propio: la carpeta `trust` quedaba en 0750 y un proceso no root del contenedor no podía leer el
+certificado; ahora es 0755 (solo hay archivos públicos).
+
+**Lo que sigue pendiente**
+- La cascada no añade aún los servicios `oidc` y `s3` a la receta (hoy solo el capturador de correo, `rep.Mail`): sin ellos,
+  los reenvíos de login y de almacenamiento del proxy no tienen destino. Falta que el análisis declare esas integraciones.
+- Java solo importa la CA cuando la receta tiene el comando del componente (con el de la imagen no se puede anteponer).
+- No hay corrida con una app real (F-EXT, F-OAU y F-2FA no existen) ni con Railpack (BL-005).
+- El `iss` de los tokens del login sigue siendo `http://<host>/default`.

@@ -1,7 +1,7 @@
 # Bunji — código completo del repositorio
 
 Volcado de cada archivo versionado (código, pruebas, esquemas, catálogos, widget y fixtures). Generado con `git ls-files`.
-Fecha: 2026-12-17. Archivos incluidos: 757. Líneas: 72034.
+Fecha: 2026-12-17. Archivos incluidos: 757. Líneas: 72100.
 
 Excluidos a propósito: `docs/` (ya es markdown), `.claude/` (skills de las herramientas), `go.sum` (hash de dependencias) y
 `internal/replica/assets/widget.js` / `widget.css` (bundle minificado generado con `go generate ./web/widget/...` desde `web/widget/src`).
@@ -2829,9 +2829,12 @@ func TestRunGenerateWiring(t *testing.T) {
 package main
 
 import (
+	"context"
 	"fmt"
 	"hash/fnv"
 	"log/slog"
+	"os"
+	"os/exec"
 	"path/filepath"
 
 	"github.com/camtordev/bunji/internal/cli"
@@ -2839,8 +2842,10 @@ import (
 	"github.com/camtordev/bunji/internal/execution/cascade"
 	"github.com/camtordev/bunji/internal/execution/sandbox"
 	"github.com/camtordev/bunji/internal/llm"
+	"github.com/camtordev/bunji/internal/pipeline"
 	"github.com/camtordev/bunji/internal/seed"
 	"github.com/camtordev/bunji/internal/seed/synth"
+	"github.com/camtordev/bunji/internal/simulators"
 	"github.com/camtordev/bunji/internal/telemetry"
 )
 
@@ -2848,7 +2853,7 @@ import (
 // a provider is configured), the runner with the repair agent and the closed sandbox with its limits, the
 // synthetic data and the sweep of orphaned sandboxes.
 func newWire(logger *slog.Logger) cli.WireFunc {
-	return func(req cli.WireRequest) (cli.Wiring, error) {
+	return func(ctx context.Context, req cli.WireRequest) (cli.Wiring, error) {
 		var gateway llm.Gateway
 		if req.Config.LLM.Provider != "" {
 			gw, err := newGateway(req, logger)
@@ -2858,8 +2863,9 @@ func newWire(logger *slog.Logger) cli.WireFunc {
 			gateway = gw
 		}
 		memory, cpus, pids := req.Config.ContainerLimits()
-		deps := execution.Deps{Logger: logger,
-			Isolation: &sandbox.Isolation{Limits: sandbox.Limits{MemoryMB: memory, CPUs: cpus, PIDs: pids}}}
+		iso := &sandbox.Isolation{Limits: sandbox.Limits{MemoryMB: memory, CPUs: cpus, PIDs: pids}}
+		prepare := withSimulators(ctx, iso, req.Workspace, logger)
+		deps := execution.Deps{Logger: logger, Isolation: iso}
 		if gateway != nil {
 			deps.Repairer = cascade.NewLLMRepairer(gateway, logger)
 		}
@@ -2868,7 +2874,7 @@ func newWire(logger *slog.Logger) cli.WireFunc {
 		if gateway != nil {
 			syn.Mapper = synth.LLMMapper{Gateway: gateway}
 		}
-		return cli.Wiring{Runner: engine, LLM: gateway, Synthetic: syn, Sweep: engine.Sweep}, nil
+		return cli.Wiring{Runner: engine, LLM: gateway, Synthetic: syn, Prepare: prepare, Sweep: engine.Sweep}, nil
 	}
 }
 
@@ -2893,6 +2899,41 @@ func seedOf(repoID string) int64 {
 	h := fnv.New64a()
 	_, _ = h.Write([]byte(repoID))
 	return int64(h.Sum64() >> 1)
+}
+
+// simulatorsImage is the local image of bunji-sim; it is built from the binary when it is missing.
+const simulatorsImage = "bunji-sim:" + toolVersion
+
+// withSimulators sets the simulators container on iso and returns the stage that prepares their authority. Without
+// the image or the bunji-sim binary to build it, the sandbox stays closed with no simulators and the run goes on:
+// the system just cannot reach anything external.
+func withSimulators(ctx context.Context, iso *sandbox.Isolation, workspace string,
+	logger *slog.Logger) []pipeline.Stage {
+	err := sandbox.EnsureSimulatorsImage(ctx, sandbox.ExecCommander{}, simulatorsImage, findSimBinary)
+	if err != nil {
+		logger.WarnContext(ctx, "simulators disabled: external services will be unreachable", "error", err)
+		return nil
+	}
+	dir := filepath.Join(workspace, simulators.StageName)
+	iso.Simulators = &sandbox.SimulatorsService{Image: simulatorsImage, Volumes: []string{dir + ":/sim"},
+		Env: map[string]string{"BUNJI_SIM_DIR": "/sim"}}
+	iso.TrustDir = filepath.Join(dir, simulators.TrustDirName)
+	return []pipeline.Stage{simulators.NewStage(nil)}
+}
+
+// findSimBinary looks for bunji-sim next to bunji or in the PATH.
+func findSimBinary() (string, error) {
+	if self, err := os.Executable(); err == nil {
+		candidate := filepath.Join(filepath.Dir(self), "bunji-sim")
+		if info, err := os.Stat(candidate); err == nil && !info.IsDir() {
+			return candidate, nil
+		}
+	}
+	path, err := exec.LookPath("bunji-sim")
+	if err != nil {
+		return "", fmt.Errorf("bunji-sim: %w", err)
+	}
+	return path, nil
 }
 ```
 
@@ -13449,6 +13490,8 @@ type GeneratorDeps struct {
 	Launcher explore.Launcher
 	// Synthetic fills the tables the seeders left empty; Wire sets it for each run.
 	Synthetic *seed.Synthetic
+	// Prepare are the stages that run before the execution; Wire sets them for each run.
+	Prepare []pipeline.Stage
 	// Wire builds, for each run, the pieces that depend on config.yml: the LLM gateway, the isolated runner,
 	// the synthetic data and the sweep. Nil keeps the dependencies as given.
 	Wire WireFunc
@@ -13530,7 +13573,7 @@ func (g *LocalGenerator) Generate(ctx context.Context, req GenerateRequest) (Gen
 	}
 	run := g
 	if g.deps.Wire != nil {
-		w, err := g.deps.Wire(WireRequest{Config: req.Config, Workspace: ws.Root(), RepoID: id.RepoID})
+		w, err := g.deps.Wire(ctx, WireRequest{Config: req.Config, Workspace: ws.Root(), RepoID: id.RepoID})
 		if err != nil {
 			return GenerateResult{}, fmt.Errorf("cli: prepare run: %w", err)
 		}
@@ -13572,6 +13615,7 @@ func (g *LocalGenerator) stages(req GenerateRequest, src ingest.Source, id inges
 	if g.deps.Detector != nil {
 		stages = append(stages, analysis.NewStage(g.deps.Detector, g.deps.Extractors...))
 	}
+	stages = append(stages, g.deps.Prepare...)
 	exec := execution.NewStage(g.deps.Runner, execution.StageOptions{Env: req.Config.Env, Asker: req.Asker})
 	stages = append(stages, exec)
 	if g.deps.Seeder == nil {
@@ -17548,6 +17592,7 @@ import (
 	"github.com/camtordev/bunji/internal/config"
 	"github.com/camtordev/bunji/internal/execution"
 	"github.com/camtordev/bunji/internal/llm"
+	"github.com/camtordev/bunji/internal/pipeline"
 	"github.com/camtordev/bunji/internal/seed"
 )
 
@@ -17569,12 +17614,14 @@ type Wiring struct {
 	LLM llm.Gateway
 	// Synthetic fills the tables the seeders left empty.
 	Synthetic *seed.Synthetic
+	// Prepare are stages that run before the execution, like the one of the simulators.
+	Prepare []pipeline.Stage
 	// Sweep removes what earlier runs left behind (CA-EJE-09.3); it runs before the stages.
 	Sweep func(ctx context.Context) ([]string, error)
 }
 
 // WireFunc builds the Wiring of a run.
-type WireFunc func(req WireRequest) (Wiring, error)
+type WireFunc func(ctx context.Context, req WireRequest) (Wiring, error)
 
 // withWiring returns a generator for one run that uses w over the dependencies of g.
 func (g *LocalGenerator) withWiring(w Wiring) *LocalGenerator {
@@ -17583,6 +17630,7 @@ func (g *LocalGenerator) withWiring(w Wiring) *LocalGenerator {
 		cp.deps.Runner = w.Runner
 	}
 	cp.deps.Synthetic = w.Synthetic
+	cp.deps.Prepare = w.Prepare
 	if w.LLM != nil {
 		cp.deps.LLM = w.LLM
 		cp.deps.Extractors = append(append([]analysis.Extractor(nil), g.deps.Extractors...),
@@ -17683,7 +17731,7 @@ func wiredGenerator(t *testing.T, wire cli.WireFunc) *cli.LocalGenerator {
 func TestEJE09_WireRunsOncePerRunBeforeTheStages(t *testing.T) {
 	var got []cli.WireRequest
 	swept := 0
-	gen := wiredGenerator(t, func(req cli.WireRequest) (cli.Wiring, error) {
+	gen := wiredGenerator(t, func(_ context.Context, req cli.WireRequest) (cli.Wiring, error) {
 		got = append(got, req)
 		return cli.Wiring{Sweep: func(context.Context) ([]string, error) { swept++; return []string{"old"}, nil }}, nil
 	})
@@ -17699,7 +17747,7 @@ func TestEJE09_WireRunsOncePerRunBeforeTheStages(t *testing.T) {
 
 // TestEJE09_FailedSweepDoesNotStopTheRun: a sweep that fails is only logged.
 func TestEJE09_FailedSweepDoesNotStopTheRun(t *testing.T) {
-	gen := wiredGenerator(t, func(cli.WireRequest) (cli.Wiring, error) {
+	gen := wiredGenerator(t, func(context.Context, cli.WireRequest) (cli.Wiring, error) {
 		return cli.Wiring{Sweep: func(context.Context) ([]string, error) { return nil, errors.New("no docker") }}, nil
 	})
 	_, err := gen.Generate(t.Context(), cli.GenerateRequest{Path: gitRepo(t)})
@@ -17709,7 +17757,7 @@ func TestEJE09_FailedSweepDoesNotStopTheRun(t *testing.T) {
 // TestWireErrorStopsTheRun: a wiring that cannot be built (a missing API key, say) ends the run before any stage.
 func TestWireErrorStopsTheRun(t *testing.T) {
 	boom := errors.New("llm gateway: missing key")
-	gen := wiredGenerator(t, func(cli.WireRequest) (cli.Wiring, error) { return cli.Wiring{}, boom })
+	gen := wiredGenerator(t, func(context.Context, cli.WireRequest) (cli.Wiring, error) { return cli.Wiring{}, boom })
 	_, err := gen.Generate(t.Context(), cli.GenerateRequest{Path: gitRepo(t)})
 	require.ErrorIs(t, err, boom)
 }
@@ -25838,6 +25886,9 @@ type Isolation struct {
 	Limits Limits
 	// Simulators, when set, runs on both networks and is the DNS of every other service.
 	Simulators *SimulatorsService
+	// TrustDir is the host folder with what the components need to trust the authority of the simulators: ca.pem and
+	// the PHP ini (HU-SIM-01). Empty leaves the components as they are.
+	TrustDir string
 }
 
 // WithEntryGateway returns rc with a gateway in front of the web component when it has none, so the application
@@ -25897,6 +25948,9 @@ func isolate(cf *composeFile, project, runID string, iso *Isolation) error {
 	return nil
 }
 
+// SimulatorsIPEnv is the variable that tells the simulators container its own address on the sandbox network.
+const SimulatorsIPEnv = "BUNJI_SIM_PROXY_IP"
+
 func applyLimits(svc *composeService, l Limits) {
 	if l.MemoryMB > 0 {
 		svc.MemLimit = fmt.Sprintf("%dm", l.MemoryMB)
@@ -25907,7 +25961,12 @@ func applyLimits(svc *composeService, l Limits) {
 
 func simulatorsService(iso *Isolation, labels map[string]string, ip string) composeService {
 	s := iso.Simulators
-	svc := composeService{Image: s.Image, Environment: escape(s.Env), Labels: labels, Volumes: s.Volumes,
+	env := escape(s.Env)
+	if env == nil {
+		env = map[string]string{}
+	}
+	env[SimulatorsIPEnv] = ip
+	svc := composeService{Image: s.Image, Environment: env, Labels: labels, Volumes: s.Volumes,
 		Networks: map[string]*serviceNetwork{NetworkSandbox: {IPv4: ip}, NetworkEdge: nil}}
 	if len(s.Command) > 0 {
 		svc.Command = s.Command
@@ -26561,6 +26620,7 @@ func RenderIsolated(project, runID string, rc recipe.Recipe, env map[string]map[
 		if err := isolate(&cf, project, runID, iso); err != nil {
 			return nil, err
 		}
+		trustSimulators(&cf, rc, iso)
 	}
 	out, err := yaml.Marshal(cf)
 	if err != nil {
@@ -64780,6 +64840,12 @@ func (m *Manager) Stop(ctx context.Context) error {
 		errs = append(errs, m.file.Close())
 	}
 	return errors.Join(errs...)
+}
+
+// DefaultComponents are the services of the sandbox that routes forward to: the login provider simulator and the S3
+// compatible storage, at the names and ports the sandbox gives them.
+func DefaultComponents() map[string]string {
+	return map[string]string{"oidc": "http://oidc:8080", "s3": "http://s3:9090"}
 }
 ```
 

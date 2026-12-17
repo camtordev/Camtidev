@@ -150,3 +150,9 @@ func (m *Manager) Stop(ctx context.Context) error {
 	}
 	return errors.Join(errs...)
 }
+
+// DefaultComponents are the services of the sandbox that routes forward to: the login provider simulator and the S3
+// compatible storage, at the names and ports the sandbox gives them.
+func DefaultComponents() map[string]string {
+	return map[string]string{"oidc": "http://oidc:8080", "s3": "http://s3:9090"}
+}

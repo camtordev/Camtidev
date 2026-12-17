@@ -42,6 +42,9 @@ type Isolation struct {
 	Limits Limits
 	// Simulators, when set, runs on both networks and is the DNS of every other service.
 	Simulators *SimulatorsService
+	// TrustDir is the host folder with what the components need to trust the authority of the simulators: ca.pem and
+	// the PHP ini (HU-SIM-01). Empty leaves the components as they are.
+	TrustDir string
 }
 
 // WithEntryGateway returns rc with a gateway in front of the web component when it has none, so the application
@@ -101,6 +104,9 @@ func isolate(cf *composeFile, project, runID string, iso *Isolation) error {
 	return nil
 }
 
+// SimulatorsIPEnv is the variable that tells the simulators container its own address on the sandbox network.
+const SimulatorsIPEnv = "BUNJI_SIM_PROXY_IP"
+
 func applyLimits(svc *composeService, l Limits) {
 	if l.MemoryMB > 0 {
 		svc.MemLimit = fmt.Sprintf("%dm", l.MemoryMB)
@@ -111,7 +117,12 @@ func applyLimits(svc *composeService, l Limits) {
 
 func simulatorsService(iso *Isolation, labels map[string]string, ip string) composeService {
 	s := iso.Simulators
-	svc := composeService{Image: s.Image, Environment: escape(s.Env), Labels: labels, Volumes: s.Volumes,
+	env := escape(s.Env)
+	if env == nil {
+		env = map[string]string{}
+	}
+	env[SimulatorsIPEnv] = ip
+	svc := composeService{Image: s.Image, Environment: env, Labels: labels, Volumes: s.Volumes,
 		Networks: map[string]*serviceNetwork{NetworkSandbox: {IPv4: ip}, NetworkEdge: nil}}
 	if len(s.Command) > 0 {
 		svc.Command = s.Command

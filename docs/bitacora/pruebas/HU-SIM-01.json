@@ -1,34 +1,34 @@
 [
-  {
-    "id": "T-SIM-01.1",
-    "ca": "01.1",
-    "tipo": "U",
-    "resultado": "pasa",
-    "duracion_ms": 0,
-    "evidencia": "TestSIM01_1_ExternalHostResolvesToProxy (loopback; la I con Docker y F-EXT queda para la etapa simulators)"
-  },
-  {
-    "id": "T-SIM-01.2",
-    "ca": "01.2",
-    "tipo": "U",
-    "resultado": "pasa",
-    "duracion_ms": 0,
-    "evidencia": "TestSIM01_2_HTTPSAnsweredBySimulatorWithTrustedCA (loopback; la I con Docker y F-EXT queda para la etapa simulators)"
-  },
-  {
-    "id": "T-SIM-01.3",
-    "ca": "01.3",
-    "tipo": "U",
-    "resultado": "pasa",
-    "duracion_ms": 0,
-    "evidencia": "TestSIM01_3_UnknownHostGets502AndLog (loopback; la I con Docker y F-EXT queda para la etapa simulators)"
-  },
-  {
-    "id": "T-SIM-01.4",
-    "ca": "01.4",
-    "tipo": "U",
-    "resultado": "pasa",
-    "duracion_ms": 0,
-    "evidencia": "TestSIM01_4_AuthorityStaysInWorkspaceWith0600 (loopback; la I con Docker y F-EXT queda para la etapa simulators)"
-  }
+ {
+  "id": "T-SIM-01.1",
+  "ca": "01.1",
+  "tipo": "U",
+  "resultado": "pasa",
+  "duracion_ms": 0,
+  "evidencia": "TestSIM01_1_ExternalHostResolvesToProxy (loopback; la I con Docker y F-EXT queda para la etapa simulators). I en una red interna de Docker real (2026-12-17): TestSIM01_ContainerAnswersExternalHostsInsideTheInternalNetwork pasa (contenedor bunji-sim, DNS, HTTPS con la CA del proyecto, entrada \"sin simulador\" y sin salida a internet); falta la corrida con F-EXT, que no existe"
+ },
+ {
+  "id": "T-SIM-01.2",
+  "ca": "01.2",
+  "tipo": "U",
+  "resultado": "pasa",
+  "duracion_ms": 0,
+  "evidencia": "TestSIM01_2_HTTPSAnsweredBySimulatorWithTrustedCA (loopback; la I con Docker y F-EXT queda para la etapa simulators). I en una red interna de Docker real (2026-12-17): TestSIM01_ContainerAnswersExternalHostsInsideTheInternalNetwork pasa (contenedor bunji-sim, DNS, HTTPS con la CA del proyecto, entrada \"sin simulador\" y sin salida a internet); falta la corrida con F-EXT, que no existe"
+ },
+ {
+  "id": "T-SIM-01.3",
+  "ca": "01.3",
+  "tipo": "U",
+  "resultado": "pasa",
+  "duracion_ms": 0,
+  "evidencia": "TestSIM01_3_UnknownHostGets502AndLog (loopback; la I con Docker y F-EXT queda para la etapa simulators). I en una red interna de Docker real (2026-12-17): TestSIM01_ContainerAnswersExternalHostsInsideTheInternalNetwork pasa (contenedor bunji-sim, DNS, HTTPS con la CA del proyecto, entrada \"sin simulador\" y sin salida a internet); falta la corrida con F-EXT, que no existe"
+ },
+ {
+  "id": "T-SIM-01.4",
+  "ca": "01.4",
+  "tipo": "U",
+  "resultado": "pasa",
+  "duracion_ms": 0,
+  "evidencia": "TestSIM01_4_AuthorityStaysInWorkspaceWith0600 (loopback; la I con Docker y F-EXT queda para la etapa simulators)"
+ }
 ]

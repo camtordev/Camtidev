@@ -8,6 +8,7 @@ import (
 	"github.com/camtordev/bunji/internal/config"
 	"github.com/camtordev/bunji/internal/execution"
 	"github.com/camtordev/bunji/internal/llm"
+	"github.com/camtordev/bunji/internal/pipeline"
 	"github.com/camtordev/bunji/internal/seed"
 )
 
@@ -29,12 +30,14 @@ type Wiring struct {
 	LLM llm.Gateway
 	// Synthetic fills the tables the seeders left empty.
 	Synthetic *seed.Synthetic
+	// Prepare are stages that run before the execution, like the one of the simulators.
+	Prepare []pipeline.Stage
 	// Sweep removes what earlier runs left behind (CA-EJE-09.3); it runs before the stages.
 	Sweep func(ctx context.Context) ([]string, error)
 }
 
 // WireFunc builds the Wiring of a run.
-type WireFunc func(req WireRequest) (Wiring, error)
+type WireFunc func(ctx context.Context, req WireRequest) (Wiring, error)
 
 // withWiring returns a generator for one run that uses w over the dependencies of g.
 func (g *LocalGenerator) withWiring(w Wiring) *LocalGenerator {
@@ -43,6 +46,7 @@ func (g *LocalGenerator) withWiring(w Wiring) *LocalGenerator {
 		cp.deps.Runner = w.Runner
 	}
 	cp.deps.Synthetic = w.Synthetic
+	cp.deps.Prepare = w.Prepare
 	if w.LLM != nil {
 		cp.deps.LLM = w.LLM
 		cp.deps.Extractors = append(append([]analysis.Extractor(nil), g.deps.Extractors...),

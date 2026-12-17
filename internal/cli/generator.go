@@ -104,6 +104,8 @@ type GeneratorDeps struct {
 	Launcher explore.Launcher
 	// Synthetic fills the tables the seeders left empty; Wire sets it for each run.
 	Synthetic *seed.Synthetic
+	// Prepare are the stages that run before the execution; Wire sets them for each run.
+	Prepare []pipeline.Stage
 	// Wire builds, for each run, the pieces that depend on config.yml: the LLM gateway, the isolated runner,
 	// the synthetic data and the sweep. Nil keeps the dependencies as given.
 	Wire WireFunc
@@ -185,7 +187,7 @@ func (g *LocalGenerator) Generate(ctx context.Context, req GenerateRequest) (Gen
 	}
 	run := g
 	if g.deps.Wire != nil {
-		w, err := g.deps.Wire(WireRequest{Config: req.Config, Workspace: ws.Root(), RepoID: id.RepoID})
+		w, err := g.deps.Wire(ctx, WireRequest{Config: req.Config, Workspace: ws.Root(), RepoID: id.RepoID})
 		if err != nil {
 			return GenerateResult{}, fmt.Errorf("cli: prepare run: %w", err)
 		}
@@ -227,6 +229,7 @@ func (g *LocalGenerator) stages(req GenerateRequest, src ingest.Source, id inges
 	if g.deps.Detector != nil {
 		stages = append(stages, analysis.NewStage(g.deps.Detector, g.deps.Extractors...))
 	}
+	stages = append(stages, g.deps.Prepare...)
 	exec := execution.NewStage(g.deps.Runner, execution.StageOptions{Env: req.Config.Env, Asker: req.Asker})
 	stages = append(stages, exec)
 	if g.deps.Seeder == nil {

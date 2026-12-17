@@ -27,7 +27,7 @@ func wiredGenerator(t *testing.T, wire cli.WireFunc) *cli.LocalGenerator {
 func TestEJE09_WireRunsOncePerRunBeforeTheStages(t *testing.T) {
 	var got []cli.WireRequest
 	swept := 0
-	gen := wiredGenerator(t, func(req cli.WireRequest) (cli.Wiring, error) {
+	gen := wiredGenerator(t, func(_ context.Context, req cli.WireRequest) (cli.Wiring, error) {
 		got = append(got, req)
 		return cli.Wiring{Sweep: func(context.Context) ([]string, error) { swept++; return []string{"old"}, nil }}, nil
 	})
@@ -43,7 +43,7 @@ func TestEJE09_WireRunsOncePerRunBeforeTheStages(t *testing.T) {
 
 // TestEJE09_FailedSweepDoesNotStopTheRun: a sweep that fails is only logged.
 func TestEJE09_FailedSweepDoesNotStopTheRun(t *testing.T) {
-	gen := wiredGenerator(t, func(cli.WireRequest) (cli.Wiring, error) {
+	gen := wiredGenerator(t, func(context.Context, cli.WireRequest) (cli.Wiring, error) {
 		return cli.Wiring{Sweep: func(context.Context) ([]string, error) { return nil, errors.New("no docker") }}, nil
 	})
 	_, err := gen.Generate(t.Context(), cli.GenerateRequest{Path: gitRepo(t)})
@@ -53,7 +53,7 @@ func TestEJE09_FailedSweepDoesNotStopTheRun(t *testing.T) {
 // TestWireErrorStopsTheRun: a wiring that cannot be built (a missing API key, say) ends the run before any stage.
 func TestWireErrorStopsTheRun(t *testing.T) {
 	boom := errors.New("llm gateway: missing key")
-	gen := wiredGenerator(t, func(cli.WireRequest) (cli.Wiring, error) { return cli.Wiring{}, boom })
+	gen := wiredGenerator(t, func(context.Context, cli.WireRequest) (cli.Wiring, error) { return cli.Wiring{}, boom })
 	_, err := gen.Generate(t.Context(), cli.GenerateRequest{Path: gitRepo(t)})
 	require.ErrorIs(t, err, boom)
 }

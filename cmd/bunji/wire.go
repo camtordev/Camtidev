@@ -1,9 +1,12 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"hash/fnv"
 	"log/slog"
+	"os"
+	"os/exec"
 	"path/filepath"
 
 	"github.com/camtordev/bunji/internal/cli"
@@ -11,8 +14,10 @@ import (
 	"github.com/camtordev/bunji/internal/execution/cascade"
 	"github.com/camtordev/bunji/internal/execution/sandbox"
 	"github.com/camtordev/bunji/internal/llm"
+	"github.com/camtordev/bunji/internal/pipeline"
 	"github.com/camtordev/bunji/internal/seed"
 	"github.com/camtordev/bunji/internal/seed/synth"
+	"github.com/camtordev/bunji/internal/simulators"
 	"github.com/camtordev/bunji/internal/telemetry"
 )
 
@@ -20,7 +25,7 @@ import (
 // a provider is configured), the runner with the repair agent and the closed sandbox with its limits, the
 // synthetic data and the sweep of orphaned sandboxes.
 func newWire(logger *slog.Logger) cli.WireFunc {
-	return func(req cli.WireRequest) (cli.Wiring, error) {
+	return func(ctx context.Context, req cli.WireRequest) (cli.Wiring, error) {
 		var gateway llm.Gateway
 		if req.Config.LLM.Provider != "" {
 			gw, err := newGateway(req, logger)
@@ -30,8 +35,9 @@ func newWire(logger *slog.Logger) cli.WireFunc {
 			gateway = gw
 		}
 		memory, cpus, pids := req.Config.ContainerLimits()
-		deps := execution.Deps{Logger: logger,
-			Isolation: &sandbox.Isolation{Limits: sandbox.Limits{MemoryMB: memory, CPUs: cpus, PIDs: pids}}}
+		iso := &sandbox.Isolation{Limits: sandbox.Limits{MemoryMB: memory, CPUs: cpus, PIDs: pids}}
+		prepare := withSimulators(ctx, iso, req.Workspace, logger)
+		deps := execution.Deps{Logger: logger, Isolation: iso}
 		if gateway != nil {
 			deps.Repairer = cascade.NewLLMRepairer(gateway, logger)
 		}
@@ -40,7 +46,7 @@ func newWire(logger *slog.Logger) cli.WireFunc {
 		if gateway != nil {
 			syn.Mapper = synth.LLMMapper{Gateway: gateway}
 		}
-		return cli.Wiring{Runner: engine, LLM: gateway, Synthetic: syn, Sweep: engine.Sweep}, nil
+		return cli.Wiring{Runner: engine, LLM: gateway, Synthetic: syn, Prepare: prepare, Sweep: engine.Sweep}, nil
 	}
 }
 
@@ -65,4 +71,39 @@ func seedOf(repoID string) int64 {
 	h := fnv.New64a()
 	_, _ = h.Write([]byte(repoID))
 	return int64(h.Sum64() >> 1)
+}
+
+// simulatorsImage is the local image of bunji-sim; it is built from the binary when it is missing.
+const simulatorsImage = "bunji-sim:" + toolVersion
+
+// withSimulators sets the simulators container on iso and returns the stage that prepares their authority. Without
+// the image or the bunji-sim binary to build it, the sandbox stays closed with no simulators and the run goes on:
+// the system just cannot reach anything external.
+func withSimulators(ctx context.Context, iso *sandbox.Isolation, workspace string,
+	logger *slog.Logger) []pipeline.Stage {
+	err := sandbox.EnsureSimulatorsImage(ctx, sandbox.ExecCommander{}, simulatorsImage, findSimBinary)
+	if err != nil {
+		logger.WarnContext(ctx, "simulators disabled: external services will be unreachable", "error", err)
+		return nil
+	}
+	dir := filepath.Join(workspace, simulators.StageName)
+	iso.Simulators = &sandbox.SimulatorsService{Image: simulatorsImage, Volumes: []string{dir + ":/sim"},
+		Env: map[string]string{"BUNJI_SIM_DIR": "/sim"}}
+	iso.TrustDir = filepath.Join(dir, simulators.TrustDirName)
+	return []pipeline.Stage{simulators.NewStage(nil)}
+}
+
+// findSimBinary looks for bunji-sim next to bunji or in the PATH.
+func findSimBinary() (string, error) {
+	if self, err := os.Executable(); err == nil {
+		candidate := filepath.Join(filepath.Dir(self), "bunji-sim")
+		if info, err := os.Stat(candidate); err == nil && !info.IsDir() {
+			return candidate, nil
+		}
+	}
+	path, err := exec.LookPath("bunji-sim")
+	if err != nil {
+		return "", fmt.Errorf("bunji-sim: %w", err)
+	}
+	return path, nil
 }
