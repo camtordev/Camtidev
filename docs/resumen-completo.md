@@ -97,7 +97,7 @@ Camtidev/  (módulo Go: github.com/camtordev/bunji)
 ├── .claude/skills/               skills del agente (caveman, tdd, seguridad, etc.)
 │
 ├── cmd/
-│   ├── bunji/                    CLI (Cobra): generate, status, cost, adapters; init/review/package son stubs
+│   ├── bunji/                    CLI (Cobra): generate, status, cost, adapters, review, package, deploy; `init` es stub
 │   ├── bunji-replica/            servidor: serve, token create|list|revoke
 │   └── bunji-sim/                simuladores dentro de la red del sandbox (DNS + proxy); su imagen la construye bunji
 │
