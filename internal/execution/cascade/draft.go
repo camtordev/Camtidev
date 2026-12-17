@@ -57,6 +57,12 @@ func draftRailpack(rep Report, project string) (recipe.Recipe, error) {
 	if rep.Mail {
 		rc.Services = append(rc.Services, sandbox.MailCatcher())
 	}
+	if rep.Login {
+		rc.Services = append(rc.Services, sandbox.OIDCSimulator())
+	}
+	if rep.Storage {
+		rc.Services = append(rc.Services, sandbox.S3Storage())
+	}
 	addGateway(&rc, rep)
 	rep.Background.apply(&rc)
 	rc.Normalize()

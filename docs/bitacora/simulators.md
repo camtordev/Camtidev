@@ -121,9 +121,18 @@ y las de `cmd/bunji-sim`. Prueba I (Docker real, pasa): `TestSIM01_ContainerAnsw
 Esa prueba encontró un fallo propio: la carpeta `trust` quedaba en 0750 y un proceso no root del contenedor no podía leer el
 certificado; ahora es 0755 (solo hay archivos públicos).
 
+**Declaración de `oidc` y `s3` por la cascada.** `analysis.StackReport` tiene ahora `Login` y `Storage`, que `stack`
+lee del `.env.example` con expresiones regulares: login con `OIDC_*`, `OAUTH_ISSUER`, `JWT_ISSUER_URI`,
+`GOOGLE|GITHUB|MICROSOFT|AZURE_AD_CLIENT_ID` o `SPRING_SECURITY_OAUTH2_CLIENT_*`; almacenamiento con `AWS_BUCKET`,
+`S3_BUCKET`, `AWS_ENDPOINT`, `AWS_URL`, `AWS_ENDPOINT_URL(_S3)`, `S3_ENDPOINT` o `MINIO_ENDPOINT`. `cascade.Report` los
+copia y `draftRailpack` añade `sandbox.OIDCSimulator()` y `sandbox.S3Storage()` a la receta. Pruebas U:
+`TestSIM_LoginAndStorageAreReadFromEnvExample`, `TestDetectFindsLoginAndStorageInEnvExample`,
+`TestDraftAddsTheLoginAndStorageSimulators` (la receta pasa por `recipe.Save/Load`) y
+`TestDraftWithoutIntegrationsHasNoSimulatorServices`. Prueba I (Docker real, pasa):
+`TestSIM02_05_ProviderAndStorageAreReachedThroughTheSimulators`: en una red interna, `accounts.google.com` llega a
+mock-oauth2-server y un PUT/GET a `app.s3.amazonaws.com` llega a S3Mock, ambos por el contenedor de simuladores.
+
 **Lo que sigue pendiente**
-- La cascada no añade aún los servicios `oidc` y `s3` a la receta (hoy solo el capturador de correo, `rep.Mail`): sin ellos,
-  los reenvíos de login y de almacenamiento del proxy no tienen destino. Falta que el análisis declare esas integraciones.
 - Java solo importa la CA cuando la receta tiene el comando del componente (con el de la imagen no se puede anteponer).
 - No hay corrida con una app real (F-EXT, F-OAU y F-2FA no existen) ni con Railpack (BL-005).
 - El `iss` de los tokens del login sigue siendo `http://<host>/default`.

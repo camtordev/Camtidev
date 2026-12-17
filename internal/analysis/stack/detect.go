@@ -80,6 +80,8 @@ func (d *Detector) DetectStack(ctx context.Context, dir string) (analysis.StackR
 		ServiceHints: []analysis.ServiceHint{}, Unknown: []analysis.Unknown{},
 	}
 	rep.Mail = mailConfigured(s)
+	rep.Login = loginConfigured(s)
+	rep.Storage = storageConfigured(s)
 	rep.ServiceHints = serviceHints(s)
 	assignNodePorts(s, rep.Components)
 	for _, c := range rep.Components {

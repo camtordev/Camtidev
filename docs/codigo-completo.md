@@ -1,7 +1,7 @@
 # Bunji — código completo del repositorio
 
 Volcado de cada archivo versionado (código, pruebas, esquemas, catálogos, widget y fixtures). Generado con `git ls-files`.
-Fecha: 2026-12-17. Archivos incluidos: 757. Líneas: 72100.
+Fecha: 2026-12-17. Archivos incluidos: 767. Líneas: 72721.
 
 Excluidos a propósito: `docs/` (ya es markdown), `.claude/` (skills de las herramientas), `go.sum` (hash de dependencias) y
 `internal/replica/assets/widget.js` / `widget.css` (bundle minificado generado con `go generate ./web/widget/...` desde `web/widget/src`).
@@ -36,6 +36,9 @@ Archivos binarios omitidos: testdata/fixtures/f-lar/model-resources/evidence/scr
 - `cmd/bunji-replica/serve.go`
 - `cmd/bunji-replica/sessions.go`
 - `cmd/bunji-replica/token.go`
+- `cmd/bunji-sim/doc.go`
+- `cmd/bunji-sim/main.go`
+- `cmd/bunji-sim/main_test.go`
 - `cmd/bunji/adapters_integration_test.go`
 - `cmd/bunji/doc.go`
 - `cmd/bunji/main.go`
@@ -260,6 +263,7 @@ Archivos binarios omitidos: testdata/fixtures/f-lar/model-resources/evidence/scr
 - `internal/execution/sandbox/gateway_test.go`
 - `internal/execution/sandbox/health.go`
 - `internal/execution/sandbox/health_test.go`
+- `internal/execution/sandbox/helpers2_test.go`
 - `internal/execution/sandbox/helpers_test.go`
 - `internal/execution/sandbox/images.go`
 - `internal/execution/sandbox/isolation.go`
@@ -274,9 +278,12 @@ Archivos binarios omitidos: testdata/fixtures/f-lar/model-resources/evidence/scr
 - `internal/execution/sandbox/sandbox.go`
 - `internal/execution/sandbox/scheduler.go`
 - `internal/execution/sandbox/scheduler_test.go`
+- `internal/execution/sandbox/simimage.go`
 - `internal/execution/sandbox/simulated.go`
 - `internal/execution/sandbox/simulated_test.go`
 - `internal/execution/sandbox/sweep.go`
+- `internal/execution/sandbox/trust.go`
+- `internal/execution/sandbox/trust_test.go`
 - `internal/execution/scheduler.go`
 - `internal/execution/scheduler_test.go`
 - `internal/execution/stage.go`
@@ -562,6 +569,7 @@ Archivos binarios omitidos: testdata/fixtures/f-lar/model-resources/evidence/scr
 - `internal/simulators/dns/dns.go`
 - `internal/simulators/doc.go`
 - `internal/simulators/flows_test.go`
+- `internal/simulators/integration_container_test.go`
 - `internal/simulators/integration_mail_test.go`
 - `internal/simulators/mail/mail.go`
 - `internal/simulators/mail/mail_test.go`
@@ -573,6 +581,8 @@ Archivos binarios omitidos: testdata/fixtures/f-lar/model-resources/evidence/scr
 - `internal/simulators/simulators.go`
 - `internal/simulators/simulators_test.go`
 - `internal/simulators/sms/sms.go`
+- `internal/simulators/stage.go`
+- `internal/simulators/stage_test.go`
 - `internal/telemetry/aggregate.go`
 - `internal/telemetry/aggregate_test.go`
 - `internal/telemetry/alert.go`
@@ -2551,6 +2561,149 @@ func withAccess(ctx context.Context, path string, fn func(replica.Config, *repli
 	}
 	defer func() { _ = a.Close() }()
 	return fn(cfg, a)
+}
+```
+
+## `cmd/bunji-sim/doc.go`
+
+```go
+// Command bunji-sim runs the simulators of one sandbox inside its network: a DNS that answers every external name
+// with the proxy and a proxy that answers from the catalog (HU-SIM-01). bunji builds its image from this binary and
+// starts it as the "simulators" service of the sandbox; nobody runs it by hand.
+package main
+```
+
+## `cmd/bunji-sim/main.go`
+
+```go
+package main
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"log/slog"
+	"net"
+	"os"
+	"os/signal"
+	"syscall"
+
+	"github.com/camtordev/bunji/internal/simulators"
+	"github.com/camtordev/bunji/internal/simulators/catalog"
+	catalogfiles "github.com/camtordev/bunji/simulators"
+)
+
+// Environment of the container, set by the sandbox that starts it.
+const (
+	envDir      = "BUNJI_SIM_DIR"
+	envProxyIP  = "BUNJI_SIM_PROXY_IP"
+	envUpstream = "BUNJI_SIM_UPSTREAM"
+
+	defaultDir      = "/sim"
+	defaultUpstream = "127.0.0.11:53"
+)
+
+func main() {
+	os.Exit(run(os.Stderr))
+}
+
+func run(stderr io.Writer) int {
+	logger := slog.New(slog.NewTextHandler(stderr, nil))
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	if err := serve(ctx, logger, os.LookupEnv); err != nil {
+		logger.Error("simulators stopped", "error", err)
+		return 1
+	}
+	return 0
+}
+
+// serve starts the simulators and waits for ctx to end.
+func serve(ctx context.Context, logger *slog.Logger, lookup func(string) (string, bool)) error {
+	opts, err := optionsFrom(lookup)
+	if err != nil {
+		return err
+	}
+	m, err := simulators.New(opts)
+	if err != nil {
+		return fmt.Errorf("simulators: %w", err)
+	}
+	n, err := m.Start(ctx)
+	if err != nil {
+		return err
+	}
+	logger.Info("simulators ready", "dns", n.DNS, "proxy_ip", n.ProxyIP.String())
+	<-ctx.Done()
+	return m.Stop(context.WithoutCancel(ctx))
+}
+
+// optionsFrom builds the options of the Manager from the environment of the container.
+func optionsFrom(lookup func(string) (string, bool)) (simulators.Options, error) {
+	raw, ok := lookup(envProxyIP)
+	ip := net.ParseIP(raw)
+	if !ok || ip == nil {
+		return simulators.Options{},
+			fmt.Errorf("bunji-sim: %s must be the IP of this container, got %q", envProxyIP, raw)
+	}
+	cat, err := catalog.Load(catalogfiles.FS)
+	if err != nil {
+		return simulators.Options{}, fmt.Errorf("bunji-sim: load catalog: %w", err)
+	}
+	dir, upstream := get(lookup, envDir, defaultDir), get(lookup, envUpstream, defaultUpstream)
+	if dir == "" {
+		return simulators.Options{}, errors.New("bunji-sim: empty simulators directory")
+	}
+	return simulators.Options{Dir: dir, Catalog: cat, ProxyIP: ip, Upstream: upstream,
+		Components: simulators.DefaultComponents()}, nil
+}
+
+func get(lookup func(string) (string, bool), key, def string) string {
+	if v, ok := lookup(key); ok && v != "" {
+		return v
+	}
+	return def
+}
+```
+
+## `cmd/bunji-sim/main_test.go`
+
+```go
+package main
+
+import (
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+func env(m map[string]string) func(string) (string, bool) {
+	return func(k string) (string, bool) { v, ok := m[k]; return v, ok }
+}
+
+func TestOptionsFromTheEnvironment(t *testing.T) {
+	opts, err := optionsFrom(env(map[string]string{envProxyIP: "10.77.3.2"}))
+	require.NoError(t, err)
+	assert.Equal(t, "10.77.3.2", opts.ProxyIP.String())
+	assert.Equal(t, defaultDir, opts.Dir)
+	assert.Equal(t, defaultUpstream, opts.Upstream)
+	assert.NotNil(t, opts.Catalog.ForHost("api.stripe.com"), "the embedded catalog is loaded")
+	assert.Contains(t, opts.Components, "oidc")
+
+	opts, err = optionsFrom(env(map[string]string{envProxyIP: "10.0.0.2", envDir: "/data", envUpstream: "1.1.1.1:53"}))
+	require.NoError(t, err)
+	assert.Equal(t, "/data", opts.Dir)
+	assert.Equal(t, "1.1.1.1:53", opts.Upstream)
+}
+
+func TestOptionsNeedTheContainerAddress(t *testing.T) {
+	for name, m := range map[string]map[string]string{"missing": {}, "not an ip": {envProxyIP: "sim"}} {
+		t.Run(name, func(t *testing.T) {
+			_, err := optionsFrom(env(m))
+			assert.ErrorContains(t, err, envProxyIP)
+		})
+	}
 }
 ```
 
@@ -6223,6 +6376,10 @@ type StackReport struct {
 	ServiceHints []ServiceHint `json:"serviceHints"`
 	// Mail is true when .env.example configures outgoing mail.
 	Mail bool `json:"mail"`
+	// Login is true when .env.example configures a login provider (OIDC, Google, GitHub, Microsoft).
+	Login bool `json:"login"`
+	// Storage is true when .env.example configures an S3 compatible storage.
+	Storage bool `json:"storage"`
 	// Unknown lists the technologies without a rule, each with how to declare it.
 	Unknown []Unknown `json:"unknown"`
 }
@@ -8269,6 +8426,8 @@ func (d *Detector) DetectStack(ctx context.Context, dir string) (analysis.StackR
 		ServiceHints: []analysis.ServiceHint{}, Unknown: []analysis.Unknown{},
 	}
 	rep.Mail = mailConfigured(s)
+	rep.Login = loginConfigured(s)
+	rep.Storage = storageConfigured(s)
 	rep.ServiceHints = serviceHints(s)
 	assignNodePorts(s, rep.Components)
 	for _, c := range rep.Components {
@@ -8378,9 +8537,23 @@ func devcontainerCompose(data []byte) string {
 
 var mailVar = regexp.MustCompile(`(?m)^(MAIL_HOST|MAIL_MAILER|SMTP_HOST|EMAIL_HOST)=`)
 
-func mailConfigured(s *scan) bool {
+func mailConfigured(s *scan) bool { return envExampleHas(s, mailVar) }
+
+// loginVar matches the variables of .env.example that configure a login provider.
+var loginVar = regexp.MustCompile(`(?m)^(OIDC_[A-Z_]+|OAUTH_ISSUER|JWT_ISSUER_URI|` +
+	`(GOOGLE|GITHUB|MICROSOFT|AZURE_AD)_CLIENT_ID|SPRING_SECURITY_OAUTH2_CLIENT_[A-Z_]+)=`)
+
+// storageVar matches the variables of .env.example that configure an S3 compatible storage.
+var storageVar = regexp.MustCompile(`(?m)^(AWS_BUCKET|S3_BUCKET|AWS_ENDPOINT|AWS_URL|AWS_ENDPOINT_URL(_S3)?|` +
+	`S3_ENDPOINT|MINIO_ENDPOINT)=`)
+
+func loginConfigured(s *scan) bool   { return envExampleHas(s, loginVar) }
+func storageConfigured(s *scan) bool { return envExampleHas(s, storageVar) }
+
+// envExampleHas reports whether any .env.example of the project has a line that re matches.
+func envExampleHas(s *scan, re *regexp.Regexp) bool {
 	for _, rel := range s.files {
-		if path.Base(rel) == ".env.example" && mailVar.Match(s.read(rel)) {
+		if path.Base(rel) == ".env.example" && re.Match(s.read(rel)) {
 			return true
 		}
 	}
@@ -8827,6 +9000,22 @@ func TestANA01_RuleFilesAreValidated(t *testing.T) {
 		require.Error(t, err, name)
 		assert.Contains(t, err.Error(), "bad.yaml", name)
 	}
+}
+
+// TestSIM_LoginAndStorageAreReadFromEnvExample: a login provider or an S3 storage in .env.example is reported, so the
+// sandbox can answer them with simulators (HU-SIM-02, HU-SIM-05).
+func TestSIM_LoginAndStorageAreReadFromEnvExample(t *testing.T) {
+	rep := detect(t, project(t, map[string]string{
+		"package.json": `{"dependencies":{"express":"4.19.2"}}`,
+		".env.example": "GOOGLE_CLIENT_ID=\nS3_ENDPOINT=\n",
+	}))
+	assert.True(t, rep.Login)
+	assert.True(t, rep.Storage)
+	none := detect(t, project(t, map[string]string{
+		"package.json": `{"dependencies":{"express":"4.19.2"}}`, ".env.example": "PORT=3000\n",
+	}))
+	assert.False(t, none.Login)
+	assert.False(t, none.Storage)
 }
 ```
 
@@ -20644,6 +20833,10 @@ type Report struct {
 	Databases []string
 	// Mail is true when .env.example configures outgoing mail.
 	Mail bool
+	// Login is true when .env.example configures a login provider; the sandbox answers it with a simulator (HU-SIM-02).
+	Login bool
+	// Storage is true when .env.example configures an S3 compatible storage (HU-SIM-05).
+	Storage bool
 	// ServiceHints are variables whose default points to a local service (P1-H01).
 	ServiceHints []ServiceHint
 	// Background is the queue workers, the scheduler and the suspected processes (HU-EJE-07).
@@ -20694,7 +20887,7 @@ func detectWith(ctx context.Context, d analysis.Detector, root string) (Report, 
 
 // fromStack translates a stack report.
 func fromStack(root string, sr analysis.StackReport) Report {
-	rep := Report{Mail: sr.Mail, ComposeFile: composeFile(sr.Containers)}
+	rep := Report{Mail: sr.Mail, Login: sr.Login, Storage: sr.Storage, ComposeFile: composeFile(sr.Containers)}
 	for _, c := range sr.Components {
 		rep.Components = append(rep.Components, component(root, c))
 	}
@@ -20926,6 +21119,12 @@ func draftRailpack(rep Report, project string) (recipe.Recipe, error) {
 	}
 	if rep.Mail {
 		rc.Services = append(rc.Services, sandbox.MailCatcher())
+	}
+	if rep.Login {
+		rc.Services = append(rc.Services, sandbox.OIDCSimulator())
+	}
+	if rep.Storage {
+		rc.Services = append(rc.Services, sandbox.S3Storage())
 	}
 	addGateway(&rc, rep)
 	rep.Background.apply(&rc)
@@ -25734,6 +25933,16 @@ func TestHealthStopsWhenContainerExits(t *testing.T) {
 }
 ```
 
+## `internal/execution/sandbox/helpers2_test.go`
+
+```go
+package sandbox_test
+
+import "os"
+
+func writeFile(path, content string) error { return os.WriteFile(path, []byte(content), 0o600) }
+```
+
 ## `internal/execution/sandbox/helpers_test.go`
 
 ```go
@@ -27227,6 +27436,59 @@ func TestEJE07_1_ProcessIsAServiceOfTheComponentImage(t *testing.T) {
 }
 ```
 
+## `internal/execution/sandbox/simimage.go`
+
+```go
+package sandbox
+
+import (
+	"context"
+	"fmt"
+	"os"
+	"path/filepath"
+)
+
+// SimulatorsBinary is the path of bunji-sim inside its image.
+const SimulatorsBinary = "/usr/local/bin/bunji-sim"
+
+// simulatorsDockerfile builds the image of the simulators from the static bunji-sim binary.
+const simulatorsDockerfile = `FROM alpine:3.20
+COPY bunji-sim ` + SimulatorsBinary + `
+ENTRYPOINT ["` + SimulatorsBinary + `"]
+`
+
+// EnsureSimulatorsImage returns nil when the image ref exists; otherwise it builds it from the binary that find
+// returns, the way bunji package does with the replica.
+func EnsureSimulatorsImage(ctx context.Context, cmd Commander, ref string, find func() (string, error)) error {
+	if _, err := cmd.Run(ctx, Cmd{Name: "docker", Args: []string{"image", "inspect", ref}}); err == nil {
+		return nil
+	}
+	binary, err := find()
+	if err != nil {
+		return fmt.Errorf("sandbox: image %s is missing and bunji-sim was not found to build it: %w", ref, err)
+	}
+	dir, err := os.MkdirTemp("", "bunji-sim-image-")
+	if err != nil {
+		return fmt.Errorf("sandbox: temporary folder: %w", err)
+	}
+	defer func() { _ = os.RemoveAll(dir) }()
+	data, err := os.ReadFile(binary)
+	if err != nil {
+		return fmt.Errorf("sandbox: read %s: %w", binary, err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "bunji-sim"), data, 0o755); err != nil {
+		return fmt.Errorf("sandbox: copy bunji-sim: %w", err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "Dockerfile"), []byte(simulatorsDockerfile), 0o600); err != nil {
+		return fmt.Errorf("sandbox: write Dockerfile: %w", err)
+	}
+	if out, err := cmd.Run(ctx, Cmd{Name: "docker", Args: []string{"build", "-q", "-t", ref, dir}}); err != nil {
+		return fmt.Errorf("sandbox: build %s: %w: %s", ref, err, out)
+	}
+	return nil
+}
+```
+
 ## `internal/execution/sandbox/simulated.go`
 
 ```go
@@ -27439,6 +27701,188 @@ func removeRun(ctx context.Context, cmd Commander, id string) error {
 		}
 	}
 	return nil
+}
+```
+
+## `internal/execution/sandbox/trust.go`
+
+```go
+package sandbox
+
+import (
+	"fmt"
+	"path/filepath"
+
+	"github.com/camtordev/bunji/internal/execution/recipe"
+	"github.com/camtordev/bunji/internal/simulators/ca"
+)
+
+// TrustFiles are the files the stage of the simulators leaves in Isolation.TrustDir.
+const (
+	// TrustCAFile is the certificate of the authority, readable by any user of the containers.
+	TrustCAFile = "ca.pem"
+	// TrustPHPIni is the ini that makes PHP trust it.
+	TrustPHPIni = ca.PHPIniName
+)
+
+// trustSimulators makes every component of the system trust the authority of the simulators (CA-SIM-01.2): the
+// certificate and, for PHP, its ini are mounted read only, the language variables are set, and for Java the import
+// into the trust store runs before the command of the component. Variables the project sets itself are kept.
+func trustSimulators(cf *composeFile, rc recipe.Recipe, iso *Isolation) {
+	if iso.Simulators == nil || iso.TrustDir == "" {
+		return
+	}
+	for _, c := range rc.Components {
+		svc, ok := cf.Services[c.Name]
+		if !ok {
+			continue
+		}
+		t := ca.TrustFor(c.Language)
+		if svc.Environment == nil {
+			svc.Environment = map[string]string{}
+		}
+		for k, v := range t.Env {
+			if _, set := svc.Environment[k]; !set {
+				svc.Environment[k] = v
+			}
+		}
+		svc.Volumes = append(svc.Volumes, mount(filepath.Join(iso.TrustDir, TrustCAFile), ca.ContainerCAPath))
+		for target := range t.Files {
+			svc.Volumes = append(svc.Volumes, mount(filepath.Join(iso.TrustDir, filepath.Base(target)), target))
+		}
+		if t.PreStart != "" && c.Command != "" {
+			svc.Command = []string{"sh", "-c", t.PreStart + " && " + c.Command}
+		}
+		cf.Services[c.Name] = svc
+	}
+}
+
+// mount is a read only bind mount of a host file.
+func mount(host, container string) string { return fmt.Sprintf("%s:%s:ro", host, container) }
+```
+
+## `internal/execution/sandbox/trust_test.go`
+
+```go
+package sandbox_test
+
+import (
+	"context"
+	"errors"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+	"go.yaml.in/yaml/v3"
+
+	"github.com/camtordev/bunji/internal/execution/executiontest"
+	"github.com/camtordev/bunji/internal/execution/recipe"
+	"github.com/camtordev/bunji/internal/execution/sandbox"
+	"github.com/camtordev/bunji/internal/simulators"
+)
+
+type trustOut struct {
+	Services map[string]struct {
+		Environment map[string]string `yaml:"environment"`
+		Volumes     []string          `yaml:"volumes"`
+		Command     []string          `yaml:"command"`
+		DNS         []string          `yaml:"dns"`
+	} `yaml:"services"`
+}
+
+func renderTrust(t *testing.T, rc recipe.Recipe, env map[string]string, iso *sandbox.Isolation) trustOut {
+	t.Helper()
+	data, err := sandbox.RenderIsolated("bunji-proj", "run-1", sandbox.WithEntryGateway(rc),
+		map[string]map[string]string{"app": env}, iso)
+	require.NoError(t, err)
+	var out trustOut
+	require.NoError(t, yaml.Unmarshal(data, &out))
+	return out
+}
+
+func withSimulators() *sandbox.Isolation {
+	return &sandbox.Isolation{TrustDir: "/ws/simulators/trust",
+		Simulators: &sandbox.SimulatorsService{Image: "bunji-sim:t", Volumes: []string{"/ws/simulators:/sim"}}}
+}
+
+// T-SIM-01.2 (U): the component mounts the certificate and gets the variables of its language, and the project's
+// own variables win.
+func TestSIM01_2_ComponentTrustsTheAuthority(t *testing.T) {
+	rc := railpackRecipe()
+	rc.Components[0].Language = "node"
+	out := renderTrust(t, rc, map[string]string{"NODE_EXTRA_CA_CERTS": "/own.pem"}, withSimulators())
+	app := out.Services["app"]
+	assert.Contains(t, app.Volumes, "/ws/simulators/trust/ca.pem:/etc/bunji/ca.pem:ro")
+	assert.Equal(t, "/own.pem", app.Environment["NODE_EXTRA_CA_CERTS"], "a variable the project sets is kept")
+	assert.Equal(t, "/etc/bunji/ca.pem", app.Environment["SSL_CERT_FILE"])
+}
+
+func TestSIM01_2_PHPMountsItsIni(t *testing.T) {
+	out := renderTrust(t, railpackRecipe(), nil, withSimulators())
+	assert.Contains(t, out.Services["app"].Volumes,
+		"/ws/simulators/trust/99-bunji-ca.ini:/usr/local/etc/php/conf.d/99-bunji-ca.ini:ro")
+}
+
+func TestSIM01_2_JavaImportsTheAuthorityBeforeItsCommand(t *testing.T) {
+	rc := railpackRecipe()
+	rc.Components[0].Language, rc.Components[0].Command = "java", "java -jar app.jar"
+	cmd := renderTrust(t, rc, nil, withSimulators()).Services["app"].Command
+	require.Len(t, cmd, 3)
+	assert.Contains(t, cmd[2], "keytool -importcert")
+	assert.Contains(t, cmd[2], "&& java -jar app.jar")
+}
+
+// The services of the simulators and the DNS point at the same address, which the container learns by variable.
+func TestSIM01_SimulatorsContainerKnowsItsAddress(t *testing.T) {
+	out := renderTrust(t, railpackRecipe(), nil, withSimulators())
+	sim := out.Services[sandbox.SimulatorsName]
+	require.Len(t, out.Services["app"].DNS, 1)
+	assert.Equal(t, out.Services["app"].DNS[0], sim.Environment[sandbox.SimulatorsIPEnv])
+	assert.Contains(t, sim.Volumes, "/ws/simulators:/sim")
+}
+
+func TestSIM01_NoTrustWithoutSimulators(t *testing.T) {
+	out := renderTrust(t, railpackRecipe(), nil, &sandbox.Isolation{TrustDir: "/x"})
+	assert.Empty(t, out.Services["app"].Volumes)
+	out = renderTrust(t, railpackRecipe(), nil, &sandbox.Isolation{Simulators: &sandbox.SimulatorsService{Image: "i"}})
+	assert.Empty(t, out.Services["app"].Volumes, "no trust directory, nothing to mount")
+}
+
+// The names the simulators forward to are the ones the sandbox gives its components.
+func TestSIM_DefaultComponentsMatchTheSandbox(t *testing.T) {
+	c := simulators.DefaultComponents()
+	assert.Equal(t, "http://oidc:8080", c[sandbox.OIDCService])
+	assert.Equal(t, "http://s3:9090", c[sandbox.S3Service])
+	assert.Equal(t, 8080, sandbox.OIDCPort)
+	assert.Equal(t, 9090, sandbox.S3Port)
+}
+
+func TestEnsureSimulatorsImage(t *testing.T) {
+	ctx := context.Background()
+	find := func() (string, error) { return "", errors.New("not found") }
+
+	have := &executiontest.Commander{}
+	require.NoError(t, sandbox.EnsureSimulatorsImage(ctx, have, "bunji-sim:t", find))
+	require.Len(t, have.Calls, 1, "an existing image is not built again")
+	assert.Equal(t, []string{"image", "inspect", "bunji-sim:t"}, have.Calls[0].Args)
+
+	missing := &executiontest.Commander{Respond: func(c sandbox.Cmd) (string, error) {
+		if c.Args[0] == "image" {
+			return "", errors.New("no such image")
+		}
+		return "", nil
+	}}
+	err := sandbox.EnsureSimulatorsImage(ctx, missing, "bunji-sim:t", find)
+	require.ErrorContains(t, err, "bunji-sim was not found")
+	require.Len(t, missing.Calls, 1)
+
+	bin := t.TempDir() + "/bunji-sim"
+	require.NoError(t, writeFile(bin, "binary"))
+	found := func() (string, error) { return bin, nil }
+	require.NoError(t, sandbox.EnsureSimulatorsImage(ctx, missing, "bunji-sim:t", found))
+	build := missing.Calls[len(missing.Calls)-1]
+	assert.Equal(t, "build", build.Args[0])
+	assert.Contains(t, build.Args, "bunji-sim:t")
 }
 ```
 
@@ -63909,6 +64353,102 @@ func TestWebhookToAnExternalAddressIsNotCalled(t *testing.T) {
 }
 ```
 
+## `internal/simulators/integration_container_test.go`
+
+```go
+//go:build integration
+
+package simulators_test
+
+import (
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/camtordev/bunji/internal/execution/sandbox"
+	"github.com/camtordev/bunji/internal/pipeline"
+	"github.com/camtordev/bunji/internal/simulators"
+)
+
+const (
+	simNetwork = "bunji-sim-test"
+	simIP      = "10.77.201.2"
+)
+
+func docker(t *testing.T, args ...string) string {
+	t.Helper()
+	out, err := exec.Command("docker", args...).CombinedOutput()
+	require.NoError(t, err, "docker %s: %s", strings.Join(args, " "), out)
+	return strings.TrimSpace(string(out))
+}
+
+// buildSim compiles bunji-sim for Linux and returns the path of the binary.
+func buildSim(t *testing.T) string {
+	t.Helper()
+	bin := filepath.Join(t.TempDir(), "bunji-sim")
+	cmd := exec.Command("go", "build", "-o", bin, "github.com/camtordev/bunji/cmd/bunji-sim")
+	cmd.Env = append(os.Environ(), "CGO_ENABLED=0", "GOOS=linux")
+	out, err := cmd.CombinedOutput()
+	require.NoError(t, err, string(out))
+	return bin
+}
+
+// T-SIM-01.1 and T-SIM-01.2 in a real sandbox network: a container that only has the internal network and the
+// simulators as its DNS reaches an external host over HTTPS, trusting the authority of the project, and gets the
+// answer of the simulator; a host with no simulator is answered with the controlled error and logged; and the
+// container has no way out.
+func TestSIM01_ContainerAnswersExternalHostsInsideTheInternalNetwork(t *testing.T) {
+	image := "bunji-sim:itest"
+	bin := buildSim(t)
+	require.NoError(t, sandbox.EnsureSimulatorsImage(t.Context(), sandbox.ExecCommander{}, image,
+		func() (string, error) { return bin, nil }))
+	t.Cleanup(func() { _ = exec.Command("docker", "rmi", "-f", image).Run() })
+
+	dir := t.TempDir()
+	require.NoError(t, simulators.NewStage(nil).Run(t.Context(), pipeline.StageEnv{Dir: dir}))
+	require.NoError(t, os.Chmod(dir, 0o777)) // the container writes log.jsonl as root, the test reads it as itself
+
+	_ = exec.Command("docker", "network", "rm", simNetwork).Run()
+	docker(t, "network", "create", "--internal", "--subnet", "10.77.201.0/24", simNetwork)
+	t.Cleanup(func() { _ = exec.Command("docker", "network", "rm", simNetwork).Run() })
+	id := docker(t, "run", "-d", "--rm", "--network", simNetwork, "--ip", simIP, "-v", dir+":/sim",
+		"-e", "BUNJI_SIM_PROXY_IP="+simIP, image)
+	t.Cleanup(func() { _ = exec.Command("docker", "rm", "-f", id).Run() })
+	time.Sleep(2 * time.Second)
+
+	curl := func(args ...string) (string, error) {
+		a := append([]string{"run", "--rm", "--network", simNetwork, "--dns", simIP,
+			"-v", filepath.Join(dir, "trust") + ":/etc/bunji:ro", "curlimages/curl:8.11.1", "-s", "--max-time", "10",
+			"--cacert", "/etc/bunji/ca.pem"}, args...)
+		out, err := exec.Command("docker", a...).CombinedOutput()
+		return string(out), err
+	}
+	body, err := curl("-X", "POST", "-d", "amount=500&source=tok_ok", "https://api.stripe.com/v1/charges")
+	require.NoError(t, err, body)
+	assert.Contains(t, body, `"status":"succeeded"`)
+	assert.Contains(t, body, `"amount":500`)
+
+	body, err = curl("https://no-simulator.example.test/x")
+	require.NoError(t, err, body)
+	assert.Contains(t, body, "simulator", "the controlled error names what is missing")
+
+	_, err = curl("--connect-timeout", "3", "http://1.1.1.1/")
+	assert.Error(t, err, "a container with only the internal network cannot reach the internet")
+
+	log, err := os.ReadFile(filepath.Join(dir, simulators.LogFile))
+	require.NoError(t, err)
+	assert.Contains(t, string(log), "api.stripe.com")
+	assert.Contains(t, string(log), "no-simulator.example.test")
+	assert.Contains(t, string(log), "sin simulador")
+}
+```
+
 ## `internal/simulators/integration_mail_test.go`
 
 ```go
@@ -65074,6 +65614,147 @@ func Last(c *proxy.Captures, to string) (Message, error) {
 		return Message{To: q.Param("To"), Body: body, Code: codeRe.FindString(body)}, nil
 	}
 	return Message{}, ErrNoMessage
+}
+```
+
+## `internal/simulators/stage.go`
+
+```go
+package simulators
+
+import (
+	"context"
+	"fmt"
+	"os"
+	"path/filepath"
+	"time"
+
+	"github.com/camtordev/bunji/internal/pipeline"
+	"github.com/camtordev/bunji/internal/simulators/ca"
+)
+
+// Names of the stage and its artifacts.
+const (
+	// StageName is the stage that prepares the authority of the simulators, before the execution.
+	StageName = "simulators"
+	// CADirName is the folder with the authority of the project; the simulators container reads it.
+	CADirName = "ca"
+	// TrustDirName is the folder with what the components of the system mount to trust the authority.
+	TrustDirName = "trust"
+)
+
+// CAArtifact is simulators/ca.
+func CAArtifact() pipeline.ArtifactRef {
+	return pipeline.ArtifactRef{Stage: StageName, Name: CADirName, FormatVersion: 1}
+}
+
+// TrustArtifact is simulators/trust.
+func TrustArtifact() pipeline.ArtifactRef {
+	return pipeline.ArtifactRef{Stage: StageName, Name: TrustDirName, FormatVersion: 1}
+}
+
+// Stage creates the authority of the project and the files the containers mount to trust it (HU-SIM-01). It never
+// installs anything on the machine of the dev: the files stay in the workspace.
+type Stage struct{ now func() time.Time }
+
+var _ pipeline.Stage = (*Stage)(nil)
+
+// NewStage returns the stage; now stamps the certificate and defaults to the system clock.
+func NewStage(now func() time.Time) *Stage {
+	if now == nil {
+		now = time.Now
+	}
+	return &Stage{now: now}
+}
+
+// Name returns StageName.
+func (s *Stage) Name() string { return StageName }
+
+// Inputs is empty: the authority does not depend on the code.
+func (s *Stage) Inputs() []pipeline.ArtifactRef { return nil }
+
+// Outputs are the authority and the trust files.
+func (s *Stage) Outputs() []pipeline.ArtifactRef {
+	return []pipeline.ArtifactRef{CAArtifact(), TrustArtifact()}
+}
+
+// Run generates the authority and writes the certificate, readable by any user of the containers, and the PHP ini.
+func (s *Stage) Run(_ context.Context, env pipeline.StageEnv) error {
+	authority, err := ca.Generate(env.OutputPath(CADirName), s.now)
+	if err != nil {
+		return fmt.Errorf("simulators: %w", err)
+	}
+	trust := env.OutputPath(TrustDirName)
+	// Only public files go here and the processes of the containers run as other users, so the folder is open.
+	if err := os.MkdirAll(trust, 0o755); err != nil {
+		return fmt.Errorf("simulators: %w", err)
+	}
+	// Only the public certificate is shared; processes of the containers run as other users.
+	if err := os.WriteFile(filepath.Join(trust, ca.CertFile), authority.CertPEM(), 0o644); err != nil {
+		return fmt.Errorf("simulators: write certificate: %w", err)
+	}
+	if err := os.Chmod(trust, 0o755); err != nil { // MkdirAll honors the umask
+		return fmt.Errorf("simulators: %w", err)
+	}
+	php := ca.TrustFor("php")
+	for target, content := range php.Files {
+		if err := os.WriteFile(filepath.Join(trust, filepath.Base(target)), content, 0o644); err != nil {
+			return fmt.Errorf("simulators: write %s: %w", filepath.Base(target), err)
+		}
+	}
+	return nil
+}
+```
+
+## `internal/simulators/stage_test.go`
+
+```go
+package simulators_test
+
+import (
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/camtordev/bunji/internal/pipeline"
+	"github.com/camtordev/bunji/internal/simulators"
+	"github.com/camtordev/bunji/internal/simulators/ca"
+)
+
+// T-SIM-01.4 (U): the authority is created in the workspace and what the containers mount is only the public
+// certificate; the key never leaves the authority folder.
+func TestSIM01_StageWritesTheAuthorityAndTheTrustFiles(t *testing.T) {
+	dir := t.TempDir()
+	st := simulators.NewStage(func() time.Time { return time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC) })
+	assert.Equal(t, simulators.StageName, st.Name())
+	assert.Empty(t, st.Inputs())
+	require.NoError(t, st.Run(t.Context(), pipeline.StageEnv{Dir: dir}))
+
+	files := []string{"ca/" + ca.CertFile, "ca/" + ca.KeyFile, "trust/" + ca.CertFile, "trust/" + ca.PHPIniName}
+	for _, f := range files {
+		_, err := os.Stat(filepath.Join(dir, f))
+		assert.NoError(t, err, f)
+	}
+	info, err := os.Stat(filepath.Join(dir, "trust", ca.CertFile))
+	require.NoError(t, err)
+	assert.Equal(t, os.FileMode(0o644), info.Mode().Perm(), "any user of a container must be able to read it")
+	tdir, err := os.Stat(filepath.Join(dir, "trust"))
+	require.NoError(t, err)
+	assert.Equal(t, os.FileMode(0o755), tdir.Mode().Perm())
+	entries, err := os.ReadDir(filepath.Join(dir, "trust"))
+	require.NoError(t, err)
+	for _, e := range entries {
+		assert.NotEqual(t, ca.KeyFile, e.Name())
+	}
+	authority, err := ca.Load(filepath.Join(dir, "ca"), nil)
+	require.NoError(t, err)
+	public, err := os.ReadFile(filepath.Join(dir, "trust", ca.CertFile))
+	require.NoError(t, err)
+	assert.Equal(t, authority.CertPEM(), public)
 }
 ```
 

@@ -35,6 +35,10 @@ type StackReport struct {
 	ServiceHints []ServiceHint `json:"serviceHints"`
 	// Mail is true when .env.example configures outgoing mail.
 	Mail bool `json:"mail"`
+	// Login is true when .env.example configures a login provider (OIDC, Google, GitHub, Microsoft).
+	Login bool `json:"login"`
+	// Storage is true when .env.example configures an S3 compatible storage.
+	Storage bool `json:"storage"`
 	// Unknown lists the technologies without a rule, each with how to declare it.
 	Unknown []Unknown `json:"unknown"`
 }

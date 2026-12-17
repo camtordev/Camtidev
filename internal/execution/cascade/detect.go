@@ -24,6 +24,10 @@ type Report struct {
 	Databases []string
 	// Mail is true when .env.example configures outgoing mail.
 	Mail bool
+	// Login is true when .env.example configures a login provider; the sandbox answers it with a simulator (HU-SIM-02).
+	Login bool
+	// Storage is true when .env.example configures an S3 compatible storage (HU-SIM-05).
+	Storage bool
 	// ServiceHints are variables whose default points to a local service (P1-H01).
 	ServiceHints []ServiceHint
 	// Background is the queue workers, the scheduler and the suspected processes (HU-EJE-07).
@@ -74,7 +78,7 @@ func detectWith(ctx context.Context, d analysis.Detector, root string) (Report, 
 
 // fromStack translates a stack report.
 func fromStack(root string, sr analysis.StackReport) Report {
-	rep := Report{Mail: sr.Mail, ComposeFile: composeFile(sr.Containers)}
+	rep := Report{Mail: sr.Mail, Login: sr.Login, Storage: sr.Storage, ComposeFile: composeFile(sr.Containers)}
 	for _, c := range sr.Components {
 		rep.Components = append(rep.Components, component(root, c))
 	}

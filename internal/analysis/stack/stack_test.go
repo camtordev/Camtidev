@@ -168,3 +168,19 @@ func TestANA01_RuleFilesAreValidated(t *testing.T) {
 		assert.Contains(t, err.Error(), "bad.yaml", name)
 	}
 }
+
+// TestSIM_LoginAndStorageAreReadFromEnvExample: a login provider or an S3 storage in .env.example is reported, so the
+// sandbox can answer them with simulators (HU-SIM-02, HU-SIM-05).
+func TestSIM_LoginAndStorageAreReadFromEnvExample(t *testing.T) {
+	rep := detect(t, project(t, map[string]string{
+		"package.json": `{"dependencies":{"express":"4.19.2"}}`,
+		".env.example": "GOOGLE_CLIENT_ID=\nS3_ENDPOINT=\n",
+	}))
+	assert.True(t, rep.Login)
+	assert.True(t, rep.Storage)
+	none := detect(t, project(t, map[string]string{
+		"package.json": `{"dependencies":{"express":"4.19.2"}}`, ".env.example": "PORT=3000\n",
+	}))
+	assert.False(t, none.Login)
+	assert.False(t, none.Storage)
+}

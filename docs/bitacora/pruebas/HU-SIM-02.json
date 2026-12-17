@@ -5,7 +5,7 @@
     "tipo": "U",
     "resultado": "pasa",
     "duracion_ms": 0,
-    "evidencia": "TestSIM_SimulatedComponentsAreWiredThroughTheEnvironment; la A con F-OAU está pendiente (Docker)"
+    "evidencia": "TestSIM_SimulatedComponentsAreWiredThroughTheEnvironment; I con Docker real: TestSIM02_05_ProviderAndStorageAreReachedThroughTheSimulators (accounts.google.com llega a mock-oauth2-server); la cascada declara oidc desde .env.example"
   },
   {
     "id": "T-SIM-02.2",
@@ -13,7 +13,7 @@
     "tipo": "U",
     "resultado": "pasa",
     "duracion_ms": 0,
-    "evidencia": "TestSIM02_FixedGoogleURLsGoToTheOIDCSimulatorWithBanner: URLs fijas reenviadas, registro 'google'; A pendiente"
+    "evidencia": "TestSIM02_FixedGoogleURLsGoToTheOIDCSimulatorWithBanner: URLs fijas reenviadas, registro 'google'; I con Docker real: TestSIM02_05_ProviderAndStorageAreReachedThroughTheSimulators (accounts.google.com llega a mock-oauth2-server); la cascada declara oidc desde .env.example"
   },
   {
     "id": "T-SIM-02.3",

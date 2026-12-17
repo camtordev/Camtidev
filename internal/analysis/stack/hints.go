@@ -46,9 +46,23 @@ func devcontainerCompose(data []byte) string {
 
 var mailVar = regexp.MustCompile(`(?m)^(MAIL_HOST|MAIL_MAILER|SMTP_HOST|EMAIL_HOST)=`)
 
-func mailConfigured(s *scan) bool {
+func mailConfigured(s *scan) bool { return envExampleHas(s, mailVar) }
+
+// loginVar matches the variables of .env.example that configure a login provider.
+var loginVar = regexp.MustCompile(`(?m)^(OIDC_[A-Z_]+|OAUTH_ISSUER|JWT_ISSUER_URI|` +
+	`(GOOGLE|GITHUB|MICROSOFT|AZURE_AD)_CLIENT_ID|SPRING_SECURITY_OAUTH2_CLIENT_[A-Z_]+)=`)
+
+// storageVar matches the variables of .env.example that configure an S3 compatible storage.
+var storageVar = regexp.MustCompile(`(?m)^(AWS_BUCKET|S3_BUCKET|AWS_ENDPOINT|AWS_URL|AWS_ENDPOINT_URL(_S3)?|` +
+	`S3_ENDPOINT|MINIO_ENDPOINT)=`)
+
+func loginConfigured(s *scan) bool   { return envExampleHas(s, loginVar) }
+func storageConfigured(s *scan) bool { return envExampleHas(s, storageVar) }
+
+// envExampleHas reports whether any .env.example of the project has a line that re matches.
+func envExampleHas(s *scan, re *regexp.Regexp) bool {
 	for _, rel := range s.files {
-		if path.Base(rel) == ".env.example" && mailVar.Match(s.read(rel)) {
+		if path.Base(rel) == ".env.example" && re.Match(s.read(rel)) {
 			return true
 		}
 	}

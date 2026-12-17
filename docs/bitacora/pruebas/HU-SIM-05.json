@@ -29,6 +29,6 @@
     "tipo": "U",
     "resultado": "pasa",
     "duracion_ms": 0,
-    "evidencia": "TestSIM05_4_S3VirtualHostBecomesPathStyleOnTheLocalStore; I con S3Mock real pendiente (Docker)"
+    "evidencia": "TestSIM05_4_S3VirtualHostBecomesPathStyleOnTheLocalStore; I con Docker real: TestSIM02_05_ProviderAndStorageAreReachedThroughTheSimulators (PUT/GET a app.s3.amazonaws.com llega a S3Mock); la cascada declara s3 desde .env.example"
   }
 ]
