@@ -45,3 +45,17 @@ func TestOBS01_CostCommand(t *testing.T) {
 
 	assert.Equal(t, 1, run(ctx, []string{"cost"}, e), "--config is required")
 }
+
+func TestREP09_OAuthUpstreamOption(t *testing.T) {
+	none, err := serveOptions{}.loginSimulator()
+	require.NoError(t, err)
+	assert.Nil(t, none, "no login simulator without --oauth-upstream")
+	_, err = serveOptions{oauth: "ftp://x"}.loginSimulator()
+	require.Error(t, err)
+	_, err = serveOptions{oauth: "http://oidc:8080"}.loginSimulator()
+	require.Error(t, err, "oauth.json comes from the package")
+	login, err := serveOptions{oauth: "http://oidc:8080", pkg: t.TempDir()}.loginSimulator()
+	require.NoError(t, err)
+	assert.Equal(t, "oidc:8080", login.Upstream.Host)
+	assert.Empty(t, login.Providers)
+}

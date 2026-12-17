@@ -14,6 +14,7 @@ import (
 	"go.yaml.in/yaml/v3"
 
 	"github.com/camtordev/bunji/internal/manifest"
+	"github.com/camtordev/bunji/internal/replica"
 )
 
 // Files of the package besides those of Render.
@@ -107,6 +108,9 @@ func Package(ctx context.Context, src Source, out string, d Docker) (manifest.Ma
 	if err := copyContent(src, out); err != nil {
 		return manifest.Manifest{}, err
 	}
+	if err := writeOAuth(in, out); err != nil {
+		return manifest.Manifest{}, err
+	}
 	if err := writeData(ctx, src, out, d); err != nil {
 		return manifest.Manifest{}, err
 	}
@@ -128,6 +132,9 @@ func renderInput(ctx context.Context, src Source, system []byte, d Docker) (Rend
 	}
 	in := RenderInput{System: system, Images: map[string]string{}, Web: web, WebPort: port, KeyEnv: src.KeyEnv,
 		Sessions: src.Sessions}
+	if in.OAuth, err = systemOAuth(system); err != nil {
+		return RenderInput{}, err
+	}
 	if src.Database != nil {
 		in.Database = src.Database.Service
 		in.DatabaseEngine = "mysql"
@@ -294,4 +301,27 @@ func emptyDir(dir string) error {
 		return fmt.Errorf("%w: %s", ErrExists, dir)
 	}
 	return nil
+}
+
+// systemOAuth is the URL of the login simulator when the system of the run has one.
+func systemOAuth(system []byte) (string, error) {
+	var doc struct {
+		Services map[string]any `yaml:"services"`
+	}
+	if err := yaml.Unmarshal(system, &doc); err != nil {
+		return "", fmt.Errorf("%w: %w", ErrCompose, err)
+	}
+	return oauthUpstream(doc.Services), nil
+}
+
+// writeOAuth writes oauth.json when the replica serves the login simulator (HU-REP-09).
+func writeOAuth(in RenderInput, out string) error {
+	if in.OAuth == "" {
+		return nil
+	}
+	data, err := OAuthFile()
+	if err != nil {
+		return err
+	}
+	return writeFile(filepath.Join(out, replica.OAuthFileName), data)
 }

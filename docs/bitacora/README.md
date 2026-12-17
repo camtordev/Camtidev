@@ -19,7 +19,7 @@ que se hizo, cómo se verificó y qué quedó bloqueado.
 | H5 — Ejecución, datos y simuladores | Historias completas; I/A con Docker sin correr | HU-EJE-01 a 09; HU-DAT-01 a 05; HU-SIM-01 a 05 | Pasan las de F-CMP y F-INC; las de F-LAR y F-RS solo corren en CI (BL-001, BL-002); diferida T-DAT-04.2 (D-04) | — |
 | H6 — Análisis en ejecución y exploración | Hecho | HU-EXP-01 a 09; HU-ANA-02; T-DAT-04.2 | U en verde; I con Chromium real en verde; A con Railpack sin correr en la sesión (BL-005); variantes F-LAR/F-RS sin correr (BL-001, BL-002); reanudación con `execution` reutilizada no relanza el sistema (abierto) | — |
 | H7 — Revisión y empaquetado | Hecho | HU-REV-01 a 05; HU-EMP-01 a 05 | U en verde; I de EMP con Docker real en verde (sistema sintético: Postgres + nginx); I/A con F-LAR sin correr (BL-001, BL-005); imágenes solo por `.tar`, sin registro | BL-005 |
-| H8 — Servidor de réplica y agente | En curso (falta HU-REP-09) | HU-REP-01..08, 10, 11; HU-AGE-01..10; HU-OBS-01 | U, I y A en verde (E2E `TestReplicaFDemo`); sesiones: U e I con Docker real, A sin correr (BL-001, BL-005); diferida T-REP-07.2; pruebas E escritas, sin correr (falta la key) | BL-001, BL-003, BL-005 |
+| H8 — Servidor de réplica y agente | Hecha (A sin correr) | HU-REP-01..11; HU-AGE-01..10; HU-OBS-01 | U, I y A en verde (E2E `TestReplicaFDemo`); sesiones: U e I con Docker real, A sin correr (BL-001, BL-005); diferida T-REP-07.2; pruebas E escritas, sin correr (falta la key) | BL-001, BL-003, BL-005 |
 | H9 — Regeneración | Pendiente | — | — | — |
 | H10 — Validación con proyectos reales | Pendiente | — | — | — |
 

@@ -9,6 +9,8 @@ import (
 	"strings"
 
 	"go.yaml.in/yaml/v3"
+
+	"github.com/camtordev/bunji/internal/execution/sandbox"
 )
 
 // Paths inside the replica container and names of the package.
@@ -66,6 +68,9 @@ type RenderInput struct {
 	// of wollomatic/socket-proxy, pinned by ID.
 	Sessions         *Sessions
 	SocketProxyImage string
+	// OAuth is the base URL of the login simulator of the system; the replica serves it under its own
+	// domain (HU-REP-09). Empty when the system runs none.
+	OAuth string
 }
 
 // Render returns compose.yml of the package: the services of the run with pinned images, no host ports and no
@@ -103,6 +108,9 @@ func Render(in RenderInput) ([]byte, error) {
 		return nil, fmt.Errorf("%w: a service is already called %s", ErrCompose, ReplicaService)
 	}
 	services[ReplicaService] = replicaService(in, services)
+	if in.OAuth != "" {
+		withLoginSimulator(services[ReplicaService].(map[string]any), services)
+	}
 	if in.Sessions != nil {
 		if err := withSessions(doc, services, in); err != nil {
 			return nil, err
@@ -205,6 +213,28 @@ func replicaService(in RenderInput, services map[string]any) map[string]any {
 		svc["networks"] = nets
 	}
 	return svc
+}
+
+// withLoginSimulator makes the replica serve the login simulator: the flag with its URL and its
+// networks, so the replica reaches it.
+func withLoginSimulator(replicaSvc, services map[string]any) {
+	up := oauthUpstream(services)
+	cmd, _ := replicaSvc["command"].([]any)
+	replicaSvc["command"] = append(cmd, "--oauth-upstream", up)
+	nets, _ := replicaSvc["networks"].(map[string]any)
+	if sim, ok := services[sandbox.OIDCService].(map[string]any); ok {
+		for name, def := range webNetworks(sim) {
+			if nets == nil {
+				nets = map[string]any{}
+			}
+			if _, has := nets[name]; !has {
+				nets[name] = def
+			}
+		}
+	}
+	if len(nets) > 0 {
+		replicaSvc["networks"] = nets
+	}
 }
 
 // webNetworks returns the networks of the web service plus the default one: the replica reaches the web on an

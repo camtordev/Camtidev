@@ -168,3 +168,32 @@ esas sesiones. El cliente inicia sesión en la app con su propio login (ADR-012 
 - Sin verificar: pruebas A con Chromium y F-LAR (BL-001, BL-005), gVisor con `runsc` instalado (aquí
   solo hay runc), denegación de la ruta de administrador al cambiar de rol (depende de F-LAR), inicio de
   sesión de apps que no usan formulario HTML (SPA con JS).
+
+## Inicio de sesión externo dentro de la réplica (HU-REP-09), 2026-12-17
+
+### Qué se hizo
+
+- `internal/replica/oauth.go`: `oauth.json` del paquete (proveedor, hosts reales, rutas del navegador y
+  su destino en el simulador). Las respuestas de la app con `Location` hacia un host del catálogo se
+  reescriben a `/__bunji/oauth/<proveedor>/...` en el dominio de la réplica; esa ruta es un proxy inverso
+  al simulador de login (`--oauth-upstream`). `redirect_uri` se reescribe al dominio público y las
+  redirecciones del simulador se mantienen bajo `/__bunji/oauth/<proveedor>`.
+- `cmd/bunji-replica`: opción `--oauth-upstream` (exige `--package`; lee `oauth.json`).
+- `internal/pack/oauth.go`, `compose.go`, `pack.go`: si el sistema incluye el servicio `oidc`, el paquete
+  escribe `oauth.json` desde el catálogo y la réplica recibe `--oauth-upstream http://oidc:8080` y las
+  redes del simulador.
+
+### Decisiones
+
+- Solo los proveedores del catálogo cuyas rutas van al simulador de login (google, github, microsoft,
+  OIDC genérico); los demás simuladores no pasan por esta ruta.
+- Ruta de catálogo no declarada → 404 en la réplica, nunca se reenvía al proveedor real.
+
+### Pruebas
+
+- U: TestREP09_1_*, TestREP09_2_*, TestREP09_ReadOAuth (`internal/replica`), TestREP09_Package*,
+  TestREP09_OAuthFile* (`internal/pack`), TestREP09_OAuthUpstreamOption (`cmd/bunji-replica`).
+- Sin correr: T-REP-09.1 y 09.2 (A con F-OAU, BL-005).
+- Sin cubrir: el backend de la app que canjea el código contra URLs del proveedor fijas en el código (el
+  paquete no lleva el proxy/DNS de simuladores); solo funciona si la app toma el emisor de variables como
+  `OIDC_ISSUER`. Sin verificar si mock-oauth2-server acepta el `redirect_uri` reescrito al canjear el token.

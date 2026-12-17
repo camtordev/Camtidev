@@ -1,0 +1,18 @@
+[
+ {
+  "id": "T-REP-09.1",
+  "ca": "CA-REP-09.1",
+  "tipo": "A",
+  "resultado": "sin correr",
+  "duracion_ms": 0,
+  "evidencia": "A con F-OAU no corre (BL-005). U (internal/replica) TestREP09_1_LoginRedirectGoesToTheReplica: un Location a accounts.google.com sale como /__bunji/oauth/google/... en el dominio de la réplica; TestREP09_ReadOAuth; U (internal/pack) TestREP09_PackageServesTheLoginSimulator, TestREP09_OAuthFileListsTheLoginProviders; U (cmd/bunji-replica) TestREP09_OAuthUpstreamOption."
+ },
+ {
+  "id": "T-REP-09.2",
+  "ca": "CA-REP-09.2",
+  "tipo": "A",
+  "resultado": "sin correr",
+  "duracion_ms": 0,
+  "evidencia": "A sin correr (BL-005). U TestREP09_2_TheFlowStaysOnTheReplica: autorizar, redirigir al callback y volver a la app sin ninguna URL fuera de la réplica, con redirect_uri reescrito al dominio público. Sin verificar: el canje del código que hace el backend de la app con URLs del proveedor fijas en el código, y si mock-oauth2-server acepta el redirect_uri reescrito en el paso del token."
+ }
+]

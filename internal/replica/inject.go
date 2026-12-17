@@ -17,6 +17,7 @@ const maxHTML = 16 << 20
 // modify rewrites redirects and injects the widget and the indicators into HTML responses.
 func (s *Server) modify(resp *http.Response) error {
 	rewriteLocation(resp, s.upstream(resp.Request))
+	s.toSimulator(resp)
 	if !injectable(resp) {
 		return nil
 	}

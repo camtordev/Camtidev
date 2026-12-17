@@ -75,6 +75,8 @@ func serveCommand(tr *i18n.Catalog, e env, logger *slog.Logger) *cobra.Command {
 	cmd.Flags().StringVar(&opts.config, "config", "", "deployment configuration (replica.yml)")
 	cmd.Flags().StringVar(&opts.pkg, "package", "",
 		"package folder; its manifest is verified before start (bunji package)")
+	cmd.Flags().StringVar(&opts.oauth, "oauth-upstream", "",
+		"base URL of the login simulator of the package; oauth.json of --package lists its providers")
 	cmd.Flags().StringVar(&opts.sessions, "sessions", "",
 		"session recipe (session.json): one container and one database per link, through DOCKER_HOST")
 	cmd.MarkFlagsMutuallyExclusive("model", "package")

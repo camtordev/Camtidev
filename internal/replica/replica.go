@@ -51,6 +51,8 @@ type Options struct {
 	Blocked []model.BlockedRoute
 	// Password is the basic authentication password, read by the caller from Config.Access.BasicAuth.PasswordEnv.
 	Password string
+	// OAuth is the login simulator of the package; nil when the system uses no external login (HU-REP-09).
+	OAuth *OAuth
 }
 
 // Deps are the collaborators of a Server.
@@ -116,6 +118,9 @@ func New(ctx context.Context, opts Options, deps Deps) (*Server, error) {
 	mux.HandleFunc("POST "+AskPath, s.ask)
 	mux.HandleFunc("POST "+StatePath, s.track)
 	s.sessionRoutes(mux, pg)
+	if opts.OAuth != nil && opts.OAuth.Upstream != nil {
+		mux.Handle(OAuthPath, s.oauth(pg))
+	}
 	mux.HandleFunc(PathPrefix, func(w http.ResponseWriter, r *http.Request) { http.NotFound(w, r) })
 	mux.Handle("/", s.blockHidden(pg, s.toSession(pg, s.proxy)))
 	s.handler = withHealth(underBase(opts.Config.BasePath(), s.guard.wrap(mux)))

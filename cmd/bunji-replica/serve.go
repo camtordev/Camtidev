@@ -22,7 +22,44 @@ import (
 
 // serveOptions are the flags of serve.
 type serveOptions struct {
-	model, upstream, listen, config, pkg, sessions string
+	model, upstream, listen, config, pkg, sessions, oauth string
+}
+
+// inputs reads what the package holds: the published model, its blocked routes and the login simulator.
+func (o serveOptions) inputs(ctx context.Context) (*model.Model, []model.BlockedRoute, *replica.OAuth, error) {
+	dir, err := o.modelDir()
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	m, blocked, err := loadPublished(ctx, dir)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	login, err := o.loginSimulator()
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	return m, blocked, login, nil
+}
+
+// loginSimulator is the login simulator of the package (HU-REP-09): --oauth-upstream and the providers
+// of oauth.json; nil without --oauth-upstream.
+func (o serveOptions) loginSimulator() (*replica.OAuth, error) {
+	if o.oauth == "" {
+		return nil, nil
+	}
+	up, err := url.Parse(o.oauth)
+	if err != nil || (up.Scheme != "http" && up.Scheme != "https") || up.Host == "" {
+		return nil, fmt.Errorf("invalid --oauth-upstream %q: want an http or https URL", o.oauth)
+	}
+	if o.pkg == "" {
+		return nil, errors.New("--oauth-upstream needs --package, which holds oauth.json")
+	}
+	providers, err := replica.ReadOAuth(o.pkg)
+	if err != nil {
+		return nil, err
+	}
+	return &replica.OAuth{Upstream: up, Providers: providers}, nil
 }
 
 // modelDir returns the model folder: --model, or the model folder of --package once its manifest is
@@ -42,10 +79,6 @@ func (o serveOptions) modelDir() (string, error) {
 
 // serve wires the replica: configuration, model, state database, agent and HTTP server.
 func serve(ctx context.Context, opts serveOptions, tr *i18n.Catalog, e env, logger *slog.Logger) error {
-	modelDir, err := opts.modelDir()
-	if err != nil {
-		return err
-	}
 	cfg, err := replica.LoadConfig(opts.config)
 	if err != nil {
 		return err
@@ -54,7 +87,7 @@ func serve(ctx context.Context, opts serveOptions, tr *i18n.Catalog, e env, logg
 	if err != nil {
 		return err
 	}
-	m, blocked, err := loadPublished(ctx, modelDir)
+	m, blocked, login, err := opts.inputs(ctx)
 	if err != nil {
 		return err
 	}
@@ -84,7 +117,7 @@ func serve(ctx context.Context, opts serveOptions, tr *i18n.Catalog, e env, logg
 		go func() { _ = deps.Sessions.Run(ctx, reapEvery) }()
 	}
 	srv, err := replica.New(ctx, replica.Options{Upstream: up, Config: cfg, Model: m, Blocked: blocked,
-		Password: password}, deps)
+		Password: password, OAuth: login}, deps)
 	if err != nil {
 		return err
 	}
