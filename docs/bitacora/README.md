@@ -13,7 +13,7 @@ que se hizo, cómo se verificó y qué quedó bloqueado.
 | --- | --- | --- | --- | --- |
 | H0 — Prototipo P1 | Cerrado (D-13): 2 de 2 | — | peliculas y realworld levantados y reproducibles | BL-001, BL-002 (Laravel y Spring sin validar, RP-22) |
 | H1 — Fundaciones | Hecho (base del MVP reducido, D-09) | HU-LLM-01 a 05, HU-ORQ-04, HU-OBS-02, HU-OBS-03, HU-CLI-05 (parcial), HU-CLI-06; T-COD-01 | U e I en verde; diferidas por D-04: T-ORQ-01.1, 01.2, 02.1, 03.1, 03.2, T-OBS-01.1, 01.2, T-CLI-05.2 | — |
-| H2 — Entrada del proyecto | Pendiente | — | — | — |
+| H2 — Entrada del proyecto | Hecho | HU-CLI-01 a 06; HU-ING-01 a 04 | U e I en verde; diferidas T-CLI-04.1, T-CLI-05.2 (D-04) | — |
 | H3 — Modelo del sistema | Hecho (MVP reducido) | HU-MOD-01 a 05 | U e I en verde; T-MOD-05.2 cubierta en U al cerrar H9, I con F-LAR sin correr (BL-001) | — |
 | H4 — Análisis estático | Casi hecho | HU-ANA-01, 03 a 06 (02 va en H6) | U en verde; T-ANA-06.1 parcial | BL-004 |
 | H5 — Ejecución, datos y simuladores | Historias completas; I/A con Docker sin correr | HU-EJE-01 a 09; HU-DAT-01 a 05; HU-SIM-01 a 05 | Pasan las de F-CMP y F-INC; las de F-LAR y F-RS solo corren en CI (BL-001, BL-002); diferida T-DAT-04.2 (D-04) | — |

@@ -22,3 +22,10 @@ Estado: hecha en lo que corre sin Docker; las I con las imágenes oficiales est�
 - T-DAT-05.3 (U) método registrado por motor (SQLite, PostgreSQL y MySQL con ejecutor simulado; el cloner del seed elige por motor).
 - T-DAT-05.4 (U) diez clonaciones → diez líneas con su duración (reloj inyectado que avanza 7 ms por lectura).
 - Pendiente: correr las I (Docker) y el uso desde `replica` (H8).
+
+## Corrección del arnés de T-DAT-05 en MySQL (2026-12-17)
+
+La primera corrida real con Docker falló en `TestDAT05_MySQLDumpAndRestore`: el cliente `mysql` escribe
+"Using a password on the command line interface can be insecure" y el runner de prueba devuelve la salida combinada.
+Se cambió solo el ayudante de la prueba para pasar la contraseña por `MYSQL_PWD`; la aserción (2 filas en `s_a`,
+1 en `s_b`) no cambió. El código de producción no lee la salida de `mysql`, así que no le afecta. Pasa con Docker.

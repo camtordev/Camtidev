@@ -3,9 +3,9 @@
     "id": "T-SIM-03.1",
     "ca": "03.1",
     "tipo": "I",
-    "resultado": "pendiente",
+    "resultado": "parcial",
     "duracion_ms": 0,
-    "evidencia": "TestSIM03_MessageIsCapturedAndReadByAPI escrita (Mailpit real); el flujo F-LAR y 0 SMTP externos requieren Docker y la red interna de EJE-09"
+    "evidencia": "TestSIM03_MessageIsCapturedAndReadByAPI pasa con Docker y Mailpit reales (2026-12-17, -tags integration). Sin correr: el flujo con F-LAR y la verificación de 0 SMTP externos (BL-001, BL-005)."
   },
   {
     "id": "T-SIM-03.2",

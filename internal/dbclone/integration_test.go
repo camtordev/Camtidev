@@ -95,7 +95,8 @@ func TestDAT05_MySQLDumpAndRestore(t *testing.T) {
 	waitFor(t, r, "mysqladmin", "ping", "-h", "127.0.0.1", "-usandbox", "-psandbox")
 	ctx := context.Background()
 	my := func(user, db, sql string) (string, error) {
-		return r.Run(ctx, "mysql", "-N", "-u"+user, "-psandbox", db, "-e", sql)
+		// MYSQL_PWD keeps the client's "password on the command line" warning out of the output.
+		return r.Run(ctx, "env", "MYSQL_PWD=sandbox", "mysql", "-N", "-u"+user, db, "-e", sql)
 	}
 	_, err := my("root", "app", "CREATE TABLE t(id int); INSERT INTO t VALUES (1)")
 	require.NoError(t, err)
