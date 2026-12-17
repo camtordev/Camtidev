@@ -70,6 +70,7 @@ Posteriores al MVP: HU-EMP-06 (servicio hospedado) y HU-LLM-06 (caché de prompt
 - **Pruebas registradas** en `docs/bitacora/pruebas/*.json`: 97 archivos, 299 pruebas. 199 pasan, unas 27 pasan en U con
   la parte de Docker o navegador sin correr, ~29 «sin correr» (A con Railpack/F-LAR), 18 «no ejecutables en la sesión» (F-LAR/F-RS),
   12 «no ejecutadas» (I/A de revisión y empaquetado), 9 diferidas por D-04, 3 parciales, 1 bloqueada (E), 1 pendiente.
+- **Docker en la sesión:** el demonio arranca con `nohup dockerd &`; sirven las I que no construyen con Railpack (BL-005).
 - **Código:** ~38 400 líneas de Go de producción y 196 archivos de prueba. Suite `go test ./...` sin fallos (también con `-race`
   en `internal/replica`); `golangci-lint` con 0 incidencias con los tags `integration`, `acceptance` y `eval`.
 
@@ -340,7 +341,9 @@ modelo y la réplica sirve el banner, el widget y un agente que responde "¿cóm
 ## 9. Lista de lo que falta
 
 ### A. Correr pruebas que ya están escritas (necesitan Docker y red normal)
-1. **I/A de H5:** SIM-03, DAT-03, DAT-05, EJE-09 (aislamiento real: conexión directa bloqueada, tope de memoria, barrido).
+1. **I/A de H5:** corridas con Docker real el 2026-12-17 (el demonio sí arranca en la sesión): **pasan** DAT-05 (PostgreSQL y
+   MySQL), la restauración de EXP-04, DAT-03 con PostgreSQL y SIM-03 con Mailpit. **Siguen sin correr** las de EJE-09
+   (aislamiento real: conexión directa bloqueada, tope de memoria, barrido) porque construyen con Railpack (BL-005).
 2. **I/A que levantan fixtures con Railpack** (F-DEMO, F-CMP, F-INC): EJE, DAT, EXP (T-EXP-02.1, 02.2, 02.4 y las de sondeo,
    LLM acotado, destructivas y límites), ANA-02 (BL-005).
 3. **Las de F-LAR y F-RS** (BL-001/BL-002): EJE-02, 05, 06, 07; DAT-02, 04; REG-01..04; REV-02.2/02.3; EMP-02, 03, 05; MOD-05.2.
@@ -352,14 +355,15 @@ modelo y la réplica sirve el banner, el widget y un agente que responde "¿cóm
    exploración real y registrar las diferencias.
 
 ### B. Código que falta
-1. **Cableado de `bunji generate`** en `cmd/bunji/main.go` (verificado: no pasa estas piezas):
-   - la pasarela LLM a `GeneratorDeps.LLM` (extractor LLM, rellenado de formularios, sondeo) y el agente de reparación
-     `LLMRepairer` a `execution.Deps.Repairer`;
-   - `Isolation`, los límites de contenedor de `config.yml`, los datos sintéticos (`Synthetic`) y `Engine.Sweep` al arrancar.
+1. ~~**Cableado de `bunji generate`**~~ **Hecho (2026-12-17):** `cmd/bunji/wire.go` arma por corrida la pasarela LLM (solo si hay
+   proveedor), el agente de reparación, el aislamiento con límites, los datos sintéticos y `Sweep`. Pendiente de validar de
+   punta a punta con una app real (BL-005): la red del navegador pasó a `<proyecto>_sandbox` en un sandbox aislado.
 2. **Etapa `simulators`** antes de `execution` y **contenedor del proxy** dentro de la red interna (hoy el proxy corre en el proceso
-   del dev y no lo alcanzan los contenedores de la red `internal: true`).
-3. **Comando `bunji init`** (único stub que queda).
-4. **`schemas/generate.schema.json`** para `generate --json` (CA-CLI-05.3).
+   del dev y no lo alcanzan los contenedores de la red `internal: true`). Falta decidir cómo se entrega la imagen (el plan E.9
+   pide un subcomando `bunji sim-serve` y una imagen mínima; ver `EnsureReplica` de `pack` como precedente), montar la CA y sus
+   variables de confianza en cada componente, y añadir Mailpit, el login simulado y S3 al compose.
+3. **Comando `bunji init`** (único stub que queda): la spec no define su comportamiento y implementarlo exige cambiar `TestNotImplementedCommands`; espera decisión del dueño.
+4. ~~**`schemas/generate.schema.json`**~~ **Hecho (2026-12-17)**, con prueba de las cinco formas de salida.
 5. **Emisor de tokens del login simulado:** el `iss` es `http://<host>/default`; una app que lo valide contra
    `https://accounts.google.com` lo rechaza (HU-SIM-02, límite documentado).
 6. **Proyectos con compose propio:** solo reciben etiquetas y límites; su red no se cierra.

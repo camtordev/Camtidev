@@ -1,7 +1,7 @@
 # Bunji — código completo del repositorio
 
 Volcado de cada archivo versionado (código, pruebas, esquemas, catálogos, widget y fixtures). Generado con `git ls-files`.
-Fecha: 2026-12-17. Archivos incluidos: 749. Líneas: 71591.
+Fecha: 2026-12-17. Archivos incluidos: 757. Líneas: 72034.
 
 Excluidos a propósito: `docs/` (ya es markdown), `.claude/` (skills de las herramientas), `go.sum` (hash de dependencias) y
 `internal/replica/assets/widget.js` / `widget.css` (bundle minificado generado con `go generate ./web/widget/...` desde `web/widget/src`).
@@ -40,6 +40,7 @@ Archivos binarios omitidos: testdata/fixtures/f-lar/model-resources/evidence/scr
 - `cmd/bunji/doc.go`
 - `cmd/bunji/main.go`
 - `cmd/bunji/main_test.go`
+- `cmd/bunji/wire.go`
 - `go.mod`
 - `i18n/doc.go`
 - `i18n/en.yaml`
@@ -141,6 +142,7 @@ Archivos binarios omitidos: testdata/fixtures/f-lar/model-resources/evidence/scr
 - `internal/cli/generate_explore_acceptance_test.go`
 - `internal/cli/generate_integration_test.go`
 - `internal/cli/generate_key_integration_test.go`
+- `internal/cli/generate_schema_test.go`
 - `internal/cli/generate_target.go`
 - `internal/cli/generate_test.go`
 - `internal/cli/generator.go`
@@ -180,6 +182,9 @@ Archivos binarios omitidos: testdata/fixtures/f-lar/model-resources/evidence/scr
 - `internal/cli/status.go`
 - `internal/cli/status_test.go`
 - `internal/cli/toolarge_test.go`
+- `internal/cli/wiring.go`
+- `internal/cli/wiring_internal_test.go`
+- `internal/cli/wiring_test.go`
 - `internal/config/config.go`
 - `internal/config/config.schema.json`
 - `internal/config/config_test.go`
@@ -231,6 +236,7 @@ Archivos binarios omitidos: testdata/fixtures/f-lar/model-resources/evidence/scr
 - `internal/execution/integration_lar_test.go`
 - `internal/execution/integration_revive_test.go`
 - `internal/execution/integration_rs_test.go`
+- `internal/execution/isolated_internal_test.go`
 - `internal/execution/pending.go`
 - `internal/execution/pending_test.go`
 - `internal/execution/recipe/doc.go`
@@ -327,6 +333,7 @@ Archivos binarios omitidos: testdata/fixtures/f-lar/model-resources/evidence/scr
 - `internal/explore/stage_test.go`
 - `internal/explore/states.go`
 - `internal/explore/states_test.go`
+- `internal/explore/target_test.go`
 - `internal/explore/visit.go`
 - `internal/i18n/catalog_test.go`
 - `internal/i18n/doc.go`
@@ -592,6 +599,7 @@ Archivos binarios omitidos: testdata/fixtures/f-lar/model-resources/evidence/scr
 - `schemas/adapters.schema.json`
 - `schemas/config.schema.json`
 - `schemas/cost.schema.json`
+- `schemas/generate.schema.json`
 - `schemas/model/evidence-index.schema.json`
 - `schemas/model/manifest.schema.json`
 - `schemas/model/model.schema.json`
@@ -2706,7 +2714,7 @@ func run(args []string, stdout, stderr io.Writer) cli.ExitCode {
 	generator := cli.NewGenerator(cli.GeneratorDeps{Ingestor: ing, ScratchRoot: scratch, CacheDir: os.UserCacheDir,
 		AdaptersDir: cli.UserAdaptersDir(), Logger: logger,
 		Runner: execution.New(execution.Deps{Logger: logger}), Seeder: seed.New(seed.Deps{Logger: logger}),
-		Launcher: chrome.ContainerLauncher{}})
+		Launcher: chrome.ContainerLauncher{}, Wire: newWire(logger)})
 	docker := pack.ExecDocker{}
 	app := cli.New(cli.Deps{
 		Out:         stdout,
@@ -2812,6 +2820,79 @@ func TestRunGenerateWiring(t *testing.T) {
 		assert.Equal(t, cli.ExitUsage, run([]string{"generate", "--path", dir}, &stdout, &stderr))
 		assert.Contains(t, stderr.String(), "no es la raíz de un repositorio git")
 	})
+}
+```
+
+## `cmd/bunji/wire.go`
+
+```go
+package main
+
+import (
+	"fmt"
+	"hash/fnv"
+	"log/slog"
+	"path/filepath"
+
+	"github.com/camtordev/bunji/internal/cli"
+	"github.com/camtordev/bunji/internal/execution"
+	"github.com/camtordev/bunji/internal/execution/cascade"
+	"github.com/camtordev/bunji/internal/execution/sandbox"
+	"github.com/camtordev/bunji/internal/llm"
+	"github.com/camtordev/bunji/internal/seed"
+	"github.com/camtordev/bunji/internal/seed/synth"
+	"github.com/camtordev/bunji/internal/telemetry"
+)
+
+// newWire returns the function that builds, for each run, what depends on config.yml: the LLM gateway (only when
+// a provider is configured), the runner with the repair agent and the closed sandbox with its limits, the
+// synthetic data and the sweep of orphaned sandboxes.
+func newWire(logger *slog.Logger) cli.WireFunc {
+	return func(req cli.WireRequest) (cli.Wiring, error) {
+		var gateway llm.Gateway
+		if req.Config.LLM.Provider != "" {
+			gw, err := newGateway(req, logger)
+			if err != nil {
+				return cli.Wiring{}, err
+			}
+			gateway = gw
+		}
+		memory, cpus, pids := req.Config.ContainerLimits()
+		deps := execution.Deps{Logger: logger,
+			Isolation: &sandbox.Isolation{Limits: sandbox.Limits{MemoryMB: memory, CPUs: cpus, PIDs: pids}}}
+		if gateway != nil {
+			deps.Repairer = cascade.NewLLMRepairer(gateway, logger)
+		}
+		engine := execution.New(deps)
+		syn := &seed.Synthetic{Seed: seedOf(req.RepoID), Lang: req.Config.Language}
+		if gateway != nil {
+			syn.Mapper = synth.LLMMapper{Gateway: gateway}
+		}
+		return cli.Wiring{Runner: engine, LLM: gateway, Synthetic: syn, Sweep: engine.Sweep}, nil
+	}
+}
+
+// newGateway builds the gateway of the configured provider; its usage goes to the workspace of the run, where
+// bunji cost reads it. The API key is read from the environment variable named in config.yml.
+func newGateway(req cli.WireRequest, logger *slog.Logger) (*llm.Client, error) {
+	store := telemetry.NewFileStore(filepath.Join(req.Workspace, telemetry.UsageFileName))
+	rec, err := telemetry.New(telemetry.Options{Store: store, Logger: logger})
+	if err != nil {
+		return nil, fmt.Errorf("usage recorder: %w", err)
+	}
+	gw, err := llm.New(req.Config.LLMConfig(), llm.Deps{Recorder: rec, Logger: logger})
+	if err != nil {
+		return nil, fmt.Errorf("llm gateway: %w", err)
+	}
+	return gw, nil
+}
+
+// seedOf derives the seed of the synthetic data from the repository, so the same project always gets the
+// same data (CA-DAT-03.3).
+func seedOf(repoID string) int64 {
+	h := fnv.New64a()
+	_, _ = h.Write([]byte(repoID))
+	return int64(h.Sum64() >> 1)
 }
 ```
 
@@ -12949,6 +13030,68 @@ func TestCLI01_1_KeyNeverReachesFilesOrLogs(t *testing.T) {
 }
 ```
 
+## `internal/cli/generate_schema_test.go`
+
+```go
+package cli_test
+
+import (
+	"errors"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/camtordev/bunji/internal/cli"
+	"github.com/camtordev/bunji/internal/cli/clitest"
+	"github.com/camtordev/bunji/internal/ingest"
+	"github.com/camtordev/bunji/internal/model"
+	"github.com/camtordev/bunji/internal/regen"
+)
+
+// TestCLI05_3_GenerateJSONMatchesItsSchema: every shape of generate --json is valid against the published schema
+// (CA-CLI-05.3).
+func TestCLI05_3_GenerateJSONMatchesItsSchema(t *testing.T) {
+	root := projectWithConfig(t, validConfig)
+	ok := cli.GenerateResult{Workspace: "/ws", Identity: ingest.Identity{Key: "k1", SHA: "abc", Reproducible: true}}
+	withChanges := ok
+	withChanges.Changes = &regen.Changes{FormatVersion: 1, Previous: "k0", Items: []regen.ModelChange{
+		{Kind: model.ChangeAdded, Collection: "screens", ID: "scr_1", Label: "/customers"}}}
+	tests := map[string]*clitest.GeneratorStub{
+		"ok":            {Result: ok},
+		"ok, changes":   {Result: withChanges},
+		"needs_answer":  {Err: questionErr(), Result: cli.GenerateResult{Workspace: "/ws"}},
+		"failed":        {Err: errors.New("boom"), Result: cli.GenerateResult{Workspace: "/ws"}},
+		"failed no run": {Err: errors.New("config"), Result: cli.GenerateResult{}},
+	}
+	for name, stub := range tests {
+		t.Run(name, func(t *testing.T) {
+			h := newHarness(t)
+			h.deps.Generator = stub
+			h.run("generate", "--path", root, "--json")
+			validateAgainstSchema(t, "generate.schema.json", h.stdout.Bytes())
+		})
+	}
+}
+
+func TestGenerateSchemaIsNotVacuous(t *testing.T) {
+	for name, doc := range map[string]string{
+		"unknown status":      `{"status":"maybe","reproducible":true}`,
+		"ok without key":      `{"status":"ok","reproducible":true}`,
+		"needs_answer no q":   `{"status":"needs_answer","reproducible":false,"error":"x"}`,
+		"unexpected property": `{"status":"failed","reproducible":false,"error":"x","extra":1}`,
+		"bad change kind": `{"status":"ok","reproducible":true,"key":"k","workspace":"w",` +
+			`"changes":{"formatVersion":1,"items":[{"kind":"moved","collection":"c","id":"i","label":"l"}]}}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			require.Error(t, schemaError(t, "generate.schema.json", []byte(doc)))
+		})
+	}
+	valid := `{"status":"ok","reproducible":true,"key":"k","workspace":"w"}`
+	assert.NoError(t, schemaError(t, "generate.schema.json", []byte(valid)))
+}
+```
+
 ## `internal/cli/generate_target.go`
 
 ```go
@@ -13304,6 +13447,11 @@ type GeneratorDeps struct {
 	// Launcher starts the browser of the exploration; nil skips the explore and model stages, which
 	// also need the seed stage.
 	Launcher explore.Launcher
+	// Synthetic fills the tables the seeders left empty; Wire sets it for each run.
+	Synthetic *seed.Synthetic
+	// Wire builds, for each run, the pieces that depend on config.yml: the LLM gateway, the isolated runner,
+	// the synthetic data and the sweep. Nil keeps the dependencies as given.
+	Wire WireFunc
 }
 
 // LocalGenerator generates from a local repository: ingest, execution, seed, explore and model. The
@@ -13313,6 +13461,8 @@ type LocalGenerator struct {
 	deps GeneratorDeps
 	// adapters are the loaded adapters, for the introspection of the running system.
 	adapters []adapter.Adapter
+	// covered are the frameworks that have an adapter; the LLM extractor leaves them alone.
+	covered []string
 }
 
 var _ Generator = (*LocalGenerator)(nil)
@@ -13352,7 +13502,7 @@ func NewGenerator(deps GeneratorDeps) *LocalGenerator {
 			return telemetry.NewLogger(w, telemetry.LoggerOptions{}).Handler()
 		}
 	}
-	return &LocalGenerator{deps: deps, adapters: rules.Adapters}
+	return &LocalGenerator{deps: deps, adapters: rules.Adapters, covered: coveredFrameworks(rules.Adapters)}
 }
 
 // Generate identifies the source, opens the workspace of its key and runs the pipeline there. The
@@ -13378,9 +13528,18 @@ func (g *LocalGenerator) Generate(ctx context.Context, req GenerateRequest) (Gen
 			return GenerateResult{}, fmt.Errorf("cli: forced regeneration: %w", err)
 		}
 	}
-	stages, exec := g.stages(req, src, id)
+	run := g
+	if g.deps.Wire != nil {
+		w, err := g.deps.Wire(WireRequest{Config: req.Config, Workspace: ws.Root(), RepoID: id.RepoID})
+		if err != nil {
+			return GenerateResult{}, fmt.Errorf("cli: prepare run: %w", err)
+		}
+		g.sweep(ctx, w)
+		run = g.withWiring(w)
+	}
+	stages, exec := run.stages(req, src, id)
 	if exec != nil && !req.KeepRunning {
-		defer g.stop(ctx, exec)
+		defer run.stop(ctx, exec)
 	}
 	orch, err := pipeline.New(pipeline.Config{
 		Workspace:  ws,
@@ -13420,6 +13579,7 @@ func (g *LocalGenerator) stages(req GenerateRequest, src ingest.Source, id inges
 	}
 	stages = append(stages, seed.NewStage(g.deps.Seeder, seed.StageOptions{
 		Commands: req.Config.Seed.Commands, Roles: seedRoles(req.Config.Roles), Asker: req.Asker,
+		Synthetic: g.synthetic(req.Config),
 	}))
 	static := g.deps.Detector != nil
 	if static {
@@ -13497,6 +13657,18 @@ func coveredFrameworks(list []adapter.Adapter) []string {
 		out = append(out, a.Frameworks...)
 	}
 	return out
+}
+
+// synthetic returns the options of the synthetic data with the language of the run; nil when the run has none.
+func (g *LocalGenerator) synthetic(cfg config.Config) *seed.Synthetic {
+	if g.deps.Synthetic == nil {
+		return nil
+	}
+	syn := *g.deps.Synthetic
+	if syn.Lang == "" {
+		syn.Lang = cfg.Language
+	}
+	return &syn
 }
 ```
 
@@ -17360,6 +17532,186 @@ func TestING04_2_TooLargeErrorShowsBothSizes(t *testing.T) {
 	require.True(t, errors.As(err, &ue))
 	require.Equal(t, keyRepoTooLarge, ue.Key)
 	require.Equal(t, []any{int64(7), int64(5)}, ue.Args)
+}
+```
+
+## `internal/cli/wiring.go`
+
+```go
+package cli
+
+import (
+	"context"
+
+	"github.com/camtordev/bunji/internal/analysis"
+	"github.com/camtordev/bunji/internal/analysis/llmextract"
+	"github.com/camtordev/bunji/internal/config"
+	"github.com/camtordev/bunji/internal/execution"
+	"github.com/camtordev/bunji/internal/llm"
+	"github.com/camtordev/bunji/internal/seed"
+)
+
+// WireRequest is what the generator knows when it builds the pieces that depend on config.yml.
+type WireRequest struct {
+	// Config is the validated config.yml of the run.
+	Config config.Config
+	// Workspace is the folder of the analysis key, where the usage records of the run are kept.
+	Workspace string
+	// RepoID identifies the repository; it is stable across versions of the tool.
+	RepoID string
+}
+
+// Wiring are the pieces of one run that depend on config.yml. A nil field keeps what GeneratorDeps has.
+type Wiring struct {
+	// Runner starts the system, with the repair agent and the isolation of the sandbox.
+	Runner execution.Runner
+	// LLM is the gateway of the stages that use a model; nil when no provider is configured.
+	LLM llm.Gateway
+	// Synthetic fills the tables the seeders left empty.
+	Synthetic *seed.Synthetic
+	// Sweep removes what earlier runs left behind (CA-EJE-09.3); it runs before the stages.
+	Sweep func(ctx context.Context) ([]string, error)
+}
+
+// WireFunc builds the Wiring of a run.
+type WireFunc func(req WireRequest) (Wiring, error)
+
+// withWiring returns a generator for one run that uses w over the dependencies of g.
+func (g *LocalGenerator) withWiring(w Wiring) *LocalGenerator {
+	cp := *g
+	if w.Runner != nil {
+		cp.deps.Runner = w.Runner
+	}
+	cp.deps.Synthetic = w.Synthetic
+	if w.LLM != nil {
+		cp.deps.LLM = w.LLM
+		cp.deps.Extractors = append(append([]analysis.Extractor(nil), g.deps.Extractors...),
+			llmextract.New(w.LLM, g.covered, g.deps.Logger))
+	}
+	return &cp
+}
+
+// sweep removes the leftovers of earlier runs. A failure is only logged: it must not stop the generation.
+func (g *LocalGenerator) sweep(ctx context.Context, w Wiring) {
+	if w.Sweep == nil {
+		return
+	}
+	cleaned, err := w.Sweep(ctx)
+	if err != nil {
+		g.deps.Logger.WarnContext(ctx, "sandbox sweep failed", "error", err)
+	}
+	if len(cleaned) > 0 {
+		g.deps.Logger.InfoContext(ctx, "removed orphan sandboxes", "count", len(cleaned))
+	}
+}
+```
+
+## `internal/cli/wiring_internal_test.go`
+
+```go
+package cli
+
+import (
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/camtordev/bunji/internal/config"
+	"github.com/camtordev/bunji/internal/llm"
+	"github.com/camtordev/bunji/internal/llm/llmtest"
+	"github.com/camtordev/bunji/internal/seed"
+)
+
+func TestWithWiringAddsTheLLMExtractorWithoutTouchingTheBase(t *testing.T) {
+	base := NewGenerator(GeneratorDeps{})
+	before := len(base.deps.Extractors)
+	gw, err := llm.New(llm.Config{Provider: "openai", Model: "m"}, llm.Deps{Provider: llmtest.NewProvider("fake", nil)})
+	require.NoError(t, err)
+
+	run := base.withWiring(Wiring{LLM: gw})
+	assert.Equal(t, gw, run.deps.LLM)
+	assert.Len(t, run.deps.Extractors, before+1)
+	assert.Len(t, base.deps.Extractors, before, "the generator of the process is never changed")
+	assert.Nil(t, base.deps.LLM)
+}
+
+func TestSyntheticTakesTheLanguageOfTheRun(t *testing.T) {
+	g := NewGenerator(GeneratorDeps{})
+	assert.Nil(t, g.synthetic(config.Config{Language: "en"}), "no synthetic data without a wiring")
+
+	run := g.withWiring(Wiring{Synthetic: &seed.Synthetic{Seed: 7}})
+	syn := run.synthetic(config.Config{Language: "en"})
+	require.NotNil(t, syn)
+	assert.Equal(t, "en", syn.Lang)
+	assert.EqualValues(t, 7, syn.Seed)
+
+	run = g.withWiring(Wiring{Synthetic: &seed.Synthetic{Lang: "fr"}})
+	assert.Equal(t, "fr", run.synthetic(config.Config{Language: "en"}).Lang)
+}
+```
+
+## `internal/cli/wiring_test.go`
+
+```go
+package cli_test
+
+import (
+	"context"
+	"errors"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/camtordev/bunji/internal/cli"
+	"github.com/camtordev/bunji/internal/config"
+	"github.com/camtordev/bunji/internal/ingest"
+)
+
+func wiredGenerator(t *testing.T, wire cli.WireFunc) *cli.LocalGenerator {
+	t.Helper()
+	cache := t.TempDir()
+	ing, err := ingest.New(ingest.Options{ToolVersion: "test"})
+	require.NoError(t, err)
+	return cli.NewGenerator(cli.GeneratorDeps{Ingestor: ing, CacheDir: func() (string, error) { return cache, nil },
+		Wire: wire})
+}
+
+// TestEJE09_WireRunsOncePerRunBeforeTheStages: the generator asks for the wiring of each run with the config and
+// the workspace of the run, and sweeps the sandboxes of earlier runs before it starts (CA-EJE-09.3).
+func TestEJE09_WireRunsOncePerRunBeforeTheStages(t *testing.T) {
+	var got []cli.WireRequest
+	swept := 0
+	gen := wiredGenerator(t, func(req cli.WireRequest) (cli.Wiring, error) {
+		got = append(got, req)
+		return cli.Wiring{Sweep: func(context.Context) ([]string, error) { swept++; return []string{"old"}, nil }}, nil
+	})
+	cfg := config.Config{Language: "en"}
+	res, err := gen.Generate(t.Context(), cli.GenerateRequest{Path: gitRepo(t), Config: cfg})
+	require.NoError(t, err)
+	require.Len(t, got, 1)
+	assert.Equal(t, "en", got[0].Config.Language)
+	assert.Equal(t, res.Workspace, got[0].Workspace)
+	assert.Equal(t, res.Identity.RepoID, got[0].RepoID)
+	assert.Equal(t, 1, swept)
+}
+
+// TestEJE09_FailedSweepDoesNotStopTheRun: a sweep that fails is only logged.
+func TestEJE09_FailedSweepDoesNotStopTheRun(t *testing.T) {
+	gen := wiredGenerator(t, func(cli.WireRequest) (cli.Wiring, error) {
+		return cli.Wiring{Sweep: func(context.Context) ([]string, error) { return nil, errors.New("no docker") }}, nil
+	})
+	_, err := gen.Generate(t.Context(), cli.GenerateRequest{Path: gitRepo(t)})
+	require.NoError(t, err)
+}
+
+// TestWireErrorStopsTheRun: a wiring that cannot be built (a missing API key, say) ends the run before any stage.
+func TestWireErrorStopsTheRun(t *testing.T) {
+	boom := errors.New("llm gateway: missing key")
+	gen := wiredGenerator(t, func(cli.WireRequest) (cli.Wiring, error) { return cli.Wiring{}, boom })
+	_, err := gen.Generate(t.Context(), cli.GenerateRequest{Path: gitRepo(t)})
+	require.ErrorIs(t, err, boom)
 }
 ```
 
@@ -21719,7 +22071,7 @@ func (e *Engine) Prepare(ctx context.Context, p Project) (*Plan, error) {
 	if err := writePendingWith(p.WorkDir, res.Recipe, res.Undeclared); err != nil {
 		return nil, err
 	}
-	sys := newSystem(e.target(p), res.Recipe, res.Running, e.deps.Commander)
+	sys := newSystem(e.target(p), res.Recipe, res.Running, e.deps.Commander, e.isolated(res.Recipe))
 	e.mu.Lock()
 	e.running[sys.Project] = sys
 	e.mu.Unlock()
@@ -21748,7 +22100,7 @@ func (e *Engine) Start(ctx context.Context, plan *Plan) (*System, error) {
 			return nil, errors.Join(fmt.Errorf("execution: %w: %w", ErrNotStarted, err),
 				e.sandbox.Down(context.WithoutCancel(ctx), t, plan.Recipe))
 		}
-		sys = newSystem(t, plan.Recipe, run, e.deps.Commander)
+		sys = newSystem(t, plan.Recipe, run, e.deps.Commander, e.isolated(plan.Recipe))
 		e.mu.Lock()
 		e.running[t.Project] = sys
 		e.mu.Unlock()
@@ -21823,6 +22175,10 @@ func (e *Engine) Sweep(ctx context.Context) ([]string, error) {
 	}
 	return cleaned, nil
 }
+
+// isolated reports whether rc runs in a closed sandbox: only recipes Bunji renders itself are isolated, a project
+// with its own compose file keeps its network (HU-EJE-09).
+func (e *Engine) isolated(rc recipe.Recipe) bool { return e.deps.Isolation != nil && rc.Compose == nil }
 ```
 
 ## `internal/execution/execution.go`
@@ -23178,6 +23534,32 @@ func TestEJE02_3_FrontendReachesBackend(t *testing.T) {
 	assert.Contains(t, out, "200")
 	assert.Contains(t, out, `"service":"f-rs-backend"`)
 	require.NoError(t, eng.Stop(ctx(t), sys))
+}
+```
+
+## `internal/execution/isolated_internal_test.go`
+
+```go
+package execution
+
+import (
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+
+	"github.com/camtordev/bunji/internal/execution/recipe"
+	"github.com/camtordev/bunji/internal/execution/sandbox"
+)
+
+// TestEJE09_OnlyRenderedRecipesAreIsolated: a project with its own compose file keeps its network (HU-EJE-09).
+func TestEJE09_OnlyRenderedRecipesAreIsolated(t *testing.T) {
+	open := &Engine{deps: Deps{}}
+	closed := &Engine{deps: Deps{Isolation: &sandbox.Isolation{}}}
+	rendered := recipe.Recipe{}
+	own := recipe.Recipe{Compose: &recipe.Compose{}}
+	assert.False(t, open.isolated(rendered))
+	assert.True(t, closed.isolated(rendered))
+	assert.False(t, closed.isolated(own))
 }
 ```
 
@@ -27244,6 +27626,9 @@ type System struct {
 	Web string `json:"web"`
 	// Framework is the framework of the web component, if known.
 	Framework string `json:"framework,omitempty"`
+	// Network is the Docker network the browser joins to reach the web service; empty means the default network of
+	// the compose project. An isolated sandbox has its own (HU-EJE-09).
+	Network string `json:"network,omitempty"`
 	// Compose describes the compose files of the system.
 	Compose sandbox.Compose `json:"compose"`
 	// GeneratedEnv lists, per component, the variables that got a new random value.
@@ -27254,11 +27639,15 @@ type System struct {
 	stopScheduler context.CancelFunc
 }
 
-func newSystem(t sandbox.Target, rc recipe.Recipe, run *sandbox.Running, cmd sandbox.Commander) *System {
+func newSystem(t sandbox.Target, rc recipe.Recipe, run *sandbox.Running, cmd sandbox.Commander,
+	isolated bool) *System {
 	sys := &System{cmd: cmd, Project: t.Project, URL: run.URL, HealthURL: run.URL + rc.Health.Path, Web: rc.WebName(),
 		Compose: *run.Compose, GeneratedEnv: map[string][]string{}}
 	if c, ok := rc.Component(sys.Web); ok {
 		sys.Framework = c.Framework
+	}
+	if isolated {
+		sys.Network = t.Project + "_" + sandbox.NetworkSandbox
 	}
 	for name, env := range run.Env {
 		sys.GeneratedEnv[name] = env.Generated
@@ -34381,8 +34770,9 @@ func (s *Stage) only(env pipeline.StageEnv) ([]string, error) {
 	return append([]string{}, p.Routes...), nil
 }
 
-// TargetOf returns where the browser finds the system: the host URL, the default network of its
-// compose project and the web service by name with its container port.
+// TargetOf returns where the browser finds the system: the host URL, the network of its
+// sandbox (the default one of its compose project unless it is isolated) and the web service by name with its
+// container port.
 func TargetOf(sys *execution.System, rc recipe.Recipe) Target {
 	port := 0
 	if rc.Compose != nil {
@@ -34392,7 +34782,11 @@ func TargetOf(sys *execution.System, rc recipe.Recipe) Target {
 	} else if c, ok := rc.Component(sys.Web); ok {
 		port = c.Port
 	}
-	t := Target{HostURL: sys.URL, Network: sys.Project + "_default"}
+	network := sys.Network
+	if network == "" {
+		network = sys.Project + "_default"
+	}
+	t := Target{HostURL: sys.URL, Network: network}
 	if port > 0 {
 		t.InternalURL = "http://" + sys.Web + ":" + strconv.Itoa(port)
 	}
@@ -34992,6 +35386,35 @@ func readJSON(t *testing.T, path string, v any) {
 	data, err := os.ReadFile(path)
 	require.NoError(t, err)
 	require.NoError(t, json.Unmarshal(data, v))
+}
+```
+
+## `internal/explore/target_test.go`
+
+```go
+package explore_test
+
+import (
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+
+	"github.com/camtordev/bunji/internal/execution"
+	"github.com/camtordev/bunji/internal/execution/recipe"
+	"github.com/camtordev/bunji/internal/explore"
+)
+
+// TestEJE09_TargetOfJoinsTheNetworkOfTheSandbox: the browser joins the closed network of an isolated sandbox and
+// the default network of a compose project otherwise (HU-EJE-09).
+func TestEJE09_TargetOfJoinsTheNetworkOfTheSandbox(t *testing.T) {
+	rc := recipe.Recipe{Components: []recipe.Component{{Name: "app", Port: 3000}}}
+	open := explore.TargetOf(&execution.System{Project: "bunji-x", URL: "http://127.0.0.1:1", Web: "app"}, rc)
+	assert.Equal(t, "bunji-x_default", open.Network)
+	assert.Equal(t, "http://app:3000", open.InternalURL)
+
+	closed := explore.TargetOf(&execution.System{Project: "bunji-x", URL: "http://127.0.0.1:1", Web: "app",
+		Network: "bunji-x_sandbox"}, rc)
+	assert.Equal(t, "bunji-x_sandbox", closed.Network)
 }
 ```
 
@@ -66585,6 +67008,74 @@ type CostReport struct {
         "inputTokens": { "type": "integer", "minimum": 0 },
         "outputTokens": { "type": "integer", "minimum": 0 },
         "costUsd": { "type": "number", "minimum": 0 }
+      }
+    }
+  }
+}
+```
+
+## `schemas/generate.schema.json`
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/camtordev/bunji/schemas/generate.schema.json",
+  "title": "Bunji generate output",
+  "description": "Output of `bunji generate --json` (HU-CLI-05, CA-CLI-05.3). A run that needs an answer ends with exit code 2 and status needs_answer.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "reproducible"],
+  "properties": {
+    "status": { "enum": ["ok", "needs_answer", "failed"] },
+    "key": { "type": "string", "minLength": 1 },
+    "sha": { "type": "string" },
+    "reproducible": { "type": "boolean" },
+    "workspace": { "type": "string" },
+    "error": { "type": "string" },
+    "logs": { "type": "string" },
+    "questions": { "type": "array", "items": { "$ref": "#/$defs/question" } },
+    "changes": { "$ref": "#/$defs/changes" }
+  },
+  "allOf": [
+    { "if": { "properties": { "status": { "const": "ok" } } }, "then": { "required": ["key", "workspace"], "not": { "required": ["error"] } } },
+    { "if": { "properties": { "status": { "const": "needs_answer" } } }, "then": { "required": ["error", "questions"] } },
+    { "if": { "properties": { "status": { "const": "failed" } } }, "then": { "required": ["error"] } }
+  ],
+  "$defs": {
+    "question": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "subject", "error"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "kind": { "type": "string", "minLength": 1 },
+        "component": { "type": "string" },
+        "subject": { "type": "string" },
+        "error": { "type": "string" },
+        "options": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "changes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["formatVersion", "items"],
+      "properties": {
+        "formatVersion": { "type": "integer", "minimum": 1 },
+        "previous": { "type": "string" },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "collection", "id", "label"],
+            "properties": {
+              "kind": { "enum": ["added", "removed", "modified"] },
+              "collection": { "type": "string", "minLength": 1 },
+              "id": { "type": "string", "minLength": 1 },
+              "label": { "type": "string" }
+            }
+          }
+        }
       }
     }
   }
