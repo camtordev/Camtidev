@@ -14,7 +14,7 @@ que se hizo, cómo se verificó y qué quedó bloqueado.
 | H0 — Prototipo P1 | Cerrado (D-13): 2 de 2 | — | peliculas y realworld levantados y reproducibles | BL-001, BL-002 (Laravel y Spring sin validar, RP-22) |
 | H1 — Fundaciones | Hecho (base del MVP reducido, D-09) | HU-LLM-01 a 05, HU-ORQ-04, HU-OBS-02, HU-OBS-03, HU-CLI-05 (parcial), HU-CLI-06; T-COD-01 | U e I en verde; diferidas por D-04: T-ORQ-01.1, 01.2, 02.1, 03.1, 03.2, T-OBS-01.1, 01.2, T-CLI-05.2 | — |
 | H2 — Entrada del proyecto | Pendiente | — | — | — |
-| H3 — Modelo del sistema | Hecho (MVP reducido) | HU-MOD-01 a 05 | U e I en verde; diferida T-MOD-05.2 (D-04) | — |
+| H3 — Modelo del sistema | Hecho (MVP reducido) | HU-MOD-01 a 05 | U e I en verde; T-MOD-05.2 cubierta en U al cerrar H9, I con F-LAR sin correr (BL-001) | — |
 | H4 — Análisis estático | Casi hecho | HU-ANA-01, 03 a 06 (02 va en H6) | U en verde; T-ANA-06.1 parcial | BL-004 |
 | H5 — Ejecución, datos y simuladores | Historias completas; I/A con Docker sin correr | HU-EJE-01 a 09; HU-DAT-01 a 05; HU-SIM-01 a 05 | Pasan las de F-CMP y F-INC; las de F-LAR y F-RS solo corren en CI (BL-001, BL-002); diferida T-DAT-04.2 (D-04) | — |
 | H6 — Análisis en ejecución y exploración | Hecho | HU-EXP-01 a 09; HU-ANA-02; T-DAT-04.2 | U en verde; I con Chromium real en verde; A con Railpack sin correr en la sesión (BL-005); variantes F-LAR/F-RS sin correr (BL-001, BL-002); reanudación con `execution` reutilizada no relanza el sistema (abierto) | — |
@@ -36,8 +36,8 @@ Detalle en [`h0-p1.md`](h0-p1.md).
 | Prueba | Hito de la historia | Se ejecuta al cerrar | Motivo |
 | --- | --- | --- | --- |
 | T-CLI-04.1 | H2 | H6 | Revisa el plan de exploración |
-| T-REV-02.2 | H7 | H9 | Requiere regenerar |
-| T-REV-02.3 | H7 | H9 | Requiere regenerar |
+| T-REV-02.2 | H7 | H9 | Requiere regenerar. Al cerrar H9: cubierta en U; la I con F-LAR sigue sin correr (BL-001, BL-005) |
+| T-REV-02.3 | H7 | H9 | Requiere regenerar. Al cerrar H9: cubierta en U; la I con F-LAR sigue sin correr (BL-001, BL-005) |
 
 Al cerrar H6 se agrega además la prueba que compara `testdata/fixtures/f-lar/model.json` con el modelo
 producido por la exploración real; sus diferencias se registran aquí.

@@ -1,8 +1,8 @@
 [
   {"id": "T-MOD-05.1", "ca": "CA-MOD-05.1", "tipo": "U", "resultado": "pasa", "duracion_ms": 60,
    "evidencia": "internal/model TestMOD05_1_SerializationIsByteIdentical (SHA-256 idéntico del documento y de los 15 archivos de Store; ida y vuelta sin cambios), TestMOD05_1_BuildIsDeterministic (entrada en otro orden, mismos bytes)"},
-  {"id": "T-MOD-05.2", "ca": "CA-MOD-05.2", "tipo": "I", "resultado": "diferida", "duracion_ms": 0,
-   "evidencia": "Diferida (D-04): requiere regenerar F-LAR con la exploración real (H6). Cubierta en U por TestMOD05_2_UnchangedNaturalKeysKeepIDs: cambiar el título conserva todos los IDs; cambiar la ruta cambia solo el ID de esa pantalla"},
+  {"id": "T-MOD-05.2", "ca": "CA-MOD-05.2", "tipo": "I", "resultado": "sin correr", "duracion_ms": 0,
+   "evidencia": "Cierre de H9: la I con F-LAR no corre (BL-001, BL-005). U (internal/cli) TestMOD05_2_OtherScreensKeepTheirIDs: regeneración parcial de F-LAR tras cambiar la vista de alta de clientes; todas las pantallas conservan su ID. También U por TestMOD05_2_UnchangedNaturalKeysKeepIDs: cambiar el título conserva todos los IDs; cambiar la ruta cambia solo el ID de esa pantalla"},
   {"id": "T-MOD-05.3", "ca": "CA-MOD-05.3", "tipo": "U", "resultado": "pasa", "duracion_ms": 40,
    "evidencia": "internal/model TestMOD05_3_DiffAddedAndRemoved: exactamente una pantalla agregada y una eliminada; un título cambiado da una modificación; modelos iguales, sin cambios"}
 ]

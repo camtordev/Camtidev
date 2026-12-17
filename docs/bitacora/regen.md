@@ -85,3 +85,9 @@ Spec: `docs/spec/23-modulo-regeneracion.md`. Plan: parte I.
 
 - U: `internal/regen` TestREG04_*, `internal/cli` TestREG04_*.
 - Sin correr: T-REG-04.1 y 04.2 (A con F-LAR; BL-001, BL-005).
+
+## Cierre de H9, 2026-12-17
+
+- Diferidas T-MOD-05.2, T-REV-02.2 y T-REV-02.3: cubiertas en U (`internal/cli`
+  TestMOD05_2_OtherScreensKeepTheirIDs, TestREV02_2_And_02_3_EditsAfterTheRegeneration) con una regeneración
+  parcial del modelo de F-LAR. Las versiones I con F-LAR real siguen sin correr (BL-001, BL-005).
