@@ -52,5 +52,6 @@ func TestGenerateSchemaIsNotVacuous(t *testing.T) {
 			require.Error(t, schemaError(t, "generate.schema.json", []byte(doc)))
 		})
 	}
-	assert.NoError(t, schemaError(t, "generate.schema.json", []byte(`{"status":"ok","reproducible":true,"key":"k","workspace":"w"}`)))
+	valid := `{"status":"ok","reproducible":true,"key":"k","workspace":"w"}`
+	assert.NoError(t, schemaError(t, "generate.schema.json", []byte(valid)))
 }
