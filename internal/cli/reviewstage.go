@@ -13,6 +13,7 @@ import (
 	"github.com/camtordev/bunji/internal/ingest"
 	"github.com/camtordev/bunji/internal/model"
 	"github.com/camtordev/bunji/internal/pipeline"
+	"github.com/camtordev/bunji/internal/regen"
 	"github.com/camtordev/bunji/internal/review"
 )
 
@@ -47,6 +48,9 @@ type reviewStage struct {
 	lang string
 	// standalone keeps a fully reused run from starting the system; false when the system must stay up.
 	standalone bool
+	// regen compares the model with the one of the previous analysis, in regen/previous, writes
+	// review/changes.json and adds the changes to the pending items (HU-REG-04).
+	regen bool
 }
 
 var (
@@ -64,15 +68,23 @@ func (reviewStage) Refresh() bool { return true }
 // (HU-REG-01). With --keep-running the reused system is started, so it can be served.
 func (s reviewStage) Standalone() bool { return s.standalone }
 
-func (reviewStage) Inputs() []pipeline.ArtifactRef {
-	return []pipeline.ArtifactRef{ingest.SourceArtifact(), modelArtifact(model.ManifestFileName),
+func (s reviewStage) Inputs() []pipeline.ArtifactRef {
+	in := []pipeline.ArtifactRef{ingest.SourceArtifact(), modelArtifact(model.ManifestFileName),
 		modelArtifact(model.EvidenceDirName), modelArtifact(model.EvidenceIndexFileName), explore.ReportArtifact(),
 		execution.PendingArtifact()}
+	if s.regen {
+		in = append(in, regen.PlanArtifact(), regen.PreviousArtifact())
+	}
+	return in
 }
 
-func (reviewStage) Outputs() []pipeline.ArtifactRef {
-	return []pipeline.ArtifactRef{publishedArtifact(), pendingArtifact(),
+func (s reviewStage) Outputs() []pipeline.ArtifactRef {
+	out := []pipeline.ArtifactRef{publishedArtifact(), pendingArtifact(),
 		{Stage: reviewStageName, Name: reviewReportName, FormatVersion: 1}}
+	if s.regen {
+		out = append(out, changesArtifact())
+	}
+	return out
 }
 
 // Run writes review/published (model, blocked.json, evidence of what is left), pending.json and report.json.
@@ -90,6 +102,11 @@ func (s reviewStage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	if err != nil {
 		return err
 	}
+	changed, err := s.changes(ctx, env, in.model)
+	if err != nil {
+		return err
+	}
+	extra = append(extra, changed...)
 	applier := review.Applier{Lang: s.lang}
 	pub, rep, err := applier.Apply(*in.model, in.decisions)
 	if err != nil {

@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 
 	"github.com/camtordev/bunji/internal/execution"
+	"github.com/camtordev/bunji/internal/regen"
 	"github.com/camtordev/bunji/internal/seed"
 )
 
@@ -26,12 +27,14 @@ type generateJSON struct {
 	Error        string               `json:"error,omitempty"`
 	Questions    []execution.Question `json:"questions,omitempty"`
 	Logs         string               `json:"logs,omitempty"`
+	// Changes are the changes since the previous analysis (HU-REG-04).
+	Changes *regen.Changes `json:"changes,omitempty"`
 }
 
 // generateReport describes the result of generate for --json.
 func generateReport(res GenerateResult, err error) generateJSON {
 	out := generateJSON{Status: statusOK, Key: res.Identity.Key, SHA: res.Identity.SHA,
-		Reproducible: res.Identity.Reproducible, Workspace: res.Workspace}
+		Reproducible: res.Identity.Reproducible, Workspace: res.Workspace, Changes: res.Changes}
 	if err == nil {
 		return out
 	}

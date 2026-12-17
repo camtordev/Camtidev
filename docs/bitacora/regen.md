@@ -62,3 +62,26 @@ Spec: `docs/spec/23-modulo-regeneracion.md`. Plan: parte I.
 
 - U: TestREG03_1_*, TestREG03_2_* (`internal/cli`).
 - Sin correr: T-REG-03.1 y 03.2 (A con F-LAR; BL-001, BL-005).
+
+## HU-REG-04 · Reporte de cambios entre versiones, 2026-12-17
+
+### Qué se hizo
+
+- `regen.Diff`: `model.Compare` filtrado a pantallas, campos, validaciones (reglas) y flujos, con una
+  etiqueta legible (ruta, pantalla · campo, campo · regla, objetivo del flujo).
+- La etapa `regen` copia el modelo anterior siempre que exista (también con plan completo), para poder
+  comparar.
+- La etapa `review` escribe `review/changes.json` y agrega cada cambio a los pendientes
+  (`model_change:<ID>`); `bunji review` también los lista y se aceptan con `--accept`.
+- `bunji generate` imprime el resumen por colección (agregados, eliminados, modificados) y `--json` incluye
+  `changes`.
+
+### Desviación del plan
+
+- El plan pone el archivo en `regen/changes.json`, pero la etapa `regen` corre antes de que exista el modelo
+  nuevo; lo escribe la etapa `review` en `review/changes.json`.
+
+### Pruebas
+
+- U: `internal/regen` TestREG04_*, `internal/cli` TestREG04_*.
+- Sin correr: T-REG-04.1 y 04.2 (A con F-LAR; BL-001, BL-005).

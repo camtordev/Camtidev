@@ -102,6 +102,7 @@ func (a *App) printGenerated(out io.Writer, lang string, opts generateOptions, r
 	}
 	text.add("%s", a.tr.T(lang, key, res.Identity.Key, res.Identity.SHA))
 	text.add("%s", a.tr.T(lang, keyGenerateWS, res.Workspace))
+	a.printChanges(&text, lang, res.Changes)
 	if opts.keepRunning {
 		if sys, err := execution.LoadSystem(filepath.Join(res.Workspace, execution.StageName, execution.SystemFile),
 			nil); err == nil {

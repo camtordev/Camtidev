@@ -1,0 +1,18 @@
+[
+ {
+  "id": "T-REG-04.1",
+  "ca": "CA-REG-04.1",
+  "tipo": "A",
+  "resultado": "sin correr",
+  "duracion_ms": 0,
+  "evidencia": "A con F-LAR no corre (BL-001, BL-005). U (internal/regen) TestREG04_1_ReportListsTheNewFieldAndRule: agregar al formulario de clientes de F-LAR un campo phone con regla required da un reporte con el campo y la regla nuevos (con la ruta de su pantalla); TestREG04_1_RemovedAndModified: pantallas eliminadas y modificadas, solo pantallas, campos, validaciones y flujos. U (internal/cli) TestREG04_1_GeneratePrintsTheChanges: generate imprime el resumen y --json la lista completa."
+ },
+ {
+  "id": "T-REG-04.2",
+  "ca": "CA-REG-04.2",
+  "tipo": "A",
+  "resultado": "sin correr",
+  "duracion_ms": 0,
+  "evidencia": "A sin correr (BL-005). U (internal/cli) TestREG04_2_ChangesArePending: la etapa review escribe review/changes.json y cada cambio queda como pendiente model_change (sin decidir hasta aceptarlo con review --accept); TestREG04_2_ReviewCommandListsTheChanges: bunji review los lista; TestREG04_2_FirstAnalysisHasNoChanges: sin análisis previo, reporte vacío."
+ }
+]

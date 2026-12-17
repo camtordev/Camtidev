@@ -24,6 +24,7 @@ import (
 	"github.com/camtordev/bunji/internal/ingest"
 	"github.com/camtordev/bunji/internal/llm"
 	"github.com/camtordev/bunji/internal/pipeline"
+	"github.com/camtordev/bunji/internal/regen"
 	"github.com/camtordev/bunji/internal/review"
 	"github.com/camtordev/bunji/internal/seed"
 	"github.com/camtordev/bunji/internal/telemetry"
@@ -64,6 +65,9 @@ type GenerateResult struct {
 	Workspace string
 	// Status is the final run status, also in run.json.
 	Status pipeline.RunStatus
+	// Changes are the changes since the previous analysis of the repository, when the run compared them
+	// (HU-REG-04).
+	Changes *regen.Changes
 }
 
 // GeneratorDeps are the dependencies of NewGenerator. Every nil field gets a production default
@@ -193,6 +197,7 @@ func (g *LocalGenerator) Generate(ctx context.Context, req GenerateRequest) (Gen
 		return res, fmt.Errorf("cli: run pipeline: %w", err)
 	}
 	g.record(id)
+	res.Changes = readChanges(ws.Root())
 	return res, nil
 }
 
@@ -229,7 +234,8 @@ func (g *LocalGenerator) stages(req GenerateRequest, src ingest.Source, id inges
 				Granularity: explore.Granularity(req.Config.Explore.Granularity), LLM: g.deps.LLM,
 				RouteFacts: routeFacts, Regen: true}),
 			modelStage{static: static, introspect: static, regen: true},
-			reviewStage{decisions: decisionsPath(req), lang: req.Config.Language, standalone: !req.KeepRunning})
+			reviewStage{decisions: decisionsPath(req), lang: req.Config.Language, standalone: !req.KeepRunning,
+				regen: true})
 	}
 	return stages, exec
 }

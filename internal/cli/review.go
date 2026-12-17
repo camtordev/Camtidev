@@ -71,6 +71,7 @@ func (s WorkspaceReview) Review(ctx context.Context) (ReviewInput, error) {
 	if err != nil {
 		return ReviewInput{}, err
 	}
+	extra = append(extra, changeItems(readChanges(ws.Root()))...)
 	return ReviewInput{Model: m, Extra: extra}, nil
 }
 

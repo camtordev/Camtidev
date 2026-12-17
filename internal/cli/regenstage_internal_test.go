@@ -104,7 +104,8 @@ func TestREG02_1_StageSeesUncommittedChanges(t *testing.T) {
 	assert.Equal(t, []string{createView}, p.Changed)
 }
 
-// Every doubt gives a full plan with an empty previous folder.
+// Every doubt gives a full plan; the previous model is still copied when there is one, for the report of
+// changes (HU-REG-04).
 func TestREG02_StageFullPlans(t *testing.T) {
 	repo, first, second := regenRepo(t)
 	prevModel := flarModelDir(t)
@@ -112,15 +113,16 @@ func TestREG02_StageFullPlans(t *testing.T) {
 	cases := map[string]struct {
 		stage  regenStage
 		reason string
+		copied bool
 	}{
 		"forced": {regenStage{repo: repo, sha: second, previous: entry, prevDir: prevModel, force: true},
-			regen.ReasonForced},
-		"first": {regenStage{repo: repo, sha: second}, regen.ReasonNoPrevious},
+			regen.ReasonForced, true},
+		"first": {regenStage{repo: repo, sha: second}, regen.ReasonNoPrevious, false},
 		"model gone": {regenStage{repo: repo, sha: second, previous: entry, prevDir: t.TempDir()},
-			regen.ReasonNoPrevious},
-		"remote": {regenStage{sha: second, previous: entry, prevDir: prevModel}, regen.ReasonNoDiff},
+			regen.ReasonNoPrevious, false},
+		"remote": {regenStage{sha: second, previous: entry, prevDir: prevModel}, regen.ReasonNoDiff, true},
 		"unknown sha": {regenStage{repo: repo, sha: second, previous: &regen.Entry{SHA: "deadbeef", Key: "old"},
-			prevDir: prevModel}, regen.ReasonNoDiff},
+			prevDir: prevModel}, regen.ReasonNoDiff, true},
 	}
 	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -129,7 +131,8 @@ func TestREG02_StageFullPlans(t *testing.T) {
 			assert.Equal(t, c.reason, p.Reason)
 			entries, err := os.ReadDir(prev)
 			require.NoError(t, err)
-			assert.Empty(t, entries)
+			assert.Equal(t, c.copied, len(entries) > 0)
+			assert.Equal(t, c.copied, p.Previous == "old")
 		})
 	}
 	writeText(t, filepath.Join(repo, "composer.json"), `{"require":{}}`)

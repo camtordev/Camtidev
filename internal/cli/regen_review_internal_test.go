@@ -80,3 +80,85 @@ func TestREG03_2_DecisionOnARemovedScreenIsOrphan(t *testing.T) {
 	}
 	assert.True(t, found, "the orphan decision is pending")
 }
+
+// T-REG-04.2 (U): the review stage of a regeneration writes review/changes.json and lists every change as a
+// pending item, undecided until the dev accepts it.
+func TestREG04_2_ChangesArePending(t *testing.T) {
+	ws, m := regeneratedWorkspace(t)
+	create := modeltest.ScreenID(t, m, "/customers/create")
+	// The previous analysis had no phone field: the new model adds it with a required rule.
+	store, err := model.NewStore()
+	require.NoError(t, err)
+	prevDir := ws.ArtifactPath(regen.PreviousArtifact())
+	require.NoError(t, store.Save(context.Background(), prevDir, m))
+	next := *m
+	field := model.FieldID(create, "phone")
+	rule := model.RuleID(field, model.RuleRequired, nil)
+	next.Fields = append(next.Fields, model.Field{ID: field, Screen: create, Name: "phone", Required: true,
+		Rules: []string{rule}})
+	next.Rules = append(next.Rules, model.Rule{ID: rule, Field: field, Kind: model.RuleRequired})
+	dir := ws.StageDir(modelStageName)
+	require.NoError(t, os.RemoveAll(filepath.Join(dir, model.ManifestFileName)))
+	require.NoError(t, store.Save(context.Background(), dir, &next))
+	require.NoError(t, regen.WritePlan(ws.ArtifactPath(regen.PlanArtifact()),
+		regen.Plan{FormatVersion: regen.PlanFormatVersion, Previous: "old"}))
+	d := review.New()
+	d.Accepted = []string{review.KindModelChange + ":" + rule}
+	decisions := review.Path(t.TempDir())
+	require.NoError(t, review.Save(decisions, d))
+
+	require.NoError(t, runStage(t, ws, reviewStage{decisions: decisions, lang: "es", regen: true}))
+	changes := readChanges(ws.Root())
+	require.NotNil(t, changes)
+	assert.Equal(t, "old", changes.Previous)
+	require.Len(t, changes.Items, 2)
+	pending := map[string]bool{}
+	for _, it := range readPending(t, ws) {
+		if it.Kind == review.KindModelChange {
+			pending[it.Subject] = it.Decided
+		}
+	}
+	assert.Equal(t, map[string]bool{field: false, rule: true}, pending)
+}
+
+// Without a previous analysis the report is empty and adds no pending item.
+func TestREG04_2_FirstAnalysisHasNoChanges(t *testing.T) {
+	ws := reviewWorkspace(t)
+	require.NoError(t, os.MkdirAll(ws.ArtifactPath(regen.PreviousArtifact()), 0o750))
+	decisions := review.Path(t.TempDir())
+	require.NoError(t, review.Save(decisions, review.New()))
+	require.NoError(t, runStage(t, ws, reviewStage{decisions: decisions, lang: "es", regen: true}))
+	changes := readChanges(ws.Root())
+	require.NotNil(t, changes)
+	assert.Empty(t, changes.Previous)
+	assert.Empty(t, changes.Items)
+	for _, it := range readPending(t, ws) {
+		assert.NotEqual(t, review.KindModelChange, it.Kind)
+	}
+}
+
+// CA-REG-04.2: bunji review lists the changes of the last run with the other pending items.
+func TestREG04_2_ReviewCommandListsTheChanges(t *testing.T) {
+	cache := t.TempDir()
+	key := "0123456789abcdef0123456789abcdef"
+	ws, err := pipeline.DefaultWorkspace(func() (string, error) { return cache, nil }, key)
+	require.NoError(t, err)
+	require.NoError(t, copyTree(reviewWorkspace(t).Root(), ws.Root()))
+	writeJSONFile(t, ws.StatusPath(), pipeline.RunStatus{FormatVersion: pipeline.StatusFormatVersion, RunID: "r1",
+		AnalysisKey: key, Stages: []pipeline.StageStatus{}})
+	require.NoError(t, os.MkdirAll(ws.StageDir(reviewStageName), 0o750))
+	require.NoError(t, regen.WriteChanges(filepath.Join(ws.StageDir(reviewStageName), regen.ChangesFileName),
+		regen.Changes{FormatVersion: 1, Previous: "old", Items: []regen.ModelChange{{Kind: model.ChangeAdded,
+			Collection: regen.CollectionFields, ID: "fld_1", Label: "phone"}}}))
+
+	in, err := WorkspaceReview{CacheDir: func() (string, error) { return cache, nil }}.Review(t.Context())
+	require.NoError(t, err)
+	var found bool
+	for _, it := range in.Extra {
+		if it.ID == review.KindModelChange+":fld_1" {
+			found = true
+			assert.Equal(t, "added fields: phone", it.Detail)
+		}
+	}
+	assert.True(t, found)
+}

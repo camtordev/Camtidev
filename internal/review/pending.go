@@ -15,6 +15,8 @@ const (
 	KindIntegration       = "integration_unavailable"
 	KindEditToReview      = "edit_needs_review"
 	KindOrphan            = "orphan_decision"
+	// KindModelChange is a screen, field, rule or flow that changed since the previous analysis (HU-REG-04).
+	KindModelChange = "model_change"
 )
 
 // Item is one thing the dev should look at before packaging.
