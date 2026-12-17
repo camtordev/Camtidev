@@ -293,9 +293,9 @@ modelo y la réplica sirve el banner, el widget y un agente que responde "¿cóm
 | F-OAU | existe (`f-oau/configurable`, `f-oau/fixed`) | login OAuth en sus dos variantes (A de SIM-02, REP-09); sus A necesitan Docker y Railpack |
 | F-2FA | existe | correo, SMS (Twilio) y TOTP (A de SIM-04); sus A necesitan Docker y Railpack |
 | F-EXT | existe | pago (Stripe), mapa (Google Maps) y un host sin simulador (SIM-05, REP-07.2); sus A necesitan Docker y Railpack |
-| F-NOS | **falta** | proyecto sin simulador |
-| F-SUB | **falta** | submódulos |
-| F-PRV | **falta** | proyecto privado |
+| F-NOS | en pruebas | esquema sin seeders, con FK, `unique` y `check` (T-DAT-03.x), definido en `internal/seed/synth` |
+| F-SUB | en pruebas | repo con submódulo (T-ING-02.1), armado por `ingest/submodules_integration_test.go` |
+| F-PRV | en pruebas | repo privado en un servidor git local con credenciales (T-CLI-02.3/02.5), `ingesttest.NewGitServer` |
 
 ---
 
@@ -374,7 +374,7 @@ modelo y la réplica sirve el banner, el widget y un agente que responde "¿cóm
 10. **Extracción de rutas de Ruby** (BL-004: gramática fuera del stack).
 
 ### C. Fixtures que faltan
-F-NOS, F-SUB, F-PRV (F-INJ, F-OAU, F-2FA y F-EXT ya existen).
+ninguno: F-NOS, F-SUB y F-PRV no son carpetas, las construyen sus pruebas (esquema en `internal/seed/synth`, repos git temporales con `ingesttest.NewGitServer`).
 
 ### D. Decisiones del dueño
 - **BL-003:** ¿ampliar D-01, mover el `go:embed` de `i18n` a `internal/i18n`, o mantener los textos duplicados?
@@ -405,7 +405,7 @@ generadas y regresión, LLM propio y pequeño, formato portable `.camti`, report
 
 1. Cablear `generate` en `main` (LLM, reparador, aislamiento, sintéticos, barrido) y la etapa/contenedor de simuladores; `init`.
 2. En una máquina con Docker y red normal: correr todas las I/A (lista A.1–A.4) y arreglar lo que salga.
-3. Crear los fixtures que faltan (F-NOS, F-SUB, F-PRV) y correr las pruebas A de los que ya existen.
+3. Escribir y correr las pruebas A de F-OAU, F-2FA y F-EXT (F-NOS, F-SUB y F-PRV ya los arman sus pruebas).
 4. Con la API key: pruebas E y H10 (A.5, A.7, E).
 5. Actualizar `estado-del-proyecto.md` y `plan-de-implementacion.md`; cerrar bitácora de H10.
 

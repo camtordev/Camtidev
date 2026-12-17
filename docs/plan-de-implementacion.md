@@ -30,8 +30,7 @@ Está escrito para que quien programe (persona o IA) no tenga que decidir el dis
 ## A.1 Situación de partida
 
 - Rama `claude/beautiful-wozniak-5stryr`. Estado al 2026-12-17: las 96 historias de H1 a H9 están en código. Lo que falta
-  son pruebas I/A con Docker y red normal (BL-001, BL-002, BL-005), la prueba E y H10 (necesita la API key, BL-006) y los
-  fixtures F-NOS, F-SUB y F-PRV. El estado detallado está en `docs/resumen-completo.md`; el texto de esta parte A es de la
+  son pruebas I/A con Docker y red normal (BL-001, BL-002, BL-005), la prueba E y H10 (necesita la API key, BL-006). El estado detallado está en `docs/resumen-completo.md`; el texto de esta parte A es de la
   situación original y se conserva como referencia de cómo se trabajó.
 - Situación original (2026-11-01): hechas 42 de 96 historias.
 - Ya fijadas en `go.mod` (no volver a agregarlas): cobra v1.10.2, yaml v3.0.6, testify v1.12.1, jsonschema/v6 v6.0.3,

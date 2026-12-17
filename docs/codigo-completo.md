@@ -1,7 +1,7 @@
 # Bunji — código completo del repositorio
 
 Volcado de cada archivo versionado (código, pruebas, esquemas, catálogos, widget y fixtures). Generado con `git ls-files`.
-Fecha: 2026-12-17. Archivos incluidos: 770. Líneas: 72889.
+Fecha: 2026-12-17. Archivos incluidos: 790. Líneas: 73415.
 
 Excluidos a propósito: `docs/` (ya es markdown), `.claude/` (skills de las herramientas), `go.sum` (hash de dependencias) y
 `internal/replica/assets/widget.js` / `widget.css` (bundle minificado generado con `go generate ./web/widget/...` desde `web/widget/src`).
@@ -632,6 +632,12 @@ Archivos binarios omitidos: testdata/fixtures/f-lar/model-resources/evidence/scr
 - `simulators/s3.yaml`
 - `simulators/twilio.yaml`
 - `split_spec.py`
+- `testdata/fixtures/f-2fa/.env.example`
+- `testdata/fixtures/f-2fa/README.md`
+- `testdata/fixtures/f-2fa/data/users.json`
+- `testdata/fixtures/f-2fa/package-lock.json`
+- `testdata/fixtures/f-2fa/package.json`
+- `testdata/fixtures/f-2fa/server.js`
 - `testdata/fixtures/f-cmp/README.md`
 - `testdata/fixtures/f-cmp/docker-compose.yml`
 - `testdata/fixtures/f-cmp/public/index.html`
@@ -645,6 +651,11 @@ Archivos binarios omitidos: testdata/fixtures/f-lar/model-resources/evidence/scr
 - `testdata/fixtures/f-demo/public/app.js`
 - `testdata/fixtures/f-demo/public/styles.css`
 - `testdata/fixtures/f-demo/server.js`
+- `testdata/fixtures/f-ext/.env.example`
+- `testdata/fixtures/f-ext/README.md`
+- `testdata/fixtures/f-ext/package-lock.json`
+- `testdata/fixtures/f-ext/package.json`
+- `testdata/fixtures/f-ext/server.js`
 - `testdata/fixtures/f-inc/.env.example`
 - `testdata/fixtures/f-inc/README.md`
 - `testdata/fixtures/f-inc/package-lock.json`
@@ -731,6 +742,15 @@ Archivos binarios omitidos: testdata/fixtures/f-lar/model-resources/evidence/scr
 - `testdata/fixtures/f-lar/storage/framework/testing/.gitignore`
 - `testdata/fixtures/f-lar/storage/framework/views/.gitignore`
 - `testdata/fixtures/f-lar/storage/logs/.gitignore`
+- `testdata/fixtures/f-oau/README.md`
+- `testdata/fixtures/f-oau/configurable/.env.example`
+- `testdata/fixtures/f-oau/configurable/package-lock.json`
+- `testdata/fixtures/f-oau/configurable/package.json`
+- `testdata/fixtures/f-oau/configurable/server.js`
+- `testdata/fixtures/f-oau/fixed/.env.example`
+- `testdata/fixtures/f-oau/fixed/package-lock.json`
+- `testdata/fixtures/f-oau/fixed/package.json`
+- `testdata/fixtures/f-oau/fixed/server.js`
 - `testdata/fixtures/f-rs/README.md`
 - `testdata/fixtures/f-rs/backend/.env.example`
 - `testdata/fixtures/f-rs/backend/pom.xml`
@@ -69645,6 +69665,215 @@ if __name__ == "__main__":
     sys.exit(main())
 ````
 
+## `testdata/fixtures/f-2fa/.env.example`
+
+```
+PORT=3000
+# Mail (code by email)
+SMTP_HOST=localhost
+SMTP_PORT=1025
+MAIL_FROM=no-reply@f2fa.example
+# SMS (code by Twilio)
+TWILIO_ACCOUNT_SID=
+TWILIO_AUTH_TOKEN=
+TWILIO_FROM=+15005550006
+```
+
+## `testdata/fixtures/f-2fa/README.md`
+
+```markdown
+# F-2FA — verificación en dos pasos
+
+Fixture de T-SIM-04.1 (SMS), T-SIM-04.2 (TOTP) y del código por correo de HU-SIM-03. Datos de prueba, no código del
+producto. Servidor Node sin dependencias, construido con Railpack.
+
+Usuarios (`data/users.json`, contraseña `secreto123`):
+
+| Correo | Segundo paso |
+| --- | --- |
+| `correo@example.com` | Código por correo, enviado por SMTP a `SMTP_HOST:SMTP_PORT` |
+| `sms@example.com` | Código por SMS, enviado a `api.twilio.com` |
+| `totp@example.com` | Código TOTP (RFC 6238) con el secreto sembrado `JBSWY3DPEHPK3PXP` |
+
+Rutas: `/login` (correo y contraseña), `/verificar` (código) y `/cuenta` (exige el segundo paso).
+```
+
+## `testdata/fixtures/f-2fa/data/users.json`
+
+```json
+[
+  { "email": "correo@example.com", "password": "secreto123", "method": "email" },
+  { "email": "sms@example.com", "password": "secreto123", "method": "sms", "phone": "+573001112233" },
+  { "email": "totp@example.com", "password": "secreto123", "method": "totp", "totp_secret": "JBSWY3DPEHPK3PXP" }
+]
+```
+
+## `testdata/fixtures/f-2fa/package-lock.json`
+
+```json
+{
+  "name": "f-2fa",
+  "version": "1.0.0",
+  "lockfileVersion": 3,
+  "requires": true,
+  "packages": {
+    "": {
+      "name": "f-2fa",
+      "version": "1.0.0",
+      "engines": {
+        "node": "22"
+      }
+    }
+  }
+}
+```
+
+## `testdata/fixtures/f-2fa/package.json`
+
+```json
+{
+  "name": "f-2fa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "F-2FA: login with a second step by email code, SMS or TOTP, for Bunji tests",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": "22"
+  }
+}
+```
+
+## `testdata/fixtures/f-2fa/server.js`
+
+```js
+// F-2FA: login with a second step. The method depends on the user (data/users.json): a code by email, a code by SMS
+// (Twilio) or a TOTP code from an authenticator app. No dependencies.
+//   /login         email and password
+//   /verificar     the code of the second step
+//   /cuenta        the account (requires the second step)
+const http = require('http');
+const net = require('net');
+const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
+
+const port = Number(process.env.PORT || 3000);
+const users = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'users.json'), 'utf8'));
+const sessions = new Map(); // sid -> { user, code, verified }
+
+const page = (title, body) =>
+  `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${title}</title></head>` +
+  `<body><nav><a href="/login">Ingresar</a> <a href="/cuenta">Cuenta</a></nav>${body}</body></html>`;
+
+function base32(input) {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  let bits = '';
+  for (const c of input.replace(/=+$/, '').toUpperCase()) bits += alphabet.indexOf(c).toString(2).padStart(5, '0');
+  const bytes = [];
+  for (let i = 0; i + 8 <= bits.length; i += 8) bytes.push(parseInt(bits.slice(i, i + 8), 2));
+  return Buffer.from(bytes);
+}
+
+// totp computes the 6 digit code of RFC 6238 (SHA-1, 30 seconds) for a base32 secret.
+function totp(secret, now = Date.now()) {
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(now / 30000)));
+  const hmac = crypto.createHmac('sha1', base32(secret)).update(counter).digest();
+  const offset = hmac[hmac.length - 1] & 0xf;
+  const value = hmac.readUInt32BE(offset) & 0x7fffffff;
+  return String(value % 1000000).padStart(6, '0');
+}
+
+function sendMail(to, subject, text) {
+  return new Promise((resolve, reject) => {
+    const sock = net.connect(Number(process.env.SMTP_PORT || 1025), process.env.SMTP_HOST || 'localhost');
+    const lines = ['HELO f2fa', `MAIL FROM:<${process.env.MAIL_FROM || 'no-reply@f2fa.example'}>`, `RCPT TO:<${to}>`,
+      'DATA', `Subject: ${subject}\r\nTo: ${to}\r\n\r\n${text}\r\n.`, 'QUIT'];
+    sock.on('error', reject);
+    sock.on('close', resolve);
+    let i = 0;
+    sock.on('data', () => { if (i < lines.length) sock.write(`${lines[i++]}\r\n`); });
+  });
+}
+
+async function sendSMS(to, body) {
+  const sid = process.env.TWILIO_ACCOUNT_SID || 'ACsim';
+  const auth = Buffer.from(`${sid}:${process.env.TWILIO_AUTH_TOKEN || 'sim'}`).toString('base64');
+  const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`, {
+    method: 'POST', headers: { Authorization: `Basic ${auth}` },
+    body: new URLSearchParams({ To: to, From: process.env.TWILIO_FROM || '+15005550006', Body: body }),
+  });
+  if (!res.ok) throw new Error(`sms provider answered ${res.status}`);
+}
+
+async function deliver(user, code) {
+  if (user.method === 'email') await sendMail(user.email, 'Tu código de verificación', `Tu código es ${code}`);
+  if (user.method === 'sms') await sendSMS(user.phone, `Tu código es ${code}`);
+}
+
+const cookie = (req) => /sid=([a-f0-9]+)/.exec(req.headers.cookie || '')?.[1];
+const readForm = (req) => new Promise((resolve) => {
+  let raw = '';
+  req.on('data', (c) => { raw += c; });
+  req.on('end', () => resolve(new URLSearchParams(raw)));
+});
+
+async function handle(req, res) {
+  const url = new URL(req.url, 'http://x');
+  const send = (status, html, headers = {}) => {
+    res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8', ...headers });
+    res.end(html);
+  };
+  const session = sessions.get(cookie(req));
+  if (url.pathname === '/login' && req.method === 'POST') {
+    const form = await readForm(req);
+    const user = users.find((u) => u.email === form.get('email') && u.password === form.get('password'));
+    if (!user) return send(401, page('Ingresar', '<p class="error">Credenciales inválidas</p>'));
+    const sid = crypto.randomBytes(16).toString('hex');
+    const code = user.method === 'totp' ? null : String(crypto.randomInt(100000, 1000000));
+    sessions.set(sid, { user, code, verified: false });
+    await deliver(user, code);
+    return send(302, '', { Location: '/verificar', 'Set-Cookie': `sid=${sid}; Path=/; HttpOnly` });
+  }
+  if (url.pathname === '/login') {
+    return send(200, page('Ingresar', '<h1>Ingresar</h1><form method="post" action="/login">' +
+      '<label>Correo <input name="email" type="email"></label>' +
+      '<label>Contraseña <input name="password" type="password"></label><button>Ingresar</button></form>'));
+  }
+  if (url.pathname === '/verificar' && session) {
+    if (req.method === 'POST') {
+      const expected = session.user.method === 'totp' ? totp(session.user.totp_secret) : session.code;
+      if ((await readForm(req)).get('code') !== expected) {
+        return send(401, page('Verificar', '<p class="error">Código incorrecto</p>'));
+      }
+      session.verified = true;
+      return send(302, '', { Location: '/cuenta' });
+    }
+    return send(200, page('Verificar', '<h1>Verificación en dos pasos</h1><form method="post" action="/verificar">' +
+      '<label>Código <input name="code" inputmode="numeric"></label><button>Verificar</button></form>'));
+  }
+  if (url.pathname === '/cuenta') {
+    return session?.verified
+      ? send(200, page('Cuenta', `<h1>Cuenta</h1><p class="correo">${session.user.email}</p>`))
+      : send(302, '', { Location: '/login' });
+  }
+  return send(url.pathname === '/' ? 302 : 404, page('No encontrada', '<h1>404</h1>'),
+    url.pathname === '/' ? { Location: '/login' } : {});
+}
+
+if (require.main === module) {
+  http.createServer((req, res) => {
+    handle(req, res).catch((err) => {
+      res.writeHead(502, { 'Content-Type': 'text/plain' });
+      res.end(`delivery error: ${err.message}`);
+    });
+  }).listen(port, () => console.log(`F-2FA listening on ${port}`));
+}
+module.exports = { totp };
+```
+
 ## `testdata/fixtures/f-cmp/README.md`
 
 ```markdown
@@ -71081,6 +71310,156 @@ app.use((req, res) => res.status(404).send(views.message(req.user, 'No encontrad
 
 const port = Number(process.env.PORT || 3000);
 app.listen(port, () => console.log(`F-DEMO listening on ${port}`));
+```
+
+## `testdata/fixtures/f-ext/.env.example`
+
+```
+PORT=3000
+STRIPE_SECRET_KEY=
+GOOGLE_MAPS_API_KEY=
+WEATHER_API_KEY=
+```
+
+## `testdata/fixtures/f-ext/README.md`
+
+```markdown
+# F-EXT — llamadas a servicios externos
+
+Fixture de T-SIM-01.1, 01.3, T-SIM-05.1 a 05.3 y T-REP-07.2. Datos de prueba, no código del producto. Servidor Node
+sin dependencias, construido con Railpack.
+
+- `/pagar`: cobra con `POST https://api.stripe.com/v1/charges`. La tarjeta `4242424242424242` se aprueba y
+  `4000000000000002` se rechaza.
+- `/mapa?direccion=...`: geocodifica con `https://maps.googleapis.com/maps/api/geocode/json`.
+- `/clima`: llama a `api.weather-example.com`, que no tiene simulador; la página muestra «no está disponible».
+```
+
+## `testdata/fixtures/f-ext/package-lock.json`
+
+```json
+{
+  "name": "f-ext",
+  "version": "1.0.0",
+  "lockfileVersion": 3,
+  "requires": true,
+  "packages": {
+    "": {
+      "name": "f-ext",
+      "version": "1.0.0",
+      "engines": {
+        "node": "22"
+      }
+    }
+  }
+}
+```
+
+## `testdata/fixtures/f-ext/package.json`
+
+```json
+{
+  "name": "f-ext",
+  "version": "1.0.0",
+  "private": true,
+  "description": "F-EXT: calls to a payment gateway and a maps service, for Bunji tests",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": "22"
+  }
+}
+```
+
+## `testdata/fixtures/f-ext/server.js`
+
+```js
+// F-EXT: a small shop that calls outside services, without dependencies.
+//   /pagar      card payment through Stripe (POST /v1/charges)
+//   /mapa       address lookup through Google Maps geocoding
+//   /clima      weather through a service that has no simulator in the catalog
+const http = require('http');
+
+const port = Number(process.env.PORT || 3000);
+
+const page = (title, body) =>
+  `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${title}</title></head>` +
+  `<body><nav><a href="/pagar">Pagar</a> <a href="/mapa">Mapa</a> <a href="/clima">Clima</a></nav>${body}</body></html>`;
+
+const readForm = (req) => new Promise((resolve) => {
+  let raw = '';
+  req.on('data', (c) => { raw += c; });
+  req.on('end', () => resolve(new URLSearchParams(raw)));
+});
+
+async function charge(form) {
+  const key = process.env.STRIPE_SECRET_KEY || 'sk_test_sim';
+  const res = await fetch('https://api.stripe.com/v1/charges', {
+    method: 'POST', headers: { Authorization: `Bearer ${key}` },
+    body: new URLSearchParams({ amount: form.get('amount') || '1000', currency: 'usd',
+      'card[number]': form.get('card') || '' }),
+  });
+  return { ok: res.ok, body: await res.json() };
+}
+
+async function pay(req, send) {
+  if (req.method !== 'POST') {
+    return send(200, page('Pagar', '<h1>Pagar</h1><form method="post" action="/pagar">' +
+      '<label>Monto <input name="amount" value="1000"></label>' +
+      '<label>Tarjeta <input name="card" placeholder="4242424242424242"></label><button>Pagar</button></form>'));
+  }
+  const result = await charge(await readForm(req));
+  return result.ok
+    ? send(200, page('Pagar', `<h1 class="ok">Pago aprobado</h1><p>${result.body.id}</p>`))
+    : send(402, page('Pagar', `<h1 class="error">Pago rechazado</h1><p>${result.body.error?.message || ''}</p>`));
+}
+
+async function lookup(url, send) {
+  const address = url.searchParams.get('direccion');
+  const form = '<form><label>Dirección <input name="direccion"></label><button>Buscar</button></form>';
+  if (!address) return send(200, page('Mapa', `<h1>Mapa</h1>${form}`));
+  const key = process.env.GOOGLE_MAPS_API_KEY || 'sim';
+  const q = new URLSearchParams({ address, key });
+  const data = await (await fetch(`https://maps.googleapis.com/maps/api/geocode/json?${q}`)).json();
+  const first = data.results?.[0];
+  return send(200, page('Mapa', `<h1>Mapa</h1>${form}` + (first
+    ? `<p class="lugar">${first.formatted_address} (${first.geometry.location.lat}, ${first.geometry.location.lng})</p>`
+    : '<p class="error">Sin resultados</p>')));
+}
+
+async function weather(send) {
+  try {
+    const key = process.env.WEATHER_API_KEY || 'sim';
+    const res = await fetch(`https://api.weather-example.com/v1/today?key=${key}`);
+    const data = await res.json();
+    return send(200, page('Clima', `<h1>Clima</h1><p class="clima">${data.summary}</p>`));
+  } catch (err) {
+    return send(503, page('Clima', '<h1>Clima</h1><p class="error">El servicio del clima no está disponible</p>'));
+  }
+}
+
+async function handle(req, res) {
+  const url = new URL(req.url, 'http://x');
+  const send = (status, html, headers = {}) => {
+    res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8', ...headers });
+    res.end(html);
+  };
+  switch (url.pathname) {
+    case '/': return send(302, '', { Location: '/pagar' });
+    case '/pagar': return pay(req, send);
+    case '/mapa': return lookup(url, send);
+    case '/clima': return weather(send);
+    default: return send(404, page('No encontrada', '<h1>404</h1>'));
+  }
+}
+
+http.createServer((req, res) => {
+  handle(req, res).catch((err) => {
+    res.writeHead(502, { 'Content-Type': 'text/plain' });
+    res.end(`service error: ${err.message}`);
+  });
+}).listen(port, () => console.log(`F-EXT listening on ${port}`));
 ```
 
 ## `testdata/fixtures/f-inc/.env.example`
@@ -75365,6 +75744,273 @@ services.json
 ```
 *
 !.gitignore
+```
+
+## `testdata/fixtures/f-oau/README.md`
+
+```markdown
+# F-OAU — inicio de sesión con Google por OAuth
+
+Fixture de las pruebas A de HU-SIM-02 (T-SIM-02.1 a 02.4) y de T-REP-09.1. Datos de prueba, no código del producto.
+Servidores Node sin dependencias, construidos con Railpack.
+
+- `configurable/`: la dirección del proveedor viene del entorno (`OIDC_ISSUER`, `OIDC_CLIENT_ID`,
+  `OIDC_CLIENT_SECRET`). El sandbox apunta `OIDC_ISSUER` al simulador, así que no hay ninguna petición a Google.
+- `fixed/`: las URL de Google están escritas en el código (`accounts.google.com`, `oauth2.googleapis.com`,
+  `www.googleapis.com`) y solo el proxy de los simuladores las desvía.
+
+Rutas en ambas: `/` (inicio), `/login` (redirige al proveedor), `/callback` (recibe el código y abre la sesión),
+`/perfil` (muestra el correo del usuario, exige sesión) y `/salir`.
+
+Resultado esperado: tras el login con el usuario de prueba del simulador, `/perfil` muestra su correo.
+```
+
+## `testdata/fixtures/f-oau/configurable/.env.example`
+
+```
+PORT=3000
+# Login provider (any OpenID Connect provider)
+OIDC_ISSUER=https://accounts.example.com
+OIDC_CLIENT_ID=
+OIDC_CLIENT_SECRET=
+APP_URL=http://localhost:3000
+```
+
+## `testdata/fixtures/f-oau/configurable/package-lock.json`
+
+```json
+{
+  "name": "f-oau-configurable",
+  "version": "1.0.0",
+  "lockfileVersion": 3,
+  "requires": true,
+  "packages": {
+    "": {
+      "name": "f-oau-configurable",
+      "version": "1.0.0",
+      "engines": {
+        "node": "22"
+      }
+    }
+  }
+}
+```
+
+## `testdata/fixtures/f-oau/configurable/package.json`
+
+```json
+{
+  "name": "f-oau-configurable",
+  "version": "1.0.0",
+  "private": true,
+  "description": "F-OAU: sign in with a provider configured by environment, for Bunji tests",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": "22"
+  }
+}
+```
+
+## `testdata/fixtures/f-oau/configurable/server.js`
+
+```js
+// F-OAU, configurable variant: sign in with an OpenID Connect provider whose address comes from the environment
+// (OIDC_ISSUER). No dependencies.
+//   /            home; shows who is signed in
+//   /login       redirects to the authorization endpoint of the provider
+//   /callback    receives the code, asks for the token and the user data, and opens the session
+//   /perfil      the profile of the signed in user (requires a session)
+//   /salir       closes the session
+const http = require('http');
+const crypto = require('crypto');
+
+const port = Number(process.env.PORT || 3000);
+const issuer = (process.env.OIDC_ISSUER || '').replace(/\/$/, '');
+const clientId = process.env.OIDC_CLIENT_ID || '';
+const clientSecret = process.env.OIDC_CLIENT_SECRET || '';
+const appUrl = process.env.APP_URL || `http://localhost:${port}`;
+const sessions = new Map();
+
+const page = (title, body) =>
+  `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${title}</title></head>` +
+  `<body><nav><a href="/">Inicio</a> <a href="/perfil">Perfil</a></nav>${body}</body></html>`;
+
+const userOf = (req) => sessions.get(/sid=([a-f0-9]+)/.exec(req.headers.cookie || '')?.[1]);
+
+async function callback(url) {
+  const body = new URLSearchParams({ grant_type: 'authorization_code', code: url.searchParams.get('code'),
+    redirect_uri: `${appUrl}/callback`, client_id: clientId, client_secret: clientSecret });
+  const token = await (await fetch(`${issuer}/token`, { method: 'POST', body })).json();
+  const info = await fetch(`${issuer}/userinfo`, { headers: { Authorization: `Bearer ${token.access_token}` } });
+  const user = await info.json();
+  return { email: user.email || user.sub, name: user.name || user.sub };
+}
+
+async function handle(req, res) {
+  const url = new URL(req.url, appUrl);
+  const send = (status, html, headers = {}) => {
+    res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8', ...headers });
+    res.end(html);
+  };
+  const user = userOf(req);
+  switch (url.pathname) {
+    case '/':
+      return send(200, page('Inicio', user
+        ? `<h1>Hola, ${user.name}</h1><a href="/salir">Salir</a>`
+        : '<h1>Bienvenido</h1><a class="entrar" href="/login">Entrar con Google</a>'));
+    case '/login': {
+      const q = new URLSearchParams({ client_id: clientId, redirect_uri: `${appUrl}/callback`,
+        response_type: 'code', scope: 'openid email profile', state: crypto.randomBytes(8).toString('hex') });
+      return send(302, '', { Location: `${issuer}/authorize?${q}` });
+    }
+    case '/callback': {
+      const sid = crypto.randomBytes(16).toString('hex');
+      sessions.set(sid, await callback(url));
+      return send(302, '', { Location: '/perfil', 'Set-Cookie': `sid=${sid}; Path=/; HttpOnly` });
+    }
+    case '/perfil':
+      return user
+        ? send(200, page('Perfil', `<h1>Perfil</h1><p class="correo">${user.email}</p>`))
+        : send(302, '', { Location: '/login' });
+    case '/salir':
+      return send(302, '', { Location: '/', 'Set-Cookie': 'sid=; Path=/; Max-Age=0' });
+    default:
+      return send(404, page('No encontrada', '<h1>404</h1>'));
+  }
+}
+
+http.createServer((req, res) => {
+  handle(req, res).catch((err) => {
+    res.writeHead(502, { 'Content-Type': 'text/plain' });
+    res.end(`provider error: ${err.message}`);
+  });
+}).listen(port, () => console.log(`F-OAU configurable listening on ${port}`));
+```
+
+## `testdata/fixtures/f-oau/fixed/.env.example`
+
+```
+PORT=3000
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+APP_URL=http://localhost:3000
+```
+
+## `testdata/fixtures/f-oau/fixed/package-lock.json`
+
+```json
+{
+  "name": "f-oau-fixed",
+  "version": "1.0.0",
+  "lockfileVersion": 3,
+  "requires": true,
+  "packages": {
+    "": {
+      "name": "f-oau-fixed",
+      "version": "1.0.0",
+      "engines": {
+        "node": "22"
+      }
+    }
+  }
+}
+```
+
+## `testdata/fixtures/f-oau/fixed/package.json`
+
+```json
+{
+  "name": "f-oau-fixed",
+  "version": "1.0.0",
+  "private": true,
+  "description": "F-OAU: sign in with Google through URLs fixed in the code, for Bunji tests",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": "22"
+  }
+}
+```
+
+## `testdata/fixtures/f-oau/fixed/server.js`
+
+```js
+// F-OAU, fixed variant: sign in with Google through URLs written in the code (no variable holds the provider
+// address). No dependencies.
+//   /            home; shows who is signed in
+//   /login       redirects to the authorization endpoint of the provider
+//   /callback    receives the code, asks for the token and the user data, and opens the session
+//   /perfil      the profile of the signed in user (requires a session)
+//   /salir       closes the session
+const http = require('http');
+const crypto = require('crypto');
+
+const port = Number(process.env.PORT || 3000);
+const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
+const TOKEN_URL = 'https://oauth2.googleapis.com/token';
+const USERINFO_URL = 'https://www.googleapis.com/oauth2/v3/userinfo';
+const clientId = process.env.GOOGLE_CLIENT_ID || '';
+const clientSecret = process.env.GOOGLE_CLIENT_SECRET || '';
+const appUrl = process.env.APP_URL || `http://localhost:${port}`;
+const sessions = new Map();
+
+const page = (title, body) =>
+  `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${title}</title></head>` +
+  `<body><nav><a href="/">Inicio</a> <a href="/perfil">Perfil</a></nav>${body}</body></html>`;
+
+const userOf = (req) => sessions.get(/sid=([a-f0-9]+)/.exec(req.headers.cookie || '')?.[1]);
+
+async function callback(url) {
+  const body = new URLSearchParams({ grant_type: 'authorization_code', code: url.searchParams.get('code'),
+    redirect_uri: `${appUrl}/callback`, client_id: clientId, client_secret: clientSecret });
+  const token = await (await fetch(TOKEN_URL, { method: 'POST', body })).json();
+  const info = await fetch(USERINFO_URL, { headers: { Authorization: `Bearer ${token.access_token}` } });
+  const user = await info.json();
+  return { email: user.email || user.sub, name: user.name || user.sub };
+}
+
+async function handle(req, res) {
+  const url = new URL(req.url, appUrl);
+  const send = (status, html, headers = {}) => {
+    res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8', ...headers });
+    res.end(html);
+  };
+  const user = userOf(req);
+  switch (url.pathname) {
+    case '/':
+      return send(200, page('Inicio', user
+        ? `<h1>Hola, ${user.name}</h1><a href="/salir">Salir</a>`
+        : '<h1>Bienvenido</h1><a class="entrar" href="/login">Entrar con Google</a>'));
+    case '/login': {
+      const q = new URLSearchParams({ client_id: clientId, redirect_uri: `${appUrl}/callback`,
+        response_type: 'code', scope: 'openid email profile', state: crypto.randomBytes(8).toString('hex') });
+      return send(302, '', { Location: `${AUTH_URL}?${q}` });
+    }
+    case '/callback': {
+      const sid = crypto.randomBytes(16).toString('hex');
+      sessions.set(sid, await callback(url));
+      return send(302, '', { Location: '/perfil', 'Set-Cookie': `sid=${sid}; Path=/; HttpOnly` });
+    }
+    case '/perfil':
+      return user
+        ? send(200, page('Perfil', `<h1>Perfil</h1><p class="correo">${user.email}</p>`))
+        : send(302, '', { Location: '/login' });
+    case '/salir':
+      return send(302, '', { Location: '/', 'Set-Cookie': 'sid=; Path=/; Max-Age=0' });
+    default:
+      return send(404, page('No encontrada', '<h1>404</h1>'));
+  }
+}
+
+http.createServer((req, res) => {
+  handle(req, res).catch((err) => {
+    res.writeHead(502, { 'Content-Type': 'text/plain' });
+    res.end(`provider error: ${err.message}`);
+  });
+}).listen(port, () => console.log(`F-OAU fixed listening on ${port}`));
 ```
 
 ## `testdata/fixtures/f-rs/README.md`
