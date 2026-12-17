@@ -132,6 +132,8 @@ type Report struct {
 	Destructive []DestructiveRecord `json:"destructive,omitempty"`
 	// Resets are the database resets around them, in order (CA-EXP-04.1).
 	Resets []ResetRecord `json:"resets,omitempty"`
+	// Partial are the routes of a partial run: only their screens were explored (HU-REG-02).
+	Partial []string `json:"partial,omitempty"`
 }
 
 // PendingVisit is a route a role did not visit because a limit cut the run.

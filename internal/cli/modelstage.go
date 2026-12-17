@@ -14,6 +14,7 @@ import (
 	"github.com/camtordev/bunji/internal/ingest"
 	"github.com/camtordev/bunji/internal/model"
 	"github.com/camtordev/bunji/internal/pipeline"
+	"github.com/camtordev/bunji/internal/regen"
 )
 
 // modelStageName is the pipeline stage that builds and saves the system model.
@@ -27,6 +28,9 @@ type modelStage struct {
 	static bool
 	// introspect adds introspect/facts.json and its evidence.
 	introspect bool
+	// regen reads regen/plan.json: a partial plan merges the screens that were not explored again from
+	// regen/previous (HU-REG-02).
+	regen bool
 }
 
 var _ pipeline.Stage = modelStage{}
@@ -41,6 +45,9 @@ func (s modelStage) Inputs() []pipeline.ArtifactRef {
 	}
 	if s.introspect {
 		in = append(in, introspect.FactsArtifact(), introspect.EvidenceArtifact())
+	}
+	if s.regen {
+		in = append(in, regen.PlanArtifact(), regen.PreviousArtifact())
 	}
 	return in
 }
@@ -67,6 +74,10 @@ func (s modelStage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	if err != nil {
 		return err
 	}
+	m, prev, err := s.merge(ctx, env, m)
+	if err != nil {
+		return err
+	}
 	store, err := model.NewStore()
 	if err != nil {
 		return err
@@ -86,6 +97,11 @@ func (s modelStage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	idx, err := model.ReadEvidenceIndex(ctx, filepath.Dir(env.InputPath(explore.IndexArtifact())))
 	if err != nil {
 		return err
+	}
+	if prev != nil {
+		if err := reuseEvidence(ctx, prev.dir, evidence, idx); err != nil {
+			return err
+		}
 	}
 	if err := model.WriteEvidenceIndex(ctx, env.Dir, idx); err != nil {
 		return err

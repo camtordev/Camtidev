@@ -68,6 +68,9 @@ func (r *run) follow(role, state string, links []linkAction) []item {
 			r.addExcluded(l.target.path)
 			continue
 		}
+		if r.skip(l.target.pattern) {
+			continue // a partial run keeps this link from the previous model
+		}
 		k, ok := r.known[l.target.pattern]
 		if !ok {
 			k = &knownRoute{sample: l.target.path}

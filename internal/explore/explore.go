@@ -116,6 +116,10 @@ type Input struct {
 	Roles []Role
 	// Routes are the routes declared by the analysis, concrete paths such as "/hidden".
 	Routes []string
+	// Only, when set, are the route patterns of the screens a regeneration explores again (HU-REG-02): any
+	// other route is neither visited nor followed. A data segment of any name, such as {id} or
+	// {customer}, matches any other.
+	Only []string
 	// Exclude are the routes of exclude_paths: exact paths, path.Match patterns or a prefix ending
 	// in "*". They are never visited (CA-EXP-01.4).
 	Exclude []string

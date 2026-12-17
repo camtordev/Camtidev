@@ -159,7 +159,7 @@ func (r *run) probeState(f form, after Page, msgs []ProbeMessage) string {
 		route = p
 	}
 	if route != f.route || len(msgs) == 0 {
-		if _, ok := r.known[route]; !ok {
+		if _, ok := r.known[route]; !ok && !r.skip(route) {
 			r.known[route] = &knownRoute{sample: pathOf(after.URL), linked: true}
 		}
 		id, _, _ := r.rec.state(f.role, route, after)

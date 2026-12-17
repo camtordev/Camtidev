@@ -192,6 +192,7 @@ func (g *LocalGenerator) Generate(ctx context.Context, req GenerateRequest) (Gen
 	if err != nil {
 		return res, fmt.Errorf("cli: run pipeline: %w", err)
 	}
+	g.record(id)
 	return res, nil
 }
 
@@ -222,11 +223,12 @@ func (g *LocalGenerator) stages(req GenerateRequest, src ingest.Source, id inges
 		routeFacts = []pipeline.ArtifactRef{analysis.FactsArtifact(), introspect.FactsArtifact()}
 	}
 	if g.deps.Launcher != nil {
-		stages = append(stages, explore.NewStage(explore.StageOptions{Launcher: g.deps.Launcher,
-			Exclude: req.Config.ExcludePaths, Limits: exploreLimits(req.Config.Explore),
-			Granularity: explore.Granularity(req.Config.Explore.Granularity), LLM: g.deps.LLM,
-			RouteFacts: routeFacts}),
-			modelStage{static: static, introspect: static},
+		stages = append(stages, g.regenStage(req, id),
+			explore.NewStage(explore.StageOptions{Launcher: g.deps.Launcher,
+				Exclude: req.Config.ExcludePaths, Limits: exploreLimits(req.Config.Explore),
+				Granularity: explore.Granularity(req.Config.Explore.Granularity), LLM: g.deps.LLM,
+				RouteFacts: routeFacts, Regen: true}),
+			modelStage{static: static, introspect: static, regen: true},
 			reviewStage{decisions: decisionsPath(req), lang: req.Config.Language, standalone: !req.KeepRunning})
 	}
 	return stages, exec

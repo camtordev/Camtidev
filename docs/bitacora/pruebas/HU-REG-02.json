@@ -1,0 +1,34 @@
+[
+ {
+  "id": "T-REG-02.1",
+  "ca": "CA-REG-02.1",
+  "tipo": "U",
+  "resultado": "pasa",
+  "duracion_ms": 0,
+  "evidencia": "internal/regen TestREG02_1_*: cambiar resources/views/customers/create.blade.php en el modelo de F-LAR afecta solo las 3 pantallas de clientes (/customers, /customers/create, /customers/{customer}). internal/cli TestREG02_1_StagePlansThePartialRegeneration y TestREG02_1_StageSeesUncommittedChanges: la etapa regen calcula el plan con git diff entre el commit anterior y el actual (o el árbol de trabajo)."
+ },
+ {
+  "id": "T-REG-02.2",
+  "ca": "CA-REG-02.2",
+  "tipo": "A",
+  "resultado": "sin correr",
+  "duracion_ms": 0,
+  "evidencia": "A con F-LAR no corre (BL-001, BL-005). U: internal/explore TestREG02_2_PartialRunExploresOnlyTheAffectedScreens (con Input.Only solo se visitan las rutas de clientes y el login); internal/regen TestREG02 Merge (el modelo mezclado conserva IDs y pasa CheckIntegrity); internal/cli TestREG02_2_ModelStageMergesThePreviousModel (la etapa model reutiliza pantallas, hechos y evidencia del modelo anterior)."
+ },
+ {
+  "id": "T-REG-02.3",
+  "ca": "CA-REG-02.3",
+  "tipo": "A",
+  "resultado": "sin correr",
+  "duracion_ms": 0,
+  "evidencia": "A sin correr (BL-005). U: internal/regen (lista de archivos globales: migraciones, lockfiles, manifiestos, config/) y internal/cli TestREG02_StageFullPlans (cambio en composer.json da plan completo con razón global_change)."
+ },
+ {
+  "id": "T-REG-02.4",
+  "ca": "CA-REG-02.4",
+  "tipo": "A",
+  "resultado": "sin correr",
+  "duracion_ms": 0,
+  "evidencia": "A sin correr (BL-005). U: internal/regen, cambio en app/Support/helpers.php (sin evidencia en el modelo) da plan completo con razón unmapped_change. TestREG02_StageFullPlans cubre además: sin análisis previo, --force, repositorio remoto y commit desconocido, todos completos."
+ }
+]

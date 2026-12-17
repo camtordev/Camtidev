@@ -17,6 +17,7 @@ import (
 	"github.com/camtordev/bunji/internal/llm"
 	"github.com/camtordev/bunji/internal/model"
 	"github.com/camtordev/bunji/internal/pipeline"
+	"github.com/camtordev/bunji/internal/regen"
 	"github.com/camtordev/bunji/internal/seed"
 )
 
@@ -79,6 +80,8 @@ type StageOptions struct {
 	// RouteFacts are facts.json artifacts of the analysis and the introspection: their GET routes are declared
 	// routes, so the ones no link reaches end up unreachable (CA-EXP-05.2).
 	RouteFacts []pipeline.ArtifactRef
+	// Regen reads regen/plan.json: a partial plan explores only the routes of the affected screens (HU-REG-02).
+	Regen bool
 }
 
 // Stage is the pipeline stage that explores the running system.
@@ -97,6 +100,9 @@ func (s *Stage) Name() string { return StageName }
 // Inputs returns the running system, its recipe and the test users.
 func (s *Stage) Inputs() []pipeline.ArtifactRef {
 	in := []pipeline.ArtifactRef{execution.SystemArtifact(), execution.RecipeArtifact(), usersArtifact()}
+	if s.opts.Regen {
+		in = append(in, regen.PlanArtifact())
+	}
 	return append(in, s.opts.RouteFacts...)
 }
 
@@ -127,6 +133,10 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	if err != nil {
 		return err
 	}
+	only, err := s.only(env)
+	if err != nil {
+		return err
+	}
 	session, err := s.opts.Launcher.Launch(ctx, TargetOf(sys, rc))
 	if err != nil {
 		return err
@@ -135,7 +145,8 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 		Resetter: s.resetter(ctx, sys, rc, env.Logger)}
 	res, runErr := New(deps).Explore(ctx, Input{
 		AnalysisKey: env.Workspace.AnalysisKey(), BaseURL: session.BaseURL(), Roles: roles,
-		Exclude: s.opts.Exclude, Limits: s.opts.Limits, Granularity: s.opts.Granularity, Routes: declared})
+		Exclude: s.opts.Exclude, Limits: s.opts.Limits, Granularity: s.opts.Granularity, Routes: declared,
+		Only: only})
 	closeErr := session.Close(ctx)
 	if runErr != nil {
 		return errors.Join(runErr, closeErr)
@@ -155,6 +166,22 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 			llm.ErrBudgetExceeded)
 	}
 	return nil
+}
+
+// only returns the routes of a partial regeneration: nil explores everything, an empty list only logs in.
+func (s *Stage) only(env pipeline.StageEnv) ([]string, error) {
+	if !s.opts.Regen {
+		return nil, nil
+	}
+	p, err := regen.ReadPlan(env.InputPath(regen.PlanArtifact()))
+	if err != nil {
+		return nil, fmt.Errorf("explore: %w", err)
+	}
+	if p.Full {
+		return nil, nil
+	}
+	env.Logger.Info("partial exploration", "routes", p.Routes, "previous", p.Previous)
+	return append([]string{}, p.Routes...), nil
 }
 
 // TargetOf returns where the browser finds the system: the host URL, the default network of its
