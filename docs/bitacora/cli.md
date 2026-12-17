@@ -121,3 +121,16 @@ Pruebas U: `TestEJE09_WireRunsOncePerRunBeforeTheStages`, `TestEJE09_FailedSweep
 Con Docker real en la sesión (sin Railpack) pasaron las I de `dbclone` (PostgreSQL, MySQL y la restauración de
 HU-EXP-04), la de datos sintéticos con PostgreSQL y la de Mailpit. Las dos primeras ejecuciones de MySQL y Mailpit
 fallaron por tiempos de arranque de la imagen y pasaron al repetirlas, sin cambiar ninguna prueba.
+
+## `schemas/generate.schema.json` (2026-12-17)
+
+Esquema publicado de `bunji generate --json` (CA-CLI-05.3), que faltaba. Exige `status` (`ok`, `needs_answer`,
+`failed`) y `reproducible`; con `ok` exige `key` y `workspace`; con `needs_answer` exige `error` y `questions`; con
+`failed` exige `error`. Prueba: `TestCLI05_3_GenerateJSONMatchesItsSchema` (cinco formas de salida) y
+`TestGenerateSchemaIsNotVacuous` (cinco documentos inválidos y uno válido).
+
+## `bunji init`: sigue sin implementar (decisión pendiente)
+
+La especificación solo nombra el comando (nombres provisionales, CA-CLI-05.1 a 05.4) y no define su comportamiento;
+`TestNotImplementedCommands` exige hoy que `init` termine con código 1. Implementarlo obliga a cambiar esa prueba, así
+que se deja para que el dueño decida qué debe hacer (por ejemplo escribir una plantilla de `.bunji/config.yml`).
