@@ -1,0 +1,18 @@
+[
+ {
+  "id": "T-REG-03.1",
+  "ca": "CA-REG-03.1",
+  "tipo": "A",
+  "resultado": "sin correr",
+  "duracion_ms": 0,
+  "evidencia": "A con F-LAR no corre (BL-001, BL-005). U (internal/cli) TestREG03_1_DecisionsSurviveTheRegeneration: con el modelo de F-LAR regenerado tras cambiar el formulario de clientes (plan parcial y Merge), la etapa review reaplica review.yml y /users sigue oculta en el modelo publicado. La etapa review corre siempre (Refresher) y regen ignora .bunji/review.yml como cambio."
+ },
+ {
+  "id": "T-REG-03.2",
+  "ca": "CA-REG-03.2",
+  "tipo": "A",
+  "resultado": "sin correr",
+  "duracion_ms": 0,
+  "evidencia": "A sin correr (BL-005). U TestREG03_2_DecisionOnARemovedScreenIsOrphan: una decisión sobre una pantalla que el modelo regenerado ya no tiene queda en review/report.json (orphans) y como pendiente orphan_decision sin decidir."
+ }
+]

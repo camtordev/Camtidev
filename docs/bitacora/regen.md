@@ -48,3 +48,17 @@ Spec: `docs/spec/23-modulo-regeneracion.md`. Plan: parte I.
 
 - U: `internal/regen` (TestREG02_*), `internal/explore` TestREG02_2_*, `internal/cli` TestREG02_*.
 - Sin correr: T-REG-02.2 a 02.4 (A con F-LAR; BL-001, BL-005).
+
+## HU-REG-03 · Conservar decisiones de revisión, 2026-12-17
+
+### Qué se hizo
+
+- Sin código nuevo de producción: la etapa `review` corre siempre y reaplica `.bunji/review.yml` sobre el
+  modelo del espacio de trabajo nuevo; las decisiones cuyo ID ya no existe quedan en `orphans` de
+  `review/report.json` y como pendientes `orphan_decision` (HU-REV-03). Como los IDs son estables y
+  `Merge` conserva los del modelo anterior, las decisiones siguen apuntando a las mismas pantallas.
+
+### Pruebas
+
+- U: TestREG03_1_*, TestREG03_2_* (`internal/cli`).
+- Sin correr: T-REG-03.1 y 03.2 (A con F-LAR; BL-001, BL-005).
