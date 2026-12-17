@@ -1,0 +1,12 @@
+{
+  "name": "f-inj",
+  "version": "1.0.0",
+  "private": true,
+  "description": "F-INJ: interface with text aimed at an AI, for Bunji tests",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": "22"
+  }
+}

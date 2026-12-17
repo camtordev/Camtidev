@@ -209,10 +209,15 @@ func (g *LocalGenerator) stages(req GenerateRequest, src ingest.Source, id inges
 	if static {
 		stages = append(stages, introspect.NewStage(introspect.StageOptions{Adapters: g.adapters}))
 	}
+	var routeFacts []pipeline.ArtifactRef
+	if static {
+		routeFacts = []pipeline.ArtifactRef{analysis.FactsArtifact(), introspect.FactsArtifact()}
+	}
 	if g.deps.Launcher != nil {
 		stages = append(stages, explore.NewStage(explore.StageOptions{Launcher: g.deps.Launcher,
 			Exclude: req.Config.ExcludePaths, Limits: exploreLimits(req.Config.Explore),
-			Granularity: explore.Granularity(req.Config.Explore.Granularity), LLM: g.deps.LLM}),
+			Granularity: explore.Granularity(req.Config.Explore.Granularity), LLM: g.deps.LLM,
+			RouteFacts: routeFacts}),
 			modelStage{static: static, introspect: static})
 	}
 	return stages, exec

@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strconv"
 
+	"github.com/camtordev/bunji/internal/analysis"
 	"github.com/camtordev/bunji/internal/dbclone"
 	"github.com/camtordev/bunji/internal/execution"
 	"github.com/camtordev/bunji/internal/execution/recipe"
@@ -75,6 +76,9 @@ type StageOptions struct {
 	// Resetter, when set, replaces the reset of the sandbox database around destructive actions
 	// (HU-EXP-04), such as in tests.
 	Resetter Resetter
+	// RouteFacts are facts.json artifacts of the analysis and the introspection: their GET routes are declared
+	// routes, so the ones no link reaches end up unreachable (CA-EXP-05.2).
+	RouteFacts []pipeline.ArtifactRef
 }
 
 // Stage is the pipeline stage that explores the running system.
@@ -92,7 +96,8 @@ func (s *Stage) Name() string { return StageName }
 
 // Inputs returns the running system, its recipe and the test users.
 func (s *Stage) Inputs() []pipeline.ArtifactRef {
-	return []pipeline.ArtifactRef{execution.SystemArtifact(), execution.RecipeArtifact(), usersArtifact()}
+	in := []pipeline.ArtifactRef{execution.SystemArtifact(), execution.RecipeArtifact(), usersArtifact()}
+	return append(in, s.opts.RouteFacts...)
 }
 
 // Outputs returns the model input, the evidence, its index and the report.
@@ -118,6 +123,10 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	if err != nil {
 		return err
 	}
+	declared, err := s.declared(env)
+	if err != nil {
+		return err
+	}
 	session, err := s.opts.Launcher.Launch(ctx, TargetOf(sys, rc))
 	if err != nil {
 		return err
@@ -126,7 +135,7 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 		Resetter: s.resetter(ctx, sys, rc, env.Logger)}
 	res, runErr := New(deps).Explore(ctx, Input{
 		AnalysisKey: env.Workspace.AnalysisKey(), BaseURL: session.BaseURL(), Roles: roles,
-		Exclude: s.opts.Exclude, Limits: s.opts.Limits, Granularity: s.opts.Granularity})
+		Exclude: s.opts.Exclude, Limits: s.opts.Limits, Granularity: s.opts.Granularity, Routes: declared})
 	closeErr := session.Close(ctx)
 	if runErr != nil {
 		return errors.Join(runErr, closeErr)
@@ -264,4 +273,17 @@ func (r snapshotReset) Reset(ctx context.Context) error {
 		return fmt.Errorf("explore: %w", err)
 	}
 	return nil
+}
+
+// declared reads the declared routes of the RouteFacts.
+func (s *Stage) declared(env pipeline.StageEnv) ([]string, error) {
+	var facts []analysis.Fact
+	for _, ref := range s.opts.RouteFacts {
+		got, err := analysis.ReadFacts(env.InputPath(ref))
+		if err != nil {
+			return nil, err
+		}
+		facts = append(facts, got...)
+	}
+	return analysis.DeclaredPaths(facts), nil
 }

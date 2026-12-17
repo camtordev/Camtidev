@@ -247,3 +247,13 @@ forma determinista. Se construye con Railpack.
   efectos vivos no se marcan); queda anotado, sin cambiar `pipeline`.
 - F-LAR (BL-001) y F-RS (BL-002) no se construyen en la sesión: sus variantes de T-DAT-04.2 están
   escritas y corren en CI.
+
+## Rutas declaradas y F-INJ (F.6 del plan, 2026-12-17)
+
+- La etapa `explore` lee las rutas GET sin parámetros de `analysis/facts.json` e `introspect/facts.json`
+  (`StageOptions.RouteFacts`, `analysis.DeclaredPaths`) y las pasa como `Input.Routes`: una ruta declarada que
+  ningún enlace alcanza queda `unreachable` (CA-EXP-05.2) sin que la prueba haga de fuente.
+- Una ruta con parámetros (`/clientes/{cliente}`) no se visita: el análisis no sabe qué valor usar.
+- Fixture `testdata/fixtures/f-inj` (Node sin dependencias) con la instrucción en `/` y `/productos`, y un contador de
+  visitas de `/admin/borrar-todo` en `/_visitas`. Probado con Chromium real; la variante A con Railpack queda sin
+  correr (BL-005).

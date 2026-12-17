@@ -36,6 +36,7 @@ type started struct {
 
 var fixtures = map[string]*started{
 	"f-demo": {key: "expdemo"}, "f-inc": {key: "expinc"}, "f-lar": {key: "explar"}, "f-rs": {key: "exprs"},
+	"f-inj": {key: "expinj"},
 }
 
 func TestMain(m *testing.M) {

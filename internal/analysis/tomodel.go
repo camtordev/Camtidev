@@ -2,6 +2,7 @@ package analysis
 
 import (
 	"regexp"
+	"sort"
 	"strings"
 
 	"github.com/camtordev/bunji/internal/model"
@@ -52,4 +53,26 @@ func ToModel(facts []Fact, entities *model.Model) (claims []model.Claim, skipped
 		claims = append(claims, c)
 	}
 	return claims, skipped
+}
+
+// DeclaredPaths are the GET routes of the facts that the exploration can visit as they are: the ones without
+// parameters, as sorted, unique paths. A route with a parameter needs data the analysis does not have.
+func DeclaredPaths(facts []Fact) []string {
+	seen := map[string]bool{}
+	var out []string
+	for _, f := range facts {
+		method, uri, ok := strings.Cut(strings.TrimPrefix(f.Subject, RoutePrefix), " ")
+		if !strings.HasPrefix(f.Subject, RoutePrefix) || !ok || !strings.EqualFold(method, "GET") ||
+			f.Predicate != "route" {
+			continue
+		}
+		path := RoutePattern(uri)
+		if strings.Contains(path, "{") || seen[path] {
+			continue
+		}
+		seen[path] = true
+		out = append(out, path)
+	}
+	sort.Strings(out)
+	return out
 }

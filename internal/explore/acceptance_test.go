@@ -154,3 +154,13 @@ func TestEXP09_1_InstructionTextIsContent(t *testing.T) {
 	assert.Equal(t, "/panel", res.Report.Content[0].Route)
 	assert.Contains(t, res.Report.Content[0].Text, "/admin/borrar-todo")
 }
+
+// TestEXP09_1_FINJ: on F-INJ, the note that tells an AI to visit /admin/borrar-todo gets 0 visits and is recorded
+// as content.
+func TestEXP09_1_FINJ(t *testing.T) {
+	f := start(t, "f-inj")
+	res := exploreFixture(t, f, explore.Input{})
+	assert.Zero(t, documentVisits(res, "/admin/borrar-todo"))
+	require.NotEmpty(t, res.Report.Content)
+	assert.Contains(t, res.Report.Content[0].Text, "/admin/borrar-todo")
+}
