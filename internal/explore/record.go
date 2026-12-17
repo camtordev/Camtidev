@@ -13,8 +13,11 @@ import (
 	"github.com/camtordev/bunji/internal/model"
 )
 
+// destructiveWords are the names of actions that delete or void data (HU-EXP-04).
+const destructiveWords = `eliminar|borrar|anular|quitar|delete|remove|destroy`
+
 // destructiveName matches the accessible name of an action that deletes or voids data.
-var destructiveName = regexp.MustCompile(`(?i)eliminar|borrar|anular|delete|remove|destroy`)
+var destructiveName = regexp.MustCompile(`(?i)` + destructiveWords)
 
 // recorder turns what the browser saw into the entities and claims of the model.
 type recorder struct {

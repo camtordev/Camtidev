@@ -38,6 +38,11 @@ type Click struct {
 	Page explore.Page
 	// Path, when set, navigates to that page of the site instead.
 	Path string
+	// Dialog makes the element ask with a JavaScript confirm() first: Click dismisses it and leaves
+	// the page as it is; Confirm accepts it and does the click (HU-EXP-04).
+	Dialog bool
+	// Do runs when the click happens, after the dialog if any, such as deleting a row of the site.
+	Do func(*Site)
 }
 
 // Submission is one form submission received by a Site.
@@ -60,6 +65,7 @@ type Site struct {
 	submissions []Submission
 	probes      []Probe
 	clicks      []string
+	events      []string
 	tabs        int
 }
 
@@ -117,16 +123,37 @@ func (t *tab) at(p explore.Page) explore.Page {
 	return p
 }
 
-// Click applies the Click of selector on the current page.
+// Click applies the Click of selector on the current page; a click that asks with a dialog does
+// nothing.
 func (t *tab) Click(_ context.Context, selector string) (explore.Page, error) {
+	return t.click(selector, false), nil
+}
+
+func (t *tab) click(selector string, confirm bool) explore.Page {
 	s := t.site
 	s.mu.Lock()
 	s.clicks = append(s.clicks, t.path+" "+selector)
+	verb := "click "
+	if confirm {
+		verb = "confirm "
+	}
+	s.events = append(s.events, verb+t.path+" "+selector)
 	sp := s.Pages[t.path]
 	c, ok := sp.Clicks[selector]
 	s.mu.Unlock()
+	if ok && c.Dialog && !confirm {
+		p := s.page(sp.Page, t.path, nil)
+		p.Requests, p.Confirmed = nil, true
+		return p
+	}
+	if ok && c.Do != nil {
+		c.Do(s)
+	}
 	if ok && c.Path != "" {
-		return t.at(s.serve(t.role, c.Path, nil)), nil
+		p := t.at(s.serve(t.role, c.Path, nil))
+		p.Requests = append(slices.Clone(c.Page.Requests), p.Requests...)
+		p.Confirmed = c.Dialog
+		return p
 	}
 	page := sp.Page
 	if ok {
@@ -134,7 +161,8 @@ func (t *tab) Click(_ context.Context, selector string) (explore.Page, error) {
 	}
 	p := s.page(page, t.path, nil)
 	p.Requests = slices.Clone(page.Requests)
-	return p, nil
+	p.Confirmed = ok && c.Dialog
+	return p
 }
 
 func (t *tab) Submit(_ context.Context, fills []explore.Fill, submit string) (explore.Page, error) {

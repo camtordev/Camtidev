@@ -118,3 +118,46 @@ func TestDAT05_MySQLDumpAndRestore(t *testing.T) {
 	assert.Equal(t, "1", strings.TrimSpace(b))
 	require.NoError(t, c.Drop(ctx, "s_a"))
 }
+
+// HU-EXP-04 on PostgreSQL: a row deleted after the snapshot comes back with Restore, and the sequence too.
+func TestEXP04_PostgresSnapshotRestore(t *testing.T) {
+	r := startDB(t, imgPostgres, "POSTGRES_DB=app", "POSTGRES_USER=sandbox", "POSTGRES_PASSWORD=sandbox")
+	waitFor(t, r, "pg_isready", "-U", "sandbox", "-d", "app")
+	ctx := context.Background()
+	psql := func(sql string) string {
+		out, err := r.Run(ctx, "psql", "-U", "sandbox", "-d", "app", "-At", "-c", sql)
+		require.NoError(t, err, out)
+		return strings.TrimSpace(out)
+	}
+	psql("CREATE TABLE c(id serial PRIMARY KEY, name text); INSERT INTO c(name) VALUES ('ana'), ('luis')")
+	s, err := dbclone.NewSnapshotter(dbclone.Config{Engine: dbclone.EnginePostgres, Runner: r, Database: "app",
+		User: "sandbox"})
+	require.NoError(t, err)
+	require.NoError(t, s.Snapshot(ctx))
+	psql("DELETE FROM c WHERE name = 'ana'; INSERT INTO c(name) VALUES ('eva')")
+	require.NoError(t, s.Restore(ctx))
+	assert.Equal(t, "ana|luis", strings.ReplaceAll(psql("SELECT name FROM c ORDER BY id"), "\n", "|"))
+	assert.Equal(t, "3", psql("SELECT nextval('c_id_seq')"))
+}
+
+// HU-EXP-04 on MySQL: a row deleted after the snapshot comes back with Restore.
+func TestEXP04_MySQLSnapshotRestore(t *testing.T) {
+	r := startDB(t, imgMySQL, "MYSQL_DATABASE=app", "MYSQL_USER=sandbox", "MYSQL_PASSWORD=sandbox",
+		"MYSQL_ROOT_PASSWORD=sandbox")
+	waitFor(t, r, "mysqladmin", "ping", "-h", "127.0.0.1", "-usandbox", "-psandbox")
+	ctx := context.Background()
+	my := func(sql string) string {
+		out, err := r.Run(ctx, "mysql", "-N", "-uroot", "-psandbox", "app", "-e", sql)
+		require.NoError(t, err, out)
+		lines := strings.Split(strings.TrimSpace(out), "\n")
+		return lines[len(lines)-1]
+	}
+	my("CREATE TABLE c(id int PRIMARY KEY, name text); INSERT INTO c VALUES (1, 'ana'), (2, 'luis')")
+	s, err := dbclone.NewSnapshotter(dbclone.Config{Engine: dbclone.EngineMySQL, Runner: r, Database: "app",
+		Password: "sandbox"})
+	require.NoError(t, err)
+	require.NoError(t, s.Snapshot(ctx))
+	my("DELETE FROM c WHERE id = 1")
+	require.NoError(t, s.Restore(ctx))
+	assert.Equal(t, "2", my("SELECT count(*) FROM c"))
+}

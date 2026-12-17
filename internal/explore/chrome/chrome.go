@@ -189,6 +189,14 @@ func (t *tab) Click(ctx context.Context, selector string) (explore.Page, error) 
 	return t.finish(ctx, m, explore.Page{})
 }
 
+// Confirm clicks selector and accepts the JavaScript dialogs it opens, such as a confirm() before a
+// delete (HU-EXP-04). The dialogs of every other action are dismissed.
+func (t *tab) Confirm(ctx context.Context, selector string) (explore.Page, error) {
+	t.log.accept.Store(true)
+	defer t.log.accept.Store(false)
+	return t.Click(ctx, selector)
+}
+
 // finish waits for the network to settle and reads the page.
 func (t *tab) finish(ctx context.Context, m mark, p explore.Page) (explore.Page, error) {
 	t.settle(ctx, m)
@@ -200,6 +208,7 @@ func (t *tab) finish(ctx context.Context, m mark, p explore.Page) (explore.Page,
 	}
 	p.URL = url
 	p.Requests, p.Exceptions = t.log.since(m)
+	p.Confirmed = t.log.dialogsSince(m)
 	if p.Status == 0 {
 		p.Status = lastDocumentStatus(p.Requests)
 	}

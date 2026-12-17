@@ -128,6 +128,10 @@ type Report struct {
 	PendingForms []PendingForm `json:"pending_forms,omitempty"`
 	// LLMCalls are the calls to the language model, all of them to fill forms (HU-EXP-07).
 	LLMCalls []LLMCall `json:"llm_calls,omitempty"`
+	// Destructive are the destructive actions found and whether they ran (HU-EXP-04).
+	Destructive []DestructiveRecord `json:"destructive,omitempty"`
+	// Resets are the database resets around them, in order (CA-EXP-04.1).
+	Resets []ResetRecord `json:"resets,omitempty"`
 }
 
 // PendingVisit is a route a role did not visit because a limit cut the run.

@@ -57,6 +57,9 @@ type Tab interface {
 	// Click clicks the element found by selector and returns the page it ends on: the same page
 	// with a dialog, menu or tab open, or another page (HU-EXP-02).
 	Click(ctx context.Context, selector string) (Page, error)
+	// Confirm clicks the element and accepts the JavaScript dialogs it opens (HU-EXP-04); Click
+	// dismisses them.
+	Confirm(ctx context.Context, selector string) (Page, error)
 	// Close closes the tab and its browser context.
 	Close(ctx context.Context) error
 }
@@ -134,6 +137,15 @@ type Deps struct {
 	Logger *slog.Logger
 	// LLM fills forms with coherent data (HU-EXP-07); nil uses deterministic values.
 	LLM llm.Gateway
+	// Resetter puts the database back to the template data around each destructive action
+	// (HU-EXP-04); nil leaves the destructive actions undone.
+	Resetter Resetter
+}
+
+// Resetter puts the database of the system back to the template data, the data after the seed.
+type Resetter interface {
+	// Reset restores the template data.
+	Reset(ctx context.Context) error
 }
 
 // New returns the Explorer.

@@ -48,6 +48,7 @@ func (r *run) visit(ctx context.Context, tab Tab, role string, it item) ([]item,
 	r.content(it.route, page)
 	r.noteEmails(page)
 	r.collectForms(role, it, state, page)
+	r.collectDestructive(role, it.route, it.path, state, "", page)
 	if it.via != "" {
 		r.actionRequests(role, it.via, page, reqs)
 	}

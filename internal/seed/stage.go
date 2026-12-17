@@ -79,7 +79,7 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 		return err
 	}
 	rep, runErr := s.seeder.Prepare(ctx, Input{System: sys, SrcDir: env.InputPath(ingest.SourceArtifact()),
-		Database: databaseOf(rc), Synthetic: s.synthetic(rc),
+		Database: DatabaseOf(rc), Synthetic: s.synthetic(rc),
 		Commands: s.opts.Commands, Roles: s.opts.Roles, Answers: rc.Answers, Asker: s.opts.Asker})
 	if rep != nil {
 		err = errors.Join(writeJSON(env.OutputPath(ReportFile), rep), writeJSON(env.OutputPath(UsersFile), rep.Users),
@@ -88,8 +88,8 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	return errors.Join(runErr, err)
 }
 
-// databaseOf returns the database service of the recipe, or nil.
-func databaseOf(rc recipe.Recipe) *Database {
+// DatabaseOf returns the database service of the recipe, or nil.
+func DatabaseOf(rc recipe.Recipe) *Database {
 	for _, s := range rc.Services {
 		if s.Kind == recipe.KindDatabase {
 			return &Database{Service: s.Name, Engine: s.Engine}

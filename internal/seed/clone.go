@@ -46,3 +46,18 @@ func (p *Preparer) Cloner(sys System, db Database, clock dbclone.Clock, clones i
 	}
 	return c, nil
 }
+
+// Snapshotter returns the saver of the live sandbox database, so the exploration can undo a destructive action
+// (HU-EXP-04): Snapshot once the data is ready, Restore before and after each destructive action.
+func Snapshotter(sys System, db Database) (dbclone.Snapshotter, error) {
+	engine := db.Engine
+	if engine != sandbox.EngineMySQL && engine != sandbox.EnginePostgres {
+		return nil, fmt.Errorf("seed: no snapshots for engine %q", engine)
+	}
+	s, err := dbclone.NewSnapshotter(dbclone.Config{Engine: engine, Runner: execRunner{sys: sys, service: db.Service},
+		Database: sandbox.DBName, User: sandbox.DBUser, Password: sandbox.DBPassword, Host: db.Service})
+	if err != nil {
+		return nil, fmt.Errorf("seed: %w", err)
+	}
+	return s, nil
+}

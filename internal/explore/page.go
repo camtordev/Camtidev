@@ -22,6 +22,8 @@ type Page struct {
 	Coarse string `json:"coarse,omitempty"`
 	// Dialog is true when an open dialog (role dialog or alertdialog) is in the tree.
 	Dialog bool `json:"dialog,omitempty"`
+	// Confirmed reports a JavaScript dialog, such as confirm(), opened by the action (HU-EXP-04).
+	Confirmed bool `json:"confirmed,omitempty"`
 	// Elements are the interactive elements, in document order.
 	Elements []Element `json:"elements,omitempty"`
 	// Lang is the language of the document, from its lang attribute; empty when absent.

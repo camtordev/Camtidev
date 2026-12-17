@@ -51,7 +51,10 @@ func (r *run) expand(ctx context.Context, tab Tab, role string, it item, state s
 		}
 		next, changed := r.clicked(role, it.route, state, page, c, after)
 		out = append(out, next...)
-		fresh = !changed
+		fresh = !changed && !after.Confirmed
+		if err := r.detected(ctx, role, it, state, c, after); err != nil {
+			return out, err
+		}
 	}
 	return out, nil
 }
@@ -88,6 +91,9 @@ func (r *run) clicked(role, route, state string, page Page, c clickAction, after
 		return nil, true
 	}
 	links, _ := r.rec.elementsOf(id, scr, after.Elements)
+	if !r.destroying {
+		r.collectDestructive(role, route, pathOf(after.URL), id, c.element.Selector, after)
+	}
 	return r.follow(role, id, links), true
 }
 

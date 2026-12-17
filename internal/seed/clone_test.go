@@ -36,3 +36,17 @@ func TestDAT05_3_SeedCloneMethodFollowsTheEngine(t *testing.T) {
 		fixedClock{}, nil)
 	assert.Error(t, err)
 }
+
+// HU-EXP-04: the snapshot of the live database runs in the container of the database service, and only for the
+// engines with a dump program.
+func TestEXP04_SeedSnapshotRunsInTheDatabaseService(t *testing.T) {
+	sys := &fakeSystem{}
+	s, err := seed.Snapshotter(sys, seed.Database{Service: "db", Engine: sandbox.EnginePostgres})
+	require.NoError(t, err)
+	require.NoError(t, s.Snapshot(context.Background()))
+	require.NoError(t, s.Restore(context.Background()))
+	require.Len(t, sys.calls, 2)
+	assert.Equal(t, "db", sys.calls[0].component)
+	_, err = seed.Snapshotter(sys, seed.Database{Service: "db", Engine: "sqlite"})
+	assert.Error(t, err)
+}

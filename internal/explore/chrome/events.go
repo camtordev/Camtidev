@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/chromedp/cdproto/network"
@@ -37,15 +38,19 @@ type eventLog struct {
 	early      map[hop]int
 	ended      map[network.RequestID]*network.EventLoadingFailed
 	exceptions []string
+	dialogs    int
 	last       time.Time
 	wg         sync.WaitGroup
+	// accept makes the tab accept the JavaScript dialogs, while a destructive action is confirmed
+	// (HU-EXP-04); otherwise they are dismissed.
+	accept atomic.Bool
 }
 
 // mark is a position in the log; an action reads what happened after its mark.
-type mark struct{ entries, exceptions int }
+type mark struct{ entries, exceptions, dialogs int }
 
 // listen subscribes to the events of the tab of ctx until ctx ends. JavaScript dialogs are
-// dismissed so they never block the page.
+// counted and dismissed so they never block the page, unless accept is set.
 func (l *eventLog) listen(ctx context.Context) {
 	l.early, l.ended = map[hop]int{}, map[network.RequestID]*network.EventLoadingFailed{}
 	sent := chromedp.Events(ctx, network.RequestWillBeSent)
@@ -62,7 +67,11 @@ func (l *eventLog) listen(ctx context.Context) {
 	consume(l, failed, func(ev network.EventLoadingFailed) { l.end(ev.RequestID, &ev) })
 	consume(l, thrown, func(ev runtime.EventExceptionThrown) { l.exception(&ev) })
 	consume(l, dialogs, func(page.EventJavascriptDialogOpening) {
-		_, _ = chromedp.Call(ctx, page.HandleJavaScriptDialog, page.HandleJavaScriptDialogParams{Accept: false})
+		l.mu.Lock()
+		l.dialogs++
+		l.mu.Unlock()
+		_, _ = chromedp.Call(ctx, page.HandleJavaScriptDialog,
+			page.HandleJavaScriptDialogParams{Accept: l.accept.Load()})
 	})
 }
 
@@ -159,7 +168,14 @@ func (l *eventLog) exception(ev *runtime.EventExceptionThrown) {
 func (l *eventLog) mark() mark {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	return mark{entries: len(l.entries), exceptions: len(l.exceptions)}
+	return mark{entries: len(l.entries), exceptions: len(l.exceptions), dialogs: l.dialogs}
+}
+
+// dialogsSince reports whether a JavaScript dialog opened after m.
+func (l *eventLog) dialogsSince(m mark) bool {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.dialogs > m.dialogs
 }
 
 // quiet reports whether no request is in flight and no event arrived for d, counted from the

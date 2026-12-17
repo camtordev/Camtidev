@@ -40,6 +40,8 @@ forma determinista. Se construye con Railpack.
 | T-EXP-07.1 | A | sin fixture sin formularios; pasa en U | `TestEXP07_1_NoFormsNoLLM` |
 | T-EXP-07.2 | A | sin correr en F-LAR (BL-001, BL-005); pasa en U | `TestEXP07_2_StrongOnceFLar` |
 | T-EXP-07.3 | A | sin correr en F-LAR (BL-001, BL-005); pasa en U | `TestEXP07_3_BudgetFLar` |
+| T-EXP-04.1 | A | sin correr en F-LAR (BL-001, BL-005); pasa con Chromium real en `TestDestructiveInBrowser` y en U | `TestEXP04_1_DeleteCustomerFLar` |
+| T-EXP-04.2 | A | sin correr en F-LAR (BL-001, BL-005); pasa en U | `TestEXP04_2_TwoExplorationsFLar` |
 
 - Las pruebas de la especificación nombran F-LAR; por D-13 la demo es F-DEMO y F-LAR no se construye
   en la sesión (BL-001). T-EXP-05.1 y 05.2 usan F-INC, como dice la especificación.
@@ -210,6 +212,28 @@ forma determinista. Se construye con Railpack.
   de presupuesto (código 3 de la CLI).
 - Cada llamada queda en el reporte (`llm_calls`: rol, ruta, formulario, nivel y si falló).
 - T-EXP-07.1 pide un fixture sin formularios; no existe uno, así que solo hay prueba U.
+
+## HU-EXP-04 — acciones destructivas (2026-12-17)
+
+- Una acción es destructiva por su nombre (eliminar, borrar, anular, quitar, delete, remove, destroy),
+  por abrir un `confirm()` de JavaScript o por enviar `DELETE`. Las de nombre no se pulsan al buscar
+  estados ni se sondean como formulario: se juntan, con la página y, si están dentro de un diálogo o
+  menú, el clic que lo abre.
+- Fase propia, tras visitas y sondeos: reinicio de la base, nuevo login del rol (la sesión de F-LAR
+  vive en la base), carga de la página, clic que **acepta** el `confirm()` (`Tab.Confirm`; los demás
+  clics lo descartan), clic en el botón que confirma si se abre un diálogo de la página, registro de la
+  transición (a sí mismo si la página solo cambió datos) y segundo reinicio, para que lo que sigue vea
+  los datos de la plantilla. Los reinicios van al log (`database reset`) y a `report.json`
+  (`resets`: orden, rol, acción, antes/después); cada acción a `destructive` (disparador y si corrió).
+- Desviación del plan: el plan dice reiniciar con `Seeder.Clone`/`dbclone`. Un clon crea otra base y la
+  app sigue conectada a la suya, así que el reinicio restaura **en el lugar**: `dbclone.Snapshotter`
+  (`pg_dump -Fc`/`pg_restore --clean --single-transaction` en PostgreSQL; `mysqldump`/`mysql` en MySQL),
+  con una foto tomada al empezar la etapa, es decir, los datos tras la semilla. Probado contra
+  PostgreSQL 17 y MySQL 8.4 reales (`TestEXP04_*SnapshotRestore`, `-tags integration`).
+- Límites: SQLite y sistemas sin base no tienen reinicio; sus acciones destructivas se reportan sin
+  ejecutar. Un `DELETE` de un clic sin nombre destructivo ni `confirm()` ya se ejecutó cuando se
+  detecta: se reinicia después y el reporte lo dice. La determinación (CA-EXP-04.2) vale con valores de
+  formulario deterministas; con LLM real depende de que el modelo responda igual.
 
 ## Problemas encontrados
 

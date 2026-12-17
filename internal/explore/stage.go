@@ -5,10 +5,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"strconv"
 
+	"github.com/camtordev/bunji/internal/dbclone"
 	"github.com/camtordev/bunji/internal/execution"
 	"github.com/camtordev/bunji/internal/execution/recipe"
 	"github.com/camtordev/bunji/internal/llm"
@@ -70,6 +72,9 @@ type StageOptions struct {
 	Granularity Granularity
 	// LLM fills forms with coherent data (HU-EXP-07); nil uses deterministic values.
 	LLM llm.Gateway
+	// Resetter, when set, replaces the reset of the sandbox database around destructive actions
+	// (HU-EXP-04), such as in tests.
+	Resetter Resetter
 }
 
 // Stage is the pipeline stage that explores the running system.
@@ -117,7 +122,8 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	if err != nil {
 		return err
 	}
-	deps := Deps{Browser: session, Clock: s.opts.Clock, Logger: env.Logger, LLM: s.opts.LLM}
+	deps := Deps{Browser: session, Clock: s.opts.Clock, Logger: env.Logger, LLM: s.opts.LLM,
+		Resetter: s.resetter(ctx, sys, rc, env.Logger)}
 	res, runErr := New(deps).Explore(ctx, Input{
 		AnalysisKey: env.Workspace.AnalysisKey(), BaseURL: session.BaseURL(), Roles: roles,
 		Exclude: s.opts.Exclude, Limits: s.opts.Limits, Granularity: s.opts.Granularity})
@@ -223,6 +229,39 @@ func writeJSON(path string, v any) error {
 	}
 	if err := os.WriteFile(path, append(data, '\n'), 0o600); err != nil {
 		return fmt.Errorf("explore: write %s: %w", filepath.Base(path), err)
+	}
+	return nil
+}
+
+// resetter saves the sandbox database as it is after the seed, the template data, and returns the
+// reset that restores it around each destructive action (HU-EXP-04). Without a database, or with an
+// engine that has no snapshot, it returns nil and the destructive actions are reported, not run.
+func (s *Stage) resetter(ctx context.Context, sys seed.System, rc recipe.Recipe, log *slog.Logger) Resetter {
+	if s.opts.Resetter != nil {
+		return s.opts.Resetter
+	}
+	db := seed.DatabaseOf(rc)
+	if db == nil {
+		log.InfoContext(ctx, "no database: destructive actions are not executed")
+		return nil
+	}
+	snap, err := seed.Snapshotter(sys, *db)
+	if err == nil {
+		err = snap.Snapshot(ctx)
+	}
+	if err != nil {
+		log.WarnContext(ctx, "no database snapshot: destructive actions are not executed", "error", err)
+		return nil
+	}
+	return snapshotReset{snap}
+}
+
+// snapshotReset restores the snapshot taken when the stage started.
+type snapshotReset struct{ snap dbclone.Snapshotter }
+
+func (r snapshotReset) Reset(ctx context.Context) error {
+	if err := r.snap.Restore(ctx); err != nil {
+		return fmt.Errorf("explore: %w", err)
 	}
 	return nil
 }

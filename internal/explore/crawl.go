@@ -29,18 +29,32 @@ func (c *Crawler) Explore(ctx context.Context, in Input) (*Result, error) {
 			return nil, err
 		}
 	}
-	for {
-		if err := r.visitKnown(ctx); err != nil {
-			return nil, err
-		}
-		if r.formsDone == len(r.forms) {
-			break
-		}
-		if err := r.probeForms(ctx); err != nil {
-			return nil, err
-		}
+	if err := r.phases(ctx); err != nil {
+		return nil, err
 	}
 	return r.result(), nil
+}
+
+// phases visits the known routes, probes the forms found and runs the destructive actions found,
+// until a pass finds nothing new: a probe or a destructive action can lead to new routes.
+func (r *run) phases(ctx context.Context) error {
+	for {
+		if err := r.visitKnown(ctx); err != nil {
+			return err
+		}
+		switch {
+		case r.formsDone < len(r.forms):
+			if err := r.probeForms(ctx); err != nil {
+				return err
+			}
+		case r.destructDone < len(r.destructive):
+			if err := r.runDestructive(ctx); err != nil {
+				return err
+			}
+		default:
+			return nil
+		}
+	}
 }
 
 // run is the state of one exploration.
@@ -61,6 +75,11 @@ type run struct {
 	formSeen  map[string]bool
 	formsDone int
 	seenEmail string
+	// destructive are the destructive actions found, run in their own phase (HU-EXP-04).
+	destructive  []destructive
+	destructSeen map[string]bool
+	destructDone int
+	destroying   bool
 }
 
 // knownRoute is a route found by a link or declared by the analysis.
@@ -78,7 +97,7 @@ type item struct {
 func newRun(c *Crawler, in Input, base *url.URL) *run {
 	r := &run{c: c, in: in, base: base, rec: newRecorder(base), tabs: map[string]Tab{},
 		known: map[string]*knownRoute{}, visited: map[string]map[string]bool{}, expanded: map[string]bool{},
-		formSeen: map[string]bool{}}
+		formSeen: map[string]bool{}, destructSeen: map[string]bool{}}
 	r.roles = slices.Clone(in.Roles)
 	if len(r.roles) == 0 {
 		r.roles = []Role{{Name: AnonymousRole}}

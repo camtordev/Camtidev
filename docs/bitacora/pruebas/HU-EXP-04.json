@@ -1,0 +1,4 @@
+[
+  {"id": "T-EXP-04.1", "ca": "CA-EXP-04.1", "tipo": "A", "resultado": "sin correr", "duracion_ms": 0, "evidencia": "TestEXP04_1_DeleteCustomerFLar escrita; F-LAR no se construye en la sesión (BL-001, BL-005). Con Chromium real: TestDestructiveInBrowser (internal/explore/chrome, -tags integration) ejecuta Eliminar (por nombre) y Archivar (por confirm() con DELETE) entre dos reinicios y deja los datos de la plantilla, pasa. Reinicio real de la base: TestEXP04_PostgresSnapshotRestore y TestEXP04_MySQLSnapshotRestore (internal/dbclone, -tags integration), pasan. U: TestEXP04_1_* (7 casos)."},
+  {"id": "T-EXP-04.2", "ca": "CA-EXP-04.2", "tipo": "A", "resultado": "sin correr", "duracion_ms": 0, "evidencia": "TestEXP04_2_TwoExplorationsFLar escrita; sin correr (BL-001, BL-005). U: TestEXP04_2_SameRunSameGraph, dos exploraciones con acciones destructivas dan el mismo modelo y el mismo reporte, pasa."}
+]
