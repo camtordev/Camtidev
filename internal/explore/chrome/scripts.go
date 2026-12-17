@@ -40,7 +40,24 @@ const describeScript = `function () {
   if (!popup && toggle === 'modal') popup = 'dialog';
   if (!popup && toggle === 'dropdown') popup = 'menu';
   if (!popup && el.hasAttribute('aria-controls') && el.hasAttribute('aria-expanded')) popup = 'true';
+  const shown = (n) => n && n.getClientRects().length > 0;
+  const textOf = (ids) => (ids || '').split(/\s+/).filter(Boolean).map((id) => document.getElementById(id))
+    .filter(shown).map((n) => n.textContent.trim().replace(/\s+/g, ' ')).filter(Boolean).join(' ');
+  const control = ['input', 'select', 'textarea'].includes(tag);
+  let message = '';
+  if (control) {
+    message = textOf(el.getAttribute('aria-errormessage')) || textOf(el.getAttribute('aria-describedby'));
+    if (!message) {
+      const box = el.parentElement;
+      const near = box && box.querySelector('[role=alert], .error, .invalid-feedback, .field-error, .errors');
+      if (near && near !== el && shown(near)) message = near.textContent.trim().replace(/\s+/g, ' ');
+    }
+  }
   return {
+    message: message, validation: (control && el.validity && !el.validity.valid) ? el.validationMessage : '',
+    min: control ? (el.getAttribute('min') || '') : '', max: control ? (el.getAttribute('max') || '') : '',
+    minLength: (control && el.minLength > 0) ? el.minLength : 0,
+    pattern: control ? (el.getAttribute('pattern') || '') : '',
     tag: tag, type: typed ? String(el.type || '').toLowerCase() : '',
     href: (tag === 'a' && typeof el.href === 'string') ? el.href : '',
     field: name, form: form ? path(form) : '', label: labels.replace(/\s+/g, ' '),
@@ -63,5 +80,25 @@ const textScript = `(() => {
   for (let n = walker.nextNode(); n && out.length < 2000; n = walker.nextNode()) out.push(n.textContent.trim());
   return out;
 })()`
+
+// langScript returns the language of the document.
+const langScript = `document.documentElement.lang || ''`
+
+// probeScript writes each value into its field, bypassing maxlength and the keyboard, and turns off
+// the browser validation of the form of the submit element, so the server validation is what is
+// probed (HU-EXP-03). %s is the JSON list of {selector, value} and %s the submit selector.
+const probeScript = `((fills, submit) => {
+  for (const f of fills) {
+    const el = document.querySelector(f.selector);
+    if (!el) continue;
+    el.value = f.value;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  const btn = document.querySelector(submit);
+  const form = btn && (btn.form || btn.closest('form'));
+  if (form) form.noValidate = true;
+  return !!btn;
+})(%s, %s)`
 
 func cdpBackend(id int64) cdp.BackendNodeID { return cdp.BackendNodeID(id) }

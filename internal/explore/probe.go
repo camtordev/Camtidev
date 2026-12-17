@@ -1,0 +1,187 @@
+package explore
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"slices"
+	"strings"
+
+	"github.com/camtordev/bunji/internal/llm"
+	"github.com/camtordev/bunji/internal/model"
+)
+
+// StopBudget means the token budget of the stage was reached (CA-EXP-07.3).
+const StopBudget = "budget"
+
+// ProbeRecord is one submission of a form made to learn its validations (HU-EXP-03).
+type ProbeRecord struct {
+	Role  string `json:"role"`
+	Route string `json:"route"`
+	// Form is the selector of the submit button.
+	Form string `json:"form"`
+	// Kind is empty, invalid, boundary or valid.
+	Kind string `json:"kind"`
+	// Status is the status of the main response.
+	Status int `json:"status"`
+	// Accepted is true when the server took the submission without errors.
+	Accepted bool           `json:"accepted"`
+	Messages []ProbeMessage `json:"messages,omitempty"`
+	// State is the state shown after the submission.
+	State string `json:"state"`
+	// Tier is the model that filled the valid values; empty for the defaults.
+	Tier llm.Tier `json:"tier,omitempty"`
+}
+
+// PendingForm is a form left without probes because a limit cut the run.
+type PendingForm struct {
+	Role  string `json:"role"`
+	Route string `json:"route"`
+	Form  string `json:"form"`
+}
+
+// errProbe marks a form the browser could not submit; the run goes on with the next form.
+var errProbe = errors.New("explore: probe failed")
+
+// probeForms probes the forms found and not yet probed, in the order they were found.
+func (r *run) probeForms(ctx context.Context) error {
+	for r.formsDone < len(r.forms) {
+		f := r.forms[r.formsDone]
+		r.formsDone++
+		if r.report.Stopped != "" {
+			r.pendForm(f)
+			continue
+		}
+		tab, ok := r.tabs[f.role]
+		if !ok {
+			continue
+		}
+		if err := r.probeForm(ctx, tab, f); err != nil && !errors.Is(err, errProbe) {
+			return err
+		} else if err != nil {
+			r.c.deps.Logger.DebugContext(ctx, "probe failed", "role", f.role, "route", f.route, "error", err)
+		}
+	}
+	return nil
+}
+
+// probeForm submits f four times, reloading the form before each one: empty, with invalid values
+// for its types, with values past its limits and with valid values (CA-EXP-03.1). When the valid
+// values of the fast model are rejected, the strong model fills them once more (CA-EXP-07.2).
+func (r *run) probeForm(ctx context.Context, tab Tab, f form) error {
+	valid, tier, err := r.formValues(ctx, f, llm.TierFast)
+	if errors.Is(err, llm.ErrBudgetExceeded) {
+		r.report.Stopped = StopBudget
+		r.pendForm(f)
+		return nil
+	}
+	for _, kind := range probeKinds {
+		if reason := r.limit(); reason != "" {
+			r.report.Stopped = reason
+			r.pendForm(f)
+			return nil
+		}
+		rec, err := r.submitProbe(ctx, tab, f, kind, valid, tier)
+		if err != nil {
+			return err
+		}
+		if kind != probeValid || rec.Accepted || tier != llm.TierFast {
+			continue
+		}
+		valid, tier, err = r.formValues(ctx, f, llm.TierStrong)
+		if errors.Is(err, llm.ErrBudgetExceeded) {
+			r.report.Stopped = StopBudget
+			return nil
+		}
+		if _, err := r.submitProbe(ctx, tab, f, kind, valid, tier); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// submitProbe reloads the form, fills it for kind and submits it.
+func (r *run) submitProbe(ctx context.Context, tab Tab, f form, kind probeKind, valid map[string]string,
+	tier llm.Tier) (ProbeRecord, error) {
+	before, err := tab.Visit(ctx, r.base.String()+f.path)
+	if err != nil {
+		return ProbeRecord{}, fmt.Errorf("%w: reload %s: %w", ErrBrowser, f.path, err)
+	}
+	r.report.Visits++
+	fills, expect := probeFills(kind, f, valid, r.seenEmail)
+	after, err := tab.Probe(ctx, fills, f.submit.Selector)
+	if err != nil {
+		return ProbeRecord{}, fmt.Errorf("%w: %s %s: %w", errProbe, f.route, f.submit.Selector, err)
+	}
+	return r.probed(f, kind, tier, before, after, expect), nil
+}
+
+// probed records what a submission showed: the state after it, the transition from the form, the
+// requests, the messages of the fields and the facts they prove, with the screenshot and the
+// response of the server as evidence (CA-EXP-03.2).
+func (r *run) probed(f form, kind probeKind, tier llm.Tier, before, after Page,
+	expect map[string]ruleProbe) ProbeRecord {
+	key := f.action + " probe " + string(kind) + " " + string(tier)
+	reqs := r.rec.requests(f.role, key, after.Requests)
+	main := r.mainEvidence(f.role, key, after, reqs)
+	msgs := newMessages(before, after, f, expect)
+	rec := ProbeRecord{Role: f.role, Route: f.route, Form: f.submit.Selector, Kind: string(kind),
+		Status: after.Status, Messages: msgs, Tier: tier}
+	rec.Accepted = len(msgs) == 0 && after.Status > 0 && after.Status < 400 && !after.TimedOut
+	rec.State = r.probeState(f, after, msgs)
+	result := model.ResultSuccess
+	switch {
+	case after.Status >= 500:
+		result = model.ResultServerError
+	case !rec.Accepted:
+		result = model.ResultValidationError
+	}
+	t := model.Transition{From: f.state, Action: f.action, To: rec.State, Role: r.rec.roles[f.role], Result: result}
+	t.ID = model.TransitionID(t.From, t.Action, t.To, t.Role)
+	r.rec.transitions[t.ID] = t
+	if len(after.problems()) > 0 {
+		r.problems(f.role, f.route, rec.State, after, reqs, main)
+	}
+	if kind == probeValid && rec.Accepted {
+		r.actionRequests(f.role, f.action, after, reqs) // the valid submission is a normal action
+	}
+	r.probeClaims(f, kind, msgs, expect, rec.Accepted, language(after, before), screenshotEvidence(rec.State), main)
+	r.report.Probes = append(r.report.Probes, rec)
+	return rec
+}
+
+// probeState records the state shown after a submission. Error messages on the form make a state
+// of its own, one per set of fields with messages; a page of another route is recorded as a state
+// of that route, which becomes a known route to visit.
+func (r *run) probeState(f form, after Page, msgs []ProbeMessage) string {
+	route := f.route
+	if p := pattern(pathOf(after.URL)); after.URL != "" && p != "" {
+		route = p
+	}
+	if route != f.route || len(msgs) == 0 {
+		if _, ok := r.known[route]; !ok {
+			r.known[route] = &knownRoute{sample: pathOf(after.URL), linked: true}
+		}
+		id, _, _ := r.rec.state(f.role, route, after)
+		return id
+	}
+	fields := make([]string, 0, len(msgs))
+	for _, m := range msgs {
+		fields = append(fields, m.Field)
+	}
+	slices.Sort(fields)
+	scr := r.rec.screen(route)
+	fp := sha256Hex([]byte(after.Fingerprint + "\x1fprobe\x1f" + strings.Join(fields, ",")))
+	id, isNew := r.rec.addState(scr, model.StatePage, fp, after)
+	if isNew {
+		r.rec.claim(id, "observed_by:"+f.role, "true", screenshotEvidence(id))
+		r.rec.elementsOf(id, scr, after.Elements)
+	}
+	return id
+}
+
+// pendForm records a form left without probes.
+func (r *run) pendForm(f form) {
+	r.report.PendingForms = append(r.report.PendingForms, PendingForm{Role: f.role, Route: f.route,
+		Form: f.submit.Selector})
+}

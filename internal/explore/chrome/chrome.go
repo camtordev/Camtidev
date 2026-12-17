@@ -2,6 +2,7 @@ package chrome
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"sync"
@@ -134,6 +135,41 @@ func (t *tab) Submit(ctx context.Context, fills []explore.Fill, submit string) (
 			chromedp.SendKeys(chromedp.CSS(f.Selector), f.Value)); err != nil {
 			return explore.Page{}, fmt.Errorf("chrome: fill %s: %w", f.Selector, err)
 		}
+	}
+	if err := chromedp.Do(lctx, chromedp.Click(chromedp.CSS(submit))); err != nil {
+		return explore.Page{}, fmt.Errorf("chrome: click %s: %w", submit, err)
+	}
+	return t.finish(ctx, m, explore.Page{})
+}
+
+// Probe writes the values with a script, turns off the browser validation of the form and clicks
+// the submit element, so the server validation answers (HU-EXP-03).
+func (t *tab) Probe(ctx context.Context, fills []explore.Fill, submit string) (explore.Page, error) {
+	m := t.log.mark()
+	lctx, cancel := t.limit(ctx, t.opts.PageTimeout)
+	defer cancel()
+	type fill struct {
+		Selector string `json:"selector"`
+		Value    string `json:"value"`
+	}
+	list := make([]fill, 0, len(fills))
+	for _, f := range fills {
+		list = append(list, fill(f))
+	}
+	args, err := json.Marshal(list)
+	if err != nil {
+		return explore.Page{}, fmt.Errorf("chrome: encode fills: %w", err)
+	}
+	sel, err := json.Marshal(submit)
+	if err != nil {
+		return explore.Page{}, fmt.Errorf("chrome: encode submit: %w", err)
+	}
+	found, err := chromedp.Run(lctx, chromedp.Evaluate[bool](fmt.Sprintf(probeScript, args, sel)))
+	if err != nil {
+		return explore.Page{}, fmt.Errorf("chrome: probe fill: %w", err)
+	}
+	if !found {
+		return explore.Page{}, fmt.Errorf("chrome: probe: no submit element %s", submit)
 	}
 	if err := chromedp.Do(lctx, chromedp.Click(chromedp.CSS(submit))); err != nil {
 		return explore.Page{}, fmt.Errorf("chrome: click %s: %w", submit, err)

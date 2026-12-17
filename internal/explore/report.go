@@ -114,13 +114,20 @@ type Report struct {
 	States int `json:"states"`
 	// Visits is the number of page loads, the login included.
 	Visits int `json:"visits"`
-	// Stopped is StopMaxStates or StopTimeout when a limit cut the run, with the routes left.
+	// Stopped is StopMaxStates, StopTimeout or StopBudget when a limit cut the run, with the routes
+	// left.
 	Stopped string   `json:"stopped,omitempty"`
 	Pending []string `json:"pending,omitempty"`
 	// PendingVisits are the visits left undone, per role (HU-EXP-08).
 	PendingVisits []PendingVisit `json:"pending_visits,omitempty"`
 	// Frontier are the clicks left undone when a limit cut the run (HU-EXP-02).
 	Frontier []Frontier `json:"frontier,omitempty"`
+	// Probes are the submissions of the forms (HU-EXP-03).
+	Probes []ProbeRecord `json:"probes,omitempty"`
+	// PendingForms are the forms left without probes when a limit cut the run (CA-EXP-07.3).
+	PendingForms []PendingForm `json:"pending_forms,omitempty"`
+	// LLMCalls are the calls to the language model, all of them to fill forms (HU-EXP-07).
+	LLMCalls []LLMCall `json:"llm_calls,omitempty"`
 }
 
 // PendingVisit is a route a role did not visit because a limit cut the run.
@@ -135,16 +142,20 @@ type PendingList struct {
 	Stopped string         `json:"stopped,omitempty"`
 	Visits  []PendingVisit `json:"visits"`
 	Clicks  []Frontier     `json:"clicks"`
+	Forms   []PendingForm  `json:"forms"`
 }
 
 // PendingList returns the pending list of the report.
 func (r Report) PendingList() PendingList {
-	out := PendingList{Stopped: r.Stopped, Visits: r.PendingVisits, Clicks: r.Frontier}
+	out := PendingList{Stopped: r.Stopped, Visits: r.PendingVisits, Clicks: r.Frontier, Forms: r.PendingForms}
 	if out.Visits == nil {
 		out.Visits = []PendingVisit{}
 	}
 	if out.Clicks == nil {
 		out.Clicks = []Frontier{}
+	}
+	if out.Forms == nil {
+		out.Forms = []PendingForm{}
 	}
 	return out
 }

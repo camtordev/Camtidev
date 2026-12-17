@@ -1,0 +1,5 @@
+[
+  {"id": "T-EXP-03.1", "ca": "CA-EXP-03.1", "tipo": "A", "resultado": "sin correr", "duracion_ms": 0, "evidencia": "TestEXP03_1_FourSubmissionsFLar escrita; F-LAR no se construye en la sesión (BL-001, BL-005). Con Chromium real: TestProbeFormInBrowser (internal/explore/chrome, -tags integration) registra 4 envíos del formulario de cliente, pasa. U: TestEXP03_1_FourSubmissionsPerForm."},
+  {"id": "T-EXP-03.2", "ca": "CA-EXP-03.2", "tipo": "A", "resultado": "sin correr", "duracion_ms": 0, "evidencia": "TestEXP03_2_MessagesFLar escrita; sin correr (BL-001, BL-005). Con Chromium real: TestProbeFormInBrowser asocia los mensajes de required, email, unique y maxLength a su campo con idioma es, pasa. U: TestEXP03_2_MessagesOnTheirFields (captura y respuesta como evidencia)."},
+  {"id": "T-EXP-03.3", "ca": "CA-EXP-03.3", "tipo": "A", "resultado": "sin correr", "duracion_ms": 0, "evidencia": "TestEXP03_3_DiscrepancyFLar escrita; sin correr (BL-001, BL-005). U: TestEXP03_3_ProbeContradictsAnalysis con el constructor real: max 100 del código contra 80 observado da discrepancia; required confirmado queda con confianza alta."}
+]

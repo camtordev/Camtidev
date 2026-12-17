@@ -1,0 +1,71 @@
+package explore
+
+import (
+	"regexp"
+	"slices"
+
+	"github.com/camtordev/bunji/internal/model"
+)
+
+// logoutName matches the submit buttons that end the session; their forms are never probed.
+var logoutName = regexp.MustCompile(`(?i)salir|cerrar sesi|logout|log out|sign out`)
+
+// form is a form found on a page: its controls that take a value and its submit button (HU-EXP-03).
+type form struct {
+	role, route, path, state string
+	// action is the submit action of the model.
+	action string
+	submit Element
+	fields []Element
+}
+
+// key identifies a form for one role.
+func (f form) key() string { return f.role + "\x1f" + f.route + "\x1f" + f.submit.Selector }
+
+// collectForms records the forms of a page state for the probe phase. A login form, a form whose
+// submit is destructive or ends the session, and a form without fields are left alone: destructive
+// actions have their own handling (HU-EXP-04).
+func (r *run) collectForms(role string, it item, state string, page Page) {
+	if page.hasPassword() {
+		return
+	}
+	ordinals := map[[2]string]int{}
+	for _, e := range page.Elements {
+		k := [2]string{e.Role, e.Name}
+		ord := ordinals[k]
+		ordinals[k] = ord + 1
+		if !e.isSubmit() || e.Form == "" || logoutName.MatchString(e.Name) {
+			continue
+		}
+		act := r.rec.action(model.ElementID(state, e.Role, e.Name, ord), e)
+		if r.rec.actions[act].Destructive {
+			continue
+		}
+		f := form{role: role, route: it.route, path: pathOf(page.URL), state: state, action: act, submit: e,
+			fields: formFields(page.Elements, e.Form)}
+		if f.path == "" {
+			f.path = it.path
+		}
+		if len(f.fields) == 0 || r.formSeen[f.key()] {
+			continue
+		}
+		r.formSeen[f.key()] = true
+		r.forms = append(r.forms, f)
+	}
+}
+
+// formFields returns the controls of the form with selector sel that a probe can fill: checkboxes,
+// radio buttons and file inputs are left as they are.
+func formFields(elements []Element, sel string) []Element {
+	var out []Element
+	for _, e := range elements {
+		if e.Form != sel || !e.isControl() || e.Field == "" {
+			continue
+		}
+		if slices.Contains([]string{"checkbox", "radio", "file"}, e.Type) {
+			continue
+		}
+		out = append(out, e)
+	}
+	return out
+}

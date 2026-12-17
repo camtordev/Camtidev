@@ -1,0 +1,5 @@
+[
+  {"id": "T-EXP-07.1", "ca": "CA-EXP-07.1", "tipo": "A", "resultado": "sin correr", "duracion_ms": 0, "evidencia": "No hay fixture sin formularios. U: TestEXP07_1_NoFormsNoLLM (sitio con modal, pestañas y menú, 0 llamadas)."},
+  {"id": "T-EXP-07.2", "ca": "CA-EXP-07.2", "tipo": "A", "resultado": "sin correr", "duracion_ms": 0, "evidencia": "TestEXP07_2_StrongOnceFLar escrita; sin correr (BL-001, BL-005). U: TestEXP07_2_StrongOnlyWhenFastFails y TestEXP07_2_StrongWhenFastValuesRejected."},
+  {"id": "T-EXP-07.3", "ca": "CA-EXP-07.3", "tipo": "A", "resultado": "sin correr", "duracion_ms": 0, "evidencia": "TestEXP07_3_BudgetFLar escrita; sin correr (BL-001, BL-005). U: TestEXP07_3_BudgetStopsWithPendingForms (stopped budget, formularios pendientes)."}
+]

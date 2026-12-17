@@ -24,6 +24,8 @@ type Page struct {
 	Dialog bool `json:"dialog,omitempty"`
 	// Elements are the interactive elements, in document order.
 	Elements []Element `json:"elements,omitempty"`
+	// Lang is the language of the document, from its lang attribute; empty when absent.
+	Lang string `json:"lang,omitempty"`
 	// Text are the text blocks of the document, hidden ones included. They are data only.
 	Text []string `json:"text,omitempty"`
 	// Screenshot is the PNG capture of the viewport.
@@ -64,6 +66,16 @@ type Element struct {
 	// Popup is the aria-haspopup value of the element ("dialog", "menu", "listbox", "true"...), or
 	// "dialog" for an element that opens a native dialog; empty when it opens nothing.
 	Popup string `json:"popup,omitempty"`
+	// Message is the visible error text of a form control: its aria-errormessage or
+	// aria-describedby text, or an alert next to it (HU-EXP-03).
+	Message string `json:"message,omitempty"`
+	// Validation is the browser validation message of a control that is not valid.
+	Validation string `json:"validation,omitempty"`
+	// Min, Max, MinLength and Pattern are the constraint attributes of a form control.
+	Min       string `json:"min,omitempty"`
+	Max       string `json:"max,omitempty"`
+	MinLength int    `json:"minLength,omitempty"`
+	Pattern   string `json:"pattern,omitempty"`
 	// Box is the position in CSS pixels; nil for an element without layout.
 	Box *Box `json:"box,omitempty"`
 }

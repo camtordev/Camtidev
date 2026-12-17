@@ -34,6 +34,12 @@ forma determinista. Se construye con Railpack.
 | T-EXP-02.4 | A | sin correr en F-DEMO (BL-005); pasa con Chromium real en `TestCrawlStatesInBrowser` | `TestEXP02_4_EveryStateHasIncomingTransition` |
 | T-EXP-08.1 | A | sin correr en F-DEMO (BL-005); pasa con Chromium real en `TestCrawlMaxStatesInBrowser` | `TestEXP08_1_MaxFiveStatesFDemo` |
 | T-EXP-08.2 | A | pasa (Chromium real, dos páginas con httptest) | `TestCrawlStatesInBrowser` |
+| T-EXP-03.1 | A | sin correr en F-LAR (BL-001, BL-005); pasa con Chromium real en `TestProbeFormInBrowser` | `TestEXP03_1_FourSubmissionsFLar` |
+| T-EXP-03.2 | A | sin correr en F-LAR (BL-001, BL-005); pasa con Chromium real en `TestProbeFormInBrowser` | `TestEXP03_2_MessagesFLar` |
+| T-EXP-03.3 | A | sin correr en F-LAR (BL-001, BL-005); pasa en U con el constructor real | `TestEXP03_3_DiscrepancyFLar` |
+| T-EXP-07.1 | A | sin fixture sin formularios; pasa en U | `TestEXP07_1_NoFormsNoLLM` |
+| T-EXP-07.2 | A | sin correr en F-LAR (BL-001, BL-005); pasa en U | `TestEXP07_2_StrongOnceFLar` |
+| T-EXP-07.3 | A | sin correr en F-LAR (BL-001, BL-005); pasa en U | `TestEXP07_3_BudgetFLar` |
 
 - Las pruebas de la especificación nombran F-LAR; por D-13 la demo es F-DEMO y F-LAR no se construye
   en la sesión (BL-001). T-EXP-05.1 y 05.2 usan F-INC, como dice la especificación.
@@ -167,6 +173,43 @@ forma determinista. Se construye con Railpack.
   cobertura por rol.
 - **Ciclos:** las rutas se agrupan por patrón y cada rol visita cada patrón una vez; cada estado se
   expande una vez por rol.
+
+## HU-EXP-03 — sondeo de validaciones (2026-12-17)
+
+- **Qué formulario:** un botón de envío con formulario (`Element.Form`) y al menos un control con
+  `name`. No se sondean el login (tiene contraseña), los formularios cuyo botón es destructivo
+  (HU-EXP-04) ni los de cierre de sesión. Casillas, radios y archivos se dejan como están. Los
+  controles sueltos sin `<form>` no se sondean (pendiente).
+- **Cuatro envíos (CA-EXP-03.1):** vacío; inválidos por tipo (`email` sin `@`, `number` con letras,
+  fecha imposible, URL sin forma); límite (`maxlength`+1, `max`+1, `min`−1, `minlength`−1; en un
+  campo de correo, una dirección que la app ya muestra, que prueba `unique`); válidos (HU-EXP-07).
+  Se recarga el formulario antes de cada envío y se desactiva la validación del navegador
+  (`noValidate`) para probar la del servidor. Los campos que no se prueban llevan su valor válido.
+- **Mensajes (CA-EXP-03.2):** el navegador asocia cada mensaje a su campo por `aria-errormessage`,
+  `aria-describedby` o una alerta (`[role=alert]`, `.invalid-feedback`, `.error`...) en el contenedor
+  del campo. Cada envío con mensajes es un estado propio de la pantalla del formulario (uno por
+  conjunto de campos con mensaje), con transición `validation_error` y captura; la respuesta del
+  servidor queda como evidencia de red. Un mensaje sin campo no se registra (pendiente).
+- **Hechos (CA-EXP-03.3):** `rule:<tipo>` y `message:<tipo>:<idioma>` (idioma del atributo `lang`,
+  `und` si falta) con origen `sandbox`. El constructor del modelo sube la confianza si el análisis dice
+  lo mismo y crea la discrepancia si dice otro valor (probado con `max:255` contra `maxlength` 80).
+  Un envío vacío aceptado da `required=false`. Si el servidor no aplica una regla que el HTML declara
+  no queda un hecho en contra (limitación: el modelo no tiene un predicado de regla ausente).
+- **Envío válido:** se registra como acción normal, con sus peticiones (cumple «guardar un cliente»
+  de T-EXP-06.3 en U y con Chromium real).
+
+## HU-EXP-07 — uso acotado del LLM (2026-12-17)
+
+- Enlaces, pestañas, menús y modales nunca llaman al LLM. Solo los valores válidos de un formulario
+  van al modelo: `Tier: fast`, etapa `explore`, esquema `{campo: texto}` con los campos del árbol de
+  accesibilidad (enviados como datos, no como instrucciones). Si la llamada rápida falla, o si el
+  servidor rechaza esos valores, se pide una vez al modelo `strong`. Sin LLM (`Deps.LLM` nil) se usan
+  valores deterministas por tipo.
+- `llm.ErrBudgetExceeded` detiene el sondeo con `stopped: "budget"`; los formularios sin sondear van
+  al reporte y a `explore/pending.json` (`forms`). La etapa escribe sus artefactos y devuelve el error
+  de presupuesto (código 3 de la CLI).
+- Cada llamada queda en el reporte (`llm_calls`: rol, ruta, formulario, nivel y si falló).
+- T-EXP-07.1 pide un fixture sin formularios; no existe uno, así que solo hay prueba U.
 
 ## Problemas encontrados
 

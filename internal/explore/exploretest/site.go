@@ -27,6 +27,9 @@ type SitePage struct {
 	// Clicks are what a click on an element of the page does, by selector. A selector without an
 	// entry leaves the page as it is.
 	Clicks map[string]Click
+	// Forms are what the site does with a probe of a form of the page, by the selector of its
+	// submit button. A probe of a form without an entry fails.
+	Forms map[string]Form
 }
 
 // Click is the result of clicking an element: another state of the same page, or a navigation.
@@ -55,6 +58,7 @@ type Site struct {
 	mu          sync.Mutex
 	visits      map[string]int
 	submissions []Submission
+	probes      []Probe
 	clicks      []string
 	tabs        int
 }

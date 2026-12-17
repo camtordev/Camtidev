@@ -50,7 +50,7 @@ func TestEXP08_1_PendingFileWritten(t *testing.T) {
 	require.NoError(t, explore.Write(context.Background(), empty, explored(t, exploretest.DemoSite(), demoInput())))
 	data, err := os.ReadFile(filepath.Join(empty, explore.PendingFile))
 	require.NoError(t, err)
-	assert.JSONEq(t, `{"visits": [], "clicks": []}`, string(data))
+	assert.JSONEq(t, `{"visits": [], "clicks": [], "forms": []}`, string(data))
 }
 
 // TestEXP08_1_TimeLimitWritesPending: the time limit, on the injected clock, leaves pending visits.

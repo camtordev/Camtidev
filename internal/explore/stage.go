@@ -11,6 +11,7 @@ import (
 
 	"github.com/camtordev/bunji/internal/execution"
 	"github.com/camtordev/bunji/internal/execution/recipe"
+	"github.com/camtordev/bunji/internal/llm"
 	"github.com/camtordev/bunji/internal/model"
 	"github.com/camtordev/bunji/internal/pipeline"
 	"github.com/camtordev/bunji/internal/seed"
@@ -67,6 +68,8 @@ type StageOptions struct {
 	Clock Clock
 	// Granularity is the explore granularity of config.yml (HU-EXP-02).
 	Granularity Granularity
+	// LLM fills forms with coherent data (HU-EXP-07); nil uses deterministic values.
+	LLM llm.Gateway
 }
 
 // Stage is the pipeline stage that explores the running system.
@@ -114,7 +117,8 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	if err != nil {
 		return err
 	}
-	res, runErr := New(Deps{Browser: session, Clock: s.opts.Clock, Logger: env.Logger}).Explore(ctx, Input{
+	deps := Deps{Browser: session, Clock: s.opts.Clock, Logger: env.Logger, LLM: s.opts.LLM}
+	res, runErr := New(deps).Explore(ctx, Input{
 		AnalysisKey: env.Workspace.AnalysisKey(), BaseURL: session.BaseURL(), Roles: roles,
 		Exclude: s.opts.Exclude, Limits: s.opts.Limits, Granularity: s.opts.Granularity})
 	closeErr := session.Close(ctx)
@@ -128,7 +132,14 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	}
 	env.Logger.InfoContext(ctx, "explored", "routes", len(res.Report.Routes), "states", res.Report.States,
 		"stopped", res.Report.Stopped)
-	return errors.Join(Write(ctx, env.Dir, res), closeErr)
+	if err := errors.Join(Write(ctx, env.Dir, res), closeErr); err != nil {
+		return err
+	}
+	if res.Report.Stopped == StopBudget {
+		return fmt.Errorf("explore: %d forms left without probes: %w", len(res.Report.PendingForms),
+			llm.ErrBudgetExceeded)
+	}
+	return nil
 }
 
 // TargetOf returns where the browser finds the system: the host URL, the default network of its

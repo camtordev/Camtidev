@@ -5,6 +5,8 @@ import (
 	"errors"
 	"log/slog"
 	"time"
+
+	"github.com/camtordev/bunji/internal/llm"
 )
 
 // Sentinel errors of the package. Callers match them with errors.Is.
@@ -49,6 +51,9 @@ type Tab interface {
 	Visit(ctx context.Context, url string) (Page, error)
 	// Submit writes each value into its field and clicks the submit element.
 	Submit(ctx context.Context, fills []Fill, submit string) (Page, error)
+	// Probe writes each value as is, beyond maxlength too, turns off the browser validation of the
+	// form and clicks the submit element, so the server validation answers (HU-EXP-03).
+	Probe(ctx context.Context, fills []Fill, submit string) (Page, error)
 	// Click clicks the element found by selector and returns the page it ends on: the same page
 	// with a dialog, menu or tab open, or another page (HU-EXP-02).
 	Click(ctx context.Context, selector string) (Page, error)
@@ -127,6 +132,8 @@ type Deps struct {
 	Clock Clock
 	// Logger is the injected logger; nil discards.
 	Logger *slog.Logger
+	// LLM fills forms with coherent data (HU-EXP-07); nil uses deterministic values.
+	LLM llm.Gateway
 }
 
 // New returns the Explorer.

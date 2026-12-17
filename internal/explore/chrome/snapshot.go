@@ -71,6 +71,9 @@ func snapshot(ctx context.Context, p *explore.Page) error {
 	if p.Text, err = chromedp.Run(ctx, chromedp.Evaluate[[]string](textScript)); err != nil {
 		return fmt.Errorf("chrome: text: %w", err)
 	}
+	if p.Lang, err = chromedp.Run(ctx, chromedp.Evaluate[string](langScript)); err != nil {
+		return fmt.Errorf("chrome: lang: %w", err)
+	}
 	if p.Screenshot, err = chromedp.Run(ctx, chromedp.CaptureScreenshot()); err != nil {
 		return fmt.Errorf("chrome: screenshot: %w", err)
 	}
@@ -163,6 +166,12 @@ type description struct {
 	MaxLength int    `json:"maxLength"`
 	Selector  string `json:"selector"`
 	Popup     string `json:"popup"`
+	Message   string `json:"message"`
+	Valid     string `json:"validation"`
+	Min       string `json:"min"`
+	Max       string `json:"max"`
+	MinLength int    `json:"minLength"`
+	Pattern   string `json:"pattern"`
 }
 
 // describe completes an accessibility node with its DOM attributes, CSS selector and box.
@@ -190,7 +199,8 @@ func describe(ctx context.Context, n axNode) (explore.Element, bool, error) {
 	}
 	e := explore.Element{Role: n.role, Name: n.name, Tag: d.Tag, Type: d.Type, Selector: d.Selector, Href: d.Href,
 		Field: d.Field, Form: d.Form, Label: d.Label, Required: d.Required, MaxLength: d.MaxLength,
-		Popup: d.Popup}
+		Popup: d.Popup, Message: d.Message, Validation: d.Valid, Min: d.Min, Max: d.Max, MinLength: d.MinLength,
+		Pattern: d.Pattern}
 	if bm, err := chromedp.Call(ctx, dom.GetBoxModel, dom.GetBoxModelParams{BackendNodeID: backend}); err == nil &&
 		bm.Model != nil {
 		e.Box = boxOf(bm.Model)
