@@ -32,11 +32,19 @@ func (c *fixedClock) Now() time.Time {
 	return c.t
 }
 
-// stubAgent answers every question with the same events.
+// stubAgent answers every question with the same events and keeps every guide on track.
 type stubAgent struct {
-	mu     sync.Mutex
-	events []agent.Event
-	asked  []agent.Question
+	mu        sync.Mutex
+	events    []agent.Event
+	asked     []agent.Question
+	positions []agent.Position
+}
+
+func (a *stubAgent) Track(p agent.Position) agent.Progress {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	a.positions = append(a.positions, p)
+	return agent.Progress{Status: agent.ProgressOnTrack, Index: p.Index}
 }
 
 func (a *stubAgent) Ask(_ context.Context, q agent.Question, emit agent.Emit) error {

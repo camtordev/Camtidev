@@ -81,3 +81,31 @@ func (s *Server) limited(r *http.Request, q agent.Question, emit agent.Emit) boo
 	emit(agent.Event{Type: agent.EventAnswer, Answer: &agent.Answer{Kind: agent.KindLimit, Text: text}})
 	return true
 }
+
+// maxPosition bounds the body of a position.
+const maxPosition = 4 << 10
+
+// track receives the page of a client that follows a guide and answers the guide from there, as JSON
+// (HU-AGE-02). An agent that does not follow guides answers that there is none.
+func (s *Server) track(w http.ResponseWriter, r *http.Request) {
+	var p agent.Position
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxPosition)).Decode(&p); err != nil {
+		http.Error(w, "invalid position", http.StatusBadRequest)
+		return
+	}
+	progress := agent.Progress{Status: agent.ProgressNone}
+	if t, ok := s.deps.Agent.(agent.Tracker); ok {
+		if acc, ok := sessionOf(r); ok {
+			p.Session = acc.ID
+			if s.deps.Sessions != nil {
+				p.Role = s.deps.Sessions.RoleOf(acc.ID)
+			}
+			progress = t.Track(p)
+		}
+	}
+	h := w.Header()
+	h.Set("Content-Type", "application/json; charset=utf-8")
+	h.Set("Cache-Control", "no-store")
+	h.Set("X-Content-Type-Options", "nosniff")
+	_ = json.NewEncoder(w).Encode(progress)
+}

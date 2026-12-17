@@ -1,0 +1,26 @@
+[
+ {
+  "id": "T-AGE-02.1",
+  "ca": "CA-AGE-02.1",
+  "tipo": "A",
+  "resultado": "no corrida (U pasa)",
+  "duracion_ms": 0,
+  "evidencia": "La A con navegador no corre (BL-005). U internal/agent TestAGE02_1_TheExpectedPageAdvances: con la guía de T-AGE-01.1, cada página del paso siguiente avanza la guía y al reportar el último paso termina (done): PASS. internal/replica TestAGE02_WidgetReportsTheGuidePosition: el widget recibe la ruta del informe y la réplica pasa la posición con la sesión del enlace: PASS. El widget compila con esbuild y pasa tsc --strict; su comportamiento en el navegador no está verificado."
+ },
+ {
+  "id": "T-AGE-02.2",
+  "ca": "CA-AGE-02.2",
+  "tipo": "A",
+  "resultado": "no corrida (U pasa)",
+  "duracion_ms": 0,
+  "evidencia": "U TestAGE02_2_AnotherPageRecomputesTheRoute: en el paso 2 el cliente va al detalle de un cliente; la guía se recalcula desde esa pantalla y sigue llevando a «Guardar»; una página fuera del modelo deja la guía en espera: PASS. La A no corre (BL-005)."
+ },
+ {
+  "id": "T-AGE-02.3",
+  "ca": "CA-AGE-02.3",
+  "tipo": "A",
+  "resultado": "no corrida (U pasa)",
+  "duracion_ms": 0,
+  "evidencia": "U TestAGE02_3_AClosedGuideIsOffered: tras cerrar la guía, la siguiente respuesta de esa sesión ofrece retomarla (otra sesión no); al retomar sigue desde la página actual; un reinicio la borra: PASS. La A no corre (BL-005)."
+ }
+]

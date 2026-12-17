@@ -24,6 +24,8 @@ const (
 	WidgetJSPath  = PathPrefix + "widget.js"
 	WidgetCSSPath = PathPrefix + "widget.css"
 	AskPath       = PathPrefix + "api/ask"
+	// StatePath receives where the client is while it follows a guide (HU-AGE-02).
+	StatePath = PathPrefix + "api/state"
 )
 
 // ErrInvalidOptions reports missing options or dependencies of New.
@@ -112,6 +114,7 @@ func New(ctx context.Context, opts Options, deps Deps) (*Server, error) {
 	mux.HandleFunc("GET "+WidgetJSPath, s.serveAsset("widget.js", "text/javascript; charset=utf-8"))
 	mux.HandleFunc("GET "+WidgetCSSPath, s.serveAsset("widget.css", "text/css; charset=utf-8"))
 	mux.HandleFunc("POST "+AskPath, s.ask)
+	mux.HandleFunc("POST "+StatePath, s.track)
 	s.sessionRoutes(mux, pg)
 	mux.HandleFunc(PathPrefix, func(w http.ResponseWriter, r *http.Request) { http.NotFound(w, r) })
 	mux.Handle("/", s.blockHidden(pg, s.toSession(pg, s.proxy)))

@@ -1,6 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 
-import { ask, changeRole, listRoles, resetSession, type AgentEvent, type Answer, type Roles, type Selection } from "./api";
+import {
+  ask,
+  changeRole,
+  listRoles,
+  resetSession,
+  track,
+  type AgentEvent,
+  type Answer,
+  type Position,
+  type Progress,
+  type Roles,
+  type Selection,
+} from "./api";
 import { fmt, type PageConfig } from "./config";
 import { Highlighter, loadGuide, saveGuide, type GuideState } from "./guide";
 import { describe } from "./locate";
@@ -14,6 +26,7 @@ interface Message {
   from: "user" | "agent";
   text: string;
   kind?: string;
+  resume?: boolean;
 }
 
 interface Props {
@@ -62,16 +75,63 @@ export function App({ cfg, host }: Props) {
       () => {
         const next = { steps: g.steps, index: g.index + 1 };
         saveGuide(next);
+        if (next.index >= g.steps.length) {
+          report({ path: window.location.pathname, index: next.index });
+        }
         timer.current = window.setTimeout(() => run(next), 800);
       },
-      () => run(null),
+      () => {
+        // Closing the guide abandons it; the agent offers to resume it on the next question.
+        report({ path: window.location.pathname, index: g.index, abandoned: true });
+        run(null);
+      },
     );
     setCurrent(step.element);
     setMissing(res.found ? "" : fmt(t("widget.not_found"), step.name, step.route));
   };
 
+  const say = (text: string, kind: string) => setMessages((m) => [...m, { from: "agent", text, kind }]);
+
+  // report tells the replica where the client is; the guide on screen does not wait for it.
+  const report = (p: Position) => {
+    if (cfg.track) {
+      track(cfg.track, p)
+        .then((r) => r.text && say(r.text, "guide-" + r.status))
+        .catch(() => undefined);
+    }
+  };
+
+  // apply shows the guide the replica computed from the page (HU-AGE-02); without a guide on the
+  // replica the widget keeps its own.
+  const apply = (p: Progress, fallback: GuideState | null) => {
+    if (p.text) {
+      say(p.text, "guide-" + p.status);
+    }
+    if (p.status === "on_track" || p.status === "recomputed") {
+      run(p.steps && p.steps.length > 0 ? { steps: p.steps, index: p.index } : null);
+    } else {
+      run(p.status === "none" ? fallback : null);
+    }
+  };
+
+  const resume = () => {
+    if (!cfg.track) {
+      return;
+    }
+    track(cfg.track, { path: window.location.pathname, index: 0, resume: true })
+      .then((p) => apply(p, null))
+      .catch(() => say(t("widget.error"), "error"));
+  };
+
   useEffect(() => {
-    run(loadGuide());
+    const g = loadGuide();
+    if (g && cfg.track) {
+      track(cfg.track, { path: window.location.pathname, index: g.index })
+        .then((p) => apply(p, g))
+        .catch(() => run(g));
+    } else {
+      run(g);
+    }
     const list = cfg.integrations ?? [];
     const found = embedded(document, list);
     if (found.length > 0) {
@@ -86,8 +146,11 @@ export function App({ cfg, host }: Props) {
       setStatus(e.message ?? "");
     } else if (e.type === "answer" && e.answer) {
       const a: Answer = e.answer;
-      setMessages((m) => [...m, { from: "agent", text: a.text, kind: a.kind }]);
-      run(a.steps && a.steps.length > 0 ? { steps: a.steps, index: 0 } : null);
+      setMessages((m) => [...m, { from: "agent", text: a.text, kind: a.kind, resume: a.resume }]);
+      // A new guide replaces the current one; any other answer leaves the current guide on screen.
+      if (a.steps && a.steps.length > 0) {
+        run({ steps: a.steps, index: 0 });
+      }
     } else if (e.type === "error") {
       setMessages((m) => [...m, { from: "agent", text: e.message ?? t("widget.error"), kind: "error" }]);
     }
@@ -215,8 +278,15 @@ export function App({ cfg, host }: Props) {
                   {m.text}
                 </p>
               ) : (
-                <div key={i} class={"ctd-agent ctd-" + m.kind} data-ctd="answer" data-kind={m.kind}
-                  dangerouslySetInnerHTML={{ __html: renderMarkdown(m.text) }} />
+                <div key={i}>
+                  <div class={"ctd-agent ctd-" + m.kind} data-ctd="answer" data-kind={m.kind}
+                    dangerouslySetInnerHTML={{ __html: renderMarkdown(m.text) }} />
+                  {m.resume && cfg.track && (
+                    <button type="button" class="ctd-resume" data-ctd="resume" onClick={resume}>
+                      {t("widget.resume")}
+                    </button>
+                  )}
+                </div>
               ),
             )}
             {busy && status && <p class="ctd-status">{status}</p>}

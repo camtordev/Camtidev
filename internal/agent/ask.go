@@ -41,6 +41,7 @@ func (a *Guide) Ask(ctx context.Context, q Question, emit Emit) error {
 		return fmt.Errorf("agent: ask: %w", err)
 	}
 	ans := a.answer(ctx, q, out)
+	a.keepGuide(q, ans)
 	a.remember(q, ans)
 	emit(Event{Type: EventAnswer, Answer: ans})
 	return nil
@@ -137,6 +138,7 @@ func (a *Guide) guide(q Question, target string, ans *Answer) *Answer {
 	for _, s := range steps {
 		ans.Steps = append(ans.Steps, a.step(s))
 	}
+	ans.target = target
 	return ans
 }
 

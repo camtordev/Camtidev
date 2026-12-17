@@ -8,8 +8,10 @@ import (
 // pageConfig is what the widget needs on a page: texts, the demo banner, the notice of the
 // screen and the integrations that are simulated or unavailable (HU-REP-07).
 type pageConfig struct {
-	Lang         string              `json:"lang"`
-	API          string              `json:"api"`
+	Lang string `json:"lang"`
+	API  string `json:"api"`
+	// Track is where the widget reports the page while it follows a guide (HU-AGE-02).
+	Track        string              `json:"track,omitempty"`
 	Banner       string              `json:"banner"`
 	Notice       *screenNotice       `json:"notice,omitempty"`
 	Integrations []integrationNotice `json:"integrations,omitempty"`
@@ -45,7 +47,7 @@ const noteKind = "note"
 func widgetTexts() []string {
 	return []string{"widget.close", "widget.done", "widget.error", "widget.minimize", "widget.next",
 		"widget.not_found", "widget.open", "widget.placeholder", "widget.select", "widget.selected",
-		"widget.send", "widget.step", "widget.title", "widget.reset", "widget.role"}
+		"widget.send", "widget.step", "widget.title", "widget.reset", "widget.role", "widget.resume"}
 }
 
 func (s *Server) pageConfig(path string) pageConfig {
@@ -53,6 +55,9 @@ func (s *Server) pageConfig(path string) pageConfig {
 	tr := s.deps.Translator
 	cfg := pageConfig{Lang: lang, API: s.opts.Config.BasePath() + AskPath, Banner: tr.T(lang, "replica.banner"),
 		Texts: map[string]string{}}
+	if _, ok := s.deps.Agent.(agent.Tracker); ok {
+		cfg.Track = s.opts.Config.BasePath() + StatePath
+	}
 	for _, k := range widgetTexts() {
 		cfg.Texts[k] = tr.T(lang, k)
 	}

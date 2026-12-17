@@ -20,6 +20,24 @@ export interface Answer {
   text: string;
   refs?: string[];
   steps?: Step[];
+  // resume offers to continue a guide the client closed (CA-AGE-02.3).
+  resume?: boolean;
+}
+
+// Position is where the client is while it follows a guide (HU-AGE-02).
+export interface Position {
+  path: string;
+  index: number;
+  abandoned?: boolean;
+  resume?: boolean;
+}
+
+// Progress is the guide after a position: on track, a new route from the page, done or no route.
+export interface Progress {
+  status: "none" | "on_track" | "recomputed" | "done" | "no_route";
+  steps?: Step[];
+  index: number;
+  text?: string;
 }
 
 export interface AgentEvent {
@@ -88,6 +106,22 @@ export async function ask(api: string, q: Question, onEvent: (e: AgentEvent) => 
     parsed.events.forEach(onEvent);
   }
   parseEvents(buffer + "\n\n").events.forEach(onEvent);
+}
+
+// track reports the page of a guide and returns the guide from there. keepalive lets the report of
+// the last step finish when the click navigates away.
+export async function track(path: string, p: Position): Promise<Progress> {
+  const resp = await fetch(path, {
+    method: "POST",
+    credentials: "same-origin",
+    keepalive: true,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(p),
+  });
+  if (!resp.ok) {
+    throw new Error("track failed: " + resp.status);
+  }
+  return (await resp.json()) as Progress;
 }
 
 // Roles lists the roles of the session and the current one.

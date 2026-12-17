@@ -121,3 +121,27 @@ No cambia ningún criterio.
 No verificado: todas las A de estas historias (BL-005) y T-AGE-06.1 (E, BL-003). Que el LLM real use
 el historial o responda en el idioma pedido no está probado. La detección de idioma es heurística
 para español e inglés; con otros idiomas usa el del despliegue.
+
+## Verificación y corrección de la guía (HU-AGE-02)
+
+Hecho: el agente guarda por sesión la guía activa (destino, pasos, paso actual e idioma). El widget
+informa a `POST /__bunji/api/state` la ruta de la página y el paso que muestra al cargar cada página
+con una guía, al terminar el último paso y al cerrarla. La réplica pone la sesión y el rol del enlace;
+nunca usa los que mande el cliente.
+
+- Si la página es la del paso actual o la de uno posterior, la guía sigue desde ahí (CA-AGE-02.1).
+- Si es otra pantalla del modelo, recalcula con `ShortestPath` desde su estado actual hasta el mismo
+  destino y avisa con `agent.guide.recomputed` (CA-AGE-02.2). Sin ruta, la guía termina con
+  `agent.guide.no_route`. Una página fuera del modelo (por ejemplo una integración simulada) deja la
+  guía en espera.
+- Al cerrar la guía queda marcada como abandonada; la siguiente respuesta de esa sesión agrega
+  `agent.guide.resume` y el widget muestra el botón «Retomar la guía», que continúa desde la página
+  actual (CA-AGE-02.3).
+- Una respuesta sin pasos ya no borra la guía en pantalla; una guía nueva reemplaza a la anterior.
+
+Decisión: el estado se reconoce por la pantalla (ruta), no por la huella del árbol. El plan admite
+calcular la huella en el navegador o en el servidor; reconocer por pantalla evita repetir el algoritmo
+de huellas en TypeScript, pero no distingue dos estados de una misma pantalla (por ejemplo el
+formulario vacío y con error). Por eso el paso siguiente se reconoce cuando cambia la pantalla.
+
+No verificado: las A (BL-005). El widget se probó solo con `tsc --strict` y el empaquetado de esbuild.

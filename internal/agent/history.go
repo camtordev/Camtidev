@@ -22,12 +22,15 @@ type turn struct {
 // history keeps the last turns of each session in the memory of the process; it is never shared
 // between sessions and never written to disk.
 type history struct {
-	mu    sync.Mutex
-	turns map[string][]turn
-	order []string
+	mu     sync.Mutex
+	turns  map[string][]turn
+	guides map[string]activeGuide
+	order  []string
 }
 
-func newHistory() *history { return &history{turns: map[string][]turn{}} }
+func newHistory() *history {
+	return &history{turns: map[string][]turn{}, guides: map[string]activeGuide{}}
+}
 
 // get returns a copy of the turns of session.
 func (h *history) get(session string) []turn {
@@ -46,13 +49,7 @@ func (h *history) add(session string, t turn) {
 	}
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	if _, ok := h.turns[session]; !ok {
-		h.order = append(h.order, session)
-		if len(h.order) > maxConversations {
-			delete(h.turns, h.order[0])
-			h.order = h.order[1:]
-		}
-	}
+	h.touch(session)
 	ts := append(h.turns[session], t)
 	if len(ts) > MaxTurns {
 		ts = ts[len(ts)-MaxTurns:]
@@ -60,18 +57,56 @@ func (h *history) add(session string, t turn) {
 	h.turns[session] = ts
 }
 
-// forget drops the turns of session.
+// touch registers session, dropping the oldest one past maxConversations; h.mu is held.
+func (h *history) touch(session string) {
+	if slices.Contains(h.order, session) {
+		return
+	}
+	h.order = append(h.order, session)
+	if len(h.order) > maxConversations {
+		delete(h.turns, h.order[0])
+		delete(h.guides, h.order[0])
+		h.order = h.order[1:]
+	}
+}
+
+// forget drops the turns and the guide of session.
 func (h *history) forget(session string) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	if _, ok := h.turns[session]; !ok {
-		return
-	}
 	delete(h.turns, session)
+	delete(h.guides, session)
 	h.order = slices.DeleteFunc(h.order, func(s string) bool { return s == session })
 }
 
-// Forget drops the conversation of a session; the replica calls it when the session is reset or
+// guideOf returns a copy of the active guide of session.
+func (h *history) guideOf(session string) (activeGuide, bool) {
+	if session == "" {
+		return activeGuide{}, false
+	}
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	g, ok := h.guides[session]
+	g.steps = slices.Clone(g.steps)
+	return g, ok
+}
+
+// setGuide makes g the active guide of session.
+func (h *history) setGuide(session string, g activeGuide) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.touch(session)
+	h.guides[session] = g
+}
+
+// dropGuide ends the active guide of session.
+func (h *history) dropGuide(session string) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	delete(h.guides, session)
+}
+
+// Forget drops the conversation and the guide of a session; the replica calls it when the session is reset or
 // closed (CA-AGE-09.2).
 func (a *Guide) Forget(session string) { a.hist.forget(session) }
 

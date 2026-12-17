@@ -78,6 +78,10 @@ type Answer struct {
 	Refs []string `json:"refs,omitempty"`
 	// Steps are the steps of a guide, in order.
 	Steps []Step `json:"steps,omitempty"`
+	// Resume offers to continue the guide the client closed (CA-AGE-02.3).
+	Resume bool `json:"resume,omitempty"`
+	// target is the screen or state a guide leads to.
+	target string
 }
 
 // Step is one step of a guide: the element of the model to act on, with its locators.

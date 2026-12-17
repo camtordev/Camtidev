@@ -21,6 +21,8 @@ export interface SessionPaths {
 export interface PageConfig {
   lang: string;
   api: string;
+  // track is where the widget reports the page while it follows a guide (HU-AGE-02).
+  track?: string;
   banner: string;
   notice?: Notice;
   integrations?: IntegrationNotice[];
