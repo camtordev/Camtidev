@@ -73,3 +73,12 @@ hizo mientras tanto.
   máquina con red normal (D-15).
 - **Mientras tanto:** las historias se cierran con sus pruebas U en verde y las A escritas; el resultado A queda «sin
   correr (BL-005)» en `pruebas/`.
+
+## BL-006 — Las pruebas E y H10 necesitan la API key del dueño
+
+- **Abierto:** 2026-12-17.
+- **Qué falta:** las pruebas `-tags eval` (agente con LLM real) y la validación con proyectos reales de H10 llaman al
+  proveedor de LLM. La key se lee solo de la variable de entorno; no está en la sesión y no se pide en el chat.
+- **Qué está listo:** las pruebas E compilan (`go vet -tags eval`); H10 no tiene código nuevo pendiente fuera de las
+  corridas.
+- **Para levantarlo:** el dueño corre `go test -tags eval ./...` y el flujo de H10 en su máquina con la key exportada.
