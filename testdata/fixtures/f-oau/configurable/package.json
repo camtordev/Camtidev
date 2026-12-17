@@ -1,0 +1,12 @@
+{
+  "name": "f-oau-configurable",
+  "version": "1.0.0",
+  "private": true,
+  "description": "F-OAU: sign in with a provider configured by environment, for Bunji tests",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": "22"
+  }
+}

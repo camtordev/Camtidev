@@ -1,0 +1,12 @@
+{
+  "name": "f-ext",
+  "version": "1.0.0",
+  "private": true,
+  "description": "F-EXT: calls to a payment gateway and a maps service, for Bunji tests",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": "22"
+  }
+}

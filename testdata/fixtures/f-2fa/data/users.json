@@ -1,0 +1,5 @@
+[
+  { "email": "correo@example.com", "password": "secreto123", "method": "email" },
+  { "email": "sms@example.com", "password": "secreto123", "method": "sms", "phone": "+573001112233" },
+  { "email": "totp@example.com", "password": "secreto123", "method": "totp", "totp_secret": "JBSWY3DPEHPK3PXP" }
+]

@@ -134,5 +134,14 @@ mock-oauth2-server y un PUT/GET a `app.s3.amazonaws.com` llega a S3Mock, ambos p
 
 **Lo que sigue pendiente**
 - Java solo importa la CA cuando la receta tiene el comando del componente (con el de la imagen no se puede anteponer).
-- No hay corrida con una app real (F-EXT, F-OAU y F-2FA no existen) ni con Railpack (BL-005).
+- Los fixtures F-OAU (dos variantes), F-2FA y F-EXT existen en `testdata/fixtures`, pero sus pruebas A no están escritas ni
+  corridas: necesitan Docker con Railpack (BL-005).
 - El `iss` de los tokens del login sigue siendo `http://<host>/default`.
+
+**Fixtures F-OAU, F-2FA y F-EXT (2026-12-17).** Tres servidores Node sin dependencias, con su `.env.example` y README:
+`f-oau/configurable` (proveedor por `OIDC_ISSUER`) y `f-oau/fixed` (URL de Google en el código), `f-2fa` (usuarios con
+código por correo, por SMS vía Twilio y por TOTP con secreto sembrado en `data/users.json`) y `f-ext` (pago con Stripe,
+mapa con Google Maps y `/clima` hacia un host sin simulador). Comprobado: `node --check` en los cuatro servidores, el
+TOTP contra el vector de prueba de RFC 6238 (`287082`) y `f-ext` en local (`/pagar` 200, `/clima` 503 sin red). La prueba
+U `TestSIM_FixturesDeclareTheirIntegrations` confirma que `stack` detecta el login en las dos variantes de F-OAU y
+que F-2FA y F-EXT son proyectos `javascript`. Los flujos completos (login, SMS, TOTP y pagos) no se probaron aquí.

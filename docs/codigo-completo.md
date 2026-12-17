@@ -1,7 +1,7 @@
 # Bunji — código completo del repositorio
 
 Volcado de cada archivo versionado (código, pruebas, esquemas, catálogos, widget y fixtures). Generado con `git ls-files`.
-Fecha: 2026-12-17. Archivos incluidos: 767. Líneas: 72721.
+Fecha: 2026-12-17. Archivos incluidos: 770. Líneas: 72889.
 
 Excluidos a propósito: `docs/` (ya es markdown), `.claude/` (skills de las herramientas), `go.sum` (hash de dependencias) y
 `internal/replica/assets/widget.js` / `widget.css` (bundle minificado generado con `go generate ./web/widget/...` desde `web/widget/src`).
@@ -222,6 +222,8 @@ Archivos binarios omitidos: testdata/fixtures/f-lar/model-resources/evidence/scr
 - `internal/execution/cascade/repair_log.go`
 - `internal/execution/cascade/repair_ops.go`
 - `internal/execution/cascade/repair_test.go`
+- `internal/execution/cascade/simulated_detect_test.go`
+- `internal/execution/cascade/simulated_test.go`
 - `internal/execution/doc.go`
 - `internal/execution/engine.go`
 - `internal/execution/execution.go`
@@ -570,6 +572,7 @@ Archivos binarios omitidos: testdata/fixtures/f-lar/model-resources/evidence/scr
 - `internal/simulators/doc.go`
 - `internal/simulators/flows_test.go`
 - `internal/simulators/integration_container_test.go`
+- `internal/simulators/integration_forward_test.go`
 - `internal/simulators/integration_mail_test.go`
 - `internal/simulators/mail/mail.go`
 - `internal/simulators/mail/mail_test.go`
@@ -9016,6 +9019,22 @@ func TestSIM_LoginAndStorageAreReadFromEnvExample(t *testing.T) {
 	}))
 	assert.False(t, none.Login)
 	assert.False(t, none.Storage)
+}
+
+// TestSIM_FixturesDeclareTheirIntegrations: F-OAU (both variants) reports a login provider and the other fixtures of
+// the simulators are detected as Node projects with the start command of their package.
+func TestSIM_FixturesDeclareTheirIntegrations(t *testing.T) {
+	for _, name := range []string{"f-oau/configurable", "f-oau/fixed"} {
+		rep := detect(t, fixture(name))
+		assert.True(t, rep.Login, name)
+		assert.False(t, rep.Storage, name)
+	}
+	for _, name := range []string{"f-2fa", "f-ext"} {
+		rep := detect(t, fixture(name))
+		assert.False(t, rep.Login, name)
+		require.NotEmpty(t, rep.Components, name)
+		assert.Equal(t, "javascript", rep.Components[0].Language, name)
+	}
 }
 ```
 
@@ -22216,6 +22235,79 @@ func dirHash(t *testing.T, dir string) string {
 		return rerr
 	}))
 	return out
+}
+```
+
+## `internal/execution/cascade/simulated_detect_test.go`
+
+```go
+package cascade_test
+
+import (
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/camtordev/bunji/internal/execution/cascade"
+)
+
+func TestDetectFindsLoginAndStorageInEnvExample(t *testing.T) {
+	src := project(t, map[string]string{
+		"package.json": `{"dependencies":{"express":"4.19.2"}}`,
+		".env.example": "OIDC_ISSUER=https://accounts.example\nAWS_BUCKET=files\n",
+	})
+	rep, err := cascade.Detect(src)
+	require.NoError(t, err)
+	assert.True(t, rep.Login)
+	assert.True(t, rep.Storage)
+	assert.False(t, rep.Mail)
+}
+```
+
+## `internal/execution/cascade/simulated_test.go`
+
+```go
+package cascade
+
+import (
+	"path/filepath"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/camtordev/bunji/internal/execution/recipe"
+)
+
+func serviceNames(rc recipe.Recipe) []string {
+	var out []string
+	for _, s := range rc.Services {
+		out = append(out, s.Name)
+	}
+	return out
+}
+
+// T-SIM-02.2 and T-SIM-05.5 (U): a project that configures a login provider or an S3 storage gets their simulators as
+// services of the sandbox, and the recipe with them is valid.
+func TestDraftAddsTheLoginAndStorageSimulators(t *testing.T) {
+	rep := Report{Components: []Component{{Path: ".", Language: "node", Framework: "express", Port: 3000}},
+		Login: true, Storage: true}
+	rc, err := draftRailpack(rep, "p")
+	require.NoError(t, err)
+	assert.Equal(t, []string{"oidc", "s3"}, serviceNames(rc))
+
+	path := filepath.Join(t.TempDir(), recipe.FileName)
+	require.NoError(t, recipe.Save(path, rc))
+	back, err := recipe.Load(path)
+	require.NoError(t, err)
+	assert.Equal(t, []string{"oidc", "s3"}, serviceNames(back))
+}
+
+func TestDraftWithoutIntegrationsHasNoSimulatorServices(t *testing.T) {
+	rc, err := draftRailpack(Report{Components: []Component{{Path: ".", Language: "node", Port: 3000}}}, "p")
+	require.NoError(t, err)
+	assert.Empty(t, serviceNames(rc))
 }
 ```
 
@@ -64446,6 +64538,100 @@ func TestSIM01_ContainerAnswersExternalHostsInsideTheInternalNetwork(t *testing.
 	assert.Contains(t, string(log), "api.stripe.com")
 	assert.Contains(t, string(log), "no-simulator.example.test")
 	assert.Contains(t, string(log), "sin simulador")
+}
+```
+
+## `internal/simulators/integration_forward_test.go`
+
+```go
+//go:build integration
+
+package simulators_test
+
+import (
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/camtordev/bunji/internal/execution/sandbox"
+	"github.com/camtordev/bunji/internal/pipeline"
+	"github.com/camtordev/bunji/internal/simulators"
+)
+
+// T-SIM-02.1 and T-SIM-05.5 in a real sandbox network: the sign in with Google of the project reaches the login
+// provider simulator and a bucket of Amazon S3 reaches the local storage, both through the simulators container, with
+// the services declared the way the cascade declares them.
+func TestSIM02_05_ProviderAndStorageAreReachedThroughTheSimulators(t *testing.T) {
+	const ip = "10.77.202.2"
+	curl := startForwardSandbox(t, ip)
+	var body string
+	var err error
+	for i := 0; i < 30; i++ { // the Java servers take a while to start
+		if body, err = curl("https://accounts.google.com/.well-known/openid-configuration"); err == nil &&
+			strings.Contains(body, "authorization_endpoint") {
+			break
+		}
+		time.Sleep(2 * time.Second)
+	}
+	require.NoError(t, err, body)
+	assert.Contains(t, body, "authorization_endpoint", "the login provider answers as Google")
+
+	url := "https://" + sandbox.S3Bucket + ".s3.amazonaws.com/hello.txt"
+	var out string
+	for i := 0; i < 30; i++ {
+		if out, err = curl("-X", "PUT", "-d", "hola s3", "-w", "%{http_code}", "-o", "/dev/null", url); err == nil &&
+			out == "200" {
+			break
+		}
+		time.Sleep(2 * time.Second)
+	}
+	require.NoError(t, err, out)
+	assert.Equal(t, "200", out)
+	body, err = curl(url)
+	require.NoError(t, err, body)
+	assert.Equal(t, "hola s3", body, "the object is read back from the local storage")
+}
+
+// startForwardSandbox starts the simulators, the login provider and the storage in an internal network and returns
+// a function that runs curl inside that network, trusting the CA of the project and resolving through the simulators.
+func startForwardSandbox(t *testing.T, ip string) func(args ...string) (string, error) {
+	t.Helper()
+	const network = "bunji-sim-fwd"
+	image := "bunji-sim:itest-fwd"
+	bin := buildSim(t)
+	require.NoError(t, sandbox.EnsureSimulatorsImage(t.Context(), sandbox.ExecCommander{}, image,
+		func() (string, error) { return bin, nil }))
+	t.Cleanup(func() { _ = exec.Command("docker", "rmi", "-f", image).Run() })
+	dir := t.TempDir()
+	require.NoError(t, simulators.NewStage(nil).Run(t.Context(), pipeline.StageEnv{Dir: dir}))
+	require.NoError(t, os.Chmod(dir, 0o777))
+
+	_ = exec.Command("docker", "network", "rm", network).Run()
+	docker(t, "network", "create", "--internal", "--subnet", "10.77.202.0/24", network)
+	t.Cleanup(func() { _ = exec.Command("docker", "network", "rm", network).Run() })
+	run := func(args ...string) {
+		id := docker(t, append([]string{"run", "-d", "--rm", "--network", network}, args...)...)
+		t.Cleanup(func() { _ = exec.Command("docker", "rm", "-f", id).Run() })
+	}
+	run("--ip", ip, "-v", dir+":/sim", "-e", "BUNJI_SIM_PROXY_IP="+ip, image)
+	oidc, s3 := sandbox.OIDCSimulator(), sandbox.S3Storage()
+	run("--network-alias", "oidc", "-e", "JSON_CONFIG="+oidc.Env["JSON_CONFIG"], oidc.Image)
+	run("--network-alias", "s3", "-e", "COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS="+sandbox.S3Bucket, s3.Image)
+
+	curl := func(args ...string) (string, error) {
+		a := append([]string{"run", "--rm", "--network", network, "--dns", ip,
+			"-v", filepath.Join(dir, "trust") + ":/etc/bunji:ro", "curlimages/curl:8.11.1", "-s", "--max-time", "10",
+			"--cacert", "/etc/bunji/ca.pem"}, args...)
+		out, err := exec.Command("docker", a...).CombinedOutput()
+		return string(out), err
+	}
+	return curl
 }
 ```
 

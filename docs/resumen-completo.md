@@ -290,9 +290,9 @@ modelo y la réplica sirve el banner, el widget y un agente que responde "¿cóm
 | f-rs | existe | Vite React + Spring Boot |
 | f-split | existe | frontend y backend separados |
 | f-unk | existe | Sinatra (Ruby), stack desconocido |
-| F-OAU | **falta** | login OAuth (A de SIM-02, REP-09) |
-| F-2FA | **falta** | segundo factor (A de SIM-04) |
-| F-EXT | **falta** | integraciones externas (SIM-05, REP-07.2) |
+| F-OAU | existe (`f-oau/configurable`, `f-oau/fixed`) | login OAuth en sus dos variantes (A de SIM-02, REP-09); sus A necesitan Docker y Railpack |
+| F-2FA | existe | correo, SMS (Twilio) y TOTP (A de SIM-04); sus A necesitan Docker y Railpack |
+| F-EXT | existe | pago (Stripe), mapa (Google Maps) y un host sin simulador (SIM-05, REP-07.2); sus A necesitan Docker y Railpack |
 | F-NOS | **falta** | proyecto sin simulador |
 | F-SUB | **falta** | submódulos |
 | F-PRV | **falta** | proyecto privado |
@@ -362,7 +362,7 @@ modelo y la réplica sirve el banner, el widget y un agente que responde "¿cóm
 2. ~~**Etapa `simulators` y contenedor del proxy**~~ **Hecho (2026-12-17):** `cmd/bunji-sim` (tercer ejecutable), imagen
    `bunji-sim:<versión>` construida con `EnsureSimulatorsImage`, etapa `simulators` antes de `execution` y CA montada en cada
    componente. La I con Docker real pasa. La cascada ya declara `oidc` y `s3` (se leen del `.env.example`) y su I con Docker real pasa.
-   **Falta** F-EXT/F-OAU/F-2FA y una corrida con una app real. Detalle en `docs/bitacora/simulators.md`.
+   **Falta** una corrida con una app real (los fixtures F-OAU, F-2FA y F-EXT ya existen). Detalle en `docs/bitacora/simulators.md`.
 3. **Comando `bunji init`** (único stub que queda): la spec no define su comportamiento y implementarlo exige cambiar `TestNotImplementedCommands`; espera decisión del dueño.
 4. ~~**`schemas/generate.schema.json`**~~ **Hecho (2026-12-17)**, con prueba de las cinco formas de salida.
 5. **Emisor de tokens del login simulado:** el `iss` es `http://<host>/default`; una app que lo valide contra
@@ -374,7 +374,7 @@ modelo y la réplica sirve el banner, el widget y un agente que responde "¿cóm
 10. **Extracción de rutas de Ruby** (BL-004: gramática fuera del stack).
 
 ### C. Fixtures que faltan
-F-OAU, F-2FA, F-EXT, F-NOS, F-SUB, F-PRV (F-INJ ya existe).
+F-NOS, F-SUB, F-PRV (F-INJ, F-OAU, F-2FA y F-EXT ya existen).
 
 ### D. Decisiones del dueño
 - **BL-003:** ¿ampliar D-01, mover el `go:embed` de `i18n` a `internal/i18n`, o mantener los textos duplicados?
@@ -405,7 +405,7 @@ generadas y regresión, LLM propio y pequeño, formato portable `.camti`, report
 
 1. Cablear `generate` en `main` (LLM, reparador, aislamiento, sintéticos, barrido) y la etapa/contenedor de simuladores; `init`.
 2. En una máquina con Docker y red normal: correr todas las I/A (lista A.1–A.4) y arreglar lo que salga.
-3. Crear los fixtures que faltan (F-OAU, F-2FA, F-EXT, F-NOS, F-SUB, F-PRV) y sus pruebas A.
+3. Crear los fixtures que faltan (F-NOS, F-SUB, F-PRV) y correr las pruebas A de los que ya existen.
 4. Con la API key: pruebas E y H10 (A.5, A.7, E).
 5. Actualizar `estado-del-proyecto.md` y `plan-de-implementacion.md`; cerrar bitácora de H10.
 

@@ -184,3 +184,19 @@ func TestSIM_LoginAndStorageAreReadFromEnvExample(t *testing.T) {
 	assert.False(t, none.Login)
 	assert.False(t, none.Storage)
 }
+
+// TestSIM_FixturesDeclareTheirIntegrations: F-OAU (both variants) reports a login provider and the other fixtures of
+// the simulators are detected as Node projects with the start command of their package.
+func TestSIM_FixturesDeclareTheirIntegrations(t *testing.T) {
+	for _, name := range []string{"f-oau/configurable", "f-oau/fixed"} {
+		rep := detect(t, fixture(name))
+		assert.True(t, rep.Login, name)
+		assert.False(t, rep.Storage, name)
+	}
+	for _, name := range []string{"f-2fa", "f-ext"} {
+		rep := detect(t, fixture(name))
+		assert.False(t, rep.Login, name)
+		require.NotEmpty(t, rep.Components, name)
+		assert.Equal(t, "javascript", rep.Components[0].Language, name)
+	}
+}

@@ -1,0 +1,12 @@
+{
+  "name": "f-2fa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "F-2FA: login with a second step by email code, SMS or TOTP, for Bunji tests",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": "22"
+  }
+}
