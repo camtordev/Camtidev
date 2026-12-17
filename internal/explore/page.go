@@ -134,6 +134,9 @@ func (e Element) isControl() bool {
 	return false
 }
 
+// isLoose reports an element that belongs to no <form>.
+func (e Element) isLoose() bool { return e.Form == "" }
+
 // isClickable reports an element whose click may open a state of the same page: a dialog, a menu,
 // a dropdown or a tab. Links, submit buttons and form controls are excluded: they navigate, send or
 // take values, and have their own paths.

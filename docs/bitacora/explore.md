@@ -180,8 +180,9 @@ forma determinista. Se construye con Railpack.
 
 - **Qué formulario:** un botón de envío con formulario (`Element.Form`) y al menos un control con
   `name`. No se sondean el login (tiene contraseña), los formularios cuyo botón es destructivo
-  (HU-EXP-04) ni los de cierre de sesión. Casillas, radios y archivos se dejan como están. Los
-  controles sueltos sin `<form>` no se sondean (pendiente).
+  (HU-EXP-04) ni los de cierre de sesión. Casillas, radios y archivos se dejan como están. Un botón
+  sin `<form>` cuenta como el envío de los controles de la página que tampoco tienen `<form>` (formularios escritos con
+  script); prueba U `TestEXP03_LooseControlsAreProbed`, que falla sin el cambio.
 - **Cuatro envíos (CA-EXP-03.1):** vacío; inválidos por tipo (`email` sin `@`, `number` con letras,
   fecha imposible, URL sin forma); límite (`maxlength`+1, `max`+1, `min`−1, `minlength`−1; en un
   campo de correo, una dirección que la app ya muestra, que prueba `unique`); válidos (HU-EXP-07).

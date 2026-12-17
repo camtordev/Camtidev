@@ -1,7 +1,7 @@
 # Bunji — código completo del repositorio
 
 Volcado de cada archivo versionado (código, pruebas, esquemas, catálogos, widget y fixtures). Generado con `git ls-files`.
-Fecha: 2026-12-17. Archivos incluidos: 790. Líneas: 73415.
+Fecha: 2026-12-17. Archivos incluidos: 790. Líneas: 73420.
 
 Excluidos a propósito: `docs/` (ya es markdown), `.claude/` (skills de las herramientas), `go.sum` (hash de dependencias) y
 `internal/replica/assets/widget.js` / `widget.css` (bundle minificado generado con `go generate ./web/widget/...` desde `web/widget/src`).
@@ -33170,7 +33170,8 @@ func (f form) key() string { return f.role + "\x1f" + f.route + "\x1f" + f.submi
 
 // collectForms records the forms of a page state for the probe phase. A login form, a form whose
 // submit is destructive or ends the session, and a form without fields are left alone: destructive
-// actions have their own handling (HU-EXP-04).
+// actions have their own handling (HU-EXP-04). A button outside any <form> counts as the submit of the
+// controls of the page that are outside any <form> too, the way a script-driven form is written.
 func (r *run) collectForms(role string, it item, state string, page Page) {
 	if page.hasPassword() {
 		return
@@ -33180,7 +33181,7 @@ func (r *run) collectForms(role string, it item, state string, page Page) {
 		k := [2]string{e.Role, e.Name}
 		ord := ordinals[k]
 		ordinals[k] = ord + 1
-		if !e.isSubmit() || e.Form == "" || logoutName.MatchString(e.Name) {
+		if !e.isSubmit() || e.isLoose() && e.Tag != "button" || logoutName.MatchString(e.Name) {
 			continue
 		}
 		act := r.rec.action(model.ElementID(state, e.Role, e.Name, ord), e)
@@ -33201,7 +33202,8 @@ func (r *run) collectForms(role string, it item, state string, page Page) {
 }
 
 // formFields returns the controls of the form with selector sel that a probe can fill: checkboxes,
-// radio buttons and file inputs are left as they are.
+// radio buttons and file inputs are left as they are. With an empty sel it returns the controls that are outside
+// any form.
 func formFields(elements []Element, sel string) []Element {
 	var out []Element
 	for _, e := range elements {
@@ -33690,6 +33692,9 @@ func (e Element) isControl() bool {
 	}
 	return false
 }
+
+// isLoose reports an element that belongs to no <form>.
+func (e Element) isLoose() bool { return e.Form == "" }
 
 // isClickable reports an element whose click may open a state of the same page: a dialog, a menu,
 // a dropdown or a tab. Links, submit buttons and form controls are excluded: they navigate, send or

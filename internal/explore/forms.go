@@ -24,7 +24,8 @@ func (f form) key() string { return f.role + "\x1f" + f.route + "\x1f" + f.submi
 
 // collectForms records the forms of a page state for the probe phase. A login form, a form whose
 // submit is destructive or ends the session, and a form without fields are left alone: destructive
-// actions have their own handling (HU-EXP-04).
+// actions have their own handling (HU-EXP-04). A button outside any <form> counts as the submit of the
+// controls of the page that are outside any <form> too, the way a script-driven form is written.
 func (r *run) collectForms(role string, it item, state string, page Page) {
 	if page.hasPassword() {
 		return
@@ -34,7 +35,7 @@ func (r *run) collectForms(role string, it item, state string, page Page) {
 		k := [2]string{e.Role, e.Name}
 		ord := ordinals[k]
 		ordinals[k] = ord + 1
-		if !e.isSubmit() || e.Form == "" || logoutName.MatchString(e.Name) {
+		if !e.isSubmit() || e.isLoose() && e.Tag != "button" || logoutName.MatchString(e.Name) {
 			continue
 		}
 		act := r.rec.action(model.ElementID(state, e.Role, e.Name, ord), e)
@@ -55,7 +56,8 @@ func (r *run) collectForms(role string, it item, state string, page Page) {
 }
 
 // formFields returns the controls of the form with selector sel that a probe can fill: checkboxes,
-// radio buttons and file inputs are left as they are.
+// radio buttons and file inputs are left as they are. With an empty sel it returns the controls that are outside
+// any form.
 func formFields(elements []Element, sel string) []Element {
 	var out []Element
 	for _, e := range elements {
