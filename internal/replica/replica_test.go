@@ -184,9 +184,10 @@ func TestAGE_AskStreamsEvents(t *testing.T) {
 		}
 	}
 	assert.Equal(t, []string{"status", "answer"}, types)
-	require.Len(t, e.agent.asked, 1)
-	assert.Equal(t, "/customers", e.agent.asked[0].Path)
-	assert.Equal(t, "Correo", e.agent.asked[0].Selection.Name)
+	asked := e.agent.questions()
+	require.Len(t, asked, 1)
+	assert.Equal(t, "/customers", asked[0].Path)
+	assert.Equal(t, "Correo", asked[0].Selection.Name)
 
 	bad, err := c.Post(e.server.URL+replica.AskPath, "application/json", strings.NewReader(`{`))
 	require.NoError(t, err)

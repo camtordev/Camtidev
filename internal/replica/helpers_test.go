@@ -47,6 +47,13 @@ func (a *stubAgent) Track(p agent.Position) agent.Progress {
 	return agent.Progress{Status: agent.ProgressOnTrack, Index: p.Index}
 }
 
+// questions returns a copy of the questions asked so far, safe to read while handlers still run.
+func (a *stubAgent) questions() []agent.Question {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return append([]agent.Question(nil), a.asked...)
+}
+
 func (a *stubAgent) Ask(_ context.Context, q agent.Question, emit agent.Emit) error {
 	a.mu.Lock()
 	a.asked = append(a.asked, q)

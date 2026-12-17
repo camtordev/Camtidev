@@ -39,7 +39,7 @@ func TestAGE07_1_LimitStopsTheAgent(t *testing.T) {
 	third := e.ask(c, "¿y cómo lo borro?")
 	assert.Contains(t, third, `"kind":"limit"`)
 	assert.Contains(t, third, "límite de preguntas de esta sesión")
-	assert.Len(t, e.agent.asked, 2)
+	assert.Len(t, e.agent.questions(), 2)
 	other := e.session()
 	assert.NotContains(t, e.ask(other, "¿cómo creo un cliente?"), `"kind":"limit"`, "the limit is per session")
 	assert.Contains(t, e.ask(c, "how do I delete it?"), "question limit of this session",
@@ -82,8 +82,9 @@ func TestAGE09_QuestionsCarryTheSession(t *testing.T) {
 		strings.NewReader(`{"text":"hola","path":"/","Session":"robada","session":"robada"}`))
 	require.NoError(t, err)
 	_ = resp.Body.Close()
-	require.Len(t, e.agent.asked, 2)
-	assert.NotEmpty(t, e.agent.asked[0].Session)
-	assert.NotEqual(t, e.agent.asked[0].Session, e.agent.asked[1].Session)
-	assert.NotEqual(t, "robada", e.agent.asked[1].Session)
+	require.Eventually(t, func() bool { return len(e.agent.questions()) == 2 }, 5*time.Second, 5*time.Millisecond)
+	asked := e.agent.questions()
+	assert.NotEmpty(t, asked[0].Session)
+	assert.NotEqual(t, asked[0].Session, asked[1].Session)
+	assert.NotEqual(t, "robada", asked[1].Session)
 }
