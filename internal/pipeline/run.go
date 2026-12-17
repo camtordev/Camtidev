@@ -37,7 +37,7 @@ func (o *Orchestrator) runStage(ctx context.Context, t *tracker, i int, s Stage)
 		err = fmt.Errorf("stage %q not started: %w", s.Name(), err)
 		return errors.Join(err, t.failed(i, err))
 	}
-	if o.ws.isComplete(ctx, s, inputs) {
+	if r, ok := s.(Refresher); (!ok || !r.Refresh()) && o.ws.isComplete(ctx, s, inputs) {
 		o.logger.InfoContext(ctx, "stage skipped: valid artifacts found", "stage", s.Name())
 		if _, ok := s.(Reviver); ok {
 			t.revivable = append(t.revivable, i)

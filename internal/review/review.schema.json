@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bunji.dev/schemas/review.schema.json",
+  "title": "Bunji review decisions (.bunji/review.yml)",
+  "description": "Decisions of the dev on what the client sees, written by bunji review --write (HU-REV-05).",
+  "type": "object",
+  "required": [
+    "version"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "screens": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^scr_[0-9a-f]{12}$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/screen"
+      }
+    },
+    "fields": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^fld_[0-9a-f]{12}$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/texts_only"
+      }
+    },
+    "flows": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^flw_[0-9a-f]{12}$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/texts_only"
+      }
+    },
+    "actions": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^act_[0-9a-f]{12}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "accepted": {
+      "description": "IDs of pending items the dev reviewed and accepts as they are.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    }
+  },
+  "$defs": {
+    "screen": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "visibility": {
+          "enum": [
+            "visible",
+            "warning",
+            "in_development",
+            "hidden"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "texts": {
+          "$ref": "#/$defs/texts"
+        }
+      }
+    },
+    "texts_only": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "texts"
+      ],
+      "properties": {
+        "texts": {
+          "$ref": "#/$defs/texts"
+        }
+      }
+    },
+    "texts": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "goal": {
+            "type": "string",
+            "minLength": 1
+          },
+          "edited_against": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          }
+        }
+      }
+    }
+  }
+}

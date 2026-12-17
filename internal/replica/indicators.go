@@ -29,6 +29,9 @@ type integrationNotice struct {
 	Message string `json:"message"`
 }
 
+// noteKind is the notice of a visible screen that carries a message of the dev (HU-REV-04).
+const noteKind = "note"
+
 // widgetTexts are the keys of the texts the widget shows, sent translated with every page.
 func widgetTexts() []string {
 	return []string{"widget.close", "widget.done", "widget.error", "widget.minimize", "widget.next",
@@ -51,6 +54,10 @@ func (s *Server) pageConfig(path string) pageConfig {
 		case model.VisibilityInDevelopment:
 			cfg.Notice = &screenNotice{Kind: string(scr.Visibility), Label: tr.T(lang, "replica.screen.in_development"),
 				Message: scr.DevMessage[lang]}
+		default:
+			if msg := scr.DevMessage[lang]; msg != "" {
+				cfg.Notice = &screenNotice{Kind: noteKind, Label: tr.T(lang, "replica.screen.note"), Message: msg}
+			}
 		}
 	}
 	for _, in := range s.opts.Model.Integrations {

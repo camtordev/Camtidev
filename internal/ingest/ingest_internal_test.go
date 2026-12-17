@@ -128,3 +128,13 @@ func TestING03_DirtyStateKey(t *testing.T) {
 		assert.NotEmpty(t, one.DirtyHash)
 	})
 }
+
+// Editing only the review decisions keeps the key: the review stage rereads them (HU-REG-03).
+func TestING03_ReviewFileDoesNotChangeKey(t *testing.T) {
+	clean := withKey(baseIdentity(), nil)
+	review := withKey(baseIdentity(), []change{{path: ReviewFile, sum: "decisions-1"}})
+	both := withKey(baseIdentity(), []change{{path: ReviewFile, sum: "d"}, {path: "app.php", sum: "content-1"}})
+	code := withKey(baseIdentity(), []change{{path: "app.php", sum: "content-1"}})
+	assert.Equal(t, clean.Key, review.Key)
+	assert.Equal(t, code.Key, both.Key)
+}

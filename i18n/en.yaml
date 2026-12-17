@@ -89,3 +89,14 @@ cli.question.command: "Which command starts the component %[2]s?"
 cli.question.build_variable: "The build or start of %[2]s failed. Which Railpack variables does it need? One per line (NAME=value), or none."
 cli.question.service: "The variable %[1]s points to a local service that no dependency declares. Answer in YAML (image, port, url) or none."
 cli.question.choice: "%[1]s failed. How should I go on? (%[3]s)"
+cli.error.review_invalid: "invalid decisions file: %s"
+cli.review.header: "Pending review: %d (undecided: %d)"
+cli.review.written: "Decisions saved to %s. Run bunji generate to publish them."
+cli.review.not_written: "Nothing was written: add --write to save the decisions."
+cli.flag.review_hide: hides the screen with that ID
+cli.flag.review_show: shows the screen with that ID
+cli.flag.review_status: "visibility of a screen: <id>=visible|warning|in_development|hidden"
+cli.flag.review_message: "own message on a screen or action: <id>=<text>"
+cli.flag.review_text: "edited text: <id>.<lang>.<description|goal>=<text>"
+cli.flag.review_accept: marks a pending item as reviewed (ID of the item)
+cli.flag.review_write: writes .bunji/review.yml with the decisions

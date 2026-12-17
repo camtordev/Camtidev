@@ -1,0 +1,5 @@
+[
+  {"id": "T-REV-01.1", "ca": "CA-REV-01.1", "tipo": "U", "resultado": "pasa", "duracion_ms": 40, "evidencia": "internal/review TestREV01_1_VisibilityReachesThePublishedModel: in_development queda en el modelo publicado. También internal/cli TestREV_ReviewStagePublishes (etapa review)."},
+  {"id": "T-REV-01.2", "ca": "CA-REV-01.2", "tipo": "I", "resultado": "no ejecutada", "duracion_ms": 0, "evidencia": "Requiere generar F-INC con Railpack; la construcción no corre en la sesión (BL-005). Cubierto en U: internal/review TestREV01_2_ErrorScreenHiddenByDefault (pantalla tech_status error sin decisión → oculta y en blocked.json)."},
+  {"id": "T-REV-01.3", "ca": "CA-REV-01.3", "tipo": "A", "resultado": "no ejecutada", "duracion_ms": 0, "evidencia": "La variante A con F-LAR no corre (BL-001, BL-005). Cubierto por partes: internal/review TestREV01_3_HiddenScreenIsPruned (la pantalla oculta y todo lo que la toca sale del modelo publicado, así el agente no puede citarla); internal/replica TestREV01_3_BlockedRouteIsNotShown (la ruta de blocked.json responde 404 'no disponible'); internal/agent TestAGE04_1_HiddenScreenIsNotAValidReference (ya existía)."}
+]

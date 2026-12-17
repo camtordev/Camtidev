@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://bunji.dev/schemas/model/model.schema.json",
   "title": "Bunji system model",
-  "description": "Whole system model, or one collection file through #/properties/<collection>. Schema version 1.0.0.",
+  "description": "Whole system model, or one collection file through #/properties/<collection>. Schema version 1.1.0.",
   "type": "object",
   "required": [
     "schema_version",
@@ -426,6 +426,16 @@
             "type": "string"
           }
         },
+        "descriptions": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
         "rules": {
           "type": "array",
           "items": {
@@ -536,6 +546,16 @@
             "ok",
             "error"
           ]
+        },
+        "dev_message": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
         },
         "facts": {
           "type": "array",

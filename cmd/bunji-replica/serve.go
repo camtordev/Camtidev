@@ -40,6 +40,10 @@ func serve(ctx context.Context, opts serveOptions, tr *i18n.Catalog, e env, logg
 	if err != nil {
 		return err
 	}
+	blocked, err := model.ReadBlocked(ctx, opts.model)
+	if err != nil {
+		return err
+	}
 	access, err := replica.OpenAccess(ctx, cfg.StateDB, nil)
 	if err != nil {
 		return err
@@ -53,7 +57,8 @@ func serve(ctx context.Context, opts serveOptions, tr *i18n.Catalog, e env, logg
 	if ba := cfg.Access.BasicAuth; ba != nil {
 		password, _ = e.lookup(ba.PasswordEnv)
 	}
-	srv, err := replica.New(ctx, replica.Options{Upstream: up, Config: cfg, Model: m, Password: password},
+	srv, err := replica.New(ctx, replica.Options{Upstream: up, Config: cfg, Model: m, Blocked: blocked,
+		Password: password},
 		replica.Deps{Agent: ag, Access: access, Translator: tr, Logger: logger})
 	if err != nil {
 		return err

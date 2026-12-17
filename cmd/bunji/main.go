@@ -65,6 +65,7 @@ func run(args []string, stdout, stderr io.Writer) cli.ExitCode {
 		CheckLLM:    cli.LLMCheck(llm.Deps{}),
 		Status:      cli.WorkspaceStatus{CacheDir: os.UserCacheDir},
 		Cost:        cli.WorkspaceCost{CacheDir: os.UserCacheDir},
+		Review:      cli.WorkspaceReview{CacheDir: os.UserCacheDir},
 		Interactive: isTerminal(stderr),
 	})
 	return app.Run(ctx, args)

@@ -107,8 +107,10 @@ type Field struct {
 	DataType string   `json:"data_type,omitempty"`
 	Required bool     `json:"required"`
 	Options  []string `json:"options,omitempty"`
-	Rules    []string `json:"rules,omitempty"`
-	Facts    []string `json:"facts,omitempty"`
+	// Descriptions are the descriptions per language code, written by the review (HU-REV-02).
+	Descriptions map[string]string `json:"descriptions,omitempty"`
+	Rules        []string          `json:"rules,omitempty"`
+	Facts        []string          `json:"facts,omitempty"`
 }
 
 // Rule is a validation rule of a field; its natural key is field, kind and parameters.
@@ -129,7 +131,9 @@ type Action struct {
 	Kind        ActionKind `json:"kind"`
 	Destructive bool       `json:"destructive"`
 	TechStatus  TechStatus `json:"tech_status"`
-	Facts       []string   `json:"facts,omitempty"`
+	// DevMessage is the message of the dev per language code, written by the review (HU-REV-04).
+	DevMessage map[string]string `json:"dev_message,omitempty"`
+	Facts      []string          `json:"facts,omitempty"`
 }
 
 // Transition is the move between two states caused by an action for a role; its natural key is

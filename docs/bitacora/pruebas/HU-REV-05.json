@@ -1,0 +1,4 @@
+[
+  {"id": "T-REV-05.1", "ca": "CA-REV-05.1", "tipo": "U", "resultado": "pasa", "duracion_ms": 30, "evidencia": "internal/review TestREV05_1_ThreeDecisionsFile: tres decisiones, archivo válido contra schemas/review.schema.json. internal/cli TestREV05_ReviewCommandWritesOnlyWithWrite: bunji review escribe .bunji/review.yml solo con --write."},
+  {"id": "T-REV-05.2", "ca": "CA-REV-05.2", "tipo": "U", "resultado": "pasa", "duracion_ms": 170, "evidencia": "internal/review TestREV05_2_ApplyIsDeterministic: aplicar dos veces da modelos publicados idénticos byte a byte."}
+]

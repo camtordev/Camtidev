@@ -19,7 +19,7 @@ func TestRun(t *testing.T) {
 	}{
 		{"T-CLI-05.1 help lists the commands", []string{"--help"}, cli.ExitOK, "generate"},
 		{"T-CLI-05.2-U usage error", []string{"--nope"}, cli.ExitUsage, "--nope"},
-		{"T-CLI-06.1 english error", []string{"--lang", "en", "review"}, cli.ExitUsage, "not implemented yet"},
+		{"T-CLI-06.1 english error", []string{"--lang", "en", "init"}, cli.ExitUsage, "not implemented yet"},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {

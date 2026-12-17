@@ -50,6 +50,14 @@ type Reviver interface {
 	Revive(ctx context.Context, env StageEnv) error
 }
 
+// Refresher is implemented by a stage that also reads a file the dev edits outside the pipeline, such as
+// the review decisions (HU-REG-03). When Refresh is true the stage runs on every run instead of being reused;
+// the stages after it are still reused when its outputs did not change.
+type Refresher interface {
+	// Refresh reports whether the stage must run even with valid artifacts.
+	Refresh() bool
+}
+
 // EventSink receives orchestrator events, for example to print progress in the CLI (CA-CLI-05.4).
 type EventSink interface {
 	// Emit receives one event. It is called synchronously, in order, from the goroutine running the pipeline.

@@ -7,7 +7,7 @@ import (
 
 // SchemaVersion is the semantic version of the model schema written by this package. A minor
 // change only adds optional fields; a major one breaks compatibility (CA-MOD-01.3).
-const SchemaVersion = "1.0.0"
+const SchemaVersion = "1.1.0"
 
 // Sentinel errors of the package. Callers match them with errors.Is.
 var (

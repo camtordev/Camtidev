@@ -75,6 +75,8 @@ type Deps struct {
 	Status StatusSource
 	// Cost is the source of the cost command; nil means no usage is recorded.
 	Cost CostSource
+	// Review is the source of the review command; nil means no run is recorded.
+	Review ReviewSource
 	// AdaptersDir is the folder of the adapters the user added; empty means none.
 	AdaptersDir string
 	// Generator runs the generate command; nil leaves generate as a "not implemented" stub.

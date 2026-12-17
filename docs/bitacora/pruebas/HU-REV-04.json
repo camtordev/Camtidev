@@ -1,0 +1,3 @@
+[
+  {"id": "T-REV-04.1", "ca": "CA-REV-04.1", "tipo": "A", "resultado": "no ejecutada", "duracion_ms": 0, "evidencia": "La variante A con F-LAR no corre (BL-001, BL-005) y la respuesta real del agente requiere la key. Cubierto por partes: internal/review TestREV04_1_MessageOnScreenAndAction (mensaje en el modelo publicado); internal/replica TestREV04_1_MessageOnVisibleScreen ('el cálculo del total está en revisión' llega al aviso del widget); internal/agent TestAGE03_3_ScreenDescriptionIncludesDevEdits y TestREV04_1_ActionMessageReachesTheAgent (el mensaje va en los datos que recibe el modelo)."}
+]

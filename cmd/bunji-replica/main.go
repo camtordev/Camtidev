@@ -65,7 +65,7 @@ func serveCommand(tr *i18n.Catalog, e env, logger *slog.Logger) *cobra.Command {
 			return serve(cmd.Context(), opts, tr, e, logger)
 		},
 	}
-	cmd.Flags().StringVar(&opts.model, "model", "", "model directory (the model stage of generate)")
+	cmd.Flags().StringVar(&opts.model, "model", "", "published model directory (review/published of generate)")
 	cmd.Flags().StringVar(&opts.upstream, "upstream", "", "base URL of the running application")
 	cmd.Flags().StringVar(&opts.listen, "listen", "127.0.0.1:8080", "address to listen on")
 	cmd.Flags().StringVar(&opts.config, "config", "", "deployment configuration (replica.yml)")

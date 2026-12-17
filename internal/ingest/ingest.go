@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 )
 
@@ -168,10 +169,16 @@ func (g *GitIngestor) identify(ctx context.Context, repo git, src Source) (Ident
 	return withKey(id, changes), changes, nil
 }
 
+// ReviewFile is the decisions file of the review (HU-REV-05). Its changes do not change the key: the
+// review stage rereads it on every run, so editing a decision does not regenerate the system (HU-REG-03).
+const ReviewFile = ".bunji/review.yml"
+
 // withKey completes id with the hash of the uncommitted changes, the reproducible mark and the key:
 // any change makes the analysis not reproducible (CA-ING-03.3).
 func withKey(id Identity, changes []change) Identity {
-	id.DirtyHash = dirtyHash(changes)
+	id.DirtyHash = dirtyHash(slices.DeleteFunc(slices.Clone(changes), func(c change) bool {
+		return c.path == ReviewFile
+	}))
 	id.Reproducible = id.DirtyHash == ""
 	id.Key = Key(KeyParts{
 		RepoID: id.RepoID, SHA: id.SHA, ToolVersion: id.ToolVersion, ConfigHash: id.ConfigHash,

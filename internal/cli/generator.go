@@ -24,6 +24,7 @@ import (
 	"github.com/camtordev/bunji/internal/ingest"
 	"github.com/camtordev/bunji/internal/llm"
 	"github.com/camtordev/bunji/internal/pipeline"
+	"github.com/camtordev/bunji/internal/review"
 	"github.com/camtordev/bunji/internal/seed"
 	"github.com/camtordev/bunji/internal/telemetry"
 )
@@ -218,9 +219,19 @@ func (g *LocalGenerator) stages(req GenerateRequest, src ingest.Source, id inges
 			Exclude: req.Config.ExcludePaths, Limits: exploreLimits(req.Config.Explore),
 			Granularity: explore.Granularity(req.Config.Explore.Granularity), LLM: g.deps.LLM,
 			RouteFacts: routeFacts}),
-			modelStage{static: static, introspect: static})
+			modelStage{static: static, introspect: static},
+			reviewStage{decisions: decisionsPath(req), lang: req.Config.Language})
 	}
 	return stages, exec
+}
+
+// decisionsPath is the review.yml the dev edits: the one of the local repository, or the one of the copy
+// for a remote repository.
+func decisionsPath(req GenerateRequest) string {
+	if req.Path == "" {
+		return ""
+	}
+	return review.Path(req.Path)
 }
 
 // exploreLimits maps the explore section of config.yml; 0 keeps the defaults of the stage.

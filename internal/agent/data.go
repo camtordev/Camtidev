@@ -54,6 +54,8 @@ type elementData struct {
 	Role  string     `json:"role"`
 	Name  string     `json:"name"`
 	Field *fieldData `json:"field,omitempty"`
+	// DevMessage is the message of the dev on the action of the element (HU-REV-04).
+	DevMessage string `json:"dev_message,omitempty"`
 }
 
 type matchData struct {
@@ -76,11 +78,21 @@ func (a *Guide) dataFor(q Question) appData {
 		d.Screen.State = st.ID
 		for _, e := range a.graph.byState[st.ID] {
 			d.Screen.Elements = append(d.Screen.Elements, elementData{ID: e.ID, Role: e.AccessibleRole,
-				Name: e.AccessibleName})
+				Name: e.AccessibleName, DevMessage: a.actionMessage(e.ID)})
 		}
 		d.Selected = a.selected(scr, st, q.Selection)
 	}
 	return d
+}
+
+// actionMessage returns the message of the dev on the first action of an element, in model order.
+func (a *Guide) actionMessage(element string) string {
+	for _, act := range a.graph.m.Actions {
+		if act.Element == element && act.DevMessage[a.cfg.Lang] != "" {
+			return act.DevMessage[a.cfg.Lang]
+		}
+	}
+	return ""
 }
 
 func (a *Guide) screenData(s model.Screen) *screenData {

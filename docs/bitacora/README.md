@@ -17,8 +17,8 @@ que se hizo, cómo se verificó y qué quedó bloqueado.
 | H3 — Modelo del sistema | Hecho (MVP reducido) | HU-MOD-01 a 05 | U e I en verde; diferida T-MOD-05.2 (D-04) | — |
 | H4 — Análisis estático | Casi hecho | HU-ANA-01, 03 a 06 (02 va en H6) | U en verde; T-ANA-06.1 parcial | BL-004 |
 | H5 — Ejecución, datos y simuladores | Historias completas; I/A con Docker sin correr | HU-EJE-01 a 09; HU-DAT-01 a 05; HU-SIM-01 a 05 | Pasan las de F-CMP y F-INC; las de F-LAR y F-RS solo corren en CI (BL-001, BL-002); diferida T-DAT-04.2 (D-04) | — |
-| H6 — Análisis en ejecución y exploración | Exploración mínima hecha (MVP reducido) | HU-EXP-01, 05, 06, 09; T-DAT-04.2 | A en verde sobre f-demo y F-INC; variantes F-LAR/F-RS solo en CI (BL-001, BL-002); reanudación con `execution` reutilizada no relanza el sistema (abierto) | — |
-| H7 — Revisión y empaquetado | Pendiente | — | — | — |
+| H6 — Análisis en ejecución y exploración | Hecho | HU-EXP-01 a 09; HU-ANA-02; T-DAT-04.2 | U en verde; I con Chromium real en verde; A con Railpack sin correr en la sesión (BL-005); variantes F-LAR/F-RS sin correr (BL-001, BL-002); reanudación con `execution` reutilizada no relanza el sistema (abierto) | — |
+| H7 — Revisión y empaquetado | Revisión hecha; empaquetado pendiente | HU-REV-01 a 05 | U en verde; I/A de REV sin correr (BL-001, BL-005) | BL-005 |
 | H8 — Servidor de réplica y agente | Hecho (MVP reducido, una sesión compartida) | HU-REP-07, 08, 10; HU-AGE-01, 03, 04, 08, 10 | U, I y A en verde (E2E `TestReplicaFDemo`); diferida T-REP-07.2; pruebas E escritas, sin correr (falta la key) | BL-003 |
 | H9 — Regeneración | Pendiente | — | — | — |
 | H10 — Validación con proyectos reales | Pendiente | — | — | — |

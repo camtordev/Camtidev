@@ -43,6 +43,9 @@ type Options struct {
 	Config Config
 	// Model is the published model: screens with dev messages and integrations (HU-REP-07).
 	Model *model.Model
+	// Blocked are the routes of the screens hidden by the review, read from blocked.json of the published
+	// model; a GET to one of them gets the "not available" page (CA-REV-01.3).
+	Blocked []model.BlockedRoute
 	// Password is the basic authentication password, read by the caller from Config.Access.BasicAuth.PasswordEnv.
 	Password string
 }
@@ -100,9 +103,26 @@ func New(ctx context.Context, opts Options, deps Deps) (*Server, error) {
 	mux.HandleFunc("GET "+WidgetCSSPath, s.serveAsset("widget.css", "text/css; charset=utf-8"))
 	mux.HandleFunc("POST "+AskPath, s.ask)
 	mux.HandleFunc(PathPrefix, func(w http.ResponseWriter, r *http.Request) { http.NotFound(w, r) })
-	mux.Handle("/", s.proxy)
+	mux.Handle("/", s.blockHidden(pg, s.proxy))
 	s.handler = s.guard.wrap(mux)
 	return s, nil
+}
+
+// blockHidden answers 404 with the "not available" page for a GET of a blocked route and passes the rest.
+func (s *Server) blockHidden(pg pages, next http.Handler) http.Handler {
+	blocked := &model.Model{}
+	for _, b := range s.opts.Blocked {
+		blocked.Screens = append(blocked.Screens, model.Screen{Route: b.Route, Method: b.Method})
+	}
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet || r.Method == http.MethodHead {
+			if _, hit := agent.MatchScreen(blocked, r.URL.Path); hit {
+				pg.error(w, r, http.StatusNotFound, "replica.screen.unavailable")
+				return
+			}
+		}
+		next.ServeHTTP(w, r)
+	})
 }
 
 // Handler returns the HTTP handler of the replica.

@@ -63,6 +63,7 @@ type envOptions struct {
 	cfg      replica.Config
 	password string
 	model    *model.Model
+	blocked  []model.BlockedRoute
 	upstream http.Handler
 }
 
@@ -92,7 +93,8 @@ func newEnv(t *testing.T, o envOptions) *env {
 	answer := &agent.Answer{Kind: agent.KindUnknown, Text: "no"}
 	stub := &stubAgent{events: []agent.Event{{Type: agent.EventAnswer, Answer: answer}}}
 	upURL, _ := url.Parse(up.URL)
-	srv, err := replica.New(ctx, replica.Options{Upstream: upURL, Config: o.cfg, Model: o.model, Password: o.password},
+	srv, err := replica.New(ctx, replica.Options{Upstream: upURL, Config: o.cfg, Model: o.model, Blocked: o.blocked,
+		Password: o.password},
 		replica.Deps{Agent: stub, Access: acc, Translator: catalog, Clock: clock})
 	require.NoError(t, err)
 	ts := httptest.NewServer(srv.Handler())

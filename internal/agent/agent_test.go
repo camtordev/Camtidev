@@ -144,6 +144,23 @@ func TestAGE03_3_ScreenDescriptionIncludesDevEdits(t *testing.T) {
 	assert.Equal(t, "warning", screen["visibility"])
 }
 
+// T-REV-04.1 (agent side): the message of the dev on an action reaches the data of the agent.
+func TestREV04_1_ActionMessageReachesTheAgent(t *testing.T) {
+	m := modeltest.FLAR(t)
+	for i := range m.Actions {
+		m.Actions[i].DevMessage = map[string]string{"es": "Esta acción no envía correos en la demo."}
+	}
+	f := newFixture(t, m, "staff")
+	q := agent.Question{Text: "¿Qué hace el botón guardar?", Path: "/customers/create"}
+	req := f.reply(q, out{Kind: "explain"})
+	elements := appData(t, req)["current_screen"].(map[string]any)["elements"].([]any)
+	found := false
+	for _, e := range elements {
+		found = found || e.(map[string]any)["dev_message"] == "Esta acción no envía correos en la demo."
+	}
+	assert.True(t, found, "some element of the screen carries the message of its action")
+}
+
 func TestAGE04_1_ClaimWithoutReferenceIsReplacedByAbstention(t *testing.T) {
 	cases := []struct {
 		name   string

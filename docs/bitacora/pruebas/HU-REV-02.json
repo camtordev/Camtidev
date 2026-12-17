@@ -1,0 +1,5 @@
+[
+  {"id": "T-REV-02.1", "ca": "CA-REV-02.1", "tipo": "U", "resultado": "pasa", "duracion_ms": 30, "evidencia": "internal/review TestREV02_1_EditReplacesOneLanguage: descripción editada en es; en sin cambios. Extra: TestREV02_FieldAndFlowTexts (campos y flujos)."},
+  {"id": "T-REV-02.2", "ca": "CA-REV-02.2", "tipo": "I", "resultado": "diferida", "duracion_ms": 0, "evidencia": "Diferida a H9 (D-04). En U, TestREV02_EditMarkedWhenElementChanged comprueba que con la misma huella la edición no se marca."},
+  {"id": "T-REV-02.3", "ca": "CA-REV-02.3", "tipo": "I", "resultado": "diferida", "duracion_ms": 0, "evidencia": "Diferida a H9 (D-04). En U, TestREV02_EditMarkedWhenElementChanged: con otra huella la edición se conserva y aparece en pendientes (edit_needs_review)."}
+]
