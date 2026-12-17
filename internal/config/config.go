@@ -100,6 +100,8 @@ type Process struct {
 type Explore struct {
 	MaxStates      int `yaml:"max_states" json:"max_states"`
 	TimeoutMinutes int `yaml:"timeout_minutes" json:"timeout_minutes"`
+	// Granularity is "fine" or "coarse": which clicks give new states (HU-EXP-02); empty is fine.
+	Granularity string `yaml:"granularity" json:"granularity"`
 }
 
 // DefaultMaxRepoMB is the repository size limit when limits.max_repo_mb is absent.

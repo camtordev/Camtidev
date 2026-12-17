@@ -12,7 +12,11 @@
 // The browser is behind the Browser interface. The chrome subpackage drives Chromium with chromedp,
 // either in a container on the sandbox network (production) or from a local binary (tests). The
 // result is a model.Input, the entities and claims the model Builder reconciles, plus the evidence
-// files and a report with the coverage per role. States, modals, tabs, form probing, destructive
-// actions and the LLM (HU-EXP-02, 03, 04, 07, 08) are not part of the reduced MVP; a cap on states
-// and time still bounds the run.
+// files and a report with the coverage per role.
+//
+// Each page is also expanded (HU-EXP-02): the buttons that open a modal, a tab, a menu or a dropdown
+// are clicked once per role and state, and every view they open is a state of the screen with a
+// transition from the page. The granularity (fine or coarse) sets when two views are the same state.
+// Destructive actions and login forms are never clicked; the clicks left when a limit stops the run
+// are written to the frontier.
 package explore

@@ -21,6 +21,9 @@ const (
 	DefaultQuiet = 300 * time.Millisecond
 	// DefaultSettle bounds the wait for the network to become idle.
 	DefaultSettle = 5 * time.Second
+	// clickTimeout bounds the wait for an element to click: one that is not visible by then is
+	// skipped rather than waited for until the page timeout.
+	clickTimeout = 3 * time.Second
 )
 
 // Viewport of every tab, in CSS pixels.
@@ -134,6 +137,18 @@ func (t *tab) Submit(ctx context.Context, fills []explore.Fill, submit string) (
 	}
 	if err := chromedp.Do(lctx, chromedp.Click(chromedp.CSS(submit))); err != nil {
 		return explore.Page{}, fmt.Errorf("chrome: click %s: %w", submit, err)
+	}
+	return t.finish(ctx, m, explore.Page{})
+}
+
+// Click clicks the element found by selector and waits for the page (HU-EXP-02).
+func (t *tab) Click(ctx context.Context, selector string) (explore.Page, error) {
+	m := t.log.mark()
+	cctx, cancel := t.limit(ctx, clickTimeout)
+	err := chromedp.Do(cctx, chromedp.Click(chromedp.CSS(selector)))
+	cancel()
+	if err != nil {
+		return explore.Page{}, fmt.Errorf("chrome: click %s: %w", selector, err)
 	}
 	return t.finish(ctx, m, explore.Page{})
 }

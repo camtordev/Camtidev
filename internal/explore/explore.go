@@ -49,6 +49,9 @@ type Tab interface {
 	Visit(ctx context.Context, url string) (Page, error)
 	// Submit writes each value into its field and clicks the submit element.
 	Submit(ctx context.Context, fills []Fill, submit string) (Page, error)
+	// Click clicks the element found by selector and returns the page it ends on: the same page
+	// with a dialog, menu or tab open, or another page (HU-EXP-02).
+	Click(ctx context.Context, selector string) (Page, error)
 	// Close closes the tab and its browser context.
 	Close(ctx context.Context) error
 }
@@ -82,6 +85,19 @@ type Limits struct {
 	Timeout time.Duration
 }
 
+// Granularity says when a click that changes a page is a new state (HU-EXP-02).
+type Granularity string
+
+// Granularities of the states found by clicks.
+const (
+	// GranularityFine records a new state for every distinct accessibility structure, names of the
+	// controls included; it is the default.
+	GranularityFine Granularity = "fine"
+	// GranularityCoarse records a new state only when the roles of the structure change, so two
+	// tabs with the same kind of controls are one state.
+	GranularityCoarse Granularity = "coarse"
+)
+
 // Input is one exploration.
 type Input struct {
 	// AnalysisKey is the key of the analysis.
@@ -99,6 +115,8 @@ type Input struct {
 	LoginPath string
 	// Limits bound the run.
 	Limits Limits
+	// Granularity decides which clicks give new states; empty means GranularityFine.
+	Granularity Granularity
 }
 
 // Deps are the dependencies of New.

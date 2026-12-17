@@ -1,0 +1,6 @@
+[
+  {"id": "T-EXP-02.1", "ca": "CA-EXP-02.1", "tipo": "A", "resultado": "sin correr", "duracion_ms": 0, "evidencia": "TestEXP02_1_PanelModalAndTabs escrita sobre F-DEMO; no corre en la sesión del 2026-12-17: Railpack no puede bajar su frontend de ghcr.io (BL-005). U extra: TestEXP02_ClickOpensStatesOfThePage (modal, 2 pestañas y menú del panel)."},
+  {"id": "T-EXP-02.2", "ca": "CA-EXP-02.2", "tipo": "A", "resultado": "sin correr", "duracion_ms": 0, "evidencia": "TestEXP02_2_DetailsAreOneState escrita sobre F-DEMO; sin correr (BL-005). U extra: la ruta /clientes/{id} es un solo estado en el sitio de prueba."},
+  {"id": "T-EXP-02.3", "ca": "CA-EXP-02.3", "tipo": "U", "resultado": "pasa", "duracion_ms": 10, "evidencia": "TestEXP02_3_GranularityChangesStateCount: fine 2 estados de pestaña, coarse 1; total de estados con coarse = fine - 1."},
+  {"id": "T-EXP-02.4", "ca": "CA-EXP-02.4", "tipo": "A", "resultado": "sin correr", "duracion_ms": 0, "evidencia": "TestEXP02_4_EveryStateHasIncomingTransition escrita sobre F-DEMO; sin correr (BL-005). U: cada estado abierto por un clic tiene su transición desde la página (TestEXP02_ClickOpensStatesOfThePage)."}
+]

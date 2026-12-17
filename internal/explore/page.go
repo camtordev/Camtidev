@@ -1,6 +1,10 @@
 package explore
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/camtordev/bunji/internal/model"
+)
 
 // Page is what the browser saw after an action: the final address, the main response, the
 // interactive elements, the text, the screenshot and the technical failures.
@@ -13,6 +17,11 @@ type Page struct {
 	Title string `json:"title,omitempty"`
 	// Fingerprint is the hash of the structure of the accessibility tree, without data.
 	Fingerprint string `json:"fingerprint"`
+	// Coarse is the hash of the roles of the structure only, without the names of the controls;
+	// empty means the same as Fingerprint.
+	Coarse string `json:"coarse,omitempty"`
+	// Dialog is true when an open dialog (role dialog or alertdialog) is in the tree.
+	Dialog bool `json:"dialog,omitempty"`
 	// Elements are the interactive elements, in document order.
 	Elements []Element `json:"elements,omitempty"`
 	// Text are the text blocks of the document, hidden ones included. They are data only.
@@ -52,6 +61,9 @@ type Element struct {
 	Required bool `json:"required,omitempty"`
 	// MaxLength is the maxlength attribute; 0 when absent.
 	MaxLength int `json:"maxLength,omitempty"`
+	// Popup is the aria-haspopup value of the element ("dialog", "menu", "listbox", "true"...), or
+	// "dialog" for an element that opens a native dialog; empty when it opens nothing.
+	Popup string `json:"popup,omitempty"`
 	// Box is the position in CSS pixels; nil for an element without layout.
 	Box *Box `json:"box,omitempty"`
 }
@@ -106,6 +118,42 @@ func (e Element) isControl() bool {
 		return true
 	}
 	return false
+}
+
+// isClickable reports an element whose click may open a state of the same page: a dialog, a menu,
+// a dropdown or a tab. Links, submit buttons and form controls are excluded: they navigate, send or
+// take values, and have their own paths.
+//
+// A button without a type is a submit button for the browser, so a tab written as <button
+// role="tab"> counts by its role; a submit button outside any form submits nothing and counts too.
+func (e Element) isClickable() bool {
+	if e.isLink() || e.isControl() || e.Selector == "" {
+		return false
+	}
+	switch {
+	case e.Popup != "", e.Role == "tab", e.Role == "menuitem":
+		return true
+	case e.isSubmit():
+		return e.Form == "" && e.Tag == "button"
+	case e.Tag == "button":
+		return e.Type == "button"
+	}
+	return e.Role == "button" && e.Tag != "input"
+}
+
+// stateKind is the kind of the state a click on e leads to, given the page after the click.
+func stateKind(e Element, after Page) model.StateKind {
+	switch {
+	case e.Popup == "dialog" || after.Dialog:
+		return model.StateModal
+	case e.Role == "tab":
+		return model.StateTab
+	case e.Popup == "menu" || e.Role == "menuitem":
+		return model.StateMenu
+	case e.Popup != "":
+		return model.StateDropdown
+	}
+	return model.StatePage
 }
 
 // hasPassword reports a page with a password field: a login form.

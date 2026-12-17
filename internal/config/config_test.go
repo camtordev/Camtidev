@@ -112,6 +112,8 @@ func TestCLI04_OtherErrors(t *testing.T) {
 		{"yaml syntax", "version: 1\nllm: [\n", "", 2},
 		{"bad key variable", "version: 1\nllm:\n  provider: openai\n  model: m\n  api_key_env: sk-abc\n",
 			"llm.api_key_env", 5},
+		{"unknown granularity", "version: 1\nllm: {provider: openai, model: m}\nexplore:\n  granularity: medium\n",
+			"explore.granularity", 4},
 	}
 	for _, tc := range tests {
 		t.Run("CA-CLI-04.2 "+tc.name, func(t *testing.T) {

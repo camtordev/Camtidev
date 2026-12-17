@@ -1,0 +1,127 @@
+package explore
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/camtordev/bunji/internal/model"
+)
+
+// Frontier is a click left undone when a limit cut the run: the next run, or a run with higher
+// limits, starts from it (HU-EXP-02).
+type Frontier struct {
+	Role     string `json:"role"`
+	Route    string `json:"route"`
+	State    string `json:"state"`
+	Action   string `json:"action"`
+	Selector string `json:"selector"`
+}
+
+// expand clicks, one at a time, the elements of a page state that may open another state of the
+// same page: a dialog, a menu, a dropdown or a tab (HU-EXP-02). Each click starts from the page as
+// loaded; a click that changes the structure is a new state with a transition from the page state,
+// and a click that leads to another route is followed like a link. States opened by a click are not
+// expanded again, which bounds the depth to one click. It returns the routes to follow.
+func (r *run) expand(ctx context.Context, tab Tab, role string, it item, state string, page Page,
+	clicks []clickAction) ([]item, error) {
+	if r.expanded[role+"\x1f"+state] {
+		return nil, nil
+	}
+	r.expanded[role+"\x1f"+state] = true
+	var out []item
+	fresh := true
+	for i, c := range clicks {
+		if reason := r.limit(); reason != "" {
+			r.report.Stopped = reason
+			r.addFrontier(role, it.route, state, clicks[i:])
+			break
+		}
+		if !fresh {
+			if _, err := tab.Visit(ctx, r.base.String()+it.path); err != nil {
+				return out, fmt.Errorf("%w: reload %s: %w", ErrBrowser, it.path, err)
+			}
+			r.report.Visits++
+		}
+		after, err := tab.Click(ctx, c.element.Selector)
+		if err != nil {
+			r.c.deps.Logger.DebugContext(ctx, "click failed", "role", role, "route", it.route,
+				"selector", c.element.Selector, "error", err)
+			fresh = false
+			continue
+		}
+		next, changed := r.clicked(role, it.route, state, page, c, after)
+		out = append(out, next...)
+		fresh = !changed
+	}
+	return out, nil
+}
+
+// clicked records what a click did and reports whether the page changed. A click that ends on
+// another route is followed like a link; one that changes the structure is a new state.
+func (r *run) clicked(role, route, state string, page Page, c clickAction, after Page) ([]item, bool) {
+	if after.URL != "" && pattern(pathOf(after.URL)) != route {
+		reqs := r.rec.requests(role, c.action, after.Requests)
+		r.actionRequests(role, c.action, after, reqs)
+		t, ok := linkTarget(r.base, after.URL)
+		if !ok {
+			return nil, true
+		}
+		return r.follow(role, state, []linkAction{{action: c.action, target: t}}), true
+	}
+	fp, base := r.fingerprints(after, page, c.element)
+	if fp == base {
+		return nil, false
+	}
+	scr := r.rec.screen(route)
+	id, isNew := r.rec.addState(scr, stateKind(c.element, after), fp, after)
+	r.rec.claim(id, "observed_by:"+role, "true", screenshotEvidence(id))
+	reqs := r.rec.requests(role, c.action, after.Requests)
+	r.actionRequests(role, c.action, after, reqs)
+	if probs := after.problems(); len(probs) > 0 {
+		r.problems(role, route, id, after, reqs, r.mainEvidence(role, c.action, after, reqs))
+	}
+	t := model.Transition{From: state, Action: c.action, To: id, Role: r.rec.roles[role],
+		Result: model.ResultSuccess}
+	t.ID = model.TransitionID(t.From, t.Action, t.To, t.Role)
+	r.rec.transitions[t.ID] = t
+	if !isNew {
+		return nil, true
+	}
+	links, _ := r.rec.elementsOf(id, scr, after.Elements)
+	return r.follow(role, id, links), true
+}
+
+// fingerprints returns the fingerprints of the page after a click on e and of the page before it,
+// at the granularity of the run. A tab is a state of its own even when its panel has the same
+// structure as the page, the tab shown first included: the fine fingerprint adds the name of the
+// tab, the coarse one only the fact that a tab is shown, so with it all the tabs of a page are one
+// state.
+func (r *run) fingerprints(after, before Page, e Element) (string, string) {
+	fp, base := after.Fingerprint, before.Fingerprint
+	if r.in.Granularity == GranularityCoarse {
+		fp, base = coarse(after), coarse(before)
+	}
+	if e.Role != "tab" {
+		return fp, base
+	}
+	name := e.Name
+	if r.in.Granularity == GranularityCoarse {
+		name = ""
+	}
+	return sha256Hex([]byte(fp + "\x1ftab\x1f" + name)), base
+}
+
+func coarse(p Page) string {
+	if p.Coarse != "" {
+		return p.Coarse
+	}
+	return p.Fingerprint
+}
+
+// addFrontier records the clicks left undone.
+func (r *run) addFrontier(role, route, state string, clicks []clickAction) {
+	for _, c := range clicks {
+		r.report.Frontier = append(r.report.Frontier, Frontier{Role: role, Route: route, State: state,
+			Action: c.action, Selector: c.element.Selector})
+	}
+}

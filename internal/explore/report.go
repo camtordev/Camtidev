@@ -117,6 +117,8 @@ type Report struct {
 	// Stopped is StopMaxStates or StopTimeout when a limit cut the run, with the routes left.
 	Stopped string   `json:"stopped,omitempty"`
 	Pending []string `json:"pending,omitempty"`
+	// Frontier are the clicks left undone when a limit cut the run (HU-EXP-02).
+	Frontier []Frontier `json:"frontier,omitempty"`
 }
 
 // NetworkRecord is one request saved as evidence/network/<ID>.json.

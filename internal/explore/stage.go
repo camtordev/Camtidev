@@ -22,6 +22,8 @@ const (
 	StageName = "explore"
 	// ReportFile is the report: logins, routes, coverage, content and limits.
 	ReportFile = "report.json"
+	// FrontierFile lists the clicks left undone when a limit cut the run (HU-EXP-02).
+	FrontierFile = "frontier.json"
 	// InputFile is the model input: entities and claims for the model Builder.
 	InputFile = "model-input.json"
 	// EvidenceDir holds screenshots/<state ID>.png and network/<request ID>.json.
@@ -63,6 +65,8 @@ type StageOptions struct {
 	Limits Limits
 	// Clock measures the time limit; nil means the system clock.
 	Clock Clock
+	// Granularity is the explore granularity of config.yml (HU-EXP-02).
+	Granularity Granularity
 }
 
 // Stage is the pipeline stage that explores the running system.
@@ -112,7 +116,7 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	}
 	res, runErr := New(Deps{Browser: session, Clock: s.opts.Clock, Logger: env.Logger}).Explore(ctx, Input{
 		AnalysisKey: env.Workspace.AnalysisKey(), BaseURL: session.BaseURL(), Roles: roles,
-		Exclude: s.opts.Exclude, Limits: s.opts.Limits})
+		Exclude: s.opts.Exclude, Limits: s.opts.Limits, Granularity: s.opts.Granularity})
 	closeErr := session.Close(ctx)
 	if runErr != nil {
 		return errors.Join(runErr, closeErr)
@@ -196,8 +200,12 @@ func Write(ctx context.Context, dir string, res *Result) error {
 	if err := model.WriteEvidenceIndex(ctx, dir, idx); err != nil {
 		return err
 	}
+	frontier := res.Report.Frontier
+	if frontier == nil {
+		frontier = []Frontier{}
+	}
 	return errors.Join(writeJSON(filepath.Join(dir, InputFile), res.Model),
-		writeJSON(filepath.Join(dir, ReportFile), res.Report))
+		writeJSON(filepath.Join(dir, ReportFile), res.Report), writeJSON(filepath.Join(dir, FrontierFile), frontier))
 }
 
 func writeJSON(path string, v any) error {

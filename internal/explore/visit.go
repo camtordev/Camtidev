@@ -43,13 +43,18 @@ func (r *run) visit(ctx context.Context, tab Tab, role string, it item) ([]item,
 	if access == AccessDenied {
 		return nil, nil
 	}
-	state, links := r.rec.state(role, it.route, page)
+	state, links, clicks := r.rec.state(role, it.route, page)
 	r.problems(role, it.route, state, page, reqs, main)
 	r.content(it.route, page)
 	if it.via != "" {
 		r.actionRequests(role, it.via, page, reqs)
 	}
-	return r.follow(role, state, links), nil
+	out := r.follow(role, state, links)
+	if page.hasPassword() {
+		return out, nil // a login form is not expanded: a click could end or change the session
+	}
+	more, err := r.expand(ctx, tab, role, it, state, page, clicks)
+	return append(out, more...), err
 }
 
 // follow records the links of a state and returns the routes they lead to.

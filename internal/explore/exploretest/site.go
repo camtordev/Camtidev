@@ -24,6 +24,17 @@ type SitePage struct {
 	// Page is what the browser sees. URL is set by the site; a zero Status means 200, and a page
 	// without requests gets one for its main document.
 	Page explore.Page
+	// Clicks are what a click on an element of the page does, by selector. A selector without an
+	// entry leaves the page as it is.
+	Clicks map[string]Click
+}
+
+// Click is the result of clicking an element: another state of the same page, or a navigation.
+type Click struct {
+	// Page is the page after the click, on the same address; its requests are only those it lists.
+	Page explore.Page
+	// Path, when set, navigates to that page of the site instead.
+	Path string
 }
 
 // Submission is one form submission received by a Site.
@@ -44,6 +55,7 @@ type Site struct {
 	mu          sync.Mutex
 	visits      map[string]int
 	submissions []Submission
+	clicks      []string
 	tabs        int
 }
 
@@ -71,6 +83,13 @@ func (s *Site) Submissions() []Submission {
 	return slices.Clone(s.submissions)
 }
 
+// Clicks returns the selectors clicked, in order, each with the path it was clicked on.
+func (s *Site) Clicks() []string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return slices.Clone(s.clicks)
+}
+
 // Tabs returns how many tabs were opened.
 func (s *Site) Tabs() int {
 	s.mu.Lock()
@@ -81,10 +100,37 @@ func (s *Site) Tabs() int {
 type tab struct {
 	site *Site
 	role string
+	path string
 }
 
 func (t *tab) Visit(_ context.Context, url string) (explore.Page, error) {
-	return t.site.serve(t.role, strings.TrimPrefix(url, t.site.Base), nil), nil
+	return t.at(t.site.serve(t.role, strings.TrimPrefix(url, t.site.Base), nil)), nil
+}
+
+// at remembers the path of the page the tab ends on.
+func (t *tab) at(p explore.Page) explore.Page {
+	t.path = strings.TrimPrefix(p.URL, t.site.Base)
+	return p
+}
+
+// Click applies the Click of selector on the current page.
+func (t *tab) Click(_ context.Context, selector string) (explore.Page, error) {
+	s := t.site
+	s.mu.Lock()
+	s.clicks = append(s.clicks, t.path+" "+selector)
+	sp := s.Pages[t.path]
+	c, ok := sp.Clicks[selector]
+	s.mu.Unlock()
+	if ok && c.Path != "" {
+		return t.at(s.serve(t.role, c.Path, nil)), nil
+	}
+	page := sp.Page
+	if ok {
+		page = c.Page
+	}
+	p := s.page(page, t.path, nil)
+	p.Requests = slices.Clone(page.Requests)
+	return p, nil
 }
 
 func (t *tab) Submit(_ context.Context, fills []explore.Fill, submit string) (explore.Page, error) {
@@ -96,11 +142,11 @@ func (t *tab) Submit(_ context.Context, fills []explore.Fill, submit string) (ex
 	if len(fills) == 2 {
 		if u, ok := s.Users[fills[0].Value]; ok && u.Password == fills[1].Value {
 			t.role = u.Role
-			return s.serve(t.role, s.Landing, &post), nil
+			return t.at(s.serve(t.role, s.Landing, &post)), nil
 		}
 	}
 	post.Status = 401
-	page := s.serve("", s.LoginPath, &post)
+	page := t.at(s.serve("", s.LoginPath, &post))
 	page.Status = 401
 	return page, nil
 }

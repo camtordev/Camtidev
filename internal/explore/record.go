@@ -72,33 +72,49 @@ type linkAction struct {
 	target target
 }
 
+// clickAction is an element of a recorded state that may open another state, with its action.
+type clickAction struct {
+	action  string
+	element Element
+}
+
 // state records a page that answered for role at route: its state, screenshot, elements, fields
-// and actions. It returns the state ID and the links of the page.
-func (r *recorder) state(role, route string, p Page) (string, []linkAction) {
+// and actions. It returns the state ID, the links of the page and the elements to click.
+func (r *recorder) state(role, route string, p Page) (string, []linkAction, []clickAction) {
 	scr := r.screen(route)
 	if scr.title == "" {
 		scr.title = p.Title
 	}
-	id := model.StateID(scr.id, model.StatePage, p.Fingerprint)
-	shot := screenshotEvidence(id)
-	if _, ok := r.states[id]; !ok {
-		r.states[id] = model.State{ID: id, Screen: scr.id, Kind: model.StatePage, Fingerprint: p.Fingerprint,
-			Name: p.Title, Screenshot: shot.ID}
-		r.screenshots[id] = p.Screenshot
-		scr.states = append(scr.states, id)
-	}
+	id, _ := r.addState(scr, model.StatePage, p.Fingerprint, p)
 	key := [2]string{role, route}
 	if _, ok := r.firstState[key]; !ok {
 		r.firstState[key] = id
 	}
-	r.claim(id, "observed_by:"+role, "true", shot)
-	return id, r.elementsOf(id, scr, p.Elements)
+	r.claim(id, "observed_by:"+role, "true", screenshotEvidence(id))
+	links, clicks := r.elementsOf(id, scr, p.Elements)
+	return id, links, clicks
+}
+
+// addState records a state of scr with its screenshot and reports whether it is new.
+func (r *recorder) addState(scr *screenAcc, kind model.StateKind, fp string, p Page) (string, bool) {
+	id := model.StateID(scr.id, kind, fp)
+	if _, ok := r.states[id]; ok {
+		return id, false
+	}
+	shot := screenshotEvidence(id)
+	r.states[id] = model.State{ID: id, Screen: scr.id, Kind: kind, Fingerprint: fp, Name: p.Title,
+		Screenshot: shot.ID}
+	r.screenshots[id] = p.Screenshot
+	scr.states = append(scr.states, id)
+	return id, true
 }
 
 // elementsOf records the elements of a state; the ordinal tells apart equal role and name pairs.
-func (r *recorder) elementsOf(state string, scr *screenAcc, elements []Element) []linkAction {
+// It returns the links and the elements that may open another state of the page.
+func (r *recorder) elementsOf(state string, scr *screenAcc, elements []Element) ([]linkAction, []clickAction) {
 	ordinals := map[[2]string]int{}
 	var links []linkAction
+	var clicks []clickAction
 	for _, e := range elements {
 		k := [2]string{e.Role, e.Name}
 		ord := ordinals[k]
@@ -115,8 +131,11 @@ func (r *recorder) elementsOf(state string, scr *screenAcc, elements []Element) 
 		if t, ok := linkTarget(r.base, e.Href); ok && e.isLink() {
 			links = append(links, linkAction{action: act, target: t})
 		}
+		if e.isClickable() && !r.actions[act].Destructive {
+			clicks = append(clicks, clickAction{action: act, element: e})
+		}
 	}
-	return links
+	return links, clicks
 }
 
 func (r *recorder) action(element string, e Element) string {

@@ -48,6 +48,7 @@ type run struct {
 	tabs      map[string]Tab
 	known     map[string]*knownRoute
 	visited   map[string]map[string]bool
+	expanded  map[string]bool
 }
 
 // knownRoute is a route found by a link or declared by the analysis.
@@ -64,7 +65,7 @@ type item struct {
 
 func newRun(c *Crawler, in Input, base *url.URL) *run {
 	r := &run{c: c, in: in, base: base, rec: newRecorder(base), tabs: map[string]Tab{},
-		known: map[string]*knownRoute{}, visited: map[string]map[string]bool{}}
+		known: map[string]*knownRoute{}, visited: map[string]map[string]bool{}, expanded: map[string]bool{}}
 	r.roles = slices.Clone(in.Roles)
 	if len(r.roles) == 0 {
 		r.roles = []Role{{Name: AnonymousRole}}

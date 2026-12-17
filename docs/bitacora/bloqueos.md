@@ -59,3 +59,17 @@ hizo mientras tanto.
 - **Mientras tanto:** T-ANA-06.1 comprueba lo que sí se puede: el binario ya compilado lista el adaptador del usuario, F-UNK
   pasa a `sinatra` y el cargador dice que Ruby no está compilado. La prueba equivalente con un framework de JavaScript
   (koa) cubre la extracción de rutas sin recompilar (`TestANA06_UserAdapterIsAppliedWithoutRecompiling`).
+
+## BL-005 — La sesión del 2026-12-17 no puede construir imágenes con Railpack
+
+- **Historia afectada:** todas las pruebas I y A que levantan un fixture con Railpack (F-DEMO, F-CMP, F-INC):
+  HU-EJE, HU-DAT, HU-EXP (incluidas T-EXP-02.1, 02.2 y 02.4).
+- **Descripción:** el proxy de salida de esta sesión rechaza con 403 `pkg-containers.githubusercontent.com` (donde
+  `ghcr.io` sirve las capas de `ghcr.io/railwayapp/railpack-frontend:v0.43.0`) y `mise.jdx.dev` (versiones de Node
+  que consulta Railpack). Railpack 0.43.0 sí quedó instalado y Docker funciona con el proxy.
+- **Análisis:** es la configuración de red de la sesión, no un fallo del producto. Sesiones anteriores corrieron estas
+  pruebas en verde con el arreglo `BUNJI_TEST_BUILD_PROXY`/`BUNJI_TEST_BUILD_CA`.
+- **Opciones:** (1) permitir esos dos hosts en la red de la sesión (el dueño); (2) correr la suite I/A en una
+  máquina con red normal (D-15).
+- **Mientras tanto:** las historias se cierran con sus pruebas U en verde y las A escritas; el resultado A queda «sin
+  correr (BL-005)» en `pruebas/`.

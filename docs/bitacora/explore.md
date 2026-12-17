@@ -28,6 +28,10 @@ forma determinista. Se construye con Railpack.
 | T-EXP-06.3 | A | pasa con el POST del login; «guardar un cliente» diferida | `TestEXP06_3_LoginPostOnItsAction` |
 | T-EXP-09.1 | A | pasa (nota en F-DEMO en lugar de F-INJ) | `TestEXP09_1_InstructionTextIsContent` |
 | T-DAT-04.2 | A | pasa en F-DEMO; F-LAR y F-RS no ejecutables (BL-001, BL-002) | `TestDAT04_2_LoginThroughUI{FDemo,FLar,FRs}` |
+| T-EXP-02.1 | A | escrita, sin correr (BL-005) | `TestEXP02_1_PanelModalAndTabs` |
+| T-EXP-02.2 | A | escrita, sin correr (BL-005) | `TestEXP02_2_DetailsAreOneState` |
+| T-EXP-02.3 | U | pasa | `TestEXP02_3_GranularityChangesStateCount` |
+| T-EXP-02.4 | A | escrita, sin correr (BL-005) | `TestEXP02_4_EveryStateHasIncomingTransition` |
 
 - Las pruebas de la especificación nombran F-LAR; por D-13 la demo es F-DEMO y F-LAR no se construye
   en la sesión (BL-001). T-EXP-05.1 y 05.2 usan F-INC, como dice la especificación.
@@ -133,6 +137,23 @@ forma determinista. Se construye con Railpack.
 - **Sin roles en `config.yml`:** una visita anónima con el rol `anonymous`.
 - **Etapa `model`** en `internal/cli` (el paquete `model` no puede importar `pipeline`): construye,
   guarda, copia las evidencias y ejecuta `VerifyEvidence`.
+
+## HU-EXP-02 — estados de una pantalla (2026-12-17)
+
+- **Qué se pulsa:** botones con `aria-haspopup`, `data-bs-toggle`/`data-toggle` de modal o dropdown,
+  `aria-controls` con `aria-expanded`, `role="tab"`, `role="menuitem"` y botones `type="button"` (o
+  `submit` fuera de un formulario). Nunca acciones destructivas ni la pantalla de login. Una vez por
+  rol y estado, con recarga de la ruta antes de cada clic si el anterior cambió la página.
+- **Tipo de estado:** `modal` si abre un diálogo, `tab`, `menu` o `dropdown` según el control; un clic
+  que navega a otra ruta se sigue como un enlace.
+- **Granularidad (`explore.granularity` en `config.yml`, CA-EXP-02.3):** `fine` (por defecto) usa la
+  huella con rol y nombre de los controles y cada pestaña es un estado propio; `coarse` usa solo los
+  roles, sin nombres: las pestañas con el mismo tipo de controles quedan en un estado. En el sitio de
+  prueba de `states_test.go`, `fine` da 2 estados de pestaña y `coarse` 1 (un estado menos en total).
+- **Datos distintos, un estado (CA-EXP-02.2):** las rutas con IDs se agrupan por patrón y la huella no
+  lleva textos ni valores.
+- **Frontera:** si un tope corta la exploración, los clics que faltaban se guardan en
+  `explore/frontier.json` (rol, ruta, estado, acción y selector).
 
 ## Problemas encontrados
 

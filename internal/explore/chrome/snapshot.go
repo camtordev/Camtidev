@@ -50,6 +50,8 @@ func snapshot(ctx context.Context, p *explore.Page) error {
 	}
 	nodes := axNodes(tree.Nodes)
 	p.Fingerprint = fingerprint(nodes)
+	p.Coarse = coarseFingerprint(nodes)
+	p.Dialog = hasDialog(nodes)
 	p.Blank = blank(nodes)
 	for _, n := range nodes {
 		if !interactiveRoles[n.role] || n.backend == 0 {
@@ -115,6 +117,30 @@ func fingerprint(nodes []axNode) string {
 	return "sha256:" + hex.EncodeToString(sum[:])
 }
 
+// coarseFingerprint is the SHA-256 of the roles of the structure and the controls, without any
+// name: two tabs with the same kind of controls have the same coarse fingerprint (HU-EXP-02).
+func coarseFingerprint(nodes []axNode) string {
+	var b strings.Builder
+	for _, n := range nodes {
+		if namedRoles[n.role] || structureRoles[n.role] || n.role == "alertdialog" || n.role == "menu" ||
+			n.role == "listbox" {
+			fmt.Fprintf(&b, "%s\n", n.role)
+		}
+	}
+	sum := sha256.Sum256([]byte(b.String()))
+	return "sha256:" + hex.EncodeToString(sum[:])
+}
+
+// hasDialog reports an open dialog in the tree.
+func hasDialog(nodes []axNode) bool {
+	for _, n := range nodes {
+		if n.role == "dialog" || n.role == "alertdialog" {
+			return true
+		}
+	}
+	return false
+}
+
 // blank reports a tree without text, controls or images after the load.
 func blank(nodes []axNode) bool {
 	for _, n := range nodes {
@@ -136,6 +162,7 @@ type description struct {
 	Required  bool   `json:"required"`
 	MaxLength int    `json:"maxLength"`
 	Selector  string `json:"selector"`
+	Popup     string `json:"popup"`
 }
 
 // describe completes an accessibility node with its DOM attributes, CSS selector and box.
@@ -162,7 +189,8 @@ func describe(ctx context.Context, n axNode) (explore.Element, bool, error) {
 		return explore.Element{}, false, fmt.Errorf("chrome: decode element: %w", err)
 	}
 	e := explore.Element{Role: n.role, Name: n.name, Tag: d.Tag, Type: d.Type, Selector: d.Selector, Href: d.Href,
-		Field: d.Field, Form: d.Form, Label: d.Label, Required: d.Required, MaxLength: d.MaxLength}
+		Field: d.Field, Form: d.Form, Label: d.Label, Required: d.Required, MaxLength: d.MaxLength,
+		Popup: d.Popup}
 	if bm, err := chromedp.Call(ctx, dom.GetBoxModel, dom.GetBoxModelParams{BackendNodeID: backend}); err == nil &&
 		bm.Model != nil {
 		e.Box = boxOf(bm.Model)

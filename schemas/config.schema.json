@@ -112,7 +112,8 @@
       "additionalProperties": false,
       "properties": {
         "max_states": {"type": "integer", "minimum": 1},
-        "timeout_minutes": {"type": "integer", "minimum": 1}
+        "timeout_minutes": {"type": "integer", "minimum": 1},
+        "granularity": {"enum": ["fine", "coarse"], "description": "Which clicks give new states."}
       }
     },
     "limits": {

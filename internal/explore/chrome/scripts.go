@@ -34,11 +34,17 @@ const describeScript = `function () {
   const form = el.form || el.closest('form');
   const labels = el.labels ? Array.from(el.labels).map((l) => l.textContent.trim()).join(' ') : '';
   const typed = tag === 'input' || tag === 'button';
+  const toggle = (el.getAttribute('data-bs-toggle') || el.getAttribute('data-toggle') || '').toLowerCase();
+  let popup = (el.getAttribute('aria-haspopup') || '').toLowerCase();
+  if (popup === 'false') popup = '';
+  if (!popup && toggle === 'modal') popup = 'dialog';
+  if (!popup && toggle === 'dropdown') popup = 'menu';
+  if (!popup && el.hasAttribute('aria-controls') && el.hasAttribute('aria-expanded')) popup = 'true';
   return {
     tag: tag, type: typed ? String(el.type || '').toLowerCase() : '',
     href: (tag === 'a' && typeof el.href === 'string') ? el.href : '',
     field: name, form: form ? path(form) : '', label: labels.replace(/\s+/g, ' '),
-    required: !!el.required, maxLength: el.maxLength > 0 ? el.maxLength : 0, selector: selector,
+    required: !!el.required, maxLength: el.maxLength > 0 ? el.maxLength : 0, selector: selector, popup: popup,
   };
 }`
 
