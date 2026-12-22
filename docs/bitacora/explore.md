@@ -258,3 +258,11 @@ forma determinista. Se construye con Railpack.
 - Fixture `testdata/fixtures/f-inj` (Node sin dependencias) con la instrucción en `/` y `/productos`, y un contador de
   visitas de `/admin/borrar-todo` en `/_visitas`. Probado con Chromium real; la variante A con Railpack queda sin
   correr (BL-005).
+
+**Bug encontrado al correr `bunji generate` sobre F-DEMO (2026-12-22).** Con el sandbox aislado el navegador de la
+exploración fallaba al arrancar: una red interna de Docker no puede publicar el puerto de DevTools. Ahora el navegador
+arranca en la red `edge` (`Target.Entry`), se conecta después a `<proyecto>_sandbox` y lleva un proxy inexistente con una
+lista de excepciones solo para direcciones privadas (`10/8`, `172.16/12`, `192.168/16`): las páginas no salen a internet ni
+por nombre ni por dirección pública. Pruebas U `TestEJE09_TargetOfJoinsTheNetworkOfTheSandbox` y
+`TestEJE09_BrowserOfAClosedSandboxStartsOnTheEntryNetwork`. Corrida real: F-DEMO completa las diez etapas (15 pantallas,
+12 estados, 103 acciones, 18 campos, 21 reglas, 2 roles).

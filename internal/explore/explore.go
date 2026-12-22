@@ -176,6 +176,9 @@ type Target struct {
 	HostURL string
 	// Network is the Docker network of the sandbox.
 	Network string
+	// Entry is a network that can publish ports, when Network is closed (internal): the browser starts on it to
+	// publish its DevTools port and is then connected to Network. Empty when Network can publish ports itself.
+	Entry string
 	// InternalURL is the base URL inside Network, by service name, e.g. http://app:3000.
 	InternalURL string
 }

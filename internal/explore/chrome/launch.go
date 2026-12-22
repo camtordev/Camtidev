@@ -30,6 +30,12 @@ const EnvTestChromium = "BUNJI_TEST_CHROMIUM"
 // plain HTTP.
 const disabledFeatures = "--disable-features=HttpsUpgrades,HttpsFirstBalancedModeAutoEnable"
 
+// closedBrowser makes the browser send everything to a proxy that does not exist, except the private addresses of
+// the sandbox: the pages of the system cannot reach external hosts, by name or by address. The image expands its
+// arguments without quotes, so they carry no spaces.
+var closedBrowser = []string{"--proxy-server=http://127.0.0.1:9",
+	"--proxy-bypass-list=10.0.0.0/8;172.16.0.0/12;192.168.0.0/16"}
+
 // devtoolsPort is the DevTools port the image publishes.
 const devtoolsPort = "9222"
 
@@ -126,11 +132,21 @@ func (l ContainerLauncher) Launch(ctx context.Context, t Target) (explore.Sessio
 	docker := func(ctx context.Context, args ...string) (string, error) {
 		return cmd.Run(ctx, sandbox.Cmd{Name: "docker", Args: args})
 	}
-	args := []string{"run", "-d", "--rm", "--name", name, "--network", t.Network, "--shm-size", "512m"}
+	flags := []string{disabledFeatures}
+	network := t.Network
+	if t.Entry != "" {
+		// The closed network of the sandbox cannot publish ports: the browser starts on the entry network and is
+		// connected to the sandbox afterwards. Everything but private addresses fails in the browser, so the pages
+		// it opens cannot leave the sandbox through the entry network; the system is reached by its address
+		// (resolveBase).
+		network = t.Entry
+		flags = append(flags, closedBrowser...)
+	}
+	args := []string{"run", "-d", "--rm", "--name", name, "--network", network, "--shm-size", "512m"}
 	if t.Network != hostNetwork {
 		args = append(args, "-p", "127.0.0.1::"+devtoolsPort)
 	}
-	if out, err := docker(ctx, append(args, image, disabledFeatures)...); err != nil {
+	if out, err := docker(ctx, append(append(args, image), flags...)...); err != nil {
 		return nil, fmt.Errorf("%w: start %s: %w: %s", explore.ErrBrowser, image, err, strings.TrimSpace(out))
 	}
 	remove := func(ctx context.Context) error {
@@ -138,6 +154,12 @@ func (l ContainerLauncher) Launch(ctx context.Context, t Target) (explore.Sessio
 			return fmt.Errorf("chrome: remove %s: %w: %s", name, err, strings.TrimSpace(out))
 		}
 		return nil
+	}
+	if t.Entry != "" {
+		if out, err := docker(ctx, "network", "connect", t.Network, name); err != nil {
+			return nil, errors.Join(fmt.Errorf("%w: connect %s to %s: %w: %s", explore.ErrBrowser, name, t.Network, err,
+				strings.TrimSpace(out)), remove(ctx))
+		}
 	}
 	base, err := resolveBase(ctx, docker, name, t.InternalURL)
 	if err != nil {

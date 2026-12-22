@@ -14,6 +14,7 @@ import (
 	"github.com/camtordev/bunji/internal/dbclone"
 	"github.com/camtordev/bunji/internal/execution"
 	"github.com/camtordev/bunji/internal/execution/recipe"
+	"github.com/camtordev/bunji/internal/execution/sandbox"
 	"github.com/camtordev/bunji/internal/llm"
 	"github.com/camtordev/bunji/internal/model"
 	"github.com/camtordev/bunji/internal/pipeline"
@@ -201,6 +202,9 @@ func TargetOf(sys *execution.System, rc recipe.Recipe) Target {
 		network = sys.Project + "_default"
 	}
 	t := Target{HostURL: sys.URL, Network: network}
+	if sys.Network != "" { // the closed network cannot publish the DevTools port of the browser
+		t.Entry = sys.Project + "_" + sandbox.NetworkEdge
+	}
 	if port > 0 {
 		t.InternalURL = "http://" + sys.Web + ":" + strconv.Itoa(port)
 	}
