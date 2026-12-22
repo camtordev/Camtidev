@@ -200,3 +200,21 @@ func TestSIM_FixturesDeclareTheirIntegrations(t *testing.T) {
 		assert.Equal(t, "javascript", rep.Components[0].Language, name)
 	}
 }
+
+// TestANA01_PrismaSchemaAndDatabaseURLShowTheEngine: the provider of a Prisma schema and the scheme of DATABASE_URL in
+// .env.example name the database engine of a project that has no other signal.
+func TestANA01_PrismaSchemaAndDatabaseURLShowTheEngine(t *testing.T) {
+	prisma := detect(t, project(t, map[string]string{
+		"package.json": `{"dependencies":{"@prisma/client":"4.16.1","express":"4.18.1"}}`,
+		"src/prisma/schema.prisma": "datasource db {\n  provider = \"postgresql\"\n" +
+			"  url      = env(\"DATABASE_URL\")\n}\n"}))
+	require.Len(t, prisma.Databases, 1)
+	assert.Equal(t, "postgresql", prisma.Databases[0].Engine)
+	assert.Equal(t, "src/prisma/schema.prisma", prisma.Databases[0].Evidence)
+
+	url := detect(t, project(t, map[string]string{
+		"package.json": `{"dependencies":{"express":"4.18.1"}}`,
+		".env.example": "DATABASE_URL=mysql://u:p@localhost/app\n"}))
+	require.Len(t, url.Databases, 1)
+	assert.Equal(t, "mysql", url.Databases[0].Engine)
+}
