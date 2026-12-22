@@ -1,7 +1,8 @@
 """Reference implementation of the .bto container (BTO v1): pack a bunji-graph/1 JSON, then query it without a database.
 
 bto.py pack <graph.json> <out.bto> [meta.json]   bto.py info <f.bto>   bto.py verify <graph.json> <f.bto>
-bto.py search <f.bto> words...                   bto.py path <f.bto> <from> <to>   bto.py context <f.bto> <route>
+bto.py search <f.bto> words...   bto.py explain <f.bto> <route>   bto.py guide <f.bto> <from> <to> [role]
+                   bto.py path <f.bto> <from> <to>   bto.py context <f.bto> <route>
 """
 import hashlib, json, re, struct, sys, unicodedata, zlib, collections
 
@@ -110,10 +111,10 @@ class Bto:
             if self.strs[w] in want:
                 for x in ids: hits[x] += 1
         return [self.nodes()[x] for x, _ in sorted(hits.items(), key=lambda t: (-t[1], t[0]))]
-    def path(self, a, b):
+    def path(self, a, b, role=None):
         adj = collections.defaultdict(list)
         for e in self.edges():
-            if e['rel'] == 'navigates_to': adj[e['from']].append(e)
+            if e['rel'] == 'navigates_to' and (not role or not e.get('roles') or role in e['roles']): adj[e['from']].append(e)
         prev, q = {a: None}, collections.deque([a])
         while q:
             n = q.popleft()
@@ -123,6 +124,37 @@ class Bto:
         out, n = [], b
         while prev[n]: out.append(prev[n]); n = prev[n]['from']
         return out[::-1]
+    def screen_id(self, route):
+        route = re.sub(r'\{[^}/]+\}', ':id', route)
+        ids = {n['id'] for n in self.nodes()}
+        if 'screen:' + route not in ids: raise KeyError('screen not found: ' + route)
+        return 'screen:' + route
+    def guide(self, a, b, role=None):
+        """Steps to go from screen a to screen b, ready for an HTML overlay: what to click, where it is, and where it leads."""
+        p = self.path(self.screen_id(a), self.screen_id(b), role)
+        if p is None: return None
+        steps = []
+        for e in p:
+            label = (e.get('labels') or [''])[0]
+            steps.append({'on_screen': e['from'][7:], 'action': 'click', 'label': label, 'text': f'Pulsa «{label}».',
+                          'locators': e.get('locators', {}).get(label) or [], 'leads_to': e['to'][7:], 'roles': e.get('roles', [])})
+        return {'project': self.meta.get('project', {}), 'from': a, 'to': b, 'role': role, 'steps': steps}
+    def explain(self, route):
+        sid = self.screen_id(route); nodes = {n['id']: n for n in self.nodes()}; s = nodes[sid]; out = {
+            'route': s['route'], 'aliases': s.get('aliases', []), 'title': s.get('title'), 'method': s.get('method'),
+            'explored_in_browser': s.get('explored'), 'source': s.get('source', []), 'guards': [], 'fields': [], 'goes_to': [], 'roles_that_reach_it': []}
+        for e in self.edges():
+            if e['to'] == sid and e['rel'] == 'can_reach': out['roles_that_reach_it'].append(e['from'][5:])
+            if e['from'] != sid: continue
+            if e['rel'] == 'protected_by': out['guards'].append(nodes[e['to']]['name'])
+            elif e['rel'] == 'has_field':
+                f = nodes[e['to']]
+                rules = [{'rule': nodes[x['to']]['rule'], 'params': nodes[x['to']]['params']} for x in self.edges() if x['from'] == f['id'] and x['rel'] == 'validated_by']
+                out['fields'].append({'name': f['name'], 'type': f['type'], 'required': f['required'], 'rules': rules, 'error_messages': e.get('messages', {})})
+            elif e['rel'] == 'navigates_to':
+                out['goes_to'].append({'route': e['to'][7:], 'by': e.get('labels', []), 'roles': e.get('roles', []), 'result': e.get('result')})
+        out['roles_that_reach_it'] = sorted(set(out['roles_that_reach_it']))
+        return {'project': self.meta.get('project', {}), 'screen': out}
     def context(self, screen):
         nodes = {n['id']: n for n in self.nodes()}; s = nodes[screen]; out = [f"{s['route']} | {s.get('title', '')} | {'explorada' if s.get('explored') else 'solo codigo'}"]
         for e in self.edges():
@@ -141,7 +173,7 @@ if __name__ == '__main__':
     c, a = sys.argv[1], sys.argv[2:]
     if c == 'pack':
         g = json.load(open(a[0])); meta = json.load(open(a[2])) if len(a) > 2 else {}
-        open(a[1], 'wb').write(pack(g, {'format': 'bto/1', 'graph': g.get('format'), **meta}))
+        open(a[1], 'wb').write(pack(g, {'format': 'bto/1', 'graph': g.get('format'), 'project': g.get('project', {}), **meta}))
     elif c == 'info':
         t = Bto(open(a[0], 'rb').read())
         print(json.dumps(t.meta, ensure_ascii=False)); [print(k.decode(), v[1], 'B comprimido', v[2], 'B') for k, v in t.dir.items()]
@@ -153,4 +185,7 @@ if __name__ == '__main__':
     elif c == 'path':
         p = Bto(open(a[0], 'rb').read()).path('screen:' + a[1], 'screen:' + a[2])
         print('sin camino' if p is None else '\n'.join(f"{e['from'][7:]} --[{', '.join(e.get('labels', [])[:2])}]--> {e['to'][7:]}" for e in p))
+    elif c == 'guide':
+        print(json.dumps(Bto(open(a[0], 'rb').read()).guide(a[1], a[2], a[3] if len(a) > 3 else None), ensure_ascii=False, indent=1))
+    elif c == 'explain': print(json.dumps(Bto(open(a[0], 'rb').read()).explain(a[1]), ensure_ascii=False, indent=1))
     elif c == 'context': print(Bto(open(a[0], 'rb').read()).context('screen:' + a[1]))

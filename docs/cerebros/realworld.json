@@ -1,5 +1,13 @@
 {
  "format": "bunji-brain/1",
+ "project": {
+  "commit": "810d597205b3d505ee6da676dea4acd127cee8dc",
+  "analysis_key": "e3e9a600a92945902d4a5f0c1d08a68bbdccd39697ced0755556f115ea6ed849",
+  "tool": "0.1.0-dev",
+  "languages": [
+   "typescript"
+  ]
+ },
  "system": {
   "name": "realworld (Express/Prisma)",
   "analysis_key": "e3e9a600a92945902d4a5f0c1d08a68bbdccd39697ced0755556f115ea6ed849",
@@ -35,6 +43,9 @@
    "visibility": "visible",
    "tech_status": "ok",
    "middleware": [],
+   "source": [
+    "src/main.ts:21"
+   ],
    "fields": [],
    "actions": [],
    "elements": [
@@ -58,6 +69,9 @@
    "middleware": [
     "auth.optional"
    ],
+   "source": [
+    "src/app/routes/article/article.controller.ts:30"
+   ],
    "fields": [],
    "actions": [],
    "elements": [],
@@ -73,6 +87,10 @@
    "tech_status": "ok",
    "middleware": [
     "auth.optional"
+   ],
+   "source": [
+    "src/app/routes/article/article.controller.ts:88",
+    "src/app/routes/article/article.controller.ts:87"
    ],
    "fields": [],
    "actions": [],
@@ -90,6 +108,10 @@
    "middleware": [
     "auth.optional"
    ],
+   "source": [
+    "src/app/routes/article/article.controller.ts:149",
+    "src/app/routes/article/article.controller.ts:150"
+   ],
    "fields": [],
    "actions": [],
    "elements": [],
@@ -105,6 +127,10 @@
    "tech_status": "ok",
    "middleware": [
     "auth.required"
+   ],
+   "source": [
+    "src/app/routes/article/article.controller.ts:45",
+    "src/app/routes/article/article.controller.ts:46"
    ],
    "fields": [],
    "actions": [],
@@ -122,6 +148,10 @@
    "middleware": [
     "auth.optional"
    ],
+   "source": [
+    "src/app/routes/profile/profile.controller.ts:14",
+    "src/app/routes/profile/profile.controller.ts:16"
+   ],
    "fields": [],
    "actions": [],
    "elements": [],
@@ -138,6 +168,9 @@
    "middleware": [
     "auth.optional"
    ],
+   "source": [
+    "src/app/routes/tag/tag.controller.ts:13"
+   ],
    "fields": [],
    "actions": [],
    "elements": [],
@@ -153,6 +186,9 @@
    "tech_status": "ok",
    "middleware": [
     "auth.required"
+   ],
+   "source": [
+    "src/app/routes/auth/auth.controller.ts:45"
    ],
    "fields": [],
    "actions": [],

@@ -13,6 +13,8 @@ Por cada sistema (`f-demo`, `microblog`, `realworld`):
 | `<s>.graph.json` | Grafo tipado (`bunji-graph/1`): nodos `system`, `role`, `screen`, `field`, `rule`, `guard`; aristas `has_screen`, `has_field`, `validated_by`, `protected_by`, `navigates_to`, `can_reach`. |
 | `<s>.mmd` | Mapa de navegación en Mermaid (se dibuja en GitHub y en la mayoría de editores). |
 | `<s>.bto` | El mismo grafo, su índice de búsqueda y metadatos en un contenedor binario reproducible y verificable. Ver `formato-bto.md`. |
+| `herramientas/bto_mcp.py` | Servidor MCP: un chatbot consulta el `.bto` como herramienta (explicar pantalla, reglas de un campo, guía paso a paso). |
+| `herramientas/bto-guide.js` | Resalta en la página real el paso de la guía que corresponde a la pantalla actual. |
 | `<s>.sqlite` | El mismo grafo en SQLite con búsqueda de texto (FTS5) para consultas y caminos. |
 
 Las pantallas `/x/:id` (del código) y `/x/{id}` (explorada) se unen en un solo nodo.

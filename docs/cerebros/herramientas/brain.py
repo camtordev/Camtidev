@@ -13,6 +13,21 @@ def build(ws, name):
     byid = lambda xs: {x['id']: x for x in xs}
     states, elements, actions, fields, roles = map(byid, (L['states'], L['elements'], L['actions'], L['fields'], L['roles']))
     facts = byid(L['facts'])
+    ev = byid(load(pub, 'evidence', []))
+    ing = load(os.path.join(ws, 'ingest'), 'source', {})
+    msgs = collections.defaultdict(dict)
+    for ft in L['facts']:
+        if ft['predicate'].startswith('message:'):
+            _, kind, lang = ft['predicate'].split(':')
+            msgs[ft['subject']].setdefault(kind, {})[lang] = ft['value']
+
+    def code_refs(ids):
+        out = []
+        for i in ids:
+            for e in facts.get(i, {}).get('evidence', []):
+                r = ev.get(e, {})
+                if r.get('kind') == 'llm' and ':' in r.get('ref', '') and r['ref'] not in out: out.append(r['ref'])
+        return out
     rules_by_field = collections.defaultdict(list)
     for r in L['rules']:
         rules_by_field[r['field']].append(r)
@@ -40,6 +55,7 @@ def build(ws, name):
         fl = []
         for f in sorted(fields_by_screen[sc['id']], key=lambda f: f['name']):
             fl.append({'id': f['id'], 'name': f['name'], 'type': f.get('data_type'), 'required': f.get('required', False),
+                       'messages': msgs.get(f['id'], {}),
                        'rules': [{'id': r['id'], 'kind': r['kind'], 'params': r.get('params', [])} for r in rules_by_field[f['id']]]})
         acts = []
         for st in sts:
@@ -48,6 +64,7 @@ def build(ws, name):
                 el = elements.get(a.get('element'), {})
                 target = states.get(t['to'], {})
                 acts.append({'action': t['action'], 'kind': a.get('kind'), 'label': el.get('accessible_name'),
+                             'locators': sorted(el.get('locators', []), key=lambda l: l['priority'])[:2],
                              'destructive': a.get('destructive', False), 'result': t.get('result'),
                              'role': roles.get(t.get('role'), {}).get('name'),
                              'goes_to_route': next((s['route'] for s in L['screens'] if s['id'] == screen_of_state.get(t['to'])), None),
@@ -56,9 +73,9 @@ def build(ws, name):
         for a in acts:
             g = groups.setdefault((a['kind'], a['goes_to_route'], a['result']),
                                   {'kind': a['kind'], 'goes_to_route': a['goes_to_route'], 'result': a['result'],
-                                   'destructive': False, 'labels': [], 'roles': []})
+                                   'destructive': False, 'labels': [], 'roles': [], 'locators': {}})
             g['destructive'] |= bool(a['destructive'])
-            if a['label'] and a['label'] not in g['labels']: g['labels'].append(a['label'])
+            if a['label'] and a['label'] not in g['labels']: g['labels'].append(a['label']); g['locators'][a['label']] = a['locators']
             if a['role'] and a['role'] not in g['roles']: g['roles'].append(a['role'])
         uniq = sorted(groups.values(), key=lambda g: (g['goes_to_route'] or '', g['kind'] or ''))
         elems = [{'role': e.get('accessible_role'), 'name': e.get('accessible_name')} for st in sts for e in elems_by_state[st['id']]]
@@ -66,9 +83,12 @@ def build(ws, name):
         screens.append({'id': sc['id'], 'route': sc['route'], 'method': sc.get('method'), 'titles': sorted({s['name'] for s in sts if s.get('name')}),
                         'visibility': sc.get('visibility'), 'tech_status': sc.get('tech_status'),
                         'middleware': sorted(set(fact_values(sc.get('facts', []), 'route.middleware'))),
+                        'source': code_refs(sc.get('facts', [])),
                         'fields': fl, 'actions': uniq, 'elements': elems, 'states': [s.get('name') or s['id'] for s in sts], 'explored': bool(sts)})
     brain = {
         'format': 'bunji-brain/1',
+        'project': {'commit': ing.get('sha'), 'analysis_key': os.path.basename(ws.rstrip('/')), 'tool': ing.get('toolVersion'),
+                    'languages': [c.get('language') for c in stack.get('components', [])]},
         'system': {'name': name, 'analysis_key': os.path.basename(ws.rstrip('/')),
                    'stack': [{k: c.get(k) for k in ('path', 'language', 'framework', 'kind', 'packageManager', 'port')} for c in stack.get('components', [])],
                    'databases': [d['engine'] for d in (stack.get('databases') or [])],

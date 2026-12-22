@@ -1,5 +1,13 @@
 {
  "format": "bunji-graph/1",
+ "project": {
+  "commit": "f10850fb5df7fab8d6af4d5919a199821a274bb7",
+  "analysis_key": "85edc6c62b45800491ee0f9f7ac2a7cb362b3fb3578f289315338c0d94d99af1",
+  "tool": "0.1.0-dev",
+  "languages": [
+   "python"
+  ]
+ },
  "nodes": [
   {
    "id": "system",
@@ -31,7 +39,11 @@
    "aliases": [],
    "method": "GET",
    "title": "",
-   "explored": false
+   "explored": false,
+   "source": [
+    "app/main/routes.py:25",
+    "app/main/routes.py:27"
+   ]
   },
   {
    "id": "guard:login_required",
@@ -45,7 +57,11 @@
    "aliases": [],
    "method": "GET",
    "title": "",
-   "explored": false
+   "explored": false,
+   "source": [
+    "app/main/routes.py:97",
+    "app/main/routes.py:98"
+   ]
   },
   {
    "id": "screen:/explore",
@@ -54,7 +70,11 @@
    "aliases": [],
    "method": "GET",
    "title": "",
-   "explored": false
+   "explored": false,
+   "source": [
+    "app/main/routes.py:54",
+    "app/main/routes.py:55"
+   ]
   },
   {
    "id": "screen:/export_posts",
@@ -63,7 +83,11 @@
    "aliases": [],
    "method": "GET",
    "title": "",
-   "explored": false
+   "explored": false,
+   "source": [
+    "app/main/routes.py:220",
+    "app/main/routes.py:219"
+   ]
   },
   {
    "id": "screen:/index",
@@ -72,7 +96,11 @@
    "aliases": [],
    "method": "GET",
    "title": "",
-   "explored": false
+   "explored": false,
+   "source": [
+    "app/main/routes.py:27",
+    "app/main/routes.py:26"
+   ]
   },
   {
    "id": "screen:/login",
@@ -81,7 +109,10 @@
    "aliases": [],
    "method": "GET",
    "title": "",
-   "explored": false
+   "explored": false,
+   "source": [
+    "app/auth/routes.py:14"
+   ]
   },
   {
    "id": "screen:/logout",
@@ -90,7 +121,10 @@
    "aliases": [],
    "method": "GET",
    "title": "",
-   "explored": false
+   "explored": false,
+   "source": [
+    "app/auth/routes.py:33"
+   ]
   },
   {
    "id": "screen:/messages",
@@ -99,7 +133,11 @@
    "aliases": [],
    "method": "GET",
    "title": "",
-   "explored": false
+   "explored": false,
+   "source": [
+    "app/main/routes.py:199",
+    "app/main/routes.py:200"
+   ]
   },
   {
    "id": "screen:/notifications",
@@ -108,7 +146,11 @@
    "aliases": [],
    "method": "GET",
    "title": "",
-   "explored": false
+   "explored": false,
+   "source": [
+    "app/main/routes.py:231",
+    "app/main/routes.py:230"
+   ]
   },
   {
    "id": "screen:/register",
@@ -117,7 +159,10 @@
    "aliases": [],
    "method": "GET",
    "title": "",
-   "explored": false
+   "explored": false,
+   "source": [
+    "app/auth/routes.py:39"
+   ]
   },
   {
    "id": "screen:/reset_password/<token>",
@@ -126,7 +171,10 @@
    "aliases": [],
    "method": "GET",
    "title": "",
-   "explored": false
+   "explored": false,
+   "source": [
+    "app/auth/routes.py:72"
+   ]
   },
   {
    "id": "screen:/reset_password_request",
@@ -135,7 +183,10 @@
    "aliases": [],
    "method": "GET",
    "title": "",
-   "explored": false
+   "explored": false,
+   "source": [
+    "app/auth/routes.py:55"
+   ]
   },
   {
    "id": "screen:/search",
@@ -144,7 +195,11 @@
    "aliases": [],
    "method": "GET",
    "title": "",
-   "explored": false
+   "explored": false,
+   "source": [
+    "app/main/routes.py:166",
+    "app/main/routes.py:165"
+   ]
   },
   {
    "id": "screen:/send_message/<recipient>",
@@ -153,7 +208,11 @@
    "aliases": [],
    "method": "GET",
    "title": "",
-   "explored": false
+   "explored": false,
+   "source": [
+    "app/main/routes.py:182",
+    "app/main/routes.py:181"
+   ]
   },
   {
    "id": "screen:/user/<username>",
@@ -162,7 +221,11 @@
    "aliases": [],
    "method": "GET",
    "title": "",
-   "explored": false
+   "explored": false,
+   "source": [
+    "app/main/routes.py:72",
+    "app/main/routes.py:71"
+   ]
   },
   {
    "id": "screen:/user/<username>/popup",
@@ -171,7 +234,11 @@
    "aliases": [],
    "method": "GET",
    "title": "",
-   "explored": false
+   "explored": false,
+   "source": [
+    "app/main/routes.py:90",
+    "app/main/routes.py:89"
+   ]
   },
   {
    "id": "screen:/users",
@@ -180,7 +247,11 @@
    "aliases": [],
    "method": "GET",
    "title": "",
-   "explored": false
+   "explored": false,
+   "source": [
+    "app/api/users.py:17",
+    "app/api/users.py:16"
+   ]
   },
   {
    "id": "guard:token_auth.login_required",
@@ -194,7 +265,11 @@
    "aliases": [],
    "method": "GET",
    "title": "",
-   "explored": false
+   "explored": false,
+   "source": [
+    "app/api/users.py:10",
+    "app/api/users.py:11"
+   ]
   },
   {
    "id": "screen:/users/<int:id>/followers",
@@ -203,7 +278,11 @@
    "aliases": [],
    "method": "GET",
    "title": "",
-   "explored": false
+   "explored": false,
+   "source": [
+    "app/api/users.py:26",
+    "app/api/users.py:25"
+   ]
   },
   {
    "id": "screen:/users/<int:id>/following",
@@ -212,7 +291,11 @@
    "aliases": [],
    "method": "GET",
    "title": "",
-   "explored": false
+   "explored": false,
+   "source": [
+    "app/api/users.py:35",
+    "app/api/users.py:36"
+   ]
   }
  ],
  "edges": [

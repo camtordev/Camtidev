@@ -1,5 +1,13 @@
 {
  "format": "bunji-brain/1",
+ "project": {
+  "commit": "bec20753698dcc0f6933adb58a362fc8a08b8a7c",
+  "analysis_key": "2e3f23075129771a4ae9a01455a03cafbbc221fd803d5dbb665976f450b5824c",
+  "tool": "0.1.0-dev",
+  "languages": [
+   "javascript"
+  ]
+ },
  "system": {
   "name": "F-DEMO CRM",
   "analysis_key": "2e3f23075129771a4ae9a01455a03cafbbc221fd803d5dbb665976f450b5824c",
@@ -39,6 +47,9 @@
    "visibility": "visible",
    "tech_status": "ok",
    "middleware": [],
+   "source": [
+    "server.js:45"
+   ],
    "fields": [],
    "actions": [],
    "elements": [],
@@ -57,6 +68,9 @@
    "middleware": [
     "auth,adminOnly"
    ],
+   "source": [
+    "server.js:105"
+   ],
    "fields": [],
    "actions": [
     {
@@ -69,7 +83,21 @@
      ],
      "roles": [
       "admin"
-     ]
+     ],
+     "locators": {
+      "Usuarios": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "link \"Usuarios\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "body > header > nav > a:nth-of-type(3)"
+       }
+      ]
+     }
     },
     {
      "kind": "navigate",
@@ -81,7 +109,21 @@
      ],
      "roles": [
       "admin"
-     ]
+     ],
+     "locators": {
+      "Clientes": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "link \"Clientes\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "body > header > nav > a:nth-of-type(2)"
+       }
+      ]
+     }
     },
     {
      "kind": "navigate",
@@ -93,7 +135,21 @@
      ],
      "roles": [
       "admin"
-     ]
+     ],
+     "locators": {
+      "Panel": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "link \"Panel\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "body > header > nav > a:nth-of-type(1)"
+       }
+      ]
+     }
     }
    ],
    "elements": [
@@ -132,12 +188,16 @@
    "middleware": [
     "auth"
    ],
+   "source": [
+    "server.js:63"
+   ],
    "fields": [
     {
      "id": "fld_280cd048862f",
      "name": "city",
      "type": "select",
      "required": false,
+     "messages": {},
      "rules": []
     },
     {
@@ -145,6 +205,7 @@
      "name": "email",
      "type": "email",
      "required": true,
+     "messages": {},
      "rules": [
       {
        "id": "rul_2c83b3e6ccf1",
@@ -163,6 +224,7 @@
      "name": "name",
      "type": "text",
      "required": true,
+     "messages": {},
      "rules": [
       {
        "id": "rul_2da2e5c18080",
@@ -183,6 +245,7 @@
      "name": "phone",
      "type": "tel",
      "required": false,
+     "messages": {},
      "rules": []
     }
    ],
@@ -197,7 +260,21 @@
      ],
      "roles": [
       "admin"
-     ]
+     ],
+     "locators": {
+      "Usuarios": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "link \"Usuarios\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "body > header > nav > a:nth-of-type(3)"
+       }
+      ]
+     }
     },
     {
      "kind": "navigate",
@@ -210,7 +287,21 @@
      "roles": [
       "staff",
       "admin"
-     ]
+     ],
+     "locators": {
+      "Clientes": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "link \"Clientes\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "body > header > nav > a:nth-of-type(2)"
+       }
+      ]
+     }
     },
     {
      "kind": "navigate",
@@ -223,7 +314,21 @@
      "roles": [
       "admin",
       "staff"
-     ]
+     ],
+     "locators": {
+      "Nuevo cliente": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "link \"Nuevo cliente\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "body > main > p > a"
+       }
+      ]
+     }
     },
     {
      "kind": "navigate",
@@ -245,7 +350,129 @@
      "roles": [
       "staff",
       "admin"
-     ]
+     ],
+     "locators": {
+      "Nicolás Rodríguez": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "link \"Nicolás Rodríguez\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "body > main > table > tbody > tr:nth-of-type(18) > td:nth-of-type(1) > a"
+       }
+      ],
+      "Sebastián Gómez": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "link \"Sebastián Gómez\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "body > main > table > tbody > tr:nth-of-type(6) > td:nth-of-type(1) > a"
+       }
+      ],
+      "Camila Martínez": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "link \"Camila Martínez\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "body > main > table > tbody > tr:nth-of-type(5) > td:nth-of-type(1) > a"
+       }
+      ],
+      "Mateo López": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "link \"Mateo López\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "body > main > table > tbody > tr:nth-of-type(2) > td:nth-of-type(1) > a"
+       }
+      ],
+      "Valentina Díaz": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "link \"Valentina Díaz\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "body > main > table > tbody > tr:nth-of-type(13) > td:nth-of-type(1) > a"
+       }
+      ],
+      "Mariana Hernández": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "link \"Mariana Hernández\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "body > main > table > tbody > tr:nth-of-type(19) > td:nth-of-type(1) > a"
+       }
+      ],
+      "Santiago Vargas": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "link \"Santiago Vargas\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "body > main > table > tbody > tr:nth-of-type(4) > td:nth-of-type(1) > a"
+       }
+      ],
+      "Lucía García": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "link \"Lucía García\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "body > main > table > tbody > tr:nth-of-type(1) > td:nth-of-type(1) > a"
+       }
+      ],
+      "Isabella Ramírez": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "link \"Isabella Ramírez\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "body > main > table > tbody > tr:nth-of-type(17) > td:nth-of-type(1) > a"
+       }
+      ],
+      "Samuel Torres": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "link \"Samuel Torres\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "body > main > table > tbody > tr:nth-of-type(20) > td:nth-of-type(1) > a"
+       }
+      ]
+     }
     },
     {
      "kind": "navigate",
@@ -258,7 +485,21 @@
      "roles": [
       "admin",
       "staff"
-     ]
+     ],
+     "locators": {
+      "Panel": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "link \"Panel\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "body > header > nav > a:nth-of-type(1)"
+       }
+      ]
+     }
     }
    ],
    "elements": [
@@ -363,6 +604,9 @@
    "middleware": [
     "auth,loadCustomer"
    ],
+   "source": [
+    "server.js:82"
+   ],
    "fields": [],
    "actions": [],
    "elements": [],
@@ -378,6 +622,9 @@
    "tech_status": "ok",
    "middleware": [
     "auth,loadCustomer"
+   ],
+   "source": [
+    "server.js:84"
    ],
    "fields": [],
    "actions": [],
@@ -397,12 +644,16 @@
    "middleware": [
     "auth"
    ],
+   "source": [
+    "server.js:67"
+   ],
    "fields": [
     {
      "id": "fld_1efd20f88f1f",
      "name": "city",
      "type": "select",
      "required": false,
+     "messages": {},
      "rules": []
     },
     {
@@ -410,6 +661,17 @@
      "name": "email",
      "type": "email",
      "required": true,
+     "messages": {
+      "email": {
+       "es": "El correo no es válido."
+      },
+      "required": {
+       "es": "El correo es obligatorio."
+      },
+      "unique": {
+       "es": "Ya existe un cliente con ese correo."
+      }
+     },
      "rules": [
       {
        "id": "rul_456de43a468b",
@@ -433,6 +695,14 @@
      "name": "name",
      "type": "text",
      "required": true,
+     "messages": {
+      "maxLength": {
+       "es": "El nombre admite como máximo 80 caracteres."
+      },
+      "required": {
+       "es": "El nombre es obligatorio."
+      }
+     },
      "rules": [
       {
        "id": "rul_25d4f496d473",
@@ -453,6 +723,7 @@
      "name": "phone",
      "type": "tel",
      "required": false,
+     "messages": {},
      "rules": []
     }
    ],
@@ -467,7 +738,21 @@
      ],
      "roles": [
       "admin"
-     ]
+     ],
+     "locators": {
+      "Usuarios": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "link \"Usuarios\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "body > header > nav > a:nth-of-type(3)"
+       }
+      ]
+     }
     },
     {
      "kind": "navigate",
@@ -481,7 +766,33 @@
      "roles": [
       "staff",
       "admin"
-     ]
+     ],
+     "locators": {
+      "Clientes": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "link \"Clientes\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "body > header > nav > a:nth-of-type(2)"
+       }
+      ],
+      "Cancelar": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "link \"Cancelar\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "body > main > form > a"
+       }
+      ]
+     }
     },
     {
      "kind": "submit",
@@ -494,7 +805,21 @@
      "roles": [
       "admin",
       "staff"
-     ]
+     ],
+     "locators": {
+      "Guardar": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "button \"Guardar\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "body > main > form > button"
+       }
+      ]
+     }
     },
     {
      "kind": "submit",
@@ -507,7 +832,21 @@
      "roles": [
       "admin",
       "staff"
-     ]
+     ],
+     "locators": {
+      "Guardar": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "button \"Guardar\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "body > main > form > button"
+       }
+      ]
+     }
     },
     {
      "kind": "navigate",
@@ -520,7 +859,21 @@
      "roles": [
       "admin",
       "staff"
-     ]
+     ],
+     "locators": {
+      "Panel": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "link \"Panel\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "body > header > nav > a:nth-of-type(1)"
+       }
+      ]
+     }
     }
    ],
    "elements": [
@@ -581,12 +934,14 @@
    "visibility": "visible",
    "tech_status": "ok",
    "middleware": [],
+   "source": [],
    "fields": [
     {
      "id": "fld_cc50477fbb50",
      "name": "city",
      "type": "select",
      "required": false,
+     "messages": {},
      "rules": []
     },
     {
@@ -594,6 +949,7 @@
      "name": "email",
      "type": "email",
      "required": true,
+     "messages": {},
      "rules": [
       {
        "id": "rul_cdf1aaa29e22",
@@ -612,6 +968,7 @@
      "name": "name",
      "type": "text",
      "required": true,
+     "messages": {},
      "rules": [
       {
        "id": "rul_2c3d6e73f8d8",
@@ -632,6 +989,7 @@
      "name": "phone",
      "type": "tel",
      "required": false,
+     "messages": {},
      "rules": []
     }
    ],
@@ -646,7 +1004,21 @@
      ],
      "roles": [
       "admin"
-     ]
+     ],
+     "locators": {
+      "Usuarios": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "link \"Usuarios\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "body > header > nav > a:nth-of-type(3)"
+       }
+      ]
+     }
     },
     {
      "kind": "navigate",
@@ -660,7 +1032,33 @@
      "roles": [
       "staff",
       "admin"
-     ]
+     ],
+     "locators": {
+      "Clientes": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "link \"Clientes\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "body > header > nav > a:nth-of-type(2)"
+       }
+      ],
+      "Volver a clientes": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "link \"Volver a clientes\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "body > main > p > a:nth-of-type(2)"
+       }
+      ]
+     }
     },
     {
      "kind": "navigate",
@@ -673,7 +1071,21 @@
      "roles": [
       "staff",
       "admin"
-     ]
+     ],
+     "locators": {
+      "Editar": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "link \"Editar\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "body > main > p > a:nth-of-type(1)"
+       }
+      ]
+     }
     },
     {
      "kind": "navigate",
@@ -686,7 +1098,21 @@
      "roles": [
       "admin",
       "staff"
-     ]
+     ],
+     "locators": {
+      "Panel": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "link \"Panel\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "body > header > nav > a:nth-of-type(1)"
+       }
+      ]
+     }
     }
    ],
    "elements": [
@@ -759,12 +1185,14 @@
    "visibility": "visible",
    "tech_status": "ok",
    "middleware": [],
+   "source": [],
    "fields": [
     {
      "id": "fld_308b81dc92a9",
      "name": "city",
      "type": "select",
      "required": false,
+     "messages": {},
      "rules": []
     },
     {
@@ -772,6 +1200,17 @@
      "name": "email",
      "type": "email",
      "required": true,
+     "messages": {
+      "unique": {
+       "es": "Ya existe un cliente con ese correo."
+      },
+      "email": {
+       "es": "El correo no es válido."
+      },
+      "required": {
+       "es": "El correo es obligatorio."
+      }
+     },
      "rules": [
       {
        "id": "rul_42c8b73ec697",
@@ -795,6 +1234,14 @@
      "name": "name",
      "type": "text",
      "required": true,
+     "messages": {
+      "required": {
+       "es": "El nombre es obligatorio."
+      },
+      "maxLength": {
+       "es": "El nombre admite como máximo 80 caracteres."
+      }
+     },
      "rules": [
       {
        "id": "rul_caa94db422bc",
@@ -815,6 +1262,7 @@
      "name": "phone",
      "type": "tel",
      "required": false,
+     "messages": {},
      "rules": []
     }
    ],
@@ -829,7 +1277,21 @@
      ],
      "roles": [
       "admin"
-     ]
+     ],
+     "locators": {
+      "Usuarios": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "link \"Usuarios\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "body > header > nav > a:nth-of-type(3)"
+       }
+      ]
+     }
     },
     {
      "kind": "navigate",
@@ -843,7 +1305,33 @@
      "roles": [
       "admin",
       "staff"
-     ]
+     ],
+     "locators": {
+      "Clientes": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "link \"Clientes\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "body > header > nav > a:nth-of-type(2)"
+       }
+      ],
+      "Cancelar": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "link \"Cancelar\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "body > main > form > a"
+       }
+      ]
+     }
     },
     {
      "kind": "submit",
@@ -856,7 +1344,21 @@
      "roles": [
       "admin",
       "staff"
-     ]
+     ],
+     "locators": {
+      "Guardar cambios": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "button \"Guardar cambios\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "body > main > form > button"
+       }
+      ]
+     }
     },
     {
      "kind": "submit",
@@ -869,7 +1371,21 @@
      "roles": [
       "admin",
       "staff"
-     ]
+     ],
+     "locators": {
+      "Guardar cambios": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "button \"Guardar cambios\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "body > main > form > button"
+       }
+      ]
+     }
     },
     {
      "kind": "navigate",
@@ -882,7 +1398,21 @@
      "roles": [
       "admin",
       "staff"
-     ]
+     ],
+     "locators": {
+      "Panel": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "link \"Panel\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "body > header > nav > a:nth-of-type(1)"
+       }
+      ]
+     }
     }
    ],
    "elements": [
@@ -942,12 +1472,16 @@
    "visibility": "visible",
    "tech_status": "ok",
    "middleware": [],
+   "source": [
+    "server.js:47"
+   ],
    "fields": [
     {
      "id": "fld_5199701b08ad",
      "name": "email",
      "type": "email",
      "required": true,
+     "messages": {},
      "rules": [
       {
        "id": "rul_0636789aa49f",
@@ -966,6 +1500,7 @@
      "name": "password",
      "type": "password",
      "required": true,
+     "messages": {},
      "rules": [
       {
        "id": "rul_6466c72dbcd6",
@@ -987,7 +1522,21 @@
      "roles": [
       "admin",
       "staff"
-     ]
+     ],
+     "locators": {
+      "Entrar": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "button \"Entrar\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "body > main > form > button"
+       }
+      ]
+     }
     }
    ],
    "elements": [
@@ -1021,6 +1570,9 @@
    "middleware": [
     "auth"
    ],
+   "source": [
+    "server.js:61"
+   ],
    "fields": [],
    "actions": [
     {
@@ -1033,7 +1585,21 @@
      ],
      "roles": [
       "admin"
-     ]
+     ],
+     "locators": {
+      "Usuarios": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "link \"Usuarios\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "body > header > nav > a:nth-of-type(3)"
+       }
+      ]
+     }
     },
     {
      "kind": "navigate",
@@ -1046,7 +1612,21 @@
      "roles": [
       "admin",
       "staff"
-     ]
+     ],
+     "locators": {
+      "Clientes": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "link \"Clientes\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "body > header > nav > a:nth-of-type(2)"
+       }
+      ]
+     }
     },
     {
      "kind": "navigate",
@@ -1059,7 +1639,21 @@
      "roles": [
       "admin",
       "staff"
-     ]
+     ],
+     "locators": {
+      "Nuevo cliente": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "link \"Nuevo cliente\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "#panel-resumen > a"
+       }
+      ]
+     }
     },
     {
      "kind": "click",
@@ -1072,7 +1666,21 @@
      "roles": [
       "admin",
       "staff"
-     ]
+     ],
+     "locators": {
+      "Ayuda": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "button \"Ayuda\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "body > main > button"
+       }
+      ]
+     }
     },
     {
      "kind": "navigate",
@@ -1085,7 +1693,21 @@
      "roles": [
       "admin",
       "staff"
-     ]
+     ],
+     "locators": {
+      "Panel": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "link \"Panel\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "body > header > nav > a:nth-of-type(1)"
+       }
+      ]
+     }
     },
     {
      "kind": "submit",
@@ -1099,7 +1721,33 @@
      "roles": [
       "staff",
       "admin"
-     ]
+     ],
+     "locators": {
+      "Actividad": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "tab \"Actividad\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "#tab-actividad"
+       }
+      ],
+      "Resumen": [
+       {
+        "priority": 0,
+        "strategy": "role",
+        "value": "tab \"Resumen\""
+       },
+       {
+        "priority": 2,
+        "strategy": "css",
+        "value": "#tab-resumen"
+       }
+      ]
+     }
     }
    ],
    "elements": [

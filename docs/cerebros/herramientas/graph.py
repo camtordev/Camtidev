@@ -27,21 +27,21 @@ def graph(b):
         s['route'] = norm(s['route'])
         sid = 'screen:' + s['route']
         node(sid, 'screen', route=s['route'], aliases=[r for r in s['routes'] if r != s['route']], method=s.get('method'),
-             title=' / '.join(s['titles']), explored=s['explored'])
+             title=' / '.join(s['titles']), explored=s['explored'], source=s.get('source', []))
         edge(sysid, 'has_screen', sid)
         for m in s['middleware']:
             for part in m.split(','):
                 node('guard:' + part, 'guard', name=part); edge(sid, 'protected_by', 'guard:' + part)
         for f in s['fields']:
             fid = f"field:{s['route']}#{f['name']}"
-            node(fid, 'field', name=f['name'], type=f['type'], required=f['required']); edge(sid, 'has_field', fid)
+            node(fid, 'field', name=f['name'], type=f['type'], required=f['required']); edge(sid, 'has_field', fid, messages=f.get('messages', {}))
             for r in f['rules']:
                 rid = f"rule:{r['kind']}({','.join(r['params'])})"
                 node(rid, 'rule', rule=r['kind'], params=r['params']); edge(fid, 'validated_by', rid)
         for a in s['actions']:
             dst = by_route.get(norm(a['goes_to_route']))
             if dst:
-                edge(sid, 'navigates_to', 'screen:' + dst['route'], via=a['kind'], labels=a['labels'][:6],
+                edge(sid, 'navigates_to', 'screen:' + dst['route'], via=a['kind'], labels=a['labels'][:6], locators={l: a['locators'].get(l) for l in a['labels'][:6]},
                      roles=a['roles'], result=a['result'], destructive=a['destructive'])
                 for ro in a['roles']:
                     edge('role:' + ro, 'can_reach', 'screen:' + dst['route'])
@@ -49,7 +49,7 @@ def graph(b):
     for e in edges:
         k = json.dumps(e, sort_keys=True)
         if k not in seen: seen.add(k); uniq.append(e)
-    return {'format': 'bunji-graph/1', 'nodes': list(nodes.values()), 'edges': uniq}
+    return {'format': 'bunji-graph/1', 'project': b.get('project', {}), 'nodes': list(nodes.values()), 'edges': uniq}
 
 def mermaid(g):
     ids = {}

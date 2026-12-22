@@ -1,5 +1,13 @@
 {
  "format": "bunji-brain/1",
+ "project": {
+  "commit": "f10850fb5df7fab8d6af4d5919a199821a274bb7",
+  "analysis_key": "85edc6c62b45800491ee0f9f7ac2a7cb362b3fb3578f289315338c0d94d99af1",
+  "tool": "0.1.0-dev",
+  "languages": [
+   "python"
+  ]
+ },
  "system": {
   "name": "microblog (Flask)",
   "analysis_key": "85edc6c62b45800491ee0f9f7ac2a7cb362b3fb3578f289315338c0d94d99af1",
@@ -39,6 +47,10 @@
    "middleware": [
     "login_required"
    ],
+   "source": [
+    "app/main/routes.py:25",
+    "app/main/routes.py:27"
+   ],
    "fields": [],
    "actions": [],
    "elements": [],
@@ -54,6 +66,10 @@
    "tech_status": "ok",
    "middleware": [
     "login_required"
+   ],
+   "source": [
+    "app/main/routes.py:97",
+    "app/main/routes.py:98"
    ],
    "fields": [],
    "actions": [],
@@ -71,6 +87,10 @@
    "middleware": [
     "login_required"
    ],
+   "source": [
+    "app/main/routes.py:54",
+    "app/main/routes.py:55"
+   ],
    "fields": [],
    "actions": [],
    "elements": [],
@@ -86,6 +106,10 @@
    "tech_status": "ok",
    "middleware": [
     "login_required"
+   ],
+   "source": [
+    "app/main/routes.py:220",
+    "app/main/routes.py:219"
    ],
    "fields": [],
    "actions": [],
@@ -103,6 +127,10 @@
    "middleware": [
     "login_required"
    ],
+   "source": [
+    "app/main/routes.py:27",
+    "app/main/routes.py:26"
+   ],
    "fields": [],
    "actions": [],
    "elements": [],
@@ -117,6 +145,9 @@
    "visibility": "visible",
    "tech_status": "ok",
    "middleware": [],
+   "source": [
+    "app/auth/routes.py:14"
+   ],
    "fields": [],
    "actions": [],
    "elements": [],
@@ -131,6 +162,9 @@
    "visibility": "visible",
    "tech_status": "ok",
    "middleware": [],
+   "source": [
+    "app/auth/routes.py:33"
+   ],
    "fields": [],
    "actions": [],
    "elements": [],
@@ -146,6 +180,10 @@
    "tech_status": "ok",
    "middleware": [
     "login_required"
+   ],
+   "source": [
+    "app/main/routes.py:199",
+    "app/main/routes.py:200"
    ],
    "fields": [],
    "actions": [],
@@ -163,6 +201,10 @@
    "middleware": [
     "login_required"
    ],
+   "source": [
+    "app/main/routes.py:231",
+    "app/main/routes.py:230"
+   ],
    "fields": [],
    "actions": [],
    "elements": [],
@@ -177,6 +219,9 @@
    "visibility": "visible",
    "tech_status": "ok",
    "middleware": [],
+   "source": [
+    "app/auth/routes.py:39"
+   ],
    "fields": [],
    "actions": [],
    "elements": [],
@@ -191,6 +236,9 @@
    "visibility": "visible",
    "tech_status": "ok",
    "middleware": [],
+   "source": [
+    "app/auth/routes.py:72"
+   ],
    "fields": [],
    "actions": [],
    "elements": [],
@@ -205,6 +253,9 @@
    "visibility": "visible",
    "tech_status": "ok",
    "middleware": [],
+   "source": [
+    "app/auth/routes.py:55"
+   ],
    "fields": [],
    "actions": [],
    "elements": [],
@@ -220,6 +271,10 @@
    "tech_status": "ok",
    "middleware": [
     "login_required"
+   ],
+   "source": [
+    "app/main/routes.py:166",
+    "app/main/routes.py:165"
    ],
    "fields": [],
    "actions": [],
@@ -237,6 +292,10 @@
    "middleware": [
     "login_required"
    ],
+   "source": [
+    "app/main/routes.py:182",
+    "app/main/routes.py:181"
+   ],
    "fields": [],
    "actions": [],
    "elements": [],
@@ -252,6 +311,10 @@
    "tech_status": "ok",
    "middleware": [
     "login_required"
+   ],
+   "source": [
+    "app/main/routes.py:72",
+    "app/main/routes.py:71"
    ],
    "fields": [],
    "actions": [],
@@ -269,6 +332,10 @@
    "middleware": [
     "login_required"
    ],
+   "source": [
+    "app/main/routes.py:90",
+    "app/main/routes.py:89"
+   ],
    "fields": [],
    "actions": [],
    "elements": [],
@@ -284,6 +351,10 @@
    "tech_status": "ok",
    "middleware": [
     "token_auth.login_required"
+   ],
+   "source": [
+    "app/api/users.py:17",
+    "app/api/users.py:16"
    ],
    "fields": [],
    "actions": [],
@@ -301,6 +372,10 @@
    "middleware": [
     "token_auth.login_required"
    ],
+   "source": [
+    "app/api/users.py:10",
+    "app/api/users.py:11"
+   ],
    "fields": [],
    "actions": [],
    "elements": [],
@@ -317,6 +392,10 @@
    "middleware": [
     "token_auth.login_required"
    ],
+   "source": [
+    "app/api/users.py:26",
+    "app/api/users.py:25"
+   ],
    "fields": [],
    "actions": [],
    "elements": [],
@@ -332,6 +411,10 @@
    "tech_status": "ok",
    "middleware": [
     "token_auth.login_required"
+   ],
+   "source": [
+    "app/api/users.py:35",
+    "app/api/users.py:36"
    ],
    "fields": [],
    "actions": [],
