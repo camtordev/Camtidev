@@ -267,3 +267,10 @@ Estado: hecha en el render, el reparto de redes, los límites y el barrido; las 
   requeriría un gateway en el override. Se anota para la revisión.
 - Pendiente: la imagen/comando del contenedor de simuladores (el proxy de HU-SIM-01 corre hoy en el proceso del dev) y pasar
   `Isolation` desde `bunji generate` con los límites de `config.yml`.
+
+**Bug encontrado al correr EJE-09 con Docker real (2026-12-22).** Con el sandbox cerrado solo el gateway publica puerto,
+pero `WaitReady` pedía a cada componente su puerto publicado, así que `bunji generate` esperaba hasta el plazo y fallaba.
+Ahora `WaitReady` prueba el componente desde dentro de la red (`Compose.Probe`, un contenedor `alpine:3` con `nc -z` en
+`<proyecto>_sandbox`) cuando no hay puerto publicado. Prueba U `TestEJE09_WaitReadyProbesFromInsideTheClosedNetwork`; las
+tres I de EJE-09 pasan con Railpack (construcción por proxy con `BUNJI_TEST_BUILD_PROXY` apuntando a un reenviador en la
+IP del puente de Docker, porque el proxy de la sesión escucha solo en `127.0.0.1`).

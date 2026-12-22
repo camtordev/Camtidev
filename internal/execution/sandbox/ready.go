@@ -17,6 +17,12 @@ type Project interface {
 	Exited(ctx context.Context) error
 }
 
+// prober is implemented by the projects that can test a port from inside their network. In the closed sandbox only
+// the gateway publishes a port, so the other components are tested this way.
+type prober interface {
+	Probe(ctx context.Context, service string, port int) error
+}
+
 // WaitReady waits until every component other than the web one accepts TCP connections on its
 // published port. The web component is checked by the HTTP health check. A container that exits
 // stops the wait with ErrExited. Spring backends start slower than their frontends, so the system
@@ -41,17 +47,11 @@ func WaitReady(ctx context.Context, p Project, components []recipe.Component, we
 func waitListening(ctx context.Context, p Project, c recipe.Component, deadline time.Time, clock Clock) error {
 	var last string
 	for {
-		addr, err := p.Port(ctx, c.Name, c.Port)
-		if err == nil {
-			conn, dialErr := (&net.Dialer{Timeout: 2 * time.Second}).DialContext(ctx, "tcp", addr)
-			if dialErr == nil {
-				_ = conn.Close()
-				return nil
-			}
-			last = dialErr.Error()
-		} else {
-			last = err.Error()
+		ok, why := listens(ctx, p, c)
+		if ok {
+			return nil
 		}
+		last = why
 		if err := p.Exited(ctx); err != nil {
 			return fmt.Errorf("%w: component %s: %w", ErrUnhealthy, c.Name, err)
 		}
@@ -63,4 +63,22 @@ func waitListening(ctx context.Context, p Project, c recipe.Component, deadline 
 			return err
 		}
 	}
+}
+
+// listens tests c once: through its published port or, in the closed sandbox where nothing but the gateway
+// publishes one, from inside the network. It returns the reason when c does not listen yet.
+func listens(ctx context.Context, p Project, c recipe.Component) (bool, string) {
+	addr, err := p.Port(ctx, c.Name, c.Port)
+	if err != nil {
+		if pr, ok := p.(prober); ok && pr.Probe(ctx, c.Name, c.Port) == nil {
+			return true, ""
+		}
+		return false, err.Error()
+	}
+	conn, dialErr := (&net.Dialer{Timeout: 2 * time.Second}).DialContext(ctx, "tcp", addr)
+	if dialErr != nil {
+		return false, dialErr.Error()
+	}
+	_ = conn.Close()
+	return true, ""
 }

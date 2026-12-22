@@ -111,6 +111,20 @@ func (c *Compose) Port(ctx context.Context, service string, port int) (string, e
 	return addr, nil
 }
 
+// probeImage is the image that tests a port from inside the network of the sandbox.
+const probeImage = "alpine:3"
+
+// Probe checks that service accepts TCP connections on port from inside the closed network of the sandbox, where
+// only the gateway publishes a port. It runs a throwaway container on that network.
+func (c *Compose) Probe(ctx context.Context, service string, port int) error {
+	_, err := c.cmd.Run(ctx, Cmd{Name: "docker", Args: []string{"run", "--rm", "--network",
+		c.Project + "_" + NetworkSandbox, probeImage, "nc", "-z", "-w", "2", service, strconv.Itoa(port)}})
+	if err != nil {
+		return fmt.Errorf("%w: %s does not listen on port %d: %w", ErrCompose, service, port, err)
+	}
+	return nil
+}
+
 // Exec runs command inside the running container of service with the extra variables env.
 func (c *Compose) Exec(ctx context.Context, service string, env map[string]string, command ...string) (string, error) {
 	args := []string{"exec", "-T"}
