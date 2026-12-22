@@ -1,0 +1,16 @@
+flowchart LR
+  n0["/"]
+  n1["/articles"]
+  n2["/articles/:slug"]
+  n3["/articles/:slug/comments"]
+  n4["/articles/feed"]
+  n5["/profiles/:username"]
+  n6["/tags"]
+  n7["/user"]
+  n1 -.-> n8{{"auth.optional"}}
+  n2 -.-> n8{{"auth.optional"}}
+  n3 -.-> n8{{"auth.optional"}}
+  n4 -.-> n9{{"auth.required"}}
+  n5 -.-> n8{{"auth.optional"}}
+  n6 -.-> n8{{"auth.optional"}}
+  n7 -.-> n9{{"auth.required"}}

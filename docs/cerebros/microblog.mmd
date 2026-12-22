@@ -1,0 +1,36 @@
+flowchart LR
+  n0["/"]
+  n1["/edit_profile"]
+  n2["/explore"]
+  n3["/export_posts"]
+  n4["/index"]
+  n5["/login"]
+  n6["/logout"]
+  n7["/messages"]
+  n8["/notifications"]
+  n9["/register"]
+  n10["/reset_password/<token>"]
+  n11["/reset_password_request"]
+  n12["/search"]
+  n13["/send_message/<recipient>"]
+  n14["/user/<username>"]
+  n15["/user/<username>/popup"]
+  n16["/users"]
+  n17["/users/<int:id>"]
+  n18["/users/<int:id>/followers"]
+  n19["/users/<int:id>/following"]
+  n0 -.-> n20{{"login_required"}}
+  n1 -.-> n20{{"login_required"}}
+  n2 -.-> n20{{"login_required"}}
+  n3 -.-> n20{{"login_required"}}
+  n4 -.-> n20{{"login_required"}}
+  n7 -.-> n20{{"login_required"}}
+  n8 -.-> n20{{"login_required"}}
+  n12 -.-> n20{{"login_required"}}
+  n13 -.-> n20{{"login_required"}}
+  n14 -.-> n20{{"login_required"}}
+  n15 -.-> n20{{"login_required"}}
+  n16 -.-> n21{{"token_auth.login_required"}}
+  n17 -.-> n21{{"token_auth.login_required"}}
+  n18 -.-> n21{{"token_auth.login_required"}}
+  n19 -.-> n21{{"token_auth.login_required"}}

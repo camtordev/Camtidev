@@ -1,0 +1,1057 @@
+{
+ "format": "bunji-graph/1",
+ "nodes": [
+  {
+   "id": "system",
+   "kind": "system",
+   "name": "F-DEMO CRM",
+   "stack": [
+    {
+     "path": ".",
+     "language": "javascript",
+     "framework": "express",
+     "kind": "backend",
+     "packageManager": "npm",
+     "port": 3000
+    }
+   ],
+   "databases": []
+  },
+  {
+   "id": "role:staff",
+   "kind": "role",
+   "name": "staff"
+  },
+  {
+   "id": "role:admin",
+   "kind": "role",
+   "name": "admin"
+  },
+  {
+   "id": "screen:/",
+   "kind": "screen",
+   "route": "/",
+   "aliases": [],
+   "method": "GET",
+   "title": "",
+   "explored": false
+  },
+  {
+   "id": "screen:/admin/usuarios",
+   "kind": "screen",
+   "route": "/admin/usuarios",
+   "aliases": [],
+   "method": "GET",
+   "title": "Usuarios · F-DEMO CRM",
+   "explored": true
+  },
+  {
+   "id": "guard:auth",
+   "kind": "guard",
+   "name": "auth"
+  },
+  {
+   "id": "guard:adminOnly",
+   "kind": "guard",
+   "name": "adminOnly"
+  },
+  {
+   "id": "screen:/clientes",
+   "kind": "screen",
+   "route": "/clientes",
+   "aliases": [],
+   "method": "GET",
+   "title": "Clientes · F-DEMO CRM / Nuevo cliente · F-DEMO CRM",
+   "explored": true
+  },
+  {
+   "id": "field:/clientes#city",
+   "kind": "field",
+   "name": "city",
+   "type": "select",
+   "required": false
+  },
+  {
+   "id": "field:/clientes#email",
+   "kind": "field",
+   "name": "email",
+   "type": "email",
+   "required": true
+  },
+  {
+   "id": "rule:email()",
+   "kind": "rule",
+   "rule": "email",
+   "params": []
+  },
+  {
+   "id": "rule:required()",
+   "kind": "rule",
+   "rule": "required",
+   "params": []
+  },
+  {
+   "id": "field:/clientes#name",
+   "kind": "field",
+   "name": "name",
+   "type": "text",
+   "required": true
+  },
+  {
+   "id": "rule:maxLength(80)",
+   "kind": "rule",
+   "rule": "maxLength",
+   "params": [
+    "80"
+   ]
+  },
+  {
+   "id": "field:/clientes#phone",
+   "kind": "field",
+   "name": "phone",
+   "type": "tel",
+   "required": false
+  },
+  {
+   "id": "screen:/clientes/:id",
+   "kind": "screen",
+   "route": "/clientes/:id",
+   "aliases": [
+    "/clientes/{id}"
+   ],
+   "method": "GET",
+   "title": "Editar cliente · F-DEMO CRM / Lucía García · F-DEMO CRM",
+   "explored": true
+  },
+  {
+   "id": "guard:loadCustomer",
+   "kind": "guard",
+   "name": "loadCustomer"
+  },
+  {
+   "id": "field:/clientes/:id#city",
+   "kind": "field",
+   "name": "city",
+   "type": "select",
+   "required": false
+  },
+  {
+   "id": "field:/clientes/:id#email",
+   "kind": "field",
+   "name": "email",
+   "type": "email",
+   "required": true
+  },
+  {
+   "id": "field:/clientes/:id#name",
+   "kind": "field",
+   "name": "name",
+   "type": "text",
+   "required": true
+  },
+  {
+   "id": "field:/clientes/:id#phone",
+   "kind": "field",
+   "name": "phone",
+   "type": "tel",
+   "required": false
+  },
+  {
+   "id": "screen:/clientes/:id/editar",
+   "kind": "screen",
+   "route": "/clientes/:id/editar",
+   "aliases": [
+    "/clientes/{id}/editar"
+   ],
+   "method": "GET",
+   "title": "Editar cliente · F-DEMO CRM",
+   "explored": true
+  },
+  {
+   "id": "field:/clientes/:id/editar#city",
+   "kind": "field",
+   "name": "city",
+   "type": "select",
+   "required": false
+  },
+  {
+   "id": "field:/clientes/:id/editar#email",
+   "kind": "field",
+   "name": "email",
+   "type": "email",
+   "required": true
+  },
+  {
+   "id": "rule:unique()",
+   "kind": "rule",
+   "rule": "unique",
+   "params": []
+  },
+  {
+   "id": "field:/clientes/:id/editar#name",
+   "kind": "field",
+   "name": "name",
+   "type": "text",
+   "required": true
+  },
+  {
+   "id": "field:/clientes/:id/editar#phone",
+   "kind": "field",
+   "name": "phone",
+   "type": "tel",
+   "required": false
+  },
+  {
+   "id": "screen:/clientes/nuevo",
+   "kind": "screen",
+   "route": "/clientes/nuevo",
+   "aliases": [],
+   "method": "GET",
+   "title": "Nuevo cliente · F-DEMO CRM",
+   "explored": true
+  },
+  {
+   "id": "field:/clientes/nuevo#city",
+   "kind": "field",
+   "name": "city",
+   "type": "select",
+   "required": false
+  },
+  {
+   "id": "field:/clientes/nuevo#email",
+   "kind": "field",
+   "name": "email",
+   "type": "email",
+   "required": true
+  },
+  {
+   "id": "field:/clientes/nuevo#name",
+   "kind": "field",
+   "name": "name",
+   "type": "text",
+   "required": true
+  },
+  {
+   "id": "field:/clientes/nuevo#phone",
+   "kind": "field",
+   "name": "phone",
+   "type": "tel",
+   "required": false
+  },
+  {
+   "id": "screen:/login",
+   "kind": "screen",
+   "route": "/login",
+   "aliases": [],
+   "method": "GET",
+   "title": "Iniciar sesión · F-DEMO CRM",
+   "explored": true
+  },
+  {
+   "id": "field:/login#email",
+   "kind": "field",
+   "name": "email",
+   "type": "email",
+   "required": true
+  },
+  {
+   "id": "field:/login#password",
+   "kind": "field",
+   "name": "password",
+   "type": "password",
+   "required": true
+  },
+  {
+   "id": "screen:/panel",
+   "kind": "screen",
+   "route": "/panel",
+   "aliases": [],
+   "method": "GET",
+   "title": "Panel · F-DEMO CRM",
+   "explored": true
+  }
+ ],
+ "edges": [
+  {
+   "from": "system",
+   "rel": "has_role",
+   "to": "role:staff"
+  },
+  {
+   "from": "system",
+   "rel": "has_role",
+   "to": "role:admin"
+  },
+  {
+   "from": "system",
+   "rel": "has_screen",
+   "to": "screen:/"
+  },
+  {
+   "from": "system",
+   "rel": "has_screen",
+   "to": "screen:/admin/usuarios"
+  },
+  {
+   "from": "screen:/admin/usuarios",
+   "rel": "protected_by",
+   "to": "guard:auth"
+  },
+  {
+   "from": "screen:/admin/usuarios",
+   "rel": "protected_by",
+   "to": "guard:adminOnly"
+  },
+  {
+   "from": "screen:/admin/usuarios",
+   "rel": "navigates_to",
+   "to": "screen:/admin/usuarios",
+   "via": "navigate",
+   "labels": [
+    "Usuarios"
+   ],
+   "roles": [
+    "admin"
+   ],
+   "result": "success",
+   "destructive": false
+  },
+  {
+   "from": "role:admin",
+   "rel": "can_reach",
+   "to": "screen:/admin/usuarios"
+  },
+  {
+   "from": "screen:/admin/usuarios",
+   "rel": "navigates_to",
+   "to": "screen:/clientes",
+   "via": "navigate",
+   "labels": [
+    "Clientes"
+   ],
+   "roles": [
+    "admin"
+   ],
+   "result": "success",
+   "destructive": false
+  },
+  {
+   "from": "role:admin",
+   "rel": "can_reach",
+   "to": "screen:/clientes"
+  },
+  {
+   "from": "screen:/admin/usuarios",
+   "rel": "navigates_to",
+   "to": "screen:/panel",
+   "via": "navigate",
+   "labels": [
+    "Panel"
+   ],
+   "roles": [
+    "admin"
+   ],
+   "result": "success",
+   "destructive": false
+  },
+  {
+   "from": "role:admin",
+   "rel": "can_reach",
+   "to": "screen:/panel"
+  },
+  {
+   "from": "system",
+   "rel": "has_screen",
+   "to": "screen:/clientes"
+  },
+  {
+   "from": "screen:/clientes",
+   "rel": "protected_by",
+   "to": "guard:auth"
+  },
+  {
+   "from": "screen:/clientes",
+   "rel": "has_field",
+   "to": "field:/clientes#city"
+  },
+  {
+   "from": "screen:/clientes",
+   "rel": "has_field",
+   "to": "field:/clientes#email"
+  },
+  {
+   "from": "field:/clientes#email",
+   "rel": "validated_by",
+   "to": "rule:email()"
+  },
+  {
+   "from": "field:/clientes#email",
+   "rel": "validated_by",
+   "to": "rule:required()"
+  },
+  {
+   "from": "screen:/clientes",
+   "rel": "has_field",
+   "to": "field:/clientes#name"
+  },
+  {
+   "from": "field:/clientes#name",
+   "rel": "validated_by",
+   "to": "rule:maxLength(80)"
+  },
+  {
+   "from": "field:/clientes#name",
+   "rel": "validated_by",
+   "to": "rule:required()"
+  },
+  {
+   "from": "screen:/clientes",
+   "rel": "has_field",
+   "to": "field:/clientes#phone"
+  },
+  {
+   "from": "screen:/clientes",
+   "rel": "navigates_to",
+   "to": "screen:/admin/usuarios",
+   "via": "navigate",
+   "labels": [
+    "Usuarios"
+   ],
+   "roles": [
+    "admin"
+   ],
+   "result": "success",
+   "destructive": false
+  },
+  {
+   "from": "screen:/clientes",
+   "rel": "navigates_to",
+   "to": "screen:/clientes",
+   "via": "navigate",
+   "labels": [
+    "Clientes"
+   ],
+   "roles": [
+    "staff",
+    "admin"
+   ],
+   "result": "success",
+   "destructive": false
+  },
+  {
+   "from": "role:staff",
+   "rel": "can_reach",
+   "to": "screen:/clientes"
+  },
+  {
+   "from": "screen:/clientes",
+   "rel": "navigates_to",
+   "to": "screen:/clientes/nuevo",
+   "via": "navigate",
+   "labels": [
+    "Nuevo cliente"
+   ],
+   "roles": [
+    "admin",
+    "staff"
+   ],
+   "result": "success",
+   "destructive": false
+  },
+  {
+   "from": "role:admin",
+   "rel": "can_reach",
+   "to": "screen:/clientes/nuevo"
+  },
+  {
+   "from": "role:staff",
+   "rel": "can_reach",
+   "to": "screen:/clientes/nuevo"
+  },
+  {
+   "from": "screen:/clientes",
+   "rel": "navigates_to",
+   "to": "screen:/clientes/:id",
+   "via": "navigate",
+   "labels": [
+    "Nicolás Rodríguez",
+    "Sebastián Gómez",
+    "Camila Martínez",
+    "Mateo López",
+    "Valentina Díaz",
+    "Mariana Hernández"
+   ],
+   "roles": [
+    "staff",
+    "admin"
+   ],
+   "result": "success",
+   "destructive": false
+  },
+  {
+   "from": "role:staff",
+   "rel": "can_reach",
+   "to": "screen:/clientes/:id"
+  },
+  {
+   "from": "role:admin",
+   "rel": "can_reach",
+   "to": "screen:/clientes/:id"
+  },
+  {
+   "from": "screen:/clientes",
+   "rel": "navigates_to",
+   "to": "screen:/panel",
+   "via": "navigate",
+   "labels": [
+    "Panel"
+   ],
+   "roles": [
+    "admin",
+    "staff"
+   ],
+   "result": "success",
+   "destructive": false
+  },
+  {
+   "from": "role:staff",
+   "rel": "can_reach",
+   "to": "screen:/panel"
+  },
+  {
+   "from": "system",
+   "rel": "has_screen",
+   "to": "screen:/clientes/:id"
+  },
+  {
+   "from": "screen:/clientes/:id",
+   "rel": "protected_by",
+   "to": "guard:auth"
+  },
+  {
+   "from": "screen:/clientes/:id",
+   "rel": "protected_by",
+   "to": "guard:loadCustomer"
+  },
+  {
+   "from": "screen:/clientes/:id",
+   "rel": "has_field",
+   "to": "field:/clientes/:id#city"
+  },
+  {
+   "from": "screen:/clientes/:id",
+   "rel": "has_field",
+   "to": "field:/clientes/:id#email"
+  },
+  {
+   "from": "field:/clientes/:id#email",
+   "rel": "validated_by",
+   "to": "rule:email()"
+  },
+  {
+   "from": "field:/clientes/:id#email",
+   "rel": "validated_by",
+   "to": "rule:required()"
+  },
+  {
+   "from": "screen:/clientes/:id",
+   "rel": "has_field",
+   "to": "field:/clientes/:id#name"
+  },
+  {
+   "from": "field:/clientes/:id#name",
+   "rel": "validated_by",
+   "to": "rule:maxLength(80)"
+  },
+  {
+   "from": "field:/clientes/:id#name",
+   "rel": "validated_by",
+   "to": "rule:required()"
+  },
+  {
+   "from": "screen:/clientes/:id",
+   "rel": "has_field",
+   "to": "field:/clientes/:id#phone"
+  },
+  {
+   "from": "screen:/clientes/:id",
+   "rel": "navigates_to",
+   "to": "screen:/admin/usuarios",
+   "via": "navigate",
+   "labels": [
+    "Usuarios"
+   ],
+   "roles": [
+    "admin"
+   ],
+   "result": "success",
+   "destructive": false
+  },
+  {
+   "from": "screen:/clientes/:id",
+   "rel": "navigates_to",
+   "to": "screen:/clientes",
+   "via": "navigate",
+   "labels": [
+    "Clientes",
+    "Volver a clientes"
+   ],
+   "roles": [
+    "staff",
+    "admin"
+   ],
+   "result": "success",
+   "destructive": false
+  },
+  {
+   "from": "screen:/clientes/:id",
+   "rel": "navigates_to",
+   "to": "screen:/clientes/:id/editar",
+   "via": "navigate",
+   "labels": [
+    "Editar"
+   ],
+   "roles": [
+    "staff",
+    "admin"
+   ],
+   "result": "success",
+   "destructive": false
+  },
+  {
+   "from": "role:staff",
+   "rel": "can_reach",
+   "to": "screen:/clientes/:id/editar"
+  },
+  {
+   "from": "role:admin",
+   "rel": "can_reach",
+   "to": "screen:/clientes/:id/editar"
+  },
+  {
+   "from": "screen:/clientes/:id",
+   "rel": "navigates_to",
+   "to": "screen:/panel",
+   "via": "navigate",
+   "labels": [
+    "Panel"
+   ],
+   "roles": [
+    "admin",
+    "staff"
+   ],
+   "result": "success",
+   "destructive": false
+  },
+  {
+   "from": "system",
+   "rel": "has_screen",
+   "to": "screen:/clientes/:id/editar"
+  },
+  {
+   "from": "screen:/clientes/:id/editar",
+   "rel": "protected_by",
+   "to": "guard:auth"
+  },
+  {
+   "from": "screen:/clientes/:id/editar",
+   "rel": "protected_by",
+   "to": "guard:loadCustomer"
+  },
+  {
+   "from": "screen:/clientes/:id/editar",
+   "rel": "has_field",
+   "to": "field:/clientes/:id/editar#city"
+  },
+  {
+   "from": "screen:/clientes/:id/editar",
+   "rel": "has_field",
+   "to": "field:/clientes/:id/editar#email"
+  },
+  {
+   "from": "field:/clientes/:id/editar#email",
+   "rel": "validated_by",
+   "to": "rule:unique()"
+  },
+  {
+   "from": "field:/clientes/:id/editar#email",
+   "rel": "validated_by",
+   "to": "rule:required()"
+  },
+  {
+   "from": "field:/clientes/:id/editar#email",
+   "rel": "validated_by",
+   "to": "rule:email()"
+  },
+  {
+   "from": "screen:/clientes/:id/editar",
+   "rel": "has_field",
+   "to": "field:/clientes/:id/editar#name"
+  },
+  {
+   "from": "field:/clientes/:id/editar#name",
+   "rel": "validated_by",
+   "to": "rule:maxLength(80)"
+  },
+  {
+   "from": "field:/clientes/:id/editar#name",
+   "rel": "validated_by",
+   "to": "rule:required()"
+  },
+  {
+   "from": "screen:/clientes/:id/editar",
+   "rel": "has_field",
+   "to": "field:/clientes/:id/editar#phone"
+  },
+  {
+   "from": "screen:/clientes/:id/editar",
+   "rel": "navigates_to",
+   "to": "screen:/admin/usuarios",
+   "via": "navigate",
+   "labels": [
+    "Usuarios"
+   ],
+   "roles": [
+    "admin"
+   ],
+   "result": "success",
+   "destructive": false
+  },
+  {
+   "from": "screen:/clientes/:id/editar",
+   "rel": "navigates_to",
+   "to": "screen:/clientes",
+   "via": "navigate",
+   "labels": [
+    "Clientes",
+    "Cancelar"
+   ],
+   "roles": [
+    "admin",
+    "staff"
+   ],
+   "result": "success",
+   "destructive": false
+  },
+  {
+   "from": "screen:/clientes/:id/editar",
+   "rel": "navigates_to",
+   "to": "screen:/clientes/:id",
+   "via": "submit",
+   "labels": [
+    "Guardar cambios"
+   ],
+   "roles": [
+    "admin",
+    "staff"
+   ],
+   "result": "validation_error",
+   "destructive": false
+  },
+  {
+   "from": "screen:/clientes/:id/editar",
+   "rel": "navigates_to",
+   "to": "screen:/clientes/:id",
+   "via": "submit",
+   "labels": [
+    "Guardar cambios"
+   ],
+   "roles": [
+    "admin",
+    "staff"
+   ],
+   "result": "success",
+   "destructive": false
+  },
+  {
+   "from": "screen:/clientes/:id/editar",
+   "rel": "navigates_to",
+   "to": "screen:/panel",
+   "via": "navigate",
+   "labels": [
+    "Panel"
+   ],
+   "roles": [
+    "admin",
+    "staff"
+   ],
+   "result": "success",
+   "destructive": false
+  },
+  {
+   "from": "system",
+   "rel": "has_screen",
+   "to": "screen:/clientes/nuevo"
+  },
+  {
+   "from": "screen:/clientes/nuevo",
+   "rel": "protected_by",
+   "to": "guard:auth"
+  },
+  {
+   "from": "screen:/clientes/nuevo",
+   "rel": "has_field",
+   "to": "field:/clientes/nuevo#city"
+  },
+  {
+   "from": "screen:/clientes/nuevo",
+   "rel": "has_field",
+   "to": "field:/clientes/nuevo#email"
+  },
+  {
+   "from": "field:/clientes/nuevo#email",
+   "rel": "validated_by",
+   "to": "rule:unique()"
+  },
+  {
+   "from": "field:/clientes/nuevo#email",
+   "rel": "validated_by",
+   "to": "rule:required()"
+  },
+  {
+   "from": "field:/clientes/nuevo#email",
+   "rel": "validated_by",
+   "to": "rule:email()"
+  },
+  {
+   "from": "screen:/clientes/nuevo",
+   "rel": "has_field",
+   "to": "field:/clientes/nuevo#name"
+  },
+  {
+   "from": "field:/clientes/nuevo#name",
+   "rel": "validated_by",
+   "to": "rule:maxLength(80)"
+  },
+  {
+   "from": "field:/clientes/nuevo#name",
+   "rel": "validated_by",
+   "to": "rule:required()"
+  },
+  {
+   "from": "screen:/clientes/nuevo",
+   "rel": "has_field",
+   "to": "field:/clientes/nuevo#phone"
+  },
+  {
+   "from": "screen:/clientes/nuevo",
+   "rel": "navigates_to",
+   "to": "screen:/admin/usuarios",
+   "via": "navigate",
+   "labels": [
+    "Usuarios"
+   ],
+   "roles": [
+    "admin"
+   ],
+   "result": "success",
+   "destructive": false
+  },
+  {
+   "from": "screen:/clientes/nuevo",
+   "rel": "navigates_to",
+   "to": "screen:/clientes",
+   "via": "navigate",
+   "labels": [
+    "Clientes",
+    "Cancelar"
+   ],
+   "roles": [
+    "staff",
+    "admin"
+   ],
+   "result": "success",
+   "destructive": false
+  },
+  {
+   "from": "screen:/clientes/nuevo",
+   "rel": "navigates_to",
+   "to": "screen:/clientes",
+   "via": "submit",
+   "labels": [
+    "Guardar"
+   ],
+   "roles": [
+    "admin",
+    "staff"
+   ],
+   "result": "validation_error",
+   "destructive": false
+  },
+  {
+   "from": "screen:/clientes/nuevo",
+   "rel": "navigates_to",
+   "to": "screen:/clientes/:id",
+   "via": "submit",
+   "labels": [
+    "Guardar"
+   ],
+   "roles": [
+    "admin",
+    "staff"
+   ],
+   "result": "success",
+   "destructive": false
+  },
+  {
+   "from": "screen:/clientes/nuevo",
+   "rel": "navigates_to",
+   "to": "screen:/panel",
+   "via": "navigate",
+   "labels": [
+    "Panel"
+   ],
+   "roles": [
+    "admin",
+    "staff"
+   ],
+   "result": "success",
+   "destructive": false
+  },
+  {
+   "from": "system",
+   "rel": "has_screen",
+   "to": "screen:/login"
+  },
+  {
+   "from": "screen:/login",
+   "rel": "has_field",
+   "to": "field:/login#email"
+  },
+  {
+   "from": "field:/login#email",
+   "rel": "validated_by",
+   "to": "rule:email()"
+  },
+  {
+   "from": "field:/login#email",
+   "rel": "validated_by",
+   "to": "rule:required()"
+  },
+  {
+   "from": "screen:/login",
+   "rel": "has_field",
+   "to": "field:/login#password"
+  },
+  {
+   "from": "field:/login#password",
+   "rel": "validated_by",
+   "to": "rule:required()"
+  },
+  {
+   "from": "screen:/login",
+   "rel": "navigates_to",
+   "to": "screen:/panel",
+   "via": "submit",
+   "labels": [
+    "Entrar"
+   ],
+   "roles": [
+    "admin",
+    "staff"
+   ],
+   "result": "success",
+   "destructive": false
+  },
+  {
+   "from": "system",
+   "rel": "has_screen",
+   "to": "screen:/panel"
+  },
+  {
+   "from": "screen:/panel",
+   "rel": "protected_by",
+   "to": "guard:auth"
+  },
+  {
+   "from": "screen:/panel",
+   "rel": "navigates_to",
+   "to": "screen:/admin/usuarios",
+   "via": "navigate",
+   "labels": [
+    "Usuarios"
+   ],
+   "roles": [
+    "admin"
+   ],
+   "result": "success",
+   "destructive": false
+  },
+  {
+   "from": "screen:/panel",
+   "rel": "navigates_to",
+   "to": "screen:/clientes",
+   "via": "navigate",
+   "labels": [
+    "Clientes"
+   ],
+   "roles": [
+    "admin",
+    "staff"
+   ],
+   "result": "success",
+   "destructive": false
+  },
+  {
+   "from": "screen:/panel",
+   "rel": "navigates_to",
+   "to": "screen:/clientes/nuevo",
+   "via": "navigate",
+   "labels": [
+    "Nuevo cliente"
+   ],
+   "roles": [
+    "admin",
+    "staff"
+   ],
+   "result": "success",
+   "destructive": false
+  },
+  {
+   "from": "screen:/panel",
+   "rel": "navigates_to",
+   "to": "screen:/panel",
+   "via": "click",
+   "labels": [
+    "Ayuda"
+   ],
+   "roles": [
+    "admin",
+    "staff"
+   ],
+   "result": "success",
+   "destructive": false
+  },
+  {
+   "from": "screen:/panel",
+   "rel": "navigates_to",
+   "to": "screen:/panel",
+   "via": "navigate",
+   "labels": [
+    "Panel"
+   ],
+   "roles": [
+    "admin",
+    "staff"
+   ],
+   "result": "success",
+   "destructive": false
+  },
+  {
+   "from": "screen:/panel",
+   "rel": "navigates_to",
+   "to": "screen:/panel",
+   "via": "submit",
+   "labels": [
+    "Actividad",
+    "Resumen"
+   ],
+   "roles": [
+    "staff",
+    "admin"
+   ],
+   "result": "success",
+   "destructive": false
+  }
+ ]
+}

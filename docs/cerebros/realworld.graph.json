@@ -1,0 +1,190 @@
+{
+ "format": "bunji-graph/1",
+ "nodes": [
+  {
+   "id": "system",
+   "kind": "system",
+   "name": "realworld (Express/Prisma)",
+   "stack": [
+    {
+     "path": ".",
+     "language": "typescript",
+     "framework": "express",
+     "kind": "backend",
+     "packageManager": "npm",
+     "port": 3000
+    }
+   ],
+   "databases": []
+  },
+  {
+   "id": "role:anonymous",
+   "kind": "role",
+   "name": "anonymous"
+  },
+  {
+   "id": "screen:/",
+   "kind": "screen",
+   "route": "/",
+   "aliases": [],
+   "method": "GET",
+   "title": "",
+   "explored": true
+  },
+  {
+   "id": "screen:/articles",
+   "kind": "screen",
+   "route": "/articles",
+   "aliases": [],
+   "method": "GET",
+   "title": "",
+   "explored": false
+  },
+  {
+   "id": "guard:auth.optional",
+   "kind": "guard",
+   "name": "auth.optional"
+  },
+  {
+   "id": "screen:/articles/:slug",
+   "kind": "screen",
+   "route": "/articles/:slug",
+   "aliases": [],
+   "method": "GET",
+   "title": "",
+   "explored": false
+  },
+  {
+   "id": "screen:/articles/:slug/comments",
+   "kind": "screen",
+   "route": "/articles/:slug/comments",
+   "aliases": [],
+   "method": "GET",
+   "title": "",
+   "explored": false
+  },
+  {
+   "id": "screen:/articles/feed",
+   "kind": "screen",
+   "route": "/articles/feed",
+   "aliases": [],
+   "method": "GET",
+   "title": "",
+   "explored": false
+  },
+  {
+   "id": "guard:auth.required",
+   "kind": "guard",
+   "name": "auth.required"
+  },
+  {
+   "id": "screen:/profiles/:username",
+   "kind": "screen",
+   "route": "/profiles/:username",
+   "aliases": [],
+   "method": "GET",
+   "title": "",
+   "explored": false
+  },
+  {
+   "id": "screen:/tags",
+   "kind": "screen",
+   "route": "/tags",
+   "aliases": [],
+   "method": "GET",
+   "title": "",
+   "explored": false
+  },
+  {
+   "id": "screen:/user",
+   "kind": "screen",
+   "route": "/user",
+   "aliases": [],
+   "method": "GET",
+   "title": "",
+   "explored": false
+  }
+ ],
+ "edges": [
+  {
+   "from": "system",
+   "rel": "has_role",
+   "to": "role:anonymous"
+  },
+  {
+   "from": "system",
+   "rel": "has_screen",
+   "to": "screen:/"
+  },
+  {
+   "from": "system",
+   "rel": "has_screen",
+   "to": "screen:/articles"
+  },
+  {
+   "from": "screen:/articles",
+   "rel": "protected_by",
+   "to": "guard:auth.optional"
+  },
+  {
+   "from": "system",
+   "rel": "has_screen",
+   "to": "screen:/articles/:slug"
+  },
+  {
+   "from": "screen:/articles/:slug",
+   "rel": "protected_by",
+   "to": "guard:auth.optional"
+  },
+  {
+   "from": "system",
+   "rel": "has_screen",
+   "to": "screen:/articles/:slug/comments"
+  },
+  {
+   "from": "screen:/articles/:slug/comments",
+   "rel": "protected_by",
+   "to": "guard:auth.optional"
+  },
+  {
+   "from": "system",
+   "rel": "has_screen",
+   "to": "screen:/articles/feed"
+  },
+  {
+   "from": "screen:/articles/feed",
+   "rel": "protected_by",
+   "to": "guard:auth.required"
+  },
+  {
+   "from": "system",
+   "rel": "has_screen",
+   "to": "screen:/profiles/:username"
+  },
+  {
+   "from": "screen:/profiles/:username",
+   "rel": "protected_by",
+   "to": "guard:auth.optional"
+  },
+  {
+   "from": "system",
+   "rel": "has_screen",
+   "to": "screen:/tags"
+  },
+  {
+   "from": "screen:/tags",
+   "rel": "protected_by",
+   "to": "guard:auth.optional"
+  },
+  {
+   "from": "system",
+   "rel": "has_screen",
+   "to": "screen:/user"
+  },
+  {
+   "from": "screen:/user",
+   "rel": "protected_by",
+   "to": "guard:auth.required"
+  }
+ ]
+}

@@ -1,0 +1,1312 @@
+{
+ "format": "bunji-brain/1",
+ "system": {
+  "name": "F-DEMO CRM",
+  "analysis_key": "2e3f23075129771a4ae9a01455a03cafbbc221fd803d5dbb665976f450b5824c",
+  "stack": [
+   {
+    "path": ".",
+    "language": "javascript",
+    "framework": "express",
+    "kind": "backend",
+    "packageManager": "npm",
+    "port": 3000
+   }
+  ],
+  "databases": [],
+  "external": {
+   "mail": false,
+   "login": false,
+   "storage": false
+  }
+ },
+ "roles": [
+  {
+   "id": "rol_1562206543da",
+   "name": "staff"
+  },
+  {
+   "id": "rol_8c6976e5b541",
+   "name": "admin"
+  }
+ ],
+ "screens": [
+  {
+   "id": "scr_7ab64bfe87a4",
+   "route": "/",
+   "method": "GET",
+   "titles": [],
+   "visibility": "visible",
+   "tech_status": "ok",
+   "middleware": [],
+   "fields": [],
+   "actions": [],
+   "elements": [],
+   "states": [],
+   "explored": false
+  },
+  {
+   "id": "scr_ed350fa66f8f",
+   "route": "/admin/usuarios",
+   "method": "GET",
+   "titles": [
+    "Usuarios · F-DEMO CRM"
+   ],
+   "visibility": "visible",
+   "tech_status": "ok",
+   "middleware": [
+    "auth,adminOnly"
+   ],
+   "fields": [],
+   "actions": [
+    {
+     "kind": "navigate",
+     "goes_to_route": "/admin/usuarios",
+     "result": "success",
+     "destructive": false,
+     "labels": [
+      "Usuarios"
+     ],
+     "roles": [
+      "admin"
+     ]
+    },
+    {
+     "kind": "navigate",
+     "goes_to_route": "/clientes",
+     "result": "success",
+     "destructive": false,
+     "labels": [
+      "Clientes"
+     ],
+     "roles": [
+      "admin"
+     ]
+    },
+    {
+     "kind": "navigate",
+     "goes_to_route": "/panel",
+     "result": "success",
+     "destructive": false,
+     "labels": [
+      "Panel"
+     ],
+     "roles": [
+      "admin"
+     ]
+    }
+   ],
+   "elements": [
+    {
+     "role": "link",
+     "name": "Clientes"
+    },
+    {
+     "role": "button",
+     "name": "Cerrar sesión"
+    },
+    {
+     "role": "link",
+     "name": "Usuarios"
+    },
+    {
+     "role": "link",
+     "name": "Panel"
+    }
+   ],
+   "states": [
+    "Usuarios · F-DEMO CRM"
+   ],
+   "explored": true
+  },
+  {
+   "id": "scr_46c2bf2776b5",
+   "route": "/clientes",
+   "method": "GET",
+   "titles": [
+    "Clientes · F-DEMO CRM",
+    "Nuevo cliente · F-DEMO CRM"
+   ],
+   "visibility": "visible",
+   "tech_status": "ok",
+   "middleware": [
+    "auth"
+   ],
+   "fields": [
+    {
+     "id": "fld_280cd048862f",
+     "name": "city",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "id": "fld_926b0b86aae4",
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      {
+       "id": "rul_2c83b3e6ccf1",
+       "kind": "email",
+       "params": []
+      },
+      {
+       "id": "rul_97568b9cb73d",
+       "kind": "required",
+       "params": []
+      }
+     ]
+    },
+    {
+     "id": "fld_aa6abd371f94",
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      {
+       "id": "rul_2da2e5c18080",
+       "kind": "maxLength",
+       "params": [
+        "80"
+       ]
+      },
+      {
+       "id": "rul_5b5ae882a499",
+       "kind": "required",
+       "params": []
+      }
+     ]
+    },
+    {
+     "id": "fld_a1f6f578227e",
+     "name": "phone",
+     "type": "tel",
+     "required": false,
+     "rules": []
+    }
+   ],
+   "actions": [
+    {
+     "kind": "navigate",
+     "goes_to_route": "/admin/usuarios",
+     "result": "success",
+     "destructive": false,
+     "labels": [
+      "Usuarios"
+     ],
+     "roles": [
+      "admin"
+     ]
+    },
+    {
+     "kind": "navigate",
+     "goes_to_route": "/clientes",
+     "result": "success",
+     "destructive": false,
+     "labels": [
+      "Clientes"
+     ],
+     "roles": [
+      "staff",
+      "admin"
+     ]
+    },
+    {
+     "kind": "navigate",
+     "goes_to_route": "/clientes/nuevo",
+     "result": "success",
+     "destructive": false,
+     "labels": [
+      "Nuevo cliente"
+     ],
+     "roles": [
+      "admin",
+      "staff"
+     ]
+    },
+    {
+     "kind": "navigate",
+     "goes_to_route": "/clientes/{id}",
+     "result": "success",
+     "destructive": false,
+     "labels": [
+      "Nicolás Rodríguez",
+      "Sebastián Gómez",
+      "Camila Martínez",
+      "Mateo López",
+      "Valentina Díaz",
+      "Mariana Hernández",
+      "Santiago Vargas",
+      "Lucía García",
+      "Isabella Ramírez",
+      "Samuel Torres"
+     ],
+     "roles": [
+      "staff",
+      "admin"
+     ]
+    },
+    {
+     "kind": "navigate",
+     "goes_to_route": "/panel",
+     "result": "success",
+     "destructive": false,
+     "labels": [
+      "Panel"
+     ],
+     "roles": [
+      "admin",
+      "staff"
+     ]
+    }
+   ],
+   "elements": [
+    {
+     "role": "button",
+     "name": "Guardar"
+    },
+    {
+     "role": "link",
+     "name": "Clientes"
+    },
+    {
+     "role": "link",
+     "name": "Panel"
+    },
+    {
+     "role": "link",
+     "name": "Cancelar"
+    },
+    {
+     "role": "textbox",
+     "name": "Nombre"
+    },
+    {
+     "role": "button",
+     "name": "Cerrar sesión"
+    },
+    {
+     "role": "textbox",
+     "name": "Teléfono"
+    },
+    {
+     "role": "combobox",
+     "name": "Ciudad"
+    },
+    {
+     "role": "textbox",
+     "name": "Correo electrónico"
+    },
+    {
+     "role": "link",
+     "name": "Usuarios"
+    },
+    {
+     "role": "link",
+     "name": "Lucía García"
+    },
+    {
+     "role": "link",
+     "name": "Samuel Torres"
+    },
+    {
+     "role": "link",
+     "name": "Mariana Hernández"
+    },
+    {
+     "role": "link",
+     "name": "Mateo López"
+    },
+    {
+     "role": "link",
+     "name": "Sebastián Gómez"
+    },
+    {
+     "role": "link",
+     "name": "Nicolás Rodríguez"
+    },
+    {
+     "role": "link",
+     "name": "Isabella Ramírez"
+    },
+    {
+     "role": "link",
+     "name": "Camila Martínez"
+    },
+    {
+     "role": "link",
+     "name": "Nuevo cliente"
+    },
+    {
+     "role": "link",
+     "name": "Santiago Vargas"
+    },
+    {
+     "role": "link",
+     "name": "Valentina Díaz"
+    }
+   ],
+   "states": [
+    "Nuevo cliente · F-DEMO CRM",
+    "Clientes · F-DEMO CRM"
+   ],
+   "explored": true
+  },
+  {
+   "id": "scr_1b6cf343a259",
+   "route": "/clientes/:id",
+   "method": "GET",
+   "titles": [],
+   "visibility": "visible",
+   "tech_status": "ok",
+   "middleware": [
+    "auth,loadCustomer"
+   ],
+   "fields": [],
+   "actions": [],
+   "elements": [],
+   "states": [],
+   "explored": false
+  },
+  {
+   "id": "scr_3083d74c25c8",
+   "route": "/clientes/:id/editar",
+   "method": "GET",
+   "titles": [],
+   "visibility": "visible",
+   "tech_status": "ok",
+   "middleware": [
+    "auth,loadCustomer"
+   ],
+   "fields": [],
+   "actions": [],
+   "elements": [],
+   "states": [],
+   "explored": false
+  },
+  {
+   "id": "scr_6e8ccb36d820",
+   "route": "/clientes/nuevo",
+   "method": "GET",
+   "titles": [
+    "Nuevo cliente · F-DEMO CRM"
+   ],
+   "visibility": "visible",
+   "tech_status": "ok",
+   "middleware": [
+    "auth"
+   ],
+   "fields": [
+    {
+     "id": "fld_1efd20f88f1f",
+     "name": "city",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "id": "fld_3bb08b394a4b",
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      {
+       "id": "rul_456de43a468b",
+       "kind": "unique",
+       "params": []
+      },
+      {
+       "id": "rul_770b90b3d53e",
+       "kind": "required",
+       "params": []
+      },
+      {
+       "id": "rul_846e3a5cb35d",
+       "kind": "email",
+       "params": []
+      }
+     ]
+    },
+    {
+     "id": "fld_ec77ed6603c9",
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      {
+       "id": "rul_25d4f496d473",
+       "kind": "maxLength",
+       "params": [
+        "80"
+       ]
+      },
+      {
+       "id": "rul_b5287f996010",
+       "kind": "required",
+       "params": []
+      }
+     ]
+    },
+    {
+     "id": "fld_c30bc3816a27",
+     "name": "phone",
+     "type": "tel",
+     "required": false,
+     "rules": []
+    }
+   ],
+   "actions": [
+    {
+     "kind": "navigate",
+     "goes_to_route": "/admin/usuarios",
+     "result": "success",
+     "destructive": false,
+     "labels": [
+      "Usuarios"
+     ],
+     "roles": [
+      "admin"
+     ]
+    },
+    {
+     "kind": "navigate",
+     "goes_to_route": "/clientes",
+     "result": "success",
+     "destructive": false,
+     "labels": [
+      "Clientes",
+      "Cancelar"
+     ],
+     "roles": [
+      "staff",
+      "admin"
+     ]
+    },
+    {
+     "kind": "submit",
+     "goes_to_route": "/clientes",
+     "result": "validation_error",
+     "destructive": false,
+     "labels": [
+      "Guardar"
+     ],
+     "roles": [
+      "admin",
+      "staff"
+     ]
+    },
+    {
+     "kind": "submit",
+     "goes_to_route": "/clientes/{id}",
+     "result": "success",
+     "destructive": false,
+     "labels": [
+      "Guardar"
+     ],
+     "roles": [
+      "admin",
+      "staff"
+     ]
+    },
+    {
+     "kind": "navigate",
+     "goes_to_route": "/panel",
+     "result": "success",
+     "destructive": false,
+     "labels": [
+      "Panel"
+     ],
+     "roles": [
+      "admin",
+      "staff"
+     ]
+    }
+   ],
+   "elements": [
+    {
+     "role": "button",
+     "name": "Cerrar sesión"
+    },
+    {
+     "role": "textbox",
+     "name": "Teléfono"
+    },
+    {
+     "role": "textbox",
+     "name": "Nombre"
+    },
+    {
+     "role": "link",
+     "name": "Usuarios"
+    },
+    {
+     "role": "textbox",
+     "name": "Correo electrónico"
+    },
+    {
+     "role": "link",
+     "name": "Cancelar"
+    },
+    {
+     "role": "link",
+     "name": "Panel"
+    },
+    {
+     "role": "combobox",
+     "name": "Ciudad"
+    },
+    {
+     "role": "link",
+     "name": "Clientes"
+    },
+    {
+     "role": "button",
+     "name": "Guardar"
+    }
+   ],
+   "states": [
+    "Nuevo cliente · F-DEMO CRM"
+   ],
+   "explored": true
+  },
+  {
+   "id": "scr_3891a0987985",
+   "route": "/clientes/{id}",
+   "method": "GET",
+   "titles": [
+    "Editar cliente · F-DEMO CRM",
+    "Lucía García · F-DEMO CRM"
+   ],
+   "visibility": "visible",
+   "tech_status": "ok",
+   "middleware": [],
+   "fields": [
+    {
+     "id": "fld_cc50477fbb50",
+     "name": "city",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "id": "fld_99117ea77135",
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      {
+       "id": "rul_cdf1aaa29e22",
+       "kind": "email",
+       "params": []
+      },
+      {
+       "id": "rul_f9e436ead47c",
+       "kind": "required",
+       "params": []
+      }
+     ]
+    },
+    {
+     "id": "fld_3f2fd0c1687a",
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      {
+       "id": "rul_2c3d6e73f8d8",
+       "kind": "maxLength",
+       "params": [
+        "80"
+       ]
+      },
+      {
+       "id": "rul_5a56d36409ec",
+       "kind": "required",
+       "params": []
+      }
+     ]
+    },
+    {
+     "id": "fld_883e2d8d14d9",
+     "name": "phone",
+     "type": "tel",
+     "required": false,
+     "rules": []
+    }
+   ],
+   "actions": [
+    {
+     "kind": "navigate",
+     "goes_to_route": "/admin/usuarios",
+     "result": "success",
+     "destructive": false,
+     "labels": [
+      "Usuarios"
+     ],
+     "roles": [
+      "admin"
+     ]
+    },
+    {
+     "kind": "navigate",
+     "goes_to_route": "/clientes",
+     "result": "success",
+     "destructive": false,
+     "labels": [
+      "Clientes",
+      "Volver a clientes"
+     ],
+     "roles": [
+      "staff",
+      "admin"
+     ]
+    },
+    {
+     "kind": "navigate",
+     "goes_to_route": "/clientes/{id}/editar",
+     "result": "success",
+     "destructive": false,
+     "labels": [
+      "Editar"
+     ],
+     "roles": [
+      "staff",
+      "admin"
+     ]
+    },
+    {
+     "kind": "navigate",
+     "goes_to_route": "/panel",
+     "result": "success",
+     "destructive": false,
+     "labels": [
+      "Panel"
+     ],
+     "roles": [
+      "admin",
+      "staff"
+     ]
+    }
+   ],
+   "elements": [
+    {
+     "role": "link",
+     "name": "Panel"
+    },
+    {
+     "role": "textbox",
+     "name": "Correo electrónico"
+    },
+    {
+     "role": "link",
+     "name": "Cancelar"
+    },
+    {
+     "role": "button",
+     "name": "Guardar cambios"
+    },
+    {
+     "role": "textbox",
+     "name": "Teléfono"
+    },
+    {
+     "role": "link",
+     "name": "Usuarios"
+    },
+    {
+     "role": "link",
+     "name": "Clientes"
+    },
+    {
+     "role": "combobox",
+     "name": "Ciudad"
+    },
+    {
+     "role": "button",
+     "name": "Cerrar sesión"
+    },
+    {
+     "role": "textbox",
+     "name": "Nombre"
+    },
+    {
+     "role": "button",
+     "name": "Eliminar"
+    },
+    {
+     "role": "link",
+     "name": "Volver a clientes"
+    },
+    {
+     "role": "link",
+     "name": "Editar"
+    }
+   ],
+   "states": [
+    "Editar cliente · F-DEMO CRM",
+    "Lucía García · F-DEMO CRM"
+   ],
+   "explored": true
+  },
+  {
+   "id": "scr_f91edea4a563",
+   "route": "/clientes/{id}/editar",
+   "method": "GET",
+   "titles": [
+    "Editar cliente · F-DEMO CRM"
+   ],
+   "visibility": "visible",
+   "tech_status": "ok",
+   "middleware": [],
+   "fields": [
+    {
+     "id": "fld_308b81dc92a9",
+     "name": "city",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "id": "fld_bebfe30b0349",
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      {
+       "id": "rul_42c8b73ec697",
+       "kind": "unique",
+       "params": []
+      },
+      {
+       "id": "rul_e9dd9e1deec4",
+       "kind": "required",
+       "params": []
+      },
+      {
+       "id": "rul_fa2d62fc3654",
+       "kind": "email",
+       "params": []
+      }
+     ]
+    },
+    {
+     "id": "fld_9bdadf2847eb",
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      {
+       "id": "rul_caa94db422bc",
+       "kind": "maxLength",
+       "params": [
+        "80"
+       ]
+      },
+      {
+       "id": "rul_e56b67d72e3b",
+       "kind": "required",
+       "params": []
+      }
+     ]
+    },
+    {
+     "id": "fld_185d07a7d7de",
+     "name": "phone",
+     "type": "tel",
+     "required": false,
+     "rules": []
+    }
+   ],
+   "actions": [
+    {
+     "kind": "navigate",
+     "goes_to_route": "/admin/usuarios",
+     "result": "success",
+     "destructive": false,
+     "labels": [
+      "Usuarios"
+     ],
+     "roles": [
+      "admin"
+     ]
+    },
+    {
+     "kind": "navigate",
+     "goes_to_route": "/clientes",
+     "result": "success",
+     "destructive": false,
+     "labels": [
+      "Clientes",
+      "Cancelar"
+     ],
+     "roles": [
+      "admin",
+      "staff"
+     ]
+    },
+    {
+     "kind": "submit",
+     "goes_to_route": "/clientes/{id}",
+     "result": "validation_error",
+     "destructive": false,
+     "labels": [
+      "Guardar cambios"
+     ],
+     "roles": [
+      "admin",
+      "staff"
+     ]
+    },
+    {
+     "kind": "submit",
+     "goes_to_route": "/clientes/{id}",
+     "result": "success",
+     "destructive": false,
+     "labels": [
+      "Guardar cambios"
+     ],
+     "roles": [
+      "admin",
+      "staff"
+     ]
+    },
+    {
+     "kind": "navigate",
+     "goes_to_route": "/panel",
+     "result": "success",
+     "destructive": false,
+     "labels": [
+      "Panel"
+     ],
+     "roles": [
+      "admin",
+      "staff"
+     ]
+    }
+   ],
+   "elements": [
+    {
+     "role": "link",
+     "name": "Clientes"
+    },
+    {
+     "role": "link",
+     "name": "Cancelar"
+    },
+    {
+     "role": "combobox",
+     "name": "Ciudad"
+    },
+    {
+     "role": "textbox",
+     "name": "Teléfono"
+    },
+    {
+     "role": "button",
+     "name": "Guardar cambios"
+    },
+    {
+     "role": "textbox",
+     "name": "Nombre"
+    },
+    {
+     "role": "link",
+     "name": "Usuarios"
+    },
+    {
+     "role": "button",
+     "name": "Cerrar sesión"
+    },
+    {
+     "role": "textbox",
+     "name": "Correo electrónico"
+    },
+    {
+     "role": "link",
+     "name": "Panel"
+    }
+   ],
+   "states": [
+    "Editar cliente · F-DEMO CRM"
+   ],
+   "explored": true
+  },
+  {
+   "id": "scr_86fc65c6f45d",
+   "route": "/login",
+   "method": "GET",
+   "titles": [
+    "Iniciar sesión · F-DEMO CRM"
+   ],
+   "visibility": "visible",
+   "tech_status": "ok",
+   "middleware": [],
+   "fields": [
+    {
+     "id": "fld_5199701b08ad",
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      {
+       "id": "rul_0636789aa49f",
+       "kind": "email",
+       "params": []
+      },
+      {
+       "id": "rul_295edd03e601",
+       "kind": "required",
+       "params": []
+      }
+     ]
+    },
+    {
+     "id": "fld_9fc5595e8cf1",
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      {
+       "id": "rul_6466c72dbcd6",
+       "kind": "required",
+       "params": []
+      }
+     ]
+    }
+   ],
+   "actions": [
+    {
+     "kind": "submit",
+     "goes_to_route": "/panel",
+     "result": "success",
+     "destructive": false,
+     "labels": [
+      "Entrar"
+     ],
+     "roles": [
+      "admin",
+      "staff"
+     ]
+    }
+   ],
+   "elements": [
+    {
+     "role": "button",
+     "name": "Entrar"
+    },
+    {
+     "role": "textbox",
+     "name": "Correo electrónico"
+    },
+    {
+     "role": "textbox",
+     "name": "Contraseña"
+    }
+   ],
+   "states": [
+    "Iniciar sesión · F-DEMO CRM"
+   ],
+   "explored": true
+  },
+  {
+   "id": "scr_d969c0aa85a6",
+   "route": "/panel",
+   "method": "GET",
+   "titles": [
+    "Panel · F-DEMO CRM"
+   ],
+   "visibility": "visible",
+   "tech_status": "ok",
+   "middleware": [
+    "auth"
+   ],
+   "fields": [],
+   "actions": [
+    {
+     "kind": "navigate",
+     "goes_to_route": "/admin/usuarios",
+     "result": "success",
+     "destructive": false,
+     "labels": [
+      "Usuarios"
+     ],
+     "roles": [
+      "admin"
+     ]
+    },
+    {
+     "kind": "navigate",
+     "goes_to_route": "/clientes",
+     "result": "success",
+     "destructive": false,
+     "labels": [
+      "Clientes"
+     ],
+     "roles": [
+      "admin",
+      "staff"
+     ]
+    },
+    {
+     "kind": "navigate",
+     "goes_to_route": "/clientes/nuevo",
+     "result": "success",
+     "destructive": false,
+     "labels": [
+      "Nuevo cliente"
+     ],
+     "roles": [
+      "admin",
+      "staff"
+     ]
+    },
+    {
+     "kind": "click",
+     "goes_to_route": "/panel",
+     "result": "success",
+     "destructive": false,
+     "labels": [
+      "Ayuda"
+     ],
+     "roles": [
+      "admin",
+      "staff"
+     ]
+    },
+    {
+     "kind": "navigate",
+     "goes_to_route": "/panel",
+     "result": "success",
+     "destructive": false,
+     "labels": [
+      "Panel"
+     ],
+     "roles": [
+      "admin",
+      "staff"
+     ]
+    },
+    {
+     "kind": "submit",
+     "goes_to_route": "/panel",
+     "result": "success",
+     "destructive": false,
+     "labels": [
+      "Actividad",
+      "Resumen"
+     ],
+     "roles": [
+      "staff",
+      "admin"
+     ]
+    }
+   ],
+   "elements": [
+    {
+     "role": "link",
+     "name": "Panel"
+    },
+    {
+     "role": "link",
+     "name": "Clientes"
+    },
+    {
+     "role": "tab",
+     "name": "Actividad"
+    },
+    {
+     "role": "link",
+     "name": "Nuevo cliente"
+    },
+    {
+     "role": "link",
+     "name": "Usuarios"
+    },
+    {
+     "role": "button",
+     "name": "Cerrar sesión"
+    },
+    {
+     "role": "button",
+     "name": "Ayuda"
+    },
+    {
+     "role": "tab",
+     "name": "Resumen"
+    },
+    {
+     "role": "button",
+     "name": "Cerrar"
+    }
+   ],
+   "states": [
+    "Panel · F-DEMO CRM",
+    "Panel · F-DEMO CRM",
+    "Panel · F-DEMO CRM",
+    "Panel · F-DEMO CRM"
+   ],
+   "explored": true
+  }
+ ],
+ "flows": [],
+ "integrations": [],
+ "components": [],
+ "discrepancies": [],
+ "exploration": {
+  "routes": [
+   {
+    "route": "/",
+    "sample": "/",
+    "declared": true,
+    "linked": false,
+    "access": {
+     "admin": "denied",
+     "staff": "denied"
+    },
+    "status": "unreachable"
+   },
+   {
+    "route": "/admin/usuarios",
+    "sample": "/admin/usuarios",
+    "declared": true,
+    "linked": true,
+    "access": {
+     "admin": "allowed",
+     "staff": "denied"
+    },
+    "status": "functional"
+   },
+   {
+    "route": "/clientes",
+    "sample": "/clientes",
+    "declared": true,
+    "linked": true,
+    "access": {
+     "admin": "allowed",
+     "staff": "allowed"
+    },
+    "status": "functional"
+   },
+   {
+    "route": "/clientes/:id",
+    "sample": "/clientes/:id",
+    "declared": true,
+    "linked": false,
+    "access": {
+     "admin": "denied",
+     "staff": "denied"
+    },
+    "status": "unreachable"
+   },
+   {
+    "route": "/clientes/:id/editar",
+    "sample": "/clientes/:id/editar",
+    "declared": true,
+    "linked": false,
+    "access": {
+     "admin": "denied",
+     "staff": "denied"
+    },
+    "status": "unreachable"
+   },
+   {
+    "route": "/clientes/nuevo",
+    "sample": "/clientes/nuevo",
+    "declared": true,
+    "linked": true,
+    "access": {
+     "admin": "allowed",
+     "staff": "allowed"
+    },
+    "status": "functional"
+   },
+   {
+    "route": "/clientes/{id}",
+    "sample": "/clientes/1",
+    "linked": true,
+    "access": {
+     "admin": "allowed",
+     "staff": "allowed"
+    },
+    "status": "functional"
+   },
+   {
+    "route": "/clientes/{id}/editar",
+    "sample": "/clientes/1/editar",
+    "linked": true,
+    "access": {
+     "admin": "allowed",
+     "staff": "allowed"
+    },
+    "status": "functional"
+   },
+   {
+    "route": "/login",
+    "sample": "/login",
+    "declared": true,
+    "linked": true,
+    "access": {
+     "admin": "allowed",
+     "staff": "allowed"
+    },
+    "status": "functional"
+   },
+   {
+    "route": "/panel",
+    "sample": "/panel",
+    "declared": true,
+    "linked": true,
+    "access": {
+     "admin": "allowed",
+     "staff": "allowed"
+    },
+    "status": "functional"
+   }
+  ],
+  "coverage": [
+   {
+    "role": "admin",
+    "known": 10,
+    "reached": 10,
+    "percent": 100
+   },
+   {
+    "role": "staff",
+    "known": 10,
+    "reached": 10,
+    "percent": 100
+   }
+  ],
+  "logins": [
+   {
+    "role": "admin",
+    "login": "admin@f-demo.test",
+    "ok": true,
+    "url": "/panel"
+   },
+   {
+    "role": "staff",
+    "login": "staff@f-demo.test",
+    "ok": true,
+    "url": "/panel"
+   }
+  ]
+ },
+ "counts": {
+  "screens": 10,
+  "states": 12,
+  "elements": 103,
+  "fields": 18,
+  "rules": 21,
+  "actions": 103,
+  "transitions": 103,
+  "roles": 2,
+  "flows": 0,
+  "integrations": 0,
+  "components": 0,
+  "discrepancies": 0,
+  "facts": 186
+ },
+ "notes": "Generated from review/published of a Bunji run. Evidence of each claim: facts.json/evidence.json of that run."
+}

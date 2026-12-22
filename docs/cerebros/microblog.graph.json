@@ -1,0 +1,400 @@
+{
+ "format": "bunji-graph/1",
+ "nodes": [
+  {
+   "id": "system",
+   "kind": "system",
+   "name": "microblog (Flask)",
+   "stack": [
+    {
+     "path": ".",
+     "language": "python",
+     "framework": "flask",
+     "kind": "backend",
+     "packageManager": "pip",
+     "port": 5000
+    }
+   ],
+   "databases": [
+    "postgresql"
+   ]
+  },
+  {
+   "id": "role:anonymous",
+   "kind": "role",
+   "name": "anonymous"
+  },
+  {
+   "id": "screen:/",
+   "kind": "screen",
+   "route": "/",
+   "aliases": [],
+   "method": "GET",
+   "title": "",
+   "explored": false
+  },
+  {
+   "id": "guard:login_required",
+   "kind": "guard",
+   "name": "login_required"
+  },
+  {
+   "id": "screen:/edit_profile",
+   "kind": "screen",
+   "route": "/edit_profile",
+   "aliases": [],
+   "method": "GET",
+   "title": "",
+   "explored": false
+  },
+  {
+   "id": "screen:/explore",
+   "kind": "screen",
+   "route": "/explore",
+   "aliases": [],
+   "method": "GET",
+   "title": "",
+   "explored": false
+  },
+  {
+   "id": "screen:/export_posts",
+   "kind": "screen",
+   "route": "/export_posts",
+   "aliases": [],
+   "method": "GET",
+   "title": "",
+   "explored": false
+  },
+  {
+   "id": "screen:/index",
+   "kind": "screen",
+   "route": "/index",
+   "aliases": [],
+   "method": "GET",
+   "title": "",
+   "explored": false
+  },
+  {
+   "id": "screen:/login",
+   "kind": "screen",
+   "route": "/login",
+   "aliases": [],
+   "method": "GET",
+   "title": "",
+   "explored": false
+  },
+  {
+   "id": "screen:/logout",
+   "kind": "screen",
+   "route": "/logout",
+   "aliases": [],
+   "method": "GET",
+   "title": "",
+   "explored": false
+  },
+  {
+   "id": "screen:/messages",
+   "kind": "screen",
+   "route": "/messages",
+   "aliases": [],
+   "method": "GET",
+   "title": "",
+   "explored": false
+  },
+  {
+   "id": "screen:/notifications",
+   "kind": "screen",
+   "route": "/notifications",
+   "aliases": [],
+   "method": "GET",
+   "title": "",
+   "explored": false
+  },
+  {
+   "id": "screen:/register",
+   "kind": "screen",
+   "route": "/register",
+   "aliases": [],
+   "method": "GET",
+   "title": "",
+   "explored": false
+  },
+  {
+   "id": "screen:/reset_password/<token>",
+   "kind": "screen",
+   "route": "/reset_password/<token>",
+   "aliases": [],
+   "method": "GET",
+   "title": "",
+   "explored": false
+  },
+  {
+   "id": "screen:/reset_password_request",
+   "kind": "screen",
+   "route": "/reset_password_request",
+   "aliases": [],
+   "method": "GET",
+   "title": "",
+   "explored": false
+  },
+  {
+   "id": "screen:/search",
+   "kind": "screen",
+   "route": "/search",
+   "aliases": [],
+   "method": "GET",
+   "title": "",
+   "explored": false
+  },
+  {
+   "id": "screen:/send_message/<recipient>",
+   "kind": "screen",
+   "route": "/send_message/<recipient>",
+   "aliases": [],
+   "method": "GET",
+   "title": "",
+   "explored": false
+  },
+  {
+   "id": "screen:/user/<username>",
+   "kind": "screen",
+   "route": "/user/<username>",
+   "aliases": [],
+   "method": "GET",
+   "title": "",
+   "explored": false
+  },
+  {
+   "id": "screen:/user/<username>/popup",
+   "kind": "screen",
+   "route": "/user/<username>/popup",
+   "aliases": [],
+   "method": "GET",
+   "title": "",
+   "explored": false
+  },
+  {
+   "id": "screen:/users",
+   "kind": "screen",
+   "route": "/users",
+   "aliases": [],
+   "method": "GET",
+   "title": "",
+   "explored": false
+  },
+  {
+   "id": "guard:token_auth.login_required",
+   "kind": "guard",
+   "name": "token_auth.login_required"
+  },
+  {
+   "id": "screen:/users/<int:id>",
+   "kind": "screen",
+   "route": "/users/<int:id>",
+   "aliases": [],
+   "method": "GET",
+   "title": "",
+   "explored": false
+  },
+  {
+   "id": "screen:/users/<int:id>/followers",
+   "kind": "screen",
+   "route": "/users/<int:id>/followers",
+   "aliases": [],
+   "method": "GET",
+   "title": "",
+   "explored": false
+  },
+  {
+   "id": "screen:/users/<int:id>/following",
+   "kind": "screen",
+   "route": "/users/<int:id>/following",
+   "aliases": [],
+   "method": "GET",
+   "title": "",
+   "explored": false
+  }
+ ],
+ "edges": [
+  {
+   "from": "system",
+   "rel": "has_role",
+   "to": "role:anonymous"
+  },
+  {
+   "from": "system",
+   "rel": "has_screen",
+   "to": "screen:/"
+  },
+  {
+   "from": "screen:/",
+   "rel": "protected_by",
+   "to": "guard:login_required"
+  },
+  {
+   "from": "system",
+   "rel": "has_screen",
+   "to": "screen:/edit_profile"
+  },
+  {
+   "from": "screen:/edit_profile",
+   "rel": "protected_by",
+   "to": "guard:login_required"
+  },
+  {
+   "from": "system",
+   "rel": "has_screen",
+   "to": "screen:/explore"
+  },
+  {
+   "from": "screen:/explore",
+   "rel": "protected_by",
+   "to": "guard:login_required"
+  },
+  {
+   "from": "system",
+   "rel": "has_screen",
+   "to": "screen:/export_posts"
+  },
+  {
+   "from": "screen:/export_posts",
+   "rel": "protected_by",
+   "to": "guard:login_required"
+  },
+  {
+   "from": "system",
+   "rel": "has_screen",
+   "to": "screen:/index"
+  },
+  {
+   "from": "screen:/index",
+   "rel": "protected_by",
+   "to": "guard:login_required"
+  },
+  {
+   "from": "system",
+   "rel": "has_screen",
+   "to": "screen:/login"
+  },
+  {
+   "from": "system",
+   "rel": "has_screen",
+   "to": "screen:/logout"
+  },
+  {
+   "from": "system",
+   "rel": "has_screen",
+   "to": "screen:/messages"
+  },
+  {
+   "from": "screen:/messages",
+   "rel": "protected_by",
+   "to": "guard:login_required"
+  },
+  {
+   "from": "system",
+   "rel": "has_screen",
+   "to": "screen:/notifications"
+  },
+  {
+   "from": "screen:/notifications",
+   "rel": "protected_by",
+   "to": "guard:login_required"
+  },
+  {
+   "from": "system",
+   "rel": "has_screen",
+   "to": "screen:/register"
+  },
+  {
+   "from": "system",
+   "rel": "has_screen",
+   "to": "screen:/reset_password/<token>"
+  },
+  {
+   "from": "system",
+   "rel": "has_screen",
+   "to": "screen:/reset_password_request"
+  },
+  {
+   "from": "system",
+   "rel": "has_screen",
+   "to": "screen:/search"
+  },
+  {
+   "from": "screen:/search",
+   "rel": "protected_by",
+   "to": "guard:login_required"
+  },
+  {
+   "from": "system",
+   "rel": "has_screen",
+   "to": "screen:/send_message/<recipient>"
+  },
+  {
+   "from": "screen:/send_message/<recipient>",
+   "rel": "protected_by",
+   "to": "guard:login_required"
+  },
+  {
+   "from": "system",
+   "rel": "has_screen",
+   "to": "screen:/user/<username>"
+  },
+  {
+   "from": "screen:/user/<username>",
+   "rel": "protected_by",
+   "to": "guard:login_required"
+  },
+  {
+   "from": "system",
+   "rel": "has_screen",
+   "to": "screen:/user/<username>/popup"
+  },
+  {
+   "from": "screen:/user/<username>/popup",
+   "rel": "protected_by",
+   "to": "guard:login_required"
+  },
+  {
+   "from": "system",
+   "rel": "has_screen",
+   "to": "screen:/users"
+  },
+  {
+   "from": "screen:/users",
+   "rel": "protected_by",
+   "to": "guard:token_auth.login_required"
+  },
+  {
+   "from": "system",
+   "rel": "has_screen",
+   "to": "screen:/users/<int:id>"
+  },
+  {
+   "from": "screen:/users/<int:id>",
+   "rel": "protected_by",
+   "to": "guard:token_auth.login_required"
+  },
+  {
+   "from": "system",
+   "rel": "has_screen",
+   "to": "screen:/users/<int:id>/followers"
+  },
+  {
+   "from": "screen:/users/<int:id>/followers",
+   "rel": "protected_by",
+   "to": "guard:token_auth.login_required"
+  },
+  {
+   "from": "system",
+   "rel": "has_screen",
+   "to": "screen:/users/<int:id>/following"
+  },
+  {
+   "from": "screen:/users/<int:id>/following",
+   "rel": "protected_by",
+   "to": "guard:token_auth.login_required"
+  }
+ ]
+}

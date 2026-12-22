@@ -1,0 +1,284 @@
+{
+ "format": "bunji-brain/1",
+ "system": {
+  "name": "realworld (Express/Prisma)",
+  "analysis_key": "e3e9a600a92945902d4a5f0c1d08a68bbdccd39697ced0755556f115ea6ed849",
+  "stack": [
+   {
+    "path": ".",
+    "language": "typescript",
+    "framework": "express",
+    "kind": "backend",
+    "packageManager": "npm",
+    "port": 3000
+   }
+  ],
+  "databases": [],
+  "external": {
+   "mail": false,
+   "login": false,
+   "storage": false
+  }
+ },
+ "roles": [
+  {
+   "id": "rol_2f183a4e6449",
+   "name": "anonymous"
+  }
+ ],
+ "screens": [
+  {
+   "id": "scr_7ab64bfe87a4",
+   "route": "/",
+   "method": "GET",
+   "titles": [],
+   "visibility": "visible",
+   "tech_status": "ok",
+   "middleware": [],
+   "fields": [],
+   "actions": [],
+   "elements": [
+    {
+     "role": "checkbox",
+     "name": "Pretty-print"
+    }
+   ],
+   "states": [
+    "stt_11379ae8878f"
+   ],
+   "explored": true
+  },
+  {
+   "id": "scr_887cfcbfa8d5",
+   "route": "/articles",
+   "method": "GET",
+   "titles": [],
+   "visibility": "visible",
+   "tech_status": "ok",
+   "middleware": [
+    "auth.optional"
+   ],
+   "fields": [],
+   "actions": [],
+   "elements": [],
+   "states": [],
+   "explored": false
+  },
+  {
+   "id": "scr_55ec54ede0e6",
+   "route": "/articles/:slug",
+   "method": "GET",
+   "titles": [],
+   "visibility": "visible",
+   "tech_status": "ok",
+   "middleware": [
+    "auth.optional"
+   ],
+   "fields": [],
+   "actions": [],
+   "elements": [],
+   "states": [],
+   "explored": false
+  },
+  {
+   "id": "scr_129a11a9f581",
+   "route": "/articles/:slug/comments",
+   "method": "GET",
+   "titles": [],
+   "visibility": "visible",
+   "tech_status": "ok",
+   "middleware": [
+    "auth.optional"
+   ],
+   "fields": [],
+   "actions": [],
+   "elements": [],
+   "states": [],
+   "explored": false
+  },
+  {
+   "id": "scr_54ec9cb7d536",
+   "route": "/articles/feed",
+   "method": "GET",
+   "titles": [],
+   "visibility": "visible",
+   "tech_status": "ok",
+   "middleware": [
+    "auth.required"
+   ],
+   "fields": [],
+   "actions": [],
+   "elements": [],
+   "states": [],
+   "explored": false
+  },
+  {
+   "id": "scr_48bca94904c1",
+   "route": "/profiles/:username",
+   "method": "GET",
+   "titles": [],
+   "visibility": "visible",
+   "tech_status": "ok",
+   "middleware": [
+    "auth.optional"
+   ],
+   "fields": [],
+   "actions": [],
+   "elements": [],
+   "states": [],
+   "explored": false
+  },
+  {
+   "id": "scr_89d9b8bfd048",
+   "route": "/tags",
+   "method": "GET",
+   "titles": [],
+   "visibility": "visible",
+   "tech_status": "ok",
+   "middleware": [
+    "auth.optional"
+   ],
+   "fields": [],
+   "actions": [],
+   "elements": [],
+   "states": [],
+   "explored": false
+  },
+  {
+   "id": "scr_b4b3ebcf8a63",
+   "route": "/user",
+   "method": "GET",
+   "titles": [],
+   "visibility": "visible",
+   "tech_status": "ok",
+   "middleware": [
+    "auth.required"
+   ],
+   "fields": [],
+   "actions": [],
+   "elements": [],
+   "states": [],
+   "explored": false
+  }
+ ],
+ "flows": [],
+ "integrations": [],
+ "components": [],
+ "discrepancies": [],
+ "exploration": {
+  "routes": [
+   {
+    "route": "/",
+    "sample": "/",
+    "declared": true,
+    "linked": true,
+    "access": {
+     "anonymous": "allowed"
+    },
+    "status": "functional"
+   },
+   {
+    "route": "/articles",
+    "sample": "/articles",
+    "declared": true,
+    "linked": false,
+    "access": {
+     "anonymous": "denied"
+    },
+    "status": "unreachable"
+   },
+   {
+    "route": "/articles/:slug",
+    "sample": "/articles/:slug",
+    "declared": true,
+    "linked": false,
+    "access": {
+     "anonymous": "denied"
+    },
+    "status": "unreachable"
+   },
+   {
+    "route": "/articles/:slug/comments",
+    "sample": "/articles/:slug/comments",
+    "declared": true,
+    "linked": false,
+    "access": {
+     "anonymous": "denied"
+    },
+    "status": "unreachable"
+   },
+   {
+    "route": "/articles/feed",
+    "sample": "/articles/feed",
+    "declared": true,
+    "linked": false,
+    "access": {
+     "anonymous": "denied"
+    },
+    "status": "unreachable"
+   },
+   {
+    "route": "/profiles/:username",
+    "sample": "/profiles/:username",
+    "declared": true,
+    "linked": false,
+    "access": {
+     "anonymous": "denied"
+    },
+    "status": "unreachable"
+   },
+   {
+    "route": "/tags",
+    "sample": "/tags",
+    "declared": true,
+    "linked": false,
+    "access": {
+     "anonymous": "denied"
+    },
+    "status": "unreachable"
+   },
+   {
+    "route": "/user",
+    "sample": "/user",
+    "declared": true,
+    "linked": false,
+    "access": {
+     "anonymous": "denied"
+    },
+    "status": "unreachable"
+   }
+  ],
+  "coverage": [
+   {
+    "role": "anonymous",
+    "known": 8,
+    "reached": 8,
+    "percent": 100
+   }
+  ],
+  "logins": [
+   {
+    "role": "anonymous",
+    "login": "",
+    "ok": true,
+    "url": "/"
+   }
+  ]
+ },
+ "counts": {
+  "screens": 8,
+  "states": 1,
+  "elements": 1,
+  "fields": 0,
+  "rules": 0,
+  "actions": 1,
+  "transitions": 0,
+  "roles": 1,
+  "flows": 0,
+  "integrations": 0,
+  "components": 0,
+  "discrepancies": 0,
+  "facts": 56
+ },
+ "notes": "Generated from review/published of a Bunji run. Evidence of each claim: facts.json/evidence.json of that run."
+}

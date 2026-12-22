@@ -1,0 +1,41 @@
+flowchart LR
+  n0["/"]
+  n1["/admin/usuarios"]
+  n2["/clientes"]
+  n3["/clientes/:id"]
+  n4["/clientes/:id/editar"]
+  n5["/clientes/nuevo"]
+  n6["/login"]
+  n7["/panel"]
+  n1 -->|"Clientes"| n2
+  n1 -->|"Panel"| n7
+  n2 -->|"Usuarios"| n1
+  n2 -->|"Nuevo cliente"| n5
+  n2 -->|"Nicolás Rodríguez, Sebastián Gómez"| n3
+  n2 -->|"Panel"| n7
+  n3 -->|"Usuarios"| n1
+  n3 -->|"Clientes, Volver a clientes"| n2
+  n3 -->|"Editar"| n4
+  n3 -->|"Panel"| n7
+  n4 -->|"Usuarios"| n1
+  n4 -->|"Clientes, Cancelar"| n2
+  n4 -->|"Guardar cambios"| n3
+  n4 -->|"Panel"| n7
+  n5 -->|"Usuarios"| n1
+  n5 -->|"Clientes, Cancelar"| n2
+  n5 -->|"Guardar"| n2
+  n5 -->|"Guardar"| n3
+  n5 -->|"Panel"| n7
+  n6 -->|"Entrar"| n7
+  n7 -->|"Usuarios"| n1
+  n7 -->|"Clientes"| n2
+  n7 -->|"Nuevo cliente"| n5
+  n1 -.-> n8{{"auth"}}
+  n1 -.-> n9{{"adminOnly"}}
+  n2 -.-> n8{{"auth"}}
+  n3 -.-> n8{{"auth"}}
+  n3 -.-> n10{{"loadCustomer"}}
+  n4 -.-> n8{{"auth"}}
+  n4 -.-> n10{{"loadCustomer"}}
+  n5 -.-> n8{{"auth"}}
+  n7 -.-> n8{{"auth"}}

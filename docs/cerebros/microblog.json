@@ -1,0 +1,959 @@
+{
+ "format": "bunji-brain/1",
+ "system": {
+  "name": "microblog (Flask)",
+  "analysis_key": "85edc6c62b45800491ee0f9f7ac2a7cb362b3fb3578f289315338c0d94d99af1",
+  "stack": [
+   {
+    "path": ".",
+    "language": "python",
+    "framework": "flask",
+    "kind": "backend",
+    "packageManager": "pip",
+    "port": 5000
+   }
+  ],
+  "databases": [
+   "postgresql"
+  ],
+  "external": {
+   "mail": false,
+   "login": false,
+   "storage": false
+  }
+ },
+ "roles": [
+  {
+   "id": "rol_2f183a4e6449",
+   "name": "anonymous"
+  }
+ ],
+ "screens": [
+  {
+   "id": "scr_7ab64bfe87a4",
+   "route": "/",
+   "method": "GET",
+   "titles": [],
+   "visibility": "visible",
+   "tech_status": "ok",
+   "middleware": [
+    "login_required"
+   ],
+   "fields": [],
+   "actions": [],
+   "elements": [],
+   "states": [],
+   "explored": false
+  },
+  {
+   "id": "scr_98537a5c7899",
+   "route": "/edit_profile",
+   "method": "GET",
+   "titles": [],
+   "visibility": "visible",
+   "tech_status": "ok",
+   "middleware": [
+    "login_required"
+   ],
+   "fields": [],
+   "actions": [],
+   "elements": [],
+   "states": [],
+   "explored": false
+  },
+  {
+   "id": "scr_a5684b3dc7e5",
+   "route": "/explore",
+   "method": "GET",
+   "titles": [],
+   "visibility": "visible",
+   "tech_status": "ok",
+   "middleware": [
+    "login_required"
+   ],
+   "fields": [],
+   "actions": [],
+   "elements": [],
+   "states": [],
+   "explored": false
+  },
+  {
+   "id": "scr_539eab4b0f7f",
+   "route": "/export_posts",
+   "method": "GET",
+   "titles": [],
+   "visibility": "visible",
+   "tech_status": "ok",
+   "middleware": [
+    "login_required"
+   ],
+   "fields": [],
+   "actions": [],
+   "elements": [],
+   "states": [],
+   "explored": false
+  },
+  {
+   "id": "scr_3e34c0e0cf5a",
+   "route": "/index",
+   "method": "GET",
+   "titles": [],
+   "visibility": "visible",
+   "tech_status": "ok",
+   "middleware": [
+    "login_required"
+   ],
+   "fields": [],
+   "actions": [],
+   "elements": [],
+   "states": [],
+   "explored": false
+  },
+  {
+   "id": "scr_86fc65c6f45d",
+   "route": "/login",
+   "method": "GET",
+   "titles": [],
+   "visibility": "visible",
+   "tech_status": "ok",
+   "middleware": [],
+   "fields": [],
+   "actions": [],
+   "elements": [],
+   "states": [],
+   "explored": false
+  },
+  {
+   "id": "scr_d37c767983a1",
+   "route": "/logout",
+   "method": "GET",
+   "titles": [],
+   "visibility": "visible",
+   "tech_status": "ok",
+   "middleware": [],
+   "fields": [],
+   "actions": [],
+   "elements": [],
+   "states": [],
+   "explored": false
+  },
+  {
+   "id": "scr_8367cc58e3d3",
+   "route": "/messages",
+   "method": "GET",
+   "titles": [],
+   "visibility": "visible",
+   "tech_status": "ok",
+   "middleware": [
+    "login_required"
+   ],
+   "fields": [],
+   "actions": [],
+   "elements": [],
+   "states": [],
+   "explored": false
+  },
+  {
+   "id": "scr_351f75b94c36",
+   "route": "/notifications",
+   "method": "GET",
+   "titles": [],
+   "visibility": "visible",
+   "tech_status": "ok",
+   "middleware": [
+    "login_required"
+   ],
+   "fields": [],
+   "actions": [],
+   "elements": [],
+   "states": [],
+   "explored": false
+  },
+  {
+   "id": "scr_b10f85e042f6",
+   "route": "/register",
+   "method": "GET",
+   "titles": [],
+   "visibility": "visible",
+   "tech_status": "ok",
+   "middleware": [],
+   "fields": [],
+   "actions": [],
+   "elements": [],
+   "states": [],
+   "explored": false
+  },
+  {
+   "id": "scr_ff105661801d",
+   "route": "/reset_password/<token>",
+   "method": "GET",
+   "titles": [],
+   "visibility": "visible",
+   "tech_status": "ok",
+   "middleware": [],
+   "fields": [],
+   "actions": [],
+   "elements": [],
+   "states": [],
+   "explored": false
+  },
+  {
+   "id": "scr_5b5d39b2de8f",
+   "route": "/reset_password_request",
+   "method": "GET",
+   "titles": [],
+   "visibility": "visible",
+   "tech_status": "ok",
+   "middleware": [],
+   "fields": [],
+   "actions": [],
+   "elements": [],
+   "states": [],
+   "explored": false
+  },
+  {
+   "id": "scr_f66f0a838cef",
+   "route": "/search",
+   "method": "GET",
+   "titles": [],
+   "visibility": "visible",
+   "tech_status": "ok",
+   "middleware": [
+    "login_required"
+   ],
+   "fields": [],
+   "actions": [],
+   "elements": [],
+   "states": [],
+   "explored": false
+  },
+  {
+   "id": "scr_e94ae2b9ea8a",
+   "route": "/send_message/<recipient>",
+   "method": "GET",
+   "titles": [],
+   "visibility": "visible",
+   "tech_status": "ok",
+   "middleware": [
+    "login_required"
+   ],
+   "fields": [],
+   "actions": [],
+   "elements": [],
+   "states": [],
+   "explored": false
+  },
+  {
+   "id": "scr_049d67515bda",
+   "route": "/user/<username>",
+   "method": "GET",
+   "titles": [],
+   "visibility": "visible",
+   "tech_status": "ok",
+   "middleware": [
+    "login_required"
+   ],
+   "fields": [],
+   "actions": [],
+   "elements": [],
+   "states": [],
+   "explored": false
+  },
+  {
+   "id": "scr_923a016bbec3",
+   "route": "/user/<username>/popup",
+   "method": "GET",
+   "titles": [],
+   "visibility": "visible",
+   "tech_status": "ok",
+   "middleware": [
+    "login_required"
+   ],
+   "fields": [],
+   "actions": [],
+   "elements": [],
+   "states": [],
+   "explored": false
+  },
+  {
+   "id": "scr_b408bb422fff",
+   "route": "/users",
+   "method": "GET",
+   "titles": [],
+   "visibility": "visible",
+   "tech_status": "ok",
+   "middleware": [
+    "token_auth.login_required"
+   ],
+   "fields": [],
+   "actions": [],
+   "elements": [],
+   "states": [],
+   "explored": false
+  },
+  {
+   "id": "scr_e14cd0637363",
+   "route": "/users/<int:id>",
+   "method": "GET",
+   "titles": [],
+   "visibility": "visible",
+   "tech_status": "ok",
+   "middleware": [
+    "token_auth.login_required"
+   ],
+   "fields": [],
+   "actions": [],
+   "elements": [],
+   "states": [],
+   "explored": false
+  },
+  {
+   "id": "scr_b1b2ccb3e04e",
+   "route": "/users/<int:id>/followers",
+   "method": "GET",
+   "titles": [],
+   "visibility": "visible",
+   "tech_status": "ok",
+   "middleware": [
+    "token_auth.login_required"
+   ],
+   "fields": [],
+   "actions": [],
+   "elements": [],
+   "states": [],
+   "explored": false
+  },
+  {
+   "id": "scr_6c0b182294ad",
+   "route": "/users/<int:id>/following",
+   "method": "GET",
+   "titles": [],
+   "visibility": "visible",
+   "tech_status": "ok",
+   "middleware": [
+    "token_auth.login_required"
+   ],
+   "fields": [],
+   "actions": [],
+   "elements": [],
+   "states": [],
+   "explored": false
+  }
+ ],
+ "flows": [],
+ "integrations": [],
+ "components": [],
+ "discrepancies": [],
+ "exploration": {
+  "routes": [
+   {
+    "route": "/",
+    "sample": "/",
+    "declared": true,
+    "linked": false,
+    "access": {
+     "anonymous": "denied"
+    },
+    "status": "unreachable"
+   },
+   {
+    "route": "/auth/login",
+    "sample": "/auth/login",
+    "linked": true,
+    "access": {
+     "anonymous": "allowed"
+    },
+    "status": "error",
+    "problems": [
+     {
+      "kind": "js_error",
+      "detail": "ReferenceError: moment is not defined",
+      "role": "anonymous",
+      "evidence": [
+       "stt_94d688b3cc2e"
+      ]
+     },
+     {
+      "kind": "js_error",
+      "detail": "ReferenceError: moment is not defined",
+      "role": "anonymous",
+      "evidence": [
+       "stt_94d688b3cc2e"
+      ]
+     },
+     {
+      "kind": "failed_request",
+      "detail": "GET https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css: net::ERR_PROXY_CONNECTION_FAILED",
+      "role": "anonymous",
+      "evidence": [
+       "stt_94d688b3cc2e",
+       "req-87fdf4fa5082",
+       "req-46f8dc2b6f90",
+       "req-4bef5a7ef5c6"
+      ]
+     },
+     {
+      "kind": "failed_request",
+      "detail": "GET https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js: net::ERR_PROXY_CONNECTION_FAILED",
+      "role": "anonymous",
+      "evidence": [
+       "stt_94d688b3cc2e",
+       "req-87fdf4fa5082",
+       "req-46f8dc2b6f90",
+       "req-4bef5a7ef5c6"
+      ]
+     },
+     {
+      "kind": "failed_request",
+      "detail": "GET https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment-with-locales.min.js: net::ERR_PROXY_CONNECTION_FAILED",
+      "role": "anonymous",
+      "evidence": [
+       "stt_94d688b3cc2e",
+       "req-87fdf4fa5082",
+       "req-46f8dc2b6f90",
+       "req-4bef5a7ef5c6"
+      ]
+     }
+    ]
+   },
+   {
+    "route": "/auth/register",
+    "sample": "/auth/register",
+    "linked": true,
+    "access": {
+     "anonymous": "allowed"
+    },
+    "status": "error",
+    "problems": [
+     {
+      "kind": "js_error",
+      "detail": "ReferenceError: moment is not defined",
+      "role": "anonymous",
+      "evidence": [
+       "stt_2186b71e789b"
+      ]
+     },
+     {
+      "kind": "js_error",
+      "detail": "ReferenceError: moment is not defined",
+      "role": "anonymous",
+      "evidence": [
+       "stt_2186b71e789b"
+      ]
+     },
+     {
+      "kind": "failed_request",
+      "detail": "GET https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css: net::ERR_PROXY_CONNECTION_FAILED",
+      "role": "anonymous",
+      "evidence": [
+       "stt_2186b71e789b",
+       "req-458c6af1c66a",
+       "req-10659d8f2eeb",
+       "req-b9e687bbdf53"
+      ]
+     },
+     {
+      "kind": "failed_request",
+      "detail": "GET https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js: net::ERR_PROXY_CONNECTION_FAILED",
+      "role": "anonymous",
+      "evidence": [
+       "stt_2186b71e789b",
+       "req-458c6af1c66a",
+       "req-10659d8f2eeb",
+       "req-b9e687bbdf53"
+      ]
+     },
+     {
+      "kind": "failed_request",
+      "detail": "GET https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment-with-locales.min.js: net::ERR_PROXY_CONNECTION_FAILED",
+      "role": "anonymous",
+      "evidence": [
+       "stt_2186b71e789b",
+       "req-458c6af1c66a",
+       "req-10659d8f2eeb",
+       "req-b9e687bbdf53"
+      ]
+     }
+    ]
+   },
+   {
+    "route": "/auth/reset_password_request",
+    "sample": "/auth/reset_password_request",
+    "linked": true,
+    "access": {
+     "anonymous": "allowed"
+    },
+    "status": "error",
+    "problems": [
+     {
+      "kind": "js_error",
+      "detail": "ReferenceError: moment is not defined",
+      "role": "anonymous",
+      "evidence": [
+       "stt_70da32760ecf"
+      ]
+     },
+     {
+      "kind": "js_error",
+      "detail": "ReferenceError: moment is not defined",
+      "role": "anonymous",
+      "evidence": [
+       "stt_70da32760ecf"
+      ]
+     },
+     {
+      "kind": "failed_request",
+      "detail": "GET https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css: net::ERR_PROXY_CONNECTION_FAILED",
+      "role": "anonymous",
+      "evidence": [
+       "stt_70da32760ecf",
+       "req-0880349f03bf",
+       "req-5b63a956604f",
+       "req-f909c17eb48e"
+      ]
+     },
+     {
+      "kind": "failed_request",
+      "detail": "GET https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js: net::ERR_PROXY_CONNECTION_FAILED",
+      "role": "anonymous",
+      "evidence": [
+       "stt_70da32760ecf",
+       "req-0880349f03bf",
+       "req-5b63a956604f",
+       "req-f909c17eb48e"
+      ]
+     },
+     {
+      "kind": "failed_request",
+      "detail": "GET https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment-with-locales.min.js: net::ERR_PROXY_CONNECTION_FAILED",
+      "role": "anonymous",
+      "evidence": [
+       "stt_70da32760ecf",
+       "req-0880349f03bf",
+       "req-5b63a956604f",
+       "req-f909c17eb48e"
+      ]
+     },
+     {
+      "kind": "js_error",
+      "detail": "ReferenceError: moment is not defined",
+      "role": "anonymous",
+      "evidence": [
+       "stt_3615297201ed"
+      ]
+     },
+     {
+      "kind": "js_error",
+      "detail": "ReferenceError: moment is not defined",
+      "role": "anonymous",
+      "evidence": [
+       "stt_3615297201ed"
+      ]
+     },
+     {
+      "kind": "failed_request",
+      "detail": "GET https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css: net::ERR_PROXY_CONNECTION_FAILED",
+      "role": "anonymous",
+      "evidence": [
+       "stt_3615297201ed",
+       "req-0ba392a886a1",
+       "req-72a4fff4eca4",
+       "req-803fadc09b52"
+      ]
+     },
+     {
+      "kind": "failed_request",
+      "detail": "GET https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js: net::ERR_PROXY_CONNECTION_FAILED",
+      "role": "anonymous",
+      "evidence": [
+       "stt_3615297201ed",
+       "req-0ba392a886a1",
+       "req-72a4fff4eca4",
+       "req-803fadc09b52"
+      ]
+     },
+     {
+      "kind": "failed_request",
+      "detail": "GET https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment-with-locales.min.js: net::ERR_PROXY_CONNECTION_FAILED",
+      "role": "anonymous",
+      "evidence": [
+       "stt_3615297201ed",
+       "req-0ba392a886a1",
+       "req-72a4fff4eca4",
+       "req-803fadc09b52"
+      ]
+     },
+     {
+      "kind": "js_error",
+      "detail": "ReferenceError: moment is not defined",
+      "role": "anonymous",
+      "evidence": [
+       "stt_94d688b3cc2e"
+      ]
+     },
+     {
+      "kind": "js_error",
+      "detail": "ReferenceError: moment is not defined",
+      "role": "anonymous",
+      "evidence": [
+       "stt_94d688b3cc2e"
+      ]
+     },
+     {
+      "kind": "failed_request",
+      "detail": "GET https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css: net::ERR_PROXY_CONNECTION_FAILED",
+      "role": "anonymous",
+      "evidence": [
+       "stt_94d688b3cc2e",
+       "req-792acd3277a1",
+       "req-9459a2090b1c",
+       "req-e4433550e76f"
+      ]
+     },
+     {
+      "kind": "failed_request",
+      "detail": "GET https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js: net::ERR_PROXY_CONNECTION_FAILED",
+      "role": "anonymous",
+      "evidence": [
+       "stt_94d688b3cc2e",
+       "req-792acd3277a1",
+       "req-9459a2090b1c",
+       "req-e4433550e76f"
+      ]
+     },
+     {
+      "kind": "failed_request",
+      "detail": "GET https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment-with-locales.min.js: net::ERR_PROXY_CONNECTION_FAILED",
+      "role": "anonymous",
+      "evidence": [
+       "stt_94d688b3cc2e",
+       "req-792acd3277a1",
+       "req-9459a2090b1c",
+       "req-e4433550e76f"
+      ]
+     },
+     {
+      "kind": "js_error",
+      "detail": "ReferenceError: moment is not defined",
+      "role": "anonymous",
+      "evidence": [
+       "stt_94d688b3cc2e"
+      ]
+     },
+     {
+      "kind": "js_error",
+      "detail": "ReferenceError: moment is not defined",
+      "role": "anonymous",
+      "evidence": [
+       "stt_94d688b3cc2e"
+      ]
+     },
+     {
+      "kind": "failed_request",
+      "detail": "GET https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css: net::ERR_PROXY_CONNECTION_FAILED",
+      "role": "anonymous",
+      "evidence": [
+       "stt_94d688b3cc2e",
+       "req-252ccccb256d",
+       "req-f70a5b323183",
+       "req-2852b45c91ef"
+      ]
+     },
+     {
+      "kind": "failed_request",
+      "detail": "GET https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js: net::ERR_PROXY_CONNECTION_FAILED",
+      "role": "anonymous",
+      "evidence": [
+       "stt_94d688b3cc2e",
+       "req-252ccccb256d",
+       "req-f70a5b323183",
+       "req-2852b45c91ef"
+      ]
+     },
+     {
+      "kind": "failed_request",
+      "detail": "GET https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment-with-locales.min.js: net::ERR_PROXY_CONNECTION_FAILED",
+      "role": "anonymous",
+      "evidence": [
+       "stt_94d688b3cc2e",
+       "req-252ccccb256d",
+       "req-f70a5b323183",
+       "req-2852b45c91ef"
+      ]
+     },
+     {
+      "kind": "js_error",
+      "detail": "ReferenceError: moment is not defined",
+      "role": "anonymous",
+      "evidence": [
+       "stt_94d688b3cc2e"
+      ]
+     },
+     {
+      "kind": "js_error",
+      "detail": "ReferenceError: moment is not defined",
+      "role": "anonymous",
+      "evidence": [
+       "stt_94d688b3cc2e"
+      ]
+     },
+     {
+      "kind": "failed_request",
+      "detail": "GET https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css: net::ERR_PROXY_CONNECTION_FAILED",
+      "role": "anonymous",
+      "evidence": [
+       "stt_94d688b3cc2e",
+       "req-d26b1dc19814",
+       "req-073f389a208c",
+       "req-3a2c22993393"
+      ]
+     },
+     {
+      "kind": "failed_request",
+      "detail": "GET https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js: net::ERR_PROXY_CONNECTION_FAILED",
+      "role": "anonymous",
+      "evidence": [
+       "stt_94d688b3cc2e",
+       "req-d26b1dc19814",
+       "req-073f389a208c",
+       "req-3a2c22993393"
+      ]
+     },
+     {
+      "kind": "failed_request",
+      "detail": "GET https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment-with-locales.min.js: net::ERR_PROXY_CONNECTION_FAILED",
+      "role": "anonymous",
+      "evidence": [
+       "stt_94d688b3cc2e",
+       "req-d26b1dc19814",
+       "req-073f389a208c",
+       "req-3a2c22993393"
+      ]
+     }
+    ]
+   },
+   {
+    "route": "/edit_profile",
+    "sample": "/edit_profile",
+    "declared": true,
+    "linked": false,
+    "access": {
+     "anonymous": "denied"
+    },
+    "status": "unreachable"
+   },
+   {
+    "route": "/explore",
+    "sample": "/explore",
+    "declared": true,
+    "linked": true,
+    "access": {
+     "anonymous": "denied"
+    },
+    "status": "functional"
+   },
+   {
+    "route": "/export_posts",
+    "sample": "/export_posts",
+    "declared": true,
+    "linked": false,
+    "access": {
+     "anonymous": "denied"
+    },
+    "status": "unreachable"
+   },
+   {
+    "route": "/index",
+    "sample": "/index",
+    "declared": true,
+    "linked": true,
+    "access": {
+     "anonymous": "denied"
+    },
+    "status": "functional"
+   },
+   {
+    "route": "/login",
+    "sample": "/login",
+    "declared": true,
+    "linked": false,
+    "access": {
+     "anonymous": "denied"
+    },
+    "status": "unreachable"
+   },
+   {
+    "route": "/logout",
+    "sample": "/logout",
+    "declared": true,
+    "linked": false,
+    "access": {
+     "anonymous": "denied"
+    },
+    "status": "unreachable"
+   },
+   {
+    "route": "/messages",
+    "sample": "/messages",
+    "declared": true,
+    "linked": false,
+    "access": {
+     "anonymous": "denied"
+    },
+    "status": "unreachable"
+   },
+   {
+    "route": "/notifications",
+    "sample": "/notifications",
+    "declared": true,
+    "linked": false,
+    "access": {
+     "anonymous": "denied"
+    },
+    "status": "unreachable"
+   },
+   {
+    "route": "/register",
+    "sample": "/register",
+    "declared": true,
+    "linked": false,
+    "access": {
+     "anonymous": "denied"
+    },
+    "status": "unreachable"
+   },
+   {
+    "route": "/reset_password/<token>",
+    "sample": "/reset_password/<token>",
+    "declared": true,
+    "linked": false,
+    "access": {
+     "anonymous": "denied"
+    },
+    "status": "unreachable"
+   },
+   {
+    "route": "/reset_password_request",
+    "sample": "/reset_password_request",
+    "declared": true,
+    "linked": false,
+    "access": {
+     "anonymous": "denied"
+    },
+    "status": "unreachable"
+   },
+   {
+    "route": "/search",
+    "sample": "/search",
+    "declared": true,
+    "linked": false,
+    "access": {
+     "anonymous": "denied"
+    },
+    "status": "unreachable"
+   },
+   {
+    "route": "/send_message/<recipient>",
+    "sample": "/send_message/<recipient>",
+    "declared": true,
+    "linked": false,
+    "access": {
+     "anonymous": "denied"
+    },
+    "status": "unreachable"
+   },
+   {
+    "route": "/user/<username>",
+    "sample": "/user/<username>",
+    "declared": true,
+    "linked": false,
+    "access": {
+     "anonymous": "denied"
+    },
+    "status": "unreachable"
+   },
+   {
+    "route": "/user/<username>/popup",
+    "sample": "/user/<username>/popup",
+    "declared": true,
+    "linked": false,
+    "access": {
+     "anonymous": "denied"
+    },
+    "status": "unreachable"
+   },
+   {
+    "route": "/users",
+    "sample": "/users",
+    "declared": true,
+    "linked": false,
+    "access": {
+     "anonymous": "denied"
+    },
+    "status": "unreachable"
+   },
+   {
+    "route": "/users/<int:id>",
+    "sample": "/users/<int:id>",
+    "declared": true,
+    "linked": false,
+    "access": {
+     "anonymous": "denied"
+    },
+    "status": "unreachable"
+   },
+   {
+    "route": "/users/<int:id>/followers",
+    "sample": "/users/<int:id>/followers",
+    "declared": true,
+    "linked": false,
+    "access": {
+     "anonymous": "denied"
+    },
+    "status": "unreachable"
+   },
+   {
+    "route": "/users/<int:id>/following",
+    "sample": "/users/<int:id>/following",
+    "declared": true,
+    "linked": false,
+    "access": {
+     "anonymous": "denied"
+    },
+    "status": "unreachable"
+   }
+  ],
+  "coverage": [
+   {
+    "role": "anonymous",
+    "known": 23,
+    "reached": 23,
+    "percent": 100
+   }
+  ],
+  "logins": [
+   {
+    "role": "anonymous",
+    "login": "",
+    "ok": true,
+    "url": "/auth/login?next=%2F"
+   }
+  ]
+ },
+ "counts": {
+  "screens": 20,
+  "states": 0,
+  "elements": 0,
+  "fields": 0,
+  "rules": 0,
+  "actions": 0,
+  "transitions": 0,
+  "roles": 1,
+  "flows": 0,
+  "integrations": 0,
+  "components": 0,
+  "discrepancies": 0,
+  "facts": 135
+ },
+ "notes": "Generated from review/published of a Bunji run. Evidence of each claim: facts.json/evidence.json of that run."
+}
