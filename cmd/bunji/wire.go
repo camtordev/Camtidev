@@ -37,17 +37,28 @@ func newWire(logger *slog.Logger) cli.WireFunc {
 		memory, cpus, pids := req.Config.ContainerLimits()
 		iso := &sandbox.Isolation{Limits: sandbox.Limits{MemoryMB: memory, CPUs: cpus, PIDs: pids}}
 		prepare := withSimulators(ctx, iso, req.Workspace, logger)
-		deps := execution.Deps{Logger: logger, Isolation: iso}
-		if gateway != nil {
-			deps.Repairer = cascade.NewLLMRepairer(gateway, logger)
-		}
-		engine := execution.New(deps)
+		engine := execution.New(executionDeps(iso, gateway, logger))
 		syn := &seed.Synthetic{Seed: seedOf(req.RepoID), Lang: req.Config.Language}
 		if gateway != nil {
 			syn.Mapper = synth.LLMMapper{Gateway: gateway}
 		}
 		return cli.Wiring{Runner: engine, LLM: gateway, Synthetic: syn, Prepare: prepare, Sweep: engine.Sweep}, nil
 	}
+}
+
+// repairIterations is how many times the repair agent may correct a failed build before the assisted flow takes over
+// (CA-EJE-03.2). Without a limit the agent would never run.
+const repairIterations = 3
+
+// executionDeps returns the dependencies of the execution engine: the closed sandbox and, when there is an LLM, the
+// repair agent with its limit of iterations.
+func executionDeps(iso *sandbox.Isolation, gateway llm.Gateway, logger *slog.Logger) execution.Deps {
+	deps := execution.Deps{Logger: logger, Isolation: iso}
+	if gateway != nil {
+		deps.Repairer = cascade.NewLLMRepairer(gateway, logger)
+		deps.MaxRepairs = repairIterations
+	}
+	return deps
 }
 
 // newGateway builds the gateway of the configured provider; its usage goes to the workspace of the run, where
