@@ -85,3 +85,16 @@ func TestRenderRecipe(t *testing.T) {
 	assert.Equal(t, "bunji-x", cf.Services["db"].Labels[sandbox.RunLabel])
 	assert.Contains(t, cf.Services["db"].Image, "@sha256:", "services use images pinned by digest")
 }
+
+// TestWebServiceIgnoresACompositionOfOnlyDatabases: a compose file that starts only the databases of the project (the
+// one of Spring PetClinic) has no web service, so the cascade goes on with Railpack instead of waiting for a
+// database to answer HTTP.
+func TestWebServiceIgnoresACompositionOfOnlyDatabases(t *testing.T) {
+	pc, err := sandbox.ParseProjectCompose([]byte("services:\n  mysql: {image: mysql, ports: ['3306:3306']}\n" +
+		"  postgres: {image: postgres, ports: ['5432:5432']}\n"))
+	require.NoError(t, err)
+
+	_, _, ok := pc.WebService()
+
+	assert.False(t, ok)
+}

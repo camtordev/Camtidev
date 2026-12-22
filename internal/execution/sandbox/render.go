@@ -194,6 +194,15 @@ var webNames = []string{"web", "app", "frontend", "nginx", "server", "api"}
 // httpPorts are container ports that usually serve HTTP, in order of preference.
 var httpPorts = []int{80, 8080, 8000, 3000, 5000, 4200, 5173, 8081, 9000}
 
+// dataPorts are the well known ports of databases, caches and brokers: a service that publishes only these is not the
+// web interface (a compose file that only starts the databases of the project, like the one of Spring PetClinic).
+var dataPorts = []int{1433, 1521, 2181, 3306, 5432, 5672, 6379, 9042, 9092, 11211, 15672, 27017}
+
+// withoutDataPorts returns the ports that are not the ones of a database, a cache or a broker.
+func withoutDataPorts(ports []int) []int {
+	return slices.DeleteFunc(slices.Clone(ports), func(p int) bool { return slices.Contains(dataPorts, p) })
+}
+
 // WebService identifies the service that serves the web interface and its container port
 // (CA-EJE-01.2): among the services that publish a port, the best known name, then the best known
 // HTTP port, then the first by name.
@@ -201,7 +210,7 @@ func (pc ProjectCompose) WebService() (string, int, bool) {
 	names := slices.Sorted(maps.Keys(pc.Services))
 	best, bestScore, bestPort := "", -1, 0
 	for _, name := range names {
-		ports := pc.Services[name]
+		ports := withoutDataPorts(pc.Services[name])
 		if len(ports) == 0 {
 			continue
 		}
