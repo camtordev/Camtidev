@@ -22,9 +22,20 @@ func brainArtifact() pipeline.ArtifactRef {
 	return pipeline.ArtifactRef{Stage: brainStageName, Name: brain.FileName, FormatVersion: 1}
 }
 
+// brainHTMLArtifact is brain/brain.html, the HTML page of the brain.
+func brainHTMLArtifact() pipeline.ArtifactRef {
+	return pipeline.ArtifactRef{Stage: brainStageName, Name: brain.HTMLFileName, FormatVersion: 1}
+}
+
 // brainStage packs the published model and the access found by the exploration into a .bto file that any
-// LLM or chatbot can query. It reads only saved artifacts, so it never starts the system.
-type brainStage struct{}
+// LLM or chatbot can query and, when asked, into an HTML page. It reads only saved artifacts, so it never starts
+// the system. Asking for the page or not changes its outputs, so the pipeline runs the stage again.
+type brainStage struct {
+	// html also writes brain/brain.html.
+	html bool
+	// lang is the language of the texts of the page.
+	lang string
+}
 
 var (
 	_ pipeline.Stage      = brainStage{}
@@ -40,10 +51,15 @@ func (brainStage) Inputs() []pipeline.ArtifactRef {
 	return []pipeline.ArtifactRef{publishedArtifact(), explore.ReportArtifact(), ingest.IdentityArtifact()}
 }
 
-func (brainStage) Outputs() []pipeline.ArtifactRef { return []pipeline.ArtifactRef{brainArtifact()} }
+func (s brainStage) Outputs() []pipeline.ArtifactRef {
+	if s.html {
+		return []pipeline.ArtifactRef{brainArtifact(), brainHTMLArtifact()}
+	}
+	return []pipeline.ArtifactRef{brainArtifact()}
+}
 
-// Run builds the brain and writes brain/brain.bto.
-func (brainStage) Run(ctx context.Context, env pipeline.StageEnv) error {
+// Run builds the brain and writes brain/brain.bto, and brain/brain.html when asked.
+func (s brainStage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	store, err := model.NewStore()
 	if err != nil {
 		return err
@@ -60,13 +76,22 @@ func (brainStage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	if err := readJSONFile(env.InputPath(explore.ReportArtifact()), &rep); err != nil {
 		return err
 	}
-	in := brainInput(m, id, rep)
-	data, err := brain.Encode(brain.Build(in))
+	g := brain.Build(brainInput(m, id, rep))
+	data, err := brain.Encode(g)
 	if err != nil {
 		return err
 	}
 	if err := os.WriteFile(env.OutputPath(brain.FileName), data, 0o600); err != nil {
 		return fmt.Errorf("cli: brain: write: %w", err)
+	}
+	if s.html {
+		page, err := brain.HTML(g, s.lang)
+		if err != nil {
+			return err
+		}
+		if err := os.WriteFile(env.OutputPath(brain.HTMLFileName), page, 0o600); err != nil {
+			return fmt.Errorf("cli: brain: write page: %w", err)
+		}
 	}
 	env.Logger.InfoContext(ctx, "brain written", "bytes", len(data), "screens", len(m.Screens))
 	return nil

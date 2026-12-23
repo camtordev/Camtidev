@@ -57,6 +57,8 @@ type GenerateRequest struct {
 	KeepRunning bool
 	// Force ignores the cache of the analysis key: every stage runs again (CA-REG-01.2).
 	Force bool
+	// HTML also writes the HTML page of the brain, brain/brain.html.
+	HTML bool
 }
 
 // GenerateResult describes a finished run.
@@ -72,6 +74,8 @@ type GenerateResult struct {
 	Changes *regen.Changes
 	// Brain is the path of the .bto brain of the published model, when the run wrote one.
 	Brain string
+	// BrainHTML is the path of the HTML page of the brain, when the run was asked for it.
+	BrainHTML string
 }
 
 // GeneratorDeps are the dependencies of NewGenerator. Every nil field gets a production default
@@ -220,7 +224,10 @@ func (g *LocalGenerator) Generate(ctx context.Context, req GenerateRequest) (Gen
 	}
 	g.record(id)
 	res.Changes = readChanges(ws.Root())
-	res.Brain = brainPath(ws.Root())
+	res.Brain = brainPath(ws.Root(), brain.FileName)
+	if req.HTML {
+		res.BrainHTML = brainPath(ws.Root(), brain.HTMLFileName)
+	}
 	return res, nil
 }
 
@@ -261,7 +268,7 @@ func (g *LocalGenerator) stages(req GenerateRequest, src ingest.Source, id inges
 			modelStage{static: static, introspect: static, regen: true},
 			reviewStage{decisions: decisionsPath(req), lang: req.Config.Language, standalone: !req.KeepRunning,
 				regen: true},
-			brainStage{})
+			brainStage{html: req.HTML, lang: req.Config.Language})
 	}
 	return stages, exec
 }
@@ -335,9 +342,9 @@ func (g *LocalGenerator) synthetic(cfg config.Config) *seed.Synthetic {
 	return &syn
 }
 
-// brainPath is the path of brain/brain.bto in the workspace, or empty when the run did not write it.
-func brainPath(workspace string) string {
-	p := filepath.Join(workspace, brainStageName, brain.FileName)
+// brainPath is the path of a file of the brain stage in the workspace, or empty when the run did not write it.
+func brainPath(workspace, name string) string {
+	p := filepath.Join(workspace, brainStageName, name)
 	if _, err := os.Stat(p); err != nil {
 		return ""
 	}

@@ -39,6 +39,7 @@ func (a *App) generateCommand(lang string) *cobra.Command {
 	cmd.Flags().BoolVar(&opts.json, jsonFlag, false, a.tr.T(lang, keyFlagJSON))
 	cmd.Flags().BoolVar(&opts.keepRunning, keepFlag, false, a.tr.T(lang, keyFlagKeepRunning))
 	cmd.Flags().BoolVar(&opts.force, forceFlag, false, a.tr.T(lang, keyFlagForce))
+	cmd.Flags().BoolVar(&opts.html, htmlFlag, false, a.tr.T(lang, keyFlagHTML))
 	return cmd
 }
 
@@ -50,6 +51,7 @@ type generateOptions struct {
 	json        bool
 	keepRunning bool
 	force       bool
+	html        bool
 }
 
 // runGenerate loads config.yml before anything else, so an invalid file starts no stage
@@ -74,7 +76,8 @@ func (a *App) runGenerate(ctx context.Context, out io.Writer, lang string, opts 
 		opts.path = "" // the default "." is not a local source
 	}
 	req := GenerateRequest{Path: opts.path, URL: opts.url, Ref: opts.ref, Config: loaded.Config,
-		Events: pipeline.EventFunc(progress.Handle), KeepRunning: opts.keepRunning, Force: opts.force}
+		Events: pipeline.EventFunc(progress.Handle), KeepRunning: opts.keepRunning, Force: opts.force,
+		HTML: opts.html}
 	if a.deps.Prompt && !opts.json {
 		req.Asker = a.newTerminalAsker(lang)
 	}
@@ -104,6 +107,9 @@ func (a *App) printGenerated(out io.Writer, lang string, opts generateOptions, r
 	text.add("%s", a.tr.T(lang, keyGenerateWS, res.Workspace))
 	if res.Brain != "" {
 		text.add("%s", a.tr.T(lang, keyGenerateBrain, res.Brain))
+	}
+	if res.BrainHTML != "" {
+		text.add("%s", a.tr.T(lang, keyGenerateHTML, res.BrainHTML))
 	}
 	a.printChanges(&text, lang, res.Changes)
 	if opts.keepRunning {

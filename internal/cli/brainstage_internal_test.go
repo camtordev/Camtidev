@@ -54,3 +54,21 @@ func TestBrainProjectName(t *testing.T) {
 		assert.Equal(t, want, projectName(repo), repo)
 	}
 }
+
+// With --html the brain stage also writes the page of the brain, in the language of config.yml; without it the page
+// is neither declared nor written, so asking for it later runs the stage again.
+func TestBrainStageWritesThePageWhenAsked(t *testing.T) {
+	ws := reviewWorkspace(t)
+	writeJSONFile(t, ws.ArtifactPath(ingest.IdentityArtifact()), ingest.Identity{FormatVersion: 1, Key: "k",
+		RepoID: "file:///srv/shop", SHA: "deadbeef"})
+	require.NoError(t, runStage(t, ws, reviewStage{decisions: review.Path(t.TempDir()), lang: "es"}))
+
+	require.NoError(t, runStage(t, ws, brainStage{html: true, lang: "es"}))
+
+	page, err := os.ReadFile(filepath.Join(ws.StageDir(brainStageName), brain.HTMLFileName))
+	require.NoError(t, err)
+	assert.Contains(t, string(page), "<title>Cerebro de shop</title>")
+	assert.Contains(t, string(page), `"route":"/customers"`)
+	assert.Len(t, brainStage{}.Outputs(), 1)
+	assert.Len(t, brainStage{html: true}.Outputs(), 2)
+}

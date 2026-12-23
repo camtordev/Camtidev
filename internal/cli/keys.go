@@ -76,6 +76,7 @@ const (
 	keyRemoteAuth        = "cli.error.remote_auth"
 	keyFlagKeepRunning   = "cli.flag.keep_running"
 	keyFlagForce         = "cli.flag.force"
+	keyFlagHTML          = "cli.flag.html"
 	keyGenerateRunning   = "cli.generate.running"
 	keyNotGitRepo        = "cli.error.not_git_repo"
 	keyUnknownRef        = "cli.error.unknown_ref"
@@ -94,6 +95,7 @@ const (
 	keyGenerateDirty     = "cli.generate.done_dirty"
 	keyGenerateWS        = "cli.generate.workspace"
 	keyGenerateBrain     = "cli.generate.brain"
+	keyGenerateHTML      = "cli.generate.html"
 	keyChangesNone       = "cli.generate.changes_none"
 	keyChangesTitle      = "cli.generate.changes"
 	keyChangesLine       = "cli.generate.changes_line"
@@ -116,6 +118,7 @@ const (
 	urlFlag    = "url"
 	keepFlag   = "keep-running"
 	forceFlag  = "force"
+	htmlFlag   = "html"
 	helpName   = "help"
 	endOfFlags = "--"
 )

@@ -17,6 +17,7 @@ cli.cmd.help.short: Muestra la ayuda de cualquier comando
 cli.flag.lang: "`idioma` de los mensajes (%s)"
 cli.flag.keep_running: deja el sistema en ejecución al terminar, para servirlo con bunji-replica
 cli.flag.force: ignora la caché de ejecuciones anteriores y genera todo de nuevo
+cli.flag.html: escribe también una página HTML del cerebro, con la ficha de cada pantalla y una guía entre pantallas
 cli.flag.json: salida en JSON legible por máquina
 cli.flag.help: muestra esta ayuda
 cli.help.usage: "Uso:"
@@ -80,6 +81,7 @@ cli.generate.done_dirty: "Análisis %s · commit %s · no reproducible: incluye 
 cli.generate.running: "El sistema sigue en ejecución en %s; detenlo con: docker compose -p %s down"
 cli.generate.workspace: "Espacio de trabajo: %s"
 cli.generate.brain: "Cerebro: %s"
+cli.generate.html: "Página del cerebro: %s"
 cli.generate.changes: "Cambios desde el análisis %s: %d (pendientes de revisión: bunji review)"
 cli.generate.changes_none: "Sin cambios en pantallas, campos, validaciones ni flujos desde el análisis %s"
 cli.generate.changes_line: "%s: %d agregados, %d eliminados, %d modificados"

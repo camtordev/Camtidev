@@ -31,12 +31,15 @@ type generateJSON struct {
 	Changes *regen.Changes `json:"changes,omitempty"`
 	// Brain is the path of the .bto brain of the published model.
 	Brain string `json:"brain,omitempty"`
+	// BrainHTML is the path of the HTML page of the brain (--html).
+	BrainHTML string `json:"brain_html,omitempty"`
 }
 
 // generateReport describes the result of generate for --json.
 func generateReport(res GenerateResult, err error) generateJSON {
 	out := generateJSON{Status: statusOK, Key: res.Identity.Key, SHA: res.Identity.SHA,
-		Reproducible: res.Identity.Reproducible, Workspace: res.Workspace, Changes: res.Changes, Brain: res.Brain}
+		Reproducible: res.Identity.Reproducible, Workspace: res.Workspace, Changes: res.Changes, Brain: res.Brain,
+		BrainHTML: res.BrainHTML}
 	if err == nil {
 		return out
 	}
