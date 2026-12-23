@@ -84,9 +84,10 @@ func Save(path string, r Recipe) error {
 	return nil
 }
 
-// Check returns ErrStale when the recipe was saved with other dependency files than lockHash.
+// Check returns ErrStale when the recipe was saved with other dependency files than lockHash. A recipe without a
+// lock hash was written by the dev, not saved by a run, so nothing says it is stale (CA-EJE-05.4).
 func Check(r Recipe, lockHash string) error {
-	if r.LockHash != lockHash {
+	if r.LockHash != "" && r.LockHash != lockHash {
 		return fmt.Errorf("%w: saved %q, current %q", ErrStale, r.LockHash, lockHash)
 	}
 	return nil

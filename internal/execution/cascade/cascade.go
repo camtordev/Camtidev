@@ -180,6 +180,8 @@ func (c Cascade) start(ctx context.Context, in Input, rc recipe.Recipe, method s
 		var f *sandbox.Failure
 		if errors.As(err, &f) {
 			attempt.Stage, attempt.Component = f.Stage, f.Component
+			c.logger().WarnContext(ctx, "attempt failed", "method", method, "stage", f.Stage, "component", f.Component,
+				"cause", errorLine(f.Log))
 		}
 		res.Attempts = append(res.Attempts, attempt)
 		if derr := c.Launcher.Down(ctx, in.Target, rc); derr != nil {

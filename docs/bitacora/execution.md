@@ -283,3 +283,10 @@ python-decouple y `ENV.fetch('X')` de Ruby. Los secretos reciben un valor aleato
 el resto no se define y se reporta en `Env.Missing`, así que la app nombra la variable en su error y el flujo asistido
 pregunta por ella. `.env.example` manda. Nunca se lee un `.env`. No cubre django-environ ni `process.env` de Node (no
 distingue si la variable es obligatoria). Pruebas U en `required_test.go`.
+
+## Recetas escritas a mano (HU-EJE-05, 2026-12-23)
+
+Una `.bunji/recipe.yml` escrita por el dev no lleva `lock_hash`, y `recipe.Check` la daba por vencida: si fallaba, la
+cascada la descartaba y construía otra cosa, contra CA-EJE-05.4. Ahora sin `lock_hash` es válida y su fallo es final.
+Además, cada intento fallido deja en el log la etapa, el componente y la línea del error. Prueba U
+`TestEJE05_4_HandwrittenRecipeIsRespected`.
