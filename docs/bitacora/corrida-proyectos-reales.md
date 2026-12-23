@@ -164,4 +164,24 @@ campos, reglas (`about_me` máximo 140) y la guarda `login_required`.
 El cerebro guía hasta «Change Password» y explica sus tres campos obligatorios. Los cerebros de `docs/cerebros/corridas/`
 de microblog y flasky son los de esta corrida.
 
-BL-008 (Django con `ALLOWED_HOSTS` fijo) sigue abierto.
+# Cuarta corrida: D-18 (el navegador entra por el gateway) con Django (2026-12-23)
+
+El dueño resolvió BL-008 eligiendo que el navegador entre por el gateway. Antes de tocar el producto se probó a mano:
+Chromium en la red `edge` con `--proxy-server=http://gateway:80` y `--proxy-bypass-list=<-loopback>;…`, abriendo
+`http://127.0.0.1:<puerto>`, recibió 200 de Django donde antes había 400. Se descartó reescribir `Host` a un valor fijo
+en Caddy: las URL absolutas que construyen Laravel o Rails apuntarían a `127.0.0.1` dentro del contenedor del
+navegador y se romperían. Con el gateway como proxy, el navegador abre la misma dirección que el chequeo de salud y la
+réplica, y esas URL vuelven a pasar por el gateway.
+
+| `mdn/django-locallibrary-tutorial` | Antes de D-18 | Después |
+| --- | --- | --- |
+| Login | 400 DisallowedHost | ok, aterriza en `/catalog/` |
+| Estados | 0 | 40 |
+| Campos | 0 | 50 (44 reglas) |
+| Transiciones | 0 | 540 |
+| Rutas «con errores» | — | ninguna |
+| Hosts externos registrados | — | `cdn.jsdelivr.net` |
+
+El cerebro guía hasta «Create author» y explica su formulario (nombre y apellido obligatorios, máximo 100).
+
+Con D-17 y D-18, los cinco proyectos de código abierto completan las 11 etapas con su cerebro.
