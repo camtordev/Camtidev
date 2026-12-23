@@ -61,3 +61,36 @@ func TestEXP01_1_LoginReplacesPrefilledValues(t *testing.T) {
 	assert.True(t, strings.HasSuffix(page.URL, "/login"))
 	assert.Equal(t, "Panel", page.Title)
 }
+
+// A v-model input has no name attribute and an id generated on every render, as pingcrm's Vue inputs: its field
+// is named from its label and its selector never uses the generated id, so it still finds the field next visit.
+func TestEXP06_1_VueInputsGetAFieldNameAndAStableSelector(t *testing.T) {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /contacts/create", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_, _ = fmt.Fprint(w, `<!doctype html><html lang="en"><head><title>Create</title></head><body><form>`+
+			`<label for="text-input-673317db-90d5-4f0c-8f88-5a0a44348c82">First name:</label>`+
+			`<input id="text-input-673317db-90d5-4f0c-8f88-5a0a44348c82" type="text">`+
+			`<input id="text-input-9eb383bc242c48c9a42a" type="email" aria-label="E-mail address">`+
+			`<input id="phone" type="tel" placeholder="Teléfono móvil">`+
+			`<button type="submit">Create</button></form></body></html>`)
+	})
+	srv := httptest.NewServer(mux)
+	t.Cleanup(srv.Close)
+	tab := tabOf(t, launch(t, srv, chrome.Options{}))
+	page, err := tab.Visit(context.Background(), srv.URL+"/contacts/create")
+	require.NoError(t, err)
+
+	byField := map[string]explore.Element{}
+	for _, e := range page.Elements {
+		if e.Tag == "input" {
+			byField[e.Field] = e
+		}
+	}
+	require.Contains(t, byField, "first_name")
+	require.Contains(t, byField, "e_mail_address")
+	require.Contains(t, byField, "telefono_movil")
+	assert.NotContains(t, byField["first_name"].Selector, "673317db", "a generated id is not a selector")
+	assert.NotContains(t, byField["e_mail_address"].Selector, "9eb383bc")
+	assert.Equal(t, "#phone", byField["telefono_movil"].Selector, "a hand-written id still is")
+}

@@ -2,6 +2,11 @@ package chrome
 
 import "github.com/chromedp/cdproto/cdp"
 
+// An id that looks generated (a UUID, a long hexadecimal or decimal run, as Vue and React components give their
+// inputs on every render) is never part of a selector: the selector must find the same element on the next visit.
+// A control without a name attribute (a v-model input) gets its field name from its label, aria-label or
+// placeholder: "First name:" is first_name.
+
 // describeScript runs on an element and returns its tag, type, link, field, form, label, rules and
 // a CSS selector: the id when unique, the name of a form control when unique, else a path of
 // nth-of-type steps from the closest ancestor with an id.
@@ -9,11 +14,13 @@ const describeScript = `function () {
   const el = this;
   const esc = (s) => (window.CSS && CSS.escape) ? CSS.escape(s) : s;
   const unique = (s) => { try { return document.querySelectorAll(s).length === 1; } catch (e) { return false; } };
+  const generated = /[0-9a-f]{8}-[0-9a-f]{4}-|[0-9a-f]{12,}|[0-9]{4,}/i;
+  const stableId = (n) => n.id && !generated.test(n.id) && unique('#' + esc(n.id));
   const path = (n) => {
-    if (n.id && unique('#' + esc(n.id))) return '#' + esc(n.id);
+    if (stableId(n)) return '#' + esc(n.id);
     const parts = [];
     for (let cur = n; cur && cur.nodeType === 1 && cur !== document.documentElement; cur = cur.parentElement) {
-      if (cur.id && unique('#' + esc(cur.id))) { parts.unshift('#' + esc(cur.id)); break; }
+      if (stableId(cur)) { parts.unshift('#' + esc(cur.id)); break; }
       let step = cur.tagName.toLowerCase();
       const parent = cur.parentElement;
       if (parent) {
@@ -27,7 +34,7 @@ const describeScript = `function () {
   const tag = el.tagName.toLowerCase();
   let selector = path(el);
   const name = el.getAttribute('name') || '';
-  if (!(el.id && unique('#' + esc(el.id))) && name) {
+  if (!stableId(el) && name) {
     const byName = tag + '[name="' + esc(name) + '"]';
     if (unique(byName)) selector = byName;
   }
@@ -44,6 +51,10 @@ const describeScript = `function () {
   const textOf = (ids) => (ids || '').split(/\s+/).filter(Boolean).map((id) => document.getElementById(id))
     .filter(shown).map((n) => n.textContent.trim().replace(/\s+/g, ' ')).filter(Boolean).join(' ');
   const control = ['input', 'select', 'textarea'].includes(tag);
+  const slug = (s) => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60);
+  const field = name || (control ? slug(labels) || slug(el.getAttribute('aria-label')) ||
+    slug(el.getAttribute('placeholder')) : '');
   let message = '';
   if (control) {
     message = textOf(el.getAttribute('aria-errormessage')) || textOf(el.getAttribute('aria-describedby'));
@@ -60,7 +71,7 @@ const describeScript = `function () {
     pattern: control ? (el.getAttribute('pattern') || '') : '',
     tag: tag, type: typed ? String(el.type || '').toLowerCase() : '',
     href: (tag === 'a' && typeof el.href === 'string') ? el.href : '',
-    field: name, form: form ? path(form) : '', label: labels.replace(/\s+/g, ' '),
+    field: field, form: form ? path(form) : '', label: labels.replace(/\s+/g, ' '),
     required: !!el.required, maxLength: el.maxLength > 0 ? el.maxLength : 0, selector: selector, popup: popup,
   };
 }`
