@@ -61,7 +61,14 @@ var frameworkTables = map[string]string{
 	"sessions": "payload", "cache": "expiration",
 }
 
+// frameworkPrefixes start the tables of Rails engines (Active Storage, Action Text and Action Mailbox). Their rows
+// point to any record of the application and to files on disk, so a fake one breaks the page that shows the record.
+var frameworkPrefixes = []string{"active_storage_", "action_text_", "action_mailbox_"}
+
 func isFrameworkTable(t *Table) bool {
+	if slices.ContainsFunc(frameworkPrefixes, func(p string) bool { return strings.HasPrefix(t.Name, p) }) {
+		return true
+	}
 	marker, ok := frameworkTables[t.Name]
 	if !ok {
 		return false

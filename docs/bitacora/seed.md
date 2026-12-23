@@ -166,3 +166,13 @@ generado.
 - SQLite: `schema.json` sigue vacío sin servicio de base (la introspección del seed es solo PostgreSQL y MySQL); FKs de
   varias columnas se ignoran; un archivo creado en un volumen fuera del directorio de trabajo solo se halla por configuración.
 - Fixture F-NOS como proyecto: la prueba usa su esquema en SQL. Se promueve `column-mapping.json` a la receta con `bunji review`.
+
+## Reanudación y tablas de Rails (2026-12-23)
+
+- **Reanudar con datos (HU-ORQ-03):** al reanudar, la ejecución levanta el sistema con la base vacía y la etapa `seed`,
+  reutilizada, no volvía a sembrar: la exploración corría sin registros ni usuarios de prueba, y `--keep-running` dejaba
+  servido un sistema sin usuarios. `seed.Stage` implementa ahora `Reviver`: repite la siembra con las mismas
+  credenciales y el mismo mapeo, sin tocar sus artefactos. Prueba U `TestSeedStage_ReviveFillsTheEmptyDatabase`.
+- **Tablas de Rails (HU-DAT-03):** `active_storage_*`, `action_text_*` y `action_mailbox_*` quedan vacías; un adjunto
+  falso apunta a un archivo que no existe y rompe la página. Prueba U `TestDAT03_1_RailsEngineTablesStayEmpty`.
+- **Login (HU-EXP-01):** aterrizar en una página con error 5xx, fuera del login, ya no cuenta como login rechazado.

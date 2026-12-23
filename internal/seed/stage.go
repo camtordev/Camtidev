@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"slices"
 
 	"github.com/camtordev/bunji/internal/execution"
 	"github.com/camtordev/bunji/internal/execution/recipe"
@@ -45,7 +46,10 @@ type Stage struct {
 	opts   StageOptions
 }
 
-var _ pipeline.Stage = (*Stage)(nil)
+var (
+	_ pipeline.Stage   = (*Stage)(nil)
+	_ pipeline.Reviver = (*Stage)(nil)
+)
 
 // NewStage returns the seed stage.
 func NewStage(seeder Seeder, opts StageOptions) *Stage { return &Stage{seeder: seeder, opts: opts} }
@@ -70,22 +74,70 @@ func (s *Stage) Outputs() []pipeline.ArtifactRef {
 
 // Run prepares the data and writes the report and the users.
 func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
-	sys, err := execution.LoadSystem(env.InputPath(execution.SystemArtifact()), nil)
+	in, err := s.input(env)
 	if err != nil {
 		return err
 	}
-	rc, err := recipe.Load(env.InputPath(execution.RecipeArtifact()))
-	if err != nil {
-		return err
-	}
-	rep, runErr := s.seeder.Prepare(ctx, Input{System: sys, SrcDir: env.InputPath(ingest.SourceArtifact()),
-		Database: DatabaseOf(rc), Synthetic: s.synthetic(rc),
-		Commands: s.opts.Commands, Roles: s.opts.Roles, Answers: rc.Answers, Asker: s.opts.Asker})
+	rep, runErr := s.seeder.Prepare(ctx, in)
 	if rep != nil {
 		err = errors.Join(writeJSON(env.OutputPath(ReportFile), rep), writeJSON(env.OutputPath(UsersFile), rep.Users),
 			writeSchema(env.OutputPath(SchemaFile), rep.Schema), writeJSON(env.OutputPath(MappingFile), mappingOf(rep)))
 	}
 	return errors.Join(runErr, err)
+}
+
+// Revive prepares the data again in a revived system, whose database starts empty: without it a resumed run explored
+// a system with no records and no test users. It repeats the saved credentials and column mapping, so the artifacts,
+// which it leaves alone, stay true.
+func (s *Stage) Revive(ctx context.Context, env pipeline.StageEnv) error {
+	in, err := s.input(env)
+	if err != nil {
+		return err
+	}
+	var users []UserRecord
+	mapping := map[string]string{}
+	if err := errors.Join(readJSON(env.OutputPath(UsersFile), &users),
+		readJSON(env.OutputPath(MappingFile), &mapping)); err != nil {
+		return err
+	}
+	in.Roles = withPasswords(in.Roles, users)
+	if in.Synthetic != nil {
+		in.Synthetic.Mapping = mapping
+	}
+	_, err = s.seeder.Prepare(ctx, in)
+	return err
+}
+
+// input reads the running system and the recipe.
+func (s *Stage) input(env pipeline.StageEnv) (Input, error) {
+	sys, err := execution.LoadSystem(env.InputPath(execution.SystemArtifact()), nil)
+	if err != nil {
+		return Input{}, err
+	}
+	rc, err := recipe.Load(env.InputPath(execution.RecipeArtifact()))
+	if err != nil {
+		return Input{}, err
+	}
+	return Input{System: sys, SrcDir: env.InputPath(ingest.SourceArtifact()),
+		Database: DatabaseOf(rc), Synthetic: s.synthetic(rc),
+		Commands: s.opts.Commands, Roles: s.opts.Roles, Answers: rc.Answers, Asker: s.opts.Asker}, nil
+}
+
+// withPasswords returns roles with the generated passwords of the saved users.
+func withPasswords(roles []Role, saved []UserRecord) []Role {
+	out := make([]Role, 0, len(roles))
+	for _, r := range roles {
+		r.Users = slices.Clone(r.Users)
+		for i, u := range r.Users {
+			for _, rec := range saved {
+				if u.Password == "" && rec.Role == r.Name && rec.Login == u.Login {
+					r.Users[i].Password = rec.Password
+				}
+			}
+		}
+		out = append(out, r)
+	}
+	return out
 }
 
 // DatabaseOf returns the database service of the recipe, or nil.
@@ -104,6 +156,17 @@ func writeSchema(path string, s *Schema) error {
 		s = &Schema{Tables: []Table{}}
 	}
 	return writeJSON(path, s)
+}
+
+func readJSON(path string, v any) error {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return fmt.Errorf("seed: read %s: %w", path, err)
+	}
+	if err := json.Unmarshal(data, v); err != nil {
+		return fmt.Errorf("seed: decode %s: %w", path, err)
+	}
+	return nil
 }
 
 func writeJSON(path string, v any) error {
