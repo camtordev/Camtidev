@@ -39,7 +39,7 @@ var (
 	// runtimeVars are the Railpack variables that fix the version of a tool.
 	runtimeVars = map[string]string{
 		"php": "RAILPACK_PHP_VERSION", "node": "RAILPACK_NODE_VERSION", "java": "RAILPACK_JDK_VERSION",
-		"python": "RAILPACK_PYTHON_VERSION",
+		"python": "RAILPACK_PYTHON_VERSION", "ruby": "RAILPACK_RUBY_VERSION",
 	}
 )
 

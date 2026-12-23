@@ -164,3 +164,15 @@ func dirHash(t *testing.T, dir string) string {
 	}))
 	return out
 }
+
+// CA-EJE-03.1: the agent can fix the Ruby version of a Rails project, as it can for the other languages.
+func TestEJE03_1_RepairSetsTheRubyVersion(t *testing.T) {
+	r := newRepairRig(t, llm.Budget{}, llmtest.Text(
+		`{"operations":[{"op":"set_runtime_version","component":"app","tool":"ruby","version":"3.2.2"}]}`))
+	l := &executiontest.Launcher{BuildErrors: []error{missingExtension, nil}}
+
+	res, err := cascade.Cascade{Launcher: l, Repairer: r.repairer, MaxRepairs: 3}.Run(context.Background(), r.in)
+
+	require.NoError(t, err)
+	assert.Equal(t, "3.2.2", res.Recipe.Components[0].BuildEnv["RAILPACK_RUBY_VERSION"])
+}

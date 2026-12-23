@@ -89,6 +89,7 @@ func (NonInteractive) Ask(_ context.Context, q Question) (string, error) {
 var versionVars = map[string]string{
 	"php": "RAILPACK_PHP_VERSION", "node": "RAILPACK_NODE_VERSION", "javascript": "RAILPACK_NODE_VERSION",
 	"typescript": "RAILPACK_NODE_VERSION", "java": "RAILPACK_JDK_VERSION", "python": "RAILPACK_PYTHON_VERSION",
+	"ruby": "RAILPACK_RUBY_VERSION",
 }
 
 // serviceAnswer is the YAML answer of a KindService question.
