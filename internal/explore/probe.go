@@ -145,7 +145,8 @@ func (r *run) probed(f form, kind probeKind, tier llm.Tier, before, after Page,
 	if kind == probeValid && rec.Accepted {
 		r.actionRequests(f.role, f.action, after, reqs) // the valid submission is a normal action
 	}
-	r.probeClaims(f, kind, msgs, expect, rec.Accepted, language(after, before), screenshotEvidence(rec.State), main)
+	lang := language(r.in.Language, after, before)
+	r.probeClaims(f, kind, msgs, expect, rec.Accepted, lang, screenshotEvidence(rec.State), main)
 	r.report.Probes = append(r.report.Probes, rec)
 	return rec
 }

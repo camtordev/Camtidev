@@ -49,15 +49,27 @@ func sameField(e Element) func(Element) bool {
 	return func(x Element) bool { return x.Field == e.Field }
 }
 
-// language returns the primary language subtag of a page, or "und" when the page does not say.
-func language(pages ...Page) string {
+// fallbackLanguage is the language of a message when neither the page nor the project says one.
+const fallbackLanguage = "en"
+
+// language returns the primary language subtag of a page; when no page declares a valid one, the language of the
+// project, and English without one. The model takes only two-letter codes, so "und" or an attribute such as
+// lang="english" never reaches it.
+func language(project string, pages ...Page) string {
 	for _, p := range pages {
 		lang, _, _ := strings.Cut(strings.ToLower(strings.TrimSpace(p.Lang)), "-")
-		if lang != "" {
+		if twoLetters(lang) {
 			return lang
 		}
 	}
-	return "und"
+	if lang, _, _ := strings.Cut(strings.ToLower(project), "-"); twoLetters(lang) {
+		return lang
+	}
+	return fallbackLanguage
+}
+
+func twoLetters(s string) bool {
+	return len(s) == 2 && s[0] >= 'a' && s[0] <= 'z' && s[1] >= 'a' && s[1] <= 'z'
 }
 
 // probeClaims turns the messages of a probe into facts of the fields: the rule observed and its

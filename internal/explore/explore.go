@@ -125,6 +125,9 @@ type Input struct {
 	Exclude []string
 	// LoginPath is visited when the start page has no login form; empty means DefaultLoginPath.
 	LoginPath string
+	// Language is the language of the project (config.yml), for the messages of a page that does not declare its
+	// own: the model accepts only language codes, so "und" (undetermined) broke the run of such an app.
+	Language string
 	// Limits bound the run.
 	Limits Limits
 	// Granularity decides which clicks give new states; empty means GranularityFine.

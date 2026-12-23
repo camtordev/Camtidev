@@ -261,7 +261,7 @@ func (g *LocalGenerator) stages(req GenerateRequest, src ingest.Source, id inges
 	}
 	if g.deps.Launcher != nil {
 		stages = append(stages, g.regenStage(req, id),
-			explore.NewStage(explore.StageOptions{Launcher: g.deps.Launcher,
+			explore.NewStage(explore.StageOptions{Launcher: g.deps.Launcher, Language: req.Config.Language,
 				Exclude: req.Config.ExcludePaths, Limits: exploreLimits(req.Config.Explore),
 				Granularity: explore.Granularity(req.Config.Explore.Granularity), LLM: g.deps.LLM,
 				RouteFacts: routeFacts, Regen: true}),

@@ -65,6 +65,8 @@ func usersArtifact() pipeline.ArtifactRef {
 type StageOptions struct {
 	// Launcher starts the browser. Required.
 	Launcher Launcher
+	// Language is the language of config.yml, for the pages that do not declare theirs.
+	Language string
 	// Exclude are the exclude_paths of config.yml.
 	Exclude []string
 	// Limits are the explore limits of config.yml.
@@ -147,7 +149,7 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	res, runErr := New(deps).Explore(ctx, Input{
 		AnalysisKey: env.Workspace.AnalysisKey(), BaseURL: session.BaseURL(), Roles: roles,
 		Exclude: s.opts.Exclude, Limits: s.opts.Limits, Granularity: s.opts.Granularity, Routes: declared,
-		Only: only})
+		Only: only, Language: s.opts.Language})
 	closeErr := session.Close(ctx)
 	if runErr != nil {
 		return errors.Join(runErr, closeErr)
