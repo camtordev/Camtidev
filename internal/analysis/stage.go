@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/camtordev/bunji/internal/analysis/mount"
 	"github.com/camtordev/bunji/internal/ingest"
 	"github.com/camtordev/bunji/internal/pipeline"
 )
@@ -94,16 +95,9 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	}
 	env.Logger.InfoContext(ctx, "stack detected", "components", len(rep.Components), "databases", len(rep.Databases),
 		"unknown", len(rep.Unknown))
-	all := Extraction{Facts: []Fact{}, Unparsed: []Unparsed{}, Sources: []Source{}, Pending: []string{}}
-	for _, ex := range s.extractors {
-		got, err := ex.Extract(ctx, src, rep)
-		if err != nil {
-			return fmt.Errorf("analysis: extract: %w", err)
-		}
-		all.Facts = append(all.Facts, got.Facts...)
-		all.Unparsed = append(all.Unparsed, got.Unparsed...)
-		all.Sources = append(all.Sources, got.Sources...)
-		all.Pending = append(all.Pending, got.Pending...)
+	all, err := s.extract(ctx, env, src, rep)
+	if err != nil {
+		return err
 	}
 	if err := writeJSON(env.OutputPath(FactsFileName), map[string]any{"formatVersion": FormatVersion,
 		"facts": all.Facts}); err != nil {
@@ -120,6 +114,29 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	}
 	return writeJSON(env.OutputPath(UnparsedFileName), map[string]any{"formatVersion": FormatVersion,
 		"files": all.Unparsed})
+}
+
+// extract runs every extractor in order and gives the route facts of a mounted file their full path.
+func (s *Stage) extract(ctx context.Context, env pipeline.StageEnv, src string, rep StackReport) (Extraction, error) {
+	all := Extraction{Facts: []Fact{}, Unparsed: []Unparsed{}, Sources: []Source{}, Pending: []string{}}
+	for _, ex := range s.extractors {
+		got, err := ex.Extract(ctx, src, rep)
+		if err != nil {
+			return all, fmt.Errorf("analysis: extract: %w", err)
+		}
+		all.Facts = append(all.Facts, got.Facts...)
+		all.Unparsed = append(all.Unparsed, got.Unparsed...)
+		all.Sources = append(all.Sources, got.Sources...)
+		all.Pending = append(all.Pending, got.Pending...)
+	}
+	table, err := mount.Scan(ctx, src)
+	if err != nil {
+		return all, fmt.Errorf("analysis: route prefixes: %w", err)
+	}
+	var rewritten int
+	all.Facts, rewritten = WithMounts(all.Facts, table)
+	env.Logger.InfoContext(ctx, "route prefixes resolved", "rewritten", rewritten)
+	return all, nil
 }
 
 // WriteStack writes the report as indented JSON.
