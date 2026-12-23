@@ -10,6 +10,7 @@ import (
 const (
 	EnginePostgres = "postgresql"
 	EngineMySQL    = "mysql"
+	EngineSQLite   = "sqlite"
 )
 
 // Runner executes SQL with the client of the database container and returns its tab separated output (no headers).
@@ -73,7 +74,8 @@ func (t *Table) Column(name string) (*Column, bool) {
 	return nil, false
 }
 
-// Introspect reads the schema of the sandbox database (database name db, used only by MySQL).
+// Introspect reads the schema of the sandbox database (database name db, used only by MySQL; SQLite reads the file
+// the Runner opens).
 func Introspect(ctx context.Context, r Runner, engine, db string) (Schema, error) {
 	q, err := queriesFor(engine, db)
 	if err != nil {
@@ -84,6 +86,9 @@ func Introspect(ctx context.Context, r Runner, engine, db string) (Schema, error
 		if out[i], err = r.Query(ctx, sql); err != nil {
 			return Schema{}, fmt.Errorf("synth: introspect: %w", err)
 		}
+	}
+	if q.checksOf != nil {
+		out[3] = q.checksOf(out[3])
 	}
 	return parseSchema(out[0], out[1], out[2], out[3]), nil
 }

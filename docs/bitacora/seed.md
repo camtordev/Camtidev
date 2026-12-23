@@ -125,6 +125,44 @@ Estado: hecha con pruebas U; la I contra PostgreSQL real está escrita y falta c
 | T-DAT-03.4 (U) | pasa: `en` sin palabras del español; `es` con nombres de la lista |
 | T-DAT-03.5 (I) | U pasa (25 filas por tabla, 3 en una tabla sobrescrita); I con PostgreSQL real escrita |
 
+### SQLite (apps sin servicio de base)
+Medido en django-beginners-guide, sayhello, bluelog, albumy y flasky: la base es un archivo SQLite dentro del contenedor
+de la app, sin servicio `database` en la receta, y las tablas quedaban vacías (sin páginas de detalle en la exploración).
+- `synth.EngineSQLite` (`synth/sqlite.go`): introspección con `sqlite_master` y las funciones `pragma_table_info`,
+  `pragma_foreign_key_list`, `pragma_index_list`/`pragma_index_info` (SQLite ≥ 3.16), con las mismas columnas que los otros
+  motores. Un `INTEGER PRIMARY KEY` único es el rowid (auto); la longitud sale de `varchar(n)`. SQLite no lista los checks:
+  se sacan del `CREATE TABLE` con un escáner de paréntesis que ignora el texto entre comillas. Booleanos como 1/0.
+- `parse.go`: una FK con solo la tabla (`REFERENCES padre`) apunta a su clave primaria; una FK a `<tabla>__old` que no
+  existe apunta a `<tabla>` (Django < 2.1.5 sobre SQLite ≥ 3.26 deja así las FKs; medido en django-beginners-guide, donde
+  `boards_post.topic_id` apunta a `boards_topic__old`).
+- Tablas de framework (todos los motores, `synth.go`): nunca se llenan las de historial de migraciones, sesiones, caché y
+  colas (`django_migrations`, `django_session`, `alembic_version`, `schema_migrations`, `flyway_schema_history`, …); las de
+  nombre ambiguo (`jobs`, `sessions`, `cache`, `migrations`) solo si tienen la columna de Laravel. `TableReport.Reason`
+  dice por qué se saltó una tabla (`has rows` o `framework table`).
+- `seed/sqlitefile.go`: sin `Input.Database`, se busca el archivo en el componente web. Primero la configuración
+  (`DATABASE_URL`, `SQLALCHEMY_DATABASE_URI`, `DATABASE_URI` con `sqlite:///relativa` o `sqlite:////absoluta`, o
+  `DB_CONNECTION=sqlite` + `DB_DATABASE`); una ruta relativa se resuelve contra el directorio de trabajo y contra
+  `instance/` (Flask-SQLAlchemy 3). Si no existe, se buscan `*.sqlite3`, `*.sqlite` y `*.db` bajo el directorio de trabajo
+  (profundidad 4, sin `node_modules`, `.venv`, `site-packages`, `vendor`, `.git`). Solo cuenta un archivo que abre como
+  SQLite y tiene tablas; con cero o con varios no se adivina: se omite con un aviso en el reporte. El archivo elegido, el
+  cliente y el porqué quedan en el log y en `Report.SQLite`.
+- `seed/sqlite.go`: el SQL se ejecuta en el contenedor con `sqlite3` si está, si no con `python3 -c` y el módulo
+  `sqlite3` de la biblioteca estándar; archivo y sentencia viajan en variables (`BUNJI_SQLITE_FILE`, `BUNJI_SQL`), nunca
+  en la línea de comandos. Sin cliente, se omite con aviso. Las FKs no se activan en la conexión (como SQLite por defecto
+  y como la abren la mayoría de las apps): una FK a una tabla inexistente rechazaría cada fila; el generador ya toma cada
+  clave de una fila padre existente y las pruebas lo verifican con `PRAGMA foreign_key_check`.
+
+Pruebas: U `TestDAT03_1_SQLiteSchemaComesFromTheCatalog`, `TestDAT03_1_SQLiteAcceptsTheGeneratedRows`,
+`TestDAT03_3_SQLiteSameSeedSameRows`, `TestFrameworkTablesNeedTheirMarkerColumn`,
+`TestForeignKeysOnRenamedDjangoTablesPointToTheTable` (SQLite real en proceso con `modernc.org/sqlite`, ya en el stack);
+U del seed con un contenedor simulado cuyos archivos son bases reales (configuración, carpeta `instance/`, búsqueda,
+ambigüedad, sin cliente, sin archivo) y U de lectura de URLs. I `TestDAT03_RealSQLiteInTheAppContainerGetsValidRows`
+(python:3.12-alpine, sin `sqlite3`): pasa. Verificado a mano: el cliente `sqlite3` de punta a punta en el host, y la imagen
+de django-beginners-guide tras `migrate` (Django 1.11): 10 filas por tabla, `/boards/1/` responde 200 con el tablero
+generado.
+
 ### Pendiente
 - `bunji generate` aún no pasa `Synthetic` ni lee `seed.rows_per_table` de `config.yml` (HU-CLI-01).
+- SQLite: `schema.json` sigue vacío sin servicio de base (la introspección del seed es solo PostgreSQL y MySQL); FKs de
+  varias columnas se ignoran; un archivo creado en un volumen fuera del directorio de trabajo solo se halla por configuración.
 - Fixture F-NOS como proyecto: la prueba usa su esquema en SQL. Se promueve `column-mapping.json` a la receta con `bunji review`.

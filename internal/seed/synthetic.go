@@ -35,14 +35,29 @@ func (r dbRunner) Query(ctx context.Context, sql string) (string, error) {
 }
 
 // synthesize fills the empty tables after the seeders of the project ran (seeders, then factories, then ours).
+// Without a database service, the database is the SQLite file of the web component, when one can be found.
 func (p *Preparer) synthesize(ctx context.Context, in Input, rep *Report) error {
-	if in.Synthetic == nil || in.Database == nil {
+	if in.Synthetic == nil {
 		return nil
 	}
-	cfg := synth.Config{Engine: in.Database.Engine, Database: sandbox.DBName,
-		Runner: dbRunner{sys: in.System, db: *in.Database}, Seed: in.Synthetic.Seed, Lang: in.Synthetic.Lang,
-		Rows: in.Synthetic.Rows, RowsByTable: in.Synthetic.RowsByTable, Mapping: in.Synthetic.Mapping,
-		Mapper: in.Synthetic.Mapper}
+	engine, runner := "", synth.Runner(nil)
+	if in.Database != nil {
+		engine, runner = in.Database.Engine, dbRunner{sys: in.System, db: *in.Database}
+	} else {
+		target, err := locateSQLite(ctx, in.System)
+		if err != nil {
+			p.deps.Logger.WarnContext(ctx, "synthetic data skipped", "reason", err)
+			rep.Warnings = append(rep.Warnings, "synthetic data skipped: "+err.Error())
+			return nil
+		}
+		p.deps.Logger.InfoContext(ctx, "SQLite database for synthetic data", "file", target.runner.file,
+			"client", target.runner.tool, "why", target.why)
+		rep.SQLite = &SQLiteFile{File: target.runner.file, Client: target.runner.tool, Why: target.why}
+		engine, runner = synth.EngineSQLite, target.runner
+	}
+	cfg := synth.Config{Engine: engine, Database: sandbox.DBName, Runner: runner, Seed: in.Synthetic.Seed,
+		Lang: in.Synthetic.Lang, Rows: in.Synthetic.Rows, RowsByTable: in.Synthetic.RowsByTable,
+		Mapping: in.Synthetic.Mapping, Mapper: in.Synthetic.Mapper}
 	out, err := synth.Run(ctx, cfg)
 	rep.Synthetic = out
 	if err != nil {
