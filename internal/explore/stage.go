@@ -204,6 +204,8 @@ func TargetOf(sys *execution.System, rc recipe.Recipe) Target {
 	t := Target{HostURL: sys.URL, Network: network}
 	if sys.Network != "" { // the closed network cannot publish the DevTools port of the browser
 		t.Entry = sys.Project + "_" + sandbox.NetworkEdge
+		// A closed sandbox always has its entry point, the gateway, on the entry network too (D-18).
+		t.Proxy = "http://" + recipe.GatewayName + ":" + strconv.Itoa(sandbox.GatewayPort)
 	}
 	if port > 0 {
 		t.InternalURL = "http://" + sys.Web + ":" + strconv.Itoa(port)

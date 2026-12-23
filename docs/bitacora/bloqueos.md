@@ -103,6 +103,10 @@ hizo mientras tanto.
 
 ## BL-008 — Django con `ALLOWED_HOSTS` fijo rechaza al navegador de la exploración
 
+- **Resuelto (2026-12-23) por D-18:** el dueño eligió que el navegador entre por el gateway. Se hizo sin reescribir
+  `Host` a un valor fijo: el navegador usa el gateway como proxy y abre la dirección del host, así las URL absolutas
+  que genere la app también funcionan.
+
 - **Abierto:** 2026-12-23. **Historia afectada:** HU-EXP-01 (CA-EXP-01.1).
 - **Descripción:** `mdn/django-locallibrary-tutorial` fija `ALLOWED_HOSTS = ['.railway.app', '.pythonanywhere.com',
   '127.0.0.1']` en el código. El navegador llega a la app por la IP interna del contenedor y Django responde

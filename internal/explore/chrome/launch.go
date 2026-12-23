@@ -36,6 +36,20 @@ const disabledFeatures = "--disable-features=HttpsUpgrades,HttpsFirstBalancedMod
 var closedBrowser = []string{"--proxy-server=http://127.0.0.1:9",
 	"--proxy-bypass-list=10.0.0.0/8;172.16.0.0/12;192.168.0.0/16"}
 
+// privateRanges are the addresses of the sandbox, reached without a proxy.
+const privateRanges = "10.0.0.0/8;172.16.0.0/12;192.168.0.0/16"
+
+// closedFlags are the network flags of a browser in a closed sandbox. With an entry point (D-18) everything goes
+// through it, the loopback included ("<-loopback>" drops the implicit bypass), so the browser opens the host
+// address of the system; the entry point opens no tunnel, so HTTPS to the Internet still fails. Without one, the
+// browser sends everything to a proxy that does not exist.
+func closedFlags(proxy string) []string {
+	if proxy == "" {
+		return closedBrowser
+	}
+	return []string{"--proxy-server=" + proxy, "--proxy-bypass-list=<-loopback>;" + privateRanges}
+}
+
 // devtoolsPort is the DevTools port the image publishes.
 const devtoolsPort = "9222"
 
@@ -115,15 +129,12 @@ type ContainerLauncher struct {
 
 // Launch implements Launcher.
 func (l ContainerLauncher) Launch(ctx context.Context, t Target) (explore.Session, error) {
-	if t.Network == "" || t.InternalURL == "" {
-		return nil, fmt.Errorf("%w: container browser needs the sandbox network and internal URL", explore.ErrBrowser)
+	if err := checkTarget(t); err != nil {
+		return nil, err
 	}
-	cmd, image := l.Commander, l.Image
+	cmd := l.Commander
 	if cmd == nil {
 		cmd = sandbox.ExecCommander{}
-	}
-	if image == "" {
-		image = Image
 	}
 	name, err := containerName()
 	if err != nil {
@@ -132,36 +143,16 @@ func (l ContainerLauncher) Launch(ctx context.Context, t Target) (explore.Sessio
 	docker := func(ctx context.Context, args ...string) (string, error) {
 		return cmd.Run(ctx, sandbox.Cmd{Name: "docker", Args: args})
 	}
-	flags := []string{disabledFeatures}
-	network := t.Network
-	if t.Entry != "" {
-		// The closed network of the sandbox cannot publish ports: the browser starts on the entry network and is
-		// connected to the sandbox afterwards. Everything but private addresses fails in the browser, so the pages
-		// it opens cannot leave the sandbox through the entry network; the system is reached by its address
-		// (resolveBase).
-		network = t.Entry
-		flags = append(flags, closedBrowser...)
-	}
-	args := []string{"run", "-d", "--rm", "--name", name, "--network", network, "--shm-size", "512m"}
-	if t.Network != hostNetwork {
-		args = append(args, "-p", "127.0.0.1::"+devtoolsPort)
-	}
-	if out, err := docker(ctx, append(append(args, image), flags...)...); err != nil {
-		return nil, fmt.Errorf("%w: start %s: %w: %s", explore.ErrBrowser, image, err, strings.TrimSpace(out))
-	}
 	remove := func(ctx context.Context) error {
 		if out, err := docker(context.WithoutCancel(ctx), "rm", "-f", name); err != nil {
 			return fmt.Errorf("chrome: remove %s: %w: %s", name, err, strings.TrimSpace(out))
 		}
 		return nil
 	}
-	if t.Entry != "" {
-		if out, err := docker(ctx, "network", "connect", t.Network, name); err != nil {
-			return nil, errors.Join(fmt.Errorf("%w: connect %s to %s: %w: %s", explore.ErrBrowser, name, t.Network, err,
-				strings.TrimSpace(out)), remove(ctx))
-		}
+	if err := l.start(ctx, docker, name, t); err != nil {
+		return nil, err
 	}
-	base, err := resolveBase(ctx, docker, name, t.InternalURL)
+	base, err := baseOf(ctx, docker, name, t)
 	if err != nil {
 		return nil, errors.Join(err, remove(ctx))
 	}
@@ -170,6 +161,55 @@ func (l ContainerLauncher) Launch(ctx context.Context, t Target) (explore.Sessio
 		return nil, errors.Join(err, remove(ctx))
 	}
 	return &Launched{browser: b, baseURL: base, stop: remove}, nil
+}
+
+func checkTarget(t Target) error {
+	if t.Network == "" || (t.InternalURL == "" && t.Proxy == "") || (t.Proxy != "" && t.HostURL == "") {
+		return fmt.Errorf("%w: container browser needs the sandbox network and internal URL", explore.ErrBrowser)
+	}
+	return nil
+}
+
+// start runs the browser container. The closed network of the sandbox cannot publish ports: the browser starts on
+// the entry network, with the network flags of closedFlags, and is connected to the sandbox afterwards.
+func (l ContainerLauncher) start(ctx context.Context, docker func(context.Context, ...string) (string, error),
+	name string, t Target) error {
+	image := l.Image
+	if image == "" {
+		image = Image
+	}
+	flags := []string{disabledFeatures}
+	network := t.Network
+	if t.Entry != "" {
+		network = t.Entry
+		flags = append(flags, closedFlags(t.Proxy)...)
+	}
+	args := []string{"run", "-d", "--rm", "--name", name, "--network", network, "--shm-size", "512m"}
+	if t.Network != hostNetwork {
+		args = append(args, "-p", "127.0.0.1::"+devtoolsPort)
+	}
+	if out, err := docker(ctx, append(append(args, image), flags...)...); err != nil {
+		return fmt.Errorf("%w: start %s: %w: %s", explore.ErrBrowser, image, err, strings.TrimSpace(out))
+	}
+	if t.Entry == "" {
+		return nil
+	}
+	if out, err := docker(ctx, "network", "connect", t.Network, name); err != nil {
+		_, _ = docker(context.WithoutCancel(ctx), "rm", "-f", name)
+		return fmt.Errorf("%w: connect %s to %s: %w: %s", explore.ErrBrowser, name, t.Network, err,
+			strings.TrimSpace(out))
+	}
+	return nil
+}
+
+// baseOf is the address the browser opens: the host address through the entry point (D-18), or the address of the
+// web service on the sandbox network.
+func baseOf(ctx context.Context, docker func(context.Context, ...string) (string, error), name string,
+	t Target) (string, error) {
+	if t.Proxy != "" {
+		return t.HostURL, nil
+	}
+	return resolveBase(ctx, docker, name, t.InternalURL)
 }
 
 // resolveBase replaces the service name of base by its address on the network, resolved inside

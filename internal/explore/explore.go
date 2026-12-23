@@ -181,6 +181,11 @@ type Target struct {
 	Entry string
 	// InternalURL is the base URL inside Network, by service name, e.g. http://app:3000.
 	InternalURL string
+	// Proxy, when set, is the entry point of a closed sandbox used as the proxy of the browser, e.g.
+	// http://gateway:80: the browser opens HostURL, the address of the health check and of the replica, so the
+	// system sees the same Host everywhere (D-18). A Django app whose ALLOWED_HOSTS lists 127.0.0.1 then answers,
+	// and an absolute URL the system builds goes through the entry point again.
+	Proxy string
 }
 
 // Session is a started browser with the address of the system it must use.

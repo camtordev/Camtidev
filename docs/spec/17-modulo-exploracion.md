@@ -21,6 +21,11 @@
 Como dev, quiero que se recorran todas las pantallas con cada rol, para que el modelo esté completo.
 
 - **CA-EXP-01.1** Dado cada rol, cuando se explora, entonces se inicia sesión por la interfaz real con su usuario de prueba.
+  > **D-18 (2026-12-23):** en un sandbox cerrado el navegador entra por el gateway, que usa como proxy, y abre la
+  > misma dirección que el chequeo de salud y la réplica (`http://127.0.0.1:<puerto publicado>`). El sistema ve el
+  > mismo `Host` en los tres casos: una app con `ALLOWED_HOSTS` o equivalente fijo a `127.0.0.1` responde, y una URL
+  > absoluta que construya vuelve a pasar por el gateway. El gateway no abre túneles, así que el sandbox sigue sin
+  > Internet.
 - **CA-EXP-01.2** Dado las rutas conocidas, cuando se explora, entonces cada una se visita con cada rol y se registra si es accesible para él.
 - **CA-EXP-01.3** Dado el fin de la exploración, cuando termina, entonces se reporta la cobertura: rutas alcanzadas sobre rutas conocidas, por rol.
 - **CA-EXP-01.4** Dado rutas excluidas en la configuración, cuando se explora, entonces no se visitan.
