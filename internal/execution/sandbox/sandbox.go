@@ -174,6 +174,9 @@ func (s *Sandbox) Up(ctx context.Context, t Target, rc recipe.Recipe) (*Running,
 	if err := WaitReady(ctx, compose, rc.Components, web, timeout, s.checker.Clock); err != nil {
 		return nil, s.startFailure(ctx, t, compose, web, err)
 	}
+	if err := compose.KeepAlive(ctx); err != nil {
+		s.log.WarnContext(ctx, "containers will not restart if they fail", "error", err)
+	}
 	return run, nil
 }
 

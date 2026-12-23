@@ -110,6 +110,36 @@ func (c *Compose) Exited(ctx context.Context) error {
 	return nil
 }
 
+// restartPolicy restarts a container that fails, up to a number of times. Unlike unless-stopped, it does not bring
+// back the containers of an interrupted run when Docker starts.
+const restartPolicy = "on-failure:20"
+
+// KeepAlive makes Docker restart the containers of the project that fail from now on. It is for a system that is
+// already healthy: during the start, a container that stops must be seen as a failure (Exited).
+func (c *Compose) KeepAlive(ctx context.Context) error {
+	out, err := c.run(ctx, nil, "ps", "-q")
+	if err != nil {
+		return err
+	}
+	var ids []string
+	for _, line := range strings.Split(out, "\n") {
+		if id := strings.TrimSpace(line); containerID.MatchString(id) {
+			ids = append(ids, id)
+		}
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	args := append([]string{"update", "--restart", restartPolicy}, ids...)
+	if _, err := c.cmd.Run(ctx, Cmd{Name: "docker", Args: args}); err != nil {
+		return fmt.Errorf("%w: update --restart: %w", ErrCompose, err)
+	}
+	return nil
+}
+
+// containerID is a container ID; the output of Compose also has its warnings.
+var containerID = regexp.MustCompile(`^[0-9a-f]{12,64}$`)
+
 // Logs returns the logs of service.
 func (c *Compose) Logs(ctx context.Context, service string) (string, error) {
 	return c.run(ctx, nil, "logs", "--no-color", "--timestamps", service)

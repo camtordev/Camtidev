@@ -290,3 +290,8 @@ Una `.bunji/recipe.yml` escrita por el dev no lleva `lock_hash`, y `recipe.Check
 cascada la descartaba y construía otra cosa, contra CA-EJE-05.4. Ahora sin `lock_hash` es válida y su fallo es final.
 Además, cada intento fallido deja en el log la etapa, el componente y la línea del error. Prueba U
 `TestEJE05_4_HandwrittenRecipeIsRespected`.
+
+## Reinicio de los contenedores (HU-EJE-06, 2026-12-23)
+
+Cuando el sistema ya está sano, `Compose.KeepAlive` les pone la política `on-failure:20`. Durante el arranque no se pone,
+porque ahí un contenedor que termina es un fallo que la cascada debe ver.
