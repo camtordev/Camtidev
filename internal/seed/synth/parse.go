@@ -84,19 +84,32 @@ func parseUniques(rs [][]string, table func(string) *Table) {
 }
 
 var (
-	enumRe  = regexp.MustCompile("(?is)[(`\"]*([a-z_][a-z0-9_]*)[`\"]*\\)?(?:::[a-z ]+)?\\)?\\s*(?:=\\s*ANY|IN)\\b(.*)")
-	valueRe = regexp.MustCompile(`'((?:[^']|'')*)'`)
-	minRe   = regexp.MustCompile("(?i)[(`\"]*([a-z_][a-z0-9_]*)[`\"]*\\)?\\s*>=?\\s*\\(?(-?\\d+(?:\\.\\d+)?)")
+	enumRe = regexp.MustCompile("(?is)[(`\"]*([a-z_][a-z0-9_]*)[`\"]*\\)?(?:::[a-z ]+)?\\)?" +
+		"\\s*(?:=\\s*ANY|IN)\\b(.*)")
+	valueRe  = regexp.MustCompile(`'((?:[^']|'')*)'`)
+	numberRe = regexp.MustCompile(`-?\b\d+(?:\.\d+)?\b`)
+	minRe    = regexp.MustCompile("(?i)[(`\"]*([a-z_][a-z0-9_]*)[`\"]*\\)?\\s*>=?\\s*\\(?(-?\\d+(?:\\.\\d+)?)")
 )
+
+// checkValues are the values of the list of a check: the quoted ones or, when there are none, the numbers, as in
+// the IN (0, 1) that SQLAlchemy puts on every Boolean column.
+func checkValues(list string) []string {
+	var out []string
+	for _, v := range valueRe.FindAllStringSubmatch(list, -1) {
+		out = append(out, strings.ReplaceAll(v[1], "''", "'"))
+	}
+	if len(out) == 0 {
+		out = numberRe.FindAllString(list, -1)
+	}
+	return out
+}
 
 // applyCheck understands the two checks that decide which values are valid: a list of allowed values and a lower
 // bound. Any other check is left to the database, which rejects a row that breaks it.
 func applyCheck(t *Table, clause string) {
 	if m := enumRe.FindStringSubmatch(clause); m != nil {
 		if c, ok := t.Column(m[1]); ok {
-			for _, v := range valueRe.FindAllStringSubmatch(m[2], -1) {
-				c.Enum = append(c.Enum, strings.ReplaceAll(v[1], "''", "'"))
-			}
+			c.Enum = append(c.Enum, checkValues(m[2])...)
 		}
 		return
 	}

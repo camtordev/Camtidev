@@ -178,3 +178,8 @@ generado.
 - **Login (HU-EXP-01):** aterrizar en una página con error 5xx, fuera del login, ya no cuenta como login rechazado.
 - **Fechas en SQLite (HU-DAT-03):** el número de `datetime(6)` es una precisión, no un largo; las fechas salían cortadas
   («2025-0») y las páginas de Rails con fecha daban HTTP 500. Prueba U `TestDAT03_2_SQLitePrecisionIsNotALength`.
+
+## CHECK con números (HU-DAT-03, 2026-12-23)
+
+Los valores de `CHECK (x IN (0, 1))` se leen aunque no lleven comillas. SQLAlchemy lo pone en cada `Boolean`, y las
+corridas de `bluelog` y `albumy` fallaban en `seed`.
