@@ -29,9 +29,9 @@ func TestEJE06_1_RequiredVarsOfTheCode(t *testing.T) {
 	dir := sourceTree(t, map[string]string{
 		"shop/settings.py": "from decouple import config\nSECRET_KEY = config('SECRET_KEY')\n" +
 			"DEBUG = config('DEBUG', cast=bool)\nPORT = config('EMAIL_PORT', default=587)\n# X = config('OLD')\n" +
-			"STRIPE = config('STRIPE_TEST_PUBLIC_KEY')\nHOST = os.environ['SITE_HOST']\n" +
+			"HOST = os.environ['SITE_HOST']\n" +
 			"os.environ['SET_HERE'] = '1'\nLANG = os.environ.get('LANG_CODE')\n",
-		"other.py": "config('NOT_DECOUPLE')\n",
+		"shop/dev.py": "from .settings import *\nSTRIPE = config('STRIPE_TEST_PUBLIC_KEY')\n",
 		"config/app.rb": "a = ENV.fetch(\"API_HOST\")\n" +
 			"b = ENV.fetch(\"THREADS\") { 5 }\nc = ENV.fetch(\"C\", 1)\n",
 		"tests/x.py":              "os.environ['IN_TESTS']\n",
@@ -60,4 +60,12 @@ func TestEJE06_1_RequiredVarsInTheEnvironment(t *testing.T) {
 	assert.Len(t, env.Vars["SECRET_KEY"], 64)
 	assert.NotContains(t, env.Vars, "SITE_HOST")
 	assert.Equal(t, []string{"SITE_HOST"}, env.Missing)
+}
+
+// CA-EJE-06.1: config is only the function of python-decouple when the project imports it.
+func TestEJE06_1_OtherConfigFunctionsAreNotVariables(t *testing.T) {
+	vars, err := sandbox.RequiredVars(sourceTree(t, map[string]string{"app.py": "x = config('MODE')\n"}), ".")
+
+	require.NoError(t, err)
+	assert.Empty(t, vars)
 }

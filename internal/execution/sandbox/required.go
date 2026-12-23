@@ -3,6 +3,7 @@ package sandbox
 import (
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -19,6 +20,8 @@ var (
 	pyEnviron = regexp.MustCompile(`os\.environ\[\s*['"]([A-Z][A-Z0-9_]*)['"]\s*\]\s*(=[^=])?`)
 	// pyDecouple matches config('X') of python-decouple, with its other arguments.
 	pyDecouple = regexp.MustCompile(`\bconfig\(\s*['"]([A-Z][A-Z0-9_]*)['"]([^\n]*)`)
+	// decoupleImport matches the import that makes config that of python-decouple.
+	decoupleImport = regexp.MustCompile(`^\s*(from|import)\s+decouple\b`)
 	// rubyFetch matches ENV.fetch("X"); a default follows as a second argument or as a block.
 	rubyFetch = regexp.MustCompile(`\bENV\.fetch\(\s*['"]([A-Z][A-Z0-9_]*)['"]\s*\)\s*(\{|do\b)?`)
 )
@@ -27,7 +30,7 @@ var (
 // without .env.example gets them too. A boolean one is off; the others have no value: GenerateEnv gives one to the
 // secrets and the connections of the sandbox, and reports the rest. Only names are read, never a .env file.
 func RequiredVars(src, dir string) ([]Var, error) {
-	found := map[string]string{}
+	found := required{unset: map[string]string{}, decouple: map[string]string{}}
 	root := filepath.Join(src, dir)
 	err := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
@@ -42,21 +45,40 @@ func RequiredVars(src, dir string) ([]Var, error) {
 			}
 			return nil
 		}
-		return readRequired(p, d, found)
+		return found.read(p, d)
 	})
 	if err != nil {
 		return nil, fmt.Errorf("sandbox: read required variables: %w", err)
 	}
-	vars := make([]Var, 0, len(found))
-	for k, v := range found {
+	all := found.all()
+	vars := make([]Var, 0, len(all))
+	for k, v := range all {
 		vars = append(vars, Var{Key: k, Value: v})
 	}
 	slices.SortFunc(vars, func(a, b Var) int { return strings.Compare(a.Key, b.Key) })
 	return vars, nil
 }
 
-// readRequired adds to found the variables of one file, when it is Python or Ruby code of the application.
-func readRequired(p string, d fs.DirEntry, found map[string]string) error {
+// required gathers the variables the files of a component read without a default. The reads of config('X') are kept
+// apart: they count when some file imports python-decouple, since a settings module often takes config from its base
+// module (from .base import *).
+type required struct {
+	unset, decouple map[string]string
+	usesDecouple    bool
+}
+
+// all returns the variables with their values.
+func (r *required) all() map[string]string {
+	if !r.usesDecouple {
+		return r.unset
+	}
+	all := maps.Clone(r.unset)
+	maps.Copy(all, r.decouple)
+	return all
+}
+
+// read adds the variables of one file, when it is Python or Ruby code of the application.
+func (r *required) read(p string, d fs.DirEntry) error {
 	ext := filepath.Ext(p)
 	if !d.Type().IsRegular() || (ext != ".py" && ext != ".rb") || strings.HasPrefix(d.Name(), "test") {
 		return nil
@@ -68,7 +90,7 @@ func readRequired(p string, d fs.DirEntry, found map[string]string) error {
 	if err != nil {
 		return err
 	}
-	requiredIn(ext, string(data), found)
+	r.scan(ext, string(data))
 	return nil
 }
 
@@ -78,22 +100,22 @@ func skipsRequired(name string) bool {
 	return strings.HasPrefix(name, ".") || slices.Contains(skipped, name)
 }
 
-// requiredIn adds to found the variables one source file reads without a default.
-func requiredIn(ext, code string, found map[string]string) {
-	decouple := strings.Contains(code, "decouple")
+// scan adds the variables one source file reads without a default.
+func (r *required) scan(ext, code string) {
 	for line := range strings.Lines(code) {
 		if strings.HasPrefix(strings.TrimSpace(line), "#") {
 			continue
 		}
 		if ext == ".rb" {
-			addUnset(found, rubyFetch.FindAllStringSubmatch(line, -1))
+			addUnset(r.unset, rubyFetch.FindAllStringSubmatch(line, -1))
 			continue
 		}
-		addUnset(found, pyEnviron.FindAllStringSubmatch(line, -1))
-		if m := pyDecouple.FindStringSubmatch(line); decouple && m != nil && !strings.Contains(m[2], "default") {
-			found[m[1]] = ""
+		r.usesDecouple = r.usesDecouple || decoupleImport.MatchString(line)
+		addUnset(r.unset, pyEnviron.FindAllStringSubmatch(line, -1))
+		if m := pyDecouple.FindStringSubmatch(line); m != nil && !strings.Contains(m[2], "default") {
+			r.decouple[m[1]] = ""
 			if strings.Contains(m[2], "cast=bool") {
-				found[m[1]] = "False"
+				r.decouple[m[1]] = "False"
 			}
 		}
 	}
