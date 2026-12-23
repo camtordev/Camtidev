@@ -97,6 +97,25 @@ const hiddenLinksScript = `(() => {
   return out;
 })()`
 
+// setValueScript sets the value of a field through the native setter of its prototype and announces it with input
+// and change events, so a framework that controls the field (Vue, React) takes the new value. It returns whether
+// the field ends with exactly that value. %s is the JSON selector and %s the JSON value.
+const setValueScript = `((sel, value) => {
+  const el = document.querySelector(sel);
+  if (!el) return false;
+  const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+  Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, value);
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+  el.dispatchEvent(new Event('change', { bubbles: true }));
+  return el.value === value;
+})(%s, %s)`
+
+// valueIsScript reports whether the field holds exactly the value. %s is the JSON selector and %s the JSON value.
+const valueIsScript = `((sel, value) => {
+  const el = document.querySelector(sel);
+  return !!el && el.value === value;
+})(%s, %s)`
+
 // probeScript writes each value into its field, bypassing maxlength and the keyboard, and turns off
 // the browser validation of the form of the submit element, so the server validation is what is
 // probed (HU-EXP-03). %s is the JSON list of {selector, value} and %s the submit selector.

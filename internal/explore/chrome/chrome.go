@@ -131,9 +131,8 @@ func (t *tab) Submit(ctx context.Context, fills []explore.Fill, submit string) (
 	lctx, cancel := t.limit(ctx, t.opts.PageTimeout)
 	defer cancel()
 	for _, f := range fills {
-		if err := chromedp.Do(lctx, chromedp.Clear(chromedp.CSS(f.Selector)),
-			chromedp.SendKeys(chromedp.CSS(f.Selector), f.Value)); err != nil {
-			return explore.Page{}, fmt.Errorf("chrome: fill %s: %w", f.Selector, err)
+		if err := fill(lctx, f); err != nil {
+			return explore.Page{}, err
 		}
 	}
 	if err := chromedp.Do(lctx, chromedp.Click(chromedp.CSS(submit))); err != nil {
@@ -266,4 +265,33 @@ func lastDocumentStatus(reqs []explore.Request) int {
 func isLoadError(err error) bool {
 	var le *chromedp.LoadError
 	return errors.As(err, &le)
+}
+
+// fill types a value into a field as a user does, on a field emptied first. chromedp.Clear does not empty a field a
+// framework fills (pingcrm prefills its demo user): the typed value was appended, the email became invalid and the
+// browser blocked the login without a word. The field is emptied through its native setter, typed into, and set
+// once more when the framework kept something else.
+func fill(ctx context.Context, f explore.Fill) error {
+	sel, err := json.Marshal(f.Selector)
+	if err != nil {
+		return fmt.Errorf("chrome: encode selector: %w", err)
+	}
+	value, err := json.Marshal(f.Value)
+	if err != nil {
+		return fmt.Errorf("chrome: encode value: %w", err)
+	}
+	if _, err := chromedp.Run(ctx, chromedp.Evaluate[bool](fmt.Sprintf(setValueScript, sel, `""`))); err != nil {
+		return fmt.Errorf("chrome: empty %s: %w", f.Selector, err)
+	}
+	if err := chromedp.Do(ctx, chromedp.SendKeys(chromedp.CSS(f.Selector), f.Value)); err != nil {
+		return fmt.Errorf("chrome: fill %s: %w", f.Selector, err)
+	}
+	ok, err := chromedp.Run(ctx, chromedp.Evaluate[bool](fmt.Sprintf(valueIsScript, sel, value)))
+	if err != nil || ok {
+		return err
+	}
+	if _, err := chromedp.Run(ctx, chromedp.Evaluate[bool](fmt.Sprintf(setValueScript, sel, value))); err != nil {
+		return fmt.Errorf("chrome: set %s: %w", f.Selector, err)
+	}
+	return nil
 }
