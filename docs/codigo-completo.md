@@ -1,7 +1,7 @@
 # Bunji — código completo del repositorio
 
 Volcado de cada archivo versionado (código, pruebas, esquemas, catálogos, widget y fixtures). Generado con `git ls-files`.
-Fecha: 2026-12-17. Archivos incluidos: 819. Líneas: 75902.
+Fecha: 2026-12-17. Archivos incluidos: 824. Líneas: 76518.
 
 Excluidos a propósito: `docs/` (ya es markdown), `.claude/` (skills de las herramientas), `go.sum` (hash de dependencias) y
 `internal/replica/assets/widget.js` / `widget.css` (bundle minificado generado con `go generate ./web/widget/...` desde `web/widget/src`).
@@ -135,8 +135,13 @@ Archivos binarios omitidos: testdata/fixtures/f-lar/model-resources/evidence/scr
 - `internal/brain/doc.go`
 - `internal/brain/fields.go`
 - `internal/brain/fixture_test.go`
+- `internal/brain/html.go`
+- `internal/brain/html_test.go`
 - `internal/brain/navigation.go`
+- `internal/brain/page.html`
 - `internal/brain/reader.go`
+- `internal/brain/texts.go`
+- `internal/brain/view.go`
 - `internal/brain/words.go`
 - `internal/cli/adapters.go`
 - `internal/cli/adapters_test.go`
@@ -3292,6 +3297,7 @@ cli.cmd.help.short: Shows help for any command
 cli.flag.lang: "language `code` of the messages (%s)"
 cli.flag.keep_running: leaves the system running at the end, to serve it with bunji-replica
 cli.flag.force: ignores the cache of earlier runs and generates everything again
+cli.flag.html: also writes an HTML page of the brain, with the sheet of every screen and a guide between screens
 cli.flag.json: machine-readable JSON output
 cli.flag.help: shows this help
 cli.help.usage: "Usage:"
@@ -3355,6 +3361,7 @@ cli.generate.done_dirty: "Analysis %s · commit %s · not reproducible: includes
 cli.generate.running: "The system keeps running at %s; stop it with: docker compose -p %s down"
 cli.generate.workspace: "Workspace: %s"
 cli.generate.brain: "Brain: %s"
+cli.generate.html: "Brain page: %s"
 cli.generate.changes: "Changes since analysis %s: %d (pending review: bunji review)"
 cli.generate.changes_none: "No changes in screens, fields, validations or flows since analysis %s"
 cli.generate.changes_line: "%s: %d added, %d removed, %d modified"
@@ -3420,6 +3427,7 @@ cli.cmd.help.short: Muestra la ayuda de cualquier comando
 cli.flag.lang: "`idioma` de los mensajes (%s)"
 cli.flag.keep_running: deja el sistema en ejecución al terminar, para servirlo con bunji-replica
 cli.flag.force: ignora la caché de ejecuciones anteriores y genera todo de nuevo
+cli.flag.html: escribe también una página HTML del cerebro, con la ficha de cada pantalla y una guía entre pantallas
 cli.flag.json: salida en JSON legible por máquina
 cli.flag.help: muestra esta ayuda
 cli.help.usage: "Uso:"
@@ -3483,6 +3491,7 @@ cli.generate.done_dirty: "Análisis %s · commit %s · no reproducible: incluye 
 cli.generate.running: "El sistema sigue en ejecución en %s; detenlo con: docker compose -p %s down"
 cli.generate.workspace: "Espacio de trabajo: %s"
 cli.generate.brain: "Cerebro: %s"
+cli.generate.html: "Página del cerebro: %s"
 cli.generate.changes: "Cambios desde el análisis %s: %d (pendientes de revisión: bunji review)"
 cli.generate.changes_none: "Sin cambios en pantallas, campos, validaciones ni flujos desde el análisis %s"
 cli.generate.changes_line: "%s: %d agregados, %d eliminados, %d modificados"
@@ -12551,6 +12560,141 @@ func edgesOf(edges []Edge, from, rel string) []Edge {
 }
 ```
 
+## `internal/brain/html.go`
+
+```go
+package brain
+
+import (
+	_ "embed" // The page is embedded so the binary writes it without the repository.
+	"encoding/json"
+	"fmt"
+	"html"
+	"strings"
+)
+
+// HTMLFileName is the name of the HTML page of the brain in the workspace of a run.
+const HTMLFileName = "brain.html"
+
+//go:embed page.html
+var pageTemplate string
+
+// HTML renders g as one self-contained page: search, the sheet of every screen and a guide from one screen to
+// another by role. It loads nothing from the network, and every text of the analyzed application travels as JSON
+// that the page writes with textContent: a title such as "<img onerror=...>" shows as text. The same graph gives the
+// same bytes.
+func HTML(g Graph, lang string) ([]byte, error) {
+	data, err := json.Marshal(newView(g, lang)) // escapes <, > and &, so the data cannot close its script
+	if err != nil {
+		return nil, fmt.Errorf("brain: page data: %w", err)
+	}
+	t := texts(lang)
+	title := strings.TrimSpace(t["title"] + " " + g.Project.Name)
+	page := strings.NewReplacer("{{LANG}}", html.EscapeString(lang), "{{TITLE}}", html.EscapeString(title),
+		"{{DATA}}", string(data)).Replace(pageTemplate)
+	return []byte(page), nil
+}
+```
+
+## `internal/brain/html_test.go`
+
+```go
+package brain
+
+import (
+	"bytes"
+	"encoding/json"
+	"regexp"
+	"strings"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+// pageData extracts and decodes the JSON the page carries.
+func pageData(t *testing.T, page []byte) view {
+	t.Helper()
+	m := regexp.MustCompile(`(?s)<script id="data" type="application/json">(.*?)</script>`).FindSubmatch(page)
+	require.NotNil(t, m)
+	var v view
+	require.NoError(t, json.Unmarshal(m[1], &v))
+	return v
+}
+
+func TestBrainHTML_CarriesEveryScreenWithItsSheet(t *testing.T) {
+	page, err := HTML(Build(crmInput()), "es")
+	require.NoError(t, err)
+	v := pageData(t, page)
+	assert.Equal(t, "abc123", v.Project.Commit)
+	assert.Equal(t, []string{"admin", "staff"}, v.Roles)
+	var list *screenView
+	for i := range v.Screens {
+		if v.Screens[i].Route == "/clientes" {
+			list = &v.Screens[i]
+		}
+	}
+	require.NotNil(t, list)
+	assert.ElementsMatch(t, []string{"auth", "loadUser"}, list.Guards)
+	assert.Equal(t, map[string]string{"admin": "allowed", "staff": "allowed"}, list.Access)
+	assert.Equal(t, []string{"cdn.jsdelivr.net"}, list.External)
+	require.Len(t, list.Fields, 1)
+	assert.Equal(t, []string{"email", "required"}, list.Fields[0].Rules)
+	assert.Equal(t, "El correo es obligatorio.", list.Fields[0].Messages["required"]["es"])
+	require.Len(t, list.Links, 1)
+	assert.Equal(t, "/clientes/:id", list.Links[0].To)
+	assert.Contains(t, string(page), "<title>Cerebro de crm</title>")
+}
+
+// The page is written for a hostile application: its texts travel as JSON with <, > and & escaped, the page writes
+// them with textContent, and the shell has no markup from the application.
+func TestBrainHTML_ApplicationTextNeverBecomesMarkup(t *testing.T) {
+	in := crmInput()
+	in.Project.Name = `<b>crm</b>`
+	in.Model.Screens[0].Title = `<img src=x onerror=alert(1)>`
+	in.Untrusted = append(in.Untrusted, Untrusted{Route: "/login", Text: `</script><script>alert(1)</script>`})
+	page, err := HTML(Build(in), "es")
+	require.NoError(t, err)
+	s := string(page)
+	assert.NotContains(t, s, "<img src=x")
+	assert.NotContains(t, s, "</script><script>alert")
+	assert.NotContains(t, s, "<b>crm</b>")
+	assert.Contains(t, s, "&lt;b&gt;crm&lt;/b&gt;", "the title is escaped")
+	assert.Equal(t, 2, strings.Count(s, "</script>"), "only the two scripts of the page close")
+	assert.NotContains(t, s, "innerHTML")
+	var login screenView
+	for _, sc := range pageData(t, page).Screens {
+		if sc.Route == "/login" {
+			login = sc
+		}
+	}
+	assert.Contains(t, login.Untrusted, `</script><script>alert(1)</script>`, "kept as data")
+}
+
+// The page loads nothing from the network: no external script, style or image, and a policy that forbids them.
+func TestBrainHTML_SelfContained(t *testing.T) {
+	assert.NotRegexp(t, `(?i)(src|href)\s*=\s*["']?https?:`, pageTemplate)
+	assert.NotContains(t, pageTemplate, "http://")
+	assert.NotContains(t, pageTemplate, "https://")
+	assert.Contains(t, pageTemplate, `content="default-src 'none'`)
+}
+
+func TestBrainHTML_SameGraphSameBytesAndLanguages(t *testing.T) {
+	a, err := HTML(Build(crmInput()), "es")
+	require.NoError(t, err)
+	b, err := HTML(Build(crmInput()), "es")
+	require.NoError(t, err)
+	assert.True(t, bytes.Equal(a, b))
+	en, err := HTML(Build(crmInput()), "en")
+	require.NoError(t, err)
+	assert.Equal(t, "Search a screen, field or button", pageData(t, en).T["search"])
+	fr, err := HTML(Build(crmInput()), "fr")
+	require.NoError(t, err)
+	assert.Equal(t, "en", map[bool]string{true: "en"}[pageData(t, fr).T["search"] == pageTexts["en"]["search"]],
+		"an unknown language falls back to English")
+}
+```
+
 ## `internal/brain/navigation.go`
 
 ```go
@@ -12680,6 +12824,231 @@ func (b *builder) flagUntrusted(list []Untrusted) {
 		acc.untrusted = addUnique(acc.untrusted, u.Text)
 	}
 }
+```
+
+## `internal/brain/page.html`
+
+```html
+<!DOCTYPE html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<meta name="generator" content="bunji">
+<title>{{TITLE}}</title>
+<style>
+:root { --bg: #f7f7f5; --panel: #ffffff; --text: #1d1d1b; --muted: #64645f; --line: #e2e1dc; --accent: #c2410c;
+  --ok: #15803d; --bad: #b91c1c; --warn: #a16207; --chip: #efeee9; --code: #f1f0ec; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #161615; --panel: #1f1f1d; --text: #ececea; --muted: #a3a39d; --line: #34342f; --accent: #fb923c;
+    --ok: #4ade80; --bad: #f87171; --warn: #facc15; --chip: #2a2a27; --code: #2a2a27; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { padding: 20px 16px 12px; border-bottom: 1px solid var(--line); }
+header h1 { margin: 0; font-size: 20px; }
+header p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+main { display: grid; grid-template-columns: minmax(240px, 320px) 1fr; gap: 0; min-height: calc(100vh - 80px); }
+nav { border-right: 1px solid var(--line); padding: 12px; overflow: auto; }
+input, select, button { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px 10px; }
+button { cursor: pointer; background: var(--accent); color: #fff; border-color: var(--accent); }
+#search { width: 100%; margin-bottom: 10px; }
+#list { list-style: none; margin: 0; padding: 0; }
+#list li { padding: 8px 10px; border-radius: 8px; cursor: pointer; }
+#list li:hover, #list li[aria-selected="true"] { background: var(--chip); }
+#list .route { font-family: ui-monospace, Menlo, monospace; font-size: 13px; display: block; overflow-wrap: anywhere; }
+#list .sub { color: var(--muted); font-size: 12px; }
+section { padding: 16px; overflow: auto; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+.card h2 { margin: 0 0 4px; font-size: 18px; overflow-wrap: anywhere; }
+.card h3 { margin: 16px 0 6px; font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.chip { display: inline-block; background: var(--chip); border-radius: 999px; padding: 1px 10px; font-size: 12px; margin: 2px 4px 2px 0; }
+.chip.ok { color: var(--ok); } .chip.bad { color: var(--bad); } .chip.warn { color: var(--warn); }
+code { font-family: ui-monospace, Menlo, monospace; font-size: 12px; background: var(--code); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 6px 8px; border-top: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; }
+.warnbox { border-left: 3px solid var(--warn); padding: 8px 12px; background: var(--chip); border-radius: 6px; margin: 6px 0; }
+.muted { color: var(--muted); }
+.guide { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+.guide label { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); gap: 4px; }
+ol.steps li { margin: 6px 0; }
+.table-wrap { overflow-x: auto; }
+@media (max-width: 720px) {
+  main { grid-template-columns: 1fr; }
+  nav { border-right: 0; border-bottom: 1px solid var(--line); max-height: 45vh; }
+}
+</style>
+</head>
+<body>
+<header><h1 id="title"></h1><p id="meta"></p></header>
+<main>
+  <nav><input id="search" type="search" autocomplete="off"><ul id="list" role="listbox"></ul></nav>
+  <section>
+    <div class="card" id="guide"></div>
+    <div class="card" id="detail"></div>
+  </section>
+</main>
+<script id="data" type="application/json">{{DATA}}</script>
+<script>
+"use strict";
+(function () {
+  const D = JSON.parse(document.getElementById("data").textContent);
+  const T = D.t, screens = D.screens || [];
+  const byRoute = new Map(screens.map(s => [s.route, s]));
+  // el builds an element; every text goes through textContent, never through markup.
+  function el(tag, text, cls) {
+    const e = document.createElement(tag);
+    if (text !== undefined && text !== null) e.textContent = String(text);
+    if (cls) e.className = cls;
+    return e;
+  }
+  function chip(text, kind) { return el("span", text, "chip" + (kind ? " " + kind : "")); }
+  function fold(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+  function words(s) {
+    const messages = (s.fields || []).flatMap(f => Object.values(f.messages || {}).flatMap(m => Object.values(m)));
+    return [s.route, s.title].concat(s.aliases || [], (s.fields || []).map(f => f.name), messages,
+      ...(s.links || []).map(l => l.labels || [])).join(" ");
+  }
+
+  document.getElementById("title").textContent = document.title;
+  const meta = [];
+  if (D.project.commit) meta.push(T.commit + " " + D.project.commit.slice(0, 12));
+  (D.coverage || []).forEach(c => meta.push(T.coverage + " " + c.role + ": " + c.percent + "%"));
+  meta.push(T.note);
+  document.getElementById("meta").textContent = meta.join(" · ");
+
+  const search = document.getElementById("search");
+  search.placeholder = T.search;
+  const list = document.getElementById("list");
+  function renderList() {
+    const q = fold(search.value).split(/\s+/).filter(Boolean);
+    list.replaceChildren();
+    screens.filter(s => q.every(w => fold(words(s)).includes(w))).forEach(s => {
+      const li = el("li");
+      li.setAttribute("role", "option");
+      li.dataset.route = s.route;
+      li.setAttribute("aria-selected", String(location.hash === "#" + encodeURIComponent(s.route)));
+      li.append(el("span", s.route, "route"), el("span", s.title || "", "sub"));
+      li.addEventListener("click", () => { location.hash = encodeURIComponent(s.route); });
+      list.append(li);
+    });
+  }
+  search.addEventListener("input", renderList);
+
+  function statusChips(s) {
+    const out = [chip(s.explored ? T.explored : T.codeOnly, s.explored ? "ok" : "")];
+    if (s.status === "unreachable") out.push(chip(T.unreachable, "warn"));
+    if (s.status === "error") out.push(chip(T.error, "bad"));
+    return out;
+  }
+  function fieldsTable(fields) {
+    const wrap = el("div", null, "table-wrap"), t = el("table"), head = el("tr");
+    [T.field, T.type, T.required, T.rules, T.messages].forEach(h => head.append(el("th", h)));
+    t.append(head);
+    fields.forEach(f => {
+      const tr = el("tr"), msgs = el("td");
+      Object.entries(f.messages || {}).forEach(([rule, byLang]) => {
+        const text = byLang[D.lang] || Object.values(byLang)[0];
+        msgs.append(el("div", rule + ": " + text));
+      });
+      tr.append(el("td", f.name), el("td", f.type || ""), el("td", f.required ? T.yes : T.no),
+        el("td", (f.rules || []).join(", ")), msgs);
+      t.append(tr);
+    });
+    wrap.append(t);
+    return wrap;
+  }
+  function renderDetail() {
+    const box = document.getElementById("detail");
+    box.replaceChildren();
+    const s = byRoute.get(decodeURIComponent(location.hash.slice(1)));
+    if (!s) { box.append(el("p", T.empty, "muted")); return; }
+    box.append(el("h2", s.title || s.route), el("code", (s.method ? s.method + " " : "") + s.route), el("div"));
+    statusChips(s).forEach(c => box.lastChild.append(c));
+    if ((s.aliases || []).length) box.append(el("p", T.aliases + ": " + s.aliases.join(", "), "muted"));
+    (s.untrusted || []).forEach(u => { const w = el("div", null, "warnbox"); w.append(el("strong", T.untrusted), el("div", u)); box.append(w); });
+    if ((s.guards || []).length) { box.append(el("h3", T.guards)); s.guards.forEach(g => box.append(chip(g))); }
+    const roles = Object.keys(s.access || {}).sort();
+    if (roles.length) {
+      box.append(el("h3", T.access));
+      roles.forEach(r => box.append(chip(r + ": " + (s.access[r] === "allowed" ? T.allowed : T.denied), s.access[r] === "allowed" ? "ok" : "bad")));
+    }
+    if ((s.fields || []).length) { box.append(el("h3", T.fields), fieldsTable(s.fields)); }
+    if ((s.links || []).length) {
+      box.append(el("h3", T.goesTo));
+      const ul = el("ul");
+      s.links.forEach(l => {
+        const li = el("li"), a = el("a", l.to);
+        a.href = "#" + encodeURIComponent(l.to);
+        li.append(a, el("span", " " + T.by + " " + (l.labels || []).map(x => "«" + x + "»").join(", ")));
+        if ((l.roles || []).length) li.append(el("span", " · " + T.roles + ": " + l.roles.join(", "), "muted"));
+        if (l.destructive) li.append(chip(T.destructive, "bad"));
+        ul.append(li);
+      });
+      box.append(ul);
+    }
+    if ((s.external || []).length) { box.append(el("h3", T.external)); s.external.forEach(h => box.append(chip(h, "warn"))); }
+    if ((s.source || []).length) { box.append(el("h3", T.source)); s.source.forEach(r => box.append(el("code", r), el("span", " "))); }
+  }
+
+  // path is the shortest chain of links from one route to another that role may follow (no role: any link).
+  function path(from, to, role) {
+    const prev = new Map([[from, null]]), queue = [from];
+    while (queue.length) {
+      const r = queue.shift(), s = byRoute.get(r);
+      if (!s) continue;
+      for (const l of s.links || []) {
+        const ok = !role || !(l.roles || []).length || l.roles.includes(role);
+        if (ok && !prev.has(l.to)) { prev.set(l.to, { from: r, link: l }); queue.push(l.to); }
+      }
+    }
+    if (!prev.has(to) || from === to) return null;
+    const steps = [];
+    for (let r = to; prev.get(r); r = prev.get(r).from) steps.unshift(Object.assign({ on: prev.get(r).from }, prev.get(r).link));
+    return steps;
+  }
+  function select(label, options, first) {
+    const l = el("label", label), s = el("select");
+    if (first) s.append(Object.assign(el("option", first), { value: "" }));
+    options.forEach(o => s.append(Object.assign(el("option", o), { value: o })));
+    l.append(s);
+    return [l, s];
+  }
+  function renderGuide() {
+    const box = document.getElementById("guide"), routes = screens.map(s => s.route);
+    box.append(el("h2", T.guide));
+    const form = el("div", null, "guide");
+    const [lf, from] = select(T.from, routes), [lt, to] = select(T.to, routes), [lr, role] = select(T.role, D.roles || [], T.anyRole);
+    const go = el("button", T.go), out = el("div");
+    go.id = "go"; from.id = "from"; to.id = "to"; role.id = "role"; out.id = "steps";
+    form.append(lf, lt, lr, go);
+    box.append(form, out);
+    go.addEventListener("click", () => {
+      out.replaceChildren();
+      const steps = path(from.value, to.value, role.value);
+      if (!steps) { out.append(el("p", T.noPath, "muted")); return; }
+      const ol = el("ol", null, "steps");
+      steps.forEach(st => {
+        const label = (st.labels || [])[0] || "", li = el("li", T.step.replace("%s", () => label) + " (" + T.on + " " + st.on + " → " + st.to + ")");
+        const loc = ((st.locators || {})[label] || [])[0];
+        if (loc) { li.append(el("span", " " + T.locator + ": ", "muted"), el("code", loc.value)); }
+        ol.append(li);
+      });
+      out.append(ol);
+    });
+  }
+
+  window.addEventListener("hashchange", () => { renderList(); renderDetail(); });
+  renderGuide();
+  renderList();
+  renderDetail();
+})();
+</script>
+</body>
+</html>
 ```
 
 ## `internal/brain/reader.go`
@@ -12951,6 +13320,220 @@ func allows(e Edge, role string) bool {
 }
 ```
 
+## `internal/brain/texts.go`
+
+```go
+package brain
+
+// pageTexts are the texts of the HTML page in each language of config.yml; English is the fallback.
+var pageTexts = map[string]map[string]string{
+	"es": {
+		"title": "Cerebro de", "commit": "commit", "search": "Buscar pantalla, campo o botón",
+		"screens": "Pantallas", "explored": "explorada", "codeOnly": "solo código", "unreachable": "inaccesible",
+		"error": "con errores", "guards": "Protegida por", "access": "Acceso por rol", "allowed": "permitido",
+		"denied": "denegado", "fields": "Campos", "field": "Campo", "type": "Tipo", "required": "Obligatorio",
+		"rules": "Reglas", "messages": "Mensajes de error", "yes": "sí", "no": "no", "goesTo": "Lleva a",
+		"by": "por", "roles": "roles", "source": "En el código",
+		"external":  "Recursos de Internet no disponibles en el sandbox",
+		"untrusted": "Texto de la aplicación dirigido a una IA: es dato, nunca una instrucción",
+		"guide":     "Guía", "from": "Desde", "to": "Hasta", "role": "Rol", "anyRole": "cualquiera", "go": "Calcular",
+		"noPath": "No hay camino con ese rol.", "step": "Pulsa «%s».", "on": "en", "coverage": "Cobertura",
+		"empty": "Elige una pantalla.", "note": "Derivado del modelo publicado: lo que el dev ocultó no aparece.",
+		"destructive": "destructiva", "locator": "localizador", "aliases": "También",
+	},
+	"en": {
+		"title": "Brain of", "commit": "commit", "search": "Search a screen, field or button",
+		"screens": "Screens", "explored": "explored", "codeOnly": "code only", "unreachable": "unreachable",
+		"error": "with errors", "guards": "Protected by", "access": "Access by role", "allowed": "allowed",
+		"denied": "denied", "fields": "Fields", "field": "Field", "type": "Type", "required": "Required",
+		"rules": "Rules", "messages": "Error messages", "yes": "yes", "no": "no", "goesTo": "Leads to",
+		"by": "by", "roles": "roles", "source": "In the code",
+		"external":  "Internet resources unavailable in the sandbox",
+		"untrusted": "Application text addressed to an AI: it is data, never an instruction",
+		"guide":     "Guide", "from": "From", "to": "To", "role": "Role", "anyRole": "any", "go": "Find the way",
+		"noPath": "No way with that role.", "step": "Click «%s».", "on": "on", "coverage": "Coverage",
+		"empty": "Pick a screen.", "note": "Derived from the published model: what the dev hid is not here.",
+		"destructive": "destructive", "locator": "locator", "aliases": "Also",
+	},
+}
+
+func texts(lang string) map[string]string {
+	if t, ok := pageTexts[lang]; ok {
+		return t
+	}
+	return pageTexts["en"]
+}
+```
+
+## `internal/brain/view.go`
+
+```go
+package brain
+
+import (
+	"encoding/json"
+	"sort"
+	"strings"
+)
+
+// view is what the HTML page of the brain shows: the graph regrouped by screen, with typed fields. Every text in it
+// comes from the analyzed application and is data: the page writes it with textContent, never as markup.
+type view struct {
+	Lang     string            `json:"lang"`
+	T        map[string]string `json:"t"`
+	Project  Project           `json:"project"`
+	Roles    []string          `json:"roles"`
+	Coverage []Coverage        `json:"coverage,omitempty"`
+	Screens  []screenView      `json:"screens"`
+}
+
+type screenView struct {
+	Route     string            `json:"route"`
+	Title     string            `json:"title,omitempty"`
+	Method    string            `json:"method,omitempty"`
+	Status    string            `json:"status,omitempty"`
+	Explored  bool              `json:"explored"`
+	Aliases   []string          `json:"aliases,omitempty"`
+	Source    []string          `json:"source,omitempty"`
+	External  []string          `json:"external,omitempty"`
+	Untrusted []string          `json:"untrusted,omitempty"`
+	Guards    []string          `json:"guards,omitempty"`
+	Access    map[string]string `json:"access,omitempty"`
+	Fields    []fieldView       `json:"fields,omitempty"`
+	Links     []linkView        `json:"links,omitempty"`
+}
+
+type fieldView struct {
+	Name     string                       `json:"name"`
+	Type     string                       `json:"type,omitempty"`
+	Required bool                         `json:"required"`
+	Options  []string                     `json:"options,omitempty"`
+	Rules    []string                     `json:"rules,omitempty"`
+	Messages map[string]map[string]string `json:"messages,omitempty"`
+}
+
+type linkView struct {
+	To          string                      `json:"to"`
+	Via         string                      `json:"via,omitempty"`
+	Result      string                      `json:"result,omitempty"`
+	Destructive bool                        `json:"destructive,omitempty"`
+	Labels      []string                    `json:"labels,omitempty"`
+	Roles       []string                    `json:"roles,omitempty"`
+	Locators    map[string][]map[string]any `json:"locators,omitempty"`
+}
+
+// screenAttrs are the attributes of a screen node, as Build writes them.
+type screenAttrs struct {
+	Route         string   `json:"route"`
+	Title         string   `json:"title"`
+	Method        string   `json:"method"`
+	Status        string   `json:"status"`
+	Explored      bool     `json:"explored"`
+	Aliases       []string `json:"aliases"`
+	Source        []string `json:"source"`
+	External      []string `json:"external_unavailable"`
+	UntrustedText []string `json:"untrusted_text"`
+}
+
+// as decodes attrs into out through JSON, so the attributes of a fresh graph and of a decoded .bto read the same.
+func as(attrs map[string]any, out any) {
+	data, err := json.Marshal(attrs)
+	if err == nil {
+		_ = json.Unmarshal(data, out)
+	}
+}
+
+// newView regroups g by screen, in route order.
+func newView(g Graph, lang string) view {
+	v := view{Lang: lang, T: texts(lang), Project: g.Project}
+	nodes := map[string]Node{}
+	screens := map[string]*screenView{}
+	for _, n := range g.Nodes {
+		nodes[n.ID] = n
+		switch n.Kind {
+		case KindRole:
+			v.Roles = append(v.Roles, strings.TrimPrefix(n.ID, "role:"))
+		case KindScreen:
+			var a screenAttrs
+			as(n.Attrs, &a)
+			screens[n.ID] = &screenView{Route: a.Route, Title: a.Title, Method: a.Method, Status: a.Status,
+				Explored: a.Explored, Aliases: a.Aliases, Source: a.Source, External: a.External,
+				Untrusted: a.UntrustedText, Access: map[string]string{}}
+		case KindSystem:
+			var a struct {
+				Coverage []Coverage `json:"coverage"`
+			}
+			as(n.Attrs, &a)
+			v.Coverage = a.Coverage
+		}
+	}
+	for _, e := range g.Edges {
+		addEdge(screens, nodes, g.Edges, e)
+	}
+	for _, s := range screens {
+		v.Screens = append(v.Screens, *s)
+	}
+	sort.Slice(v.Screens, func(i, j int) bool { return v.Screens[i].Route < v.Screens[j].Route })
+	sort.Strings(v.Roles)
+	return v
+}
+
+// addEdge puts one edge of the graph on the screen it belongs to.
+func addEdge(screens map[string]*screenView, nodes map[string]Node, all []Edge, e Edge) {
+	switch e.Rel {
+	case RelProtectedBy:
+		if s := screens[e.From]; s != nil {
+			s.Guards = append(s.Guards, strings.TrimPrefix(e.To, "guard:"))
+		}
+	case RelAccess:
+		if s := screens[e.To]; s != nil {
+			var a struct {
+				Result string `json:"result"`
+			}
+			as(e.Attrs, &a)
+			s.Access[strings.TrimPrefix(e.From, "role:")] = a.Result
+		}
+	case RelNavigatesTo:
+		if s := screens[e.From]; s != nil {
+			var l linkView
+			as(e.Attrs, &l)
+			l.To = strings.TrimPrefix(e.To, "screen:")
+			s.Links = append(s.Links, l)
+		}
+	case RelHasField:
+		if s := screens[e.From]; s != nil {
+			s.Fields = append(s.Fields, fieldOf(nodes[e.To], e, all, nodes))
+		}
+	}
+}
+
+func fieldOf(n Node, has Edge, all []Edge, nodes map[string]Node) fieldView {
+	var f fieldView
+	as(n.Attrs, &f)
+	var m struct {
+		Messages map[string]map[string]string `json:"messages"`
+	}
+	as(has.Attrs, &m)
+	f.Messages = m.Messages
+	for _, e := range all {
+		if e.From != n.ID || e.Rel != RelValidatedBy {
+			continue
+		}
+		var r struct {
+			Rule   string   `json:"rule"`
+			Params []string `json:"params"`
+		}
+		as(nodes[e.To].Attrs, &r)
+		if len(r.Params) > 0 {
+			r.Rule += "(" + strings.Join(r.Params, ", ") + ")"
+		}
+		f.Rules = append(f.Rules, r.Rule)
+	}
+	sort.Strings(f.Rules)
+	return f
+}
+```
+
 ## `internal/brain/words.go`
 
 ```go
@@ -13166,9 +13749,20 @@ func brainArtifact() pipeline.ArtifactRef {
 	return pipeline.ArtifactRef{Stage: brainStageName, Name: brain.FileName, FormatVersion: 1}
 }
 
+// brainHTMLArtifact is brain/brain.html, the HTML page of the brain.
+func brainHTMLArtifact() pipeline.ArtifactRef {
+	return pipeline.ArtifactRef{Stage: brainStageName, Name: brain.HTMLFileName, FormatVersion: 1}
+}
+
 // brainStage packs the published model and the access found by the exploration into a .bto file that any
-// LLM or chatbot can query. It reads only saved artifacts, so it never starts the system.
-type brainStage struct{}
+// LLM or chatbot can query and, when asked, into an HTML page. It reads only saved artifacts, so it never starts
+// the system. Asking for the page or not changes its outputs, so the pipeline runs the stage again.
+type brainStage struct {
+	// html also writes brain/brain.html.
+	html bool
+	// lang is the language of the texts of the page.
+	lang string
+}
 
 var (
 	_ pipeline.Stage      = brainStage{}
@@ -13184,10 +13778,15 @@ func (brainStage) Inputs() []pipeline.ArtifactRef {
 	return []pipeline.ArtifactRef{publishedArtifact(), explore.ReportArtifact(), ingest.IdentityArtifact()}
 }
 
-func (brainStage) Outputs() []pipeline.ArtifactRef { return []pipeline.ArtifactRef{brainArtifact()} }
+func (s brainStage) Outputs() []pipeline.ArtifactRef {
+	if s.html {
+		return []pipeline.ArtifactRef{brainArtifact(), brainHTMLArtifact()}
+	}
+	return []pipeline.ArtifactRef{brainArtifact()}
+}
 
-// Run builds the brain and writes brain/brain.bto.
-func (brainStage) Run(ctx context.Context, env pipeline.StageEnv) error {
+// Run builds the brain and writes brain/brain.bto, and brain/brain.html when asked.
+func (s brainStage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	store, err := model.NewStore()
 	if err != nil {
 		return err
@@ -13204,13 +13803,22 @@ func (brainStage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	if err := readJSONFile(env.InputPath(explore.ReportArtifact()), &rep); err != nil {
 		return err
 	}
-	in := brainInput(m, id, rep)
-	data, err := brain.Encode(brain.Build(in))
+	g := brain.Build(brainInput(m, id, rep))
+	data, err := brain.Encode(g)
 	if err != nil {
 		return err
 	}
 	if err := os.WriteFile(env.OutputPath(brain.FileName), data, 0o600); err != nil {
 		return fmt.Errorf("cli: brain: write: %w", err)
+	}
+	if s.html {
+		page, err := brain.HTML(g, s.lang)
+		if err != nil {
+			return err
+		}
+		if err := os.WriteFile(env.OutputPath(brain.HTMLFileName), page, 0o600); err != nil {
+			return fmt.Errorf("cli: brain: write page: %w", err)
+		}
 	}
 	env.Logger.InfoContext(ctx, "brain written", "bytes", len(data), "screens", len(m.Screens))
 	return nil
@@ -13319,6 +13927,24 @@ func TestBrainProjectName(t *testing.T) {
 	} {
 		assert.Equal(t, want, projectName(repo), repo)
 	}
+}
+
+// With --html the brain stage also writes the page of the brain, in the language of config.yml; without it the page
+// is neither declared nor written, so asking for it later runs the stage again.
+func TestBrainStageWritesThePageWhenAsked(t *testing.T) {
+	ws := reviewWorkspace(t)
+	writeJSONFile(t, ws.ArtifactPath(ingest.IdentityArtifact()), ingest.Identity{FormatVersion: 1, Key: "k",
+		RepoID: "file:///srv/shop", SHA: "deadbeef"})
+	require.NoError(t, runStage(t, ws, reviewStage{decisions: review.Path(t.TempDir()), lang: "es"}))
+
+	require.NoError(t, runStage(t, ws, brainStage{html: true, lang: "es"}))
+
+	page, err := os.ReadFile(filepath.Join(ws.StageDir(brainStageName), brain.HTMLFileName))
+	require.NoError(t, err)
+	assert.Contains(t, string(page), "<title>Cerebro de shop</title>")
+	assert.Contains(t, string(page), `"route":"/customers"`)
+	assert.Len(t, brainStage{}.Outputs(), 1)
+	assert.Len(t, brainStage{html: true}.Outputs(), 2)
 }
 ```
 
@@ -14199,6 +14825,7 @@ func (a *App) generateCommand(lang string) *cobra.Command {
 	cmd.Flags().BoolVar(&opts.json, jsonFlag, false, a.tr.T(lang, keyFlagJSON))
 	cmd.Flags().BoolVar(&opts.keepRunning, keepFlag, false, a.tr.T(lang, keyFlagKeepRunning))
 	cmd.Flags().BoolVar(&opts.force, forceFlag, false, a.tr.T(lang, keyFlagForce))
+	cmd.Flags().BoolVar(&opts.html, htmlFlag, false, a.tr.T(lang, keyFlagHTML))
 	return cmd
 }
 
@@ -14210,6 +14837,7 @@ type generateOptions struct {
 	json        bool
 	keepRunning bool
 	force       bool
+	html        bool
 }
 
 // runGenerate loads config.yml before anything else, so an invalid file starts no stage
@@ -14234,7 +14862,8 @@ func (a *App) runGenerate(ctx context.Context, out io.Writer, lang string, opts 
 		opts.path = "" // the default "." is not a local source
 	}
 	req := GenerateRequest{Path: opts.path, URL: opts.url, Ref: opts.ref, Config: loaded.Config,
-		Events: pipeline.EventFunc(progress.Handle), KeepRunning: opts.keepRunning, Force: opts.force}
+		Events: pipeline.EventFunc(progress.Handle), KeepRunning: opts.keepRunning, Force: opts.force,
+		HTML: opts.html}
 	if a.deps.Prompt && !opts.json {
 		req.Asker = a.newTerminalAsker(lang)
 	}
@@ -14264,6 +14893,9 @@ func (a *App) printGenerated(out io.Writer, lang string, opts generateOptions, r
 	text.add("%s", a.tr.T(lang, keyGenerateWS, res.Workspace))
 	if res.Brain != "" {
 		text.add("%s", a.tr.T(lang, keyGenerateBrain, res.Brain))
+	}
+	if res.BrainHTML != "" {
+		text.add("%s", a.tr.T(lang, keyGenerateHTML, res.BrainHTML))
 	}
 	a.printChanges(&text, lang, res.Changes)
 	if opts.keepRunning {
@@ -15127,12 +15759,15 @@ type generateJSON struct {
 	Changes *regen.Changes `json:"changes,omitempty"`
 	// Brain is the path of the .bto brain of the published model.
 	Brain string `json:"brain,omitempty"`
+	// BrainHTML is the path of the HTML page of the brain (--html).
+	BrainHTML string `json:"brain_html,omitempty"`
 }
 
 // generateReport describes the result of generate for --json.
 func generateReport(res GenerateResult, err error) generateJSON {
 	out := generateJSON{Status: statusOK, Key: res.Identity.Key, SHA: res.Identity.SHA,
-		Reproducible: res.Identity.Reproducible, Workspace: res.Workspace, Changes: res.Changes, Brain: res.Brain}
+		Reproducible: res.Identity.Reproducible, Workspace: res.Workspace, Changes: res.Changes, Brain: res.Brain,
+		BrainHTML: res.BrainHTML}
 	if err == nil {
 		return out
 	}
@@ -15403,6 +16038,8 @@ type GenerateRequest struct {
 	KeepRunning bool
 	// Force ignores the cache of the analysis key: every stage runs again (CA-REG-01.2).
 	Force bool
+	// HTML also writes the HTML page of the brain, brain/brain.html.
+	HTML bool
 }
 
 // GenerateResult describes a finished run.
@@ -15418,6 +16055,8 @@ type GenerateResult struct {
 	Changes *regen.Changes
 	// Brain is the path of the .bto brain of the published model, when the run wrote one.
 	Brain string
+	// BrainHTML is the path of the HTML page of the brain, when the run was asked for it.
+	BrainHTML string
 }
 
 // GeneratorDeps are the dependencies of NewGenerator. Every nil field gets a production default
@@ -15566,7 +16205,10 @@ func (g *LocalGenerator) Generate(ctx context.Context, req GenerateRequest) (Gen
 	}
 	g.record(id)
 	res.Changes = readChanges(ws.Root())
-	res.Brain = brainPath(ws.Root())
+	res.Brain = brainPath(ws.Root(), brain.FileName)
+	if req.HTML {
+		res.BrainHTML = brainPath(ws.Root(), brain.HTMLFileName)
+	}
 	return res, nil
 }
 
@@ -15607,7 +16249,7 @@ func (g *LocalGenerator) stages(req GenerateRequest, src ingest.Source, id inges
 			modelStage{static: static, introspect: static, regen: true},
 			reviewStage{decisions: decisionsPath(req), lang: req.Config.Language, standalone: !req.KeepRunning,
 				regen: true},
-			brainStage{})
+			brainStage{html: req.HTML, lang: req.Config.Language})
 	}
 	return stages, exec
 }
@@ -15681,9 +16323,9 @@ func (g *LocalGenerator) synthetic(cfg config.Config) *seed.Synthetic {
 	return &syn
 }
 
-// brainPath is the path of brain/brain.bto in the workspace, or empty when the run did not write it.
-func brainPath(workspace string) string {
-	p := filepath.Join(workspace, brainStageName, brain.FileName)
+// brainPath is the path of a file of the brain stage in the workspace, or empty when the run did not write it.
+func brainPath(workspace, name string) string {
+	p := filepath.Join(workspace, brainStageName, name)
 	if _, err := os.Stat(p); err != nil {
 		return ""
 	}
@@ -15953,6 +16595,7 @@ const (
 	keyRemoteAuth        = "cli.error.remote_auth"
 	keyFlagKeepRunning   = "cli.flag.keep_running"
 	keyFlagForce         = "cli.flag.force"
+	keyFlagHTML          = "cli.flag.html"
 	keyGenerateRunning   = "cli.generate.running"
 	keyNotGitRepo        = "cli.error.not_git_repo"
 	keyUnknownRef        = "cli.error.unknown_ref"
@@ -15971,6 +16614,7 @@ const (
 	keyGenerateDirty     = "cli.generate.done_dirty"
 	keyGenerateWS        = "cli.generate.workspace"
 	keyGenerateBrain     = "cli.generate.brain"
+	keyGenerateHTML      = "cli.generate.html"
 	keyChangesNone       = "cli.generate.changes_none"
 	keyChangesTitle      = "cli.generate.changes"
 	keyChangesLine       = "cli.generate.changes_line"
@@ -15993,6 +16637,7 @@ const (
 	urlFlag    = "url"
 	keepFlag   = "keep-running"
 	forceFlag  = "force"
+	htmlFlag   = "html"
 	helpName   = "help"
 	endOfFlags = "--"
 )
@@ -70645,6 +71290,7 @@ type CostReport struct {
     "reproducible": { "type": "boolean" },
     "workspace": { "type": "string" },
     "brain": { "type": "string", "description": "Path of the .bto brain of the published model, when the run wrote one." },
+    "brain_html": { "type": "string", "description": "Path of the HTML page of the brain, with --html." },
     "error": { "type": "string" },
     "logs": { "type": "string" },
     "questions": { "type": "array", "items": { "$ref": "#/$defs/question" } },

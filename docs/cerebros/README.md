@@ -1,5 +1,8 @@
 # Cerebros de sistemas analizados
 
+> `bunji generate --html` escribe además `brain/brain.html`, una página autocontenida del cerebro (búsqueda, ficha de
+> cada pantalla y guía por rol). Las de `corridas/*.html` se abren con cualquier navegador.
+
 > Desde el 2026-12-23 `bunji generate` escribe el cerebro solo (`<workspace>/brain/brain.bto`). Los de `corridas/` salen
 > de corridas reales con cinco proyectos de código abierto y F-DEMO; ver `docs/bitacora/corrida-proyectos-reales.md`.
 

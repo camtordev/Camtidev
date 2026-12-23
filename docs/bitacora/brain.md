@@ -62,3 +62,29 @@ servidor MCP de Python los leen. Ninguno contiene contraseñas, secretos ni ruta
 - `project.languages` queda vacío porque la colección `components` del modelo está vacía en todas las corridas.
 - El cerebro hereda los huecos del modelo publicado. BL-007 (recursos de CDN) quedó resuelto por D-17: los hosts externos
   van en el atributo `external_unavailable` de cada pantalla.
+
+## Página HTML (`--html`, 2026-12-23)
+
+`bunji generate --html` escribe también `brain/brain.html`: una página autocontenida con búsqueda (también por los
+mensajes de error), la ficha de cada pantalla (campos, reglas, mensajes reales, guardas, acceso por rol, recursos de
+Internet no disponibles, texto no confiable) y una guía entre pantallas por rol, con los localizadores de cada paso.
+Los textos de la interfaz siguen `language` de `config.yml` (es/en; otro idioma cae a inglés).
+
+- **Archivos:** `internal/brain/view.go` (modelo de vista), `texts.go` (textos es/en), `html.go` (`brain.HTML`),
+  `page.html` (la página, embebida); `internal/cli` (opción `--html`, salida `brain_html` en `--json`),
+  `i18n/{es,en}.yaml`, `schemas/generate.schema.json`.
+- **Seguridad:** la página no carga nada de la red y su CSP lo prohíbe (`default-src 'none'`). Todo texto de la app va
+  como JSON con `<`, `>` y `&` escapados y se escribe con `textContent`; el título se escapa con `html.EscapeString`.
+- **Caché:** la página es salida de la etapa solo si se pide, así que activar o quitar `--html` repite la etapa.
+
+| Prueba | Qué comprueba | Resultado |
+| --- | --- | --- |
+| `TestBrainHTML_CarriesEveryScreenWithItsSheet` | guardas, acceso, externos, reglas, mensajes y enlaces en la página | pasa |
+| `TestBrainHTML_ApplicationTextNeverBecomesMarkup` | título, etiqueta y texto hostiles no generan marcado | pasa |
+| `TestBrainHTML_SelfContained` | sin recursos externos; CSP presente | pasa |
+| `TestBrainHTML_SameGraphSameBytesAndLanguages` | reproducible; es, en y caída a inglés | pasa |
+| `TestBrainStageWritesThePageWhenAsked` (cli) | la etapa escribe la página solo con `--html` | pasa |
+| Chromium (Playwright), seis cerebros | búsqueda, ficha y guía; 0 errores de consola; texto hostil mostrado como texto, 0 diálogos | pasa |
+| `bunji generate --html` real sobre F-DEMO | imprime la ruta, `--json` la reporta; sin la opción, la página desaparece | pasa |
+
+Las páginas de las seis corridas están junto a sus cerebros en `docs/cerebros/corridas/`.

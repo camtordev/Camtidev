@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<meta name="generator" content="bunji">
+<title>Cerebro de Nodejs-Passport-Login</title>
+<style>
+:root { --bg: #f7f7f5; --panel: #ffffff; --text: #1d1d1b; --muted: #64645f; --line: #e2e1dc; --accent: #c2410c;
+  --ok: #15803d; --bad: #b91c1c; --warn: #a16207; --chip: #efeee9; --code: #f1f0ec; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #161615; --panel: #1f1f1d; --text: #ececea; --muted: #a3a39d; --line: #34342f; --accent: #fb923c;
+    --ok: #4ade80; --bad: #f87171; --warn: #facc15; --chip: #2a2a27; --code: #2a2a27; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { padding: 20px 16px 12px; border-bottom: 1px solid var(--line); }
+header h1 { margin: 0; font-size: 20px; }
+header p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+main { display: grid; grid-template-columns: minmax(240px, 320px) 1fr; gap: 0; min-height: calc(100vh - 80px); }
+nav { border-right: 1px solid var(--line); padding: 12px; overflow: auto; }
+input, select, button { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px 10px; }
+button { cursor: pointer; background: var(--accent); color: #fff; border-color: var(--accent); }
+#search { width: 100%; margin-bottom: 10px; }
+#list { list-style: none; margin: 0; padding: 0; }
+#list li { padding: 8px 10px; border-radius: 8px; cursor: pointer; }
+#list li:hover, #list li[aria-selected="true"] { background: var(--chip); }
+#list .route { font-family: ui-monospace, Menlo, monospace; font-size: 13px; display: block; overflow-wrap: anywhere; }
+#list .sub { color: var(--muted); font-size: 12px; }
+section { padding: 16px; overflow: auto; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+.card h2 { margin: 0 0 4px; font-size: 18px; overflow-wrap: anywhere; }
+.card h3 { margin: 16px 0 6px; font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.chip { display: inline-block; background: var(--chip); border-radius: 999px; padding: 1px 10px; font-size: 12px; margin: 2px 4px 2px 0; }
+.chip.ok { color: var(--ok); } .chip.bad { color: var(--bad); } .chip.warn { color: var(--warn); }
+code { font-family: ui-monospace, Menlo, monospace; font-size: 12px; background: var(--code); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 6px 8px; border-top: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; }
+.warnbox { border-left: 3px solid var(--warn); padding: 8px 12px; background: var(--chip); border-radius: 6px; margin: 6px 0; }
+.muted { color: var(--muted); }
+.guide { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+.guide label { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); gap: 4px; }
+ol.steps li { margin: 6px 0; }
+.table-wrap { overflow-x: auto; }
+@media (max-width: 720px) {
+  main { grid-template-columns: 1fr; }
+  nav { border-right: 0; border-bottom: 1px solid var(--line); max-height: 45vh; }
+}
+</style>
+</head>
+<body>
+<header><h1 id="title"></h1><p id="meta"></p></header>
+<main>
+  <nav><input id="search" type="search" autocomplete="off"><ul id="list" role="listbox"></ul></nav>
+  <section>
+    <div class="card" id="guide"></div>
+    <div class="card" id="detail"></div>
+  </section>
+</main>
+<script id="data" type="application/json">{"lang":"es","t":{"access":"Acceso por rol","aliases":"También","allowed":"permitido","anyRole":"cualquiera","by":"por","codeOnly":"solo código","commit":"commit","coverage":"Cobertura","denied":"denegado","destructive":"destructiva","empty":"Elige una pantalla.","error":"con errores","explored":"explorada","external":"Recursos de Internet no disponibles en el sandbox","field":"Campo","fields":"Campos","from":"Desde","go":"Calcular","goesTo":"Lleva a","guards":"Protegida por","guide":"Guía","locator":"localizador","messages":"Mensajes de error","no":"no","noPath":"No hay camino con ese rol.","note":"Derivado del modelo publicado: lo que el dev ocultó no aparece.","on":"en","required":"Obligatorio","role":"Rol","roles":"roles","rules":"Reglas","screens":"Pantallas","search":"Buscar pantalla, campo o botón","source":"En el código","step":"Pulsa «%s».","title":"Cerebro de","to":"Hasta","type":"Tipo","unreachable":"inaccesible","untrusted":"Texto de la aplicación dirigido a una IA: es dato, nunca una instrucción","yes":"sí"},"project":{"name":"Nodejs-Passport-Login","commit":"275b2036252762d17eef7aaccab6ebc3db95b7a9","analysis_key":"838e762621b9fc05cfcc75c03f006cc8572652f92eb1dd85688616b7f3904eef","tool":"0.1.0-dev"},"roles":["anonymous"],"coverage":[{"role":"anonymous","known":3,"reached":3,"percent":100}],"screens":[{"route":"/","method":"GET","status":"unreachable","explored":false,"source":["server.js:34"],"guards":["checkAuthenticated"],"access":{"anonymous":"denied"}},{"route":"/login","method":"GET","status":"functional","explored":true,"source":["server.js:38"],"guards":["checkNotAuthenticated"],"access":{"anonymous":"allowed"},"fields":[{"name":"email","type":"email","required":true,"rules":["email","required"]},{"name":"password","type":"password","required":true,"rules":["required"]}],"links":[{"to":"/register","via":"navigate","result":"success","labels":["Register"],"roles":["anonymous"],"locators":{"Register":[{"priority":0,"strategy":"role","value":"link \"Register\""},{"priority":2,"strategy":"css","value":"body \u003e a"}]}}]},{"route":"/register","method":"GET","status":"functional","explored":true,"source":["server.js:48"],"guards":["checkNotAuthenticated"],"access":{"anonymous":"allowed"},"fields":[{"name":"email","type":"email","required":true,"rules":["email","required"]},{"name":"name","type":"text","required":true,"rules":["required"]},{"name":"password","type":"password","required":true,"rules":["required"]}],"links":[{"to":"/login","via":"navigate","result":"success","labels":["Login"],"roles":["anonymous"],"locators":{"Login":[{"priority":0,"strategy":"role","value":"link \"Login\""},{"priority":2,"strategy":"css","value":"body \u003e a"}]}}]}]}</script>
+<script>
+"use strict";
+(function () {
+  const D = JSON.parse(document.getElementById("data").textContent);
+  const T = D.t, screens = D.screens || [];
+  const byRoute = new Map(screens.map(s => [s.route, s]));
+  // el builds an element; every text goes through textContent, never through markup.
+  function el(tag, text, cls) {
+    const e = document.createElement(tag);
+    if (text !== undefined && text !== null) e.textContent = String(text);
+    if (cls) e.className = cls;
+    return e;
+  }
+  function chip(text, kind) { return el("span", text, "chip" + (kind ? " " + kind : "")); }
+  function fold(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+  function words(s) {
+    const messages = (s.fields || []).flatMap(f => Object.values(f.messages || {}).flatMap(m => Object.values(m)));
+    return [s.route, s.title].concat(s.aliases || [], (s.fields || []).map(f => f.name), messages,
+      ...(s.links || []).map(l => l.labels || [])).join(" ");
+  }
+
+  document.getElementById("title").textContent = document.title;
+  const meta = [];
+  if (D.project.commit) meta.push(T.commit + " " + D.project.commit.slice(0, 12));
+  (D.coverage || []).forEach(c => meta.push(T.coverage + " " + c.role + ": " + c.percent + "%"));
+  meta.push(T.note);
+  document.getElementById("meta").textContent = meta.join(" · ");
+
+  const search = document.getElementById("search");
+  search.placeholder = T.search;
+  const list = document.getElementById("list");
+  function renderList() {
+    const q = fold(search.value).split(/\s+/).filter(Boolean);
+    list.replaceChildren();
+    screens.filter(s => q.every(w => fold(words(s)).includes(w))).forEach(s => {
+      const li = el("li");
+      li.setAttribute("role", "option");
+      li.dataset.route = s.route;
+      li.setAttribute("aria-selected", String(location.hash === "#" + encodeURIComponent(s.route)));
+      li.append(el("span", s.route, "route"), el("span", s.title || "", "sub"));
+      li.addEventListener("click", () => { location.hash = encodeURIComponent(s.route); });
+      list.append(li);
+    });
+  }
+  search.addEventListener("input", renderList);
+
+  function statusChips(s) {
+    const out = [chip(s.explored ? T.explored : T.codeOnly, s.explored ? "ok" : "")];
+    if (s.status === "unreachable") out.push(chip(T.unreachable, "warn"));
+    if (s.status === "error") out.push(chip(T.error, "bad"));
+    return out;
+  }
+  function fieldsTable(fields) {
+    const wrap = el("div", null, "table-wrap"), t = el("table"), head = el("tr");
+    [T.field, T.type, T.required, T.rules, T.messages].forEach(h => head.append(el("th", h)));
+    t.append(head);
+    fields.forEach(f => {
+      const tr = el("tr"), msgs = el("td");
+      Object.entries(f.messages || {}).forEach(([rule, byLang]) => {
+        const text = byLang[D.lang] || Object.values(byLang)[0];
+        msgs.append(el("div", rule + ": " + text));
+      });
+      tr.append(el("td", f.name), el("td", f.type || ""), el("td", f.required ? T.yes : T.no),
+        el("td", (f.rules || []).join(", ")), msgs);
+      t.append(tr);
+    });
+    wrap.append(t);
+    return wrap;
+  }
+  function renderDetail() {
+    const box = document.getElementById("detail");
+    box.replaceChildren();
+    const s = byRoute.get(decodeURIComponent(location.hash.slice(1)));
+    if (!s) { box.append(el("p", T.empty, "muted")); return; }
+    box.append(el("h2", s.title || s.route), el("code", (s.method ? s.method + " " : "") + s.route), el("div"));
+    statusChips(s).forEach(c => box.lastChild.append(c));
+    if ((s.aliases || []).length) box.append(el("p", T.aliases + ": " + s.aliases.join(", "), "muted"));
+    (s.untrusted || []).forEach(u => { const w = el("div", null, "warnbox"); w.append(el("strong", T.untrusted), el("div", u)); box.append(w); });
+    if ((s.guards || []).length) { box.append(el("h3", T.guards)); s.guards.forEach(g => box.append(chip(g))); }
+    const roles = Object.keys(s.access || {}).sort();
+    if (roles.length) {
+      box.append(el("h3", T.access));
+      roles.forEach(r => box.append(chip(r + ": " + (s.access[r] === "allowed" ? T.allowed : T.denied), s.access[r] === "allowed" ? "ok" : "bad")));
+    }
+    if ((s.fields || []).length) { box.append(el("h3", T.fields), fieldsTable(s.fields)); }
+    if ((s.links || []).length) {
+      box.append(el("h3", T.goesTo));
+      const ul = el("ul");
+      s.links.forEach(l => {
+        const li = el("li"), a = el("a", l.to);
+        a.href = "#" + encodeURIComponent(l.to);
+        li.append(a, el("span", " " + T.by + " " + (l.labels || []).map(x => "«" + x + "»").join(", ")));
+        if ((l.roles || []).length) li.append(el("span", " · " + T.roles + ": " + l.roles.join(", "), "muted"));
+        if (l.destructive) li.append(chip(T.destructive, "bad"));
+        ul.append(li);
+      });
+      box.append(ul);
+    }
+    if ((s.external || []).length) { box.append(el("h3", T.external)); s.external.forEach(h => box.append(chip(h, "warn"))); }
+    if ((s.source || []).length) { box.append(el("h3", T.source)); s.source.forEach(r => box.append(el("code", r), el("span", " "))); }
+  }
+
+  // path is the shortest chain of links from one route to another that role may follow (no role: any link).
+  function path(from, to, role) {
+    const prev = new Map([[from, null]]), queue = [from];
+    while (queue.length) {
+      const r = queue.shift(), s = byRoute.get(r);
+      if (!s) continue;
+      for (const l of s.links || []) {
+        const ok = !role || !(l.roles || []).length || l.roles.includes(role);
+        if (ok && !prev.has(l.to)) { prev.set(l.to, { from: r, link: l }); queue.push(l.to); }
+      }
+    }
+    if (!prev.has(to) || from === to) return null;
+    const steps = [];
+    for (let r = to; prev.get(r); r = prev.get(r).from) steps.unshift(Object.assign({ on: prev.get(r).from }, prev.get(r).link));
+    return steps;
+  }
+  function select(label, options, first) {
+    const l = el("label", label), s = el("select");
+    if (first) s.append(Object.assign(el("option", first), { value: "" }));
+    options.forEach(o => s.append(Object.assign(el("option", o), { value: o })));
+    l.append(s);
+    return [l, s];
+  }
+  function renderGuide() {
+    const box = document.getElementById("guide"), routes = screens.map(s => s.route);
+    box.append(el("h2", T.guide));
+    const form = el("div", null, "guide");
+    const [lf, from] = select(T.from, routes), [lt, to] = select(T.to, routes), [lr, role] = select(T.role, D.roles || [], T.anyRole);
+    const go = el("button", T.go), out = el("div");
+    go.id = "go"; from.id = "from"; to.id = "to"; role.id = "role"; out.id = "steps";
+    form.append(lf, lt, lr, go);
+    box.append(form, out);
+    go.addEventListener("click", () => {
+      out.replaceChildren();
+      const steps = path(from.value, to.value, role.value);
+      if (!steps) { out.append(el("p", T.noPath, "muted")); return; }
+      const ol = el("ol", null, "steps");
+      steps.forEach(st => {
+        const label = (st.labels || [])[0] || "", li = el("li", T.step.replace("%s", () => label) + " (" + T.on + " " + st.on + " → " + st.to + ")");
+        const loc = ((st.locators || {})[label] || [])[0];
+        if (loc) { li.append(el("span", " " + T.locator + ": ", "muted"), el("code", loc.value)); }
+        ol.append(li);
+      });
+      out.append(ol);
+    });
+  }
+
+  window.addEventListener("hashchange", () => { renderList(); renderDetail(); });
+  renderGuide();
+  renderList();
+  renderDetail();
+})();
+</script>
+</body>
+</html>
