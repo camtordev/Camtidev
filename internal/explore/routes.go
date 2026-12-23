@@ -17,6 +17,10 @@ var logoutPath = regexp.MustCompile(`(?i)(^|/)(logout|log-out|signout|sign-out|s
 // endsSession matches a declared route that is itself the logout; a page after it, such as its confirmation, is not.
 var endsSession = regexp.MustCompile(`(?i)(^|/)(logout|log-out|signout|sign-out|salir|cerrar-sesion)/?$`)
 
+// devTool matches the pages that a development tool of the framework adds to the application (Flask and Django debug
+// toolbars, Laravel Debugbar, Symfony profiler, Rails info). They are not part of the system.
+var devTool = regexp.MustCompile(`^/(_debug_toolbar|__debug__|_debugbar|_profiler|_wdt|rails/info)(/|$)`)
+
 // paramSegment is the placeholder of a data segment in a route pattern.
 const paramSegment = "{id}"
 
@@ -46,7 +50,7 @@ type target struct {
 }
 
 // linkTarget resolves href against base and returns its path when it stays in the same origin and
-// is not a logout link. The fragment and the query are dropped.
+// is neither a logout link nor a development tool. The fragment and the query are dropped.
 func linkTarget(base *url.URL, href string) (target, bool) {
 	u, err := base.Parse(href)
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host != base.Host {
@@ -56,7 +60,7 @@ func linkTarget(base *url.URL, href string) (target, bool) {
 	if p == "" {
 		p = "/"
 	}
-	if logoutPath.MatchString(p) {
+	if logoutPath.MatchString(p) || devTool.MatchString(p) {
 		return target{}, false
 	}
 	return target{path: p, pattern: pattern(p)}, true

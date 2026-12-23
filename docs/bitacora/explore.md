@@ -288,3 +288,6 @@ por nombre ni por dirección pública. Pruebas U `TestEJE09_TargetOfJoinsTheNetw
 - **Envío que falla (CA-EXP-05.1, «la pantalla o acción»):** un 5xx al enviar un formulario marca con error la acción, no
   la pantalla que lo contiene. Antes la pantalla quedaba oculta con todos sus campos (Mybrary, `django-ecommerce`), y la
   página de error se guardaba como un estado del sistema. El 5xx sigue en `report.json` (`probes`) y en la transición.
+- **Herramientas de desarrollo (HU-EXP-01):** las páginas que añade el framework (`/_debug_toolbar`, `/__debug__`,
+  `/_debugbar`, `/_profiler`, `/_wdt`, `/rails/info`) no son pantallas del sistema: no se siguen sus enlaces ni se guarda
+  lo que muestran sus formularios.

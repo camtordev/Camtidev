@@ -153,12 +153,12 @@ func (r *run) probed(f form, kind probeKind, tier llm.Tier, before, after Page,
 	return rec
 }
 
-// probeState records the state shown after a submission; a server error shows no state of the system, so the form stays
-// where it was. Error messages on the form make a state
+// probeState records the state shown after a submission; a server error or a development tool shows no state of the
+// system, so the form stays where it was. Error messages on the form make a state
 // of its own, one per set of fields with messages; a page of another route is recorded as a state
 // of that route, which becomes a known route to visit.
 func (r *run) probeState(f form, after Page, msgs []ProbeMessage) string {
-	if after.Status >= 500 {
+	if after.Status >= 500 || devTool.MatchString(pathOf(after.URL)) {
 		return f.state
 	}
 	route := f.route
