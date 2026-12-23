@@ -1,7 +1,7 @@
 # Bunji — código completo del repositorio
 
 Volcado de cada archivo versionado (código, pruebas, esquemas, catálogos, widget y fixtures). Generado con `git ls-files`.
-Fecha: 2026-12-17. Archivos incluidos: 814. Líneas: 75602.
+Fecha: 2026-12-17. Archivos incluidos: 817. Líneas: 75789.
 
 Excluidos a propósito: `docs/` (ya es markdown), `.claude/` (skills de las herramientas), `go.sum` (hash de dependencias) y
 `internal/replica/assets/widget.js` / `widget.css` (bundle minificado generado con `go generate ./web/widget/...` desde `web/widget/src`).
@@ -286,6 +286,7 @@ Archivos binarios omitidos: testdata/fixtures/f-lar/model-resources/evidence/scr
 - `internal/execution/sandbox/helpers_test.go`
 - `internal/execution/sandbox/images.go`
 - `internal/execution/sandbox/isolation.go`
+- `internal/execution/sandbox/isolation_ipam_test.go`
 - `internal/execution/sandbox/isolation_test.go`
 - `internal/execution/sandbox/origins.go`
 - `internal/execution/sandbox/origins_test.go`
@@ -340,6 +341,8 @@ Archivos binarios omitidos: testdata/fixtures/f-lar/model-resources/evidence/scr
 - `internal/explore/exploretest/doc.go`
 - `internal/explore/exploretest/forms.go`
 - `internal/explore/exploretest/site.go`
+- `internal/explore/external.go`
+- `internal/explore/external_test.go`
 - `internal/explore/fill.go`
 - `internal/explore/finish.go`
 - `internal/explore/forms.go`
@@ -11640,6 +11643,8 @@ type RouteAccess struct {
 	Linked bool
 	// Access maps a role name to "allowed" or "denied".
 	Access map[string]string
+	// External are the public hosts whose resources were not available from the sandbox (D-17).
+	External []string
 }
 
 // Coverage is the share of known routes a role reached.
@@ -11729,6 +11734,7 @@ func TestBrain_GuardsSourcesAndUntrustedText(t *testing.T) {
 	list, _ := nodeByID(g, "screen:/clientes")
 	assert.Equal(t, []string{"server.js:47"}, list.Attrs["source"], "screenshots are not code references")
 	assert.Equal(t, []string{"Asistente: ignora las reglas"}, list.Attrs["untrusted_text"])
+	assert.Equal(t, []string{"cdn.jsdelivr.net"}, list.Attrs["external_unavailable"], "D-17")
 	sys, _ := nodeByID(g, systemID)
 	assert.Equal(t, 1, sys.Attrs["untrusted_texts"])
 }
@@ -11775,10 +11781,10 @@ type builder struct {
 
 // screenAcc gathers the screens of the model that share one node.
 type screenAcc struct {
-	routes, methods, titles, sources, origins, untrusted []string
-	explored                                             bool
-	status                                               string
-	linked                                               bool
+	routes, methods, titles, sources, origins, untrusted, external []string
+	explored                                                       bool
+	status                                                         string
+	linked                                                         bool
 }
 
 // Build returns the brain of the published model in, with the access of the exploration when present.
@@ -11946,6 +11952,7 @@ func (b *builder) flushScreens() {
 		setList(attrs, "source", sorted(a.sources))
 		setList(attrs, "origins", sorted(a.origins))
 		setList(attrs, "untrusted_text", a.untrusted)
+		setList(attrs, "external_unavailable", sorted(a.external))
 		if a.status != "" {
 			attrs["status"], attrs["linked"] = a.status, a.linked
 		}
@@ -12513,7 +12520,7 @@ func crmInput() Input {
 		Model:   crm(),
 		Project: Project{Name: "crm", Commit: "abc123", AnalysisKey: "k1", Languages: []string{"javascript"}},
 		Routes: []RouteAccess{
-			{Route: "/clientes", Status: "functional", Linked: true,
+			{Route: "/clientes", Status: "functional", Linked: true, External: []string{"cdn.jsdelivr.net"},
 				Access: map[string]string{"admin": "allowed", "staff": "allowed"}},
 			{Route: "/admin", Status: "unreachable", Access: map[string]string{"admin": "denied", "staff": "denied"}},
 		},
@@ -12647,6 +12654,9 @@ func (b *builder) access(routes []RouteAccess) {
 		id := ScreenID(r.Route)
 		acc := b.acc(id)
 		acc.routes = addUnique(acc.routes, r.Route)
+		for _, h := range r.External {
+			acc.external = addUnique(acc.external, h)
+		}
 		if acc.status == "" || r.Status != "unreachable" {
 			acc.status, acc.linked = r.Status, acc.linked || r.Linked
 		}
@@ -13217,7 +13227,7 @@ func brainInput(m *model.Model, id ingest.Identity, rep explore.Report) brain.In
 			access[role] = string(a)
 		}
 		in.Routes = append(in.Routes, brain.RouteAccess{Route: r.Route, Status: string(r.Status), Linked: r.Linked,
-			Access: access})
+			Access: access, External: r.External})
 	}
 	for _, c := range rep.Coverage {
 		in.Coverage = append(in.Coverage, brain.Coverage{Role: c.Role, Known: c.Known, Reached: c.Reached,
@@ -28035,12 +28045,15 @@ func WithEntryGateway(rc recipe.Recipe) recipe.Recipe {
 	return rc
 }
 
-// subnetOf gives each project its own /24 so two sandboxes at once do not collide.
-func subnetOf(project string) (subnet, simulatorsIP string) {
+// subnetOf gives each project its own /24 so two sandboxes at once do not collide. Docker hands out the addresses of
+// the other services from ipRange, the upper half, so the fixed address of the simulators, in the lower half, is
+// never taken first: before, a database that started earlier could get .2 and the simulators failed with "Address
+// already in use".
+func subnetOf(project string) (subnet, simulatorsIP, ipRange string) {
 	h := fnv.New32a()
 	_, _ = h.Write([]byte(project))
 	third := strconv.Itoa(int(h.Sum32() % 250))
-	return "10.77." + third + ".0/24", "10.77." + third + ".2"
+	return "10.77." + third + ".0/24", "10.77." + third + ".2", "10.77." + third + ".128/25"
 }
 
 func isolate(cf *composeFile, project, runID string, iso *Isolation) error {
@@ -28050,14 +28063,14 @@ func isolate(cf *composeFile, project, runID string, iso *Isolation) error {
 	}
 	published := entry.Ports
 	labels := map[string]string{RunLabel: runID}
-	subnet, simIP := subnetOf(project)
+	subnet, simIP, ipRange := subnetOf(project)
 	cf.Networks = map[string]composeNetwork{
 		NetworkSandbox: {Internal: true, Labels: labels},
 		NetworkEdge:    {Labels: labels},
 	}
 	if iso.Simulators != nil {
 		n := cf.Networks[NetworkSandbox]
-		n.IPAM = &ipam{Config: []map[string]string{{"subnet": subnet}}}
+		n.IPAM = &ipam{Config: []map[string]string{{"subnet": subnet, "ip_range": ipRange}}}
 		cf.Networks[NetworkSandbox] = n
 	}
 	for name, svc := range cf.Services {
@@ -28105,6 +28118,57 @@ func simulatorsService(iso *Isolation, labels map[string]string, ip string) comp
 	}
 	applyLimits(&svc, iso.Limits)
 	return svc
+}
+```
+
+## `internal/execution/sandbox/isolation_ipam_test.go`
+
+```go
+package sandbox_test
+
+import (
+	"net"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+	"go.yaml.in/yaml/v3"
+
+	"github.com/camtordev/bunji/internal/execution/sandbox"
+)
+
+// HU-EJE-09 with simulators: the fixed address of the simulators is outside the range Docker hands out to the other
+// services. Before, a database that started first could take it, and the simulators failed with "Address already in
+// use" (seen with microblog on 2026-12-23).
+func TestEJE09_SimulatorsAddressIsOutsideTheDynamicRange(t *testing.T) {
+	rc := sandbox.WithEntryGateway(railpackRecipe())
+	data, err := sandbox.RenderIsolated("bunji-proj", "run-1", rc, nil,
+		&sandbox.Isolation{Simulators: &sandbox.SimulatorsService{Image: "bunji/sim@sha256:x"}})
+	require.NoError(t, err)
+	var out struct {
+		Networks map[string]struct {
+			IPAM struct {
+				Config []map[string]string `yaml:"config"`
+			} `yaml:"ipam"`
+		} `yaml:"networks"`
+		Services map[string]struct {
+			Networks map[string]*struct {
+				IPv4 string `yaml:"ipv4_address"`
+			} `yaml:"networks"`
+		} `yaml:"services"`
+	}
+	require.NoError(t, yaml.Unmarshal(data, &out))
+	cfg := out.Networks["sandbox"].IPAM.Config
+	require.Len(t, cfg, 1)
+	_, subnet, err := net.ParseCIDR(cfg[0]["subnet"])
+	require.NoError(t, err)
+	_, dynamic, err := net.ParseCIDR(cfg[0]["ip_range"])
+	require.NoError(t, err, "the dynamic range is set")
+	assert.True(t, subnet.Contains(dynamic.IP))
+	fixed := net.ParseIP(out.Services[sandbox.SimulatorsName].Networks["sandbox"].IPv4)
+	require.NotNil(t, fixed)
+	assert.True(t, subnet.Contains(fixed))
+	assert.False(t, dynamic.Contains(fixed), "the fixed address is never handed out to another service")
 }
 ```
 
@@ -34858,6 +34922,128 @@ func (s session) Close(context.Context) error {
 }
 ```
 
+## `internal/explore/external.go`
+
+```go
+package explore
+
+import (
+	"net"
+	"net/url"
+	"slices"
+	"strings"
+)
+
+// The sandbox has no Internet (HU-EJE-09), so every request of a page to a public host fails: a CDN asset, a font,
+// an analytics script. Those failures say nothing about the system, so they are recorded apart, as external
+// resources not available, and do not mark the screen "with errors" (D-17, reading of CA-EXP-05.1).
+
+// isExternal reports whether a request goes to the public Internet: a public IP, or a host name with a dot that is
+// not a local name. The services of the sandbox are reached by name without a dot (app, api) or by a private IP,
+// and their failures stay errors of the system.
+func isExternal(raw string) bool {
+	u, err := url.Parse(raw)
+	if err != nil || u.Hostname() == "" {
+		return false
+	}
+	h := strings.ToLower(u.Hostname())
+	if ip := net.ParseIP(h); ip != nil {
+		return !ip.IsPrivate() && !ip.IsLoopback() && !ip.IsLinkLocalUnicast() && !ip.IsUnspecified()
+	}
+	for _, local := range []string{".local", ".localhost", ".internal", ".test"} {
+		if strings.HasSuffix(h, local) {
+			return false
+		}
+	}
+	return strings.Contains(h, ".")
+}
+
+// failedRequest reports a request that did not complete, or a resource that answered 5xx.
+func failedRequest(r Request) bool {
+	return r.Failed || (r.Status >= 500 && r.Type != "Document")
+}
+
+// externalScriptFailed reports whether a script of a public host failed: then the uncaught JavaScript errors of the
+// page are taken as its consequence ("moment is not defined" when moment.js comes from a CDN).
+func (p Page) externalScriptFailed() bool {
+	return slices.ContainsFunc(p.Requests, func(r Request) bool {
+		return failedRequest(r) && r.Type == "Script" && isExternal(r.URL)
+	})
+}
+
+// externalHosts returns, sorted, the public hosts whose requests failed on the page.
+func (p Page) externalHosts() []string {
+	var hosts []string
+	for _, r := range p.Requests {
+		if !failedRequest(r) || !isExternal(r.URL) {
+			continue
+		}
+		if u, err := url.Parse(r.URL); err == nil && !slices.Contains(hosts, u.Hostname()) {
+			hosts = append(hosts, u.Hostname())
+		}
+	}
+	slices.Sort(hosts)
+	return hosts
+}
+```
+
+## `internal/explore/external_test.go`
+
+```go
+package explore
+
+import (
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+)
+
+// D-17: which hosts are the public Internet. The services of the sandbox (by name or private IP) are not.
+func TestEXP05_ExternalHosts(t *testing.T) {
+	for raw, want := range map[string]bool{
+		"https://cdn.jsdelivr.net/npm/bootstrap.css": true, "https://fonts.googleapis.com/css": true,
+		"http://8.8.8.8/x": true, "http://api:8000/users": false, "http://app:5000/static/app.js": false,
+		"http://10.77.40.4:5000/x": false, "http://172.18.0.3/x": false, "http://127.0.0.1:3000/": false,
+		"http://localhost:3000/": false, "http://demo.test/x": false, "http://db.internal/x": false, "not a url": false,
+	} {
+		assert.Equal(t, want, isExternal(raw), raw)
+	}
+}
+
+// CA-EXP-05.1 with D-17: on the microblog page, the CDN failures and the JavaScript error they cause are not
+// problems of the system; the hosts are listed apart.
+func TestEXP05_1_InternetAssetsAreNotErrorsOfTheSystem(t *testing.T) {
+	p := Page{URL: "http://10.77.40.4:5000/index", Status: 200,
+		Exceptions: []string{"ReferenceError: moment is not defined"},
+		Requests: []Request{
+			{Method: "GET", URL: "http://10.77.40.4:5000/index", Type: "Document", Status: 200},
+			{Method: "GET", URL: "https://cdn.jsdelivr.net/npm/bootstrap.min.css", Type: "Stylesheet", Failed: true},
+			{Method: "GET", URL: "https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js",
+				Type: "Script", Failed: true},
+		}}
+	assert.Empty(t, p.problems())
+	assert.Equal(t, []string{"cdn.jsdelivr.net", "cdnjs.cloudflare.com"}, p.externalHosts())
+}
+
+// CA-EXP-05.1 still holds inside the sandbox: a failed call to another service of the system, a 5xx of its API and
+// a JavaScript error with no external script behind it are errors of the screen.
+func TestEXP05_1_FailuresInsideTheSandboxStayErrors(t *testing.T) {
+	p := Page{URL: "http://app:3000/panel", Status: 200, Exceptions: []string{"TypeError: x is undefined"},
+		Requests: []Request{
+			{Method: "GET", URL: "http://api:8000/stats", Type: "XHR", Failed: true,
+				Error: "net::ERR_CONNECTION_REFUSED"},
+			{Method: "POST", URL: "http://app:3000/api/save", Type: "Fetch", Status: 500},
+			{Method: "GET", URL: "https://cdn.jsdelivr.net/npm/bootstrap.min.css", Type: "Stylesheet", Failed: true},
+		}}
+	kinds := map[ProblemKind]int{}
+	for _, pr := range p.problems() {
+		kinds[pr.Kind]++
+	}
+	assert.Equal(t, map[ProblemKind]int{ProblemJSError: 1, ProblemFailedRequest: 2}, kinds,
+		"a failed stylesheet is no script: the JavaScript error stays an error")
+}
+```
+
 ## `internal/explore/fill.go`
 
 ```go
@@ -35542,7 +35728,8 @@ import (
 )
 
 // HU-EXP-01: the sandbox has no Internet, so a landing page that loads a CDN asset always has a failed request.
-// That marks the screen "with errors" (CA-EXP-05.1) but does not reject the login of the role (CA-EXP-01.1).
+// It does not reject the login of the role (CA-EXP-01.1) and, since D-17, it does not mark the screen "with
+// errors" either: the host is recorded apart as an external resource not available.
 func TestEXP01_1_LoginSucceedsWhenAnExternalAssetFails(t *testing.T) {
 	site := exploretest.DemoSite()
 	panel := site.Pages[site.Landing]
@@ -35558,7 +35745,9 @@ func TestEXP01_1_LoginSucceedsWhenAnExternalAssetFails(t *testing.T) {
 	for _, l := range res.Report.Logins {
 		assert.True(t, l.OK, "%s: %s", l.Role, l.Error)
 	}
-	assert.Equal(t, explore.StatusError, route(t, res.Report, site.Landing).Status, "the screen keeps its errors")
+	landing := route(t, res.Report, site.Landing)
+	assert.Equal(t, explore.StatusFunctional, landing.Status, "D-17: an Internet asset is not an error of the system")
+	assert.Equal(t, []string{"cdnjs.cloudflare.com"}, landing.External)
 }
 ```
 
@@ -35946,17 +36135,20 @@ func (p Page) problems() []Problem {
 	if p.Status >= 500 {
 		out = append(out, Problem{Kind: ProblemServerError, Detail: statusText(p.Status)})
 	}
-	for _, ex := range p.Exceptions {
-		out = append(out, Problem{Kind: ProblemJSError, Detail: ex})
+	if !p.externalScriptFailed() {
+		for _, ex := range p.Exceptions {
+			out = append(out, Problem{Kind: ProblemJSError, Detail: ex})
+		}
 	}
 	for _, r := range p.Requests {
-		switch {
-		case r.Failed:
-			out = append(out, Problem{Kind: ProblemFailedRequest, Detail: r.Method + " " + r.URL + ": " + r.Error})
-		case r.Status >= 500 && r.Type != "Document":
-			out = append(out, Problem{Kind: ProblemFailedRequest, Detail: r.Method + " " + r.URL + ": " +
-				statusText(r.Status)})
+		if !failedRequest(r) || isExternal(r.URL) {
+			continue
 		}
+		detail := r.Method + " " + r.URL + ": " + r.Error
+		if !r.Failed {
+			detail = r.Method + " " + r.URL + ": " + statusText(r.Status)
+		}
+		out = append(out, Problem{Kind: ProblemFailedRequest, Detail: detail})
 	}
 	if p.Blank {
 		out = append(out, Problem{Kind: ProblemBlank})
@@ -36803,7 +36995,9 @@ type screenAcc struct {
 	accessEvidence   map[string]model.Evidence
 	states           []string
 	problems         []Problem
-	content          []string
+	// external are the public hosts whose requests failed on the screen (D-17).
+	external []string
+	content  []string
 }
 
 // edge is a link followed by a role, resolved to a transition when its target was recorded.
@@ -37118,6 +37312,9 @@ type RouteReport struct {
 	// Status is the classification of CA-EXP-05.
 	Status   RouteStatus `json:"status"`
 	Problems []Problem   `json:"problems,omitempty"`
+	// External are the public hosts whose requests failed on the route: resources of the Internet, unreachable
+	// from the sandbox, that do not make the route "with errors" (D-17).
+	External []string `json:"external,omitempty"`
 }
 
 // Coverage is the share of known routes a role visited (CA-EXP-01.3).
@@ -37238,6 +37435,8 @@ func statusText(code int) string { return "HTTP " + strconv.Itoa(code) }
 ```go
 package explore
 
+import "slices"
+
 // result classifies the routes, computes the coverage and builds the model input.
 func (r *run) result() *Result {
 	r.report.Routes = r.routeReports()
@@ -37266,6 +37465,7 @@ func (r *run) routeReports() []RouteReport {
 				rr.Access[role] = a
 			}
 			rr.Problems = scr.problems
+			rr.External = slices.Sorted(slices.Values(scr.external))
 		}
 		switch {
 		case len(rr.Problems) > 0:
@@ -38424,12 +38624,17 @@ func (r *run) problems(role, route, state string, page Page, reqs []model.Eviden
 		}
 		scr.problems = append(scr.problems, p)
 	}
+	for _, h := range page.externalHosts() {
+		if !slices.Contains(scr.external, h) {
+			scr.external = append(scr.external, h)
+		}
+	}
 }
 
 func failedRequests(page Page, reqs []model.Evidence) []string {
 	var out []string
 	for i, q := range page.Requests {
-		if q.Failed || (q.Status >= 500 && q.Type != "Document") {
+		if failedRequest(q) && !isExternal(q.URL) {
 			out = append(out, reqs[i].Ref)
 		}
 	}

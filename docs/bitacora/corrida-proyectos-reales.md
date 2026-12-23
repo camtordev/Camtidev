@@ -124,3 +124,44 @@ sin tags quedaron sin incidencias.
   sesión) y se usó 3.9; Docker Hub limita las descargas anónimas.
 
 Los cerebros de estas corridas están en `docs/cerebros/corridas/`.
+
+# Tercera corrida: D-17 (hosts externos aparte) con microblog y flasky (2026-12-23)
+
+El dueño resolvió BL-007 con la opción (1): las peticiones fallidas a hosts públicos de Internet no dejan una pantalla
+«con errores»; se registran en `external` de la ruta y en el cerebro (`external_unavailable`). Ver D-17.
+
+## Bug encontrado al repetir: IP fija de los simuladores (HU-EJE-09)
+
+La primera repetición de microblog falló con `Address already in use`: el contenedor de simuladores tiene una IP fija
+(`.2`) en la red cerrada y Docker reparte las demás IP de la misma subred; si la base de datos arranca antes, puede
+quedarse con la `.2`. Antes funcionaba por el orden de arranque. Ahora la red declara un `ip_range` en la mitad alta de
+la subred y la IP fija nunca se reparte. Prueba: `TestEJE09_SimulatorsAddressIsOutsideTheDynamicRange` (falla sin el
+arreglo).
+
+## microblog
+
+| | Antes de D-17 | Después |
+| --- | --- | --- |
+| Estados publicados | 1 | 12 |
+| Campos publicados | 0 | 13 |
+| Transiciones publicadas | 0 | 45 |
+| Rutas «con errores» | todas las exploradas | `/export_posts` (falla real dentro del sandbox) |
+| Hosts externos registrados | — | `cdn.jsdelivr.net`, `cdnjs.cloudflare.com`, `www.gravatar.com` |
+
+El cerebro ya responde con guía («Pulsa «Profile»», «Pulsa «Edit your profile»») y explica `/edit_profile` con sus
+campos, reglas (`about_me` máximo 140) y la guarda `login_required`.
+
+## flasky
+
+| | Antes de D-17 | Después |
+| --- | --- | --- |
+| Estados publicados | 0 (de 10) | 10 |
+| Campos publicados | 0 (de 16) | 16 |
+| Transiciones publicadas | 0 (de 68) | 68 |
+| Rutas «con errores» | 24 ocultas | ninguna |
+| Hosts externos registrados | — | `cdnjs.cloudflare.com`, `secure.gravatar.com` |
+
+El cerebro guía hasta «Change Password» y explica sus tres campos obligatorios. Los cerebros de `docs/cerebros/corridas/`
+de microblog y flasky son los de esta corrida.
+
+BL-008 (Django con `ALLOWED_HOSTS` fijo) sigue abierto.

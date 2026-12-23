@@ -60,4 +60,5 @@ servidor MCP de Python los leen. Ninguno contiene contraseñas, secretos ni ruta
 ## Problemas encontrados
 
 - `project.languages` queda vacío porque la colección `components` del modelo está vacía en todas las corridas.
-- El cerebro hereda los huecos del modelo publicado: con BL-007 (recursos de CDN) casi todo queda oculto.
+- El cerebro hereda los huecos del modelo publicado. BL-007 (recursos de CDN) quedó resuelto por D-17: los hosts externos
+  van en el atributo `external_unavailable` de cada pantalla.
