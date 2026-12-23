@@ -59,12 +59,15 @@ func WithEntryGateway(rc recipe.Recipe) recipe.Recipe {
 	return rc
 }
 
-// subnetOf gives each project its own /24 so two sandboxes at once do not collide.
-func subnetOf(project string) (subnet, simulatorsIP string) {
+// subnetOf gives each project its own /24 so two sandboxes at once do not collide. Docker hands out the addresses of
+// the other services from ipRange, the upper half, so the fixed address of the simulators, in the lower half, is
+// never taken first: before, a database that started earlier could get .2 and the simulators failed with "Address
+// already in use".
+func subnetOf(project string) (subnet, simulatorsIP, ipRange string) {
 	h := fnv.New32a()
 	_, _ = h.Write([]byte(project))
 	third := strconv.Itoa(int(h.Sum32() % 250))
-	return "10.77." + third + ".0/24", "10.77." + third + ".2"
+	return "10.77." + third + ".0/24", "10.77." + third + ".2", "10.77." + third + ".128/25"
 }
 
 func isolate(cf *composeFile, project, runID string, iso *Isolation) error {
@@ -74,14 +77,14 @@ func isolate(cf *composeFile, project, runID string, iso *Isolation) error {
 	}
 	published := entry.Ports
 	labels := map[string]string{RunLabel: runID}
-	subnet, simIP := subnetOf(project)
+	subnet, simIP, ipRange := subnetOf(project)
 	cf.Networks = map[string]composeNetwork{
 		NetworkSandbox: {Internal: true, Labels: labels},
 		NetworkEdge:    {Labels: labels},
 	}
 	if iso.Simulators != nil {
 		n := cf.Networks[NetworkSandbox]
-		n.IPAM = &ipam{Config: []map[string]string{{"subnet": subnet}}}
+		n.IPAM = &ipam{Config: []map[string]string{{"subnet": subnet, "ip_range": ipRange}}}
 		cf.Networks[NetworkSandbox] = n
 	}
 	for name, svc := range cf.Services {
