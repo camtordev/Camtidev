@@ -6,6 +6,7 @@ import (
 	"io"
 	"log/slog"
 	"os"
+	"path/filepath"
 	"time"
 
 	"github.com/camtordev/bunji/adapters"
@@ -18,6 +19,7 @@ import (
 	"github.com/camtordev/bunji/internal/analysis/stack"
 	"github.com/camtordev/bunji/internal/analysis/treesitter"
 
+	"github.com/camtordev/bunji/internal/brain"
 	"github.com/camtordev/bunji/internal/config"
 	"github.com/camtordev/bunji/internal/execution"
 	"github.com/camtordev/bunji/internal/explore"
@@ -68,6 +70,8 @@ type GenerateResult struct {
 	// Changes are the changes since the previous analysis of the repository, when the run compared them
 	// (HU-REG-04).
 	Changes *regen.Changes
+	// Brain is the path of the .bto brain of the published model, when the run wrote one.
+	Brain string
 }
 
 // GeneratorDeps are the dependencies of NewGenerator. Every nil field gets a production default
@@ -216,6 +220,7 @@ func (g *LocalGenerator) Generate(ctx context.Context, req GenerateRequest) (Gen
 	}
 	g.record(id)
 	res.Changes = readChanges(ws.Root())
+	res.Brain = brainPath(ws.Root())
 	return res, nil
 }
 
@@ -255,7 +260,8 @@ func (g *LocalGenerator) stages(req GenerateRequest, src ingest.Source, id inges
 				RouteFacts: routeFacts, Regen: true}),
 			modelStage{static: static, introspect: static, regen: true},
 			reviewStage{decisions: decisionsPath(req), lang: req.Config.Language, standalone: !req.KeepRunning,
-				regen: true})
+				regen: true},
+			brainStage{})
 	}
 	return stages, exec
 }
@@ -327,4 +333,13 @@ func (g *LocalGenerator) synthetic(cfg config.Config) *seed.Synthetic {
 		syn.Lang = cfg.Language
 	}
 	return &syn
+}
+
+// brainPath is the path of brain/brain.bto in the workspace, or empty when the run did not write it.
+func brainPath(workspace string) string {
+	p := filepath.Join(workspace, brainStageName, brain.FileName)
+	if _, err := os.Stat(p); err != nil {
+		return ""
+	}
+	return p
 }

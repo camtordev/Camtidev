@@ -9,7 +9,7 @@ import hashlib, json, re, struct, sys, unicodedata, zlib, collections
 MAGIC = b'BTO\x01'
 TAGS = (b'META', b'STRS', b'NODE', b'EDGE', b'INDX')
 KINDS = ('system', 'role', 'screen', 'field', 'rule', 'guard')
-RELS = ('has_role', 'has_screen', 'has_field', 'validated_by', 'protected_by', 'navigates_to', 'can_reach')
+RELS = ('has_role', 'has_screen', 'has_field', 'validated_by', 'protected_by', 'navigates_to', 'can_reach', 'access')
 
 def put(n, out):
     while n >= 0x80:
@@ -125,7 +125,7 @@ class Bto:
         while prev[n]: out.append(prev[n]); n = prev[n]['from']
         return out[::-1]
     def screen_id(self, route):
-        route = re.sub(r'\{[^}/]+\}', ':id', route)
+        route = '/'.join(':id' if p.startswith(':') or (p.startswith('{') and p.endswith('}')) else p for p in route.split('/'))
         ids = {n['id'] for n in self.nodes()}
         if 'screen:' + route not in ids: raise KeyError('screen not found: ' + route)
         return 'screen:' + route
@@ -142,9 +142,11 @@ class Bto:
     def explain(self, route):
         sid = self.screen_id(route); nodes = {n['id']: n for n in self.nodes()}; s = nodes[sid]; out = {
             'route': s['route'], 'aliases': s.get('aliases', []), 'title': s.get('title'), 'method': s.get('method'),
-            'explored_in_browser': s.get('explored'), 'source': s.get('source', []), 'guards': [], 'fields': [], 'goes_to': [], 'roles_that_reach_it': []}
+            'explored_in_browser': s.get('explored'), 'source': s.get('source', []), 'status': s.get('status'),
+            'untrusted_text_on_page': s.get('untrusted_text', []), 'guards': [], 'fields': [], 'goes_to': [], 'roles_that_reach_it': []}
         for e in self.edges():
             if e['to'] == sid and e['rel'] == 'can_reach': out['roles_that_reach_it'].append(e['from'][5:])
+            if e['to'] == sid and e['rel'] == 'access': out.setdefault('access', {})[e['from'][5:]] = e.get('result')
             if e['from'] != sid: continue
             if e['rel'] == 'protected_by': out['guards'].append(nodes[e['to']]['name'])
             elif e['rel'] == 'has_field':

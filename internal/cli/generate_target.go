@@ -29,12 +29,14 @@ type generateJSON struct {
 	Logs         string               `json:"logs,omitempty"`
 	// Changes are the changes since the previous analysis (HU-REG-04).
 	Changes *regen.Changes `json:"changes,omitempty"`
+	// Brain is the path of the .bto brain of the published model.
+	Brain string `json:"brain,omitempty"`
 }
 
 // generateReport describes the result of generate for --json.
 func generateReport(res GenerateResult, err error) generateJSON {
 	out := generateJSON{Status: statusOK, Key: res.Identity.Key, SHA: res.Identity.SHA,
-		Reproducible: res.Identity.Reproducible, Workspace: res.Workspace, Changes: res.Changes}
+		Reproducible: res.Identity.Reproducible, Workspace: res.Workspace, Changes: res.Changes, Brain: res.Brain}
 	if err == nil {
 		return out
 	}

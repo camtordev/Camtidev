@@ -12,6 +12,7 @@
     "sha": { "type": "string" },
     "reproducible": { "type": "boolean" },
     "workspace": { "type": "string" },
+    "brain": { "type": "string", "description": "Path of the .bto brain of the published model, when the run wrote one." },
     "error": { "type": "string" },
     "logs": { "type": "string" },
     "questions": { "type": "array", "items": { "$ref": "#/$defs/question" } },
