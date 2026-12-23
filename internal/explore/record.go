@@ -21,7 +21,9 @@ var destructiveName = regexp.MustCompile(`(?i)` + destructiveWords)
 
 // recorder turns what the browser saw into the entities and claims of the model.
 type recorder struct {
-	base        *url.URL
+	base *url.URL
+	// data are the path segments known to be data (datasegments.go).
+	data        dataValues
 	roles       map[string]string // role name -> role ID
 	screens     map[string]*screenAcc
 	states      map[string]model.State
@@ -133,7 +135,7 @@ func (r *recorder) elementsOf(state string, scr *screenAcc, elements []Element) 
 		if e.isControl() && e.Field != "" {
 			r.field(scr, state, id, e)
 		}
-		if t, ok := linkTarget(r.base, e.Href); ok && e.isLink() {
+		if t, ok := r.data.linkTarget(r.base, e.Href); ok && e.isLink() {
 			links = append(links, linkAction{action: act, target: t})
 		}
 		if e.isClickable() && !r.actions[act].Destructive {

@@ -75,6 +75,8 @@ type run struct {
 	formSeen  map[string]bool
 	formsDone int
 	seenEmail string
+	// data are the path segments known to be data (datasegments.go).
+	data dataValues
 	// loginPath is where the login form was found, for the relogin after a destructive action.
 	loginPath string
 	// destructive are the destructive actions found, run in their own phase (HU-EXP-04).
@@ -138,6 +140,8 @@ func newRun(c *Crawler, in Input, base *url.URL) *run {
 		}
 		r.known[pattern(p)] = &knownRoute{sample: p, declared: true}
 	}
+	r.data = newDataValues(r.roles, in.Routes)
+	r.rec.data = r.data
 	return r
 }
 

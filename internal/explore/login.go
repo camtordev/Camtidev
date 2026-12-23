@@ -31,7 +31,7 @@ func (r *run) login(ctx context.Context, tab Tab, role Role) (*item, error) {
 	}
 	if role.Name == AnonymousRole && role.Login == "" {
 		r.report.Logins = append(r.report.Logins, Login{Role: role.Name, OK: true, URL: r.rec.relative(page.URL)})
-		route := pattern(pathOf(page.URL))
+		route := r.data.pattern(pathOf(page.URL))
 		return &item{path: pathOf(page.URL), route: route, page: &page}, nil
 	}
 	rec := Login{Role: role.Name, Login: role.Login}
@@ -47,7 +47,7 @@ func (r *run) login(ctx context.Context, tab Tab, role Role) (*item, error) {
 		return nil, nil
 	}
 	r.loginPath = pathOf(page.URL)
-	loginRoute := pattern(pathOf(page.URL))
+	loginRoute := r.data.pattern(pathOf(page.URL))
 	r.rec.screen(loginRoute).public = true
 	loginItem := item{path: pathOf(page.URL), route: loginRoute, page: &page}
 	if _, err := r.visit(ctx, tab, role.Name, loginItem); err != nil {
@@ -124,7 +124,7 @@ func (r *run) submitLogin(ctx context.Context, tab Tab, role Role, form loginFor
 		return nil, nil
 	}
 	r.report.Logins = append(r.report.Logins, rec)
-	route := pattern(pathOf(landing.URL))
+	route := r.data.pattern(pathOf(landing.URL))
 	r.rec.edges = append(r.rec.edges, edge{role: role.Name, from: loginState, action: submit, route: route})
 	return &item{path: pathOf(landing.URL), route: route, via: submit, page: &landing}, nil
 }

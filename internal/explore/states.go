@@ -62,10 +62,10 @@ func (r *run) expand(ctx context.Context, tab Tab, role string, it item, state s
 // clicked records what a click did and reports whether the page changed. A click that ends on
 // another route is followed like a link; one that changes the structure is a new state.
 func (r *run) clicked(role, route, state string, page Page, c clickAction, after Page) ([]item, bool) {
-	if after.URL != "" && pattern(pathOf(after.URL)) != route {
+	if after.URL != "" && r.data.pattern(pathOf(after.URL)) != route {
 		reqs := r.rec.requests(role, c.action, after.Requests)
 		r.actionRequests(role, c.action, after, reqs)
-		t, ok := linkTarget(r.base, after.URL)
+		t, ok := r.data.linkTarget(r.base, after.URL)
 		if !ok {
 			return nil, true
 		}

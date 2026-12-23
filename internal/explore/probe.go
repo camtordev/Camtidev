@@ -156,7 +156,7 @@ func (r *run) probed(f form, kind probeKind, tier llm.Tier, before, after Page,
 // of that route, which becomes a known route to visit.
 func (r *run) probeState(f form, after Page, msgs []ProbeMessage) string {
 	route := f.route
-	if p := pattern(pathOf(after.URL)); after.URL != "" && p != "" {
+	if p := r.data.pattern(pathOf(after.URL)); after.URL != "" && p != "" {
 		route = p
 	}
 	if route != f.route || len(msgs) == 0 {

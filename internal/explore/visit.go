@@ -38,7 +38,7 @@ func (r *run) visit(ctx context.Context, tab Tab, role string, it item) ([]item,
 	}
 	reqs := r.rec.requests(role, actionKey, page.Requests)
 	main := r.mainEvidence(role, actionKey, page, reqs)
-	access := accessOf(it.route, page)
+	access := accessOf(r.data, it.route, page)
 	r.rec.access(role, it.route, access, main)
 	if access == AccessDenied {
 		return nil, nil
@@ -100,12 +100,12 @@ func (r *run) mainEvidence(role, actionKey string, page Page, reqs []model.Evide
 
 // accessOf decides whether the role reached route: 401, 403 and 404 deny it, as does a redirect to
 // another route, such as the login form.
-func accessOf(route string, p Page) Access {
+func accessOf(data dataValues, route string, p Page) Access {
 	switch p.Status {
 	case 401, 403, 404:
 		return AccessDenied
 	}
-	if p.URL != "" && pattern(pathOf(p.URL)) != route {
+	if p.URL != "" && data.pattern(pathOf(p.URL)) != route {
 		return AccessDenied
 	}
 	return AccessAllowed
