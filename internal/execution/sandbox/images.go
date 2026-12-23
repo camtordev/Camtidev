@@ -26,7 +26,9 @@ const (
 	imagePostgres = "postgres:17-alpine@sha256:266d3c257594e195b309ae9d1805e54c788f1d7b375f56bf6c367aac6c917e7b"
 	imageCaddy    = "caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d"
 	imageMailpit  = "axllent/mailpit:v1.27@sha256:e22dce5b36f93c77082e204a3942fb6b283b7896e057458400a4c88344c3df68"
-	imageMongo    = "mongo:7.0@sha256:2e7d41a1f44c2298ee549ab9be485f1e09fc80864b39d55b2a738d7bd8651208"
+	// imageMongo is 5.0, the widest compatibility: Mongoose 5 (driver 3.x) uses an opcode MongoDB 6 removed, so with
+	// 7.0 Mybrary connected but every query failed, and the 7.x driver of hackathon-starter needs 4.2 or later.
+	imageMongo = "mongo:5.0@sha256:41108d183e972dcbf98d09ed83f6cfc89a471a3f15d06f9d64a95e45d9db8dd2"
 )
 
 // GatewayImage is the reverse proxy of the gateway (HU-EJE-08) and GatewayPort the port it listens on.
