@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -73,9 +74,25 @@ func (c *Compose) Services(ctx context.Context) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	services := strings.Fields(out)
+	services := serviceNames(out)
 	slices.Sort(services)
 	return services, nil
+}
+
+// serviceName is a valid Compose service name.
+var serviceName = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9_.-]*$`)
+
+// serviceNames returns the service names of a docker compose output. The output joins stdout and stderr, and
+// Compose writes warnings to stderr ("time=... level=warning msg=\"...the attribute `version` is obsolete...\""),
+// so only the lines that are a whole service name count.
+func serviceNames(out string) []string {
+	var names []string
+	for _, line := range strings.Split(out, "\n") {
+		if name := strings.TrimSpace(line); serviceName.MatchString(name) {
+			names = append(names, name)
+		}
+	}
+	return names
 }
 
 // ErrExited reports a container of the project that stopped.
@@ -87,7 +104,7 @@ func (c *Compose) Exited(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	if stopped := strings.Fields(out); len(stopped) > 0 {
+	if stopped := serviceNames(out); len(stopped) > 0 {
 		return fmt.Errorf("%w: %s", ErrExited, strings.Join(stopped, ", "))
 	}
 	return nil
