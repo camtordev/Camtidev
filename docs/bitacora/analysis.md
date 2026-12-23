@@ -233,3 +233,15 @@ como «inalcanzable»: pendientes falsos y pantallas repetidas.
 - No cubre: `include(variable)`, prefijos con sintaxis de regex, `register_blueprint` en bucles, Flask-RESTful,
   Fastify, Koa, NestJS ni Next.js.
 - Pruebas U por framework (casos de microblog, flasky, bluelog, Mybrary y realworld), más una de la etapa completa.
+
+## Introspección de Django y Flask (HU-ANA-02, 2026-12-23)
+
+- `adapters/introspection/python.yaml`: comando que lista las rutas del framework en ejecución, incluidas las de las
+  librerías instaladas (`allauth`), que no están en el repositorio. Con `django-ecommerce` lista 51 rutas; el código solo
+  mostraba 11.
+- No son adaptadores completos a propósito: un framework con adaptador cuenta como cubierto por reglas y deja de leerse
+  con el LLM. `adapter.Introspections` los carga aparte y la CLI los suma solo a la etapa `introspect`.
+- Parser nuevo `json-routes` (`ParseJSONRoutes`): lee la línea que empieza por `BUNJI_ROUTES`, así no estorba lo que
+  la aplicación imprima al cargar. `Route.Guards` lleva los controles de acceso y sale como `route.middleware`.
+- Del administrador de Django solo se lista la portada, no sus páginas por modelo.
+- Rails y Express no tienen introspección todavía.

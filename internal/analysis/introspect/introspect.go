@@ -70,13 +70,15 @@ type Route struct {
 	Name       string   `json:"name,omitempty"`
 	Action     string   `json:"action"`
 	Middleware []string `json:"middleware,omitempty"`
+	// Guards are the login and permission checks of the route.
+	Guards []string `json:"guards,omitempty"`
 }
 
 // Parser reads the output of an introspection command.
 type Parser func(output string) ([]Route, error)
 
 // parsers are the known parsers by name.
-var parsers = map[string]Parser{"laravel-routes": ParseLaravelRoutes}
+var parsers = map[string]Parser{"laravel-routes": ParseLaravelRoutes, "json-routes": ParseJSONRoutes}
 
 // Introspector lists the routes of the running components.
 type Introspector struct {
@@ -185,6 +187,9 @@ func routeFacts(routes []Route, out Output) []analysis.Fact {
 		}
 		if len(r.Middleware) > 0 {
 			add("route.middlewares", strings.Join(r.Middleware, ","))
+		}
+		for _, g := range r.Guards {
+			add("route.middleware", g)
 		}
 	}
 	return facts

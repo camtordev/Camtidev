@@ -167,7 +167,13 @@ func NewGenerator(deps GeneratorDeps) *LocalGenerator {
 			return telemetry.NewLogger(w, telemetry.LoggerOptions{}).Handler()
 		}
 	}
-	return &LocalGenerator{deps: deps, adapters: rules.Adapters, covered: coveredFrameworks(rules.Adapters)}
+	listed, problems := adapter.Introspections(rules.Files)
+	for _, p := range problems {
+		deps.Logger.Warn("introspection not loaded", "file", p.File, "line", p.Line, "reason", p.Reason)
+	}
+	// An adapter goes after, so its introspection wins over the general one.
+	return &LocalGenerator{deps: deps, adapters: append(listed, rules.Adapters...),
+		covered: coveredFrameworks(rules.Adapters)}
 }
 
 // Generate identifies the source, opens the workspace of its key and runs the pipeline there. The

@@ -16,7 +16,7 @@ import (
 const FileName = "adapter.yaml"
 
 // skipDirs are folders of the rules file system that are not adapters.
-var skipDirs = map[string]bool{"stack": true}
+var skipDirs = map[string]bool{"stack": true, introspectionDir: true}
 
 // LoadError is an adapter that could not be loaded. The adapter is left out and the others load (CA-ANA-06.2).
 type LoadError struct {

@@ -8,8 +8,9 @@ import (
 	"io/fs"
 )
 
-//go:embed stack laravel spring react
+//go:embed stack introspection laravel spring react
 var files embed.FS
 
-// Files returns the embedded rules; the stack rules are in the stack folder.
+// Files returns the embedded rules; the stack rules are in the stack folder and the route listings of the
+// frameworks without an adapter in the introspection folder.
 func Files() fs.FS { return files }
