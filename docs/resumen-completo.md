@@ -5,6 +5,12 @@ Este documento junta en un solo lugar qué es Bunji, cómo está organizado el r
 planificó. No sustituye a la especificación (`docs/spec/`, fuente de verdad) ni al plan detallado
 (`docs/plan-de-implementacion.md`); los resume y los pone al día hasta el cierre de H9 en código.
 
+> **Novedades del 2026-12-23.** `bunji generate` escribe el cerebro del sistema en `<workspace>/brain/brain.bto`
+> (`internal/brain`, ver `docs/bitacora/brain.md`). Se probó con cinco proyectos de código abierto y se arreglaron cinco
+> bugs del producto (login por formulario, login con recursos de CDN, login enlazado desde una portada pública, únicos
+> de PostgreSQL en los datos sintéticos y avisos de Compose); detalle en `docs/bitacora/corrida-proyectos-reales.md`.
+> Nuevos bloqueos: BL-007 y BL-008.
+
 ---
 
 ## 1. Qué es Bunji
@@ -332,6 +338,8 @@ modelo y la réplica sirve el banner, el widget y un agente que responde "¿cóm
 | BL-004 | F-UNK es Ruby y falta `tree-sitter-ruby` (dependencia fuera del stack) | autorizar la dependencia, crear otro fixture, o dejar T-ANA-06.1 parcial |
 | BL-005 | La sesión no construye con Railpack: el proxy bloquea `pkg-containers.githubusercontent.com` y `mise.jdx.dev` | permitir esos hosts o correr I/A en máquina con red normal |
 | BL-006 | Pruebas E y H10 necesitan la API key del dueño | exportar la key y correr `go test -tags eval ./...` y H10 |
+| BL-007 | Los recursos de CDN fallan en el sandbox y la revisión oculta casi toda la app | el dueño decide: tratar los hosts externos aparte, simular CDN o mostrar a mano |
+| BL-008 | Django con `ALLOWED_HOSTS` fijo responde 400 al navegador de la exploración | el dueño decide: reescribir `Host` en el gateway, mapear `localhost` o configurarlo |
 | RP-09 | Umbrales de fidelidad, cobertura, costo y tiempo | medir en H10 |
 | RP-15…21 | Hallazgos de P1 | diseñar en sus historias |
 | RP-22 | Laravel y Spring sin validar de verdad | validar en H10 |

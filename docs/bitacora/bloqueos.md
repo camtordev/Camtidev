@@ -82,3 +82,35 @@ hizo mientras tanto.
 - **Qué está listo:** las pruebas E compilan (`go vet -tags eval`); H10 no tiene código nuevo pendiente fuera de las
   corridas.
 - **Para levantarlo:** el dueño corre `go test -tags eval ./...` y el flujo de H10 en su máquina con la key exportada.
+
+## BL-007 — Los recursos de CDN ocultan casi toda la app en la réplica
+
+- **Abierto:** 2026-12-23. **Historias afectadas:** HU-EXP-05 (CA-EXP-05.1) y HU-REV-01 (ocultar pantallas con errores).
+- **Descripción:** el sandbox no tiene Internet por diseño (HU-EJE-09). Una app que carga Bootstrap o moment.js desde un
+  CDN tiene en **cada** página peticiones fallidas y, a veces, errores de JavaScript derivados («moment is not
+  defined»). CA-EXP-05.1 marca esas pantallas «con errores» y la revisión las oculta. En microblog el modelo tenía 41
+  pantallas y 13 estados; el publicado quedó con 18 pantallas y 1 estado. En flasky, 10 estados y 16 campos pasaron a 0.
+- **Análisis:** el producto cumple la especificación; el resultado no es útil. Un recurso externo que falla por el
+  aislamiento no es un defecto de la app.
+- **Opciones:** (1) distinguir las peticiones a hosts externos (otro origen que el sistema) y registrarlas como
+  «recurso externo no disponible», sin marcar la pantalla con errores; (2) servir los recursos de CDN más comunes desde
+  un simulador; (3) dejarlo así y que el dev muestre las pantallas a mano en `review.yml`. (1) cambia la lectura de
+  CA-EXP-05.1, por eso lo decide el dueño.
+- **Mientras tanto:** sin cambios en el producto. El login ya no se rechaza por estos recursos (corregido en
+  HU-EXP-01, porque la especificación no lo pide).
+
+## BL-008 — Django con `ALLOWED_HOSTS` fijo rechaza al navegador de la exploración
+
+- **Abierto:** 2026-12-23. **Historia afectada:** HU-EXP-01 (CA-EXP-01.1).
+- **Descripción:** `mdn/django-locallibrary-tutorial` fija `ALLOWED_HOSTS = ['.railway.app', '.pythonanywhere.com',
+  '127.0.0.1']` en el código. El navegador llega a la app por la IP interna del contenedor y Django responde
+  `400 DisallowedHost` en todas las páginas; no hay formulario de login y no se explora nada. El chequeo de salud pasa
+  porque entra por el gateway con `Host: 127.0.0.1`.
+- **Análisis:** el agente de reparación no puede arreglarlo (solo cambia la receta, no el código). Muchos proyectos
+  Django en modo de desarrollo aceptan `localhost` y `127.0.0.1`.
+- **Opciones:** (1) que el navegador entre por el gateway y este reescriba `Host` a `127.0.0.1` o `localhost`;
+  (2) abrir la app con el nombre `localhost` mapeado a su IP (`--host-resolver-rules`); (3) un campo de configuración
+  para el host de la exploración. Las tres cambian cómo el navegador llega al sistema (HU-EJE-09 / HU-EXP), por eso
+  las decide el dueño.
+- **Mientras tanto:** sin cambios. La corrida termina sus 11 etapas con el cerebro solo de las rutas del código.
+

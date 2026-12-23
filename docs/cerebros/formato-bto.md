@@ -1,5 +1,10 @@
 # Formato `.bto` (borrador v1)
 
+> **2026-12-23:** `bunji generate` escribe el cerebro en Go (`internal/brain`) como etapa `brain`, en
+> `<workspace>/brain/brain.bto`, e imprime su ruta. Se añadió la relación `access` (rol → pantalla, con `result`
+> `allowed` o `denied`) y los atributos `status`, `linked` y `untrusted_text` de las pantallas. `bto.py` sigue siendo
+> el lector de referencia y lee la salida de Go. Ejemplos de corridas reales en `corridas/`.
+
 Contenedor binario de un cerebro de Bunji: el grafo del sistema, su índice de búsqueda y sus metadatos en **un archivo**, pensado
 para abrirlo sin base de datos ni parsear todo. Es una propuesta; no es parte de la especificación ni de un ADR. El nombre es del dueño
 del proyecto; aquí no se le asigna ningún significado. La implementación de referencia es `herramientas/bto.py` y cualquier otra debe
@@ -64,7 +69,7 @@ Todo entero va en little endian; `varint` es LEB128 sin signo.
 | `INDX` | Índice invertido: por palabra, su cadena y los nodos que la contienen en deltas. Las palabras van sin acentos, en minúscula, de 3 o más caracteres. |
 
 `kind`: `system, role, screen, field, rule, guard`. `rel`: `has_role, has_screen, has_field, validated_by, protected_by,
-navigates_to, can_reach`. Los índices de ambas listas son parte del formato; añadir valores exige subir la versión.
+navigates_to, can_reach, access`. Los índices de ambas listas son parte del formato; añadir valores exige subir la versión.
 
 ## Reglas de lectura
 

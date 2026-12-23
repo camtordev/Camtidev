@@ -67,3 +67,60 @@ Docker, porque el proxy de la sesión solo escucha en `127.0.0.1` y los contened
 - Repetir con un modelo real (H10, BL-006) y con usuarios de prueba definidos.
 - Un cuarto proyecto con login y datos (el «proyecto del dueño» que no tengo: usé F-DEMO).
 - Construir petclinic en una máquina con red normal.
+
+# Segunda corrida: el cerebro `.bto` con cinco proyectos de código abierto (2026-12-23)
+
+Objetivo: comprobar que `bunji generate` escribe el cerebro (`brain/brain.bto`) y que todo el recorrido funciona con
+proyectos reales. Igual que en la primera corrida, el LLM fue un puente local. Esta vez las extracciones y los
+formularios los respondió un **bot con patrones por framework** (Flask, Express, Django, WTForms), no un modelo: es más
+débil (por ejemplo, no lee rutas escritas en varias líneas). Las peticiones de reparación y de mapeo de columnas las
+respondí yo, una por una, leyendo el registro como lo haría un modelo.
+
+Cada proyecto llevó un usuario de prueba creado con un comando de `seed` en `config.yml`, como lo haría el dev
+(Passport-Login guarda los usuarios en memoria y se exploró como anónimo).
+
+| Proyecto | Pila | Etapas | Reparaciones del agente | Login | Cerebro |
+| --- | --- | --- | --- | --- | --- |
+| `WebDevSimplified/Nodejs-Passport-Login` | Express, EJS | 11/11 | Node 12 (bcrypt de 2019), Python 3.10 para node-gyp, comando de inicio y `SESSION_SECRET` | anónimo | 3 pantallas, 5 campos con reglas, guardas, permisos y guía `/login → /register` |
+| `miguelgrinberg/microblog` | Flask, PostgreSQL | 11/11 | Python 3.11 | ok (tras 2 arreglos) | 26 rutas; casi todo oculto por BL-007 |
+| `gothinkster/node-express-realworld-example-app` | Express, Prisma, PostgreSQL | 11/11 | `DATABASE_URL`, `prisma generate` en la construcción | API sin login | 4 rutas; datos sintéticos en 7 tablas (tras 1 arreglo) |
+| `miguelgrinberg/flasky` | Flask, SQLite | 11/11 | Python 3.9, instalación propia, `SERVER_NAME`, inicio con `flask deploy` | ok (tras 1 arreglo) | 43 rutas; casi todo oculto por BL-007 |
+| `mdn/django-locallibrary-tutorial` | Django, SQLite | 11/11 | ninguna | falla: BL-008 | 14 rutas del código, nada explorado |
+
+F-DEMO se volvió a generar con la caché: solo corrió la etapa nueva y su cerebro tiene guía, permisos por rol
+(`staff` denegado en `/admin/usuarios`), guardas, `server.js:105` y el texto de inyección marcado.
+
+## Bugs del producto encontrados y arreglados
+
+1. **El formulario de login no se encontraba (HU-EXP-01).** Chrome entrega los elementos en el orden del árbol de
+   accesibilidad, no del documento; en microblog el botón «Sign In» venía antes de los campos. Ahora se busca por
+   formulario, conservando el orden del documento cuando existe.
+2. **Un login correcto se tomaba como rechazado (HU-EXP-01).** Cualquier petición fallida de la página de destino lo
+   anulaba, y en el sandbox sin Internet todo recurso de CDN falla. La especificación no pide eso; ahora basta con que
+   la página responda y ya no pida contraseña.
+3. **Portada pública con el login en otra ruta (HU-EXP-01).** flasky muestra «Hello, Stranger!» en `/` y su formulario
+   está en `/auth/login`; Bunji solo probaba `/login`. Ahora sigue el enlace de login de la portada («Log In»,
+   «Iniciar sesión»…) y el re-login reutiliza esa ruta.
+4. **Campos únicos de PostgreSQL ignorados (HU-DAT-03).** Prisma declara los únicos como índices, no como
+   restricciones; los datos sintéticos repitieron un nombre de etiqueta y la corrida se detuvo. Ahora se leen los
+   índices únicos (`pg_index`).
+5. **Avisos de Compose leídos como servicios (HU-EJE-01).** El aviso de `version` obsoleto de flasky creó un archivo de
+   log por palabra, y `Exited` podía reportar esas palabras como contenedores detenidos.
+
+Cada arreglo tiene una prueba que falla sin él. La suite completa (`go test ./...`), `go vet` y `golangci-lint` con y
+sin tags quedaron sin incidencias.
+
+## Hallazgos que no arreglé
+
+- **BL-007:** con recursos de CDN, la revisión oculta casi toda la app (ver `bloqueos.md`).
+- **BL-008:** Django con `ALLOWED_HOSTS` fijo responde 400 al navegador (ver `bloqueos.md`).
+- **Mapeo de columnas de tablas internas:** la etapa de datos pregunta al LLM por las columnas de `_prisma_migrations`
+  aunque luego salta la tabla (ya tiene filas). Es una pregunta de más, no un error.
+- **`DATABASE_URL` solo si el proyecto la declara** en `.env.example`; realworld no la declara y necesitó la
+  reparación.
+- **Prefijos de rutas** (blueprints de Flask, `/api` de Express): siguen perdiéndose entre archivos.
+- **Entorno de la sesión, no del producto:** el proxy cambió de puerto al reiniciarse el contenedor y la construcción
+  quedó colgada hasta relanzar el reenviador; `mise` no pudo verificar Python 3.8 (403 de la API de GitHub de la
+  sesión) y se usó 3.9; Docker Hub limita las descargas anónimas.
+
+Los cerebros de estas corridas están en `docs/cerebros/corridas/`.

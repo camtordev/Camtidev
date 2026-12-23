@@ -1,5 +1,8 @@
 # Cerebros de sistemas analizados
 
+> Desde el 2026-12-23 `bunji generate` escribe el cerebro solo (`<workspace>/brain/brain.bto`). Los de `corridas/` salen
+> de corridas reales con cinco proyectos de código abierto y F-DEMO; ver `docs/bitacora/corrida-proyectos-reales.md`.
+
 Un «cerebro» es el modelo de un sistema analizado por Bunji, reunido por sistema en pocos archivos. Se generó el 2026-12-22 desde
 `review/published` de tres corridas (ver `docs/bitacora/corrida-proyectos-reales.md`). El LLM de esas corridas fue Claude respondiendo
 a mano: sirven para probar el formato, no como medida de calidad.

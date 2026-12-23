@@ -1,0 +1,6 @@
+[
+  {"id": "BRAIN-build", "tipo": "U", "resultado": "pasa", "duracion_ms": 0, "evidencia": "TestBrain_RouteVariantsShareOneScreen, FieldsCarryRulesAndMessages, NavigationGroupsLabelsWithLocators, AccessAndUnreachableRoutes, GuardsSourcesAndUntrustedText, NoCredentialReferences"},
+  {"id": "BRAIN-container", "tipo": "U", "resultado": "pasa", "duracion_ms": 0, "evidencia": "TestBrain_EncodeDecodeRoundTrip, SameGraphSameBytes, DecodeRejectsDamagedFiles, SearchIgnoresAccentsAndCase, PathFollowsTheRole"},
+  {"id": "BRAIN-stage", "tipo": "U", "resultado": "pasa", "duracion_ms": 140, "evidencia": "TestBrainStagePacksThePublishedModel, TestBrainProjectName (internal/cli)"},
+  {"id": "BRAIN-real", "tipo": "E-manual", "resultado": "pasa", "duracion_ms": 0, "evidencia": "6 corridas reales de bunji generate escribieron brain.bto (docs/cerebros/corridas/); LLM simulado, no medido (2026-12-23)"}
+]
