@@ -213,3 +213,18 @@ func (l *eventLog) since(m mark) ([]explore.Request, []string) {
 	})
 	return append(docs, rest...), slices.Clone(l.exceptions[m.exceptions:])
 }
+
+// lastCallStatus returns the status of the last XHR or fetch after m that the server answered, in arrival order:
+// the answer to a submission a script sends (Inertia, a single-page app), where no document loads.
+func (l *eventLog) lastCallStatus(m mark) int {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	for i := len(l.entries) - 1; i >= m.entries; i-- {
+		r := l.entries[i].req
+		if (r.Type == string(network.ResourceTypeXHR) || r.Type == string(network.ResourceTypeFetch)) &&
+			r.Status > 0 && !r.Failed {
+			return r.Status
+		}
+	}
+	return 0
+}

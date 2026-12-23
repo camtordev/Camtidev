@@ -59,9 +59,13 @@ const describeScript = `function () {
   if (control) {
     message = textOf(el.getAttribute('aria-errormessage')) || textOf(el.getAttribute('aria-describedby'));
     if (!message) {
+      // The message next to the field: an alert, or an element whose class names an error (.form-error of Inertia,
+      // .invalid-feedback of Bootstrap, .errorlist of Django), never a control, which may carry an error class too.
       const box = el.parentElement;
-      const near = box && box.querySelector('[role=alert], .error, .invalid-feedback, .field-error, .errors');
-      if (near && near !== el && shown(near)) message = near.textContent.trim().replace(/\s+/g, ' ');
+      const near = box && Array.from(box.querySelectorAll('[role=alert], [class*=error], [class*=invalid], .errors'))
+        .find((n) => n !== el && !['INPUT', 'SELECT', 'TEXTAREA', 'LABEL', 'BUTTON'].includes(n.tagName) &&
+          shown(n) && n.textContent.trim());
+      if (near) message = near.textContent.trim().replace(/\s+/g, ' ');
     }
   }
   return {

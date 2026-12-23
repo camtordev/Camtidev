@@ -211,6 +211,9 @@ func (t *tab) finish(ctx context.Context, m mark, p explore.Page) (explore.Page,
 	if p.Status == 0 {
 		p.Status = lastDocumentStatus(p.Requests)
 	}
+	if p.Status == 0 {
+		p.Status = t.log.lastCallStatus(m)
+	}
 	if err := snapshot(sctx, &p); err != nil {
 		return explore.Page{}, err
 	}
