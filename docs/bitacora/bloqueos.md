@@ -85,6 +85,8 @@ hizo mientras tanto.
 
 ## BL-007 — Los recursos de CDN ocultan casi toda la app en la réplica
 
+- **Resuelto (2026-12-23) por D-17:** el dueño eligió la opción (1). Ver la nota bajo CA-EXP-05.1 en la especificación.
+
 - **Abierto:** 2026-12-23. **Historias afectadas:** HU-EXP-05 (CA-EXP-05.1) y HU-REV-01 (ocultar pantallas con errores).
 - **Descripción:** el sandbox no tiene Internet por diseño (HU-EJE-09). Una app que carga Bootstrap o moment.js desde un
   CDN tiene en **cada** página peticiones fallidas y, a veces, errores de JavaScript derivados («moment is not

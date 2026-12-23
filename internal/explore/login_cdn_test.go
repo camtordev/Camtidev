@@ -11,7 +11,8 @@ import (
 )
 
 // HU-EXP-01: the sandbox has no Internet, so a landing page that loads a CDN asset always has a failed request.
-// That marks the screen "with errors" (CA-EXP-05.1) but does not reject the login of the role (CA-EXP-01.1).
+// It does not reject the login of the role (CA-EXP-01.1) and, since D-17, it does not mark the screen "with
+// errors" either: the host is recorded apart as an external resource not available.
 func TestEXP01_1_LoginSucceedsWhenAnExternalAssetFails(t *testing.T) {
 	site := exploretest.DemoSite()
 	panel := site.Pages[site.Landing]
@@ -27,5 +28,7 @@ func TestEXP01_1_LoginSucceedsWhenAnExternalAssetFails(t *testing.T) {
 	for _, l := range res.Report.Logins {
 		assert.True(t, l.OK, "%s: %s", l.Role, l.Error)
 	}
-	assert.Equal(t, explore.StatusError, route(t, res.Report, site.Landing).Status, "the screen keeps its errors")
+	landing := route(t, res.Report, site.Landing)
+	assert.Equal(t, explore.StatusFunctional, landing.Status, "D-17: an Internet asset is not an error of the system")
+	assert.Equal(t, []string{"cdnjs.cloudflare.com"}, landing.External)
 }

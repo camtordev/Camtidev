@@ -143,7 +143,7 @@ class Bto:
         sid = self.screen_id(route); nodes = {n['id']: n for n in self.nodes()}; s = nodes[sid]; out = {
             'route': s['route'], 'aliases': s.get('aliases', []), 'title': s.get('title'), 'method': s.get('method'),
             'explored_in_browser': s.get('explored'), 'source': s.get('source', []), 'status': s.get('status'),
-            'untrusted_text_on_page': s.get('untrusted_text', []), 'guards': [], 'fields': [], 'goes_to': [], 'roles_that_reach_it': []}
+            'untrusted_text_on_page': s.get('untrusted_text', []), 'external_unavailable': s.get('external_unavailable', []), 'guards': [], 'fields': [], 'goes_to': [], 'roles_that_reach_it': []}
         for e in self.edges():
             if e['to'] == sid and e['rel'] == 'can_reach': out['roles_that_reach_it'].append(e['from'][5:])
             if e['to'] == sid and e['rel'] == 'access': out.setdefault('access', {})[e['from'][5:]] = e.get('result')

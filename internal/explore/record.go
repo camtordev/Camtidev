@@ -44,7 +44,9 @@ type screenAcc struct {
 	accessEvidence   map[string]model.Evidence
 	states           []string
 	problems         []Problem
-	content          []string
+	// external are the public hosts whose requests failed on the screen (D-17).
+	external []string
+	content  []string
 }
 
 // edge is a link followed by a role, resolved to a transition when its target was recorded.

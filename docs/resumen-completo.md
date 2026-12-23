@@ -338,7 +338,7 @@ modelo y la réplica sirve el banner, el widget y un agente que responde "¿cóm
 | BL-004 | F-UNK es Ruby y falta `tree-sitter-ruby` (dependencia fuera del stack) | autorizar la dependencia, crear otro fixture, o dejar T-ANA-06.1 parcial |
 | BL-005 | La sesión no construye con Railpack: el proxy bloquea `pkg-containers.githubusercontent.com` y `mise.jdx.dev` | permitir esos hosts o correr I/A en máquina con red normal |
 | BL-006 | Pruebas E y H10 necesitan la API key del dueño | exportar la key y correr `go test -tags eval ./...` y H10 |
-| BL-007 | Los recursos de CDN fallan en el sandbox y la revisión oculta casi toda la app | el dueño decide: tratar los hosts externos aparte, simular CDN o mostrar a mano |
+| BL-007 | Los recursos de CDN fallan en el sandbox y la revisión oculta casi toda la app | **resuelto por D-17**: los hosts externos se registran aparte |
 | BL-008 | Django con `ALLOWED_HOSTS` fijo responde 400 al navegador de la exploración | el dueño decide: reescribir `Host` en el gateway, mapear `localhost` o configurarlo |
 | RP-09 | Umbrales de fidelidad, cobertura, costo y tiempo | medir en H10 |
 | RP-15…21 | Hallazgos de P1 | diseñar en sus historias |

@@ -1,5 +1,7 @@
 package explore
 
+import "slices"
+
 // result classifies the routes, computes the coverage and builds the model input.
 func (r *run) result() *Result {
 	r.report.Routes = r.routeReports()
@@ -28,6 +30,7 @@ func (r *run) routeReports() []RouteReport {
 				rr.Access[role] = a
 			}
 			rr.Problems = scr.problems
+			rr.External = slices.Sorted(slices.Values(scr.external))
 		}
 		switch {
 		case len(rr.Problems) > 0:

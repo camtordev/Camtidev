@@ -191,17 +191,20 @@ func (p Page) problems() []Problem {
 	if p.Status >= 500 {
 		out = append(out, Problem{Kind: ProblemServerError, Detail: statusText(p.Status)})
 	}
-	for _, ex := range p.Exceptions {
-		out = append(out, Problem{Kind: ProblemJSError, Detail: ex})
+	if !p.externalScriptFailed() {
+		for _, ex := range p.Exceptions {
+			out = append(out, Problem{Kind: ProblemJSError, Detail: ex})
+		}
 	}
 	for _, r := range p.Requests {
-		switch {
-		case r.Failed:
-			out = append(out, Problem{Kind: ProblemFailedRequest, Detail: r.Method + " " + r.URL + ": " + r.Error})
-		case r.Status >= 500 && r.Type != "Document":
-			out = append(out, Problem{Kind: ProblemFailedRequest, Detail: r.Method + " " + r.URL + ": " +
-				statusText(r.Status)})
+		if !failedRequest(r) || isExternal(r.URL) {
+			continue
 		}
+		detail := r.Method + " " + r.URL + ": " + r.Error
+		if !r.Failed {
+			detail = r.Method + " " + r.URL + ": " + statusText(r.Status)
+		}
+		out = append(out, Problem{Kind: ProblemFailedRequest, Detail: detail})
 	}
 	if p.Blank {
 		out = append(out, Problem{Kind: ProblemBlank})

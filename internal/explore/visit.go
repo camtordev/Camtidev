@@ -126,12 +126,17 @@ func (r *run) problems(role, route, state string, page Page, reqs []model.Eviden
 		}
 		scr.problems = append(scr.problems, p)
 	}
+	for _, h := range page.externalHosts() {
+		if !slices.Contains(scr.external, h) {
+			scr.external = append(scr.external, h)
+		}
+	}
 }
 
 func failedRequests(page Page, reqs []model.Evidence) []string {
 	var out []string
 	for i, q := range page.Requests {
-		if q.Failed || (q.Status >= 500 && q.Type != "Document") {
+		if failedRequest(q) && !isExternal(q.URL) {
 			out = append(out, reqs[i].Ref)
 		}
 	}

@@ -63,7 +63,7 @@ func crmInput() Input {
 		Model:   crm(),
 		Project: Project{Name: "crm", Commit: "abc123", AnalysisKey: "k1", Languages: []string{"javascript"}},
 		Routes: []RouteAccess{
-			{Route: "/clientes", Status: "functional", Linked: true,
+			{Route: "/clientes", Status: "functional", Linked: true, External: []string{"cdn.jsdelivr.net"},
 				Access: map[string]string{"admin": "allowed", "staff": "allowed"}},
 			{Route: "/admin", Status: "unreachable", Access: map[string]string{"admin": "denied", "staff": "denied"}},
 		},

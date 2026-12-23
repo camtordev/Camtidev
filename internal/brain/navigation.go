@@ -100,6 +100,9 @@ func (b *builder) access(routes []RouteAccess) {
 		id := ScreenID(r.Route)
 		acc := b.acc(id)
 		acc.routes = addUnique(acc.routes, r.Route)
+		for _, h := range r.External {
+			acc.external = addUnique(acc.external, h)
+		}
 		if acc.status == "" || r.Status != "unreachable" {
 			acc.status, acc.linked = r.Status, acc.linked || r.Linked
 		}

@@ -79,6 +79,11 @@ Como dev, quiero que las acciones destructivas se ejecuten sin romper la explora
 Como dev, quiero que se detecten las pantallas y acciones con fallos técnicos, para no mostrarlas como funcionales (RF15).
 
 - **CA-EXP-05.1** Dado una respuesta 5xx, un error de JavaScript no capturado, una petición fallida, una pantalla en blanco o una carga que excede el tiempo límite, cuando ocurre, entonces la pantalla o acción queda "con errores" con su evidencia.
+  > **D-17 (2026-12-23), lectura de CA-EXP-05.1:** «una petición fallida» es una petición a un servicio del sistema. Las
+  > peticiones a hosts públicos de Internet (un nombre con punto que no es local, o una IP pública) fallan siempre en
+  > el sandbox sin salida (HU-EJE-09) y se registran aparte, en el campo `external` de la ruta, sin dejarla «con
+  > errores». Un error de JavaScript no capturado cuenta como consecuencia de esas fallas solo si un script de un host
+  > público falló en la página; si no, sigue siendo un error.
 - **CA-EXP-05.2** Dado una ruta declarada pero no alcanzable desde la interfaz, cuando termina la exploración, entonces queda "inaccesible".
 - **CA-EXP-05.3** Dado el resto, cuando termina, entonces queda "funcional".
 

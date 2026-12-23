@@ -85,7 +85,7 @@ func brainInput(m *model.Model, id ingest.Identity, rep explore.Report) brain.In
 			access[role] = string(a)
 		}
 		in.Routes = append(in.Routes, brain.RouteAccess{Route: r.Route, Status: string(r.Status), Linked: r.Linked,
-			Access: access})
+			Access: access, External: r.External})
 	}
 	for _, c := range rep.Coverage {
 		in.Coverage = append(in.Coverage, brain.Coverage{Role: c.Role, Known: c.Known, Reached: c.Reached,

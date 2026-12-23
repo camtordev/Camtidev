@@ -26,10 +26,10 @@ type builder struct {
 
 // screenAcc gathers the screens of the model that share one node.
 type screenAcc struct {
-	routes, methods, titles, sources, origins, untrusted []string
-	explored                                             bool
-	status                                               string
-	linked                                               bool
+	routes, methods, titles, sources, origins, untrusted, external []string
+	explored                                                       bool
+	status                                                         string
+	linked                                                         bool
 }
 
 // Build returns the brain of the published model in, with the access of the exploration when present.
@@ -197,6 +197,7 @@ func (b *builder) flushScreens() {
 		setList(attrs, "source", sorted(a.sources))
 		setList(attrs, "origins", sorted(a.origins))
 		setList(attrs, "untrusted_text", a.untrusted)
+		setList(attrs, "external_unavailable", sorted(a.external))
 		if a.status != "" {
 			attrs["status"], attrs["linked"] = a.status, a.linked
 		}

@@ -94,6 +94,8 @@ type RouteAccess struct {
 	Linked bool
 	// Access maps a role name to "allowed" or "denied".
 	Access map[string]string
+	// External are the public hosts whose resources were not available from the sandbox (D-17).
+	External []string
 }
 
 // Coverage is the share of known routes a role reached.

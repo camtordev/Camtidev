@@ -84,6 +84,9 @@ type RouteReport struct {
 	// Status is the classification of CA-EXP-05.
 	Status   RouteStatus `json:"status"`
 	Problems []Problem   `json:"problems,omitempty"`
+	// External are the public hosts whose requests failed on the route: resources of the Internet, unreachable
+	// from the sandbox, that do not make the route "with errors" (D-17).
+	External []string `json:"external,omitempty"`
 }
 
 // Coverage is the share of known routes a role visited (CA-EXP-01.3).
