@@ -185,3 +185,20 @@ réplica, y esas URL vuelven a pasar por el gateway.
 El cerebro guía hasta «Create author» y explica su formulario (nombre y apellido obligatorios, máximo 100).
 
 Con D-17 y D-18, los cinco proyectos de código abierto completan las 11 etapas con su cerebro.
+
+# Quinta corrida: comprobación de D-18 sin regresiones (2026-12-23)
+
+D-18 cambia cómo llega el navegador a cualquier sistema en un sandbox cerrado, así que se repitieron desde cero
+(`--force`) los otros cinco proyectos, con las mismas respuestas de reparación de las corridas anteriores.
+
+| Proyecto | Estado | Resultado frente a la corrida anterior |
+| --- | --- | --- |
+| Nodejs-Passport-Login | ok, 11/11 | mismo cerebro, byte a byte |
+| microblog | ok, 11/11 | mismo cerebro; 12 estados y 45 transiciones publicados |
+| realworld | ok, 11/11 | mismo cerebro; datos sintéticos en 7 tablas |
+| flasky | ok, 11/11 | mismo cerebro; 10 estados y 68 transiciones publicados |
+| F-DEMO | ok, 11/11 | mismo cerebro; 2 roles, 12 estados, inyección registrada como dato |
+
+Los cinco cerebros reconstruidos son idénticos a los guardados en `docs/cerebros/corridas/`: D-18 no cambió nada en
+ellos y el recorrido completo es reproducible. Con django-locallibrary (cuarta corrida), los seis proyectos completan
+las 11 etapas con D-17 y D-18.
