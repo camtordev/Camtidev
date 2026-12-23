@@ -2,7 +2,11 @@ package synth
 
 import "fmt"
 
-type queries struct{ columns, fks, uniques, checks string }
+type queries struct {
+	columns, fks, uniques, checks string
+	// checksOf turns the output of checks into rows "table<TAB>clause" when the engine cannot list them; may be nil.
+	checksOf func(out string) string
+}
 
 func queriesFor(engine, db string) (queries, error) {
 	switch engine {
@@ -10,12 +14,14 @@ func queriesFor(engine, db string) (queries, error) {
 		return mysqlQueries(db), nil
 	case EnginePostgres:
 		return postgresQueries(), nil
+	case EngineSQLite:
+		return sqliteQueries(), nil
 	default:
 		return queries{}, fmt.Errorf("synth: engine %q is not supported", engine)
 	}
 }
 
-// Every query returns the same columns for both engines, so one parser serves them.
+// Every query returns the same columns for every engine, so one parser serves them.
 func mysqlQueries(db string) queries {
 	return queries{
 		columns: "SELECT table_name, column_name, data_type, is_nullable, IF(column_key='PRI','PRI',''), " +

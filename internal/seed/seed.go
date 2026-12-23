@@ -112,9 +112,18 @@ type Report struct {
 	Users     []UserRecord         `json:"users"`
 	// Synthetic is what was generated for the empty tables; nil when the generator did not run.
 	Synthetic *synth.Report `json:"synthetic,omitempty"`
+	// SQLite is the file of the web component that got the synthetic data when there is no database service.
+	SQLite *SQLiteFile `json:"sqlite,omitempty"`
 	// Schema is the schema of the sandbox database after the migrations; nil when it could not be read.
 	Schema   *Schema  `json:"-"`
 	Warnings []string `json:"warnings,omitempty"`
+}
+
+// SQLiteFile is the SQLite database found in the web component, the client that opened it and why it was chosen.
+type SQLiteFile struct {
+	File   string `json:"file"`
+	Client string `json:"client"`
+	Why    string `json:"why"`
 }
 
 // Seeder prepares the data of the sandbox.

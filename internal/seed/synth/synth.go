@@ -39,8 +39,35 @@ type Config struct {
 type TableReport struct {
 	Name string `json:"name"`
 	Rows int    `json:"rows"`
-	// Skipped is true when the table already had rows (the seeders of the project came first).
-	Skipped bool `json:"skipped,omitempty"`
+	// Skipped is true when the table already had rows (the seeders of the project came first) or when it is
+	// bookkeeping of a framework; Reason says which.
+	Skipped bool   `json:"skipped,omitempty"`
+	Reason  string `json:"reason,omitempty"`
+}
+
+// Reasons of a skipped table.
+const (
+	ReasonHasRows   = "has rows"
+	ReasonFramework = "framework table"
+)
+
+// frameworkTables are bookkeeping of frameworks, never data of the application: fake rows there would break the
+// next migration (migration history), or reach the application as sessions, cache entries or queued jobs. A name
+// that an application could also use needs the column that marks the framework's table (Laravel's payload).
+var frameworkTables = map[string]string{
+	"django_migrations": "", "django_session": "", "alembic_version": "", "schema_migrations": "",
+	"ar_internal_metadata": "", "flyway_schema_history": "", "knex_migrations": "", "knex_migrations_lock": "",
+	"failed_jobs": "", "job_batches": "", "cache_locks": "", "migrations": "migration", "jobs": "payload",
+	"sessions": "payload", "cache": "expiration",
+}
+
+func isFrameworkTable(t *Table) bool {
+	marker, ok := frameworkTables[t.Name]
+	if !ok {
+		return false
+	}
+	_, has := t.Column(marker)
+	return marker == "" || has
 }
 
 // Report is the result of Run.
@@ -102,12 +129,16 @@ func (r *run) rowsFor(name string) int {
 
 func (r *run) table(ctx context.Context, name string) error {
 	t, _ := r.schema.Table(name)
+	if isFrameworkTable(t) {
+		r.rep.Tables = append(r.rep.Tables, TableReport{Name: name, Skipped: true, Reason: ReasonFramework})
+		return r.loadKeys(ctx, t)
+	}
 	out, err := r.cfg.Runner.Query(ctx, "SELECT count(*) FROM "+r.d.ident(name))
 	if err != nil {
 		return fmt.Errorf("synth: count %s: %w", name, err)
 	}
 	if strings.TrimSpace(out) != "0" {
-		r.rep.Tables = append(r.rep.Tables, TableReport{Name: name, Skipped: true})
+		r.rep.Tables = append(r.rep.Tables, TableReport{Name: name, Skipped: true, Reason: ReasonHasRows})
 		return r.loadKeys(ctx, t)
 	}
 	gen, err := r.generate(t, r.rowsFor(name))

@@ -42,7 +42,29 @@ func parseSchema(columns, fks, uniques, checks string) Schema {
 			applyCheck(table(strings.Trim(f[0], `"`)), strings.Join(f[1:], " "))
 		}
 	}
+	resolveRefs(&s)
 	return s
+}
+
+// resolveRefs completes the foreign keys that name only the parent table (SQLite: REFERENCES parent), which point
+// to its primary key, and follows the ones left on a renamed table: Django before 2.1.5 on SQLite 3.26 or later
+// leaves keys on "<table>__old", a table that no longer exists, while the application keeps using <table>.
+func resolveRefs(s *Schema) {
+	for ti := range s.Tables {
+		for fi := range s.Tables[ti].FKs {
+			fk := &s.Tables[ti].FKs[fi]
+			if base, renamed := strings.CutSuffix(fk.RefTable, "__old"); renamed {
+				if _, gone := s.Table(fk.RefTable); !gone {
+					if _, ok := s.Table(base); ok {
+						fk.RefTable = base
+					}
+				}
+			}
+			if p, ok := s.Table(fk.RefTable); ok && fk.RefColumn == "" && len(p.PK) == 1 {
+				fk.RefColumn = p.PK[0]
+			}
+		}
+	}
 }
 
 func parseUniques(rs [][]string, table func(string) *Table) {

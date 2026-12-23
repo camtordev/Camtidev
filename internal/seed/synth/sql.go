@@ -27,10 +27,7 @@ func (d dialect) literal(v any) string {
 		}
 		return "'" + s + "'"
 	case bool:
-		if x {
-			return "TRUE"
-		}
-		return "FALSE"
+		return d.boolean(x)
 	case int:
 		return strconv.Itoa(x)
 	case int64:
@@ -39,6 +36,20 @@ func (d dialect) literal(v any) string {
 		return strconv.FormatFloat(x, 'f', 2, 64)
 	default:
 		return d.literal(fmt.Sprint(x))
+	}
+}
+
+// boolean renders TRUE and FALSE; SQLite before 3.23 has no such keywords, so it gets 1 and 0.
+func (d dialect) boolean(b bool) string {
+	switch {
+	case d.engine == EngineSQLite && b:
+		return "1"
+	case d.engine == EngineSQLite:
+		return "0"
+	case b:
+		return "TRUE"
+	default:
+		return "FALSE"
 	}
 }
 

@@ -38,5 +38,29 @@
     "resultado": "pasa",
     "duracion_ms": 0,
     "evidencia": "25 filas por tabla; I con PostgreSQL real escrita"
+  },
+  {
+    "id": "T-DAT-03.1",
+    "ca": "03.1",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 40,
+    "evidencia": "SQLite real en proceso (modernc): esquema desde sqlite_master y PRAGMA (PK, rowid, varchar(n), únicos simples y compuestos, FK implícita, checks IN y >=); 25 filas por tabla con FKs aplicadas y PRAGMA foreign_key_check vacío; django_migrations y alembic_version intactas (TestDAT03_1_SQLite*)"
+  },
+  {
+    "id": "T-DAT-03.1",
+    "ca": "03.1",
+    "tipo": "I",
+    "resultado": "pasa",
+    "duracion_ms": 6400,
+    "evidencia": "TestDAT03_RealSQLiteInTheAppContainerGetsValidRows: contenedor python:3.12-alpine sin servicio de base; archivo por DATABASE_URL y por búsqueda, abierto con python3; 25 filas por tabla, foreign_key_check vacío, username y name únicos, views >= 0"
+  },
+  {
+    "id": "T-DAT-03.3",
+    "ca": "03.3",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 60,
+    "evidencia": "SQLite: misma semilla, volcados idénticos (TestDAT03_3_SQLiteSameSeedSameRows)"
   }
 ]
