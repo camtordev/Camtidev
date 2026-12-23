@@ -48,6 +48,12 @@ func (o *Orchestrator) runStage(ctx context.Context, t *tracker, i int, s Stage)
 		if err := o.reviveSkipped(ctx, t); err != nil {
 			return err
 		}
+		// A revival may rewrite what it produced (the execution writes system.json with the new port): the stage
+		// reads, and records, the artifacts as they are now.
+		if inputs, err = o.ws.resolveInputs(ctx, s.Inputs()); err != nil {
+			err = fmt.Errorf("stage %q not started: %w", s.Name(), err)
+			return errors.Join(err, t.failed(i, err))
+		}
 	}
 	if err := t.started(i); err != nil {
 		return err
@@ -128,6 +134,9 @@ func (o *Orchestrator) reviveSkipped(ctx context.Context, t *tracker) error {
 		s := o.stages[i]
 		env := StageEnv{Dir: o.ws.StageDir(s.Name()), Logger: o.logger.With("stage", s.Name()), Workspace: o.ws}
 		err := s.(Reviver).Revive(ctx, env)
+		if err == nil {
+			err = o.ws.refreshOutputs(ctx, s)
+		}
 		if err == nil {
 			continue
 		}

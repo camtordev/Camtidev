@@ -109,6 +109,20 @@ func (w Workspace) isComplete(ctx context.Context, s Stage, inputs []ArtifactRec
 	return err == nil && slices.Equal(m.Outputs, outputs)
 }
 
+// refreshOutputs records in the manifest of a revived stage the outputs as they are now: a revival may rewrite
+// one, such as system.json with the port of the new system, and the stages after it must read it, not fail with
+// "content absent or changed". Its inputs did not change, so the stage itself stays reusable.
+func (w Workspace) refreshOutputs(ctx context.Context, s Stage) error {
+	m, err := w.ReadManifest(ctx, s.Name())
+	if err != nil {
+		return err
+	}
+	if m.Outputs, err = w.hashOutputs(ctx, s.Outputs()); err != nil {
+		return err
+	}
+	return w.writeManifest(m)
+}
+
 func (w Workspace) writeManifest(m Manifest) error {
 	return writeJSONAtomic(w.manifestPath(m.Stage), m)
 }
