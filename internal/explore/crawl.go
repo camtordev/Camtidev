@@ -75,6 +75,8 @@ type run struct {
 	formSeen  map[string]bool
 	formsDone int
 	seenEmail string
+	// loginPath is where the login form was found, for the relogin after a destructive action.
+	loginPath string
 	// destructive are the destructive actions found, run in their own phase (HU-EXP-04).
 	destructive  []destructive
 	destructSeen map[string]bool

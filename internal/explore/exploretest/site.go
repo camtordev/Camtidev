@@ -57,8 +57,10 @@ type Site struct {
 	Base      string
 	LoginPath string
 	Landing   string
-	Users     map[string]User
-	Pages     map[string]SitePage
+	// Home, when set, is the public page "/" shows before a login instead of the login form.
+	Home  string
+	Users map[string]User
+	Pages map[string]SitePage
 
 	mu          sync.Mutex
 	visits      map[string]int
@@ -194,9 +196,12 @@ func (s *Site) serve(role, path string, first *explore.Request) explore.Page {
 	s.visits[path]++
 	s.mu.Unlock()
 	if path == "/" || path == "" {
-		if role == "" {
+		switch {
+		case role == "" && s.Home != "":
+			path = s.Home
+		case role == "":
 			path = s.LoginPath
-		} else {
+		default:
 			path = s.Landing
 		}
 	}

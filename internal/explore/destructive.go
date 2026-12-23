@@ -207,7 +207,10 @@ func (r *run) relogin(ctx context.Context, tab Tab, roleName string) (bool, erro
 	if i < 0 || r.roles[i].Login == "" {
 		return true, nil
 	}
-	loginPath := r.in.LoginPath
+	loginPath := r.loginPath // where the first login found the form
+	if loginPath == "" {
+		loginPath = r.in.LoginPath
+	}
 	if loginPath == "" {
 		loginPath = DefaultLoginPath
 	}

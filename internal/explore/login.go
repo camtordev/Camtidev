@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -35,12 +36,8 @@ func (r *run) login(ctx context.Context, tab Tab, role Role) (*item, error) {
 	}
 	rec := Login{Role: role.Name, Login: role.Login}
 	if !page.hasPassword() {
-		loginPath := r.in.LoginPath
-		if loginPath == "" {
-			loginPath = DefaultLoginPath
-		}
-		if page, err = tab.Visit(ctx, r.base.String()+loginPath); err != nil {
-			return nil, fmt.Errorf("%w: visit login page: %w", ErrBrowser, err)
+		if page, err = r.loginPage(ctx, tab, page); err != nil {
+			return nil, err
 		}
 	}
 	form, ok := findLoginForm(page.Elements)
@@ -49,6 +46,7 @@ func (r *run) login(ctx context.Context, tab Tab, role Role) (*item, error) {
 		r.report.Logins = append(r.report.Logins, rec)
 		return nil, nil
 	}
+	r.loginPath = pathOf(page.URL)
 	loginRoute := pattern(pathOf(page.URL))
 	r.rec.screen(loginRoute).public = true
 	loginItem := item{path: pathOf(page.URL), route: loginRoute, page: &page}
@@ -56,6 +54,49 @@ func (r *run) login(ctx context.Context, tab Tab, role Role) (*item, error) {
 		return nil, err
 	}
 	return r.submitLogin(ctx, tab, role, form, loginRoute, rec)
+}
+
+// loginPage finds the login form when the start page has none: the configured login path, then the login link
+// of the start page (a public home page such as flasky's "Hello, Stranger!" links to /auth/login), then the
+// default login path.
+func (r *run) loginPage(ctx context.Context, tab Tab, start Page) (Page, error) {
+	var tries []string
+	if r.in.LoginPath != "" {
+		tries = append(tries, r.base.String()+r.in.LoginPath)
+	}
+	if link := r.loginLink(start.Elements); link != "" {
+		tries = append(tries, link)
+	}
+	tries = append(tries, r.base.String()+DefaultLoginPath)
+	page := start
+	for _, u := range tries {
+		var err error
+		if page, err = tab.Visit(ctx, u); err != nil {
+			return page, fmt.Errorf("%w: visit login page: %w", ErrBrowser, err)
+		}
+		if page.hasPassword() {
+			return page, nil
+		}
+	}
+	return page, nil
+}
+
+// loginWords name a link to the login page, in its text or its address.
+var loginWords = regexp.MustCompile(
+	`(?i)\b(log ?in|sign ?in|iniciar sesi[oó]n|entrar|ingresar|acceder)\b|login|signin|sign_in|sign-in`)
+
+// loginLink returns the address of the first link of the system whose text or address names the login page.
+func (r *run) loginLink(elements []Element) string {
+	for _, e := range elements {
+		if e.Role != "link" || e.Href == "" || !loginWords.MatchString(e.Name+" "+e.Href) {
+			continue
+		}
+		u, err := r.base.Parse(e.Href)
+		if err == nil && u.Host == r.base.Host {
+			return u.String()
+		}
+	}
+	return ""
 }
 
 // submitLogin fills the form with the credentials, submits it and records the transition from the
