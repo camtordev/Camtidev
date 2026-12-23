@@ -81,6 +81,9 @@ func (r *run) probeClaims(f form, kind probeKind, msgs []ProbeMessage, expect ma
 	screen := r.rec.screen(f.route).id
 	for _, m := range msgs {
 		rp, ok := expect[m.Field]
+		if ok && rp.kind == model.RuleMaxLength && rp.param == "" {
+			rp.param, ok = lengthLimitIn(m.Text)
+		}
 		if !ok {
 			continue
 		}

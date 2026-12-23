@@ -1,6 +1,7 @@
 package explore
 
 import (
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -20,6 +21,8 @@ const (
 
 var probeKinds = []probeKind{probeEmpty, probeInvalid, probeBoundary, probeValid}
 
+var numberInText = regexp.MustCompile(`\d+`)
+
 // ruleProbe is the rule a value puts to the test, with its parameters.
 type ruleProbe struct {
 	kind  model.RuleKind
@@ -27,6 +30,10 @@ type ruleProbe struct {
 }
 
 const exampleDomain = "@example.com"
+
+// serverLengthProbe is the length of the value that probes a length limit only the server knows: one past 255, the
+// most common limit of a text column, so any limit up to it answers (HU-EXP-03).
+const serverLengthProbe = 256
 
 // defaultValue returns a valid value for a control from its type and constraints, without the LLM.
 // An empty value for a select keeps the option it shows.
@@ -116,6 +123,9 @@ func boundaryValue(e Element, seenEmail string) (string, ruleProbe, bool) {
 		return overLength(e, e.MinLength-1), rp, true
 	case e.Type == "email" && seenEmail != "":
 		return seenEmail, ruleProbe{kind: model.RuleUnique}, true
+	case freeText(e):
+		// No limit in the page: an overlong value asks the server for its own, which its message names.
+		return strings.Repeat("a", serverLengthProbe), ruleProbe{kind: model.RuleMaxLength}, true
 	}
 	return "", ruleProbe{}, false
 }
@@ -127,6 +137,22 @@ func overLength(e Element, n int) string {
 		return strings.Repeat("a", n)
 	}
 	return strings.Repeat("a", max(1, n-len(exampleDomain))) + exampleDomain
+}
+
+// freeText reports whether e takes any text: a text, search or untyped input, or a textarea.
+func freeText(e Element) bool {
+	return e.Tag == "textarea" || (e.Tag == "input" && (e.Type == "" || e.Type == "text" || e.Type == "search"))
+}
+
+// lengthLimitIn returns the limit a message of the server names for a value of serverLengthProbe characters: the
+// first number below it ("may not be greater than 50 characters"). A message without one names no limit.
+func lengthLimitIn(text string) (string, bool) {
+	for _, m := range numberInText.FindAllString(text, -1) {
+		if n, err := strconv.Atoi(m); err == nil && n > 0 && n < serverLengthProbe {
+			return m, true
+		}
+	}
+	return "", false
 }
 
 func isNumber(s string) bool {
