@@ -276,3 +276,6 @@ por nombre ni por dirección pública. Pruebas U `TestEJE09_TargetOfJoinsTheNetw
   (`simple-django-login-and-register`).
 - **Componente caído (CA-EXP-05.1):** si el gateway responde 502, se espera hasta 15 s a que el componente reinicie,
   una sola vez por caída. En Mybrary, enviar vacío «New Book» termina el proceso de Node y el resto quedaba en 502.
+- **Páginas para quien no ha entrado (CA-EXP-01.2):** registro o recuperar contraseña redirigen a todo usuario con sesión,
+  así que ningún rol las veía y faltaban sus campos. Al terminar los roles, `visitGuests` abre sin sesión las rutas que
+  redirigieron a todos, cada una en su pestaña. Si alguna se muestra, el modelo gana el rol `anonymous`.

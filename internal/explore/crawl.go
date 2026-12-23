@@ -32,6 +32,16 @@ func (c *Crawler) Explore(ctx context.Context, in Input) (*Result, error) {
 	if err := r.phases(ctx); err != nil {
 		return nil, err
 	}
+	// A guest page can lead to routes no role knew, so both repeat until the guests find nothing new.
+	for seen := -1; seen != len(r.visited[AnonymousRole]); {
+		seen = len(r.visited[AnonymousRole])
+		if err := r.visitGuests(ctx); err != nil {
+			return nil, err
+		}
+		if err := r.phases(ctx); err != nil {
+			return nil, err
+		}
+	}
 	return r.result(), nil
 }
 
@@ -81,6 +91,8 @@ type run struct {
 	loginPath string
 	// down is true after a page kept failing at the gateway, so that the next one does not wait again.
 	down bool
+	// guests are the routes that sent a logged-in role away (guests.go).
+	guests map[string]bool
 	// destructive are the destructive actions found, run in their own phase (HU-EXP-04).
 	destructive  []destructive
 	destructSeen map[string]bool
@@ -105,7 +117,7 @@ type item struct {
 func newRun(c *Crawler, in Input, base *url.URL) *run {
 	r := &run{c: c, in: in, base: base, rec: newRecorder(base), tabs: map[string]Tab{},
 		known: map[string]*knownRoute{}, visited: map[string]map[string]bool{}, expanded: map[string]bool{},
-		formSeen: map[string]bool{}, destructSeen: map[string]bool{}}
+		formSeen: map[string]bool{}, guests: map[string]bool{}, destructSeen: map[string]bool{}}
 	r.roles = slices.Clone(in.Roles)
 	if len(r.roles) == 0 {
 		r.roles = []Role{{Name: AnonymousRole}}

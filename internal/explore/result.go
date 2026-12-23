@@ -13,6 +13,9 @@ func (r *run) result() *Result {
 	for i, role := range r.roles {
 		names[i] = role.Name
 	}
+	if r.rec.sawGuestPage() && !slices.Contains(names, AnonymousRole) {
+		names = append(names, AnonymousRole)
+	}
 	return &Result{Model: r.rec.input(r.in.AnalysisKey, names), Report: r.report,
 		Screenshots: r.rec.screenshots, Network: r.rec.network}
 }

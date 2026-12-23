@@ -41,6 +41,9 @@ func (r *run) visit(ctx context.Context, tab Tab, role string, it item) ([]item,
 	access := accessOf(r.data, it.route, page)
 	r.rec.access(role, it.route, access, main)
 	if access == AccessDenied {
+		if r.guestOnly(role, page) {
+			r.guests[it.route] = true
+		}
 		return nil, nil
 	}
 	state, links, clicks := r.rec.state(role, it.route, page)

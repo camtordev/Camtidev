@@ -1,0 +1,69 @@
+package explore_test
+
+import (
+	"context"
+	"strings"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/camtordev/bunji/internal/explore"
+	"github.com/camtordev/bunji/internal/explore/exploretest"
+	"github.com/camtordev/bunji/internal/model"
+)
+
+// guestSite sends every logged-in user from /registro to the panel, as the sign-up pages do.
+type guestSite struct{ *exploretest.Site }
+
+func (s guestSite) Open(ctx context.Context) (explore.Tab, error) {
+	tab, err := s.Site.Open(ctx)
+	return &guestTab{Tab: tab, site: s}, err
+}
+
+type guestTab struct {
+	explore.Tab
+	site   guestSite
+	logged bool
+}
+
+func (t *guestTab) Visit(ctx context.Context, url string) (explore.Page, error) {
+	if t.logged && strings.HasSuffix(url, "/registro") {
+		url = t.site.Base + "/panel"
+	}
+	return t.Tab.Visit(ctx, url)
+}
+
+func (t *guestTab) Submit(ctx context.Context, fills []explore.Fill, submit string) (explore.Page, error) {
+	t.logged = true
+	return t.Tab.Submit(ctx, fills, submit)
+}
+
+// CA-EXP-01.2: a page that sends every logged-in role away is seen without a session, with its fields; the pages that
+// need the login stay denied to the visitor.
+func TestEXP01_2_PagesForGuestsAreSeenWithoutSession(t *testing.T) {
+	site := exploretest.DemoSite()
+	site.Pages["/registro"] = exploretest.SitePage{Public: true, Page: explore.Page{Title: "Registro",
+		Fingerprint: "fp:registro", Elements: []explore.Element{
+			exploretest.Input("Apodo", "nick", "text", "form.signup", true),
+			exploretest.Button("Crear", "form.signup")}}}
+	in := adminInput()
+	in.Routes = append(in.Routes, "/registro")
+
+	res, err := explore.New(explore.Deps{Browser: guestSite{site}}).Explore(context.Background(), in)
+
+	require.NoError(t, err)
+	access := route(t, res.Report, "/registro").Access
+	assert.Equal(t, explore.AccessDenied, access["admin"])
+	assert.Equal(t, explore.AccessAllowed, access[explore.AnonymousRole])
+	var fields []string
+	for _, f := range res.Model.Entities.Fields {
+		if f.Screen == model.ScreenID("/registro", "GET") {
+			fields = append(fields, f.Name)
+		}
+	}
+	assert.Equal(t, []string{"nick"}, fields)
+	assert.NotContains(t, route(t, res.Report, "/clientes").Access, explore.AnonymousRole)
+	require.Len(t, res.Model.Entities.Roles, 2)
+	assert.Equal(t, explore.AnonymousRole, res.Model.Entities.Roles[1].Name)
+}
