@@ -52,11 +52,16 @@ func postgresQueries() queries {
 			"AND ccu.table_schema=tc.table_schema WHERE tc.constraint_type='FOREIGN KEY' " +
 			"AND tc.table_schema='public' " +
 			"ORDER BY kcu.table_name, kcu.column_name",
-		uniques: "SELECT tc.table_name, tc.constraint_name, kcu.column_name " +
-			"FROM information_schema.table_constraints tc " +
-			"JOIN information_schema.key_column_usage kcu ON tc.constraint_name=kcu.constraint_name " +
-			"AND tc.table_schema=kcu.table_schema WHERE tc.constraint_type='UNIQUE' AND tc.table_schema='public' " +
-			"ORDER BY tc.table_name, tc.constraint_name, kcu.ordinal_position",
+		// The unique indexes, not only the UNIQUE constraints: Prisma, Django and others declare a unique column
+		// as CREATE UNIQUE INDEX, which information_schema.table_constraints does not list. Every UNIQUE
+		// constraint has its index, so this covers both.
+		uniques: "SELECT t.relname, i.relname, a.attname FROM pg_index x " +
+			"JOIN pg_class i ON i.oid=x.indexrelid JOIN pg_class t ON t.oid=x.indrelid " +
+			"JOIN pg_namespace n ON n.oid=t.relnamespace " +
+			"JOIN LATERAL unnest(x.indkey) WITH ORDINALITY AS k(attnum, ord) ON true " +
+			"JOIN pg_attribute a ON a.attrelid=t.oid AND a.attnum=k.attnum " +
+			"WHERE x.indisunique AND NOT x.indisprimary AND n.nspname='public' " +
+			"ORDER BY t.relname, i.relname, k.ord",
 		checks: "SELECT conrelid::regclass::text, pg_get_constraintdef(oid) FROM pg_constraint " +
 			"WHERE contype='c' AND connamespace='public'::regnamespace",
 	}
