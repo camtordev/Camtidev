@@ -279,3 +279,9 @@ por nombre ni por dirección pública. Pruebas U `TestEJE09_TargetOfJoinsTheNetw
 - **Páginas para quien no ha entrado (CA-EXP-01.2):** registro o recuperar contraseña redirigen a todo usuario con sesión,
   así que ningún rol las veía y faltaban sus campos. Al terminar los roles, `visitGuests` abre sin sesión las rutas que
   redirigieron a todos, cada una en su pestaña. Si alguna se muestra, el modelo gana el rol `anonymous`.
+- **Mensajes con su regla (CA-EXP-03.3):** `rulesIn` lee del mensaje la longitud mínima y máxima, el valor repetido, la
+  URL y el correo, en español e inglés. Antes, «between 1 and 60 characters» se guardaba como máximo **1**.
+- **Errores listados arriba del formulario (CA-EXP-03.2):** un texto nuevo que empieza por el nombre del campo («Email has
+  already been taken», Rails) se asocia a ese campo.
+- **Registro (CA-EXP-03.1):** los formularios con contraseña que no son el login se sondean desde una visita sin sesión;
+  el rol no los envía, para no perder la suya.

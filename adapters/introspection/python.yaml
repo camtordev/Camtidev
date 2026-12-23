@@ -129,7 +129,7 @@ introspections:
 
         routes = []
         for r in sorted(app.url_map.iter_rules(), key=lambda r: (r.rule, r.endpoint)):
-            if r.endpoint.split('.')[-1] == 'static' or r.endpoint.startswith(('debugtoolbar', '_debug_toolbar')):
+            if r.endpoint.split('.')[-1] == 'static' or r.rule.startswith('/_debug_toolbar'):
                 continue
             view = app.view_functions.get(r.endpoint)
             cls = getattr(view, 'view_class', None)

@@ -13,14 +13,31 @@ func (r *run) guestOnly(role string, page Page) bool {
 	return role != AnonymousRole && page.Status < 400 && !page.TimedOut && r.loggedIn(role)
 }
 
+// signUp reports whether a page a role saw asks for a password and is not the login: a sign-up open to everybody or a
+// change of password. The role does not send it, since it could lose its session or its password; a visitor can.
+func (r *run) signUp(role, route string, page Page) bool {
+	return role != AnonymousRole && page.hasPassword() && !r.isLogin(route) && r.loggedIn(role)
+}
+
+func (r *run) isLogin(route string) bool {
+	return r.loginPath != "" && route == r.data.pattern(r.loginPath)
+}
+
+// guestForm reports whether the forms of a page with a password can be probed: the ones a visitor without a session
+// sees, other than the login.
+func (r *run) guestForm(role, route string) bool {
+	return role == AnonymousRole && r.guests[route] && !r.isLogin(route)
+}
+
 // visitGuests visits without a session the pages that every role was sent away from. No role shows them, so their
 // fields and messages were missing from the model (the sign-up and the password reset of simple-django and albumy).
+// The pages with a password that a role did see are visited too, to probe the sign-up without risking its session.
 // Each page gets its own tab, since a sign-up can open a session. A page that sends the visitor away too, such as to
 // the login, is only recorded as denied.
 func (r *run) visitGuests(ctx context.Context) error {
 	for _, route := range sortedKeys(r.guests) {
 		k := r.known[route]
-		if k == nil || r.visited[AnonymousRole][route] || r.rec.allowed(route) || r.skip(route) {
+		if k == nil || r.visited[AnonymousRole][route] || r.isLogin(route) || r.skip(route) {
 			continue
 		}
 		if reason := r.limit(); reason != "" {
@@ -53,16 +70,6 @@ func (r *run) visitGuest(ctx context.Context, it item) error {
 		return err
 	}
 	return r.probeForms(ctx)
-}
-
-// allowed reports whether some role saw route.
-func (r *recorder) allowed(route string) bool {
-	for _, a := range r.screen(route).access {
-		if a == AccessAllowed {
-			return true
-		}
-	}
-	return false
 }
 
 // sawGuestPage reports whether a page showed itself to the visitor without a session.

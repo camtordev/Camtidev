@@ -91,7 +91,7 @@ type run struct {
 	loginPath string
 	// down is true after a page kept failing at the gateway, so that the next one does not wait again.
 	down bool
-	// guests are the routes that sent a logged-in role away (guests.go).
+	// guests are the routes to see without a session (guests.go).
 	guests map[string]bool
 	// destructive are the destructive actions found, run in their own phase (HU-EXP-04).
 	destructive  []destructive

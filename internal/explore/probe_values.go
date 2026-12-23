@@ -29,6 +29,9 @@ type ruleProbe struct {
 	param string
 }
 
+// urlField is the name of a text field that takes a web address.
+var urlField = regexp.MustCompile(`(?i)(^|[_\-\[])(url|website|web_?site|homepage|link)\]?$`)
+
 const exampleDomain = "@example.com"
 
 // serverLengthProbe is the length of the value that probes a length limit only the server knows: one past 255, the
@@ -60,6 +63,9 @@ func defaultValue(e Element) string {
 		return "https://example.com"
 	case "color":
 		return "#336699"
+	}
+	if freeText(e) && urlField.MatchString(e.Field) {
+		return "https://example.com"
 	}
 	return fitText(e, "Prueba Bunji")
 }

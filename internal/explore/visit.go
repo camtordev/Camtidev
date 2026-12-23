@@ -46,6 +46,9 @@ func (r *run) visit(ctx context.Context, tab Tab, role string, it item) ([]item,
 		}
 		return nil, nil
 	}
+	if r.signUp(role, it.route, page) {
+		r.guests[it.route] = true
+	}
 	state, links, clicks := r.rec.state(role, it.route, page)
 	r.problems(role, it.route, state, page, reqs, main)
 	r.content(it.route, page)

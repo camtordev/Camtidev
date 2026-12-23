@@ -1,0 +1,59 @@
+package explore
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+
+	"github.com/camtordev/bunji/internal/model"
+)
+
+// CA-EXP-03.3: the messages of real applications (WTForms, Django, Laravel, Rails) and the rules they name.
+func TestEXP03_3_MessagesNameTheirRules(t *testing.T) {
+	for text, want := range map[string]string{
+		"Field must be between 1 and 60 characters long.":                    "maxLength 60, minLength 1",
+		"El campo debe tener entre 3 y 20 caracteres.":                       "maxLength 20, minLength 3",
+		"Ensure this value has at most 254 characters (it has 256).":         "maxLength 254",
+		"The city field must not be greater than 50 characters.":             "maxLength 50",
+		"Name is too long (maximum is 50 characters)":                        "maxLength 50",
+		"El nombre no puede superar 80 caracteres.":                          "maxLength 80",
+		"This password is too short. It must contain at least 8 characters.": "minLength 8",
+		"Password is too short (minimum is 6 characters)":                    "minLength 6",
+		"Name already in use.":                                               "unique ",
+		"Email has already been taken":                                       "unique ",
+		"El correo ya está registrado.":                                      "unique ",
+		"A user with that username already exists.":                          "unique ",
+		"Invalid URL.":                         "custom url",
+		"Enter a valid email address.":         "email ",
+		"El correo no es válido.":              "email ",
+		"This field is required.":              "",
+		"You already voted between 1 and 2 pm": "",
+	} {
+		var got []string
+		for _, r := range rulesIn(text) {
+			got = append(got, string(r.kind)+" "+r.param)
+		}
+		assert.Equal(t, want, strings.Join(got, ", "), text)
+	}
+}
+
+// CA-EXP-03.3: a message about something else does not prove the limit that was put to the test.
+func TestEXP03_3_MessageProvesOnlyWhatItSays(t *testing.T) {
+	overlong := ruleProbe{kind: model.RuleMaxLength}
+	assert.Equal(t, []ruleProbe{{kind: model.RuleCustom, param: "url"}}, provenRules("Invalid URL.", overlong, true))
+	limit := []ruleProbe{{kind: model.RuleMaxLength, param: "40"}}
+	assert.Equal(t, limit, provenRules("Up to 40, please", overlong, true))
+	assert.Empty(t, provenRules("Not allowed", overlong, true))
+	required := ruleProbe{kind: model.RuleRequired}
+	assert.Equal(t, []ruleProbe{required}, provenRules("This field is required.", required, true))
+}
+
+// CA-EXP-03.2: the errors listed above the form, as Rails shows them, belong to the field they start with.
+func TestEXP03_2_ListedErrorsBelongToTheirField(t *testing.T) {
+	texts := []string{"The form contains 2 errors.", "Email has already been taken",
+		"First name can't be blank", "Name Ana"}
+	assert.Equal(t, "Email has already been taken", listedMessage(Element{Name: "Email", Field: "user[email]"}, texts))
+	assert.Equal(t, "First name can't be blank", listedMessage(Element{Field: "user[first_name]"}, texts))
+	assert.Empty(t, listedMessage(Element{Name: "Name", Field: "user[name]"}, texts), "a value is not an error")
+}

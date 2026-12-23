@@ -67,3 +67,24 @@ func TestEXP01_2_PagesForGuestsAreSeenWithoutSession(t *testing.T) {
 	require.Len(t, res.Model.Entities.Roles, 2)
 	assert.Equal(t, explore.AnonymousRole, res.Model.Entities.Roles[1].Name)
 }
+
+// CA-EXP-03.1: a sign-up open to everybody is probed by a visitor, not by the role, whose session it could replace.
+func TestEXP03_1_SignUpIsProbedWithoutSession(t *testing.T) {
+	site := exploretest.DemoSite()
+	button := exploretest.Button("Crear cuenta", "form.signup")
+	site.Pages["/alta"] = exploretest.SitePage{Public: true, Page: explore.Page{Title: "Alta", Fingerprint: "fp:alta",
+		Elements: []explore.Element{exploretest.Input("Apodo", "nick", "text", "form.signup", true),
+			exploretest.Input("Clave", "clave", "password", "form.signup", true), button}},
+		Forms: map[string]exploretest.Form{button.Selector: {Next: "/alta"}}}
+	in := adminInput()
+	in.Routes = append(in.Routes, "/alta")
+
+	res := explored(t, site, in)
+
+	probes := probesOf(res.Report, "/alta")
+	require.Len(t, probes, 4)
+	for _, p := range probes {
+		assert.Equal(t, explore.AnonymousRole, p.Role)
+	}
+	assert.Empty(t, probesOf(res.Report, "/login"), "the login is never probed")
+}

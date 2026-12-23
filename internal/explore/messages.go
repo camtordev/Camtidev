@@ -15,15 +15,16 @@ var emailPattern = regexp.MustCompile(`[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z
 // ProbeMessage is an error message shown after a probe, associated to its field (CA-EXP-03.2).
 type ProbeMessage struct {
 	Field string `json:"field"`
-	// Rule is the rule the probe put to the test on that field; empty when the message was not
-	// expected.
+	// Rule is the rule the probe put to the test on that field or, when it tested none, the one the message
+	// names; empty when it names none.
 	Rule string `json:"rule,omitempty"`
 	Text string `json:"text"`
 }
 
 // newMessages returns the messages on the fields of f after a probe that were not there before it.
 // The browser associates a message to its field by aria-errormessage, aria-describedby or an alert
-// in the container of the field.
+// in the container of the field. A field without one takes the error of the list above the form that starts with its
+// name.
 func newMessages(before, after Page, f form, expect map[string]ruleProbe) []ProbeMessage {
 	shown := map[string]string{}
 	for _, e := range before.Elements {
@@ -31,14 +32,25 @@ func newMessages(before, after Page, f form, expect map[string]ruleProbe) []Prob
 			shown[e.Field] = e.Message
 		}
 	}
+	var fresh []string
+	for _, t := range after.Text {
+		if !slices.Contains(before.Text, t) {
+			fresh = append(fresh, t)
+		}
+	}
 	var out []ProbeMessage
 	for _, e := range after.Elements {
+		if e.Message == "" && e.Field != "" {
+			e.Message = listedMessage(e, fresh)
+		}
 		if e.Message == "" || e.Message == shown[e.Field] || !slices.ContainsFunc(f.fields, sameField(e)) {
 			continue
 		}
 		m := ProbeMessage{Field: e.Field, Text: e.Message}
 		if rp, ok := expect[e.Field]; ok {
 			m.Rule = string(rp.kind)
+		} else if named := rulesIn(e.Message); len(named) > 0 {
+			m.Rule = string(named[0].kind)
 		}
 		out = append(out, m)
 	}
@@ -80,16 +92,12 @@ func (r *run) probeClaims(f form, kind probeKind, msgs []ProbeMessage, expect ma
 	accepted bool, lang string, ev ...model.Evidence) {
 	screen := r.rec.screen(f.route).id
 	for _, m := range msgs {
-		rp, ok := expect[m.Field]
-		if ok && rp.kind == model.RuleMaxLength && rp.param == "" {
-			rp.param, ok = lengthLimitIn(m.Text)
-		}
-		if !ok {
-			continue
-		}
+		tested, ok := expect[m.Field]
 		id := model.FieldID(screen, m.Field)
-		r.rec.claim(id, "rule:"+string(rp.kind), rp.param, ev...)
-		r.rec.claim(id, "message:"+string(rp.kind)+":"+lang, m.Text, ev...)
+		for _, rp := range provenRules(m.Text, tested, ok) {
+			r.rec.claim(id, "rule:"+string(rp.kind), rp.param, ev...)
+			r.rec.claim(id, "message:"+string(rp.kind)+":"+lang, m.Text, ev...)
+		}
 	}
 	if kind == probeEmpty && accepted {
 		for _, e := range f.fields {

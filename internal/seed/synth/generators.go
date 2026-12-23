@@ -32,7 +32,7 @@ var nameRules = []struct {
 	{regexp.MustCompile(`city|ciudad`), "city"},
 	{regexp.MustCompile(`country|pais`), "country"},
 	{regexp.MustCompile(`zip|postal`), "zip"},
-	{regexp.MustCompile(`url|website|sitio`), "url"},
+	{regexp.MustCompile(`url|website|sitio|homepage|(^|_)(site|link)$`), "url"},
 	{regexp.MustCompile(`slug`), "slug"},
 	{regexp.MustCompile(`title|titulo|subject|asunto`), "title"},
 	{regexp.MustCompile(`description|descripcion|body|content|contenido|notes?$|notas?$|comment|comentario|bio`),

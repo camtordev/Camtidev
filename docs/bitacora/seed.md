@@ -183,3 +183,5 @@ generado.
 
 Los valores de `CHECK (x IN (0, 1))` se leen aunque no lleven comillas. SQLAlchemy lo pone en cada `Boolean`, y las
 corridas de `bluelog` y `albumy` fallaban en `seed`.
+
+En `seed`, una columna `site`, `link` u `homepage` recibe una dirección web; con una palabra suelta salían enlaces falsos.
