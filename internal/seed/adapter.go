@@ -19,12 +19,15 @@ type adapter struct {
 }
 
 // laravelUser creates the user with Eloquent and the Hash facade, so the password gets the hash of
-// the application; the role goes to a role column when the users table has one.
+// the application. The name goes to the name columns the users table has: name, or first_name and last_name
+// (pingcrm has no name column, and writing one failed the seed); the role goes to a role column when there is one.
 const laravelUser = `$u = \App\Models\User::query()->firstOrNew(['email' => getenv('BUNJI_LOGIN')]);` +
-	`$u->forceFill(['name' => getenv('BUNJI_NAME'),` +
-	` 'password' => \Illuminate\Support\Facades\Hash::make(getenv('BUNJI_PASSWORD'))]);` +
-	`if (\Illuminate\Support\Facades\Schema::hasColumn($u->getTable(), 'role')) {` +
-	` $u->forceFill(['role' => getenv('BUNJI_ROLE')]); }` +
+	`$has = fn ($c) => \Illuminate\Support\Facades\Schema::hasColumn($u->getTable(), $c);` +
+	`$u->forceFill(['password' => \Illuminate\Support\Facades\Hash::make(getenv('BUNJI_PASSWORD'))]);` +
+	`if ($has('name')) { $u->forceFill(['name' => getenv('BUNJI_NAME')]); }` +
+	`if ($has('first_name')) { $u->forceFill(['first_name' => getenv('BUNJI_NAME')]); }` +
+	`if ($has('last_name')) { $u->forceFill(['last_name' => 'Bunji']); }` +
+	`if ($has('role')) { $u->forceFill(['role' => getenv('BUNJI_ROLE')]); }` +
 	`$u->save(); echo 'bunji-user-ok';`
 
 // adapters by framework.

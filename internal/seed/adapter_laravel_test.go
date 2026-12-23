@@ -1,0 +1,19 @@
+package seed
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+)
+
+// CA-DAT-04.1: the test user of a Laravel app gets its name in the columns the users table has. pingcrm has
+// first_name and last_name and no name column, and writing name failed the seed stage.
+func TestDAT04_1_LaravelUserWritesOnlyTheColumnsTheTableHas(t *testing.T) {
+	for _, col := range []string{"name", "first_name", "last_name", "role"} {
+		assert.Contains(t, laravelUser, "if ($has('"+col+"'))", col)
+	}
+	assert.NotContains(t, laravelUser, "forceFill(['name' => getenv('BUNJI_NAME'),",
+		"name is never written without checking the column")
+	assert.True(t, strings.HasSuffix(laravelUser, "echo 'bunji-user-ok';"))
+}
