@@ -71,7 +71,10 @@ func (r *run) submitLogin(ctx context.Context, tab Tab, role Role, form loginFor
 	loginState := r.rec.firstState[[2]string{role.Name, loginRoute}]
 	submit := submitAction(loginState, form)
 	rec.URL = r.rec.relative(landing.URL)
-	rec.OK = landing.Status < 400 && !landing.hasPassword() && len(landing.problems()) == 0
+	// A login succeeds when the landing page answers and asks for no password. Its failed requests are not a
+	// rejected login: a sandbox without Internet makes every CDN asset fail, and those failures mark the screen
+	// "with errors" (CA-EXP-05.1), not the session.
+	rec.OK = landing.Status < 400 && !landing.hasPassword()
 	if !rec.OK {
 		rec.Error = fmt.Sprintf("login rejected: %s at %s", statusText(landing.Status), rec.URL)
 		r.report.Logins = append(r.report.Logins, rec)
@@ -91,8 +94,10 @@ func submitAction(state string, form loginForm) string {
 	return model.ActionID(elm, model.ActionSubmit)
 }
 
-// findLoginForm finds the password field, the user field before it in the same form (an email or
-// text input) and the submit button of that form. It looks only at the elements of the page.
+// findLoginForm finds the password field, the user field of the same form (an email or text input) and the
+// submit button of that form. It looks only at the elements of the page. The elements come in the order of the
+// accessibility tree, which is not always the order of the document: microblog lists its "Sign In" button
+// before the inputs, so the fields are matched by form, never by position.
 func findLoginForm(elements []Element) (loginForm, bool) {
 	pw := slices.IndexFunc(elements, func(e Element) bool {
 		return e.Tag == "input" && strings.EqualFold(e.Type, "password")
@@ -101,25 +106,60 @@ func findLoginForm(elements []Element) (loginForm, bool) {
 		return loginForm{}, false
 	}
 	form := loginForm{password: elements[pw]}
-	user := -1
-	for i := pw - 1; i >= 0 && user < 0; i-- {
-		if e := elements[i]; e.Form == form.password.Form && e.Tag == "input" && isUserType(e.Type) {
-			user = i
-		}
+	user := userField(elements, pw)
+	// The submit after the password wins, as in the document; any other submit of the form is the fallback.
+	isSubmit := func(e Element) bool { return e.Form == form.password.Form && e.isSubmit() }
+	submit := slices.IndexFunc(elements[pw+1:], isSubmit)
+	if submit >= 0 {
+		submit += pw + 1
+	} else {
+		submit = slices.IndexFunc(elements[:pw], isSubmit)
 	}
-	submit := slices.IndexFunc(elements[pw+1:], func(e Element) bool {
-		return e.Form == form.password.Form && e.isSubmit()
-	})
 	if user < 0 || submit < 0 {
 		return loginForm{}, false
 	}
-	form.user, form.submit = elements[user], elements[pw+1+submit]
-	for _, e := range elements[:pw+1+submit] {
+	form.user, form.submit = elements[user], elements[submit]
+	for _, e := range elements[:submit] {
 		if e.Role == form.submit.Role && e.Name == form.submit.Name {
 			form.submitOrdinal++
 		}
 	}
 	return form, true
+}
+
+// userField returns the user input of the form of the password at pw: the nearest one before it, as in the
+// document, unless another input of the form is named like a user; -1 when the form has none.
+func userField(elements []Element, pw int) int {
+	inForm := func(i int) bool {
+		e := elements[i]
+		return i != pw && e.Form == elements[pw].Form && e.Tag == "input" && isUserType(e.Type)
+	}
+	user := -1
+	for i := pw - 1; i >= 0 && user < 0; i-- {
+		if inForm(i) {
+			user = i
+		}
+	}
+	for i := range elements {
+		if inForm(i) && (user < 0 || looksLikeUser(elements[i]) && !looksLikeUser(elements[user])) {
+			user = i
+		}
+	}
+	return user
+}
+
+// looksLikeUser reports whether an input is likely the user name or email of a login form.
+func looksLikeUser(e Element) bool {
+	if strings.EqualFold(e.Type, "email") {
+		return true
+	}
+	text := strings.ToLower(e.Name + " " + e.Selector)
+	for _, w := range []string{"user", "email", "login", "correo", "usuario", "mail"} {
+		if strings.Contains(text, w) {
+			return true
+		}
+	}
+	return false
 }
 
 func isUserType(t string) bool {
