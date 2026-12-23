@@ -213,3 +213,23 @@ BL-005). Se cubren con U usando un `Exec` falso, todas pasan. Detalle en `prueba
   cuentan como omitidos en el log de la etapa `model`.
 - Una pantalla creada solo por análisis o introspección queda con `tech_status: ok` porque el enum no tiene un valor de
   "no observada"; su visibilidad es `hidden`.
+
+## Prefijos de rutas montados en otro archivo (HU-ANA-04, 2026-12-23)
+
+Las corridas con proyectos reales mostraron rutas sin su prefijo: `/login` en vez de `/auth/login` (microblog, flasky,
+bluelog), `/signup` en vez de `/accounts/signup` (simple-django), `/articles` en vez de `/api/articles` (realworld) o
+`/` en vez de `/authors` (Mybrary). La exploración encontraba la ruta completa por los enlaces y la del código quedaba
+como «inalcanzable»: pendientes falsos y pantallas repetidas.
+
+- Paquete nuevo `internal/analysis/mount`: lee los montajes de forma determinista, sin LLM.
+  - Django: `path`/`re_path`/`url` con `include('mod.urls')`, tuplas y `namespace`, anidados; el módulo más cercano gana.
+  - Flask: `Blueprint(..., url_prefix=)`, `register_blueprint(bp, url_prefix=)` (manda sobre el propio), blueprints
+    anidados, importaciones relativas y reexportaciones; el prefijo se busca por línea de decorador.
+  - Express: `.use('/p', require('./x'))`, variables importadas (`require`, `import`, desestructuradas), cadenas
+    `Router().use(...)`, routers del mismo archivo; resuelve `.js`, `.ts`, `.mjs`, `.cjs` e `index.*`.
+- `analysis.WithMounts` reescribe los hechos de ruta cuyo archivo de evidencia está montado; un archivo montado con
+  varios prefijos da un hecho por prefijo. Un archivo sin montaje no se toca. `facts.json` sale ya con la ruta completa,
+  así que el modelo y las rutas declaradas de la exploración no cambian.
+- No cubre: `include(variable)`, prefijos con sintaxis de regex, `register_blueprint` en bucles, Flask-RESTful,
+  Fastify, Koa, NestJS ni Next.js.
+- Pruebas U por framework (casos de microblog, flasky, bluelog, Mybrary y realworld), más una de la etapa completa.

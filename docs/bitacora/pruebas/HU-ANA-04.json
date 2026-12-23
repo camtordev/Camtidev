@@ -1,34 +1,42 @@
 [
-  {
-    "id": "T-ANA-04.1a",
-    "ca": "04.1a",
-    "tipo": "U",
-    "resultado": "pasa",
-    "duracion_ms": 0,
-    "evidencia": "TestANA04_1a_LaravelRulesAndRoutes: F-LAR: reglas required, email y unique del FormRequest y rutas en los hechos"
-  },
-  {
-    "id": "T-ANA-04.1b",
-    "ca": "04.1b",
-    "tipo": "U",
-    "resultado": "pasa",
-    "duracion_ms": 0,
-    "evidencia": "TestANA04_1b_SpringValidationAndReactForm: F-RS: Bean Validation de Spring y atributos required del formulario React"
-  },
-  {
-    "id": "T-ANA-04.2",
-    "ca": "04.2",
-    "tipo": "U",
-    "resultado": "pasa",
-    "duracion_ms": 0,
-    "evidencia": "TestANA04_2_EveryFactPointsToAFileAndLine: Cada hecho apunta a archivo y línea existentes"
-  },
-  {
-    "id": "T-ANA-04.3",
-    "ca": "04.3",
-    "tipo": "U",
-    "resultado": "pasa",
-    "duracion_ms": 0,
-    "evidencia": "TestANA04_3_UnparseableFileIsReportedAndTheRestContinues: Archivo corrupto registrado en unparsed; el resto de hechos presente"
-  }
+ {
+  "id": "T-ANA-04.1a",
+  "ca": "04.1a",
+  "tipo": "U",
+  "resultado": "pasa",
+  "duracion_ms": 0,
+  "evidencia": "TestANA04_1a_LaravelRulesAndRoutes: F-LAR: reglas required, email y unique del FormRequest y rutas en los hechos"
+ },
+ {
+  "id": "T-ANA-04.1b",
+  "ca": "04.1b",
+  "tipo": "U",
+  "resultado": "pasa",
+  "duracion_ms": 0,
+  "evidencia": "TestANA04_1b_SpringValidationAndReactForm: F-RS: Bean Validation de Spring y atributos required del formulario React"
+ },
+ {
+  "id": "T-ANA-04.2",
+  "ca": "04.2",
+  "tipo": "U",
+  "resultado": "pasa",
+  "duracion_ms": 0,
+  "evidencia": "TestANA04_2_EveryFactPointsToAFileAndLine: Cada hecho apunta a archivo y línea existentes"
+ },
+ {
+  "id": "T-ANA-04.3",
+  "ca": "04.3",
+  "tipo": "U",
+  "resultado": "pasa",
+  "duracion_ms": 0,
+  "evidencia": "TestANA04_3_UnparseableFileIsReportedAndTheRestContinues: Archivo corrupto registrado en unparsed; el resto de hechos presente"
+ },
+ {
+  "id": "T-ANA-04.1",
+  "ca": "04.1",
+  "tipo": "U",
+  "resultado": "pasa",
+  "duracion_ms": 0,
+  "evidencia": "prefijos montados en otro archivo (Django include, Flask blueprints, Express use): internal/analysis/mount y mounts_test.go; etapa completa con route:GET /auth/login (2026-12-23)"
+ }
 ]
