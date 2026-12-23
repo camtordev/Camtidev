@@ -139,11 +139,13 @@ func (r *run) probed(f form, kind probeKind, tier llm.Tier, before, after Page,
 	t := model.Transition{From: f.state, Action: f.action, To: rec.State, Role: r.rec.roles[f.role], Result: result}
 	t.ID = model.TransitionID(t.From, t.Action, t.To, t.Role)
 	r.rec.transitions[t.ID] = t
-	if len(after.problems()) > 0 {
-		r.problems(f.role, f.route, rec.State, after, reqs, main)
-	}
-	if kind == probeValid && rec.Accepted {
+	switch {
+	case kind == probeValid && rec.Accepted:
 		r.actionRequests(f.role, f.action, after, reqs) // the valid submission is a normal action
+	case len(after.problems()) > 0:
+		// The action has the error, not the screen that offers it (CA-EXP-05.1): the page of the form loads and its
+		// fields are right, and an error of the screen would hide them all.
+		r.rec.claim(f.action, "tech_status", string(model.TechError), main)
 	}
 	lang := language(r.in.Language, after, before)
 	r.probeClaims(f, kind, msgs, expect, rec.Accepted, lang, screenshotEvidence(rec.State), main)
@@ -151,10 +153,14 @@ func (r *run) probed(f form, kind probeKind, tier llm.Tier, before, after Page,
 	return rec
 }
 
-// probeState records the state shown after a submission. Error messages on the form make a state
+// probeState records the state shown after a submission; a server error shows no state of the system, so the form stays
+// where it was. Error messages on the form make a state
 // of its own, one per set of fields with messages; a page of another route is recorded as a state
 // of that route, which becomes a known route to visit.
 func (r *run) probeState(f form, after Page, msgs []ProbeMessage) string {
+	if after.Status >= 500 {
+		return f.state
+	}
 	route := f.route
 	if p := r.data.pattern(pathOf(after.URL)); after.URL != "" && p != "" {
 		route = p

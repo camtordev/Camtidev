@@ -79,8 +79,9 @@ func TestEXP05_1_DownComponentIsWaitedForOnce(t *testing.T) {
 func TestEXP01_2_DeclaredLogoutIsNotVisited(t *testing.T) {
 	site := formSite()
 	in := adminInput()
-	in.Routes = append(in.Routes, "/accounts/log-out", "/logout")
+	in.Routes = append(in.Routes, "/accounts/log-out", "/logout", "/logout/done")
 	explored(t, site, in)
 	assert.Zero(t, site.Visits("/accounts/log-out"))
 	assert.Zero(t, site.Visits("/logout"))
+	assert.NotZero(t, site.Visits("/logout/done"), "the page after the logout is a page like any other")
 }

@@ -285,3 +285,6 @@ por nombre ni por dirección pública. Pruebas U `TestEJE09_TargetOfJoinsTheNetw
   already been taken», Rails) se asocia a ese campo.
 - **Registro (CA-EXP-03.1):** los formularios con contraseña que no son el login se sondean desde una visita sin sesión;
   el rol no los envía, para no perder la suya.
+- **Envío que falla (CA-EXP-05.1, «la pantalla o acción»):** un 5xx al enviar un formulario marca con error la acción, no
+  la pantalla que lo contiene. Antes la pantalla quedaba oculta con todos sus campos (Mybrary, `django-ecommerce`), y la
+  página de error se guardaba como un estado del sistema. El 5xx sigue en `report.json` (`probes`) y en la transición.

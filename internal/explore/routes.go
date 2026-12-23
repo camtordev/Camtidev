@@ -14,6 +14,9 @@ var idSegment = regexp.MustCompile(`^(\d+|` +
 // logoutPath matches links that end the session; following them would log the role out.
 var logoutPath = regexp.MustCompile(`(?i)(^|/)(logout|log-out|signout|sign-out|salir|cerrar-sesion)(/|$)`)
 
+// endsSession matches a declared route that is itself the logout; a page after it, such as its confirmation, is not.
+var endsSession = regexp.MustCompile(`(?i)(^|/)(logout|log-out|signout|sign-out|salir|cerrar-sesion)/?$`)
+
 // paramSegment is the placeholder of a data segment in a route pattern.
 const paramSegment = "{id}"
 

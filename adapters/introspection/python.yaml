@@ -55,13 +55,24 @@ introspections:
 
         def guards(f):
             out = []
-            while f is not None and hasattr(f, '__wrapped__'):
+            while f is not None:
                 scope = getattr(getattr(f, '__code__', None), 'co_qualname', '').split('.<locals>')
                 mod = getattr(f, '__globals__', {}).get('__name__', '')
-                name = 'login_required' if mod == 'django.contrib.auth.decorators' else scope[0] if len(scope) > 1 else ''
-                if name and GUARD.search(name):
-                    out.append(name)
-                f = f.__wrapped__
+                name = scope[0] if len(scope) > 1 else ''
+                if mod == 'django.contrib.auth.decorators' and hasattr(f, '__wrapped__'):
+                    name = 'login_required'
+                names = [name]
+                # method_decorator keeps the decorators of a method in a closure
+                for cell in getattr(f, '__closure__', None) or ():
+                    try:
+                        held = cell.cell_contents
+                    except ValueError:
+                        continue
+                    for d in held if isinstance(held, (list, tuple)) else [held]:
+                        if d is not getattr(f, '__wrapped__', None) and callable(d):
+                            names.append(getattr(d, '__name__', '') or '')
+                out += [n for n in names if GUARD.search(n)]
+                f = getattr(f, '__wrapped__', None)
             return out
 
         def walk(patterns, prefix, out):

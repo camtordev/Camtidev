@@ -145,7 +145,7 @@ func newRun(c *Crawler, in Input, base *url.URL) *run {
 		}
 	}
 	for _, p := range in.Routes {
-		if r.skip(pattern(p)) || logoutPath.MatchString(p) {
+		if r.skip(pattern(p)) || endsSession.MatchString(p) {
 			continue // opening a declared logout would end the session in the middle of the exploration
 		}
 		if excluded(in.Exclude, p) {
