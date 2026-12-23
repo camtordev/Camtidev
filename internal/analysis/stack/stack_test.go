@@ -218,3 +218,19 @@ func TestANA01_PrismaSchemaAndDatabaseURLShowTheEngine(t *testing.T) {
 	require.Len(t, url.Databases, 1)
 	assert.Equal(t, "mysql", url.Databases[0].Engine)
 }
+
+// TestANA01_MetadataOnlyPackageJSONIsNoComponent: a vendored asset library with a package.json that declares no
+// scripts, entry point or dependencies (open-iconic inside albumy/static) is not a second component of the app.
+func TestANA01_MetadataOnlyPackageJSONIsNoComponent(t *testing.T) {
+	r := detect(t, project(t, map[string]string{
+		"requirements.txt":                       "Flask==1.1.2\n",
+		"albumy/__init__.py":                     "from flask import Flask\n",
+		"albumy/static/open-iconic/package.json": `{"name": "open-iconic", "version": "1.1.1", "keywords": ["icon"]}`,
+		"tools/server/package.json":              `{"name": "srv", "main": "index.js"}`,
+	}))
+	var paths []string
+	for _, c := range r.Components {
+		paths = append(paths, c.Path)
+	}
+	assert.ElementsMatch(t, []string{".", "tools/server"}, paths, "a package.json with an entry point still counts")
+}

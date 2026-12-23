@@ -84,6 +84,9 @@ rules:
     kind: backend
     priority: 10
     manifest: package.json
+    # A package.json with only metadata (name, version, keywords), such as a vendored icon set in static/, is not a
+    # deployable component: albumy got a second container that exited at once and stopped the whole start.
+    contains_regex: '"(scripts|main|dependencies)"\s*:'
     port: 3000
 language_if:
   - {file: tsconfig.json, language: typescript}
