@@ -10,8 +10,8 @@ const sqliteUserTables = "m.type='table' AND substr(m.name,1,7)<>'sqlite_' " +
 
 // sqliteQueries read sqlite_master and the PRAGMA table functions (SQLite 3.16 or later). They return the same
 // columns as the queries of the other engines. A single INTEGER primary key is the rowid, which SQLite fills; the
-// length of a text column is the number in its declared type, as in varchar(150). SQLite does not list its checks,
-// so the checks query returns the CREATE TABLE statement and checksFromSQL takes the clauses out of it.
+// length of a text column is the number in its declared type, as in varchar(150); that of datetime(6) is a
+// precision. SQLite does not list its checks, so the checks query returns the CREATE TABLE statement and checksFromSQL takes the clauses out of it.
 func sqliteQueries() queries {
 	return queries{
 		columns: "SELECT m.name, p.name, lower(trim(CASE WHEN instr(p.type,'(')>0 " +
@@ -20,7 +20,8 @@ func sqliteQueries() queries {
 			"CASE WHEN p.pk>0 THEN 'PRI' ELSE '' END, " +
 			"CASE WHEN p.pk=1 AND upper(p.type)='INTEGER' AND " +
 			"(SELECT count(*) FROM pragma_table_info(m.name) k WHERE k.pk>0)=1 THEN 'auto' ELSE '' END, " +
-			"CASE WHEN instr(p.type,'(')>0 THEN CAST(substr(p.type,instr(p.type,'(')+1) AS INTEGER) ELSE 0 END " +
+			"CASE WHEN instr(p.type,'(')>0 AND (p.type LIKE '%char%' OR p.type LIKE '%text%') THEN " +
+			"CAST(substr(p.type,instr(p.type,'(')+1) AS INTEGER) ELSE 0 END " +
 			"FROM sqlite_master m JOIN pragma_table_info(m.name) p WHERE " + sqliteUserTables +
 			" ORDER BY m.name, p.cid",
 		// Only foreign keys of one column: the generator draws one parent column per key.
