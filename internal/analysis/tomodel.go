@@ -11,8 +11,18 @@ import (
 // RoutePrefix starts the subject of a route fact: "route:<METHOD> <uri>".
 const RoutePrefix = "route:"
 
-// routeParam is a parameter segment of a framework route, such as {customer} or {id?}.
-var routeParam = regexp.MustCompile(`^\{[^/{}]+\}$`)
+// routeParam is a parameter segment of a framework route in any of the syntaxes of the supported stacks:
+// {customer} and {id?} (Laravel, Spring, Symfony), :id and :id? (Express, Rails), <username> and <int:id> (Flask,
+// Django), [id] and [...slug] (Next.js) and *path (Rails globs). Without the last four a route such as
+// /clientes/:id stayed literal: the model kept it as a second screen beside /clientes/{id}, and the exploration
+// visited /clientes/:id itself, got a 404 and reported a reachable screen as unreachable.
+var routeParam = regexp.MustCompile(`^(` +
+	`\{[^/{}]+\}|` + // {customer}, {id?}
+	`:[A-Za-z_]\w*\??|` + // :id, :slug?
+	`<([A-Za-z_]\w*:)?[A-Za-z_]\w*>|` + // <username>, <int:pk>
+	`\[(\.\.\.)?[A-Za-z_]\w*\]|` + // [id], [...parts]
+	`\*[A-Za-z_]\w*` + // *path
+	`)$`)
 
 // RoutePattern writes a framework route the way the exploration names screens: with a leading "/" and every
 // parameter segment as {id}.
