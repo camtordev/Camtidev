@@ -1,0 +1,63 @@
+package sandbox_test
+
+import (
+	"crypto/rand"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/camtordev/bunji/internal/execution/sandbox"
+)
+
+func sourceTree(t *testing.T, files map[string]string) string {
+	t.Helper()
+	dir := t.TempDir()
+	for name, text := range files {
+		p := filepath.Join(dir, filepath.FromSlash(name))
+		require.NoError(t, os.MkdirAll(filepath.Dir(p), 0o750))
+		require.NoError(t, os.WriteFile(p, []byte(text), 0o600))
+	}
+	return dir
+}
+
+// CA-EJE-06.1: only the variables read without a default are required; a commented line, a test, a dependency, an
+// assignment and a .env file name none. The settings are those of django-ecommerce, which has no .env.example.
+func TestEJE06_1_RequiredVarsOfTheCode(t *testing.T) {
+	dir := sourceTree(t, map[string]string{
+		"shop/settings.py": "from decouple import config\nSECRET_KEY = config('SECRET_KEY')\n" +
+			"DEBUG = config('DEBUG', cast=bool)\nPORT = config('EMAIL_PORT', default=587)\n# X = config('OLD')\n" +
+			"STRIPE = config('STRIPE_TEST_PUBLIC_KEY')\nHOST = os.environ['SITE_HOST']\n" +
+			"os.environ['SET_HERE'] = '1'\nLANG = os.environ.get('LANG_CODE')\n",
+		"other.py": "config('NOT_DECOUPLE')\n",
+		"config/app.rb": "a = ENV.fetch(\"API_HOST\")\n" +
+			"b = ENV.fetch(\"THREADS\") { 5 }\nc = ENV.fetch(\"C\", 1)\n",
+		"tests/x.py":              "os.environ['IN_TESTS']\n",
+		"venv/lib/x.py":           "os.environ['IN_VENV']\n",
+		".env":                    "REAL_SECRET=never-read\n",
+		"node_modules/gyp/gyp.py": "os.environ['IN_NODE']\n",
+	})
+
+	vars, err := sandbox.RequiredVars(dir, ".")
+
+	require.NoError(t, err)
+	assert.Equal(t, []sandbox.Var{{Key: "API_HOST"}, {Key: "DEBUG", Value: "False"}, {Key: "SECRET_KEY"},
+		{Key: "SITE_HOST"}, {Key: "STRIPE_TEST_PUBLIC_KEY"}}, vars)
+}
+
+// CA-EJE-06.1: a required secret gets a new value; what has none is reported and not set, so the application still
+// names it in its error; .env.example wins.
+func TestEJE06_1_RequiredVarsInTheEnvironment(t *testing.T) {
+	env, err := sandbox.GenerateEnv(sandbox.EnvInput{
+		Example:  []sandbox.Var{{Key: "DEBUG", Value: "True"}},
+		Required: []sandbox.Var{{Key: "DEBUG", Value: "False"}, {Key: "SECRET_KEY"}, {Key: "SITE_HOST"}},
+	}, rand.Reader)
+
+	require.NoError(t, err)
+	assert.Equal(t, "True", env.Vars["DEBUG"])
+	assert.Len(t, env.Vars["SECRET_KEY"], 64)
+	assert.NotContains(t, env.Vars, "SITE_HOST")
+	assert.Equal(t, []string{"SITE_HOST"}, env.Missing)
+}

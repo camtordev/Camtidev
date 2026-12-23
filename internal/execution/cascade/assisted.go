@@ -149,13 +149,18 @@ func questionFor(f *sandbox.Failure, rc recipe.Recipe, t sandbox.Target) (Questi
 		Error: line}, true
 }
 
-// missingVariable finds a variable of .env.example still without value that the logs name.
+// missingVariable finds a variable of .env.example, or required by the code, still without value that the logs name.
 func missingVariable(log string, comp recipe.Component, rc recipe.Recipe, t sandbox.Target) (string, string, bool) {
 	example, err := sandbox.ReadExample(t.SrcDir, comp.Path)
 	if err != nil {
 		return "", "", false
 	}
-	env, err := sandbox.GenerateEnv(sandbox.EnvInput{Example: example, Language: comp.Language, Port: comp.Port,
+	required, err := sandbox.RequiredVars(t.SrcDir, comp.Path)
+	if err != nil {
+		return "", "", false
+	}
+	env, err := sandbox.GenerateEnv(sandbox.EnvInput{Example: example, Required: required,
+		Language: comp.Language, Port: comp.Port,
 		Recipe: rc, Config: t.Config, Component: comp.Env}, zeros{})
 	if err != nil {
 		return "", "", false

@@ -71,7 +71,12 @@ func (s *Sandbox) renderGenerated(t Target, rc recipe.Recipe, envs map[string]En
 		if err != nil {
 			return nil, err
 		}
-		env, err := GenerateEnv(EnvInput{Example: example, Language: c.Language, Port: c.Port, Recipe: rc,
+		required, err := RequiredVars(t.SrcDir, c.Path)
+		if err != nil {
+			return nil, err
+		}
+		env, err := GenerateEnv(EnvInput{Example: example, Required: required,
+			Language: c.Language, Port: c.Port, Recipe: rc,
 			Config: t.Config, Component: c.Env}, s.random)
 		if err != nil {
 			return nil, err

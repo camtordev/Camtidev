@@ -274,3 +274,12 @@ Ahora `WaitReady` prueba el componente desde dentro de la red (`Compose.Probe`, 
 `<proyecto>_sandbox`) cuando no hay puerto publicado. Prueba U `TestEJE09_WaitReadyProbesFromInsideTheClosedNetwork`; las
 tres I de EJE-09 pasan con Railpack (construcción por proxy con `BUNJI_TEST_BUILD_PROXY` apuntando a un reenviador en la
 IP del puente de Docker, porque el proxy de la sesión escucha solo en `127.0.0.1`).
+
+## Variables obligatorias leídas del código (HU-EJE-06, 2026-12-23)
+
+django-ecommerce no trae `.env.example` y no arrancaba: `config('SECRET_KEY')` y otras cinco variables no tenían valor.
+`sandbox.RequiredVars` reúne los nombres que el código lee sin valor por defecto: `os.environ['X']`, `config('X')` de
+python-decouple y `ENV.fetch('X')` de Ruby. Los secretos reciben un valor aleatorio, las booleanas de decouple `False`, y
+el resto no se define y se reporta en `Env.Missing`, así que la app nombra la variable en su error y el flujo asistido
+pregunta por ella. `.env.example` manda. Nunca se lee un `.env`. No cubre django-environ ni `process.env` de Node (no
+distingue si la variable es obligatoria). Pruebas U en `required_test.go`.

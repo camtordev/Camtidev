@@ -24,6 +24,9 @@ var secretName = regexp.MustCompile(`(?i)(SECRET|PASSWORD|TOKEN|SALT|PRIVATE_KEY
 type EnvInput struct {
 	// Example holds the variables of .env.example.
 	Example []Var
+	// Required holds the variables the code reads without a default (RequiredVars). Unlike those of Example, one
+	// left without a value is not set, so the application names it in its own error.
+	Required []Var
 	// Language of the component, e.g. php or java.
 	Language string
 	// Port is the port the component must listen on.
@@ -42,7 +45,7 @@ type Env struct {
 	Vars map[string]string
 	// Generated lists the variables that got a new random value, sorted.
 	Generated []string
-	// Missing lists the variables of .env.example still without a value, sorted.
+	// Missing lists the variables of .env.example, or required by the code, still without a value, sorted.
 	Missing []string
 }
 
@@ -54,6 +57,12 @@ func GenerateEnv(in EnvInput, random io.Reader) (Env, error) {
 	vars := map[string]string{}
 	for _, v := range in.Example {
 		vars[v.Key] = v.Value
+	}
+	unset := map[string]bool{}
+	for _, v := range in.Required {
+		if !has(vars, v.Key) {
+			vars[v.Key], unset[v.Key] = v.Value, true
+		}
 	}
 	env := Env{Vars: vars}
 	fresh, err := env.secrets(random)
@@ -78,6 +87,10 @@ func GenerateEnv(in EnvInput, random io.Reader) (Env, error) {
 	for _, k := range slices.Sorted(maps.Keys(vars)) {
 		if vars[k] == "" {
 			env.Missing = append(env.Missing, k)
+			if unset[k] {
+				delete(vars, k)
+				continue
+			}
 		}
 		if v, ok := fresh[k]; ok && vars[k] == v {
 			env.Generated = append(env.Generated, k)
