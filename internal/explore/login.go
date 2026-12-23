@@ -115,7 +115,10 @@ func (r *run) submitLogin(ctx context.Context, tab Tab, role Role, form loginFor
 	// A login succeeds when the landing page answers and asks for no password. Its failed requests are not a
 	// rejected login: a sandbox without Internet makes every CDN asset fail, and those failures mark the screen
 	// "with errors" (CA-EXP-05.1), not the session.
-	rec.OK = landing.Status < 400 && !landing.hasPassword()
+	// A page of the system that fails (HTTP 5xx) after the login is a defect of that page, recorded as such: the
+	// session is open and the rest is explored.
+	broken := landing.Status >= 500 && r.data.pattern(pathOf(landing.URL)) != loginRoute
+	rec.OK = (landing.Status < 400 || broken) && !landing.hasPassword()
 	if !rec.OK {
 		rec.Error = fmt.Sprintf("login rejected: %s at %s", statusText(landing.Status), rec.URL)
 		r.report.Logins = append(r.report.Logins, rec)
