@@ -103,7 +103,7 @@ func (r *run) probeForm(ctx context.Context, tab Tab, f form) error {
 // submitProbe reloads the form, fills it for kind and submits it.
 func (r *run) submitProbe(ctx context.Context, tab Tab, f form, kind probeKind, valid map[string]string,
 	tier llm.Tier) (ProbeRecord, error) {
-	before, err := tab.Visit(ctx, r.base.String()+f.path)
+	before, err := r.open(ctx, tab, r.base.String()+f.path)
 	if err != nil {
 		return ProbeRecord{}, fmt.Errorf("%w: reload %s: %w", ErrBrowser, f.path, err)
 	}

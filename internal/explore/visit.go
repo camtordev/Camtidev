@@ -16,7 +16,7 @@ func (r *run) visit(ctx context.Context, tab Tab, role string, it item) ([]item,
 	if it.page != nil {
 		page = *it.page
 	} else {
-		p, err := tab.Visit(ctx, r.base.String()+it.path)
+		p, err := r.open(ctx, tab, r.base.String()+it.path)
 		if err != nil {
 			return nil, fmt.Errorf("%w: visit %s: %w", ErrBrowser, it.path, err)
 		}

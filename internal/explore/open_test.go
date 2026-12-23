@@ -1,0 +1,86 @@
+package explore_test
+
+import (
+	"context"
+	"testing"
+	"time"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/camtordev/bunji/internal/explore"
+	"github.com/camtordev/bunji/internal/explore/exploretest"
+)
+
+// restarting is a site whose component is down from the first load of path until it was tried `until` times.
+type restarting struct {
+	*exploretest.Site
+	path  string
+	until int
+	tries int
+}
+
+func (s *restarting) Open(ctx context.Context) (explore.Tab, error) {
+	tab, err := s.Site.Open(ctx)
+	return &restartingTab{Tab: tab, site: s}, err
+}
+
+type restartingTab struct {
+	explore.Tab
+	site *restarting
+}
+
+func (t *restartingTab) Visit(ctx context.Context, url string) (explore.Page, error) {
+	down := t.site.tries > 0 || url == t.site.Base+t.site.path
+	if down && t.site.tries < t.site.until {
+		t.site.tries++
+		return explore.Page{URL: url, Status: 502}, nil
+	}
+	return t.Tab.Visit(ctx, url)
+}
+
+func exploreRestarting(t *testing.T, until int) (*explore.Result, int) {
+	t.Helper()
+	pauses := 0
+	site := &restarting{Site: formSite(), path: "/clientes", until: until}
+	res, err := explore.New(explore.Deps{Browser: site,
+		Pause: func(context.Context, time.Duration) error { pauses++; return nil }}).
+		Explore(context.Background(), adminInput())
+	require.NoError(t, err)
+	return res, pauses
+}
+
+func statusOf(res *explore.Result, route string) explore.RouteStatus {
+	for _, r := range res.Report.Routes {
+		if r.Route == route {
+			return r.Status
+		}
+	}
+	return ""
+}
+
+// CA-EXP-05.1: a component that restarts after a probe brought it down is waited for, so its pages are not reported
+// with the error of the gateway (Mybrary).
+func TestEXP05_1_RestartingComponentIsWaitedFor(t *testing.T) {
+	res, pauses := exploreRestarting(t, 3)
+	assert.Equal(t, 3, pauses)
+	assert.Equal(t, explore.StatusFunctional, statusOf(res, "/clientes"))
+}
+
+// A component that never comes back is waited for once, not on every page.
+func TestEXP05_1_DownComponentIsWaitedForOnce(t *testing.T) {
+	res, pauses := exploreRestarting(t, 1<<30)
+	assert.Equal(t, 15, pauses)
+	assert.Equal(t, explore.StatusError, statusOf(res, "/clientes"))
+}
+
+// CA-EXP-01.2: a declared logout is not opened: it would end the session of the role in the middle of its
+// exploration (simple-django-login-and-register).
+func TestEXP01_2_DeclaredLogoutIsNotVisited(t *testing.T) {
+	site := formSite()
+	in := adminInput()
+	in.Routes = append(in.Routes, "/accounts/log-out", "/logout")
+	explored(t, site, in)
+	assert.Zero(t, site.Visits("/accounts/log-out"))
+	assert.Zero(t, site.Visits("/logout"))
+}

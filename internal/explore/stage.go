@@ -132,7 +132,7 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	if err != nil {
 		return err
 	}
-	declared, err := s.declared(env)
+	declared, patterns, err := s.declared(env)
 	if err != nil {
 		return err
 	}
@@ -149,7 +149,8 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	res, runErr := New(deps).Explore(ctx, Input{
 		AnalysisKey: env.Workspace.AnalysisKey(), BaseURL: session.BaseURL(), Roles: roles,
 		Exclude: s.opts.Exclude, Limits: s.opts.Limits, Granularity: s.opts.Granularity, Routes: declared,
-		Only: only, Language: s.opts.Language})
+		Patterns: patterns,
+		Only:     only, Language: s.opts.Language})
 	closeErr := session.Close(ctx)
 	if runErr != nil {
 		return errors.Join(runErr, closeErr)
@@ -315,15 +316,15 @@ func (r snapshotReset) Reset(ctx context.Context) error {
 	return nil
 }
 
-// declared reads the declared routes of the RouteFacts.
-func (s *Stage) declared(env pipeline.StageEnv) ([]string, error) {
+// declared reads the declared routes of the RouteFacts: the ones to visit and the ones with a parameter.
+func (s *Stage) declared(env pipeline.StageEnv) (routes, patterns []string, err error) {
 	var facts []analysis.Fact
 	for _, ref := range s.opts.RouteFacts {
 		got, err := analysis.ReadFacts(env.InputPath(ref))
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		facts = append(facts, got...)
 	}
-	return analysis.DeclaredPaths(facts), nil
+	return analysis.DeclaredPaths(facts), analysis.DeclaredPatterns(facts), nil
 }

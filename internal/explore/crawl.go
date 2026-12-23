@@ -79,6 +79,8 @@ type run struct {
 	data dataValues
 	// loginPath is where the login form was found, for the relogin after a destructive action.
 	loginPath string
+	// down is true after a page kept failing at the gateway, so that the next one does not wait again.
+	down bool
 	// destructive are the destructive actions found, run in their own phase (HU-EXP-04).
 	destructive  []destructive
 	destructSeen map[string]bool
@@ -131,8 +133,8 @@ func newRun(c *Crawler, in Input, base *url.URL) *run {
 		}
 	}
 	for _, p := range in.Routes {
-		if r.skip(pattern(p)) {
-			continue
+		if r.skip(pattern(p)) || logoutPath.MatchString(p) {
+			continue // opening a declared logout would end the session in the middle of the exploration
 		}
 		if excluded(in.Exclude, p) {
 			r.addExcluded(p)
@@ -140,7 +142,7 @@ func newRun(c *Crawler, in Input, base *url.URL) *run {
 		}
 		r.known[pattern(p)] = &knownRoute{sample: p, declared: true}
 	}
-	r.data = newDataValues(r.roles, in.Routes)
+	r.data = newDataValues(r.roles, in.Routes, in.Patterns...)
 	r.rec.data = r.data
 	return r
 }

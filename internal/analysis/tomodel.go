@@ -67,7 +67,13 @@ func ToModel(facts []Fact, entities *model.Model) (claims []model.Claim, skipped
 
 // DeclaredPaths are the GET routes of the facts that the exploration can visit as they are: the ones without
 // parameters, as sorted, unique paths. A route with a parameter needs data the analysis does not have.
-func DeclaredPaths(facts []Fact) []string {
+func DeclaredPaths(facts []Fact) []string { return declared(facts, false) }
+
+// DeclaredPatterns are the GET routes of the facts with a parameter, as sorted, unique patterns such as
+// "/product/{id}".
+func DeclaredPatterns(facts []Fact) []string { return declared(facts, true) }
+
+func declared(facts []Fact, withParams bool) []string {
 	seen := map[string]bool{}
 	var out []string
 	for _, f := range facts {
@@ -77,7 +83,7 @@ func DeclaredPaths(facts []Fact) []string {
 			continue
 		}
 		path := RoutePattern(uri)
-		if strings.Contains(path, "{") || seen[path] {
+		if strings.Contains(path, "{") != withParams || seen[path] {
 			continue
 		}
 		seen[path] = true

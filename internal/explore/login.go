@@ -25,7 +25,7 @@ type loginForm struct {
 // before and after the login are recorded; it returns the landing page as the start of the
 // walk, or nil when the login failed. The anonymous role starts at the start page.
 func (r *run) login(ctx context.Context, tab Tab, role Role) (*item, error) {
-	page, err := tab.Visit(ctx, r.base.String()+"/")
+	page, err := r.open(ctx, tab, r.base.String()+"/")
 	if err != nil {
 		return nil, fmt.Errorf("%w: visit start page: %w", ErrBrowser, err)
 	}
@@ -71,7 +71,7 @@ func (r *run) loginPage(ctx context.Context, tab Tab, start Page) (Page, error) 
 	page := start
 	for _, u := range tries {
 		var err error
-		if page, err = tab.Visit(ctx, u); err != nil {
+		if page, err = r.open(ctx, tab, u); err != nil {
 			return page, fmt.Errorf("%w: visit login page: %w", ErrBrowser, err)
 		}
 		if page.hasPassword() {

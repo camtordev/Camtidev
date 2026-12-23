@@ -186,7 +186,7 @@ func (r *run) reach(ctx context.Context, tab Tab, d destructive) (Page, string, 
 	if ok, err := r.relogin(ctx, tab, d.role); err != nil || !ok {
 		return Page{}, "login after the reset failed", err
 	}
-	page, err := tab.Visit(ctx, r.base.String()+d.path)
+	page, err := r.open(ctx, tab, r.base.String()+d.path)
 	if err != nil {
 		return Page{}, "", fmt.Errorf("%w: visit %s: %w", ErrBrowser, d.path, err)
 	}
@@ -214,7 +214,7 @@ func (r *run) relogin(ctx context.Context, tab Tab, roleName string) (bool, erro
 	if loginPath == "" {
 		loginPath = DefaultLoginPath
 	}
-	page, err := tab.Visit(ctx, r.base.String()+loginPath)
+	page, err := r.open(ctx, tab, r.base.String()+loginPath)
 	if err != nil {
 		return false, fmt.Errorf("%w: visit login page: %w", ErrBrowser, err)
 	}

@@ -116,6 +116,9 @@ type Input struct {
 	Roles []Role
 	// Routes are the routes declared by the analysis, concrete paths such as "/hidden".
 	Routes []string
+	// Patterns are the declared routes with a parameter, such as "/product/{id}". They are not visited, for lack of
+	// data, but they name the pages the exploration finds.
+	Patterns []string
 	// Only, when set, are the route patterns of the screens a regeneration explores again (HU-REG-02): any
 	// other route is neither visited nor followed. A data segment of any name, such as {id} or
 	// {customer}, matches any other.
@@ -147,6 +150,8 @@ type Deps struct {
 	// Resetter puts the database back to the template data around each destructive action
 	// (HU-EXP-04); nil leaves the destructive actions undone.
 	Resetter Resetter
+	// Pause waits before a page is tried again while a component restarts; nil means a real wait.
+	Pause func(ctx context.Context, d time.Duration) error
 }
 
 // Resetter puts the database of the system back to the template data, the data after the seed.
@@ -162,6 +167,9 @@ func New(deps Deps) *Crawler {
 	}
 	if deps.Logger == nil {
 		deps.Logger = slog.New(slog.DiscardHandler)
+	}
+	if deps.Pause == nil {
+		deps.Pause = pause
 	}
 	return &Crawler{deps: deps}
 }

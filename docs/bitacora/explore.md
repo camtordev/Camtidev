@@ -266,3 +266,13 @@ lista de excepciones solo para direcciones privadas (`10/8`, `172.16/12`, `192.1
 por nombre ni por dirección pública. Pruebas U `TestEJE09_TargetOfJoinsTheNetworkOfTheSandbox` y
 `TestEJE09_BrowserOfAClosedSandboxStartsOnTheEntryNetwork`. Corrida real: F-DEMO completa las diez etapas (15 pantallas,
 12 estados, 103 acciones, 18 campos, 21 reglas, 2 roles).
+
+## Correcciones de la tanda de 20 proyectos (2026-12-23)
+
+- **Rutas con parámetro (CA-EXP-01.2):** `/product/shirt` es la ruta declarada `/product/{slug}`, no una pantalla
+  propia. Mandan las rutas literales declaradas, luego el patrón más concreto; una última palabra que nombra pantallas
+  (`new`, `editar`, `settings`…) nunca se toma por dato. `Input.Patterns` y `analysis.DeclaredPatterns`.
+- **Cierre de sesión declarado:** ya no se abre directamente; sacaba al rol de la sesión a mitad de la exploración
+  (`simple-django-login-and-register`).
+- **Componente caído (CA-EXP-05.1):** si el gateway responde 502, se espera hasta 15 s a que el componente reinicie,
+  una sola vez por caída. En Mybrary, enviar vacío «New Book» termina el proceso de Node y el resto quedaba en 502.

@@ -37,7 +37,7 @@ func (r *run) expand(ctx context.Context, tab Tab, role string, it item, state s
 			break
 		}
 		if !fresh {
-			if _, err := tab.Visit(ctx, r.base.String()+it.path); err != nil {
+			if _, err := r.open(ctx, tab, r.base.String()+it.path); err != nil {
 				return out, fmt.Errorf("%w: reload %s: %w", ErrBrowser, it.path, err)
 			}
 			r.report.Visits++
