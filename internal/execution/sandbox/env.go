@@ -9,6 +9,7 @@ import (
 	"regexp"
 	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/camtordev/bunji/internal/execution/recipe"
 )
@@ -73,6 +74,7 @@ func GenerateEnv(in EnvInput, random io.Reader) (Env, error) {
 	if db, ok := serviceOf(in.Recipe, recipe.KindDatabase); ok {
 		databaseVars(vars, db, in.Language)
 	}
+	mongoVars(vars, in.Recipe)
 	for _, k := range slices.Sorted(maps.Keys(vars)) {
 		if vars[k] == "" {
 			env.Missing = append(env.Missing, k)
@@ -165,4 +167,24 @@ func HasMail(example []Var) bool {
 func has(vars map[string]string, k string) bool {
 	_, ok := vars[k]
 	return ok
+}
+
+// mongoNames are the variables the applications read the MongoDB connection from.
+var mongoNames = []string{"MONGO_URI", "MONGODB_URI", "MONGO_URL", "MONGODB_URL"}
+
+// mongoVars points the MongoDB connection to the sandbox when the recipe has its MongoDB, whatever the project or
+// config.yml say, as for the SQL databases (CA-DAT-01.3). DATABASE_URL changes only when it is a MongoDB address or
+// empty: an application may keep a SQL database there.
+func mongoVars(vars map[string]string, rc recipe.Recipe) {
+	i := slices.IndexFunc(rc.Services, func(s recipe.Service) bool { return s.Engine == EngineMongo })
+	if i < 0 {
+		return
+	}
+	uri := MongoURI(rc.Services[i].Name)
+	for _, k := range mongoNames {
+		vars[k] = uri
+	}
+	if v, ok := vars["DATABASE_URL"]; !ok || v == "" || strings.HasPrefix(v, "mongodb") {
+		vars["DATABASE_URL"] = uri
+	}
 }

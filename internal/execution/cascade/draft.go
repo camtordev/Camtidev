@@ -48,12 +48,7 @@ func draftRailpack(rep Report, project string) (recipe.Recipe, error) {
 			Image: fmt.Sprintf("bunji/%s-%s:latest", project, name),
 		})
 	}
-	for _, engine := range rep.Databases {
-		if db, ok := sandbox.DatabaseService(engine); ok {
-			rc.Services = append(rc.Services, db)
-			break
-		}
-	}
+	rc.Services = append(rc.Services, databases(rep.Databases)...)
 	if rep.Mail {
 		rc.Services = append(rc.Services, sandbox.MailCatcher())
 	}
@@ -114,4 +109,29 @@ func componentName(path string) string {
 	}
 	name := strings.ToLower(strings.NewReplacer("/", "-", ".", "-", " ", "-").Replace(path))
 	return strings.Trim(name, "-_")
+}
+
+// databases returns the database services of the detected engines: the first SQL engine as DBService, and MongoDB
+// as DBService too when there is no SQL one, or as MongoName beside it. The engines come sorted by name, so MongoDB
+// must never take the place of the SQL database the data stage works on.
+func databases(engines []string) []recipe.Service {
+	var out []recipe.Service
+	mongo := false
+	for _, engine := range engines {
+		if engine == sandbox.EngineMongo || engine == "mongo" {
+			mongo = true
+			continue
+		}
+		if db, ok := sandbox.DatabaseService(engine); ok && len(out) == 0 {
+			out = append(out, db)
+		}
+	}
+	if mongo {
+		name := sandbox.DBService
+		if len(out) > 0 {
+			name = sandbox.MongoName
+		}
+		out = append(out, sandbox.MongoService(name))
+	}
+	return out
 }

@@ -26,6 +26,7 @@ const (
 	imagePostgres = "postgres:17-alpine@sha256:266d3c257594e195b309ae9d1805e54c788f1d7b375f56bf6c367aac6c917e7b"
 	imageCaddy    = "caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d"
 	imageMailpit  = "axllent/mailpit:v1.27@sha256:e22dce5b36f93c77082e204a3942fb6b283b7896e057458400a4c88344c3df68"
+	imageMongo    = "mongo:7.0@sha256:2e7d41a1f44c2298ee549ab9be485f1e09fc80864b39d55b2a738d7bd8651208"
 )
 
 // GatewayImage is the reverse proxy of the gateway (HU-EJE-08) and GatewayPort the port it listens on.
@@ -39,6 +40,7 @@ const (
 	EngineMySQL    = "mysql"
 	EnginePostgres = "postgresql"
 	EngineSQLite   = "sqlite"
+	EngineMongo    = "mongodb"
 )
 
 // DatabaseService returns the database service of engine (mysql, mariadb, postgresql or pgsql).
@@ -63,6 +65,22 @@ func DatabaseService(engine string) (recipe.Service, bool) {
 		return recipe.Service{}, false
 	}
 }
+
+// MongoService is the MongoDB of an application that uses it (Mongoose, the MongoDB drivers): without it four of
+// the twenty projects of the 2026-12-23 run could not start. It is an auxiliary service, not a database of the data
+// stage: the synthetic data, the introspection and the clone of the replica sessions are SQL only, so it starts
+// empty and the application fills it.
+// name is "db" when the application has no SQL database, and MongoName beside one.
+func MongoService(name string) recipe.Service {
+	return recipe.Service{Name: name, Kind: recipe.KindOther, Engine: EngineMongo, Image: imageMongo, Port: 27017,
+		Healthcheck: []string{"CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"}}
+}
+
+// MongoName is the name of the MongoDB service when the application also has a SQL database in DBService.
+const MongoName = "mongo"
+
+// MongoURI is the connection string to the MongoDB service named name.
+func MongoURI(name string) string { return "mongodb://" + name + ":27017/" + DBName }
 
 // MailCatcher returns the mail catcher service (Mailpit).
 func MailCatcher() recipe.Service {
