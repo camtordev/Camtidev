@@ -202,3 +202,18 @@ D-18 cambia cómo llega el navegador a cualquier sistema en un sandbox cerrado, 
 Los cinco cerebros reconstruidos son idénticos a los guardados en `docs/cerebros/corridas/`: D-18 no cambió nada en
 ellos y el recorrido completo es reproducible. Con django-locallibrary (cuarta corrida), los seis proyectos completan
 las 11 etapas con D-17 y D-18.
+
+# Sexta corrida: sintaxis de parámetros de ruta (2026-12-23)
+
+`analysis.RoutePattern` solo reconocía `{x}`. Las rutas `:id` (Express), `<int:id>` y `<username>` (Flask, Django),
+`[id]` (Next.js) y `*path` (Rails) quedaban literales: el modelo duplicaba la pantalla y la exploración visitaba
+`/clientes/:id` tal cual, recibía 404 y la reportaba inaccesible. Ahora todas pasan a `{id}`.
+
+| Proyecto | Rutas en la exploración | Inaccesibles | Pendientes | Publicado |
+| --- | --- | --- | --- | --- |
+| F-DEMO | 10 → 8 | 3 → 1 (`/`, que solo redirige) | 3 → 1 | igual (12 estados, 18 campos) |
+| flasky | 43 → 24 | 31 → 12 | — | igual (10 estados, 16 campos) |
+
+Las 12 inaccesibles que quedan en flasky son prefijos de blueprint perdidos entre archivos (`/login` frente a
+`/auth/login`), un límite del bot de extracción de estas pruebas, no de la sintaxis. No se emparejan rutas con texto
+libre (`/user/<username>` con `/user/ana`): sería una heurística que podría fusionar dos pantallas distintas.
