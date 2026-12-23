@@ -74,6 +74,9 @@ func snapshot(ctx context.Context, p *explore.Page) error {
 	if p.Lang, err = chromedp.Run(ctx, chromedp.Evaluate[string](langScript)); err != nil {
 		return fmt.Errorf("chrome: lang: %w", err)
 	}
+	if p.HiddenLinks, err = chromedp.Run(ctx, chromedp.Evaluate[[]explore.HiddenLink](hiddenLinksScript)); err != nil {
+		return fmt.Errorf("chrome: hidden links: %w", err)
+	}
 	if p.Screenshot, err = chromedp.Run(ctx, chromedp.CaptureScreenshot()); err != nil {
 		return fmt.Errorf("chrome: screenshot: %w", err)
 	}

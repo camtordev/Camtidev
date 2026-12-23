@@ -30,6 +30,8 @@ type Page struct {
 	Lang string `json:"lang,omitempty"`
 	// Text are the text blocks of the document, hidden ones included. They are data only.
 	Text []string `json:"text,omitempty"`
+	// HiddenLinks are the links of the document that are not rendered, such as the items of a closed dropdown.
+	HiddenLinks []HiddenLink `json:"hidden_links,omitempty"`
 	// Screenshot is the PNG capture of the viewport.
 	Screenshot []byte `json:"-"`
 	// Requests are the network requests the action produced, in order.
@@ -213,4 +215,10 @@ func (p Page) problems() []Problem {
 		out = append(out, Problem{Kind: ProblemTimeout})
 	}
 	return out
+}
+
+// HiddenLink is a link of the document that is not rendered: its address and its text.
+type HiddenLink struct {
+	Href string `json:"href"`
+	Text string `json:"text,omitempty"`
 }

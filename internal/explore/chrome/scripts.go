@@ -84,6 +84,19 @@ const textScript = `(() => {
 // langScript returns the language of the document.
 const langScript = `document.documentElement.lang || ''`
 
+// hiddenLinksScript lists, at most 200, the links of the document that are not rendered: the items of a dropdown
+// whose script did not load stay display:none and out of the accessibility tree.
+const hiddenLinksScript = `(() => {
+  const out = [], seen = new Set();
+  for (const a of document.querySelectorAll('a[href]')) {
+    const shown = a.checkVisibility ? a.checkVisibility({visibilityProperty: true}) : a.offsetParent !== null;
+    if (shown || seen.has(a.href) || out.length >= 200) continue;
+    seen.add(a.href);
+    out.push({href: a.href, text: (a.textContent || '').trim().slice(0, 120)});
+  }
+  return out;
+})()`
+
 // probeScript writes each value into its field, bypassing maxlength and the keyboard, and turns off
 // the browser validation of the form of the submit element, so the server validation is what is
 // probed (HU-EXP-03). %s is the JSON list of {selector, value} and %s the submit selector.
