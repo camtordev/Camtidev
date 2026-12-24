@@ -2,6 +2,7 @@ package synth
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 )
@@ -12,7 +13,8 @@ type deferredRow struct {
 	pk    map[string]any
 }
 
-// generate draws n valid rows of t.
+// generate draws up to n valid rows of t. It stops at the last row that fits when the constraints leave no other, as a
+// table of followers with a single user: fewer rows are better than no system to explore.
 func (r *run) generate(t *Table, n int) ([]map[string]any, error) {
 	groups := uniqueGroups(t)
 	seen := make([]map[string]bool, len(groups))
@@ -22,6 +24,10 @@ func (r *run) generate(t *Table, n int) ([]map[string]any, error) {
 	rows := make([]map[string]any, 0, n)
 	for i := 0; i < n; i++ {
 		row, err := r.validRow(t, i, rows, groups, seen)
+		if errors.Is(err, ErrConstraint) {
+			r.rep.Warnings = append(r.rep.Warnings, fmt.Sprintf("%s has %d of %d rows: %v", t.Name, i, n, err))
+			break
+		}
 		if err != nil {
 			return nil, err
 		}

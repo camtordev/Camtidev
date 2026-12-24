@@ -69,3 +69,15 @@ func TestEJE06_1_OtherConfigFunctionsAreNotVariables(t *testing.T) {
 	require.NoError(t, err)
 	assert.Empty(t, vars)
 }
+
+// CA-EJE-06.1: a Prisma schema names the connection it needs, also when the project has no .env.example.
+func TestEJE06_1_RequiredVarsOfAPrismaSchema(t *testing.T) {
+	dir := sourceTree(t, map[string]string{"src/prisma/schema.prisma": "datasource db {\n" +
+		"  provider = \"postgresql\"\n" +
+		"  url = env(\"DATABASE_URL\")\n  // directUrl = env(\"OLD_URL\")\n}\n"})
+
+	vars, err := sandbox.RequiredVars(dir, ".")
+
+	require.NoError(t, err)
+	assert.Equal(t, []sandbox.Var{{Key: "DATABASE_URL"}}, vars)
+}

@@ -188,3 +188,13 @@ En `seed`, una columna `site`, `link` u `homepage` recibe una dirección web; co
 
 **Servicio de base de datos sin usar (HU-DAT-03):** si el servicio declarado no tiene tablas, los datos se generan en el
 archivo SQLite de la aplicación. Flasky declara MySQL solo para producción y se exploraba sin datos.
+
+**Filas que no caben (HU-DAT-03):** si las restricciones dejan menos filas de las pedidas (una tabla de seguidores con un
+solo usuario), se insertan las que caben y queda un aviso; antes la corrida entera fallaba (microblog).
+
+**UUID en texto fijo (HU-DAT-03):** `char(32)` y `char(36)` reciben un UUID. Con otro texto, Django respondía 500 en cada
+página con ese registro (`django-locallibrary`).
+
+**Migraciones de Prisma (HU-DAT-01):** si la base del sandbox está vacía y el proyecto trae `migrations/*/migration.sql`
+junto a `schema.prisma`, se ejecuta `prisma migrate deploy`. `DATABASE_URL` se toma del propio esquema aunque no haya
+`.env.example`.

@@ -36,6 +36,11 @@ func (p *Preparer) Prepare(ctx context.Context, in Input) (*Report, error) {
 		}
 		p.readSchema(ctx, in, rep)
 	}
+	if len(in.Commands) == 0 && !known {
+		if err := p.migratePrisma(ctx, in, rep); err != nil {
+			return rep, err
+		}
+	}
 	if err := p.runCommands(ctx, in, commands, rep); err != nil {
 		return rep, err
 	}

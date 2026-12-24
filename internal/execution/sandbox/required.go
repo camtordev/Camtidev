@@ -24,6 +24,8 @@ var (
 	decoupleImport = regexp.MustCompile(`^\s*(from|import)\s+decouple\b`)
 	// rubyFetch matches ENV.fetch("X"); a default follows as a second argument or as a block.
 	rubyFetch = regexp.MustCompile(`\bENV\.fetch\(\s*['"]([A-Z][A-Z0-9_]*)['"]\s*\)\s*(\{|do\b)?`)
+	// prismaEnv matches env("X") in a Prisma schema, which takes no default.
+	prismaEnv = regexp.MustCompile(`\benv\(\s*"([A-Z][A-Z0-9_]*)"\s*\)()`)
 )
 
 // RequiredVars returns the variables the code of a component reads without a default, sorted by name, so a project
@@ -77,10 +79,10 @@ func (r *required) all() map[string]string {
 	return all
 }
 
-// read adds the variables of one file, when it is Python or Ruby code of the application.
+// read adds the variables of one file, when it is Python or Ruby code of the application or a Prisma schema.
 func (r *required) read(p string, d fs.DirEntry) error {
 	ext := filepath.Ext(p)
-	if !d.Type().IsRegular() || (ext != ".py" && ext != ".rb") || strings.HasPrefix(d.Name(), "test") {
+	if !d.Type().IsRegular() || !slices.Contains([]string{".py", ".rb", ".prisma"}, ext) || strings.HasPrefix(d.Name(), "test") {
 		return nil
 	}
 	if info, err := d.Info(); err != nil || info.Size() > maxConfigFile {
@@ -103,11 +105,15 @@ func skipsRequired(name string) bool {
 // scan adds the variables one source file reads without a default.
 func (r *required) scan(ext, code string) {
 	for line := range strings.Lines(code) {
-		if strings.HasPrefix(strings.TrimSpace(line), "#") {
+		if trimmed := strings.TrimSpace(line); strings.HasPrefix(trimmed, "#") || strings.HasPrefix(trimmed, "//") {
 			continue
 		}
-		if ext == ".rb" {
+		switch ext {
+		case ".rb":
 			addUnset(r.unset, rubyFetch.FindAllStringSubmatch(line, -1))
+			continue
+		case ".prisma":
+			addUnset(r.unset, prismaEnv.FindAllStringSubmatch(line, -1))
 			continue
 		}
 		r.usesDecouple = r.usesDecouple || decoupleImport.MatchString(line)

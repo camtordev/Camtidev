@@ -152,8 +152,10 @@ func (r *run) table(ctx context.Context, name string) error {
 	if err != nil {
 		return err
 	}
-	if err := r.insert(ctx, t, gen); err != nil {
-		return err
+	if len(gen) > 0 {
+		if err := r.insert(ctx, t, gen); err != nil {
+			return err
+		}
 	}
 	r.rows[name] = gen
 	r.rep.Tables = append(r.rep.Tables, TableReport{Name: name, Rows: len(gen)})

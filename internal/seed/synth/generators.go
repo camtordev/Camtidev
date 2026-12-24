@@ -50,7 +50,7 @@ func kindOf(c Column) (gen string, recognized bool) {
 		}
 	}
 	switch {
-	case c.Type == "uuid":
+	case c.Type == "uuid" || isUUIDText(c):
 		return "uuid", true
 	case strings.Contains(c.Type, "bool") || c.Type == "tinyint" && c.Len == 0 && strings.HasPrefix(n, "is_"):
 		return "bool", true
@@ -66,6 +66,15 @@ func kindOf(c Column) (gen string, recognized bool) {
 		return "json", true
 	}
 	return "word", false
+}
+
+// hexUUID is the length of a UUID without hyphens, as Django keeps it where the database has no uuid type; with them it
+// has 36 characters.
+const hexUUID = 32
+
+// isUUIDText reports whether c is a text of fixed length made for a UUID.
+func isUUIDText(c Column) bool {
+	return (c.Type == "char" || c.Type == "character") && (c.Len == hexUUID || c.Len == 36)
 }
 
 func isInt(t string) bool { return strings.Contains(t, "int") || t == "serial" }
@@ -139,7 +148,13 @@ var makers = map[string]valueFunc{
 	"ip": func(g *gen, _ Column) any {
 		return fmt.Sprintf("10.%d.%d.%d", g.f.IntN(256), g.f.IntN(256), 1+g.f.IntN(254))
 	},
-	"uuid": func(g *gen, _ Column) any { return g.f.UUID() },
+	"uuid": func(g *gen, c Column) any {
+		if id := g.f.UUID(); c.Len != hexUUID {
+			return id
+		} else {
+			return strings.ReplaceAll(id, "-", "")
+		}
+	},
 	"date": func(g *gen, _ Column) any { return epoch.AddDate(0, 0, -g.f.IntN(720)).Format("2006-01-02") },
 	"datetime": func(g *gen, _ Column) any {
 		return epoch.Add(-time.Duration(g.f.IntN(720*24*60)) * time.Minute).Format("2006-01-02 15:04:05")
