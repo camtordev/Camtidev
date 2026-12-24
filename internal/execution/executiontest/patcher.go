@@ -111,7 +111,10 @@ func (p ProxyPatcher) patchStep(step map[string]any, ca string) {
 	cmds, _ := step["commands"].([]any)
 	write := map[string]any{"name": "bunji-build-ca", "path": caPath, "customName": "install test build CA"}
 	https := map[string]any{"cmd": aptToHTTPS, "customName": "use HTTPS apt mirrors"}
-	step["commands"] = append([]any{write, https}, cmds...)
+	// A step that updates the package ca-certificates writes the bundle again, from this folder too.
+	keep := map[string]any{"cmd": "sh -c 'mkdir -p /usr/local/share/ca-certificates && cp " + caPath +
+		" /usr/local/share/ca-certificates/bunji-build.crt'", "customName": "keep the test build CA"}
+	step["commands"] = append([]any{write, keep, https}, cmds...)
 }
 
 func fromImage(step map[string]any) bool {

@@ -87,7 +87,12 @@ func (b Builder) Build(ctx context.Context, req BuildRequest) (string, error) {
 	for _, k := range keys {
 		args = append(args, "--env", k+"="+req.Env[k])
 	}
-	err := b.step(ctx, &log, Cmd{Name: b.bin(), Args: args}, ErrPrepare)
+	provider, err := phpProvider(req)
+	if err != nil {
+		return "", err
+	}
+	args = append(args, provider...)
+	err = b.step(ctx, &log, Cmd{Name: b.bin(), Args: args}, ErrPrepare)
 	if err == nil {
 		err = adaptPHP(plan, req.Dir, req.Env)
 	}

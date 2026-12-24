@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/camtordev/bunji/internal/analysis"
 	"github.com/camtordev/bunji/internal/execution/recipe"
 )
 
@@ -88,6 +89,7 @@ func (s *Sandbox) renderGenerated(t Target, rc recipe.Recipe, envs map[string]En
 	if err := errors.Join(redirectMongo(rc, t.WorkDir, vars), redirectSQL(rc, t.WorkDir, vars)); err != nil {
 		return nil, err
 	}
+	redirectPHP(rc, vars)
 	if rc.Gateway != nil {
 		caddy, err := Caddyfile(*rc.Gateway, rc.Components)
 		if err != nil {
@@ -100,15 +102,18 @@ func (s *Sandbox) renderGenerated(t Target, rc recipe.Recipe, envs map[string]En
 	return RenderIsolated(t.Project, t.RunID, rc, vars, s.iso)
 }
 
-// ReadExample reads .env.example of the component directory, or of the project root, or none.
+// ReadExample reads the example environment of the component directory, or of the project root, or none (see
+// analysis.EnvExamples).
 func ReadExample(src, dir string) ([]Var, error) {
 	for _, d := range []string{filepath.Join(src, dir), src} {
-		data, err := os.ReadFile(filepath.Join(d, ".env.example"))
-		if err == nil {
-			return ParseDotenv(data), nil
-		}
-		if !os.IsNotExist(err) {
-			return nil, fmt.Errorf("sandbox: read .env.example: %w", err)
+		for _, name := range analysis.EnvExamples {
+			data, err := os.ReadFile(filepath.Join(d, name))
+			if err == nil {
+				return ParseDotenv(data), nil
+			}
+			if !os.IsNotExist(err) {
+				return nil, fmt.Errorf("sandbox: read %s: %w", name, err)
+			}
 		}
 	}
 	return nil, nil

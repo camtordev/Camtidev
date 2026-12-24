@@ -126,6 +126,7 @@ func (c Cascade) Run(ctx context.Context, in Input) (*Result, error) {
 	}
 	generatePrismaClient(&rc, in.Target.SrcDir)
 	configurePHP(&rc, in.Target.SrcDir)
+	servePHP(ctx, &rc, in.Target.SrcDir)
 	installIncludedRequirements(&rc, in.Target.SrcDir)
 	if unknown := configurePython(&rc, in); len(unknown) > 0 {
 		c.logger().WarnContext(ctx, "modules of no known package, not installed", "modules", unknown)

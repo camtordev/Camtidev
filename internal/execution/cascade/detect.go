@@ -147,12 +147,18 @@ var apiVariableName = regexp.MustCompile(
 
 // apiVariable returns the variable of .env.example in the component directory that holds the API URL, or "".
 func apiVariable(root, dir string) string {
-	data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(dir), ".env.example"))
-	if err != nil {
-		return ""
+	if m := apiVariableName.FindStringSubmatch(exampleText(filepath.Join(root, filepath.FromSlash(dir)))); m != nil {
+		return m[1]
 	}
-	if m := apiVariableName.FindSubmatch(data); m != nil {
-		return string(m[1])
+	return ""
+}
+
+// exampleText returns the text of the example environment of dir, or "" (see analysis.EnvExamples).
+func exampleText(dir string) string {
+	for _, name := range analysis.EnvExamples {
+		if text := readFile(dir, name); text != "" {
+			return text
+		}
 	}
 	return ""
 }

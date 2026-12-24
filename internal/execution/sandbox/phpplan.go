@@ -1,6 +1,7 @@
 package sandbox
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -30,6 +31,19 @@ const miseInstall = `"sh -c 'mkdir -p /mise/shims /mise/installs /root/.local/st
 // packages, and packages that are folders of the project.
 var composerLocal = regexp.MustCompile(`"(?:cweagans/composer-patches|symplify/vendor-patches)"|"type"\s*:\s*"path"`)
 
+// composerClassmap reports whether Composer reads files of the project to list their classes, as the seeders of Laravel
+// before 8 do: without them the installation stops.
+func composerClassmap(manifest []byte) bool {
+	type autoload struct {
+		Classmap []string `json:"classmap"`
+	}
+	var doc struct {
+		Autoload    autoload `json:"autoload"`
+		AutoloadDev autoload `json:"autoload-dev"`
+	}
+	return json.Unmarshal(manifest, &doc) == nil && len(doc.Autoload.Classmap)+len(doc.AutoloadDev.Classmap) > 0
+}
+
 // composerCopy is the order that copies composer.json, the only file of the project that Railpack gives to Composer.
 var composerCopy = regexp.MustCompile(`\{\s*(?:"dest"\s*:\s*"composer\.json",\s*"src"\s*:\s*"composer\.json"|` +
 	`"src"\s*:\s*"composer\.json",\s*"dest"\s*:\s*"composer\.json")\s*\}`)
@@ -39,8 +53,8 @@ var composerCopy = regexp.MustCompile(`\{\s*(?:"dest"\s*:\s*"composer\.json",\s*
 func adaptPHP(plan, dir string, env map[string]string) error {
 	fromImage := strings.Contains(env["RAILPACK_PACKAGES"], phpPackage)
 	manifest, _ := os.ReadFile(filepath.Join(dir, "composer.json")) // a project of another language has none
-	local := composerLocal.Match(manifest)
-	if !fromImage && env[ComposerUpdate] == "" && !local {
+	local := composerLocal.Match(manifest) || composerClassmap(manifest)
+	if !fromImage && env[PHPApache] == "" && env[ComposerUpdate] == "" && !local {
 		return nil
 	}
 	data, err := os.ReadFile(plan)
@@ -57,6 +71,11 @@ func adaptPHP(plan, dir string, env map[string]string) error {
 	if env[ComposerUpdate] != "" {
 		text = strings.ReplaceAll(text, "composer install ", composerUpdate)
 	}
+	if env[PHPApache] != "" {
+		if text, err = phpOnApache(text, env); err != nil {
+			return err
+		}
+	}
 	if err := os.WriteFile(plan, []byte(text), 0o600); err != nil {
 		return fmt.Errorf("sandbox: write the build plan: %w", err)
 	}
@@ -68,4 +87,32 @@ func adaptPHP(plan, dir string, env map[string]string) error {
 // would use its result.
 func phpFromImage(plan string) string {
 	return misePHP.ReplaceAllString(plan, "")
+}
+
+// phpProvider returns the options that make Railpack plan a PHP project whose first page is not where it looks for one.
+// The configuration is a file of the work directory, never of the project, and an own one of the project wins.
+func phpProvider(req BuildRequest) ([]string, error) {
+	if req.Env[PHPApache] == "" {
+		return nil, nil
+	}
+	for _, name := range []string{"composer.json", "index.php", "railpack.json"} {
+		if _, err := os.Stat(filepath.Join(req.Dir, name)); err == nil {
+			return nil, nil
+		}
+	}
+	file := filepath.Join(req.WorkDir, "railpack.json")
+	if err := os.WriteFile(file, []byte(`{"provider":"php"}`), 0o600); err != nil {
+		return nil, fmt.Errorf("sandbox: write the configuration of Railpack: %w", err)
+	}
+	from, err := filepath.Abs(req.Dir)
+	if err == nil {
+		file, err = filepath.Abs(file)
+	}
+	if err == nil {
+		file, err = filepath.Rel(from, file)
+	}
+	if err != nil {
+		return nil, fmt.Errorf("sandbox: configuration of Railpack: %w", err)
+	}
+	return []string{"--config-file", file}, nil
 }

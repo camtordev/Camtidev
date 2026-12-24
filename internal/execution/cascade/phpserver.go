@@ -1,0 +1,172 @@
+package cascade
+
+import (
+	"cmp"
+	"context"
+	"encoding/json"
+	"path"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/camtordev/bunji/internal/analysis/stack"
+	"github.com/camtordev/bunji/internal/execution/recipe"
+	"github.com/camtordev/bunji/internal/execution/sandbox"
+)
+
+// Versions of PHP with an official image (sandbox.PHPApache).
+var (
+	php56 = version{5, 6}
+	php74 = version{7, 4}
+	php82 = version{8, 2}
+	php84 = version{8, 4}
+)
+
+// firstLaravel8 is the first version of Laravel that runs on the PHP of Railpack: the ones before turn each notice that
+// PHP 8 added into an error of the page.
+const firstLaravel8 = 8
+
+var (
+	// php8Code matches what PHP 7 does not understand or does not have.
+	php8Code = regexp.MustCompile(`\bstr_(contains|starts_with|ends_with)\s*\(|\$\w+(->\w+)*\?->|` +
+		`(=>?|\(|,|\breturn)\s*match\s*\(|\benum\s+\w+\s*(:\s*\w+\s*)?\{|\b(public|protected|private)\s+readonly\s|` +
+		`(?m)^\s*#\[[A-Z\\]`)
+	// oldMySQLCode matches the functions of MySQL that PHP 7 removed, and newMySQLCode the ones that replaced them.
+	oldMySQLCode = regexp.MustCompile(`(?i)\bmysql_p?connect\s*\(`)
+	newMySQLCode = regexp.MustCompile(`(?i)\bmysqli\b|\bmysqli_\w+\s*\(|\bnew\s+\\?PDO\s*\(`)
+)
+
+// phpFunctions are the functions and classes that show that a project without composer.json uses an extension.
+var phpFunctions = map[string]*regexp.Regexp{
+	"gd":      regexp.MustCompile(`(?i)\bimage(create|png|jpeg|copy|string|ttf)\w*\s*\(|\bgetimagesize\s*\(`),
+	"zip":     regexp.MustCompile(`\bZipArchive\b`),
+	"bcmath":  regexp.MustCompile(`\bbc(add|sub|mul|div|mod|pow|comp)\s*\(`),
+	"exif":    regexp.MustCompile(`\bexif_\w+\s*\(`),
+	"intl":    regexp.MustCompile(`\b(NumberFormatter|IntlDateFormatter|Collator|Normalizer)\b`),
+	"soap":    regexp.MustCompile(`\bSoap(Client|Server)\b`),
+	"gettext": regexp.MustCompile(`\bbindtextdomain\s*\(`),
+	"pgsql":   regexp.MustCompile(`(?i)\bpg_p?connect\s*\(`),
+}
+
+// servePHP chooses the official image of PHP with Apache for the components that the images of Railpack do not serve:
+// the projects of pages, written for XAMPP, and the ones for a PHP before 8.
+func servePHP(ctx context.Context, rc *recipe.Recipe, src string) {
+	for i := range rc.Components {
+		c := &rc.Components[i]
+		if c.Language != "php" {
+			continue
+		}
+		dir := filepath.Join(src, filepath.FromSlash(c.Path))
+		pages, err := stack.ReadPHPPages(ctx, dir)
+		if err != nil || pages.First == "" {
+			continue
+		}
+		packages := composerPackages(dir)
+		constraints, _ := phpNeeds(packages)
+		root := path.Dir(pages.First)
+		switch {
+		case c.Framework == "laravel":
+			if laravelMajor(dir) < firstLaravel8 && fits(php74, constraints) {
+				onApache(c, php74, root)
+			}
+		case c.Framework == "" && servesPages(dir, root, packages[0].Require["php"]):
+			if v, ok := pagesVersion(pages, constraints); ok {
+				addPageExtensions(c, pages, *rc)
+				onApache(c, v, root)
+			}
+		}
+	}
+}
+
+// servesPages reports whether the PHP project at dir, with its first page in the folder root, needs Apache. The server
+// of Railpack sends every address to the first page, as a framework in public/ expects; one of those needs Apache only
+// when php, the version that it asks for, is older than the images of Railpack, and if it says how in its .htaccess.
+func servesPages(dir, root, php string) bool {
+	if root == "." || readFile(dir, "composer.json") == "" {
+		return true
+	}
+	_, current := phpVersionFor([]string{cmp.Or(php, "*")})
+	return !current && fileExists(filepath.Join(dir, filepath.FromSlash(root), ".htaccess"))
+}
+
+func fits(v version, constraints []string) bool {
+	return !slices.ContainsFunc(constraints, func(c string) bool { return !v.satisfies(c) })
+}
+
+// pagesVersion returns the version of PHP for a project of pages: the one that its code and the author's own dump show,
+// or else the last one before 8, whose changes stop much of the older code.
+func pagesVersion(pages *stack.PHPPages, constraints []string) (version, bool) {
+	best := php74
+	switch {
+	case pages.Shows(php8Code), strings.HasPrefix(pages.Dumped, "8."):
+		best = php82
+	case pages.Shows(oldMySQLCode) && !pages.Shows(newMySQLCode):
+		best = php56
+	}
+	for _, v := range []version{best, php74, php82, php84, php56} {
+		if fits(v, constraints) {
+			return v, true
+		}
+	}
+	return version{}, false
+}
+
+// onApache runs the component on the official image of v. Railpack still plans the build, for which it needs a version
+// that it knows; the locked packages are installed as they are.
+func onApache(c *recipe.Component, v version, root string) {
+	setVar(&c.BuildEnv, sandbox.PHPApache, v.String())
+	if root != "." {
+		setVar(&c.BuildEnv, sandbox.PHPRoot, root)
+	}
+	setVar(&c.BuildEnv, railpackPackages, "php@"+phpVersions[0].String())
+	delete(c.BuildEnv, sandbox.ComposerUpdate)
+	delete(c.BuildEnv, "COMPOSER_IGNORE_PLATFORM_REQS")
+}
+
+// addPageExtensions adds the extensions that the code uses, and both drivers of MySQL.
+func addPageExtensions(c *recipe.Component, pages *stack.PHPPages, rc recipe.Recipe) {
+	have := strings.FieldsFunc(c.BuildEnv[railpackPHPExtensions], func(r rune) bool { return r == ',' })
+	if databaseDriver(rc) == "pdo_mysql" {
+		have = append(have, "mysqli", "pdo_mysql")
+	}
+	for ext, re := range phpFunctions {
+		if pages.Shows(re) {
+			have = append(have, ext)
+		}
+	}
+	slices.Sort(have)
+	if have = slices.Compact(have); len(have) > 0 {
+		setVar(&c.BuildEnv, railpackPHPExtensions, strings.Join(have, ","))
+	}
+}
+
+// firstNumber matches the major version of a constraint or of a release: "^5.8", "v7.30.4".
+var firstNumber = regexp.MustCompile(`\d+`)
+
+// laravelMajor returns the major version of the Laravel at dir: the locked one, or the one of composer.json. It is a
+// new one when neither says it.
+func laravelMajor(dir string) int {
+	const name = "laravel/framework"
+	var own composerPackage
+	var lock struct {
+		Packages []struct{ Name, Version string } `json:"packages"`
+	}
+	found := ""
+	if json.Unmarshal([]byte(readFile(dir, "composer.json")), &own) == nil {
+		found = own.Require[name]
+	}
+	if json.Unmarshal([]byte(readFile(dir, "composer.lock")), &lock) == nil {
+		for _, p := range lock.Packages {
+			if p.Name == name {
+				found = p.Version
+			}
+		}
+	}
+	major, err := strconv.Atoi(firstNumber.FindString(found))
+	if err != nil {
+		return firstLaravel8
+	}
+	return major
+}
