@@ -27,6 +27,9 @@ func (c Cascade) railpack(ctx context.Context, in Input, rc recipe.Recipe, res *
 		if !errors.As(err, &f) {
 			return err
 		}
+		if c.usePort(ctx, &rc, err) {
+			continue
+		}
 		if c.Repairer != nil && !repairOff && res.RepairIterations < c.MaxRepairs {
 			res.RepairIterations++
 			next, rerr := c.Repairer.Repair(WithTarget(ctx, in.Target), rc, f)
@@ -50,6 +53,23 @@ func (c Cascade) railpack(ctx context.Context, in Input, rc recipe.Recipe, res *
 			return errors.Join(err, fmt.Errorf("%w: %w", ErrNotStarted, f))
 		}
 	}
+}
+
+// usePort gives a component the port where it was found listening, once: the next start uses it, without the agent.
+func (c Cascade) usePort(ctx context.Context, rc *recipe.Recipe, err error) bool {
+	var wrong *sandbox.WrongPort
+	if !errors.As(err, &wrong) {
+		return false
+	}
+	for i := range rc.Components {
+		if x := &rc.Components[i]; x.Name == wrong.Component && x.Port == wrong.Expected {
+			c.logger().InfoContext(ctx, "the component listens on another port", "component", x.Name,
+				"expected", wrong.Expected, "actual", wrong.Actual)
+			x.Port = wrong.Actual
+			return true
+		}
+	}
+	return false
 }
 
 // ask asks q, records the answer in the recipe (CA-EJE-04.2) and applies it.

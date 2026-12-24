@@ -167,7 +167,13 @@ func (s *Sandbox) Up(ctx context.Context, t Target, rc recipe.Recipe) (*Running,
 		return nil, s.startFailure(ctx, t, compose, web, err)
 	}
 	run.URL = "http://" + addr
-	alive := func(ctx context.Context) error { return compose.Exited(ctx) }
+	ports := newPortWatch(compose, rc.Components)
+	alive := func(ctx context.Context) error {
+		if err := compose.Exited(ctx); err != nil {
+			return err
+		}
+		return ports.check(ctx)
+	}
 	if err := s.checker.Wait(ctx, run.URL+rc.Health.Path, timeout, alive); err != nil {
 		return nil, s.startFailure(ctx, t, compose, web, err)
 	}

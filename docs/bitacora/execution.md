@@ -302,3 +302,5 @@ porque ahí un contenedor que termina es un fallo que la cascada debe ver.
   el código. Probado con mongodb 3, 4 y 6 y mongoose 5 y 8, con `require` e `import` (el driver 3 no admite `import` con nombre).
 - **Prisma (HU-EJE-02):** el cliente se genera en la construcción. Antes hacía falta el agente de reparación.
 - **Receta escrita a mano:** si no nombra el framework, se detecta. Sin él no había lista de rutas.
+- **Puerto de la aplicación (HU-EJE-06):** si un componente escucha un rato en un único puerto distinto del suyo, el arranque se
+  corta y se repite con ese puerto. Antes se esperaba todo el plazo (180 s) y se gastaba una reparación.
