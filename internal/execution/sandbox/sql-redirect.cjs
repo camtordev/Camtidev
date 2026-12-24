@@ -2,6 +2,7 @@
 // database of the sandbox. It changes what the drivers understand of their configuration, so every way to write it (a
 // URL, an object, a pool) ends there; the other options stay. A failure here leaves the driver as it was.
 const Module = require('module');
+const { URL } = require('url'); // not global before Node 10
 
 const target = parse(process.env.BUNJI_SQL_URL);
 

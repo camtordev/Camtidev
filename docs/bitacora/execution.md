@@ -411,3 +411,24 @@ Con el binario de ese día arrancaban 6 de 20 y mostraban su página 4. Causas c
 
 **Límite conocido (HU-EJE-09):** la red cerrada sale de 250 posibles (`10.77.x.0/24`). Dos ejecuciones simultáneas de proyectos distintos caen en la misma
 1 de cada 250 veces y Docker la rechaza; repetir la segunda al terminar la primera lo resuelve. Las direcciones las fija una prueba.
+
+## Versiones de Node, Ruby, Python y Java según el proyecto (2026-12-24)
+
+- **Node (HU-EJE-02, `cascade/node*.go`):** manda lo que fija el proyecto (`.nvmrc`, `.tool-versions`, `engines` exacto). Si no, la versión con soporte
+  largo del día del último commit, dentro de `engines`, de lo que admiten los paquetes de `package-lock.json` y de los topes de webpack 4
+  (Node 16) y `node-sass`. El mínimo es Node 8. Sin archivo de bloqueo, npm usa `--before=<fecha>`. Webpack 4 con Node 17 o posterior recibe
+  `--openssl-legacy-provider`. Los programas de los scripts que nadie declara se instalan con `--no-save`; `nodemon archivo` sin declarar pasa
+  a `node archivo`, igual que `pm2 start` y `forever start`, que terminan y paran el contenedor. Railpack sirve `dist` de Vue CLI.
+- **Node, tras un fallo:** conflicto de `peerDependencies`, archivo de bloqueo roto o desfasado, Python para compilar módulos nativos (gyp
+  no funciona con el de la imagen; se añade 3.9), un Node anterior para esos módulos, o el actual si el código es más nuevo. Cada cosa, una vez.
+- **Ruby (HU-EJE-02, `cascade/ruby*.go`):** versión de `.ruby-version`, `Gemfile` o `Gemfile.lock`; si no, la de su fecha que admite su Rails. Se
+  instala el Bundler del archivo de bloqueo y las gemas se compilan con `-fpermissive` mediante un `gcc` propio de la construcción: ninguna
+  variable añade una opción a todas. Las versiones que ya no se pueden instalar (`mimemagic`, `puma` anterior a 3.7) se cambian solo en el bloqueo de la
+  imagen. Rails aplica sus migraciones antes de arrancar.
+- **Python (HU-EJE-02, HU-EJE-06):** se respeta `requires-python`; una tabla une paquetes y bibliotecas del sistema (WeasyPrint, cairo, GDAL, libmagic…), y lo
+  mismo se deduce del error si falta una. La lista de la imagen lleva `...`: sin eso, Railpack quitaba las bibliotecas que él encuentra. Si gunicorn
+  nombra una carpeta de otra imagen (`chdir = "/code"`), se enlaza con la de aquí.
+- **Java (HU-EJE-02):** `mvnw` y `gradlew` reciben el `JAVA_HOME` real; si no pueden ejecutarse aquí (faltan archivos, saltos de línea de Windows,
+  descarga por HTTP) se usa la herramienta de la imagen. La versión sale también del compilador, de Gradle o de Spring Boot. Un `.war` de Spring Boot
+  arranca solo. Las pruebas que no compilan se omiten.
+- **Conexión SQL con Node 8:** `sql-redirect.cjs` usaba `URL` global, que no existe antes de Node 10.

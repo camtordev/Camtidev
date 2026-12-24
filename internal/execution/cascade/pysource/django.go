@@ -35,6 +35,19 @@ var (
 	staticFiles   = regexp.MustCompile(`['"]django\.contrib\.staticfiles['"]`)
 )
 
+// wsgiSetting matches the application that the settings of Django give to a web server.
+var wsgiSetting = regexp.MustCompile(`(?m)^\s*WSGI_APPLICATION\s*=\s*['"]([\w.]+)\.(\w+)['"]`)
+
+// WSGIApplication returns the application of a Django project as gunicorn names it, "shop.wsgi:application", or "".
+func (s *Source) WSGIApplication() string {
+	for _, f := range s.files {
+		if m := wsgiSetting.FindStringSubmatch(f.code); m != nil {
+			return m[1] + ":" + m[2]
+		}
+	}
+	return ""
+}
+
 // ServesStatic reports whether the development server of Django can serve the static files of the project.
 func (s *Source) ServesStatic() bool { return s.mentions(staticFiles) }
 

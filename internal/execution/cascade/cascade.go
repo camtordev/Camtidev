@@ -132,6 +132,8 @@ func (c Cascade) Run(ctx context.Context, in Input) (*Result, error) {
 		c.logger().WarnContext(ctx, "modules of no known package, not installed", "modules", unknown)
 	}
 	configureJava(&rc, in.Target.SrcDir)
+	configureNode(&rc, in)
+	configureRuby(&rc, in)
 	res.Undeclared = rep.Background.Undeclared
 	rc.Answers = answers
 	if err := c.reapply(ctx, &rc, rep, in, res); err != nil {

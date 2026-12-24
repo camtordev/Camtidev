@@ -1,0 +1,148 @@
+package cascade
+
+import (
+	"context"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strings"
+
+	"github.com/camtordev/bunji/internal/execution/recipe"
+	"github.com/camtordev/bunji/internal/execution/sandbox"
+)
+
+var (
+	// hashFailure is what webpack 4 says with the OpenSSL of a newer Node.
+	hashFailure = regexp.MustCompile(`ERR_OSSL_EVP_UNSUPPORTED|error:0308010C`)
+	// peerConflict is what npm says when two packages ask for different versions of a third one.
+	peerConflict = regexp.MustCompile(`npm (?:ERR!|error) code ERESOLVE`)
+	// brokenLock matches a package-lock.json that cannot be read, or whose versions or files are not there any more.
+	brokenLock = regexp.MustCompile(`npm (?:ERR!|error) code (?:EJSONPARSE|EINTEGRITY|ETARGET|E404|EINVALIDTAGNAME)`)
+	// tooEarly matches a package that asks for a version that came out after the day of the last commit.
+	tooEarly = regexp.MustCompile(`No matching version found for .* with a date before|npm (?:ERR!|error) code ETARGET`)
+	// oldYarnLock and oldPnpmLock match a lock file that does not follow its package.json.
+	oldYarnLock = regexp.MustCompile(`Your lockfile needs to be updated`)
+	oldPnpmLock = regexp.MustCompile(`ERR_PNPM_(?:OUTDATED_LOCKFILE|LOCKFILE_CONFIG_MISMATCH|LOCKFILE_BREAKING_CHANGE)`)
+	// nativeFailure matches a native module that does not compile, and gypPython the ones where the reason is that its
+	// tool, gyp, does not run with the Python of the image.
+	nativeFailure = regexp.MustCompile(`gyp ERR!|Node Sass does not yet support your current environment`)
+	gypPython     = regexp.MustCompile(
+		`No module named 'distutils'|invalid mode: 'rU'|open\(build_file_path, 'rU'\)|has no attribute 'MutableSet'`)
+	// needsNewerNode matches the errors of code that is newer than its Node.
+	needsNewerNode = regexp.MustCompile(`SyntaxError: Unexpected (?:token|identifier|reserved word)|` +
+		`ERR_REQUIRE_ESM|ERR_UNKNOWN_BUILTIN_MODULE|Cannot find module '(?:node:|fs/promises|util/types)|` +
+		`ReferenceError: (?:fetch|structuredClone|globalThis|AbortController) is not defined|` +
+		`requires a peer of node|(?i:requires node(?:\.js)? (?:version )?[>v\d])`)
+)
+
+// gypTools is the Python that every version of gyp of these years runs with. It is one more tool of the build.
+const gypTools = "python@3.9"
+
+// adjustNode corrects in the components of Node what the failure says without a doubt, each thing once, and reports
+// whether it changed anything.
+func (c Cascade) adjustNode(ctx context.Context, src string, rc *recipe.Recipe, f *sandbox.Failure) bool {
+	for i := range rc.Components {
+		x := &rc.Components[i]
+		if x.Name != f.Component || !usesNode(*x) {
+			continue
+		}
+		dir := filepath.Join(src, filepath.FromSlash(x.Path))
+		pkg, ok := readPackage(dir)
+		if !ok || answered(*rc, x.Name) {
+			return false
+		}
+		if done := fixNode(x, dir, pkg, f); done != "" {
+			c.logger().InfoContext(ctx, "adjusting the build of Node", "component", x.Name, "change", done)
+			return true
+		}
+	}
+	return false
+}
+
+// fixNode applies the first correction that the failure asks for and is not there yet, and returns what it did.
+func fixNode(c *recipe.Component, dir string, pkg nodePackage, f *sandbox.Failure) string {
+	log := f.Log
+	if needsNewerNode.MatchString(log) && c.BuildEnv[runtimeVars["node"]] != "" {
+		delete(c.BuildEnv, runtimeVars["node"])
+		if oldBundler(pkg) {
+			setVar(&c.BuildEnv, nodeOptionsVar, legacyOpenSSL)
+		}
+		return "the current Node"
+	}
+	if f.Stage != sandbox.StageBuild {
+		return ""
+	}
+	switch {
+	case hashFailure.MatchString(log) && c.BuildEnv[nodeOptionsVar] == "":
+		setVar(&c.BuildEnv, nodeOptionsVar, legacyOpenSSL)
+		return "the old algorithms of OpenSSL"
+	case gypPython.MatchString(log) && c.BuildEnv[railpackPackages] == "":
+		setVar(&c.BuildEnv, railpackPackages, gypTools)
+		return "a Python for the native modules"
+	case nativeFailure.MatchString(log) && olderNode(c):
+		return "an older Node for the native modules"
+	}
+	return fixPackages(c, packageManager(dir, pkg), log, hasNpmLock(dir))
+}
+
+// fixPackages changes how a package manager installs, and returns what it did.
+func fixPackages(c *recipe.Component, manager, log string, locked bool) string {
+	command, done := "", ""
+	switch {
+	case manager == "npm":
+		return fixNpm(c, log, locked)
+	case manager == "yarn" && oldYarnLock.MatchString(log):
+		command, done = "yarn install", "a new yarn.lock"
+	case manager == "pnpm" && oldPnpmLock.MatchString(log):
+		command, done = "pnpm install --no-frozen-lockfile", "a new pnpm-lock.yaml"
+	}
+	if command == "" || c.BuildEnv[railpackInstallCmd] != "" {
+		return ""
+	}
+	setVar(&c.BuildEnv, railpackInstallCmd, command)
+	return done
+}
+
+const (
+	legacyPeers = " --legacy-peer-deps"
+	withoutLock = "rm -f " + npmLock + " npm-shrinkwrap.json && "
+)
+
+var beforeOption = regexp.MustCompile(` --before=\S+`)
+
+// fixNpm changes the command that installs the packages with npm.
+func fixNpm(c *recipe.Component, log string, locked bool) string {
+	command := c.BuildEnv[railpackNpmInstall]
+	if command == "" {
+		command = npmInstall
+	}
+	done := ""
+	switch {
+	case peerConflict.MatchString(log) && !strings.Contains(command, legacyPeers):
+		command, done = strings.ReplaceAll(command, npmInstall, npmInstall+legacyPeers), "packages with other peers"
+	case brokenLock.MatchString(log) && locked && !strings.Contains(command, withoutLock):
+		inner := strings.TrimSuffix(strings.TrimPrefix(command, "sh -c '"), "'")
+		command, done = "sh -c '"+withoutLock+inner+"'", "without the lock file"
+	case tooEarly.MatchString(log) && beforeOption.MatchString(command):
+		command, done = beforeOption.ReplaceAllString(command, ""), "the packages of today"
+	default:
+		return ""
+	}
+	setVar(&c.BuildEnv, railpackNpmInstall, command)
+	return done
+}
+
+// olderNode goes back to the previous version with long support, and reports whether there is one.
+func olderNode(c *recipe.Component) bool {
+	name := runtimeVars["node"]
+	current := number(c.BuildEnv[name])
+	if current == 0 {
+		return false
+	}
+	i := slices.IndexFunc(nodeReleases, func(r nodeRelease) bool { return r.major == current })
+	if i <= 0 {
+		return false
+	}
+	setVar(&c.BuildEnv, name, version{major: nodeReleases[i-1].major}.majorText())
+	return true
+}

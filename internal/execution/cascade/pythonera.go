@@ -106,7 +106,8 @@ func (c Cascade) adjustAll(ctx context.Context, in Input, rc *recipe.Recipe, f *
 	if errors.As(f, &wrong) {
 		return false // it runs
 	}
-	return c.addMissing(ctx, in.Target.SrcDir, rc, f) || c.useEra(ctx, in, rc, f, e)
+	return c.addMissing(ctx, in.Target.SrcDir, rc, f) || c.addMissingLibrary(ctx, rc, f) ||
+		c.adjustNode(ctx, in.Target.SrcDir, rc, f) || c.adjustRuby(ctx, rc, f) || c.useEra(ctx, in, rc, f, e)
 }
 
 // undo goes back to the recipe before the retry when the retry did worse: a system that did not start is nearer to work
@@ -153,6 +154,7 @@ func installEra(c *recipe.Component, dir string, date time.Time) bool {
 	}
 	if !choosesPython(dir) {
 		setVar(&c.BuildEnv, runtimeVars["python"], version)
+		requirePython(c, dir)
 	}
 	return true
 }
@@ -165,9 +167,7 @@ func addLibraries(c *recipe.Component, packages string) {
 	if !oldPillow.MatchString(strings.ToLower(packages)) {
 		return
 	}
-	for _, name := range []string{"libjpeg-dev", "zlib1g-dev", "libfreetype-dev", "libxcb1"} {
-		_ = addPackage(c, name)
-	}
+	installSystem(c, "libjpeg-dev", "zlib1g-dev", "libfreetype-dev", "libxcb1")
 }
 
 // eraPackages returns what the installer reads the packages from, in the order of Railpack, or "" when the tool of the

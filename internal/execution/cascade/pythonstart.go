@@ -37,8 +37,14 @@ func configurePython(rc *recipe.Recipe, in Input) (unknown []string) {
 		}
 		unknown = append(unknown, installFromCode(c, in.Target.SrcDir, in.CommitDate)...)
 		dir := filepath.Join(in.Target.SrcDir, filepath.FromSlash(c.Path))
+		requirePython(c, dir)
+		addPythonLibraries(c, installedText(dir)+c.BuildEnv[railpackInstallCmd])
 		if fileExists(filepath.Join(dir, "railpack.json")) {
 			continue
+		}
+		fixGunicornFolder(c, dir)
+		if in.Target.Config[settingsModule] != "" {
+			delete(c.Env, settingsModule) // the dev says it
 		}
 		switch c.Framework {
 		case "django":

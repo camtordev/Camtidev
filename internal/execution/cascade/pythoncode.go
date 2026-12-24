@@ -38,8 +38,7 @@ func installFromCode(c *recipe.Component, src string, commit time.Time) []string
 	install := pipInstall(date)
 	command := ownPython + install.prepare + " && " + install.command + " " + args
 	if strings.Contains(args, "mysqlclient") {
-		_ = addPackage(c, "default-libmysqlclient-dev")
-		_ = addPackage(c, "pkg-config")
+		installSystem(c, "default-libmysqlclient-dev", "pkg-config")
 	}
 	addLibraries(c, installedText(dir)+args)
 	setVar(&c.BuildEnv, railpackPackages, "python@"+pythonOf(date))
