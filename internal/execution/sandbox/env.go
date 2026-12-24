@@ -166,6 +166,12 @@ func databaseVars(vars map[string]string, db recipe.Service, language string) {
 	if language == "php" || has(vars, "DB_CONNECTION") {
 		set["DB_CONNECTION"] = laravel
 	}
+	if language == "ruby" { // Rails puts it before config/database.yml, and names the driver of MySQL
+		vars["DATABASE_URL"] = ""
+		if db.Engine == EngineMySQL {
+			scheme = "mysql2"
+		}
+	}
 	if has(vars, "DATABASE_URL") {
 		set["DATABASE_URL"] = fmt.Sprintf("%s://%s:%s@%s:%s/%s", scheme, DBUser, DBPassword, db.Name, port, DBName)
 	}

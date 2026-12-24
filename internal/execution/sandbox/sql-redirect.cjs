@@ -16,8 +16,44 @@ function parse(url) {
   }
 }
 
+// The names that the application gives to its database, in the configuration or in USE. Its sentences lose them: the
+// sandbox has one database, with another name.
+const names = new Set();
+
+function sandboxed(sql) {
+  if (typeof sql !== 'string') return sql;
+  const use = /^\s*use\s+[`"]?([\w$-]+)[`"]?\s*;?\s*$/i.exec(sql);
+  if (use) {
+    names.add(use[1]);
+    return 'USE `' + target.database + '`';
+  }
+  if (/^\s*(create|drop)\s+(database|schema)\b[^;]*;?\s*$/i.test(sql)) return 'DO 0';
+  let out = sql;
+  names.forEach((name) => {
+    if (name === target.database) return;
+    const escaped = name.replace(/[$-]/g, '\\$&');
+    out = out.replace(new RegExp('\\b(from|join|into|update|table|exists)(\\s+)[`"]?' + escaped + '[`"]?\\.', 'gi'), '$1$2');
+  });
+  return out;
+}
+
+// The class of the connection of a driver, whose sentences go through sandboxed.
+function sentences(Connection) {
+  for (const method of ['query', 'execute']) {
+    const original = Object.prototype.hasOwnProperty.call(Connection.prototype || {}, method)
+      && Connection.prototype[method];
+    if (!original) continue;
+    Connection.prototype[method] = function (sql, ...rest) {
+      if (sql && typeof sql === 'object' && typeof sql.sql === 'string') sql.sql = sandboxed(sql.sql);
+      return original.call(this, sandboxed(sql), ...rest);
+    };
+  }
+  return Connection;
+}
+
 // The configuration that a driver made, with the address of the sandbox. The TLS options belong to the other server.
 function redirect(config) {
+  if (typeof config.database === 'string' && config.database) names.add(config.database);
   config.host = target.host;
   config.port = target.port;
   config.user = target.user;
@@ -75,7 +111,9 @@ const postgres = (f) => new Proxy(f, { apply: (g, self, args) => Reflect.apply(g
 
 const DRIVERS = {
   mysql: [[/[\\/]node_modules[\\/]mysql[\\/]lib[\\/]ConnectionConfig\.js$/, configuration],
-    [/[\\/]node_modules[\\/]mysql2[\\/]lib[\\/]connection_config\.js$/, configuration]],
+    [/[\\/]node_modules[\\/]mysql2[\\/]lib[\\/]connection_config\.js$/, configuration],
+    [/[\\/]node_modules[\\/]mysql[\\/]lib[\\/]Connection\.js$/, sentences],
+    [/[\\/]node_modules[\\/]mysql2[\\/]lib[\\/](base[\\/])?connection\.js$/, sentences]],
   postgresql: [[/[\\/]node_modules[\\/]pg[\\/]lib[\\/]connection-parameters\.js$/, configuration],
     [/[\\/]node_modules[\\/]postgres[\\/](cjs[\\/]src|lib)[\\/]index\.js$/, postgres]],
 };

@@ -432,3 +432,7 @@ Con el binario de ese día arrancaban 6 de 20 y mostraban su página 4. Causas c
   descarga por HTTP) se usa la herramienta de la imagen. La versión sale también del compilador, de Gradle o de Spring Boot. Un `.war` de Spring Boot
   arranca solo. Las pruebas que no compilan se omiten.
 - **Conexión SQL con Node 8:** `sql-redirect.cjs` usaba `URL` global, que no existe antes de Node 10.
+
+**Bases de datos (HU-DAT-01, HU-ANA-01, 2026-12-24):** Rails usa la base del entorno `development` de `config/database.yml` y recibe `DATABASE_URL`. En Node, las
+aplicaciones que hacen `USE otra` o escriben `otra.tabla` van a la base del sandbox, y Mongoose 4 también. Comprobado con `mysql` 2.18, `mysql2` 3 y
+Mongoose 4.13 contra MySQL 8.4 y MongoDB 5.

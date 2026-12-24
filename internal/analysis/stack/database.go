@@ -32,7 +32,9 @@ func (d *Detector) databaseEngines(s *scan, components []analysis.Component) []a
 			out = code
 		}
 	}
-	if len(configured) > 0 {
+	if slices.ContainsFunc(components, isRuby) {
+		out = s.withRailsDatabase(out)
+	} else if len(configured) > 0 {
 		out = slices.DeleteFunc(out, func(db analysis.Database) bool {
 			return db.Engine != mongoDB && !configured[db.Engine]
 		})

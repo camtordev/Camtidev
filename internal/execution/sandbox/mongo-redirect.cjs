@@ -14,12 +14,21 @@ const redirected = (fn) => new Proxy(fn, {
     ? (...args) => f.connect(...first(args)) : Reflect.get(f, key)),
 });
 
+// The server that mongoose 4 makes by itself from the host and the port of the address.
+const server = (Server) => new Proxy(Server, {
+  construct(f, args, self) {
+    const { hostname, port } = new (require('url').URL)(target);
+    return Reflect.construct(f, [hostname, Number(port) || 27017, ...args.slice(2)], self);
+  },
+});
+
 // MongoClient, and the parser that mongoose 5 calls by itself with the original address
 const NAMES = ['MongoClient', 'parseConnectionString'];
 
 function wrap(driver) {
   const changed = {};
   for (const name of NAMES) if (typeof driver[name] === 'function') changed[name] = redirected(driver[name]);
+  if (typeof driver.Server === 'function' && driver.Server.length >= 2) changed.Server = server(driver.Server);
   if (!Object.keys(changed).length) return driver;
   const own = (key) => typeof key === 'string' && Object.prototype.hasOwnProperty.call(changed, key);
   return new Proxy(driver, {

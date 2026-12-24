@@ -144,3 +144,38 @@ func TestDAT01_3_HooksChangeTheAddress(t *testing.T) {
 		assert.Equal(t, c.want, string(out), c.code)
 	}
 }
+
+// CA-DAT-01.3: a Node application that chooses its database with a sentence, or names it before its tables, uses the
+// one of the sandbox, and mongoose 4, which makes its server from a host and a port, reaches its MongoDB.
+func TestDAT01_3_NodeSentencesAndOldMongoose(t *testing.T) {
+	node, err := exec.LookPath("node")
+	if err != nil {
+		t.Skip("node is not installed")
+	}
+	dir := t.TempDir()
+	for name, text := range map[string]string{
+		"sql.cjs": string(sqlNodeHook), "mongo.cjs": string(mongoHook),
+		"node_modules/mysql/lib/Connection.js": "function C() {}\nmodule.exports = C;\n" +
+			"C.prototype.query = function (sql) { console.log(typeof sql === 'string' ? sql : sql.sql); };",
+		"node_modules/mongodb/index.js": "exports.Server = function Server(host, port, options) " +
+			"{ console.log(host, port, options); };",
+	} {
+		path := filepath.Join(dir, filepath.FromSlash(name))
+		require.NoError(t, os.MkdirAll(filepath.Dir(path), 0o750))
+		require.NoError(t, os.WriteFile(path, []byte(text), 0o600))
+	}
+	const code = "const c = new (require('mysql/lib/Connection'))(); c.query('CREATE DATABASE IF NOT EXISTS shop'); " +
+		"c.query('use `shop`;'); c.query('SELECT * FROM shop.users WHERE a = \"shop.x\"'); " +
+		"c.query({sql: 'INSERT INTO `shop`.`users` VALUES (1)'}); " +
+		"new (require('mongodb').Server)('localhost', 27017, 'auto')"
+	cmd := exec.CommandContext(t.Context(), node, "--require", filepath.Join(dir, "sql.cjs"), "--require",
+		filepath.Join(dir, "mongo.cjs"), "-e", code)
+	cmd.Dir = dir
+	cmd.Env = []string{"BUNJI_SQL_URL=mysql://sandbox:sandbox@db:3306/app", "BUNJI_MONGO_URI=mongodb://mongo:27018/app"}
+
+	out, err := cmd.CombinedOutput()
+
+	require.NoError(t, err, string(out))
+	assert.Equal(t, "DO 0\nUSE `app`\nSELECT * FROM users WHERE a = \"shop.x\"\nINSERT INTO `users` VALUES (1)\n"+
+		"mongo 27018 auto\n", string(out))
+}
