@@ -63,7 +63,8 @@ func (e *Engine) Prepare(ctx context.Context, p Project) (*Plan, error) {
 	}
 	c := cascade.Cascade{Launcher: e.sandbox, Asker: p.Asker, Repairer: e.deps.Repairer,
 		MaxRepairs: e.deps.MaxRepairs, Logger: e.deps.Logger}
-	in := cascade.Input{Target: e.target(p), Key: p.Key, LockHash: lock, Previous: previous}
+	in := cascade.Input{Target: e.target(p), Key: p.Key, LockHash: lock, Previous: previous,
+		CommitDate: p.CommitDate}
 	if rep, err := analysis.ReadStack(p.StackPath); p.StackPath != "" && err == nil {
 		in.Stack = &rep
 	}

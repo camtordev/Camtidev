@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"time"
 
 	"github.com/camtordev/bunji/internal/execution/cascade"
 	"github.com/camtordev/bunji/internal/execution/recipe"
@@ -47,6 +48,8 @@ type Project struct {
 	// StackPath is the stack.json of the analysis stage; empty, or a missing file, makes the cascade detect the
 	// stack itself.
 	StackPath string
+	// CommitDate is the date of the last commit of the project, for the versions of its packages; zero when unknown.
+	CommitDate time.Time
 	// RecipePath is a recipe edited or saved by the dev; empty means SrcDir/.bunji/recipe.yml.
 	RecipePath string
 	// Env holds the non-secret variables of config.yml.
