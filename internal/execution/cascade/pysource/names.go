@@ -52,8 +52,8 @@ var sameName = wordSet(`
 	flask_mysqldb flask_restful flask_script flask_session flask_socketio flask_sqlalchemy flask_uploads flask_wtf
 	gensim gevent graphene graphene_django gunicorn html5lib httpx itsdangerous jinja2 jsonfield keras lxml markdown
 	marshmallow matplotlib mistune mongoengine networkx nltk numpy openai openpyxl pandas passlib paypalrestsdk
-	peewee plotly psutil psycopg pydantic pygments pymongo pymysql pyotp pytz qrcode razorpay redis reportlab
-	requests rq scipy seaborn six sqlalchemy sqlparse stripe tensorflow textblob torch tweepy twilio unidecode
+	peewee phonenumbers plotly psutil psycopg pydantic pygments pymongo pymysql pyotp pytz qrcode razorpay redis
+	reportlab requests rq scipy seaborn six sqlalchemy sqlparse stripe tensorflow textblob torch tweepy twilio unidecode
 	urllib3 user_agents weasyprint werkzeug whitenoise wikipedia wtforms xhtml2pdf xlrd xlsxwriter xlwt`)
 
 // pairs reads the words "key=value" of text.

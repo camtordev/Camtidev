@@ -156,6 +156,9 @@ func (r *recorder) elementsOf(state string, scr *screenAcc, elements []Element) 
 			r.field(scr, state, id, e)
 		}
 		if t, ok := r.data.linkTarget(r.base, e.Href); ok && e.isLink() {
+			if r.actions[act].Destructive {
+				t.query = "" // opening it with its record would delete it
+			}
 			links = append(links, linkAction{action: act, target: t})
 		}
 		if e.isClickable() && !r.actions[act].Destructive {

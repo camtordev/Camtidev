@@ -11,12 +11,14 @@ import (
 var idSegment = regexp.MustCompile(`^(\d+|` +
 	`[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[0-9a-fA-F]{24,})$`)
 
-// logoutPath matches links that end the session; following them would log the role out.
-var logoutPath = regexp.MustCompile(`(?i)(^|/)(log[-_]?out|sign[-_]?out|salir|cerrar[-_]sesion)([-_]\w+)?(/|$)`)
+// logoutPath matches links that end the session; following them would log the role out. The pages of PHP and the like
+// have an extension: logout.php.
+var logoutPath = regexp.MustCompile(
+	`(?i)(^|/)(log[-_]?out|sign[-_]?out|salir|cerrar[-_]sesion)([-_]\w+)?(\.\w{2,5})?(/|$)`)
 
 // endsSession matches a declared route that is itself the logout; a page after it, such as its confirmation, is not.
 var endsSession = regexp.MustCompile(`(?i)(^|/)(\w+[-_])?` +
-	`(log[-_]?out|sign[-_]?out|salir|cerrar[-_]sesion)([-_]\w+)?/?$`)
+	`(log[-_]?out|sign[-_]?out|salir|cerrar[-_]sesion)([-_]\w+)?(\.\w{2,5})?/?$`)
 
 // devTool matches the pages that a development tool of the framework adds to the application (Flask and Django debug
 // toolbars, Laravel Debugbar and Ignition, Symfony profiler, Rack Mini Profiler, Rails info). They are not part of the
@@ -50,10 +52,40 @@ func pattern(p string) string {
 type target struct {
 	path    string
 	pattern string
+	// query is the one of a page that shows a record only with it, as "?id=5"; empty for any other.
+	query string
+}
+
+// sample is the address to open.
+func (t target) sample() string { return t.path + t.query }
+
+// recordKey matches the parameter that chooses the record of a page. The others (a search, a page of a list, a
+// language) show the same screen without them.
+var recordKey = regexp.MustCompile(`(?i)^(\w*[-_])?id$|^[a-z]+Id$|^(code|slug|sku|ref)$`)
+
+// destructivePath matches the addresses that delete a record when they are opened, as delete_product.php?id=5.
+var destructivePath = regexp.MustCompile(`(?i)(^|[/_=-])(` + destructiveWords + `)`)
+
+// maxQuery bounds the query that is kept.
+const maxQuery = 200
+
+// recordQuery returns the query of u, with its "?", when it chooses a record and opening it deletes nothing.
+func recordQuery(u *url.URL) string {
+	if u.RawQuery == "" || len(u.RawQuery) > maxQuery || destructivePath.MatchString(u.Path) ||
+		destructivePath.MatchString(u.RawQuery) {
+		return ""
+	}
+	for key, values := range u.Query() {
+		if recordKey.MatchString(key) && values[0] != "" {
+			return "?" + u.Query().Encode()
+		}
+	}
+	return ""
 }
 
 // linkTarget resolves href against base and returns its path when it stays in the same origin and
-// is neither a logout link nor a development tool. The fragment and the query are dropped.
+// is neither a logout link nor a development tool. The fragment is dropped, and the query too unless it chooses a
+// record.
 func linkTarget(base *url.URL, href string) (target, bool) {
 	u, err := base.Parse(href)
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host != base.Host {
@@ -66,7 +98,7 @@ func linkTarget(base *url.URL, href string) (target, bool) {
 	if logoutPath.MatchString(p) || devTool.MatchString(p) {
 		return target{}, false
 	}
-	return target{path: p, pattern: pattern(p)}, true
+	return target{path: p, pattern: pattern(p), query: recordQuery(u)}, true
 }
 
 // plainHost returns the host of u without the port when it is the default one of its scheme, as the browser writes it:

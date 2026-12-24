@@ -14,7 +14,7 @@ databases:
       - {file: [pyproject.toml, Pipfile], regex: '(?mi)(^|["''])\s*(psycopg2|psycopg|asyncpg)\b'}
       - {config: true, file: schema.prisma, regex: '(?m)^\s*provider\s*=\s*"(postgresql|postgres)"'}
       - {config: true, file: .env.example, regex: '(?m)^DATABASE_URL=["'']?postgres(ql)?://'}
-      - {config: true, file: .env.example, regex: '(?m)^DB_CONNECTION=(pgsql|postgres|postgresql)\s*$'}
+      - {config: true, file: .env.example, regex: '(?m)^DB_CONNECTION=(pgsql|postgres|postgresql)\s*(?:#.*)?$'}
       - {file: [docker-compose.yml, docker-compose.yaml, compose.yml, compose.yaml], regex: '(?m)image:\s*["'']?(?:[\w.-]+/)*postgres'}
       - {code: true, config: true, regex: '(?m)^[^#\n]*["'']django\.(db|contrib\.gis\.db)\.backends\.(postgresql|postgresql_psycopg2|postgis)["'']'}
       - {code: true, config: true, regex: '(?m)^[^#\n]*["'']postgres(ql)?(\+\w+)?://[^"'']'}
@@ -30,7 +30,7 @@ databases:
       - {file: [pyproject.toml, Pipfile], regex: '(?mi)(^|["''])\s*(mysqlclient|pymysql|aiomysql|mysql-connector|flask[-_]mysql(db)?)\b'}
       - {config: true, file: schema.prisma, regex: '(?m)^\s*provider\s*=\s*"mysql"'}
       - {config: true, file: .env.example, regex: '(?m)^DATABASE_URL=["'']?mysql://'}
-      - {config: true, file: .env.example, regex: '(?m)^DB_CONNECTION=(mysql|mariadb)\s*$'}
+      - {config: true, file: .env.example, regex: '(?m)^DB_CONNECTION=(mysql|mariadb)\s*(?:#.*)?$'}
       - {file: [docker-compose.yml, docker-compose.yaml, compose.yml, compose.yaml], regex: '(?m)image:\s*["'']?(?:[\w.-]+/)*(mysql|mariadb)'}
       - {code: true, config: true, regex: '(?m)^[^#\n]*["''](django\.(db|contrib\.gis\.db)\.backends\.mysql|mysql\.connector\.django)["'']'}
       - {code: true, config: true, regex: '(?m)^[^#\n]*["''](mysql|mariadb)(\+\w+)?://[^"'']'}
@@ -39,7 +39,7 @@ databases:
   - engine: sqlite
     signals:
       - {config: true, file: schema.prisma, regex: '(?m)^\s*provider\s*=\s*"sqlite"'}
-      - {config: true, file: .env.example, regex: '(?m)^DB_CONNECTION=sqlite\s*$'}
+      - {config: true, file: .env.example, regex: '(?m)^DB_CONNECTION=sqlite\s*(?:#.*)?$'}
       - {file: package.json, contains: ['"better-sqlite3"', '"sqlite3"']}
       - {php: true, regex: '(?i)["'']sqlite:|\bnew\s+\\?SQLite3\b'}
   # H2 runs inside the application: it needs no service, and says that the drivers next to it are not the ones in use.
@@ -53,5 +53,5 @@ databases:
       - {file: [docker-compose.yml, docker-compose.yaml, compose.yml, compose.yaml], regex: '(?m)image:\s*["'']?(?:[\w.-]+/)*mongo'}
   - engine: sqlserver
     signals:
-      - {config: true, file: .env.example, regex: '(?m)^DB_CONNECTION=sqlsrv\s*$'}
+      - {config: true, file: .env.example, regex: '(?m)^DB_CONNECTION=sqlsrv\s*(?:#.*)?$'}
       - {file: [pom.xml, build.gradle, build.gradle.kts], contains: ['mssql-jdbc']}

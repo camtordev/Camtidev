@@ -31,8 +31,8 @@ func (c Cascade) railpack(ctx context.Context, in Input, rc recipe.Recipe, res *
 		if python2.MatchString(f.Log) {
 			return fmt.Errorf("%w: %w: %w", ErrNotStarted, ErrPython2, f)
 		}
-		f = retry.undo(&rc, f)
-		if c.adjustAll(ctx, in, &rc, f, &retry) {
+		f, again := c.correct(ctx, in, &rc, f, &retry)
+		if again {
 			continue
 		}
 		if c.Repairer != nil && !repairOff && res.RepairIterations < c.MaxRepairs {
@@ -60,10 +60,47 @@ func (c Cascade) railpack(ctx context.Context, in Input, rc recipe.Recipe, res *
 	}
 }
 
+// correct changes rc by what the failure says without a doubt, and returns the failure to go on from and whether to try
+// again.
+func (c Cascade) correct(ctx context.Context, in Input, rc *recipe.Recipe, f *sandbox.Failure, retry *era) (
+	*sandbox.Failure, bool) {
+	f = blame(*rc, f)
+	if c.allowNewer(ctx, rc, f) {
+		return f, true
+	}
+	f = retry.undo(rc, f)
+	return f, c.adjustAll(ctx, in, rc, f, retry)
+}
+
 // adjust corrects by itself, each thing once, what the failure says without a doubt.
 func (c Cascade) adjust(ctx context.Context, rc *recipe.Recipe, f *sandbox.Failure) bool {
 	return c.usePort(ctx, rc, f) || c.leaveMigrations(ctx, rc, f.Log) ||
 		c.completePHP(ctx, rc, f.Component, f.Log) || c.adjustJava(ctx, rc, f)
+}
+
+// blame gives the failure of the gateway to the only component behind it: the gateway is what does not answer when that
+// one stops.
+func blame(rc recipe.Recipe, f *sandbox.Failure) *sandbox.Failure {
+	if f.Component != recipe.GatewayName || len(rc.Components) != 1 {
+		return f
+	}
+	of := *f
+	of.Component = rc.Components[0].Name
+	return &of
+}
+
+// missingTable matches the failures of a database without the tables of the application.
+var missingTable = regexp.MustCompile(`ER_NO_SUCH_TABLE|Table '[^'\n]+' doesn't exist|` +
+	`relation "[^"\n]+" does not exist`)
+
+// loadTables loads the SQL files of the project before the application starts, once, when it stops without its tables.
+func (c Cascade) loadTables(ctx context.Context, in Input, rc *recipe.Recipe, f *sandbox.Failure) bool {
+	if f.Stage != sandbox.StageStart || !missingTable.MatchString(f.Log) ||
+		!sandbox.WithProjectSQL(rc, in.Target.SrcDir) {
+		return false
+	}
+	c.logger().InfoContext(ctx, "loading the SQL files of the project before it starts")
+	return true
 }
 
 // usePort gives a component the port where it was found listening, once: the next start uses it, without the agent.

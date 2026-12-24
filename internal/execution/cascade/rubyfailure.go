@@ -23,6 +23,16 @@ var (
 		`\[-Wint-conversion\]|\[-Wimplicit-int\]`)
 )
 
+// missingProgram matches a program that a gem runs and the image does not have, and programPackages the packages that
+// bring the known ones.
+var (
+	missingProgram  = regexp.MustCompile(`No such file or directory - ([a-z][\w-]*)\b`)
+	programPackages = map[string]string{"git": "git", "convert": "imagemagick", "identify": "imagemagick",
+		"mogrify": "imagemagick", "ffmpeg": "ffmpeg", "pdftotext": "poppler-utils", "pdftoppm": "poppler-utils",
+		"gs": "ghostscript", "file": "file", "zip": "zip", "unzip": "unzip", "curl": "curl",
+		"psql": "postgresql-client"}
+)
+
 const rubyOptions = "RUBYOPT"
 
 // maxGemUpdates is how many gems change their version before the agent takes over: each one costs a build.
@@ -52,6 +62,11 @@ func fixRuby(c *recipe.Component, log string) string {
 			install = strings.Replace(install, "bundle install", update+" && bundle install", 1)
 			setVar(&c.BuildEnv, railpackInstallCmd, install)
 			return "another version of " + name
+		}
+	}
+	for _, m := range missingProgram.FindAllStringSubmatch(log, -1) {
+		if name := programPackages[m[1]]; name != "" && installSystem(c, name) {
+			return "the program " + m[1]
 		}
 	}
 	if oldCode.MatchString(log) && install == "" {

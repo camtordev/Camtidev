@@ -99,6 +99,7 @@ func RenderIsolated(project, runID string, rc recipe.Recipe, env map[string]map[
 				StartPeriod: "5s"}
 			cond = "service_healthy"
 		}
+		loadSQL(&svc, s)
 		cf.Services[s.Name] = svc
 		deps[s.Name] = dependency{Condition: cond}
 	}

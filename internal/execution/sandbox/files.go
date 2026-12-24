@@ -86,7 +86,8 @@ func (s *Sandbox) renderGenerated(t Target, rc recipe.Recipe, envs map[string]En
 		envs[c.Name] = env
 		vars[c.Name] = env.Vars
 	}
-	if err := errors.Join(redirectMongo(rc, t.WorkDir, vars), redirectSQL(rc, t.WorkDir, vars)); err != nil {
+	if err := errors.Join(redirectMongo(rc, t.WorkDir, vars), redirectSQL(rc, t.WorkDir, vars),
+		writeProjectSQL(rc, t)); err != nil {
 		return nil, err
 	}
 	redirectPHP(rc, vars)
@@ -103,18 +104,42 @@ func (s *Sandbox) renderGenerated(t Target, rc recipe.Recipe, envs map[string]En
 }
 
 // ReadExample reads the example environment of the component directory, or of the project root, or none (see
-// analysis.EnvExamples).
+// analysis.EnvExample).
 func ReadExample(src, dir string) ([]Var, error) {
 	for _, d := range []string{filepath.Join(src, dir), src} {
-		for _, name := range analysis.EnvExamples {
-			data, err := os.ReadFile(filepath.Join(d, name))
-			if err == nil {
-				return ParseDotenv(data), nil
-			}
-			if !os.IsNotExist(err) {
-				return nil, fmt.Errorf("sandbox: read %s: %w", name, err)
-			}
+		name, data, err := ExampleFile(d)
+		if err != nil {
+			return nil, err
+		}
+		if name != "" {
+			return parseExample(name, data), nil
 		}
 	}
 	return nil, nil
+}
+
+// ExampleFile returns the name and the content of the example environment in the folder dir, or "" when it has none.
+func ExampleFile(dir string) (string, []byte, error) {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return "", nil, nil
+		}
+		return "", nil, fmt.Errorf("sandbox: read %s: %w", dir, err)
+	}
+	var names []string
+	for _, e := range entries {
+		if e.Type().IsRegular() {
+			names = append(names, e.Name())
+		}
+	}
+	name := analysis.EnvExample(names)
+	if name == "" {
+		return "", nil, nil
+	}
+	data, err := os.ReadFile(filepath.Join(dir, name))
+	if err != nil {
+		return "", nil, fmt.Errorf("sandbox: read %s: %w", name, err)
+	}
+	return name, data, nil
 }

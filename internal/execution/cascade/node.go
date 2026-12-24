@@ -68,10 +68,13 @@ func (p nodePackage) version(name string) string {
 func (p nodePackage) has(name string) bool { return p.version(name) != "" }
 
 // usesNode reports whether the build of c installs the packages of a package.json: the one of a Ruby project compiles
-// its styles and scripts with them.
+// its styles and scripts with them, as the one of a PHP project does.
 func usesNode(c recipe.Component) bool {
-	return slices.Contains([]string{"javascript", "typescript", "ruby"}, c.Language)
+	return slices.Contains([]string{"javascript", "typescript"}, c.Language) || compilesAssets(c)
 }
+
+// compilesAssets reports whether c uses Node only in its build, and starts with another program.
+func compilesAssets(c recipe.Component) bool { return c.Language == "ruby" || c.Language == "php" }
 
 // configureNode gives the components of Node the version of Node and the packages of their time, and a start command
 // that needs only what is installed. The Node of today does not run the tools of years ago: webpack 4 stops with its
@@ -98,7 +101,7 @@ func configureNode(rc *recipe.Recipe, in Input) {
 			setVar(&c.BuildEnv, yarnIgnoreEngines, "true")
 		}
 		var missing []string
-		if c.Language != "ruby" {
+		if !compilesAssets(*c) {
 			missing = startNode(c, dir, pkg)
 		}
 		installNode(c, dir, pkg, in.CommitDate, missing)

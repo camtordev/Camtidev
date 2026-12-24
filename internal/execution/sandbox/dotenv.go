@@ -3,7 +3,12 @@ package sandbox
 import (
 	"bufio"
 	"bytes"
+	"encoding/json"
+	"fmt"
+	"maps"
+	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -19,8 +24,41 @@ var dotenvLine = regexp.MustCompile(`^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\
 
 var interpolation = regexp.MustCompile(`\$\{([A-Za-z_][A-Za-z0-9_]*)\}`)
 
-// placeholder is a value that only says what goes there, such as <API_KEY>.
-var placeholder = regexp.MustCompile(`^<[^<>]*>$`)
+// placeholder is a value that only says what goes there, such as <API_KEY> or [your database name].
+var placeholder = regexp.MustCompile(`^<[^<>]*>$|^\[[A-Za-z][^\[\]"',]* [^\[\]"',]*\]$`)
+
+// variableName matches the name of a variable in an example written as JSON.
+var variableName = regexp.MustCompile(`^[A-Z][A-Z0-9_]*$`)
+
+// parseExample reads an example environment in the format that its name says.
+func parseExample(name string, data []byte) []Var {
+	if strings.EqualFold(filepath.Ext(name), ".json") {
+		return parseJSONExample(data)
+	}
+	return ParseDotenv(data)
+}
+
+// parseJSONExample reads the variables of an object of texts and numbers; any other content is ignored.
+func parseJSONExample(data []byte) []Var {
+	var values map[string]any
+	if json.Unmarshal(data, &values) != nil {
+		return nil
+	}
+	var vars []Var
+	for _, k := range slices.Sorted(maps.Keys(values)) {
+		switch v := values[k].(type) {
+		case string, float64, bool:
+			text := fmt.Sprint(v)
+			if placeholder.MatchString(text) {
+				text = ""
+			}
+			if variableName.MatchString(k) {
+				vars = append(vars, Var{Key: k, Value: text})
+			}
+		}
+	}
+	return vars
+}
 
 // ParseDotenv reads a .env.example file: KEY=VALUE lines, optional quotes, comments and ${VAR}
 // references to earlier variables. Commented-out variables are ignored, and a value such as <API_KEY> is none.

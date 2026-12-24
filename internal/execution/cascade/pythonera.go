@@ -106,8 +106,45 @@ func (c Cascade) adjustAll(ctx context.Context, in Input, rc *recipe.Recipe, f *
 	if errors.As(f, &wrong) {
 		return false // it runs
 	}
-	return c.addMissing(ctx, in.Target.SrcDir, rc, f) || c.addMissingLibrary(ctx, rc, f) ||
+	return c.loadTables(ctx, in, rc, f) || c.addMissing(ctx, in.Target.SrcDir, rc, f) ||
+		c.addMissingLibrary(ctx, rc, f) ||
 		c.adjustNode(ctx, in.Target.SrcDir, rc, f) || c.adjustRuby(ctx, rc, f) || c.useEra(ctx, in, rc, f, e)
+}
+
+// tooNew matches a version that the project fixes and that came out, or was published again, after the limit of
+// pipInstall, with the day when it did.
+var tooNew = regexp.MustCompile("`([A-Za-z0-9._-]+)` was filtered by `exclude-newer`[^\n]*" +
+	`published at (\d{4}-\d{2}-\d{2})T`)
+
+// dateLimit matches the limit in the command of pipInstall.
+var dateLimit = regexp.MustCompile(`--exclude-newer \d{4}-\d{2}-\d{2}`)
+
+// allowNewer lets the installation see the later day of a package that the project fixes to a version of after the
+// limit (atomicwrites 1.3.0 was published again in 2022). Each package counts once.
+func (c Cascade) allowNewer(ctx context.Context, rc *recipe.Recipe, f *sandbox.Failure) bool {
+	i := slices.IndexFunc(rc.Components, func(x recipe.Component) bool { return x.Name == f.Component })
+	if i < 0 || f.Stage != sandbox.StageBuild {
+		return false
+	}
+	x := &rc.Components[i]
+	command := x.BuildEnv[railpackInstallCmd]
+	limit := dateLimit.FindString(command)
+	changed := false
+	for _, m := range tooNew.FindAllStringSubmatch(f.Log, -1) {
+		option := " --exclude-newer-package " + m[1] + "="
+		day, err := time.Parse(time.DateOnly, m[2])
+		if err != nil || limit == "" || strings.Contains(command, option) {
+			continue
+		}
+		// After every use of the limit: the packages that addMissing adds read it too.
+		command = strings.ReplaceAll(command, limit, limit+option+day.AddDate(0, 0, 1).Format(time.DateOnly))
+		c.logger().InfoContext(ctx, "a fixed version is newer than the project", "component", x.Name, "package", m[1])
+		changed = true
+	}
+	if changed {
+		setInstall(x, command)
+	}
+	return changed
 }
 
 // undo goes back to the recipe before the retry when the retry did worse: a system that did not start is nearer to work

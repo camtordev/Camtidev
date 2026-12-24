@@ -12,6 +12,7 @@ import (
 
 	"github.com/camtordev/bunji/internal/analysis"
 	"github.com/camtordev/bunji/internal/analysis/stack"
+	"github.com/camtordev/bunji/internal/execution/sandbox"
 )
 
 // Report is the stack found in a project, in the terms the cascade needs.
@@ -157,14 +158,13 @@ func apiVariable(root, dir string) string {
 	return ""
 }
 
-// exampleText returns the text of the example environment of dir, or "" (see analysis.EnvExamples).
+// exampleText returns the text of the example environment of dir, or "" (see analysis.EnvExample).
 func exampleText(dir string) string {
-	for _, name := range analysis.EnvExamples {
-		if text := readFile(dir, name); text != "" {
-			return text
-		}
+	_, data, err := sandbox.ExampleFile(dir)
+	if err != nil {
+		return ""
 	}
-	return ""
+	return string(data)
 }
 
 // hardcodedOrigin matches an API origin written in the code: `const API_ROOT = 'https://host/api'`.

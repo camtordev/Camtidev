@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"slices"
+	"strings"
 
 	"github.com/camtordev/bunji/internal/model"
 )
@@ -82,8 +83,10 @@ func (r *run) follow(role, state string, links []linkAction) []item {
 		}
 		k, ok := r.known[l.target.pattern]
 		if !ok {
-			k = &knownRoute{sample: l.target.path}
+			k = &knownRoute{sample: l.target.sample()}
 			r.known[l.target.pattern] = k
+		} else if l.target.query != "" && !strings.Contains(k.sample, "?") {
+			k.sample = l.target.sample() // the page of a record shows nothing without it
 		}
 		k.linked = true
 		r.rec.edges = append(r.rec.edges, edge{role: role, from: state, action: l.action, route: l.target.pattern})

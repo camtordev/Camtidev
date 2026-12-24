@@ -112,8 +112,9 @@ func newestNode(dir string, pkg nodePackage) int {
 	if oldBundler(pkg) {
 		limit = lastOldOpenSSL
 	}
-	if asked := pkg.version("node-sass"); asked != "" {
-		if n := sassNode(installedVersion(dir, "node-sass", asked)); limit == 0 || n < limit {
+	// Also when another package brings it, as laravel-mix did.
+	if v := installedVersion(dir, "node-sass", pkg.version("node-sass")); v != "" {
+		if n := sassNode(v); limit == 0 || n < limit {
 			limit = n
 		}
 	}

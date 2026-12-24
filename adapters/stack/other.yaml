@@ -5,7 +5,8 @@ rules:
     language: ruby
     framework: rails
     kind: backend
-    priority: 70
+    # over any tool of package.json in the same folder: those compile the styles and scripts of Rails
+    priority: 97
     manifest: Gemfile
     contains_regex: '(?m)^\s*gem\s+["'']rails["'']'
     package_manager: bundler

@@ -16,7 +16,8 @@ var (
 	// another version, not another package. WTForms has its own message.
 	missingModule = regexp.MustCompile(`No module named '?(\w+)'?\s|Install '(\w+)' for email validation support`)
 	// limitedTo matches the date of the packages in an installation of pipInstall.
-	limitedTo = regexp.MustCompile(`&& (env \S+ \S+/uv pip install \S+ \S+ --exclude-newer \S+) `)
+	limitedTo = regexp.MustCompile(`&& (env \S+ \S+/uv pip install \S+ \S+ --exclude-newer \S+` +
+		`(?: --exclude-newer-package \S+)*) `)
 )
 
 // addMissing installs the package of a module that a Python component does not find when it starts, once for each: the

@@ -132,15 +132,26 @@ func unixScript(dir, name string) bool {
 // testCompile matches a build of Maven that stops because its tests do not compile; they are not needed here.
 var testCompile = regexp.MustCompile(`(?:maven-compiler-plugin|compiler):[\d.]*:?testCompile`)
 
-// adjustJava leaves out, once, the tests that do not compile.
+// lostWrapper matches a wrapper of Maven that cannot download the Maven that it wants.
+var lostWrapper = regexp.MustCompile(`(?:wget|curl): Failed to fetch \S*maven`)
+
+// adjustJava builds, each thing once, with the Maven of the image when the wrapper of the project does not get its own,
+// and without the tests when they do not compile.
 func (c Cascade) adjustJava(ctx context.Context, rc *recipe.Recipe, f *sandbox.Failure) bool {
 	i := slices.IndexFunc(rc.Components, func(x recipe.Component) bool { return x.Name == f.Component })
-	if i < 0 || rc.Components[i].Language != "java" || f.Stage != sandbox.StageBuild ||
-		!testCompile.MatchString(f.Log) {
+	if i < 0 || rc.Components[i].Language != "java" || f.Stage != sandbox.StageBuild {
 		return false
 	}
 	x := &rc.Components[i]
 	command := x.BuildEnv[railpackBuildCmd]
+	if wrapper := javaHome + "sh mvnw"; lostWrapper.MatchString(f.Log) && strings.Contains(command, wrapper) {
+		c.logger().InfoContext(ctx, "building with the Maven of the image", "component", x.Name)
+		setVar(&x.BuildEnv, railpackBuildCmd, strings.Replace(command, wrapper, "mvn", 1))
+		return true
+	}
+	if !testCompile.MatchString(f.Log) {
+		return false
+	}
 	if command == "" {
 		command = "mvn" + mavenBuild
 	}
