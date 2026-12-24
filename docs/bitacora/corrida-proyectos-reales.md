@@ -365,3 +365,48 @@ Las primeras corridas completas de los dos fixtures de cierre en esta sesión. N
 | Una API abierta por su dirección no lleva el token de la SPA y sale negada para todos | F-RS |
 | Python 2 | Blog_mini |
 | Una medición a ciegas con otro grupo, para saber cuánto mejoró | — |
+
+# Novena corrida: segunda medición a ciegas, sondeo y despliegue real (2026-12-24)
+
+## Segunda medición a ciegas
+
+Cinco proyectos elegidos e inventariados por otro agente, con Bunji congelado en `ab642b2`. **Dieron un resultado útil 1 de 5.**
+
+| Proyecto | A ciegas | Causa |
+| --- | --- | --- |
+| CMMS (Express, MongoDB) | completo sin ayuda; páginas, campos y permisos al 100 %, le falta su única regla | — |
+| My-Blog-layui (Spring) | terminó vacío | la base se carga de un `.sql`; el panel pide un captcha |
+| urlhub (Laravel) | no se construyó | extensiones y parches de Composer |
+| Django-WebApp | no se detectó | sin lista de dependencias |
+| job-web-demo (Flask) | no arrancó en 5 reparaciones | dirección de MySQL en el código, sin migraciones |
+
+Después de corregir, ya sin ser a ciegas y sin ayuda en ninguno:
+
+| Proyecto | Páginas | Visitadas | Nombres de campos | Reglas | Permisos |
+| --- | --- | --- | --- | --- | --- |
+| Django-WebApp | 100 % | 79 % | 100 % | 93 % | 100 % |
+| job-web-demo | 100 % | 100 % | 100 % | 75 % | 100 % |
+| urlhub | 100 % | 88 % | 100 % | 83 % | 100 % |
+| My-Blog-layui | 91 % | 32 % | 7 % | — | 0 % |
+
+My-Blog queda limitado por su captcha, que Bunji nombra en el error de login.
+
+## Sondeo: construir y arrancar 20 proyectos nuevos
+
+Sin LLM, sin configuración y sin explorar. **Arrancaron 6 de 20 y 4 mostraron su página de inicio.** Causas por número de proyectos (uno puede tener
+varias): carpetas que no son la aplicación (4), versión del lenguaje (4), base de datos escrita en el código (4), `classmap` de Laravel (2), `mvnw`
+antiguo (2), valores de muestra o variables que faltan (2) y ocho más, una vez cada una. Los números sirven para ordenar el trabajo, no como tasas.
+
+## Primeros despliegues de proyectos reales
+
+Generar, empaquetar, desplegar y entrar con un navegador, dos visitantes a la vez. Hasta este día ninguna ejecución normal se podía empaquetar.
+
+| Proyecto | Datos | Entra identificado | Enlaces internos rotos | Páginas abiertas con error |
+| --- | --- | --- | --- | --- |
+| f-lar (Laravel) | MySQL | sí | 0 | 0 |
+| Mybrary (Express) | MongoDB | no tiene login | 0 | 0 de 8 |
+| job-web-demo (Flask) | MySQL | sí | 0 | 0 de 8 |
+| Django-WebApp | SQLite | sí | 0 | 1 de 8: una imagen que no está en su repositorio |
+| CMMS (Express) | MongoDB | sí | 0 | 0 |
+
+Los fallos que destapó están en `pack.md`, `replica.md` y `explore.md`. No se probó el asistente en estos despliegues.
