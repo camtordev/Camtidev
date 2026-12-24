@@ -17,7 +17,11 @@ const proxyClient = `$c = new PDO('mysql:host=localhost;dbname=shop', 'root', ''
 $c->exec('CREATE DATABASE other'); $c->exec('CREATE TABLE shop.t (n varchar(20), k int NOT NULL)');
 $c->exec("INSERT INTO ` + "`shop`.`t`" + ` (n) VALUES ('in shop.t')");
 $c = new PDO('mysql:host=127.0.0.1;port=3307', 'x', 'y'); $c->exec('USE other');
-echo $c->query('SELECT concat(database(), " ", n, " ", k) FROM other.t')->fetchColumn();`
+echo $c->query('SELECT concat(database(), " ", n, " ", k) FROM other.t')->fetchColumn();
+foreach (array('SHOW TABLES FROM other LIKE "t"', 'SHOW FULL COLUMNS FROM t FROM other', 'SELECT count(*) ' .
+    'FROM information_schema.tables WHERE table_schema = "other" AND table_name = "t"') as $sql) {
+    echo ' | ', $c->query($sql)->fetchColumn();
+}`
 
 // HU-DAT-01, CA-DAT-01.3: a PHP program that names a MySQL of its own computer works on the one of the sandbox,
 // whatever user, password and database it gives, in the oldest and the newest PHP with an image.
@@ -48,7 +52,7 @@ func TestDAT01_3_ProxyOfMySQLForPHP(t *testing.T) {
 			phpSQLEnv+"=mysql://"+DBUser+":"+DBPassword+"@"+name+":3306/"+DBName, phpApacheImages[version], "sh", "-c",
 			`docker-php-ext-install pdo_mysql >/dev/null 2>&1; php /proxy.php & `+
 				`while [ ! -S /tmp/mysql.sock ]; do sleep 0.1; done; php -r "$CLIENT"`)
-		assert.Contains(t, out, "app in shop.t 0", version)
+		assert.Contains(t, out, "app in shop.t 0 | t | n | 1", version)
 		mysql("DROP TABLE t")
 	}
 }

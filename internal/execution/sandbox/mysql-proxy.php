@@ -163,6 +163,20 @@ function open_session($client, $target)
         'to_client' => '', 'to_server' => '');
 }
 
+/** Returns a question about the tables of the database of the author as one about the ones of the sandbox. */
+function rewrite_catalog($sql, $quoted, $target)
+{
+    if (preg_match('/^\s*SHOW\s/i', $sql)) {
+        return preg_replace('/^(\s*SHOW\s+(?:(?:EXTENDED|FULL|OPEN)\s+)*(?:TABLES|TABLE\s+STATUS|TRIGGERS|EVENTS|' .
+            '(?:COLUMNS|FIELDS|INDEX|INDEXES|KEYS)\s+(?:FROM|IN)\s+\S+)\s+(?:FROM|IN)\s+)' .
+            '(?:`' . $quoted . '`|' . $quoted . '(?![\w$]))/i', '${1}`' . $target . '`', $sql);
+    }
+    if (stripos($sql, 'information_schema') !== false) {
+        return preg_replace('/(["\'])' . $quoted . '\1/i', '${1}' . $target . '${1}', $sql);
+    }
+    return $sql;
+}
+
 /** Returns the statement without the name of the database of the author, and remembers the one that it chooses. */
 function rewrite_sql($sql, &$names, $target)
 {
@@ -182,7 +196,7 @@ function rewrite_sql($sql, &$names, $target)
             // The texts between quotes are data, and stay.
             $clean = preg_replace('/(?:\'(?:[^\'\\\\]++|\\\\.)*+\'|"(?:[^"\\\\]++|\\\\.)*+")(*SKIP)(*FAIL)|' .
                 '(?<![\w`.])(?:`' . $quoted . '`|' . $quoted . ')\s*\.\s*(?=[`\w*])/is', '', $sql);
-            $sql = $clean === null ? $sql : $clean;
+            $sql = rewrite_catalog($clean === null ? $sql : $clean, $quoted, $target);
         }
     }
     return $sql;

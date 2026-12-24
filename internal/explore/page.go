@@ -1,6 +1,7 @@
 package explore
 
 import (
+	"regexp"
 	"strings"
 
 	"github.com/camtordev/bunji/internal/model"
@@ -224,10 +225,37 @@ func (p Page) problems() []Problem {
 	if p.Blank {
 		out = append(out, Problem{Kind: ProblemBlank})
 	}
+	if text := p.failureText(); text != "" {
+		out = append(out, Problem{Kind: ProblemServerError, Detail: text})
+	}
 	if p.TimedOut {
 		out = append(out, Problem{Kind: ProblemTimeout})
 	}
 	return out
+}
+
+// failure matches the text of a server that stopped, which PHP and others send with status 200.
+var failure = regexp.MustCompile(`(?i)\b(fatal error|parse error|uncaught \w*(error|exception)|sqlstate\[|` +
+	`error on this query|sql syntax|(could not|cannot|failed to) connect to (the )?(database|mysql))`)
+
+// maxFailureText bounds the detail of a failure.
+const maxFailureText = 200
+
+// failureText returns the text of a page that only says that the server failed, or "". A page with something to do in it
+// may talk about errors.
+func (p Page) failureText() string {
+	if len(p.Elements) > 0 || p.Status >= 400 {
+		return ""
+	}
+	for _, t := range p.Text {
+		if failure.MatchString(t) {
+			if r := []rune(t); len(r) > maxFailureText {
+				t = string(r[:maxFailureText])
+			}
+			return t
+		}
+	}
+	return ""
 }
 
 // HiddenLink is a link of the document that is not rendered: its address and its text.

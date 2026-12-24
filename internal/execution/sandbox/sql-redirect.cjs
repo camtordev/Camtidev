@@ -33,6 +33,14 @@ function sandboxed(sql) {
     if (name === target.database) return;
     const escaped = name.replace(/[$-]/g, '\\$&');
     out = out.replace(new RegExp('\\b(from|join|into|update|table|exists)(\\s+)[`"]?' + escaped + '[`"]?\\.', 'gi'), '$1$2');
+    // Questions about its tables are about the ones of the sandbox.
+    if (/^\s*show\s/i.test(out)) {
+      out = out.replace(new RegExp('^(\\s*show\\s+(?:(?:extended|full|open)\\s+)*(?:tables|table\\s+status|' +
+        '(?:columns|fields|index|indexes|keys)\\s+(?:from|in)\\s+\\S+)\\s+(?:from|in)\\s+)' +
+        '(?:`' + escaped + '`|' + escaped + '(?![\\w$]))', 'i'), '$1`' + target.database + '`');
+    } else if (/information_schema/i.test(out)) {
+      out = out.replace(new RegExp('(["\'])' + escaped + '\\1', 'gi'), '$1' + target.database + '$1');
+    }
   });
   return out;
 }

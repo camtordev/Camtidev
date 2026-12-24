@@ -179,3 +179,32 @@ func TestDAT01_3_NodeSentencesAndOldMongoose(t *testing.T) {
 	assert.Equal(t, "DO 0\nUSE `app`\nSELECT * FROM users WHERE a = \"shop.x\"\nINSERT INTO `users` VALUES (1)\n"+
 		"mongo 27018 auto\n", string(out))
 }
+
+// CA-DAT-01.3: the questions of a Node application about the tables of its database are about the ones of the sandbox.
+func TestDAT01_3_NodeCatalog(t *testing.T) {
+	node, err := exec.LookPath("node")
+	if err != nil {
+		t.Skip("node is not installed")
+	}
+	dir := t.TempDir()
+	for name, text := range map[string]string{"sql.cjs": string(sqlNodeHook),
+		"node_modules/mysql/lib/Connection.js": "function C() {}\nmodule.exports = C;\n" +
+			"C.prototype.query = function (sql) { console.log(sql); };",
+	} {
+		path := filepath.Join(dir, filepath.FromSlash(name))
+		require.NoError(t, os.MkdirAll(filepath.Dir(path), 0o750))
+		require.NoError(t, os.WriteFile(path, []byte(text), 0o600))
+	}
+	const code = "const c = new (require('mysql/lib/Connection'))(); c.query('USE shop'); " +
+		"c.query('SHOW TABLES FROM shop LIKE \"shop\"'); c.query('show columns from shop from `shop`'); " +
+		"c.query('SELECT 1 FROM information_schema.tables WHERE table_schema = \"shop\"'); c.query('SHOW TABLES IN shops')"
+	cmd := exec.CommandContext(t.Context(), node, "--require", filepath.Join(dir, "sql.cjs"), "-e", code)
+	cmd.Dir = dir
+	cmd.Env = []string{"BUNJI_SQL_URL=mysql://sandbox:sandbox@db:3306/app"}
+
+	out, err := cmd.CombinedOutput()
+
+	require.NoError(t, err, string(out))
+	assert.Equal(t, "USE `app`\nSHOW TABLES FROM `app` LIKE \"shop\"\nshow columns from shop from `app`\n"+
+		"SELECT 1 FROM information_schema.tables WHERE table_schema = \"app\"\nSHOW TABLES IN shops\n", string(out))
+}
