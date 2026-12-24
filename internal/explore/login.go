@@ -57,13 +57,13 @@ func (r *run) login(ctx context.Context, tab Tab, role Role) (*item, error) {
 	if _, err := r.visit(ctx, tab, role.Name, loginItem); err != nil {
 		return nil, err
 	}
-	return r.submitLogin(ctx, tab, role, form, loginRoute, rec)
+	return r.submitLogin(ctx, tab, role, form, page, rec)
 }
 
 // loginPage finds the login form when the start page has none: the configured login path, then the login link
 // of the start page (a public home page such as flasky's "Hello, Stranger!" links to /auth/login), then the
-// default login path. Without any, it returns the first of those pages that signs in with a provider, or the
-// start page.
+// default login path, then the declared routes that name a login. Without any, it returns
+// the first of those pages that signs in with a provider, or the start page.
 func (r *run) loginPage(ctx context.Context, tab Tab, start Page) (Page, error) {
 	var tries []string
 	if r.in.LoginPath != "" {
@@ -73,9 +73,18 @@ func (r *run) loginPage(ctx context.Context, tab Tab, start Page) (Page, error) 
 		tries = append(tries, link)
 	}
 	tries = append(tries, r.base.String()+DefaultLoginPath)
+	declared := len(tries)
+	for _, p := range r.loginRoutes() {
+		if u := r.base.String() + p; !slices.Contains(tries, u) {
+			tries = append(tries, u)
+		}
+	}
 	page, provider := start, start
 	found := r.in.ProviderLogin && r.providerControl(start.Elements) >= 0
-	for _, u := range tries {
+	for i, u := range tries {
+		if found && i >= declared {
+			break // the start page or its links already lead to a login
+		}
 		var err error
 		if page, err = r.open(ctx, tab, u); err != nil {
 			return page, fmt.Errorf("%w: visit login page: %w", ErrBrowser, err)
@@ -108,10 +117,11 @@ func (r *run) loginLink(elements []Element) string {
 	return ""
 }
 
-// submitLogin fills the form with the credentials, submits it and records the transition from the
+// submitLogin fills the form of page with the credentials, submits it and records the transition from the
 // login state to the landing page.
-func (r *run) submitLogin(ctx context.Context, tab Tab, role Role, form loginForm, loginRoute string,
+func (r *run) submitLogin(ctx context.Context, tab Tab, role Role, form loginForm, page Page,
 	rec Login) (*item, error) {
+	loginRoute := r.data.pattern(pathOf(page.URL))
 	fills := []Fill{{Selector: form.user.Selector, Value: role.Login}, {Selector: form.password.Selector,
 		Value: role.Password}}
 	landing, err := tab.Submit(ctx, fills, form.submit.Selector)
@@ -130,6 +140,10 @@ func (r *run) submitLogin(ctx context.Context, tab Tab, role Role, form loginFor
 	rec.OK = (landing.Status < 400 || broken) && !landing.hasPassword()
 	if !rec.OK {
 		rec.Error = fmt.Sprintf("login rejected: %s at %s", statusText(landing.Status), rec.URL)
+		if what := captcha(page, form); what != "" {
+			rec.Error = fmt.Sprintf("the login at %s asks for a captcha (%s) that cannot be solved automatically: "+
+				"turn it off to explore this role", loginRoute, what)
+		}
 		r.report.Logins = append(r.report.Logins, rec)
 		reqs := r.rec.requests(role.Name, submit, landing.Requests)
 		r.rec.claim(submit, "login:"+role.Name, "rejected", reqs...)
@@ -185,7 +199,7 @@ func findLoginForm(elements []Element) (loginForm, bool) {
 func userField(elements []Element, pw int) int {
 	inForm := func(i int) bool {
 		e := elements[i]
-		return i != pw && e.Form == elements[pw].Form && e.Tag == "input" && isUserType(e.Type)
+		return i != pw && e.Form == elements[pw].Form && e.Tag == "input" && isUserType(e.Type) && !isCaptcha(e)
 	}
 	user := -1
 	for i := pw - 1; i >= 0 && user < 0; i-- {

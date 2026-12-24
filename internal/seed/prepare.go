@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"slices"
 	"strings"
 
 	"github.com/camtordev/bunji/internal/execution"
@@ -44,8 +45,15 @@ func (p *Preparer) Prepare(ctx context.Context, in Input) (*Report, error) {
 		}
 	}
 	p.createSchema(ctx, in, rep)
+	first := !createTables(commands)
+	if first {
+		p.loadDump(ctx, in, rep)
+	}
 	if err := p.runCommands(ctx, in, commands, rep); err != nil {
 		return rep, err
+	}
+	if !first {
+		p.loadDump(ctx, in, rep)
 	}
 	if err := p.synthesize(ctx, in, rep); err != nil {
 		return rep, err
@@ -57,7 +65,7 @@ func (p *Preparer) runCommands(ctx context.Context, in Input, commands []string,
 	for _, c := range commands {
 		p.deps.Logger.InfoContext(ctx, "seed command", "command", c)
 		out, err := in.System.Exec(ctx, in.System.WebComponent(), nil, "sh", "-c", c)
-		run := CommandRun{Command: c, OK: err == nil}
+		run := CommandRun{Command: c, OK: err == nil, seeds: true}
 		if err == nil {
 			rep.Commands = append(rep.Commands, run)
 			continue
@@ -107,8 +115,7 @@ func (p *Preparer) createUsers(ctx context.Context, in Input, ad adapter, known 
 				return err
 			}
 			if !known {
-				rep.Warnings = append(rep.Warnings, fmt.Sprintf("no user mechanism for framework %q: create %s (%s)",
-					in.System.WebFramework(), rec.Login, rec.Role))
+				p.unknownUser(ctx, in.System.WebFramework(), rec, rep)
 				rep.Users = append(rep.Users, rec)
 				continue
 			}
@@ -123,6 +130,27 @@ func (p *Preparer) createUsers(ctx context.Context, in Input, ad adapter, known 
 		}
 	}
 	return nil
+}
+
+// unknownUser reports a user of a framework without a mechanism to create it. When the project brought its data, its
+// users came with it: there is nothing to create, and only a password that nobody declared is missing.
+func (p *Preparer) unknownUser(ctx context.Context, framework string, u UserRecord, rep *Report) {
+	switch {
+	case !rep.hasProjectData():
+		rep.Warnings = append(rep.Warnings, fmt.Sprintf("no user mechanism for framework %q: create %s (%s)", framework,
+			u.Login, u.Role))
+	case u.Generated:
+		rep.Warnings = append(rep.Warnings, fmt.Sprintf("%s (%s) must be a user of the data of the project: declare "+
+			"its password", u.Login, u.Role))
+	default:
+		p.deps.Logger.InfoContext(ctx, "test user taken from the data of the project", "role", u.Role, "login", u.Login)
+	}
+}
+
+// hasProjectData reports whether the commands or the SQL files of the project left data.
+func (r *Report) hasProjectData() bool {
+	return r.Dump != nil && r.Dump.Tables > 0 ||
+		slices.ContainsFunc(r.Commands, func(c CommandRun) bool { return c.OK && c.seeds })
 }
 
 // userRecord returns the record of a test user, with a generated password when it has none.

@@ -231,3 +231,33 @@ Mongoose 5, 6, 7, 8 y 9 (instala Mongoose con `npm`): pasa. A mano: `bestbags-no
 
 Límites: los esquemas de NestJS sin `model()` no se detectan; los `pre('save')` no se ejecutan; los totales no cuadran con sus
 líneas; dos modelos que se listan mutuamente no coinciden; no se usa `column_mapping` ni el LLM; no se crean usuarios de prueba.
+
+## Base de datos desde un archivo `.sql` (HU-DAT-01, 2026-12-24)
+
+Muchos proyectos (Spring con MyBatis, PHP sin framework, Express con mysql) no tienen migraciones: su README pide importar un
+`.sql`. Antes la base del sandbox quedaba vacía y las páginas fallaban. Ahora, si tras las migraciones no hay ninguna tabla, la
+etapa carga ese archivo antes de los comandos de datos y de los datos sintéticos (`dump.go`, subpaquete `sqldump`).
+
+- **Elección:** el archivo que crea más tablas, y cuenta doble la que recibe filas; gana el que nombra el README si no es una
+  parte pequeña. Se suman los que crean otras tablas y los que solo las llenan. Uno que repite una tabla es otra versión y no
+  entra. Orden: por número y después de los que crean las tablas a las que apunta; los datos, al final.
+- **Fuera:** otro motor (por contenido o por nombre), carpetas de migraciones, pruebas, dependencias y resultados de
+  compilación, nombres de Flyway, scripts de deshacer o actualizar, enlaces y archivos de más de 64 MB.
+- **Todo cae en `app`:** se quitan `CREATE DATABASE`, `USE`, `\connect` y el nombre de la base delante de cada tabla; también
+  usuarios, permisos, ajustes del servidor, lectura de archivos, transacciones, bloqueos y órdenes del cliente (`\!`, `source`).
+  El texto de las filas no se toca. En MySQL se carga con el usuario del sandbox, que solo puede escribir en `app`.
+- **Errores:** una sentencia que falla es un aviso y el resto se carga. `report.json` lleva `dump` con archivos, tablas,
+  sentencias fallidas y si hubo que reiniciar.
+- **Reinicio:** si la portada sigue dando 5xx 10 segundos después, se reinicia el contenedor de la aplicación. No se hace si ese
+  contenedor publica su propio puerto (solo sin aislamiento), porque Docker le daría otro.
+- **Comandos de `config.yml`:** van después del archivo, salvo que ellos creen las tablas (nombran un `.sql`, `migrate`, `schema`…).
+- **Aviso de usuarios:** sin mecanismo para el framework, ya no pide crear el usuario si los datos vinieron del proyecto.
+
+Pruebas: U en `sqldump`, `dump_test.go` y `web_internal_test.go`; I `TestDAT01_1_SQLFileOfTheProjectOnMySQL` y `...OnPostgres` con
+los motores reales: pasan. A mano con `My-Blog-layui` en el sandbox cerrado: 8 tablas sin errores, el inicio de sesión por `POST`
+pasa de error interno a correcto y un visitante ve entradas, categorías y etiquetas.
+
+Límites: una base con alguna tabla ya no se toca, aunque le falten otras. No se leen `.sql.gz` ni los datos partidos en varios
+archivos de una misma tabla. Varias bases de un proyecto acaban en una sola. Un archivo que no es UTF-8 se lee como Latin-1 (GBK
+sale mal). No se detecta una aplicación que guardó el fallo pero responde 200. El reinicio se probó a mano, no con un proyecto
+que lo necesitara.

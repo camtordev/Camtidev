@@ -119,7 +119,7 @@ func (s *Stage) input(env pipeline.StageEnv) (Input, error) {
 		return Input{}, err
 	}
 	return Input{System: sys, SrcDir: env.InputPath(ingest.SourceArtifact()),
-		Database: DatabaseOf(rc), Synthetic: s.synthetic(rc),
+		Database: DatabaseOf(rc), Web: webOf(sys), Synthetic: s.synthetic(rc),
 		Commands: s.opts.Commands, Roles: s.opts.Roles, Answers: rc.Answers, Asker: s.opts.Asker}, nil
 }
 

@@ -350,3 +350,15 @@ por nombre ni por dirección pública. Pruebas U `TestEJE09_TargetOfJoinsTheNetw
 - **Regla `unique` (CA-EXP-03.1):** se prueba con un correo de la página más cercana. El de un usuario está libre para un cliente.
 - **Correos ya registrados por la propia exploración:** no se envían otra vez como valor válido.
 - **Login por script (CA-EXP-01.1):** lo decide su propia respuesta, no una llamada posterior que el rol no puede hacer.
+
+## Login sin enlace y con captcha (HU-EXP-01, 2026-12-24)
+
+- **Login en una dirección que nadie enlaza (CA-EXP-01.1):** si ni la portada, ni su enlace, ni `/login` tienen formulario, se
+  abren las rutas `GET` declaradas que nombran un login (`/admin/v1/login`), hasta 5 y de la más corta a la más larga
+  (`login_routes.go`). Cuando un rol lo encuentra, los demás van directos.
+- **Captcha:** si el login falla y el formulario pide el código de una imagen (`captcha`, `verifyCode`, `vcode`, 验证码…), un
+  rompecabezas para arrastrar o un servicio externo, `Login.Error` lo dice en vez de «login rejected» (`captcha.go`). Se intenta
+  una vez, porque algunos no lo comprueban. El usuario ya no se escribe en el campo del código.
+- **Límites:** el rompecabezas se reconoce por su texto; uno sin texto conocido sigue como «login rejected». Con captcha, unas
+  credenciales erróneas dan el mismo mensaje. Si falla el login de todos los roles, las páginas públicas no se exploran (ya era
+  así): en `My-Blog-layui`, con un control deslizante, solo queda la página de login.

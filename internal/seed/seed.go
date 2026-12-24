@@ -38,6 +38,14 @@ type System interface {
 	WebFramework() string
 }
 
+// Web is the web interface of the running system.
+type Web interface {
+	// Failing reports whether the home page answers with a server error.
+	Failing(ctx context.Context) bool
+	// Restart starts the application again and waits until it answers.
+	Restart(ctx context.Context) error
+}
+
 // Role is a role with its test users.
 type Role struct {
 	Name  string
@@ -61,6 +69,9 @@ type Input struct {
 	Commands []string
 	// Database is the database service of the sandbox; nil skips reading the schema.
 	Database *Database
+	// Web is the web interface of the system, to start the application again when it kept its failure from before its
+	// database had tables; nil leaves it as it is.
+	Web Web
 	// Roles are the roles of config.yml with their users.
 	Roles []Role
 	// Answers are the saved answers of the recipe, e.g. seed.continue.
@@ -90,6 +101,20 @@ type CommandRun struct {
 	Command string `json:"command"`
 	OK      bool   `json:"ok"`
 	Error   string `json:"error,omitempty"`
+	// seeds is true for a command that fills the database, unlike a migration.
+	seeds bool
+}
+
+// DumpReport is the load of the SQL files with which the project creates its database.
+type DumpReport struct {
+	// Files are the loaded files, relative to the project, in order.
+	Files []string `json:"files"`
+	// Tables is the number of tables that the sandbox database has after the load.
+	Tables int `json:"tables"`
+	// Failed is the number of statements that failed; the others were loaded.
+	Failed int `json:"failed,omitempty"`
+	// Restarted is true when the application had to start again to work with its tables.
+	Restarted bool `json:"restarted,omitempty"`
 }
 
 // UserRecord is a created test user. It is written to users.json in the workspace, never to the
@@ -114,6 +139,8 @@ type Report struct {
 	Synthetic *synth.Report `json:"synthetic,omitempty"`
 	// SQLite is the file of the web component that got the synthetic data when there is no database service.
 	SQLite *SQLiteFile `json:"sqlite,omitempty"`
+	// Dump is the load of the SQL files of the project; nil when there was none.
+	Dump *DumpReport `json:"dump,omitempty"`
 	// Schema is the schema of the sandbox database after the migrations; nil when it could not be read.
 	Schema   *Schema  `json:"-"`
 	Warnings []string `json:"warnings,omitempty"`
