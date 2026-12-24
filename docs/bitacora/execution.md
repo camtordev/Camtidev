@@ -408,3 +408,6 @@ Con el binario de ese día arrancaban 6 de 20 y mostraban su página 4. Causas c
 - **Límites:** un servidor de base que no sea localhost ni salga de una variable, y PostgreSQL escrito en el código PHP, no se redirigen. En PHP 5.6 las
   extensiones que piden paquetes de Debian no se probaron. Laravel 5.4 o anterior tiene consultas que PHP 7.2 rechaza. Si un proyecto con migraciones trae además un
   volcado con otras tablas, el volcado no se carga. No se probó empaquetar para la réplica un sistema con Apache.
+
+**Límite conocido (HU-EJE-09):** la red cerrada sale de 250 posibles (`10.77.x.0/24`). Dos ejecuciones simultáneas de proyectos distintos caen en la misma
+1 de cada 250 veces y Docker la rechaza; repetir la segunda al terminar la primera lo resuelve. Las direcciones las fija una prueba.
