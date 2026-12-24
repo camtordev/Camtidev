@@ -64,7 +64,7 @@ func TestANA02_2_GinGuardsAreFacts(t *testing.T) {
 }
 
 // HU-ANA-04, CA-ANA-04.1: the filter chain of Spring Security protects the routes by their full path, with the one of
-// the class.
+// the class, and what a service checks by hand joins the rules of the form.
 func TestANA04_1_SpringGuardsAndChecksAreFacts(t *testing.T) {
 	list, problems := adapter.Load(adapters.Files())
 	require.Empty(t, problems)
@@ -77,7 +77,8 @@ func TestANA04_1_SpringGuardsAndChecksAreFacts(t *testing.T) {
 			".antMatchers(\"/join/**\").permitAll().anyRequest().authenticated();\n  }\n}\n",
 		src + "Join.java": "@RequestMapping(\"/join\")\nclass Join {\n  @PostMapping(\"/now\")\n" +
 			"  String now(@Valid Person person) { return service.add(person); }\n}\n",
-		src + "Pets.java":   "@RequestMapping(\"/pets\")\nclass Pets {\n  @GetMapping(\"/all\")\n  String all() {}\n}\n",
+		src + "Pets.java": "@RequestMapping(\"/pets\")\nclass Pets {\n  @GetMapping(\"/all\")\n" +
+			"  String all() {}\n}\n",
 		src + "Person.java": "class Person {\n  @NotBlank\n  private String email;\n}\n",
 		src + "Service.java": "class Service {\n  String add(Person p) {\n    if (repo.existsByEmail(p.getEmail()))" +
 			" throw new Taken();\n    return \"\";\n  }\n}\n",
@@ -87,4 +88,5 @@ func TestANA04_1_SpringGuardsAndChecksAreFacts(t *testing.T) {
 	assert.Equal(t, []string{"authenticated"}, got["route:GET /pets/all route.middleware"])
 	assert.Equal(t, []string{"Join@now"}, got["route:POST /join/now route"])
 	assert.NotContains(t, got, "route:POST /join/now route.middleware")
+	assert.Equal(t, []string{""}, got["field:Person.email rule:unique"])
 }

@@ -16,7 +16,7 @@ const (
 )
 
 // codeFacts returns what no single file says, so that the declarative adapters cannot: which checks each route of a Gin
-// or Spring application passes. known are the facts found so far, whose
+// or Spring application passes, and the rules that a Spring one checks by hand. known are the facts found so far, whose
 // routes already have their full path.
 func codeFacts(ctx context.Context, dir string, stack StackReport, known []Fact) ([]Fact, error) {
 	var claims []model.Claim

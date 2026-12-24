@@ -270,3 +270,37 @@ como «inalcanzable»: pendientes falsos y pantallas repetidas.
   En student-management eran 1 822 llamadas y 4,4 millones de tokens.
 - **Spring (HU-ANA-03, HU-ANA-04):** prefijo de la clase, también con constantes de otras clases; `@Length`, `@Min` y `@Max`;
   métodos sin ruta propia; y el objeto que valida cada método (`@Valid`), que une sus reglas a la página.
+
+## Controles y reglas que solo dice el código completo (HU-ANA-02, HU-ANA-04, 2026-12-24)
+
+Un adaptador declarativo lee un archivo a la vez. Estos hechos necesitan varios, así que la etapa `analysis` los lee después
+de resolver los prefijos (`internal/analysis/code.go`). Salen con origen `static` y con los predicados de siempre:
+`route.middleware`, `rule:custom` (`equalTo:<campo>`) y `rule:unique`.
+
+- **Gin** (`internal/analysis/ginguard`, con `go/ast`): sigue el arranque desde `main`, en orden y sin ejecutarlo. `Use` solo
+  alcanza a las rutas que se registran después, y un grupo conserva sus controles al pasar a otra función o paquete.
+  - Un middleware cuenta si su código detiene la petición (`Abort`) y responde 401, 403 o la página de inicio de sesión.
+    Se evalúa con sus argumentos: `AuthMiddleware(true)` cuenta y `AuthMiddleware(false)` no.
+  - Si el middleware es de una librería, su código no está en el proyecto y decide el nombre.
+  - Reemplaza el límite anotado antes: los permisos de Gin ya se listan.
+- **Spring Security** (`internal/analysis/springcode`): cadena de filtros antigua y nueva, y `@PreAuthorize`, `@Secured` y
+  `@RolesAllowed` si la configuración los activa. Los controles se llaman `authenticated`, `role:X` y `authority:X`; varios
+  que valen por igual van juntos (`role:A|B`).
+- **Reglas a mano en Java** (mismo paquete): una contraseña comparada con su confirmación, y un valor que ya tiene otro
+  registro (`findByEmail`, `existsByEmail`, `countByEmail`), solo si encontrarlo hace que el método rechace la petición.
+- `internal/analysis/codefile`: lee los archivos y arma la evidencia de una línea.
+
+Resultados contra el código real: 16 rutas protegidas en `golang-gin-realworld-example-app`; en OnlineShop, 26 rutas con
+control, tres confirmaciones de contraseña y un email único; en F-RS, el email único de `Customer`.
+
+Lo que no se afirma, por diseño: un `Use` dentro de un `if`, una ruta o un patrón calculados, una regla después de un patrón
+que no se entiende, y las cadenas con `@Profile` o `@Conditional`.
+
+Límites:
+
+- En Gin no se leen las rutas registradas en un bucle sobre una tabla ni los controles escritos dentro del manejador.
+- Un filtro propio (`OncePerRequestFilter`, como el de F-RS) no es Spring Security y no se lee. Tampoco la configuración en XML
+  ni los `@PreAuthorize` de los servicios.
+- No se sigue un valor que el controlador pasa suelto al servicio (`register(dto.getEmail())`): el servicio ve solo un texto.
+- El cerebro une los controles por ruta sin mirar el método: `GET /api/articles`, que es pública, comparte pantalla con
+  `POST /api/articles`, que no lo es.

@@ -21,7 +21,7 @@ type Route struct {
 	Line        int
 }
 
-// Scan returns the guards of the routes for the Spring application at
+// Scan returns the guards of the routes and the rules that the code checks by hand, for the Spring application at
 // component, a path relative to dir, the root of the project. It never writes to dir.
 func Scan(ctx context.Context, dir, component string, routes []Route) ([]model.Claim, error) {
 	files, err := codefile.Load(ctx, dir, filepath.Join(dir, filepath.FromSlash(component)), func(name string) bool {
@@ -46,7 +46,7 @@ func Scan(ctx context.Context, dir, component string, routes []Route) ([]model.C
 		return nil, err
 	}
 	p := newProject(parsed)
-	return p.guards(routes), nil
+	return append(p.guards(routes), p.checks()...), nil
 }
 
 // guards joins what the filter chain and the annotations ask for each route: a request passes both.
