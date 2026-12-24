@@ -82,7 +82,7 @@ func detectWith(ctx context.Context, d analysis.Detector, root string) (Report, 
 // fromStack translates a stack report.
 func fromStack(root string, sr analysis.StackReport) Report {
 	rep := Report{Mail: sr.Mail, Login: sr.Login, Storage: sr.Storage, ComposeFile: composeFile(sr.Containers)}
-	for _, c := range sr.Components {
+	for _, c := range withoutModules(root, sr.Components) {
 		rep.Components = append(rep.Components, component(root, c))
 		manifest := readFile(filepath.Join(root, filepath.FromSlash(c.Path)), "package.json")
 		rep.OldMySQL = rep.OldMySQL || oldMySQL.MatchString(manifest)

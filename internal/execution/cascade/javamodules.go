@@ -7,6 +7,8 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+
+	"github.com/camtordev/bunji/internal/analysis"
 )
 
 // runModule starts the jar of the module, and not the ones that only have its classes or its sources.
@@ -77,6 +79,19 @@ func startableModules(dir string) []string {
 		return nil
 	})
 	return found
+}
+
+// withoutModules leaves out the modules of a Maven project of the root that starts one of them: the root builds them
+// all, and alone they do not find their parent.
+func withoutModules(root string, components []analysis.Component) []analysis.Component {
+	i := slices.IndexFunc(components, func(c analysis.Component) bool { return c.Path == "." && c.Language == "java" })
+	if i < 0 || webModule(root, readFile(root, "pom.xml")) == "" {
+		return components
+	}
+	return slices.DeleteFunc(slices.Clone(components), func(c analysis.Component) bool {
+		return c.Path != "." && c.Language == "java" &&
+			fileExists(filepath.Join(root, filepath.FromSlash(c.Path), "pom.xml"))
+	})
 }
 
 // moduleOf returns the module of the source file p, relative to dir, or "" when it is of the root or of none.

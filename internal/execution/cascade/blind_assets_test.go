@@ -6,6 +6,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
+	"github.com/camtordev/bunji/internal/analysis"
 	"github.com/camtordev/bunji/internal/execution/recipe"
 	"github.com/camtordev/bunji/internal/execution/sandbox"
 )
@@ -99,4 +100,17 @@ func TestEJE02_FolderWithAnotherCase(t *testing.T) {
 		"HMS/HMS/settings.py":  "TEMPLATES = [{'DIRS': [BASE_DIR, \"templates\"]}]\nSTATICFILES_DIRS = ['static']\n",
 		"HMS/Templates/a.html": "", "HMS/static/a.css": ""})
 	assert.Equal(t, "cd HMS && ln -sfn Templates templates; "+runDjango, c.BuildEnv[railpackStartCmd])
+}
+
+// HU-EJE-02: the modules of a Maven project that its root builds are not components of their own (spring-realworld).
+func TestEJE02_ModulesAreNotComponents(t *testing.T) {
+	src := write(t, t.TempDir(), map[string]string{
+		"pom.xml":                      "<modules><module>web</module><module>lib</module></modules>",
+		"web/pom.xml":                  "<artifactId>spring-boot-starter-web</artifactId>",
+		"web/src/main/java/x/App.java": "@SpringBootApplication\nclass App {}\n",
+		"lib/pom.xml":                  "<project/>", "ui/package.json": "{}"})
+	all := []analysis.Component{{Path: ".", Language: "java"}, {Path: "lib", Language: "java"},
+		{Path: "ui", Language: "javascript"}, {Path: "web", Language: "java"}}
+	assert.Equal(t, []analysis.Component{all[0], all[2]}, withoutModules(src, all))
+	assert.Equal(t, all, withoutModules(t.TempDir(), all))
 }

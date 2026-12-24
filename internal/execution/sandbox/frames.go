@@ -5,10 +5,11 @@ import (
 	"strings"
 )
 
-// stackFrame matches a line of a stack trace of PHP ("#12 /app/..."), Java or Node ("at x.y(...)"), after the prefix of
-// docker compose.
+// stackFrame matches a line of a stack trace of PHP ("#12 /app/..."), Java or Node ("at x.y(...)") or Ruby
+// ("from /app/x.rb:3:in `y'"), after the prefix of docker compose.
 var stackFrame = regexp.MustCompile(`^(?:\S+\s+\| )?(?:\d{4}-\d\d-\d\dT\S+ )?\s*` +
-	`(?:#\d+ |at \S+.*[(:].*\d+\)?|\.\.\. \d+ )`)
+	`(?:#\d+ |at \S+.*[(:].*\d+\)?|\.\.\. \d+ |` +
+	"(?:from )?(?:/|<internal:|bin/)[^:]*(?::[^:]*)?:\\d+:in [`'][^:]*$)")
 
 // keptFrames is how many frames of a trace are enough to know where it comes from.
 const keptFrames = 3
