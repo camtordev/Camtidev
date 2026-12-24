@@ -3,7 +3,8 @@
 const Module = require('module');
 
 const target = process.env.BUNJI_MONGO_URI;
-const redirect = (uri) => (typeof uri === 'string' && /^mongodb(\+srv)?:/.test(uri) ? target : uri);
+// Any text there is an address, also one of an example such as "your DB URI", or "undefined".
+const redirect = (uri) => (typeof uri === 'string' ? target : uri);
 const first = (args) => [redirect(args[0]), ...args.slice(1)];
 
 // a function that takes the address first, called with or without new, and its static connect()

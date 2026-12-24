@@ -133,6 +133,7 @@ func (c Cascade) Run(ctx context.Context, in Input) (*Result, error) {
 	}
 	configureJava(&rc, in.Target.SrcDir)
 	configureNode(&rc, in)
+	configurePublicKeys(&rc, in.Target.SrcDir)
 	configureRuby(&rc, in)
 	res.Undeclared = rep.Background.Undeclared
 	rc.Answers = answers

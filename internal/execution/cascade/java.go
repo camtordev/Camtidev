@@ -1,6 +1,7 @@
 package cascade
 
 import (
+	"cmp"
 	"context"
 	"os"
 	"path/filepath"
@@ -86,6 +87,13 @@ func configureMaven(c *recipe.Component, dir, pom string) {
 		setVar(&c.BuildEnv, railpackBuildCmd, withoutCompiler+command)
 	case fileExists(filepath.Join(dir, "mvnw")):
 		setVar(&c.BuildEnv, railpackBuildCmd, command+productionProfile)
+	}
+	if module := webModule(dir, pom); module != "" {
+		// Railpack takes to the image the folder target of the root, and starts the jar in it.
+		build := cmp.Or(c.BuildEnv[railpackBuildCmd], "mvn"+mavenBuild)
+		setVar(&c.BuildEnv, railpackBuildCmd, build+" && mkdir -p target && cp "+module+"/target/*.jar target/")
+		setVar(&c.BuildEnv, railpackStartCmd, runModule)
+		return
 	}
 	if pomWar.MatchString(pom) && pomBootPlugin.MatchString(pom) {
 		setVar(&c.BuildEnv, railpackStartCmd, runWar)

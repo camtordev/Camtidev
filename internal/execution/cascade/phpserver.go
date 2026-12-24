@@ -19,6 +19,7 @@ import (
 // Versions of PHP with an official image (sandbox.PHPApache).
 var (
 	php56 = version{5, 6}
+	php73 = version{7, 3}
 	php74 = version{7, 4}
 	php82 = version{8, 2}
 	php84 = version{8, 4}
@@ -68,8 +69,8 @@ func servePHP(ctx context.Context, rc *recipe.Recipe, src string) {
 		root := path.Dir(pages.First)
 		switch {
 		case c.Framework == "laravel":
-			if laravelMajor(dir) < firstLaravel8 && fits(php74, constraints) {
-				onApache(c, php74, root)
+			if v, ok := laravelPHP(dir, constraints); ok {
+				onApache(c, v, root)
 			}
 		case c.Framework == "" && servesPages(dir, root, packages[0].Require["php"]):
 			if v, ok := pagesVersion(pages, constraints); ok {
@@ -78,6 +79,39 @@ func servePHP(ctx context.Context, rc *recipe.Recipe, src string) {
 			}
 		}
 	}
+}
+
+// fixedFaker is the first Faker that runs on PHP 7.4. Laravel turns into an error what 7.4 warns about in the ones
+// before, and nothing can fill the database (super-blog).
+var fixedFaker = version{1, 9}
+
+// laravelPHP returns the official image for the Laravel project of dir, or false for the PHP of Railpack.
+func laravelPHP(dir string, constraints []string) (version, bool) {
+	if laravelMajor(dir) >= firstLaravel8 {
+		return version{}, false
+	}
+	if m := minorVersion.FindStringSubmatch(lockedPHP(dir, "fzaninotto/faker")); m != nil &&
+		(version{number(m[1]), number(m[2])}).compare(fixedFaker) < 0 && fits(php73, constraints) {
+		return php73, true
+	}
+	return php74, fits(php74, constraints)
+}
+
+// lockedPHP returns the version of a package in the composer.lock of dir, or "".
+func lockedPHP(dir, name string) string {
+	var lock struct {
+		Packages    []struct{ Name, Version string } `json:"packages"`
+		PackagesDev []struct{ Name, Version string } `json:"packages-dev"`
+	}
+	if json.Unmarshal([]byte(readFile(dir, "composer.lock")), &lock) != nil {
+		return ""
+	}
+	for _, p := range slices.Concat(lock.Packages, lock.PackagesDev) {
+		if p.Name == name {
+			return p.Version
+		}
+	}
+	return ""
 }
 
 // servesPages reports whether the PHP project at dir, with its first page in the folder root, needs Apache. The server
@@ -150,20 +184,11 @@ var firstNumber = regexp.MustCompile(`\d+`)
 func laravelMajor(dir string) int {
 	const name = "laravel/framework"
 	var own composerPackage
-	var lock struct {
-		Packages []struct{ Name, Version string } `json:"packages"`
-	}
 	found := ""
 	if json.Unmarshal([]byte(readFile(dir, "composer.json")), &own) == nil {
 		found = own.Require[name]
 	}
-	if json.Unmarshal([]byte(readFile(dir, "composer.lock")), &lock) == nil {
-		for _, p := range lock.Packages {
-			if p.Name == name {
-				found = p.Version
-			}
-		}
-	}
+	found = cmp.Or(lockedPHP(dir, name), found)
 	major, err := strconv.Atoi(firstNumber.FindString(found))
 	if err != nil {
 		return firstLaravel8

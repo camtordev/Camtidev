@@ -26,6 +26,7 @@ const phpSQLEnv = "BUNJI_PHP_SQL_URL"
 // phpApacheImages are the official images, pinned by digest.
 var phpApacheImages = map[string]string{
 	"5.6": "php:5.6-apache@sha256:0a40fd273961b99d8afe69a61a68c73c04bc0caa9de384d3b2dd9e7986eec86d",
+	"7.3": "php:7.3-apache@sha256:b9872cd287ef72bc17d45d713aa2742f3d3bcf2503fea2506fd93aa94995219f",
 	"7.4": "php:7.4-apache@sha256:c9d7e608f73832673479770d66aacc8100011ec751d1905ff63fae3fe2e0ca6d",
 	"8.2": "php:8.2-apache@sha256:39b6852f8389719dabcfc4651ee09e952e8050ff219d7c4ee27b945235a98494",
 	"8.4": "php:8.4-apache@sha256:1811802e779f3f1926156ff8d1b299437cc161cd8272c2db0144bb79273fcff9",
@@ -40,13 +41,16 @@ const (
 	oldestPHP        = "5.6"
 )
 
+const bullseye = "deb https://archive.debian.org/debian bullseye main\n" +
+	"deb https://archive.debian.org/debian-security bullseye-security main\n"
+
 // archivedDebian are the places of the packages of the images whose Debian has no support any more: the usual server
 // still lists them, but it no longer has them. The oldest one has no program for https.
 var archivedDebian = map[string]string{
 	"5.6": "deb http://archive.debian.org/debian stretch main\n" +
 		"deb http://archive.debian.org/debian-security stretch/updates main\n",
-	"7.4": "deb https://archive.debian.org/debian bullseye main\n" +
-		"deb https://archive.debian.org/debian-security bullseye-security main\n",
+	"7.3": bullseye,
+	"7.4": bullseye,
 }
 
 // aptArchive accepts the lists of an archive, which are past their date.

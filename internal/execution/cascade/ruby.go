@@ -18,7 +18,9 @@ const (
 	// gemPrograms is the folder of the programs of the gems. The versions of Ruby before 2.6 do not bring Bundler, so
 	// it is one of them.
 	gemPrograms = "/usr/local/bundle/bin"
-	gemPath     = "export PATH=" + gemPrograms + ":$PATH && "
+	// gemRuby puts Ruby beside the programs of the gems: the ones of a Ruby that can be moved look for it there.
+	gemRuby = "mkdir -p " + gemPrograms + " && ln -sf $(mise which ruby) " + gemPrograms + "/ruby"
+	gemPath = "export PATH=" + gemPrograms + ":$PATH && "
 )
 
 // rubyReleases are the versions of Ruby that the build can install, with their day, the oldest first.

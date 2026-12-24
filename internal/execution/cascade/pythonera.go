@@ -147,6 +147,29 @@ func (c Cascade) allowNewer(ctx context.Context, rc *recipe.Recipe, f *sandbox.F
 	return changed
 }
 
+// oldMetadata matches a package that uv refuses because of how it writes its own requirements, as "pytz>dev" in
+// celery 4.3; the pip of an old Python takes it.
+var oldMetadata = regexp.MustCompile(`has invalid metadata|Metadata for .* could not be parsed`)
+
+// uvInstall matches the command of pipInstall with a limit.
+var uvInstall = regexp.MustCompile(venvBin + `/uv pip install --python \S+(?: --exclude-newer(?:-package)? \S+)+`)
+
+// plainPip installs with pip, without the limit of the date, the packages that uv refuses.
+func (c Cascade) plainPip(ctx context.Context, rc *recipe.Recipe, f *sandbox.Failure) bool {
+	i := slices.IndexFunc(rc.Components, func(x recipe.Component) bool { return x.Name == f.Component })
+	if i < 0 || f.Stage != sandbox.StageBuild || !oldMetadata.MatchString(f.Log) {
+		return false
+	}
+	x := &rc.Components[i]
+	command := x.BuildEnv[railpackInstallCmd]
+	if !uvInstall.MatchString(command) {
+		return false
+	}
+	c.logger().InfoContext(ctx, "a package has metadata that only pip reads", "component", x.Name)
+	setInstall(x, uvInstall.ReplaceAllString(command, venvBin+"/pip install"))
+	return true
+}
+
 // undo goes back to the recipe before the retry when the retry did worse: a system that did not start is nearer to work
 // than one that does not build. It returns the failure to go on from.
 func (e *era) undo(rc *recipe.Recipe, f *sandbox.Failure) *sandbox.Failure {

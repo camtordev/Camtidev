@@ -23,6 +23,9 @@ var (
 		`\[-Wint-conversion\]|\[-Wimplicit-int\]`)
 )
 
+// lostRuby matches a program of a gem that does not find Ruby beside it.
+var lostRuby = regexp.MustCompile(`exec: ` + gemPrograms + `/ruby: not found`)
+
 // missingProgram matches a program that a gem runs and the image does not have, and programPackages the packages that
 // bring the known ones.
 var (
@@ -64,10 +67,12 @@ func fixRuby(c *recipe.Component, log string) string {
 			return "another version of " + name
 		}
 	}
-	for _, m := range missingProgram.FindAllStringSubmatch(log, -1) {
-		if name := programPackages[m[1]]; name != "" && installSystem(c, name) {
-			return "the program " + m[1]
-		}
+	if lostRuby.MatchString(log) && install != "" && !strings.Contains(install, gemRuby) {
+		setVar(&c.BuildEnv, railpackInstallCmd, gemRuby+" && "+install)
+		return "Ruby beside the programs of its gems"
+	}
+	if program := addProgram(c, log); program != "" {
+		return "the program " + program
 	}
 	if oldCode.MatchString(log) && install == "" {
 		setVar(&c.BuildEnv, railpackInstallCmd, permissive+" && bundle install && cp "+gemfileLock+" "+builtLock)
@@ -79,6 +84,16 @@ func fixRuby(c *recipe.Component, log string) string {
 			setVar(&c.BuildEnv, railpackBuildCmd, "export RUBYOPT=-rlogger && "+build)
 		}
 		return "the logger that Rails expects loaded"
+	}
+	return ""
+}
+
+// addProgram installs the first known program that the log misses and is not there yet, and returns it.
+func addProgram(c *recipe.Component, log string) string {
+	for _, m := range missingProgram.FindAllStringSubmatch(log, -1) {
+		if name := programPackages[m[1]]; name != "" && installSystem(c, name) {
+			return m[1]
+		}
 	}
 	return ""
 }

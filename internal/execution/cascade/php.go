@@ -28,7 +28,22 @@ var builtInPHP = []string{"ctype", "date", "fileinfo", "filter", "hash", "iconv"
 
 // composerPackage is what composer.json and each package of composer.lock require.
 type composerPackage struct {
+	Name    string            `json:"name"`
 	Require map[string]string `json:"require"`
+	// RequireDev counts only in composer.json: the one of a package is not installed.
+	RequireDev map[string]string `json:"require-dev"`
+}
+
+// debugBars are the packages that put a bar of the developer over every page. It is not part of the system.
+var debugBars = []string{"barryvdh/laravel-debugbar", "fruitcake/laravel-debugbar"}
+
+// hasDebugBar reports whether the project, whose composer.json is the first of packages, installs one.
+func hasDebugBar(packages []composerPackage) bool {
+	own := packages[0]
+	return slices.ContainsFunc(debugBars, func(name string) bool {
+		return own.Require[name] != "" || own.RequireDev[name] != "" ||
+			slices.ContainsFunc(packages, func(p composerPackage) bool { return p.Name == name })
+	})
 }
 
 // configurePHP sets, for the build of the PHP components, the version and the extensions that the locked packages
@@ -42,6 +57,9 @@ func configurePHP(rc *recipe.Recipe, src string) {
 		}
 		packages := composerPackages(filepath.Join(src, filepath.FromSlash(c.Path)))
 		constraints, extensions := phpNeeds(packages)
+		if hasDebugBar(packages) {
+			setVar(&c.Env, "DEBUGBAR_ENABLED", "false")
+		}
 		if driver := databaseDriver(*rc); driver != "" && !slices.Contains(extensions, driver) {
 			extensions = append(extensions, driver)
 		}
