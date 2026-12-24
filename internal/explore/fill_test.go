@@ -34,7 +34,8 @@ func (s *schemaLLM) Complete(_ context.Context, req llm.Request) (llm.Response, 
 func TestEXP07_1_RepeatedFieldsAreAskedOnce(t *testing.T) {
 	site := formSite()
 	sp := site.Pages["/clientes/nuevo"]
-	sp.Page.Elements = append(sp.Page.Elements, exploretest.Input("Cantidad", "items[]", "number", "form.customer", false),
+	sp.Page.Elements = append(sp.Page.Elements,
+		exploretest.Input("Cantidad", "items[]", "number", "form.customer", false),
 		exploretest.Input("Cantidad", "items[]", "number", "form.customer", false))
 	site.Pages["/clientes/nuevo"] = sp
 	model := &schemaLLM{}

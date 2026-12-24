@@ -37,5 +37,5 @@ func TestEJE02_ComposerUpdate(t *testing.T) {
 
 	data, err := os.ReadFile(plan)
 	require.NoError(t, err)
-	assert.JSONEq(t, `{"cmd":"composer update --no-scripts"}`, string(data))
+	assert.JSONEq(t, `{"cmd":"env COMPOSER_NO_SECURITY_BLOCKING=1 composer update --no-scripts"}`, string(data))
 }

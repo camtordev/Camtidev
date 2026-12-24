@@ -14,6 +14,10 @@ const phpPackage = "php@"
 // installing the locked ones. Railpack has no option for it.
 const ComposerUpdate = "BUNJI_COMPOSER_UPDATE"
 
+// composerUpdate resolves the packages again. Composer refuses every release of a framework without support, for its
+// security notices; the project already uses them, and here they run without Internet.
+const composerUpdate = "env COMPOSER_NO_SECURITY_BLOCKING=1 composer update "
+
 // misePHP matches the line of PHP in the tools that the plan installs, as the text of a JSON string has it.
 var misePHP = regexp.MustCompile(`\\n\s*php = \\"[^"\\]*\\"`)
 
@@ -32,7 +36,7 @@ func adaptPHP(plan string, env map[string]string) error {
 		text = phpFromImage(text)
 	}
 	if env[ComposerUpdate] != "" {
-		text = strings.ReplaceAll(text, "composer install ", "composer update ")
+		text = strings.ReplaceAll(text, "composer install ", composerUpdate)
 	}
 	if err := os.WriteFile(plan, []byte(text), 0o600); err != nil {
 		return fmt.Errorf("sandbox: write the build plan: %w", err)
