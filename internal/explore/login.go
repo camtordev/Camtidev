@@ -138,6 +138,16 @@ func (r *run) submitLogin(ctx context.Context, tab Tab, role Role, form loginFor
 	// session is open and the rest is explored.
 	broken := landing.Status >= 500 && r.data.pattern(pathOf(landing.URL)) != loginRoute
 	rec.OK = (landing.Status < 400 || broken) && !landing.hasPassword()
+	if !rec.OK && !rec.SignedUp && captcha(page, form) == "" {
+		again, err := r.signUpRole(ctx, tab, role, page)
+		if err != nil {
+			return nil, err
+		}
+		if form, ok := findLoginForm(again.Elements); ok {
+			rec.SignedUp = true
+			return r.submitLogin(ctx, tab, role, form, again, rec)
+		}
+	}
 	if !rec.OK {
 		rec.Error = fmt.Sprintf("login rejected: %s at %s", statusText(landing.Status), rec.URL)
 		if what := captcha(page, form); what != "" {

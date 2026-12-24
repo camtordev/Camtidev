@@ -166,9 +166,12 @@ func (c Cascade) plainPip(ctx context.Context, rc *recipe.Recipe, f *sandbox.Fai
 		return false
 	}
 	c.logger().InfoContext(ctx, "a package has metadata that only pip reads", "component", x.Name)
-	setInstall(x, uvInstall.ReplaceAllString(command, venvBin+"/pip install"))
+	setInstall(x, uvInstall.ReplaceAllString(command, venvBin+"/pip install"+buildApart))
 	return true
 }
+
+// buildApart compiles each package on its own, so that an old one already installed does not stop the others.
+const buildApart = " --use-pep517"
 
 // undo goes back to the recipe before the retry when the retry did worse: a system that did not start is nearer to work
 // than one that does not build. It returns the failure to go on from.

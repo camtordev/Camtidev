@@ -35,8 +35,8 @@ func TestEJE02_MetadataThatOnlyPipReads(t *testing.T) {
 		Log: "Because celery==4.3.0 has invalid metadata and you require celery==4.3.0"}
 	assert.True(t, Cascade{}.plainPip(context.Background(), &rc, f))
 	assert.Contains(t, rc.Components[0].BuildEnv[railpackInstallCmd],
-		"a && env CFLAGS=-fpermissive /app/.venv/bin/pip install -r requirements.txt && "+
-			"env CFLAGS=-fpermissive /app/.venv/bin/pip install six")
+		"a && env CFLAGS=-fpermissive /app/.venv/bin/pip install --use-pep517 -r requirements.txt && "+
+			"env CFLAGS=-fpermissive /app/.venv/bin/pip install --use-pep517 six")
 	assert.False(t, Cascade{}.plainPip(context.Background(), &rc, f), "only once")
 }
 

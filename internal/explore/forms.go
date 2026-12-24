@@ -3,6 +3,7 @@ package explore
 import (
 	"regexp"
 	"slices"
+	"strings"
 
 	"github.com/camtordev/bunji/internal/model"
 )
@@ -46,8 +47,8 @@ func (r *run) collectForms(role string, it item, state string, page Page) {
 		}
 		f := form{role: role, route: it.route, path: pathOf(page.URL), state: state, action: act, submit: e,
 			fields: formFields(page.Elements, e.Form), shape: formShape(page.Elements, e)}
-		if f.path == "" {
-			f.path = it.path
+		if own, _, _ := strings.Cut(it.path, "?"); f.path == "" || f.path == own {
+			f.path = it.path // with the record that it shows
 		}
 		if len(f.fields) == 0 || r.formSeen[f.key()] {
 			continue

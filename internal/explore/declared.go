@@ -17,5 +17,5 @@ func (s *Stage) declared(env pipeline.StageEnv) (Input, error) {
 		facts = append(facts, got...)
 	}
 	return Input{Routes: analysis.DeclaredPaths(facts), Patterns: analysis.DeclaredPatterns(facts),
-		Later: analysis.AdminPaths(facts), CheckGuests: true}, nil
+		Later: analysis.AdminPaths(facts), CheckGuests: true, SignUp: true}, nil
 }

@@ -68,6 +68,8 @@ type Login struct {
 	// URL is the page the login ended on.
 	URL   string `json:"url,omitempty"`
 	Error string `json:"error,omitempty"`
+	// SignedUp is true when the user was created with the sign-up of the application.
+	SignedUp bool `json:"signed_up,omitempty"`
 }
 
 // RouteReport is the result of one known route.

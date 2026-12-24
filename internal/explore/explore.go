@@ -132,6 +132,9 @@ type Input struct {
 	// CheckGuests also opens without a session the pages that some role saw, to tell which ones ask for a login,
 	// and the public ones when no role could sign in.
 	CheckGuests bool
+	// SignUp creates the only user of the dev with the sign-up of the application when its login is rejected: without a
+	// seeder of the project nothing else can, since the application itself hashes the password (CA-DAT-04.3).
+	SignUp bool
 	// ProviderLogin says that the sandbox simulates the login providers, so signing in with one of them works.
 	ProviderLogin bool
 	// LoginPath is visited when the start page has no login form; empty means DefaultLoginPath.
