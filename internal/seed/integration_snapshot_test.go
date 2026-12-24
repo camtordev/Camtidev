@@ -34,8 +34,8 @@ var clients = []client{
 	{"node", "node:22-slim", func(sql string) []string {
 		return []string{"node", "--no-warnings", "-e",
 			`const c=new (require("node:sqlite").DatabaseSync)("/app/a.sqlite");` +
-			`const q=process.argv[1]; if(/^select/i.test(q)) for(const r of c.prepare(q).all()) ` +
-			`console.log(Object.values(r).join("|")); else c.exec(q);`, sql}
+				`const q=process.argv[1]; if(/^select/i.test(q)) for(const r of c.prepare(q).all()) ` +
+				`console.log(Object.values(r).join("|")); else c.exec(q);`, sql}
 	}},
 }
 
