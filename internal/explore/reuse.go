@@ -112,6 +112,7 @@ func (r *run) copyProbes(f form) bool {
 			r.rec.claim(s, c.Predicate, c.Value, c.Evidence...)
 		}
 	}
+	r.failed[f.action] = append(r.failed[f.action], r.failed[p.form.action]...)
 	for _, id := range sortedKeys(r.rec.transitions) {
 		t := r.rec.transitions[id]
 		if t.From != p.form.state || t.Action != p.form.action {

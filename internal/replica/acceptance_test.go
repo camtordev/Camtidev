@@ -95,7 +95,9 @@ type demo struct {
 	provider *llmtest.Provider
 	replica  string
 	upstream string
-	b        *browser
+	// enter is the link with the token, which opens a session.
+	enter string
+	b     *browser
 }
 
 // edits prepares the published model as review would: a warning on /clientes and an edited
@@ -152,7 +154,8 @@ func newDemo(t *testing.T) *demo {
 	_, secret, err := acc.CreateToken(ctx, "acceptance")
 	require.NoError(t, err)
 	d := &demo{t: t, m: m, guide: g, provider: p, replica: ts.URL, upstream: upstream, b: newBrowser(t)}
-	d.b.open(ts.URL + replica.EnterPath + "?token=" + url.QueryEscape(secret))
+	d.enter = ts.URL + replica.EnterPath + "?token=" + url.QueryEscape(secret)
+	d.b.open(d.enter)
 	return d
 }
 
@@ -219,6 +222,7 @@ func TestReplicaFDemo(t *testing.T) {
 	for _, s := range steps {
 		t.Run(s.name, func(t *testing.T) {
 			d.t, d.b.t = t, t
+			d.b.open(d.enter) // a new session: the questions of the others are not in its history (BL-012)
 			start := time.Now()
 			s.run(t)
 			t.Logf("duration %d ms", time.Since(start).Milliseconds())

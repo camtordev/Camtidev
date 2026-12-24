@@ -3,7 +3,7 @@
 Registro del avance por hito. La especificación (`docs/spec/`) es la fuente de verdad; aquí queda lo
 que se hizo, cómo se verificó y qué quedó bloqueado.
 
-- Bloqueos: [`bloqueos.md`](bloqueos.md) (abiertos: BL-003, BL-004, BL-006, BL-011, BL-012 y BL-013; BL-009 y BL-010 resueltos el 2026-12-24)
+- Bloqueos: [`bloqueos.md`](bloqueos.md) (abiertos: BL-003, BL-004 y BL-006; BL-009 a BL-013 resueltos el 2026-12-24)
 - Cerebro `.bto` (fuera de la especificación, de `docs/vision.md`): [`brain.md`](brain.md)
 - Corridas con proyectos reales: [`corrida-proyectos-reales.md`](corrida-proyectos-reales.md)
 - Resultados de pruebas por historia: [`pruebas/`](pruebas/)
@@ -69,3 +69,4 @@ Aprobados por Humberto Campos Torrejón (dueño del proyecto). Cada cambio se ap
 | 2026-12-07 | D-16 | El producto pasa a llamarse Bunji: módulo Go `github.com/camtordev/bunji`, binarios `bunji` y `bunji-replica`, carpeta `.bunji/`, variables `BUNJI_*`. Quedan sin cambio la carpeta local del repo, el repositorio remoto (lo renombra el dueño en GitHub) y las referencias históricas a `camtidev-spikes` | todo el repositorio, `CLAUDE.md`, `docs/spec/` |
 | 2026-12-23 | D-17 | Lectura de CA-EXP-05.1: las peticiones fallidas a hosts públicos de Internet (CDN, fuentes, analítica), inalcanzables desde el sandbox, no dejan la pantalla «con errores»; se registran en `external` de la ruta y en el cerebro. Los errores de JavaScript se atribuyen a ellas solo si falló un script externo. Resuelve BL-007 | `docs/spec/17-modulo-exploracion.md` (nota), `internal/explore`, `internal/brain`, `docs/bitacora/bloqueos.md` |
 | 2026-12-23 | D-18 | El navegador de la exploración entra por el gateway como proxy y abre la dirección del host (la del chequeo de salud y la réplica), en lugar de la IP interna del contenedor. Resuelve BL-008 | `docs/spec/17-modulo-exploracion.md` (nota), `internal/explore`, `internal/explore/chrome`, `docs/bitacora/bloqueos.md` |
+| 2026-12-24 | D-19 | Lectura de CA-EXP-05.1: un error de JavaScript idéntico en más de la mitad de las páginas (mínimo 5) se informa una vez y no marca cada pantalla. Resuelve BL-013 | `docs/spec/17-modulo-exploracion.md` (nota), `internal/explore/commonerrors.go` |

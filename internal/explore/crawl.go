@@ -136,6 +136,8 @@ type run struct {
 	hung int
 	// public says that the visitor without a session explores because no role could sign in (guests.go).
 	public bool
+	// failed are the technical failures of the pages that each action led to (commonerrors.go).
+	failed map[string][]Problem
 	// stuck are the addresses of the pages that did not answer.
 	stuck map[string]bool
 	// guests are the routes to see without a session (guests.go).
@@ -173,7 +175,7 @@ func newRun(c *Crawler, in Input, base *url.URL) *run {
 		formSeen: map[string]bool{}, probed: map[string]probedForm{}, guests: map[string]bool{},
 		destructSeen: map[string]bool{},
 		providerAt:   map[string]string{}, stuck: map[string]bool{},
-		emails: map[string]string{}, sent: map[string]bool{}}
+		emails: map[string]string{}, sent: map[string]bool{}, failed: map[string][]Problem{}}
 	r.roles = slices.Clone(in.Roles)
 	if len(r.roles) == 0 {
 		r.roles = []Role{{Name: AnonymousRole}}

@@ -113,6 +113,8 @@ type Report struct {
 	Logins   []Login       `json:"logins"`
 	Routes   []RouteReport `json:"routes"`
 	Coverage []Coverage    `json:"coverage"`
+	// CommonErrors are the JavaScript errors of the shared layout, which do not mark each page (D-19).
+	CommonErrors []CommonError `json:"common_errors,omitempty"`
 	// Excluded are the links skipped because of exclude_paths (CA-EXP-01.4).
 	Excluded []string  `json:"excluded,omitempty"`
 	Content  []Content `json:"content,omitempty"`

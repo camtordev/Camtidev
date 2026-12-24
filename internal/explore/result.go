@@ -4,6 +4,7 @@ import "slices"
 
 // result classifies the routes, computes the coverage and builds the model input.
 func (r *run) result() *Result {
+	r.settleCommonErrors()
 	r.report.Routes = r.routeReports()
 	r.report.Coverage = r.coverage()
 	r.report.States = len(r.rec.states)

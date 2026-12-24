@@ -89,6 +89,9 @@ Como dev, quiero que se detecten las pantallas y acciones con fallos técnicos, 
   > el sandbox sin salida (HU-EJE-09) y se registran aparte, en el campo `external` de la ruta, sin dejarla «con
   > errores». Un error de JavaScript no capturado cuenta como consecuencia de esas fallas solo si un script de un host
   > público falló en la página; si no, sigue siendo un error.
+  > **D-19 (2026-12-24), lectura de CA-EXP-05.1:** un error de JavaScript que sale igual en más de la mitad de las páginas
+  > mostradas, con al menos 5 páginas, es de la plantilla común. Se informa una vez, en `common_errors` del informe de
+  > exploración, y no deja «con errores» cada pantalla ni las acciones que llevan a ellas.
 - **CA-EXP-05.2** Dado una ruta declarada pero no alcanzable desde la interfaz, cuando termina la exploración, entonces queda "inaccesible".
 - **CA-EXP-05.3** Dado el resto, cuando termina, entonces queda "funcional".
 

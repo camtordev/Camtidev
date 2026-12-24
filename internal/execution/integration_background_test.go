@@ -29,18 +29,7 @@ func TestEJE07_1_QueuedJobIsProcessed(t *testing.T) {
 	require.NotEmpty(t, plan.Recipe.Processes)
 	assert.Equal(t, "php artisan queue:work", plan.Recipe.Processes[0].Command)
 	execOut(t, sys, "php", "artisan", "migrate", "--force")
-	execOut(t, sys, "php", "artisan", "tinker", "--execute=App\\Jobs\\RecordCustomerActivity::dispatch(1, 'created');")
-
-	require.Eventually(t, func() bool { return strings.Contains(countRows(t, sys, "activity_log"), "n=1") },
-		2*time.Minute, 2*time.Second, "the worker did not process the job")
-}
-
-// TestEJE07_1_QueuedJobOfAnExistingCustomer is T-EJE-07.1 with the customer of the job in the database, whose foreign
-// key rejects any other (BL-011).
-func TestEJE07_1_QueuedJobOfAnExistingCustomer(t *testing.T) {
-	_, _, _, sys := startLar(t, "eje0701cust")
-	execOut(t, sys, "php", "artisan", "migrate", "--force")
-	execOut(t, sys, "php", "artisan", "db:seed", "--force")
+	execOut(t, sys, "php", "artisan", "db:seed", "--force") // the job needs its customer (BL-011)
 	execOut(t, sys, "php", "artisan", "tinker", "--execute=App\\Jobs\\RecordCustomerActivity::dispatch(1, 'created');")
 
 	require.Eventually(t, func() bool { return strings.Contains(countRows(t, sys, "activity_log"), "n=1") },

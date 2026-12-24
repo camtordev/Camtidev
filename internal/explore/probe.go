@@ -170,13 +170,12 @@ func (r *run) recordProbe(f form, kind probeKind, tier llm.Tier, before, after P
 	t := model.Transition{From: f.state, Action: f.action, To: rec.State, Role: r.rec.roles[f.role], Result: result}
 	t.ID = model.TransitionID(t.From, t.Action, t.To, t.Role)
 	r.rec.transitions[t.ID] = t
-	switch {
-	case kind == probeValid && rec.Accepted:
+	if kind == probeValid && rec.Accepted {
 		r.actionRequests(f.role, f.action, after, reqs) // the valid submission is a normal action
-	case len(after.problems()) > 0:
+	} else {
 		// The action has the error, not the screen that offers it (CA-EXP-05.1): the page of the form loads and its
 		// fields are right, and an error of the screen would hide them all.
-		r.rec.claim(f.action, "tech_status", string(model.TechError), main)
+		r.actionFailed(f.action, after, main)
 	}
 	lang := language(r.in.Language, after, before)
 	r.probeClaims(f, kind, msgs, expect, rec.Accepted, lang, screenshotEvidence(rec.State), main)

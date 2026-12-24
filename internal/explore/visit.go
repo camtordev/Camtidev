@@ -167,9 +167,7 @@ func (r *run) actionRequests(role, action string, page Page, reqs []model.Eviden
 		}
 		r.rec.claim(action, "request:"+role+":"+q.Method+" "+rel, value, reqs[i])
 	}
-	if len(page.problems()) > 0 {
-		r.rec.claim(action, "tech_status", string(model.TechError), reqs...)
-	}
+	r.actionFailed(action, page, reqs...)
 }
 
 // content records the text blocks addressed to an AI as content of the route (CA-EXP-09.1).

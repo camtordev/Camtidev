@@ -156,6 +156,7 @@ hizo mientras tanto.
   volvía. Con ellos arreglados el trabajador procesa el trabajo, y solo falla por la clave foránea.
 - **Opciones:** (1) que la prueba ejecute `db:seed` antes de encolar (recomendada); (2) quitar la clave foránea del fixture.
 - **Mientras tanto:** no se tocó. `TestEJE07_1_QueuedJobOfAnExistingCustomer` comprueba el criterio con el cliente creado, y pasa.
+- **Resuelto (2026-12-24):** el dueño autorizó la opción 1: la prueba carga los datos de ejemplo antes de encolar.
 
 ## BL-012 — `TestReplicaFDemo` no cuenta con el historial de preguntas ni con la regla `unique`
 
@@ -166,6 +167,7 @@ hizo mientras tanto.
 - **Análisis:** ejecutadas una por una, las cinco primeras pasan. No es un fallo del producto.
 - **Opciones:** (1) que cada parte abra una sesión nueva y que T-AGE-03.1 espere también `unique` (recomendada); (2) dejarla en rojo.
 - **Mientras tanto:** no se tocó.
+- **Resuelto (2026-12-24):** el dueño autorizó la opción 1: cada parte abre una sesión nueva y T-AGE-03.1 espera también `unique`.
 
 ## BL-013 — Un error de JavaScript repetido en todas las páginas oculta la aplicación entera
 
@@ -178,3 +180,4 @@ hizo mientras tanto.
   y no marca cada pantalla (recomendada); (2) dejarlo así, y que el dev muestre las pantallas a mano en `review.yml`; (3) mostrar con
   advertencia toda pantalla cuyo único problema sea un error de JavaScript.
 - **Mientras tanto:** sin cambios. El cerebro sí incluye esas páginas, sus campos y sus reglas.
+- **Resuelto (2026-12-24):** el dueño eligió la opción 1 (D-19).

@@ -182,7 +182,7 @@ func (d *demo) fieldExplanation(t *testing.T) {
 		kinds = append(kinds, string(r.Kind))
 	}
 	slices.Sort(kinds)
-	assert.Equal(t, []string{"email", "required"}, kinds, "rules observed in the form")
+	assert.Equal(t, []string{"email", "required", "unique"}, kinds, "rules observed in the form")
 	q := agent.Question{Text: "¿Qué pide el campo correo?", Path: "/clientes/nuevo"}
 	text := fmt.Sprintf("El campo «Correo electrónico» es obligatorio (%s) y debe ser un correo válido.",
 		detail.Required.Value)
