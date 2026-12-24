@@ -29,3 +29,32 @@
   declarator: (variable_declarator name: (identifier) @field)
   (#eq? @ann "Pattern")
   (#eq? @key "regexp")) @patterned
+
+; @Length(max = 255) of Hibernate Validator, the same bounds as @Size
+(field_declaration
+  (modifiers
+    (annotation
+      name: (identifier) @ann
+      arguments: (annotation_argument_list
+        (element_value_pair key: (identifier) @key value: (_) @value))))
+  declarator: (variable_declarator name: (identifier) @field)
+  (#eq? @ann "Length")
+  (#any-of? @key "min" "max")) @sized
+
+; @Min(18) and @Min(value = 18, message = "...")
+(field_declaration
+  (modifiers
+    (annotation
+      name: (identifier) @bound
+      arguments: (annotation_argument_list (decimal_integer_literal) @value)))
+  declarator: (variable_declarator name: (identifier) @field)
+  (#any-of? @bound "Min" "Max")) @bounded
+(field_declaration
+  (modifiers
+    (annotation
+      name: (identifier) @bound
+      arguments: (annotation_argument_list
+        (element_value_pair key: (identifier) @key value: (decimal_integer_literal) @value))))
+  declarator: (variable_declarator name: (identifier) @field)
+  (#any-of? @bound "Min" "Max")
+  (#eq? @key "value")) @bounded

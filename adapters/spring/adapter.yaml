@@ -32,7 +32,12 @@ queries:
       - subject: "route:{ann|map:http} {path}"
         predicate: route
         value: "{scope}@{method}"
-        needs: [scope]
+        needs: [scope, path]
+        line: method
+      - subject: "route:{bare|map:http} /"
+        predicate: route
+        value: "{scope}@{method}"
+        needs: [scope, root]
         line: method
   - id: validation
     file: validation.scm
@@ -55,3 +60,17 @@ queries:
         value: "{value|unquote}"
         needs: [scope, patterned]
         line: field
+      - subject: "field:{scope}.{field}"
+        predicate: "rule:{bound|map:rule}"
+        value: "{value}"
+        needs: [scope, bounded]
+        line: field
+  - id: forms
+    file: forms.scm
+    applies_to: ["src/main/java/**/*.java"]
+    scope:
+      from: form
+      path: [{type: class_declaration, field: name}, {type: method_declaration, field: name}]
+      sep: "@"
+    facts:
+      - {subject: "form:{scope}", predicate: form, value: "{form}", line: form}
