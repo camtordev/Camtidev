@@ -57,6 +57,11 @@ func newSessions(ctx context.Context, cfg replica.Config, path string, access *r
 	if backend.Cloner, err = templateCloner(ctx, docker, spec, project, logger); err != nil {
 		return nil, err
 	}
+	if removed, err := backend.Sweep(ctx); err != nil {
+		logger.WarnContext(ctx, "sessions of an earlier process not removed", "error", err)
+	} else if removed > 0 {
+		logger.InfoContext(ctx, "sessions of an earlier process removed", "sessions", removed)
+	}
 	idle, err := idleTimeout(cfg.IdleTimeout)
 	if err != nil {
 		return nil, err

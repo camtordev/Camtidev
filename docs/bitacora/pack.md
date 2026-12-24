@@ -101,3 +101,9 @@ máquina del dev, y el empaquetador las rechaza. Las pruebas no lo vieron porque
 - **Valores con `$`:** el contenedor de una sesión los recibía duplicados.
 - **Prueba con Docker:** `TestEMP01_1_ClosedRunWithDocker`, con y sin sesiones: datos de SQLite, simulador por HTTPS y aislamiento entre visitantes.
 - **Límite:** empaquetar exige ahora la ejecución encendida (`--keep-running`) también sin servicio de base de datos.
+
+**Primer recorrido completo con un proyecto real (f-lar, 2026-12-24):** generar, empaquetar, desplegar y entrar con un navegador. Corrigió:
+
+- **HU-EMP-05:** el mismo commit vuelto a empaquetar no se desplegaba y se anunciaba como éxito. Ahora es otra versión, con parte de su hash en el
+  nombre, y la anterior queda para `--rollback`.
+- **HU-EMP-05:** una versión nueva conservaba la base de datos de la anterior; ahora carga la plantilla de su paquete.

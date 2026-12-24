@@ -40,7 +40,8 @@ func (f FormLogin) Login(ctx context.Context, upstream string, role RoleLogin) (
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrLogin, err)
 	}
-	client := &http.Client{Jar: jar, Transport: f.Transport}
+	client := &http.Client{Jar: jar, Transport: containerTransport{up: base, next: f.Transport}}
+	base = &url.URL{Scheme: base.Scheme, Host: appHost(base), Path: base.Path}
 	page, at, err := get(ctx, client, base.JoinPath("/"))
 	if err != nil {
 		return nil, err

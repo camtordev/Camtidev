@@ -12,8 +12,10 @@ import (
 func (s *Server) newProxy(pg pages) *httputil.ReverseProxy {
 	return &httputil.ReverseProxy{
 		Rewrite: func(r *httputil.ProxyRequest) {
-			r.SetURL(s.upstream(r.In))
+			up := s.upstream(r.In)
+			r.SetURL(up)
 			r.SetXForwarded()
+			s.asLocal(r.Out, up, r.In.Host)
 			stripReplicaCredentials(r.Out, s.opts.Config.Access.BasicAuth != nil)
 			// Ask for an identity body so HTML can be rewritten; gzip is still decoded if sent.
 			r.Out.Header.Set("Accept-Encoding", "identity")
@@ -53,7 +55,7 @@ func stripReplicaCredentials(out *http.Request, basic bool) {
 	}
 }
 
-// rewriteLocation turns a redirect to the upstream host into a local path, so the client stays on
+// rewriteLocation turns a redirect to the host of the application into a local path, so the client stays on
 // the replica.
 func rewriteLocation(resp *http.Response, up *url.URL) {
 	loc := resp.Header.Get("Location")
@@ -61,7 +63,7 @@ func rewriteLocation(resp *http.Response, up *url.URL) {
 		return
 	}
 	u, err := url.Parse(loc)
-	if err != nil || !u.IsAbs() || !strings.EqualFold(u.Host, up.Host) {
+	if err != nil || !u.IsAbs() || !strings.EqualFold(u.Host, up.Host) && u.Host != appHost(up) {
 		return
 	}
 	u.Scheme, u.Host, u.User = "", "", nil

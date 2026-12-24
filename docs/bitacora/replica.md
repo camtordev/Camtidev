@@ -206,3 +206,9 @@ esas sesiones. El cliente inicia sesión en la app con su propio login (ADR-012 
   montajes.
 - Prueba U: `TestREP02_1_TheHookPointsToTheDatabaseOfTheSession`. Prueba I (en `internal/pack`):
   `TestREP02_1_HardcodedDatabaseAddressPerSession`, dos sesiones que escriben y solo ven lo suyo.
+
+**Direcciones de la aplicación (HU-REP-08, `host.go`, 2026-12-24):** la aplicación ve siempre el host con el que se exploró, `127.0.0.1` (D-18), también en
+el login de la sesión. Así no la rechazan `ALLOWED_HOSTS` de Django ni `config.hosts` de Rails. Las direcciones que escribe con ese host en HTML, JSON,
+JavaScript y CSS salen con `public_url`. Antes un enlace de F-LAR llevaba al nombre interno de su contenedor.
+
+**Sesiones huérfanas (HU-REP-06, `session_sweep.go`):** al arrancar, la réplica retira las sesiones que dejó el proceso anterior en su red.

@@ -8,7 +8,6 @@ import (
 	"io"
 	"mime"
 	"net/http"
-	"strconv"
 )
 
 // maxHTML bounds the HTML pages the replica rewrites; bigger pages pass unchanged.
@@ -18,6 +17,9 @@ const maxHTML = 16 << 20
 func (s *Server) modify(resp *http.Response) error {
 	rewriteLocation(resp, s.upstream(resp.Request))
 	s.toSimulator(resp)
+	if err := s.publish(resp); err != nil {
+		return err
+	}
 	if !injectable(resp) {
 		return nil
 	}
@@ -33,26 +35,20 @@ func (s *Server) modify(resp *http.Response) error {
 		return err
 	}
 	out := insert(body, snippet)
-	resp.Body = io.NopCloser(bytes.NewReader(out))
-	resp.ContentLength = int64(len(out))
-	resp.Header.Set("Content-Length", strconv.Itoa(len(out)))
-	resp.Header.Del("Content-Encoding")
-	resp.Header.Del("ETag")
+	replaceBody(resp, out)
 	return nil
 }
 
 // injectable reports an HTML response with a body.
 func injectable(resp *http.Response) bool {
-	if resp.Request.Method == http.MethodHead || resp.StatusCode < 200 ||
-		resp.StatusCode == http.StatusNoContent || resp.StatusCode == http.StatusNotModified {
+	if !hasBody(resp) {
 		return false
 	}
 	mt, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 	if err != nil || mt != "text/html" {
 		return false
 	}
-	enc := resp.Header.Get("Content-Encoding")
-	return enc == "" || enc == "identity" || enc == "gzip"
+	return readable(resp)
 }
 
 // readBody reads the body, decoding gzip. It returns nil, leaving the response unchanged, for a

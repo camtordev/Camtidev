@@ -1,6 +1,7 @@
 package pack
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -156,9 +157,13 @@ func versionDir(root string, opts DeployOptions) (string, string, error) {
 	if err != nil {
 		return "", "", err
 	}
-	dir := filepath.Join(root, VersionsDir, m.Version)
+	name, err := freeVersion(root, opts.Package, m.Version)
+	if err != nil {
+		return "", "", err
+	}
+	dir := filepath.Join(root, VersionsDir, name)
 	if _, err := manifest.Verify(dir); err == nil {
-		return m.Version, dir, nil
+		return name, dir, nil
 	}
 	if err := os.RemoveAll(dir); err != nil {
 		return "", "", fmt.Errorf("pack: replace %s: %w", dir, err)
@@ -169,7 +174,27 @@ func versionDir(root string, opts DeployOptions) (string, string, error) {
 	if _, err := manifest.Verify(dir); err != nil {
 		return "", "", err
 	}
-	return m.Version, dir, nil
+	return name, dir, nil
+}
+
+// freeVersion returns the name of a package among the versions of root: its version or, when that one is there with
+// another content, its version and a part of its hash. The same commit makes another package after a review, and
+// deploying it must not leave the old one running. The old one stays for a rollback.
+func freeVersion(root, pkg, version string) (string, error) {
+	fresh, err := os.ReadFile(filepath.Join(filepath.Clean(pkg), manifest.FileName))
+	if err != nil {
+		return "", fmt.Errorf("pack: read manifest: %w", err)
+	}
+	dir := filepath.Join(root, VersionsDir, version)
+	old, err := os.ReadFile(filepath.Join(dir, manifest.FileName))
+	if err != nil || bytes.Equal(old, fresh) {
+		return version, nil
+	}
+	if _, err := manifest.Verify(dir); err != nil {
+		return version, nil // damaged: replaced
+	}
+	sum := sha256.Sum256(fresh)
+	return version + "-" + hex.EncodeToString(sum[:4]), nil
 }
 
 func start(ctx context.Context, rt Runtime, p Project, dir string, wait time.Duration) error {

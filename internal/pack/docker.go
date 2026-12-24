@@ -110,10 +110,12 @@ func (p Project) args(rest ...string) []string {
 	return append([]string{"compose", "-p", p.Name, "-f", p.File}, rest...)
 }
 
-// Up starts the project and waits for its services to be running and healthy.
+// Up starts the project and waits for its services to be running and healthy. A service that changes starts with empty
+// volumes: the database of a new version loads the data of its package, not the ones of the version before.
 func (x ExecDocker) Up(ctx context.Context, p Project, wait time.Duration) error {
 	secs := strconv.Itoa(int(wait.Seconds()))
-	_, err := x.run(ctx, p.Env, p.args("up", "-d", "--remove-orphans", "--wait", "--wait-timeout", secs)...)
+	_, err := x.run(ctx, p.Env, p.args("up", "-d", "--remove-orphans", "--renew-anon-volumes",
+		"--wait", "--wait-timeout", secs)...)
 	return err
 }
 
