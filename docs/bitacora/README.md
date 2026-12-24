@@ -3,7 +3,7 @@
 Registro del avance por hito. La especificación (`docs/spec/`) es la fuente de verdad; aquí queda lo
 que se hizo, cómo se verificó y qué quedó bloqueado.
 
-- Bloqueos: [`bloqueos.md`](bloqueos.md) (abiertos: BL-003, BL-004 y BL-006; BL-009 a BL-013 resueltos el 2026-12-24)
+- Bloqueos: [`bloqueos.md`](bloqueos.md) (abiertos: BL-003, BL-004 y BL-006; BL-009 a BL-014 resueltos el 2026-12-24)
 - Cerebro `.bto` (fuera de la especificación, de `docs/vision.md`): [`brain.md`](brain.md)
 - Corridas con proyectos reales: [`corrida-proyectos-reales.md`](corrida-proyectos-reales.md)
 - Resultados de pruebas por historia: [`pruebas/`](pruebas/)
@@ -70,3 +70,4 @@ Aprobados por Humberto Campos Torrejón (dueño del proyecto). Cada cambio se ap
 | 2026-12-23 | D-17 | Lectura de CA-EXP-05.1: las peticiones fallidas a hosts públicos de Internet (CDN, fuentes, analítica), inalcanzables desde el sandbox, no dejan la pantalla «con errores»; se registran en `external` de la ruta y en el cerebro. Los errores de JavaScript se atribuyen a ellas solo si falló un script externo. Resuelve BL-007 | `docs/spec/17-modulo-exploracion.md` (nota), `internal/explore`, `internal/brain`, `docs/bitacora/bloqueos.md` |
 | 2026-12-23 | D-18 | El navegador de la exploración entra por el gateway como proxy y abre la dirección del host (la del chequeo de salud y la réplica), en lugar de la IP interna del contenedor. Resuelve BL-008 | `docs/spec/17-modulo-exploracion.md` (nota), `internal/explore`, `internal/explore/chrome`, `docs/bitacora/bloqueos.md` |
 | 2026-12-24 | D-19 | Lectura de CA-EXP-05.1: un error de JavaScript idéntico en más de la mitad de las páginas (mínimo 5) se informa una vez y no marca cada pantalla. Resuelve BL-013 | `docs/spec/17-modulo-exploracion.md` (nota), `internal/explore/commonerrors.go` |
+| 2026-12-24 | D-20 | Ampliación de CA-ING-01.2: también se copian `.env.sample`, `.env.dist` y `.env.template`; ningún otro `.env.*`. Resuelve BL-014 | `docs/spec/12-modulo-ingesta-de-codigo.md` (nota), `internal/ingest/exclude.go` |

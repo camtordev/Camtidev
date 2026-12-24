@@ -191,3 +191,4 @@ hizo mientras tanto.
 - **Opciones:** (1) ampliar la excepción a `.env.sample`, `.env.dist` y `.env.template` (recomendada; en `ingest.Excluded` es una línea); (2) dejarlo así.
 - **Mientras tanto:** todo el que leía `.env.example` acepta ya esos nombres y los que no empiezan por `.env.` (`env.example`, `example.env`…), que sí se
   copian. Requiere decisión del dueño.
+- **Resuelto (2026-12-24):** el dueño eligió la opción 1 (D-20).

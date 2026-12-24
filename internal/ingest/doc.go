@@ -6,8 +6,9 @@
 // --exclude-standard` so uncommitted and untracked files are included and ignored ones are not.
 // Every git command runs with optional locks disabled and none writes into the repository, so the
 // project of the dev never changes (CA-CLI-03.1, CA-ING-01.1). Files named .env or .env.* are never
-// copied, except .env.example (CA-ING-01.2), and every write goes through an os.Root opened on the
-// destination, inside the workspace (CA-ING-01.3).
+// copied, except the examples: .env.example, .env.sample, .env.dist and .env.template (CA-ING-01.2,
+// D-20), and every write goes through an os.Root opened on the destination, inside the workspace (CA-
+// ING-01.3).
 //
 // The analysis key is the SHA-256 of the repository identity, the commit SHA, the tool version and
 // the canonical configuration hash; the current state with changes adds the hash of the modified

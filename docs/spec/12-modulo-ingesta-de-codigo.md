@@ -17,6 +17,8 @@ Como dev, quiero que el código se copie a un espacio aislado sin mis secretos, 
 
 - **CA-ING-01.1** Dado cualquier modo de entrada, cuando termina la ingesta, entonces el proyecto original no tiene ningún cambio.
 - **CA-ING-01.2** Dado archivos `.env` o `.env.*` (excepto `.env.example`), cuando se materializa, entonces no se copian.
+  > **D-20 (2026-12-24), ampliación de CA-ING-01.2, autorizada por el dueño:** la excepción incluye también `.env.sample`, `.env.dist` y
+  > `.env.template`, otros nombres del mismo archivo de ejemplo. Cualquier otro `.env.*` sigue sin copiarse. Resuelve BL-014.
 - **CA-ING-01.3** Dado la copia aislada, cuando la herramienta escribe archivos, entonces solo lo hace dentro de su propio espacio de trabajo.
 
 | Prueba | CA | Tipo | Preparación | Resultado esperado |
