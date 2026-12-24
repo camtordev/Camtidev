@@ -3,6 +3,7 @@ package chrome
 import (
 	"context"
 	"iter"
+	"net/http"
 	"regexp"
 	"slices"
 	"strings"
@@ -244,16 +245,26 @@ func (l *eventLog) since(m mark) ([]explore.Request, []string) {
 }
 
 // lastCallStatus returns the status of the last XHR or fetch after m that the server answered, in arrival order:
-// the answer to a submission a script sends (Inertia, a single-page app), where no document loads.
+// the answer to a submission a script sends (Inertia, a single-page app), where no document loads. When it is an error
+// or the submission itself was one, the submission decides: the page that follows a login may ask for something that
+// the role cannot read, and that is not a login that the server rejected.
 func (l *eventLog) lastCallStatus(m mark) int {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	for i := len(l.entries) - 1; i >= m.entries; i-- {
-		r := l.entries[i].req
-		if (r.Type == string(network.ResourceTypeXHR) || r.Type == string(network.ResourceTypeFetch)) &&
-			r.Status > 0 && !r.Failed {
-			return r.Status
+	last, sent := 0, 0
+	for _, e := range l.entries[m.entries:] {
+		r := e.req
+		if (r.Type != string(network.ResourceTypeXHR) && r.Type != string(network.ResourceTypeFetch)) ||
+			r.Status <= 0 || r.Failed {
+			continue
+		}
+		last = r.Status
+		if r.Method != http.MethodGet {
+			sent = r.Status
 		}
 	}
-	return 0
+	if sent != 0 && (sent >= http.StatusBadRequest || last >= http.StatusBadRequest) {
+		return sent
+	}
+	return last
 }
