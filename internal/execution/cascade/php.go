@@ -47,9 +47,14 @@ func configurePHP(rc *recipe.Recipe, src string) {
 			slices.Sort(extensions)
 			setVar(&c.BuildEnv, railpackPHPExtensions, strings.Join(extensions, ","))
 		}
-		if v, ok := phpVersionFor(constraints); ok {
-			setVar(&c.BuildEnv, railpackPackages, "php@"+v.String())
+		if len(constraints) == 0 {
+			continue
 		}
+		v, ok := phpVersionFor(constraints)
+		if !ok { // older than every image: its packages forbid newer versions that hardly ever break them
+			setVar(&c.BuildEnv, "COMPOSER_IGNORE_PLATFORM_REQS", "1")
+		}
+		setVar(&c.BuildEnv, railpackPackages, "php@"+v.String())
 	}
 }
 
@@ -98,16 +103,13 @@ func databaseDriver(rc recipe.Recipe) string {
 	return ""
 }
 
-// phpVersionFor returns the oldest version with an image that every constraint allows; false when there is none, and
-// then Railpack chooses.
+// phpVersionFor returns the oldest version with an image that every constraint allows; when there is none, the oldest
+// one and false.
 func phpVersionFor(constraints []string) (version, bool) {
-	if len(constraints) == 0 {
-		return version{}, false
-	}
 	for _, v := range phpVersions {
 		if !slices.ContainsFunc(constraints, func(c string) bool { return !v.satisfies(c) }) {
 			return v, true
 		}
 	}
-	return version{}, false
+	return phpVersions[0], false
 }

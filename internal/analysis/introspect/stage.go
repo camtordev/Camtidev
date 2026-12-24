@@ -117,6 +117,9 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	for _, c := range rc.Components {
 		comps = append(comps, Component{Name: c.Name, Framework: c.Framework})
 	}
+	if rc.Compose != nil && rc.Compose.Framework != "" {
+		comps = append(comps, Component{Name: rc.Compose.WebService, Framework: rc.Compose.Framework})
+	}
 	res, err := New(s.adapters(), exec, env.Logger).Run(ctx, comps)
 	if err != nil {
 		return err

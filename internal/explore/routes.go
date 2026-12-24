@@ -69,6 +69,15 @@ func linkTarget(base *url.URL, href string) (target, bool) {
 	return target{path: p, pattern: pattern(p)}, true
 }
 
+// plainHost returns the host of u without the port when it is the default one of its scheme, as the browser writes it:
+// with ":80" in the base, every link of the system looked like one of another host and nothing was followed.
+func plainHost(u *url.URL) string {
+	if (u.Scheme == "http" && u.Port() == "80") || (u.Scheme == "https" && u.Port() == "443") {
+		return strings.TrimSuffix(u.Host, ":"+u.Port())
+	}
+	return u.Host
+}
+
 // pathOf returns the path of an absolute URL, or "" when it does not parse.
 func pathOf(raw string) string {
 	u, err := url.Parse(raw)

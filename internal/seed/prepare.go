@@ -28,6 +28,8 @@ func (p *Preparer) Prepare(ctx context.Context, in Input) (*Report, error) {
 		rep.Source = "config"
 	} else if known {
 		commands = ad.commands(in.SrcDir)
+	} else {
+		commands = npmSeed(in.SrcDir)
 	}
 	// The migrations come first and are replaced, like the seeders, by the commands of config.yml (CA-DAT-02.2).
 	if len(in.Commands) == 0 && known && ad.migrate != "" {

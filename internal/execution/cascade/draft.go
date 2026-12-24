@@ -29,9 +29,24 @@ func composeRecipe(src string, rep Report) (recipe.Recipe, error) {
 		return recipe.Recipe{}, fmt.Errorf("cascade: compose file %s publishes no port", rep.ComposeFile)
 	}
 	rc := recipe.Recipe{Method: recipe.MethodCompose,
-		Compose: &recipe.Compose{File: rep.ComposeFile, WebService: web, Port: port}}
+		Compose: &recipe.Compose{File: rep.ComposeFile, WebService: web, Port: port, Framework: onlyServer(rep)}}
 	rc.Normalize()
 	return rc, nil
+}
+
+// onlyServer returns the framework of the server of a project that has exactly one, or "".
+func onlyServer(rep Report) string {
+	framework := ""
+	for _, c := range rep.Components {
+		if isFrontend(c) || c.Language == "static" {
+			continue
+		}
+		if framework != "" {
+			return ""
+		}
+		framework = c.Framework
+	}
+	return framework
 }
 
 // draftRailpack returns the first Railpack recipe of the project: one component per detected part,

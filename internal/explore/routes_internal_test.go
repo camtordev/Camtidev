@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestPatternReplacesDataSegments(t *testing.T) {
@@ -59,4 +60,14 @@ func TestLogoutRoutes(t *testing.T) {
 		assert.Equal(t, want, endsSession.MatchString(p), p)
 	}
 	assert.True(t, logoutPath.MatchString("/logout_user"))
+}
+
+// The default port in the address of the system is dropped, as the browser does.
+func TestPlainHost(t *testing.T) {
+	for raw, want := range map[string]string{"http://172.18.0.3:80": "172.18.0.3", "https://a.test:443": "a.test",
+		"http://127.0.0.1:8080": "127.0.0.1:8080", "https://a.test:80": "a.test:80", "http://a.test": "a.test"} {
+		u, err := url.Parse(raw)
+		require.NoError(t, err)
+		assert.Equal(t, want, plainHost(u))
+	}
 }

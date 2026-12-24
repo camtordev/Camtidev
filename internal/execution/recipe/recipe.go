@@ -64,6 +64,9 @@ type Compose struct {
 	File       string `yaml:"file" json:"file"`
 	WebService string `yaml:"web_service" json:"web_service"`
 	Port       int    `yaml:"port" json:"port"`
+	// Framework of the application, when the project has a single server: its data and its routes are asked to the
+	// web service.
+	Framework string `yaml:"framework,omitempty" json:"framework,omitempty"`
 }
 
 // GatewayName is the name of the gateway service, the single web entry of a project with a frontend and

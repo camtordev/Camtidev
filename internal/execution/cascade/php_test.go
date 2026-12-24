@@ -92,3 +92,22 @@ func TestEJE03_1_ManifestsOfTheRepair(t *testing.T) {
 		"BEGIN MANIFEST api/runtime.txt\npython-2.7.11\n\nEND MANIFEST\n", got)
 	assert.Empty(t, manifests("", recipe.Recipe{}))
 }
+
+// HU-EJE-02: a project older than every image (laragigs, PHP 8.0) uses the oldest one, without the limits of its
+// packages.
+func TestEJE02_PHPOlderThanEveryImage(t *testing.T) {
+	src := write(t, t.TempDir(), map[string]string{"composer.json": `{"require":{"php":"^8.0.2"}}`,
+		"composer.lock": `{"packages":[{"require":{"php":">=7.2 <8.2"}}]}`})
+	rc := recipe.Recipe{Components: []recipe.Component{{Name: "app", Path: ".", Language: "php"}}}
+
+	configurePHP(&rc, src)
+
+	assert.Equal(t, map[string]string{"RAILPACK_PACKAGES": "php@8.2", "COMPOSER_IGNORE_PLATFORM_REQS": "1"},
+		rc.Components[0].BuildEnv)
+}
+
+func TestOnlyServer(t *testing.T) {
+	php := Component{Language: "php", Framework: "laravel"}
+	assert.Equal(t, "laravel", onlyServer(Report{Components: []Component{php, {Framework: "vite"}}}))
+	assert.Empty(t, onlyServer(Report{Components: []Component{php, {Language: "python", Framework: "django"}}}))
+}

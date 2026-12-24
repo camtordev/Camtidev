@@ -22,6 +22,8 @@ func (c *Crawler) Explore(ctx context.Context, in Input) (*Result, error) {
 	if c.deps.Browser == nil {
 		return nil, fmt.Errorf("%w: no browser", ErrInvalidInput)
 	}
+	base.Host = plainHost(base)
+	in.BaseURL = base.String()
 	r := newRun(c, in, base)
 	defer r.closeTabs(ctx)
 	for _, role := range r.roles {

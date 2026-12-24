@@ -41,6 +41,8 @@ func newSystem(t sandbox.Target, rc recipe.Recipe, run *sandbox.Running, cmd san
 		Compose: *run.Compose, GeneratedEnv: map[string][]string{}}
 	if c, ok := rc.Component(sys.Web); ok {
 		sys.Framework = c.Framework
+	} else if rc.Compose != nil {
+		sys.Framework = rc.Compose.Framework
 	}
 	if isolated {
 		sys.Network = t.Project + "_" + sandbox.NetworkSandbox
