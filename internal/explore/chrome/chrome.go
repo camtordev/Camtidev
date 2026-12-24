@@ -202,7 +202,8 @@ func (t *tab) Confirm(ctx context.Context, selector string) (explore.Page, error
 }
 
 // finish waits for the network to settle and reads the page. A page whose scripts never end answers nothing, and
-// neither would the next ones of the tab: its scripts are stopped and it is read once more.
+// neither would the next ones of the tab: its scripts are stopped and it is read once more. When they start again, its
+// process is ended, and the next page gets another one with the same session.
 func (t *tab) finish(ctx context.Context, m mark, p explore.Page) (explore.Page, error) {
 	t.settle(ctx, m)
 	out, err := t.read(ctx, m, p)
@@ -213,7 +214,13 @@ func (t *tab) finish(ctx context.Context, m mark, p explore.Page) (explore.Page,
 	_, _ = chromedp.Call(sctx, runtime.TerminateExecution, struct{}{})
 	cancel()
 	p.TimedOut = true
-	return t.read(ctx, m, p)
+	if out, err = t.read(ctx, m, p); !errors.Is(err, context.DeadlineExceeded) || ctx.Err() != nil {
+		return out, err
+	}
+	kctx, stop := t.limit(ctx, recoverTimeout)
+	defer stop()
+	_, _ = chromedp.Call(kctx, page.Crash, struct{}{})
+	return out, err
 }
 
 // read reads the page as it is now.

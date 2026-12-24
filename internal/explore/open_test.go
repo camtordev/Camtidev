@@ -91,6 +91,7 @@ func TestEXP01_2_DeclaredLogoutIsNotVisited(t *testing.T) {
 // hanging is a site where some pages never answer, as when their scripts do not end.
 type hanging struct {
 	*exploretest.Site
+	hung  int
 	hangs func(path string) bool
 }
 
@@ -106,6 +107,7 @@ type hangingTab struct {
 
 func (t *hangingTab) Visit(ctx context.Context, url string) (explore.Page, error) {
 	if t.site.hangs(strings.TrimPrefix(url, t.site.Base)) {
+		t.site.hung++
 		return explore.Page{}, fmt.Errorf("chrome: location: %w", context.DeadlineExceeded)
 	}
 	return t.Tab.Visit(ctx, url)
@@ -119,6 +121,7 @@ func TestEXP05_1_PageThatHangs(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, explore.StatusError, statusOf(res, "/clientes"))
 	assert.Greater(t, len(res.Report.Routes), 1)
+	assert.Equal(t, 1, site.hung, "it is not opened again")
 
 	site = &hanging{Site: formSite(), hangs: func(p string) bool { return p != "/" && p != "/login" }}
 	in := adminInput()

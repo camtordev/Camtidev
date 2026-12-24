@@ -25,6 +25,9 @@ func TestPageWhoseScriptNeverEnds(t *testing.T) {
 		if r.URL.Path == "/loop" {
 			body = "<p>loop</p><script>setTimeout(function(){while(true){}}, 50)</script>"
 		}
+		if r.URL.Path == "/again" {
+			body = "<p>again</p><script>setInterval(function(){while(true){}}, 0)</script>"
+		}
 		_, _ = fmt.Fprintf(w, pageTmpl, "Page", body)
 	}))
 	t.Cleanup(srv.Close)
@@ -41,4 +44,12 @@ func TestPageWhoseScriptNeverEnds(t *testing.T) {
 	require.NoError(t, err)
 	assert.False(t, next.TimedOut)
 	assert.Equal(t, 200, next.Status)
+
+	// A page that blocks again after each stop is given up, and the tab still works.
+	_, err = tab.Visit(ctx, l.BaseURL()+"/again")
+	require.ErrorIs(t, err, context.DeadlineExceeded)
+	next, err = tab.Visit(ctx, l.BaseURL()+"/next")
+	require.NoError(t, err)
+	assert.Equal(t, 200, next.Status)
+	assert.False(t, next.TimedOut)
 }

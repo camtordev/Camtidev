@@ -121,6 +121,8 @@ type run struct {
 	down bool
 	// hung counts the pages in a row that did not answer.
 	hung int
+	// stuck are the addresses of the pages that did not answer.
+	stuck map[string]bool
 	// guests are the routes to see without a session (guests.go).
 	guests map[string]bool
 	// destructive are the destructive actions found, run in their own phase (HU-EXP-04).
@@ -154,7 +156,7 @@ func newRun(c *Crawler, in Input, base *url.URL) *run {
 	r := &run{c: c, in: in, base: base, rec: newRecorder(base), tabs: map[string]Tab{},
 		known: map[string]*knownRoute{}, visited: map[string]map[string]bool{}, expanded: map[string]bool{},
 		formSeen: map[string]bool{}, guests: map[string]bool{}, destructSeen: map[string]bool{},
-		providerAt: map[string]string{}}
+		providerAt: map[string]string{}, stuck: map[string]bool{}}
 	r.roles = slices.Clone(in.Roles)
 	if len(r.roles) == 0 {
 		r.roles = []Role{{Name: AnonymousRole}}
