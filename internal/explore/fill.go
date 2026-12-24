@@ -75,6 +75,9 @@ func (r *run) askValues(ctx context.Context, f form, tier llm.Tier) (map[string]
 	names := make([]string, 0, len(f.fields))
 	infos := make([]fieldInfo, 0, len(f.fields))
 	for _, e := range f.fields {
+		if props[e.Field] != nil {
+			continue // the rows of a table repeat the name of each field, and a schema cannot ask for one twice
+		}
 		typ := e.Type
 		if typ == "" {
 			typ = e.Tag

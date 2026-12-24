@@ -108,6 +108,9 @@ func (r *run) submitProbe(ctx context.Context, tab Tab, f form, kind probeKind, 
 		return ProbeRecord{}, fmt.Errorf("%w: reload %s: %w", ErrBrowser, f.path, err)
 	}
 	r.report.Visits++
+	if before.TimedOut {
+		return ProbeRecord{}, fmt.Errorf("%w: %s did not load", errProbe, f.path)
+	}
 	fills, expect := probeFills(kind, f, valid, r.seenEmail)
 	after, err := tab.Probe(ctx, fills, f.submit.Selector)
 	if err != nil {

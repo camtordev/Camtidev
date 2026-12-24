@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/chromedp/cdproto/page"
+	"github.com/chromedp/cdproto/runtime"
 	"github.com/chromedp/chromedp"
 
 	"github.com/camtordev/bunji/internal/explore"
@@ -25,6 +26,8 @@ const (
 	// clickTimeout bounds the wait for an element to click: one that is not visible by then is
 	// skipped rather than waited for until the page timeout.
 	clickTimeout = 3 * time.Second
+	// recoverTimeout bounds each order that brings a stuck page back.
+	recoverTimeout = 5 * time.Second
 )
 
 // Viewport of every tab, in CSS pixels.
@@ -116,7 +119,9 @@ func (t *tab) Visit(ctx context.Context, url string) (explore.Page, error) {
 	switch {
 	case errors.Is(err, context.DeadlineExceeded) && ctx.Err() == nil:
 		p.TimedOut = true
-		_, _ = chromedp.Call(t.ctx, page.StopLoading, struct{}{})
+		sctx, stop := t.limit(ctx, recoverTimeout)
+		_, _ = chromedp.Call(sctx, page.StopLoading, struct{}{})
+		stop()
 	case err != nil && !isLoadError(err):
 		return explore.Page{}, fmt.Errorf("chrome: navigate %s: %w", url, err)
 	case resp != nil:
@@ -196,9 +201,23 @@ func (t *tab) Confirm(ctx context.Context, selector string) (explore.Page, error
 	return t.Click(ctx, selector)
 }
 
-// finish waits for the network to settle and reads the page.
+// finish waits for the network to settle and reads the page. A page whose scripts never end answers nothing, and
+// neither would the next ones of the tab: its scripts are stopped and it is read once more.
 func (t *tab) finish(ctx context.Context, m mark, p explore.Page) (explore.Page, error) {
 	t.settle(ctx, m)
+	out, err := t.read(ctx, m, p)
+	if !errors.Is(err, context.DeadlineExceeded) || ctx.Err() != nil {
+		return out, err
+	}
+	sctx, cancel := t.limit(ctx, recoverTimeout)
+	_, _ = chromedp.Call(sctx, runtime.TerminateExecution, struct{}{})
+	cancel()
+	p.TimedOut = true
+	return t.read(ctx, m, p)
+}
+
+// read reads the page as it is now.
+func (t *tab) read(ctx context.Context, m mark, p explore.Page) (explore.Page, error) {
 	sctx, cancel := t.limit(ctx, t.opts.PageTimeout)
 	defer cancel()
 	url, err := chromedp.Run(sctx, chromedp.Location())

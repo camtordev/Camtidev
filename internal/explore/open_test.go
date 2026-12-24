@@ -2,6 +2,8 @@ package explore_test
 
 import (
 	"context"
+	"fmt"
+	"strings"
 	"testing"
 	"time"
 
@@ -84,4 +86,43 @@ func TestEXP01_2_DeclaredLogoutIsNotVisited(t *testing.T) {
 	assert.Zero(t, site.Visits("/accounts/log-out"))
 	assert.Zero(t, site.Visits("/logout"))
 	assert.NotZero(t, site.Visits("/logout/done"), "the page after the logout is a page like any other")
+}
+
+// hanging is a site where some pages never answer, as when their scripts do not end.
+type hanging struct {
+	*exploretest.Site
+	hangs func(path string) bool
+}
+
+func (s *hanging) Open(ctx context.Context) (explore.Tab, error) {
+	tab, err := s.Site.Open(ctx)
+	return &hangingTab{Tab: tab, site: s}, err
+}
+
+type hangingTab struct {
+	explore.Tab
+	site *hanging
+}
+
+func (t *hangingTab) Visit(ctx context.Context, url string) (explore.Page, error) {
+	if t.site.hangs(strings.TrimPrefix(url, t.site.Base)) {
+		return explore.Page{}, fmt.Errorf("chrome: location: %w", context.DeadlineExceeded)
+	}
+	return t.Tab.Visit(ctx, url)
+}
+
+// CA-EXP-05.1: a page that never answers is reported as such and the exploration goes on; when nothing answers, it is
+// the browser that failed.
+func TestEXP05_1_PageThatHangs(t *testing.T) {
+	site := &hanging{Site: formSite(), hangs: func(p string) bool { return p == "/clientes" }}
+	res, err := explore.New(explore.Deps{Browser: site}).Explore(context.Background(), adminInput())
+	require.NoError(t, err)
+	assert.Equal(t, explore.StatusError, statusOf(res, "/clientes"))
+	assert.Greater(t, len(res.Report.Routes), 1)
+
+	site = &hanging{Site: formSite(), hangs: func(p string) bool { return p != "/" && p != "/login" }}
+	in := adminInput()
+	in.Routes = []string{"/a", "/b", "/c", "/d", "/e"}
+	_, err = explore.New(explore.Deps{Browser: site}).Explore(context.Background(), in)
+	require.ErrorIs(t, err, explore.ErrBrowser)
 }
