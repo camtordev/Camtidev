@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -105,6 +106,14 @@ func (r *run) build(t *Table, i, attempt int, prev []map[string]any) (map[string
 	return row, nil
 }
 
+// mustDiffer reports whether the values of c have to be different from each other and a number can make them so: a date
+// or a UUID with something added is not one any more.
+func mustDiffer(t *Table, c Column) bool {
+	return momentOf(c) == "" && c.Type != "uuid" && slices.ContainsFunc(uniqueGroups(t), func(cols []string) bool {
+		return slices.Contains(cols, c.Name)
+	})
+}
+
 func (r *run) plain(t *Table, c Column, i, attempt int) any {
 	if c.Auto || (len(t.PK) == 1 && t.PK[0] == c.Name && isInt(c.Type)) {
 		return i + 1
@@ -114,7 +123,7 @@ func (r *run) plain(t *Table, c Column, i, attempt int) any {
 		name = m
 	}
 	v := r.g.value(name, c)
-	if attempt < 10 {
+	if attempt < 10 || !mustDiffer(t, c) {
 		return v
 	}
 	switch x := v.(type) {
@@ -124,6 +133,9 @@ func (r *run) plain(t *Table, c Column, i, attempt int) any {
 		}
 		return fmt.Sprintf("%s-%d", x, i+1)
 	case int:
+		if c.Type == "tinyint" { // its largest value is 127
+			return (x + i) % intMax(c)
+		}
 		return x + (i+1)*1000
 	}
 	return v

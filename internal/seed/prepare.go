@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -164,11 +165,17 @@ func (p *Preparer) userRecord(role, login, password string) (UserRecord, error) 
 	return rec, err
 }
 
+// noTinker matches what artisan says when Tinker, or its option, is not there.
+var noTinker = regexp.MustCompile(`"--execute" option does not exist|Command "tinker" is not defined`)
+
 func (p *Preparer) createUser(ctx context.Context, sys System, ad adapter, u UserRecord) error {
 	name, _, _ := strings.Cut(u.Login, "@")
 	env := map[string]string{"BUNJI_LOGIN": u.Login, "BUNJI_PASSWORD": u.Password, "BUNJI_ROLE": u.Role,
 		"BUNJI_NAME": name}
 	out, err := sys.Exec(ctx, sys.WebComponent(), env, ad.userCommand...)
+	if err != nil && ad.withoutTinker != nil && noTinker.MatchString(out) {
+		out, err = sys.Exec(ctx, sys.WebComponent(), env, ad.withoutTinker...)
+	}
 	if err != nil || !strings.Contains(out, "bunji-user-ok") {
 		return fmt.Errorf("%w: %s (%s): %s", ErrUserFailed, u.Login, u.Role, lastLine(out, err))
 	}
