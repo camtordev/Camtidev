@@ -15,11 +15,12 @@ import (
 // already does it; any other keeps the build that Railpack finds.
 func TestEJE02_PrismaClientIsGeneratedInTheBuild(t *testing.T) {
 	const deps = `,"dependencies":{"express":"4","@prisma/client":"5"}}`
+	const generate = "npx prisma generate"
 	for pkg, want := range map[string]string{
-		`{"scripts":{"start":"node a.js"}` + deps:                                        "npx prisma generate",
-		`{"scripts":{"start":"node a.js","build":"tsc"}` + deps:                          "npx prisma generate && npm run build",
-		`{"scripts":{"start":"node a.js","build":"prisma generate && tsc"}` + deps:       "",
-		`{"scripts":{"start":"node a.js","build":"tsc"},"dependencies":{"express":"4"}}`: "",
+		`{"scripts":{"start":"node a.js"}` + deps:                                generate,
+		`{"scripts":{"start":"node a.js","build":"tsc"}` + deps:                  generate + " && npm run build",
+		`{"scripts":{"start":"a","build":"prisma generate && tsc"}` + deps:       "",
+		`{"scripts":{"start":"a","build":"tsc"},"dependencies":{"express":"4"}}`: "",
 	} {
 		in := input(project(t, map[string]string{"package.json": pkg}))
 
