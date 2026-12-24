@@ -17,7 +17,7 @@ func TestEJE02_PHPComesFromItsImage(t *testing.T) {
 	plan := filepath.Join(t.TempDir(), "plan.json")
 	read := func(env map[string]string) string {
 		require.NoError(t, os.WriteFile(plan, []byte(before), 0o600))
-		require.NoError(t, phpFromImage(plan, env))
+		require.NoError(t, adaptPHP(plan, env))
 		data, err := os.ReadFile(plan)
 		require.NoError(t, err)
 		return string(data)
@@ -26,4 +26,16 @@ func TestEJE02_PHPComesFromItsImage(t *testing.T) {
 	assert.JSONEq(t, `{"mise":"[tools]\n  node = \"24.24.0\"\n\n[settings]","image":"frankenphp:php8.4.29"}`,
 		read(map[string]string{"RAILPACK_PACKAGES": "php@8.4"}))
 	assert.Equal(t, before, read(nil))
+}
+
+// HU-EJE-02: the packages of a project older than every image are resolved again.
+func TestEJE02_ComposerUpdate(t *testing.T) {
+	plan := filepath.Join(t.TempDir(), "plan.json")
+	require.NoError(t, os.WriteFile(plan, []byte(`{"cmd":"composer install --no-scripts"}`), 0o600))
+
+	require.NoError(t, adaptPHP(plan, map[string]string{ComposerUpdate: "1"}))
+
+	data, err := os.ReadFile(plan)
+	require.NoError(t, err)
+	assert.JSONEq(t, `{"cmd":"composer update --no-scripts"}`, string(data))
 }

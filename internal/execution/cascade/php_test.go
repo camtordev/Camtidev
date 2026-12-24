@@ -93,17 +93,20 @@ func TestEJE03_1_ManifestsOfTheRepair(t *testing.T) {
 	assert.Empty(t, manifests("", recipe.Recipe{}))
 }
 
-// HU-EJE-02: a project older than every image (laragigs, PHP 8.0) uses the oldest one, without the limits of its
-// packages.
+// HU-EJE-02: when the locked packages are older than every image (laragigs, PHP 8.0) the project decides the version
+// and they are resolved again; the limits are ignored only when the project itself is that old.
 func TestEJE02_PHPOlderThanEveryImage(t *testing.T) {
-	src := write(t, t.TempDir(), map[string]string{"composer.json": `{"require":{"php":"^8.0.2"}}`,
-		"composer.lock": `{"packages":[{"require":{"php":">=7.2 <8.2"}}]}`})
-	rc := recipe.Recipe{Components: []recipe.Component{{Name: "app", Path: ".", Language: "php"}}}
+	build := func(own string) map[string]string {
+		src := write(t, t.TempDir(), map[string]string{"composer.json": `{"require":{"php":"` + own + `"}}`,
+			"composer.lock": `{"packages":[{"require":{"php":">=7.2 <8.2"}}]}`})
+		rc := recipe.Recipe{Components: []recipe.Component{{Name: "app", Path: ".", Language: "php"}}}
+		configurePHP(&rc, src)
+		return rc.Components[0].BuildEnv
+	}
 
-	configurePHP(&rc, src)
-
-	assert.Equal(t, map[string]string{"RAILPACK_PACKAGES": "php@8.2", "COMPOSER_IGNORE_PLATFORM_REQS": "1"},
-		rc.Components[0].BuildEnv)
+	assert.Equal(t, map[string]string{"RAILPACK_PACKAGES": "php@8.2", "BUNJI_COMPOSER_UPDATE": "1"}, build("^8.0.2"))
+	assert.Equal(t, map[string]string{"RAILPACK_PACKAGES": "php@8.2", "BUNJI_COMPOSER_UPDATE": "1",
+		"COMPOSER_IGNORE_PLATFORM_REQS": "1"}, build("^7.1"))
 }
 
 func TestOnlyServer(t *testing.T) {

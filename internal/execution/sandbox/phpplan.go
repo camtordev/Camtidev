@@ -10,22 +10,39 @@ import (
 // phpPackage in RAILPACK_PACKAGES chooses the version of PHP, that is, its image.
 const phpPackage = "php@"
 
+// ComposerUpdate is the build variable, for Bunji and not for Railpack, that resolves the PHP packages again instead of
+// installing the locked ones. Railpack has no option for it.
+const ComposerUpdate = "BUNJI_COMPOSER_UPDATE"
+
 // misePHP matches the line of PHP in the tools that the plan installs, as the text of a JSON string has it.
 var misePHP = regexp.MustCompile(`\\n\s*php = \\"[^"\\]*\\"`)
 
-// phpFromImage removes PHP from the tools that a plan installs. The version of PHP can only be chosen as one more
-// package, and then Railpack also compiles it, with the image that already has it: the compilation fails and nothing
-// would use its result.
-func phpFromImage(plan string, env map[string]string) error {
-	if !strings.Contains(env["RAILPACK_PACKAGES"], phpPackage) {
+// adaptPHP changes in a plan what Railpack has no option for: where PHP comes from and which packages it installs.
+func adaptPHP(plan string, env map[string]string) error {
+	fromImage := strings.Contains(env["RAILPACK_PACKAGES"], phpPackage)
+	if !fromImage && env[ComposerUpdate] == "" {
 		return nil
 	}
 	data, err := os.ReadFile(plan)
 	if err != nil {
 		return fmt.Errorf("sandbox: read the build plan: %w", err)
 	}
-	if err := os.WriteFile(plan, misePHP.ReplaceAll(data, nil), 0o600); err != nil {
+	text := string(data)
+	if fromImage {
+		text = phpFromImage(text)
+	}
+	if env[ComposerUpdate] != "" {
+		text = strings.ReplaceAll(text, "composer install ", "composer update ")
+	}
+	if err := os.WriteFile(plan, []byte(text), 0o600); err != nil {
 		return fmt.Errorf("sandbox: write the build plan: %w", err)
 	}
 	return nil
+}
+
+// phpFromImage removes PHP from the tools that a plan installs. The version of PHP can only be chosen as one more
+// package, and then Railpack also compiles it, with the image that already has it: the compilation fails and nothing
+// would use its result.
+func phpFromImage(plan string) string {
+	return misePHP.ReplaceAllString(plan, "")
 }

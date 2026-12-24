@@ -124,6 +124,7 @@ func (c Cascade) Run(ctx context.Context, in Input) (*Result, error) {
 	generatePrismaClient(&rc, in.Target.SrcDir)
 	configurePHP(&rc, in.Target.SrcDir)
 	installIncludedRequirements(&rc, in.Target.SrcDir)
+	configureJava(&rc, in.Target.SrcDir)
 	res.Undeclared = rep.Background.Undeclared
 	rc.Answers = answers
 	if err := c.reapply(ctx, &rc, rep, in, res); err != nil {

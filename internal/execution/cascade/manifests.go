@@ -18,8 +18,8 @@ var manifestNames = []string{"requirements.txt", "requirements/common.txt", "req
 
 // maxManifest and maxManifests bound what the repair agent reads of one file and of all of them.
 const (
-	maxManifest  = 2500
-	maxManifests = 9000
+	maxManifest  = 6000
+	maxManifests = 14000
 )
 
 // manifests returns the manifests of the components, each between its marks, for the repair agent: the log of a

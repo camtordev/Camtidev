@@ -1,6 +1,7 @@
 package cascade
 
 import (
+	"cmp"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -39,7 +40,8 @@ func configurePHP(rc *recipe.Recipe, src string) {
 		if c.Language != "php" {
 			continue
 		}
-		constraints, extensions := phpNeeds(filepath.Join(src, filepath.FromSlash(c.Path)))
+		packages := composerPackages(filepath.Join(src, filepath.FromSlash(c.Path)))
+		constraints, extensions := phpNeeds(packages)
 		if driver := databaseDriver(*rc); driver != "" && !slices.Contains(extensions, driver) {
 			extensions = append(extensions, driver)
 		}
@@ -47,21 +49,30 @@ func configurePHP(rc *recipe.Recipe, src string) {
 			slices.Sort(extensions)
 			setVar(&c.BuildEnv, railpackPHPExtensions, strings.Join(extensions, ","))
 		}
-		if len(constraints) == 0 {
-			continue
+		if len(constraints) > 0 {
+			setPHPVersion(c, constraints, packages[0].Require["php"])
 		}
-		v, ok := phpVersionFor(constraints)
-		if !ok { // older than every image: its packages forbid newer versions that hardly ever break them
-			setVar(&c.BuildEnv, "COMPOSER_IGNORE_PLATFORM_REQS", "1")
-		}
-		setVar(&c.BuildEnv, railpackPackages, "php@"+v.String())
 	}
 }
 
-// phpNeeds returns the constraints on the version of PHP of the project at dir and of its packages, and the extensions
-// that they need and the image does not have.
-func phpNeeds(dir string) (constraints, extensions []string) {
-	for _, p := range composerPackages(dir) {
+// setPHPVersion chooses the version that every package allows. When the locked ones are older than every image
+// (laragigs), the project itself decides and its packages are resolved again, within the limits of composer.json:
+// ignoring what they ask for installs releases that do fail with a newer PHP.
+func setPHPVersion(c *recipe.Component, constraints []string, own string) {
+	v, ok := phpVersionFor(constraints)
+	if !ok {
+		setVar(&c.BuildEnv, sandbox.ComposerUpdate, "1")
+		if v, ok = phpVersionFor([]string{cmp.Or(own, "*")}); !ok {
+			setVar(&c.BuildEnv, "COMPOSER_IGNORE_PLATFORM_REQS", "1")
+		}
+	}
+	setVar(&c.BuildEnv, railpackPackages, "php@"+v.String())
+}
+
+// phpNeeds returns the constraints on the version of PHP of the project and its packages, and the extensions that they
+// need and the image does not have.
+func phpNeeds(packages []composerPackage) (constraints, extensions []string) {
+	for _, p := range packages {
 		for name, constraint := range p.Require {
 			ext, ok := strings.CutPrefix(name, "ext-")
 			switch {
@@ -75,7 +86,8 @@ func phpNeeds(dir string) (constraints, extensions []string) {
 	return constraints, extensions
 }
 
-// composerPackages reads what composer.json and the packages of composer.lock require; a missing file requires nothing.
+// composerPackages reads what composer.json, the first one, and the packages of composer.lock require; a missing file
+// requires nothing.
 func composerPackages(dir string) []composerPackage {
 	var own composerPackage
 	var lock struct {
