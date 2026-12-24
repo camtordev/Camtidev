@@ -181,6 +181,7 @@ type description struct {
 	Href      string `json:"href"`
 	Field     string `json:"field"`
 	Form      string `json:"form"`
+	Query     string `json:"query"`
 	Label     string `json:"label"`
 	Required  bool   `json:"required"`
 	MaxLength int    `json:"maxLength"`
@@ -192,7 +193,7 @@ type description struct {
 	Max       string `json:"max"`
 	MinLength int    `json:"minLength"`
 	Pattern   string `json:"pattern"`
-	// Options are the texts of the options of a select.
+	// Options are the texts of the options of a select, or of the controls of a radio or checkbox group.
 	Options []string `json:"options"`
 }
 
@@ -231,7 +232,7 @@ func (d description) element(role, name string) explore.Element {
 	return explore.Element{Role: role, Name: name, Tag: d.Tag, Type: d.Type, Selector: d.Selector, Href: d.Href,
 		Field: d.Field, Form: d.Form, Label: d.Label, Required: d.Required, MaxLength: d.MaxLength,
 		Popup: d.Popup, Message: d.Message, Validation: d.Valid, Min: d.Min, Max: d.Max, MinLength: d.MinLength,
-		Pattern: d.Pattern, Options: d.Options}
+		Pattern: d.Pattern, Options: d.Options, Query: d.Query}
 }
 
 // hiddenControls adds the controls that a visible form keeps out of sight and out of the accessibility tree: the text

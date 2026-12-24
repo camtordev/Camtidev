@@ -61,6 +61,9 @@ type Element struct {
 	Field string `json:"field,omitempty"`
 	// Form is the selector of the form the element belongs to, if any.
 	Form string `json:"form,omitempty"`
+	// Query is, on the submit button of a GET form with an address of its own, that address and the hidden values it
+	// sends; empty otherwise. It only serves to compare forms, and is never written.
+	Query string `json:"-"`
 	// Label is the text of the label of a form control.
 	Label string `json:"label,omitempty"`
 	// Required is the required attribute of a form control.
@@ -80,7 +83,8 @@ type Element struct {
 	Max       string `json:"max,omitempty"`
 	MinLength int    `json:"minLength,omitempty"`
 	Pattern   string `json:"pattern,omitempty"`
-	// Options are the texts of the options of a select, when they are few.
+	// Options are the texts of the options of a select, or the labels of the radio buttons or checkboxes that share
+	// the name of this one, when they are few.
 	Options []string `json:"options,omitempty"`
 	// Hidden marks a control that the page does not render, such as the text area behind a rich text editor.
 	Hidden bool `json:"hidden,omitempty"`
@@ -106,6 +110,9 @@ type Request struct {
 	// Failed is true when the request did not complete (network error, blocked).
 	Failed bool   `json:"failed,omitempty"`
 	Error  string `json:"error,omitempty"`
+	// SendsSession is true when a header set by a script carries a session, such as a bearer token. Only the fact is
+	// known here: the value never leaves the browser, and the evidence does not have even the fact.
+	SendsSession bool `json:"-"`
 }
 
 // Fill writes Value into the field found by Selector.

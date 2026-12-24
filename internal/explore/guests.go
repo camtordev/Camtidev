@@ -96,7 +96,7 @@ func (r *run) checkGuests(ctx context.Context) error {
 		if err != nil {
 			return fmt.Errorf("%w: visit %s: %w", ErrBrowser, route, err)
 		}
-		scr.asksLogin = !page.TimedOut && accessOf(r.data, route, page) == AccessDenied
+		r.rec.visitor(scr, page)
 	}
 	return nil
 }

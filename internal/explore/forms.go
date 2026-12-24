@@ -17,6 +17,8 @@ type form struct {
 	action string
 	submit Element
 	fields []Element
+	// shape describes all its controls, to find an equal form (reuse.go).
+	shape string
 }
 
 // key identifies a form for one role.
@@ -43,7 +45,7 @@ func (r *run) collectForms(role string, it item, state string, page Page) {
 			continue
 		}
 		f := form{role: role, route: it.route, path: pathOf(page.URL), state: state, action: act, submit: e,
-			fields: formFields(page.Elements, e.Form)}
+			fields: formFields(page.Elements, e.Form), shape: formShape(page.Elements, e)}
 		if f.path == "" {
 			f.path = it.path
 		}

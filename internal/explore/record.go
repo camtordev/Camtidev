@@ -38,6 +38,15 @@ type recorder struct {
 	claims        []model.Claim
 	screenshots   map[string][]byte
 	network       map[string]NetworkRecord
+	// calls are the answers that the scripts of the pages got, by role and route (calls.go).
+	calls map[[2]string]calls
+	// headerSession are the roles whose scripts send the session in a header.
+	headerSession map[string]bool
+	// browserSession says that the browser carries a session by itself, such as a cookie: a page that a role opened
+	// refused a visitor.
+	browserSession bool
+	// signedIn reports whether the session of a role is open.
+	signedIn func(role string) bool
 }
 
 // screenAcc gathers what the visits of every role said about one route.
@@ -46,8 +55,13 @@ type screenAcc struct {
 	public           bool
 	access           map[string]Access
 	accessEvidence   map[string]model.Evidence
-	states           []string
-	problems         []Problem
+	// refusal is the status with which the server refused each role at the address; called are the roles whose access
+	// comes from the calls of their pages; unsettled says that some refusal proved nothing (calls.go).
+	refusal   map[string]int
+	called    map[string]bool
+	unsettled bool
+	states    []string
+	problems  []Problem
 	// external are the public hosts whose requests failed on the screen (D-17).
 	external []string
 	content  []string
@@ -64,14 +78,15 @@ func newRecorder(base *url.URL) *recorder {
 	return &recorder{base: base, roles: map[string]string{}, screens: map[string]*screenAcc{},
 		states: map[string]model.State{}, elements: map[string]model.Element{}, fields: map[string]model.Field{},
 		actions: map[string]model.Action{}, transitions: map[string]model.Transition{},
-		firstState: map[[2]string]string{}, screenshots: map[string][]byte{}, network: map[string]NetworkRecord{}}
+		firstState: map[[2]string]string{}, screenshots: map[string][]byte{}, network: map[string]NetworkRecord{},
+		calls: map[[2]string]calls{}, headerSession: map[string]bool{}, signedIn: func(string) bool { return true }}
 }
 
 func (r *recorder) screen(route string) *screenAcc {
 	s, ok := r.screens[route]
 	if !ok {
 		s = &screenAcc{id: model.ScreenID(route, "GET"), route: route, access: map[string]Access{},
-			accessEvidence: map[string]model.Evidence{}}
+			accessEvidence: map[string]model.Evidence{}, refusal: map[string]int{}, called: map[string]bool{}}
 		r.screens[route] = s
 	}
 	return s
@@ -207,8 +222,9 @@ func (r *recorder) field(scr *screenAcc, state, element string, e Element) {
 // page after the login: then both answers are kept, each with its ID.
 func (r *recorder) requests(role, actionKey string, reqs []Request) []model.Evidence {
 	out := make([]model.Evidence, 0, len(reqs))
-	for i, q := range reqs {
-		q.URL = r.relative(q.URL)
+	for i, call := range reqs {
+		q := call
+		q.URL, q.SendsSession = r.relative(q.URL), false
 		key := []string{role, actionKey, strconv.Itoa(i), q.Method, q.URL}
 		rec := NetworkRecord{Role: role, Action: actionKey, Request: q}
 		for {
@@ -220,7 +236,9 @@ func (r *recorder) requests(role, actionKey string, reqs []Request) []model.Evid
 			key = append(key, "again")
 		}
 		r.network[rec.ID] = rec
-		out = append(out, r.networkEvidence(rec.ID))
+		ev := r.networkEvidence(rec.ID)
+		r.noteCall(role, call, ev)
+		out = append(out, ev)
 	}
 	return out
 }

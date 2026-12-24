@@ -70,7 +70,12 @@ func (r *run) exploreRest(ctx context.Context) error {
 	if err := r.phases(ctx); err != nil {
 		return err
 	}
-	return r.checkGuests(ctx)
+	r.useCalls()
+	if err := r.checkGuests(ctx); err != nil {
+		return err
+	}
+	r.rec.dropUnproven()
+	return nil
 }
 
 // phases visits the known routes, probes the forms found and runs the destructive actions found,
@@ -112,6 +117,8 @@ type run struct {
 	forms     []form
 	formSeen  map[string]bool
 	formsDone int
+	// probed are the forms already sent, by what makes another form equal to them (reuse.go).
+	probed    map[string]probedForm
 	seenEmail string
 	// data are the path segments known to be data (datasegments.go).
 	data dataValues
@@ -155,8 +162,9 @@ type item struct {
 func newRun(c *Crawler, in Input, base *url.URL) *run {
 	r := &run{c: c, in: in, base: base, rec: newRecorder(base), tabs: map[string]Tab{},
 		known: map[string]*knownRoute{}, visited: map[string]map[string]bool{}, expanded: map[string]bool{},
-		formSeen: map[string]bool{}, guests: map[string]bool{}, destructSeen: map[string]bool{},
-		providerAt: map[string]string{}, stuck: map[string]bool{}}
+		formSeen: map[string]bool{}, probed: map[string]probedForm{}, guests: map[string]bool{},
+		destructSeen: map[string]bool{},
+		providerAt:   map[string]string{}, stuck: map[string]bool{}}
 	r.roles = slices.Clone(in.Roles)
 	if len(r.roles) == 0 {
 		r.roles = []Role{{Name: AnonymousRole}}
@@ -195,6 +203,7 @@ func newRun(c *Crawler, in Input, base *url.URL) *run {
 	}
 	r.data = newDataValues(r.roles, in.Routes, in.Patterns...)
 	r.rec.data = r.data
+	r.rec.signedIn = r.loggedIn
 	return r
 }
 

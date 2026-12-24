@@ -41,6 +41,7 @@ func (r *run) visit(ctx context.Context, tab Tab, role string, it item) ([]item,
 	access := accessOf(r.data, it.route, page)
 	r.rec.access(role, it.route, access, main)
 	if access == AccessDenied {
+		r.rec.screen(it.route).refusal[role] = serverRefusal(page)
 		if r.guestOnly(role, page) {
 			r.guests[it.route] = true
 		}
