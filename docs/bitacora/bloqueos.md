@@ -156,3 +156,13 @@ hizo mientras tanto.
   volvía. Con ellos arreglados el trabajador procesa el trabajo, y solo falla por la clave foránea.
 - **Opciones:** (1) que la prueba ejecute `db:seed` antes de encolar (recomendada); (2) quitar la clave foránea del fixture.
 - **Mientras tanto:** no se tocó. `TestEJE07_1_QueuedJobOfAnExistingCustomer` comprueba el criterio con el cliente creado, y pasa.
+
+## BL-012 — `TestReplicaFDemo` no cuenta con el historial de preguntas ni con la regla `unique`
+
+- **Abierto:** 2026-12-24. **Historias afectadas:** HU-AGE-01, 03, 04, 09 y 10.
+- **Descripción:** al ejecutarla entera fallan 6 de sus partes. Cinco piden al proveedor simulado una respuesta para la pregunta sin historial, y
+  desde HU-AGE-09 la pregunta real lleva las anteriores de la sesión. La sexta (T-AGE-03.1) espera las reglas `email` y `required` del correo
+  de F-DEMO, y Bunji ahora encuentra también `unique`, que es correcta.
+- **Análisis:** ejecutadas una por una, las cinco primeras pasan. No es un fallo del producto.
+- **Opciones:** (1) que cada parte abra una sesión nueva y que T-AGE-03.1 espere también `unique` (recomendada); (2) dejarla en rojo.
+- **Mientras tanto:** no se tocó.

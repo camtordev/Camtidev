@@ -342,3 +342,11 @@ por nombre ni por dirección pública. Pruebas U `TestEJE09_TargetOfJoinsTheNetw
   dentro de uno: repetir un valor es lo que descubre la regla `unique`. Tampoco se copia si la respuesta sale en la propia
   página, si algún envío dio 5xx o si al sondear aún no se conocía un correo existente. Del segundo rol no quedan las
   transiciones de los envíos inválido y límite. Con un solo rol y formularios grandes distintos no hay ahorro.
+
+**Aceptación con F-LAR y F-DEMO (2026-12-24), en verde por primera vez en la sesión:**
+
+- **Mensajes de Laravel en una lista (CA-EXP-03.2):** «El campo nombre es obligatorio» va a su campo, también con la lista bajo el formulario.
+- **Formulario devuelto con errores (CA-EXP-02.2):** es un estado de su página; antes creaba una pantalla falsa en la dirección del envío.
+- **Regla `unique` (CA-EXP-03.1):** se prueba con un correo de la página más cercana. El de un usuario está libre para un cliente.
+- **Correos ya registrados por la propia exploración:** no se envían otra vez como valor válido.
+- **Login por script (CA-EXP-01.1):** lo decide su propia respuesta, no una llamada posterior que el rol no puede hacer.
