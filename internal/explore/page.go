@@ -241,8 +241,8 @@ var failure = regexp.MustCompile(`(?i)\b(fatal error|parse error|uncaught \w*(er
 // maxFailureText bounds the detail of a failure.
 const maxFailureText = 200
 
-// failureText returns the text of a page that only says that the server failed, or "". A page with something to do in it
-// may talk about errors.
+// failureText returns the text of a page that only says that the server failed, or "". A page with something to do in
+// it may talk about errors.
 func (p Page) failureText() string {
 	if len(p.Elements) > 0 || p.Status >= 400 {
 		return ""

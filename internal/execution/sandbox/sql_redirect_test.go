@@ -197,7 +197,8 @@ func TestDAT01_3_NodeCatalog(t *testing.T) {
 	}
 	const code = "const c = new (require('mysql/lib/Connection'))(); c.query('USE shop'); " +
 		"c.query('SHOW TABLES FROM shop LIKE \"shop\"'); c.query('show columns from shop from `shop`'); " +
-		"c.query('SELECT 1 FROM information_schema.tables WHERE table_schema = \"shop\"'); c.query('SHOW TABLES IN shops')"
+		"c.query('SELECT 1 FROM information_schema.tables WHERE table_schema = \"shop\"'); " +
+		"c.query('SHOW TABLES IN shops')"
 	cmd := exec.CommandContext(t.Context(), node, "--require", filepath.Join(dir, "sql.cjs"), "-e", code)
 	cmd.Dir = dir
 	cmd.Env = []string{"BUNJI_SQL_URL=mysql://sandbox:sandbox@db:3306/app"}
