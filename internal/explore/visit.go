@@ -21,7 +21,9 @@ func (r *run) visit(ctx context.Context, tab Tab, role string, it item) ([]item,
 		if err != nil {
 			return nil, fmt.Errorf("%w: visit %s: %w", ErrBrowser, it.path, err)
 		}
-		page = p
+		if page, err = r.revive(ctx, tab, role, it, p); err != nil {
+			return nil, err
+		}
 	}
 	r.report.Visits++
 	r.visited[role][it.route] = true

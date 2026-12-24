@@ -71,6 +71,7 @@ func servePHP(ctx context.Context, rc *recipe.Recipe, src string) {
 		case c.Framework == "laravel":
 			if v, ok := laravelPHP(dir, constraints); ok {
 				onApache(c, v, root)
+				serveOldPHP(rc, v)
 			}
 		case c.Framework == "" && servesPages(dir, root, packages[0].Require["php"]):
 			if v, ok := pagesVersion(pages, constraints); ok {
@@ -78,6 +79,16 @@ func servePHP(ctx context.Context, rc *recipe.Recipe, src string) {
 				onApache(c, v, root)
 			}
 		}
+	}
+}
+
+// serveOldPHP makes the MySQL of rc accept a PHP before 7.4, which does not know how the version 8 checks a password.
+func serveOldPHP(rc *recipe.Recipe, v version) {
+	if v.compare(php74) >= 0 {
+		return
+	}
+	for i, s := range rc.Services {
+		rc.Services[i] = sandbox.WithOldClients(s)
 	}
 }
 

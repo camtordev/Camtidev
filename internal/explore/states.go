@@ -31,8 +31,8 @@ func (r *run) expand(ctx context.Context, tab Tab, role string, it item, state s
 	var out []item
 	fresh := true
 	for i, c := range clicks {
-		if r.in.ProviderLogin && r.providerControl([]Element{c.element}) >= 0 {
-			continue // it would open a session
+		if r.changesSession(c.element) {
+			continue
 		}
 		if reason := r.limit(); reason != "" {
 			r.report.Stopped = reason
@@ -58,6 +58,11 @@ func (r *run) expand(ctx context.Context, tab Tab, role string, it item, state s
 		if err := r.detected(ctx, role, it, state, c, after); err != nil {
 			return out, err
 		}
+		closed, err := r.reopen(ctx, tab, role, c.element, after)
+		if err != nil {
+			return out, err
+		}
+		fresh = fresh && !closed
 	}
 	return out, nil
 }

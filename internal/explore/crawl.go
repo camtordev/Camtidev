@@ -155,6 +155,8 @@ type run struct {
 	provider string
 	// providerAt is, by role, the page where it signed in with a provider.
 	providerAt map[string]string
+	// session is what is known of the sessions that end in the middle of the run (session.go).
+	session sessions
 }
 
 // knownRoute is a route found by a link or declared by the analysis.
@@ -174,7 +176,7 @@ func newRun(c *Crawler, in Input, base *url.URL) *run {
 		known: map[string]*knownRoute{}, visited: map[string]map[string]bool{}, expanded: map[string]bool{},
 		formSeen: map[string]bool{}, probed: map[string]probedForm{}, guests: map[string]bool{},
 		destructSeen: map[string]bool{},
-		providerAt:   map[string]string{}, stuck: map[string]bool{},
+		providerAt:   map[string]string{}, session: newSessions(), stuck: map[string]bool{},
 		emails: map[string]string{}, sent: map[string]bool{}, failed: map[string][]Problem{}}
 	r.roles = slices.Clone(in.Roles)
 	if len(r.roles) == 0 {
