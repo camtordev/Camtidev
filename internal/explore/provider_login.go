@@ -19,6 +19,15 @@ const providerLogin = "simulated login provider"
 // providerWords name a control that signs in with a provider of the simulators, in its text or its address.
 var providerWords = regexp.MustCompile(`(?i)google|github|microsoft|azure|\b(sso|oauth2?|oidc|openid)\b|office ?365`)
 
+// loginAddress matches the addresses where a login starts or comes back.
+var loginAddress = regexp.MustCompile(`(?i)auth|log-?in|sign-?in|connect|callback|sso|oidc`)
+
+// startsLogin reports whether opening route signs in with the simulated provider. Only the login itself does it: a
+// visitor who opened /auth/google would go on with a session, and everything would look public.
+func (r *run) startsLogin(route string) bool {
+	return r.in.ProviderLogin && providerWords.MatchString(route) && loginAddress.MatchString(route)
+}
+
 // providerControl returns the position of the first link or button of the system that signs in with a provider, or -1.
 // A link to another host, such as the repository of the project on GitHub, is not one.
 func (r *run) providerControl(elements []Element) int {

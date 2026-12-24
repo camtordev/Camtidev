@@ -319,8 +319,11 @@ func onlyRoutes(routes []string) map[string]bool {
 	return out
 }
 
-// skip reports whether a partial run leaves route alone.
+// skip reports whether route is left alone: a partial run does not explore it, or it starts a login.
 func (r *run) skip(route string) bool {
+	if r.startsLogin(route) {
+		return true
+	}
 	return r.only != nil && !r.only[normalRoute(route)]
 }
 

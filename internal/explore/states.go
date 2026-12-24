@@ -31,6 +31,9 @@ func (r *run) expand(ctx context.Context, tab Tab, role string, it item, state s
 	var out []item
 	fresh := true
 	for i, c := range clicks {
+		if r.in.ProviderLogin && r.providerControl([]Element{c.element}) >= 0 {
+			continue // it would open a session
+		}
 		if reason := r.limit(); reason != "" {
 			r.report.Stopped = reason
 			r.addFrontier(role, it.route, state, clicks[i:])

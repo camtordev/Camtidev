@@ -194,16 +194,24 @@ func (r *recorder) field(scr *screenAcc, state, element string, e Element) {
 
 // requests saves the requests of one action of role as network evidence and returns their IDs.
 // The ID and the record depend only on the role, the action and the request, never on the browser
-// request IDs, so two runs give the same evidence.
+// request IDs, so two runs give the same evidence. The same visit can answer something else later, such as the home
+// page after the login: then both answers are kept, each with its ID.
 func (r *recorder) requests(role, actionKey string, reqs []Request) []model.Evidence {
 	out := make([]model.Evidence, 0, len(reqs))
 	for i, q := range reqs {
 		q.URL = r.relative(q.URL)
-		sum := sha256.Sum256([]byte(strings.Join([]string{role, actionKey, strconv.Itoa(i), q.Method, q.URL}, "\x1f")))
-		id := "req-" + hex.EncodeToString(sum[:])[:12]
-		rec := NetworkRecord{ID: id, Role: role, Action: actionKey, Request: q}
-		r.network[id] = rec
-		out = append(out, r.networkEvidence(id))
+		key := []string{role, actionKey, strconv.Itoa(i), q.Method, q.URL}
+		rec := NetworkRecord{Role: role, Action: actionKey, Request: q}
+		for {
+			sum := sha256.Sum256([]byte(strings.Join(key, "\x1f")))
+			rec.ID = "req-" + hex.EncodeToString(sum[:])[:12]
+			if old, ok := r.network[rec.ID]; !ok || old == rec {
+				break
+			}
+			key = append(key, "again")
+		}
+		r.network[rec.ID] = rec
+		out = append(out, r.networkEvidence(rec.ID))
 	}
 	return out
 }

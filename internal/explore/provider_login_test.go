@@ -134,3 +134,17 @@ func TestEXP01_1_ProviderDoesNotStandForSeveralRoles(t *testing.T) {
 		assert.Contains(t, l.Error, "only signs in")
 	}
 }
+
+// The visitor never opens the address that starts the login, which the code declares and the home page links to: with
+// the simulated provider it would open a session, and the protected pages would look public (storybooks).
+func TestEXP01_1_VisitorDoesNotStartTheLogin(t *testing.T) {
+	site := providerSite("/dashboard")
+	in := providerInput(true)
+	in.Routes = append(in.Routes, "/auth/google", "/auth/google/callback")
+
+	res := explored(t, site, in)
+
+	assert.Zero(t, site.Visits("/auth/google"))
+	assert.Zero(t, site.Visits("/auth/google/callback"))
+	assert.Equal(t, explore.AccessDenied, route(t, res.Report, "/stories/add").Access[explore.AnonymousRole])
+}
