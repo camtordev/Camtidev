@@ -34,13 +34,33 @@ func (r dbRunner) Query(ctx context.Context, sql string) (string, error) {
 	return out, nil
 }
 
-// synthesize fills the empty tables after the seeders of the project ran (seeders, then factories, then ours).
-// Without a database service, or when the service has no tables because the application does not use it, the database
-// is the SQLite file of the web component, when one can be found.
+// synthesize fills the empty collections and tables after the seeders of the project ran (seeders, then factories,
+// then ours). An application with collections and no database service has no tables to look for.
 func (p *Preparer) synthesize(ctx context.Context, in Input, rep *Report) error {
 	if in.Synthetic == nil {
 		return nil
 	}
+	collections := p.fillCollections(ctx, in, rep)
+	if collections == nil || in.Database != nil {
+		if err := p.fillTables(ctx, in, rep); err != nil {
+			return err
+		}
+	}
+	if collections == nil {
+		return nil
+	}
+	if rep.Synthetic == nil {
+		rep.Synthetic = &synth.Report{}
+	}
+	rep.Synthetic.Tables = append(rep.Synthetic.Tables, collections.Tables...)
+	rep.Synthetic.Warnings = append(rep.Synthetic.Warnings, collections.Warnings...)
+	return nil
+}
+
+// fillTables fills the empty tables of the database service or of the SQLite file.
+// Without a database service, or when the service has no tables because the application does not use it, the database
+// is the SQLite file of the web component, when one can be found.
+func (p *Preparer) fillTables(ctx context.Context, in Input, rep *Report) error {
 	if in.Database != nil {
 		if err := p.fill(ctx, in, rep, in.Database.Engine, dbRunner{sys: in.System, db: *in.Database}); err != nil {
 			return err

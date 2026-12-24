@@ -205,3 +205,29 @@ aviso. **Script de datos (HU-DAT-02):** en Node se ejecuta `db:seed`, `seed` y n
 **Usuario de prueba (HU-DAT-04):** Django lo crea con su propio modelo de usuario. En Laravel, un login que no es un correo va a la
 columna `username`. Si los comandos del dev ya preparan los datos, no poder crearlo es un aviso. Los errores de Laravel muestran el
 mensaje de la excepción y no la última línea de la traza.
+
+## Colecciones de Mongoose (HU-DAT-03, 2026-12-24)
+
+Una aplicación de Node con Mongoose empezaba con las colecciones vacías. Ahora, tras los comandos de `config.yml` o el script de
+datos de `package.json` y antes de los usuarios, las colecciones vacías reciben documentos.
+
+- **`seed/mongoose.go`**: se activa si un `package.json` (hasta 3 carpetas de profundidad) depende de `mongoose`. Cualquier fallo
+  (sin Node, sin Mongoose, modelos que no cargan, tiempo agotado) es un aviso en el informe, nunca una etapa fallida.
+- **`seed/documents`**: `Run(ctx, Config)` devuelve un `synth.Report` con las colecciones. Ejecuta `models.cjs` con `node -e` en el
+  contenedor de la aplicación, primero para describir los esquemas y luego para agregar lo que genera Go.
+- **`synth.Values`** (`NewValues`, `Draw`, `IntN`, `Hex`, `Matching`) y `synth.Recognize`: los generadores de las tablas, para
+  valores sueltos.
+- **Seguridad de los datos**: el proceso que carga código de la aplicación no abre conexiones ni servidores. La base la toca solo
+  un proceso hijo (`client.cjs`) sin código de la aplicación, con la dirección `BUNJI_MONGO_URI` del sandbox. Solo cuenta, lee
+  `_id` e inserta, y solo si la colección tiene los documentos esperados.
+- **Reglas**: tipos, `required`, `enum`, `min`/`max`, largos, `match`, índices únicos (también compuestos), referencias, listas,
+  subdocumentos y discriminadores. Los identificadores se asignan antes, así que los ciclos no necesitan una segunda pasada. Las
+  imágenes son PNG incrustados, porque el sandbox no tiene internet. Se omiten las colecciones con vencimiento (TTL).
+- **Validadores propios**: si rechazan un valor opcional, se quita; si es obligatorio, el documento se inserta igual y queda un aviso.
+
+Pruebas: U en `seed/documents` y `seed/mongoose_test.go`. I `TestDAT03_RealMongoGetsTheDocumentsOfTheModels` con MongoDB 5.0 y
+Mongoose 5, 6, 7, 8 y 9 (instala Mongoose con `npm`): pasa. A mano: `bestbags-nodejs-ecommerce` (la portada pasa de 500 a 200),
+`Mybrary` y `node-express-mongoose-demo`; Node 14 y 18, módulos ES y TypeScript con `tsx`.
+
+Límites: los esquemas de NestJS sin `model()` no se detectan; los `pre('save')` no se ejecutan; los totales no cuadran con sus
+líneas; dos modelos que se listan mutuamente no coinciden; no se usa `column_mapping` ni el LLM; no se crean usuarios de prueba.
