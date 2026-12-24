@@ -51,6 +51,13 @@ func (s *Source) WSGIApplication() string {
 // ServesStatic reports whether the development server of Django can serve the static files of the project.
 func (s *Source) ServesStatic() bool { return s.mentions(staticFiles) }
 
+// ListsStatic reports whether the pages need the list of static files that collectstatic makes: without it, the
+// storages that put a hash in their names, as the ones of WhiteNoise, make every page an error.
+func (s *Source) ListsStatic() bool { return s.mentions(staticList) }
+
+// staticList matches the storages with a list.
+var staticList = regexp.MustCompile(`ManifestStaticFilesStorage|ManifestFilesMixin`)
+
 // DjangoSeries returns the series of Django that created the project, as "2.1", and the date until which its packages
 // were written, zero for a series that is not known. Both are empty when the settings do not say it.
 func (s *Source) DjangoSeries() (series string, until time.Time) {

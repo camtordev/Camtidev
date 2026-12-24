@@ -8,6 +8,7 @@ import (
 	"os"
 	"path"
 
+	"github.com/camtordev/bunji/internal/execution/cascade"
 	"github.com/camtordev/bunji/internal/execution/recipe"
 	"github.com/camtordev/bunji/internal/execution/sandbox"
 )
@@ -43,12 +44,12 @@ type System struct {
 	stopScheduler context.CancelFunc
 }
 
-// onlyBackend returns the component beside the frontend of a gateway without routes: a browser that calls the backend
+// onlyBackend returns the component beside a frontend without a route to it: a browser that calls the backend
 // by its whole address shows none, and the commands of the application still belong to the backend.
-func onlyBackend(rc recipe.Recipe) string {
+func onlyBackend(rc recipe.Recipe, frontend string) string {
 	backend := ""
 	for _, c := range rc.Components {
-		if c.Name == rc.Gateway.Default {
+		if c.Name == frontend {
 			continue
 		}
 		if backend != "" {
@@ -67,9 +68,12 @@ func newSystem(t sandbox.Target, rc recipe.Recipe, run *sandbox.Running, cmd san
 		sys.App = rc.Gateway.Default
 		if len(rc.Gateway.Routes) > 0 {
 			sys.App = rc.Gateway.Routes[0].Component
-		} else if backend := onlyBackend(rc); backend != "" {
+		} else if backend := onlyBackend(rc, rc.Gateway.Default); backend != "" {
 			sys.App = backend
 		}
+	}
+	if c, ok := rc.Component(sys.Web); ok && cascade.FrontendFramework(c.Framework) {
+		sys.App = onlyBackend(rc, c.Name)
 	}
 	if c, ok := rc.Component(sys.WebComponent()); ok {
 		sys.Framework = c.Framework

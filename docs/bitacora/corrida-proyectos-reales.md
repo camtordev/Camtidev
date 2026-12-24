@@ -410,3 +410,8 @@ Generar, empaquetar, desplegar y entrar con un navegador, dos visitantes a la ve
 | CMMS (Express) | MongoDB | sí | 0 | 0 |
 
 Los fallos que destapó están en `pack.md`, `replica.md` y `explore.md`. No se probó el asistente en estos despliegues.
+
+## El mismo sondeo, después de corregir
+
+Los mismos 20 proyectos, sin LLM ni configuración: **arrancan 19 (antes 6) y 18 abren una página al entrar (antes 4)**. E-BookShop no compila por errores
+de su autor, y DJANGO-PROJECT no tiene página en `/`. Se corrigió mirando estos proyectos, así que no dice cuánto acertará Bunji con otros.

@@ -137,8 +137,12 @@ func isComposeRef(file string) bool {
 }
 
 func isFrontend(c Component) bool {
-	return slices.Contains([]string{"vite", "react", "vue", "next", "create-react-app", "angular"}, c.Framework) ||
-		c.Language == "static"
+	return FrontendFramework(c.Framework) || c.Language == "static"
+}
+
+// FrontendFramework reports whether the components of a framework run in the browser.
+func FrontendFramework(name string) bool {
+	return slices.Contains([]string{"vite", "react", "vue", "next", "create-react-app", "angular"}, name)
 }
 
 // publicPrefix is the prefix of the variables a frontend build exposes to the browser.
