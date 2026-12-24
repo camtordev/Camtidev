@@ -86,3 +86,20 @@ func TestEXP02_2_AnswerToThePost(t *testing.T) {
 	assert.False(t, answersPost(Page{Requests: []Request{doc("POST"), doc("GET")}}))
 	assert.False(t, answersPost(Page{Requests: []Request{{Method: "POST", Type: "XHR"}}}))
 }
+
+// CA-EXP-03.3: a range in any language gives both limits, and a message with numbers that say nothing sure gives none:
+// job-web-demo got a maximum of 2 characters from "2～8个字符".
+func TestEXP03_3_RangesInAnyLanguage(t *testing.T) {
+	tested := ruleProbe{kind: model.RuleMaxLength}
+	for text, want := range map[string][]ruleProbe{
+		"须在2～8个字符之间": {{kind: model.RuleMaxLength, param: "8"},
+			{kind: model.RuleMinLength, param: "2"}},
+		"3-20 Zeichen": {{kind: model.RuleMaxLength, param: "20"},
+			{kind: model.RuleMinLength, param: "3"}},
+		"最多50个字符":                   {{kind: model.RuleMaxLength, param: "50"}},
+		"zwischen 3 und 20 Zeichen": nil,
+		"ab 20-3":                   nil,
+	} {
+		assert.Equal(t, want, provenRules(text, tested, true), text)
+	}
+}

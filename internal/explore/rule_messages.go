@@ -12,7 +12,9 @@ import (
 // The error messages of forms, in English and Spanish, that say by themselves which rule failed.
 var (
 	rangeMessage = regexp.MustCompile(`(?i)\b(?:between|entre)\s+(\d+)\s+(?:and|y|e|to|a)\s+(\d+)\s+(?:char|car[aá]c)`)
-	maxMessage   = regexp.MustCompile(`(?i)(?:\b(?:at most|no more than|(?:greater|longer|more) than|` +
+	// spanMessage is a range written with a sign, in any language: "须在2～8个字符之间", "3-20 Zeichen".
+	spanMessage = regexp.MustCompile(`(?:^|\D)(\d{1,5})\s*(?:-|~|～|–|—|至|到|\.\.)\s*(\d{1,5})(?:\D|$)`)
+	maxMessage  = regexp.MustCompile(`(?i)(?:\b(?:at most|no more than|(?:greater|longer|more) than|` +
 		`maximum(?: is| of)?|exceed|superar|m[aá]s de|mayor (?:a|que)|m[aá]ximo(?: es| de)?|` +
 		`como m[aá]ximo))\s+(?:los\s+)?(\d+)\s+(?:char|car[aá]c)`)
 	minMessage = regexp.MustCompile(`(?i)(?:\b(?:at least|(?:fewer|less|shorter) than|minimum(?: is| of)?|al menos|` +
@@ -80,6 +82,9 @@ func provenRules(text string, tested ruleProbe, wasTested bool) []ruleProbe {
 		if len(named) > 0 {
 			return named
 		}
+		if m := spanMessage.FindStringSubmatch(text); m != nil && less(m[1], m[2]) {
+			return []ruleProbe{{kind: model.RuleMaxLength, param: m[2]}, {kind: model.RuleMinLength, param: m[1]}}
+		}
 		limit, ok := lengthLimitIn(text)
 		if !ok {
 			return nil
@@ -98,6 +103,12 @@ func provenRules(text string, tested ruleProbe, wasTested bool) []ruleProbe {
 // fieldLead matches what a message says before the name of its field: "The name field is required", "El campo nombre es
 // obligatorio", "El valor del campo correo ya está en uso".
 var fieldLead = regexp.MustCompile(`^(?:the |(?:el |la )?(?:valor del )?campo |el |la )`)
+
+func less(a, b string) bool {
+	x, errX := strconv.Atoi(a)
+	y, errY := strconv.Atoi(b)
+	return errX == nil && errY == nil && x < y
+}
 
 // listedMessage returns the error of the list above or below a form, as Rails ("Email has already been taken") and
 // Laravel ("The email field is required") show it, that starts with the name of the field e; "" when there is none.

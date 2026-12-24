@@ -151,14 +151,20 @@ func freeText(e Element) bool {
 }
 
 // lengthLimitIn returns the limit a message of the server names for a value of serverLengthProbe characters: the
-// first number below it ("may not be greater than 50 characters"). A message without one names no limit.
+// only number below it ("may not be greater than 50 characters"). A message without one names no limit, and one with
+// several does not say which is the limit: a wrong rule is worse than none.
 func lengthLimitIn(text string) (string, bool) {
+	limit := ""
 	for _, m := range numberInText.FindAllString(text, -1) {
-		if n, err := strconv.Atoi(m); err == nil && n > 0 && n < serverLengthProbe {
-			return m, true
+		if n, err := strconv.Atoi(m); err != nil || n <= 0 || n >= serverLengthProbe || m == limit {
+			continue
 		}
+		if limit != "" {
+			return "", false
+		}
+		limit = m
 	}
-	return "", false
+	return limit, limit != ""
 }
 
 func isNumber(s string) bool {
