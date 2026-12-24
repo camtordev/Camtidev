@@ -1,41 +1,42 @@
 # Database engines. A signal is a file (by base name) and a text or regular expression in it; the evidence of
-# the engine is that file.
+# the engine is that file. With config, the file says which database is used and not only which driver is installed:
+# when some engine has it, the SQL engines without it are left out.
 databases:
   - engine: postgresql
     signals:
       - {file: package.json, contains: ['"pg"', '"pg-promise"', '"postgres"']}
       - {file: [pom.xml, build.gradle, build.gradle.kts], contains: ['<artifactId>postgresql</artifactId>', 'org.postgresql', 'jdbc:postgresql']}
-      - {file: [application.properties, application.yml, application.yaml], contains: ['jdbc:postgresql']}
+      - {config: true, file: [application.properties, application.yml, application.yaml], contains: ['jdbc:postgresql']}
       - {file: composer.json, contains: ['"ext-pdo_pgsql"', '"ext-pgsql"']}
       - {file: [requirements.txt], regex: '(?mi)^(psycopg2|psycopg|asyncpg)\b'}
       - {file: [pyproject.toml, Pipfile], regex: '(?mi)(^|["''])\s*(psycopg2|psycopg|asyncpg)\b'}
-      - {file: schema.prisma, regex: '(?m)^\s*provider\s*=\s*"(postgresql|postgres)"'}
-      - {file: .env.example, regex: '(?m)^DATABASE_URL=["'']?postgres(ql)?://'}
-      - {file: .env.example, regex: '(?m)^DB_CONNECTION=(pgsql|postgres|postgresql)\s*$'}
+      - {config: true, file: schema.prisma, regex: '(?m)^\s*provider\s*=\s*"(postgresql|postgres)"'}
+      - {config: true, file: .env.example, regex: '(?m)^DATABASE_URL=["'']?postgres(ql)?://'}
+      - {config: true, file: .env.example, regex: '(?m)^DB_CONNECTION=(pgsql|postgres|postgresql)\s*$'}
       - {file: [docker-compose.yml, docker-compose.yaml, compose.yml, compose.yaml], regex: '(?m)image:\s*["'']?(?:[\w.-]+/)*postgres'}
   - engine: mysql
     signals:
       - {file: package.json, contains: ['"mysql2"', '"mysql"']}
       - {file: [pom.xml, build.gradle, build.gradle.kts], contains: ['mysql-connector', 'mariadb-java-client']}
-      - {file: [application.properties, application.yml, application.yaml], contains: ['jdbc:mysql', 'jdbc:mariadb']}
+      - {config: true, file: [application.properties, application.yml, application.yaml], contains: ['jdbc:mysql', 'jdbc:mariadb']}
       - {file: composer.json, contains: ['"ext-pdo_mysql"', '"ext-mysqli"']}
       - {file: [requirements.txt], regex: '(?mi)^(mysqlclient|pymysql)\b'}
       - {file: [pyproject.toml, Pipfile], regex: '(?mi)(^|["''])\s*(mysqlclient|pymysql)\b'}
-      - {file: schema.prisma, regex: '(?m)^\s*provider\s*=\s*"mysql"'}
-      - {file: .env.example, regex: '(?m)^DATABASE_URL=["'']?mysql://'}
-      - {file: .env.example, regex: '(?m)^DB_CONNECTION=(mysql|mariadb)\s*$'}
+      - {config: true, file: schema.prisma, regex: '(?m)^\s*provider\s*=\s*"mysql"'}
+      - {config: true, file: .env.example, regex: '(?m)^DATABASE_URL=["'']?mysql://'}
+      - {config: true, file: .env.example, regex: '(?m)^DB_CONNECTION=(mysql|mariadb)\s*$'}
       - {file: [docker-compose.yml, docker-compose.yaml, compose.yml, compose.yaml], regex: '(?m)image:\s*["'']?(?:[\w.-]+/)*(mysql|mariadb)'}
   - engine: sqlite
     signals:
-      - {file: schema.prisma, regex: '(?m)^\s*provider\s*=\s*"sqlite"'}
-      - {file: .env.example, regex: '(?m)^DB_CONNECTION=sqlite\s*$'}
+      - {config: true, file: schema.prisma, regex: '(?m)^\s*provider\s*=\s*"sqlite"'}
+      - {config: true, file: .env.example, regex: '(?m)^DB_CONNECTION=sqlite\s*$'}
       - {file: package.json, contains: ['"better-sqlite3"', '"sqlite3"']}
   - engine: mongodb
     signals:
-      - {file: schema.prisma, regex: '(?m)^\s*provider\s*=\s*"mongodb"'}
+      - {config: true, file: schema.prisma, regex: '(?m)^\s*provider\s*=\s*"mongodb"'}
       - {file: package.json, contains: ['"mongodb"', '"mongoose"']}
       - {file: [docker-compose.yml, docker-compose.yaml, compose.yml, compose.yaml], regex: '(?m)image:\s*["'']?(?:[\w.-]+/)*mongo'}
   - engine: sqlserver
     signals:
-      - {file: .env.example, regex: '(?m)^DB_CONNECTION=sqlsrv\s*$'}
+      - {config: true, file: .env.example, regex: '(?m)^DB_CONNECTION=sqlsrv\s*$'}
       - {file: [pom.xml, build.gradle, build.gradle.kts], contains: ['mssql-jdbc']}

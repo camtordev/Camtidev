@@ -9,28 +9,43 @@ import (
 )
 
 // databaseEngines applies the database signals to every file; the evidence of an engine is the first file, in
-// path order, that shows it.
+// path order, that shows it. A project with the drivers of two SQL engines uses the one of its configuration.
 func (d *Detector) databaseEngines(s *scan) []analysis.Database {
 	var out []analysis.Database
+	configured := map[string]bool{}
 	for _, engine := range d.rules.databases {
-		if file := engine.evidence(s); file != "" {
-			out = append(out, analysis.Database{Engine: engine.engine, Evidence: file})
+		file, ok := engine.evidence(s, false)
+		if !ok {
+			continue
 		}
+		out = append(out, analysis.Database{Engine: engine.engine, Evidence: file})
+		if _, ok := engine.evidence(s, true); ok && engine.engine != mongoDB {
+			configured[engine.engine] = true
+		}
+	}
+	if len(configured) > 0 {
+		out = slices.DeleteFunc(out, func(db analysis.Database) bool {
+			return db.Engine != mongoDB && !configured[db.Engine]
+		})
 	}
 	slices.SortFunc(out, func(a, b analysis.Database) int { return strings.Compare(a.Engine, b.Engine) })
 	return out
 }
 
-func (e dbEngine) evidence(s *scan) string {
+// mongoDB is the engine that a project uses beside a SQL one.
+const mongoDB = "mongodb"
+
+// evidence returns the first file that shows the engine; with config, only the ones that choose it count.
+func (e dbEngine) evidence(s *scan, config bool) (string, bool) {
 	for _, rel := range s.files {
 		base := path.Base(rel)
 		for _, sig := range e.signals {
-			if slices.Contains(sig.File, base) && sig.shows(string(s.read(rel))) {
-				return rel
+			if (sig.Config || !config) && slices.Contains(sig.File, base) && sig.shows(string(s.read(rel))) {
+				return rel, true
 			}
 		}
 	}
-	return ""
+	return "", false
 }
 
 func (sig dbSignal) shows(content string) bool {

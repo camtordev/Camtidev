@@ -270,3 +270,18 @@ func TestANA01_1_ServerWithReactAmongItsDependencies(t *testing.T) {
 		"package.json": `{"scripts":{"start":"react-scripts start"},` + deps}))
 	assert.Equal(t, "react", client.Components[0].Framework)
 }
+
+// CA-ANA-01.1: a project with the drivers of two engines uses the one of its configuration (OnlineShop); without a
+// configuration both are reported.
+func TestANA01_1_ConfiguredDatabaseWinsOverADriver(t *testing.T) {
+	const pom = `<project><artifactId>spring-boot-starter-web</artifactId>` +
+		`<artifactId>mysql-connector-java</artifactId><artifactId>postgresql</artifactId></project>`
+	files := map[string]string{"pom.xml": pom}
+	assert.Len(t, detect(t, project(t, files)).Databases, 2)
+
+	files["src/main/resources/application.properties"] = "spring.datasource.url=jdbc:postgresql://localhost/perfume\n"
+	rep := detect(t, project(t, files))
+
+	require.Len(t, rep.Databases, 1)
+	assert.Equal(t, "postgresql", rep.Databases[0].Engine)
+}

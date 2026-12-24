@@ -64,6 +64,8 @@ type Signal struct {
 	File     stringList `yaml:"file"`
 	Contains []string   `yaml:"contains"`
 	Regex    string     `yaml:"regex"`
+	// Config says that the file chooses the database, as an address does; a driver only allows it.
+	Config bool `yaml:"config"`
 }
 
 type databaseRule struct {
