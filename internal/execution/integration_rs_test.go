@@ -22,7 +22,7 @@ func TestEJE02_3_FrontendReachesBackend(t *testing.T) {
 	p := project(t, executiontest.Fixture(t, "f-rs"), "eje0203rs")
 	plan, sys := run(t, eng, p)
 	require.Len(t, plan.Recipe.Components, 2)
-	assert.Equal(t, "frontend", sys.Web)
+	assert.Equal(t, "gateway", sys.Web) // HU-EJE-08 puts the gateway in front of both (BL-010)
 	out, err := sys.Exec(ctx(t), "frontend", nil, "bash", "-c", backendHealth)
 	require.NoError(t, err, out)
 	assert.Contains(t, out, "200")

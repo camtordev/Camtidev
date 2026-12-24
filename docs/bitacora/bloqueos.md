@@ -145,4 +145,4 @@ hizo mientras tanto.
   CA-EJE-02.3. Con el gateway, la entrada es `gateway`.
 - **Opciones:** (1) que la prueba de HU-EJE-02 espere `gateway` (recomendada); (2) que `Web` nombre al frontend, y entonces falla la de
   HU-EJE-08.
-- **Mientras tanto:** no se tocó ninguna de las dos; T-EJE-02.3 queda en rojo por esa línea.
+- **Resuelto (2026-12-24):** el dueño autorizó la opción 1. T-EJE-02.3 espera `gateway` y las dos pruebas pasan con Docker real.

@@ -1,5 +1,5 @@
 [
   {"id": "T-EJE-02.1", "ca": "CA-EJE-02.1", "tipo": "I", "resultado": "pasa", "duracion_ms": 61200, "evidencia": "internal/execution TestEJE02_1_RailpackImageRuns (-tags integration) sobre F-LAR, con Docker real (2026-12-24)"},
   {"id": "T-EJE-02.2", "ca": "CA-EJE-02.2", "tipo": "I", "resultado": "pasa", "duracion_ms": 24090, "evidencia": "internal/execution TestEJE02_2_DatabaseReachableFromApp (-tags integration) sobre F-LAR, con Docker real (2026-12-24)"},
-  {"id": "T-EJE-02.3", "ca": "CA-EJE-02.3", "tipo": "I", "resultado": "falla", "duracion_ms": 23390, "evidencia": "internal/execution TestEJE02_3_FrontendReachesBackend (-tags integration) sobre F-RS (2026-12-24): se construye y el frontend alcanza el backend; falla solo la línea que espera sys.Web == \"frontend\", contraria a T-EJE-08.1 (BL-010)"}
+  {"id": "T-EJE-02.3", "ca": "CA-EJE-02.3", "tipo": "I", "resultado": "pasa", "duracion_ms": 32260, "evidencia": "internal/execution TestEJE02_3_FrontendReachesBackend (-tags integration) sobre F-RS, con Docker real (2026-12-24); espera sys.Web == \"gateway\" por decisión del dueño (BL-010)"}
 ]
