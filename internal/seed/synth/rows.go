@@ -130,12 +130,14 @@ func (r *run) plain(t *Table, c Column, i, attempt int) any {
 	if attempt < 10 || !mustDiffer(t, c) {
 		return v
 	}
+	const step = 61 // each attempt tries another number, since a short one may be the text of a row before
+	mark := strconv.Itoa(i + 1 + (attempt-10)*step)
 	switch x := v.(type) {
 	case string:
 		if at := strings.IndexByte(x, '@'); at > 0 {
-			return distinct(x[:at], strconv.Itoa(i+1), max(c.Len-len(x[at:]), 0)) + x[at:]
+			return distinct(x[:at], mark, max(c.Len-len(x[at:]), 0)) + x[at:]
 		}
-		return distinct(x, "-"+strconv.Itoa(i+1), c.Len)
+		return distinct(x, "-"+mark, c.Len)
 	case int:
 		if c.Type == "tinyint" { // its largest value is 127
 			return (x + i) % intMax(c)
