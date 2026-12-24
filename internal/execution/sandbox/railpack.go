@@ -88,6 +88,9 @@ func (b Builder) Build(ctx context.Context, req BuildRequest) (string, error) {
 		args = append(args, "--env", k+"="+req.Env[k])
 	}
 	err := b.step(ctx, &log, Cmd{Name: b.bin(), Args: args}, ErrPrepare)
+	if err == nil {
+		err = phpFromImage(plan, req.Env)
+	}
 	if err == nil && b.Patcher != nil {
 		err = b.Patcher.PatchPlan(ctx, plan)
 	}

@@ -1,0 +1,29 @@
+package sandbox
+
+import (
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+// HU-EJE-02: choosing the version of PHP changes its image and does not compile PHP again; any other plan is
+// untouched.
+func TestEJE02_PHPComesFromItsImage(t *testing.T) {
+	const before = `{"mise":"[tools]\n  node = \"24.24.0\"\n  php = \"8.4.29\"\n\n[settings]",` +
+		`"image":"frankenphp:php8.4.29"}`
+	plan := filepath.Join(t.TempDir(), "plan.json")
+	read := func(env map[string]string) string {
+		require.NoError(t, os.WriteFile(plan, []byte(before), 0o600))
+		require.NoError(t, phpFromImage(plan, env))
+		data, err := os.ReadFile(plan)
+		require.NoError(t, err)
+		return string(data)
+	}
+
+	assert.JSONEq(t, `{"mise":"[tools]\n  node = \"24.24.0\"\n\n[settings]","image":"frankenphp:php8.4.29"}`,
+		read(map[string]string{"RAILPACK_PACKAGES": "php@8.4"}))
+	assert.Equal(t, before, read(nil))
+}
