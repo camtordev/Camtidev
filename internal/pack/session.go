@@ -7,9 +7,6 @@ import (
 	"slices"
 	"strings"
 
-	"go.yaml.in/yaml/v3"
-
-	"github.com/camtordev/bunji/internal/execution/sandbox"
 	"github.com/camtordev/bunji/internal/replica"
 )
 
@@ -148,24 +145,16 @@ func pullPolicy(ref string) string {
 // SessionSpec returns session.json: the web service of the system as the template of the session
 // containers, with the sandbox database to clone and the test users.
 func SessionSpec(in RenderInput) ([]byte, error) {
-	var doc struct {
-		Services map[string]struct {
-			Environment any    `yaml:"environment"`
-			Entrypoint  any    `yaml:"entrypoint"`
-			Command     any    `yaml:"command"`
-			WorkingDir  string `yaml:"working_dir"`
-			User        string `yaml:"user"`
-		} `yaml:"services"`
+	web, err := readWebService(in.System, in.Web)
+	if err != nil {
+		return nil, err
 	}
-	if err := yaml.Unmarshal(in.System, &doc); err != nil {
-		return nil, fmt.Errorf("%w: %w", ErrCompose, err)
-	}
-	web, ok := doc.Services[in.Web]
-	if !ok || in.Sessions == nil {
-		return nil, fmt.Errorf("%w: web service %s", ErrCompose, in.Web)
+	if in.Sessions == nil {
+		return nil, fmt.Errorf("%w: no sessions for %s", ErrCompose, in.Web)
 	}
 	s := in.Sessions
-	spec := replica.SessionSpec{Image: in.Images[in.Web], Env: sandbox.WithoutHooks(environment(web.Environment)),
+	spec := replica.SessionSpec{Image: in.Images[in.Web],
+		Env:        sessionEnvironment(environment(web.Environment), in.HooksInImage),
 		Entrypoint: words(web.Entrypoint), Cmd: words(web.Command), WorkingDir: web.WorkingDir, User: web.User,
 		Port: in.WebPort, Roles: s.Roles, DefaultRole: s.DefaultRole, LoginPath: s.LoginPath}
 	if in.Database != "" {

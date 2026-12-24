@@ -101,6 +101,12 @@ func sqlVolumes(env map[string]string) []string {
 	}
 }
 
+// SQLHookVolumes returns the mounts of the SQL hooks that env loads, as "./file:/path:ro", for whoever needs the files
+// inside an image instead: the session containers of the replica mount nothing.
+func SQLHookVolumes(env map[string]string) []string {
+	return sqlVolumes(env)
+}
+
 // hookVolumes mounts the hooks that the environment of a container loads.
 func hookVolumes(env map[string]string) []string {
 	return slices.Concat(mongoVolumes(env), sqlVolumes(env))

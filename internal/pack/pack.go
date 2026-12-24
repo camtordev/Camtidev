@@ -89,21 +89,11 @@ func Package(ctx context.Context, src Source, out string, d Docker) (manifest.Ma
 	if in.Files, err = copyMounts(system, src.ProjectDir, out); err != nil {
 		return manifest.Manifest{}, err
 	}
-	composeOut, err := Render(in)
-	if err != nil {
+	if err := addSessionHooks(ctx, &in, out, d); err != nil {
 		return manifest.Manifest{}, err
 	}
-	if err := writeFile(filepath.Join(out, ComposeFile), composeOut); err != nil {
+	if err := writeSystem(in, out); err != nil {
 		return manifest.Manifest{}, err
-	}
-	if in.Sessions != nil {
-		spec, err := SessionSpec(in)
-		if err != nil {
-			return manifest.Manifest{}, err
-		}
-		if err := writeFile(filepath.Join(out, SessionFile), spec); err != nil {
-			return manifest.Manifest{}, err
-		}
 	}
 	if err := copyContent(src, out); err != nil {
 		return manifest.Manifest{}, err
@@ -118,6 +108,25 @@ func Package(ctx context.Context, src Source, out string, d Docker) (manifest.Ma
 		return manifest.Manifest{}, err
 	}
 	return manifest.Seal(out, packageManifest(src, in, len(in.Files) > 0))
+}
+
+// writeSystem writes compose.yml and, in a deployment with sessions, session.json.
+func writeSystem(in RenderInput, out string) error {
+	composeOut, err := Render(in)
+	if err != nil {
+		return err
+	}
+	if err := writeFile(filepath.Join(out, ComposeFile), composeOut); err != nil {
+		return err
+	}
+	if in.Sessions == nil {
+		return nil
+	}
+	spec, err := SessionSpec(in)
+	if err != nil {
+		return err
+	}
+	return writeFile(filepath.Join(out, SessionFile), spec)
 }
 
 // renderInput pins every image of the run and of the replica by ID and finds where the replica proxies to.
@@ -273,6 +282,10 @@ func packageManifest(src Source, in RenderInput, hasFiles bool) manifest.Manifes
 		replica = append(replica, manifest.Image{Service: SocketProxyService, Ref: in.SocketProxyImage})
 		config = append(config, SessionFile)
 	}
+	dataNote := ""
+	if in.SharedMongo {
+		dataNote = mongoNote
+	}
 	return manifest.Manifest{
 		Version:     manifest.Version(src.ProjectSHA, src.ToolVersion),
 		ToolVersion: src.ToolVersion,
@@ -283,7 +296,7 @@ func packageManifest(src Source, in RenderInput, hasFiles bool) manifest.Manifes
 			{Name: manifest.ComponentAgent, Paths: []string{ReplicaImagesFile}, Images: replica[:1],
 				Note: "The agent runs inside the replica server (" + ReplicaService + ")."},
 			{Name: manifest.ComponentModel, Paths: []string{ModelDir}},
-			{Name: manifest.ComponentData, Paths: []string{DataDir}},
+			{Name: manifest.ComponentData, Paths: []string{DataDir}, Note: dataNote},
 			{Name: manifest.ComponentConfig, Paths: config},
 		},
 	}

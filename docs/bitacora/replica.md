@@ -197,3 +197,12 @@ esas sesiones. El cliente inicia sesión en la app con su propio login (ADR-012 
 - Sin cubrir: el backend de la app que canjea el código contra URLs del proveedor fijas en el código (el
   paquete no lleva el proxy/DNS de simuladores); solo funciona si la app toma el emisor de variables como
   `OIDC_ISSUER`. Sin verificar si mock-oauth2-server acepta el `redirect_uri` reescrito al canjear el token.
+
+## Ganchos SQL en las sesiones (HU-REP-02, 2026-12-24)
+
+- Una aplicación con la dirección de su base escrita en el código llega ahora a la base de **su** sesión: la imagen de
+  la sesión trae el gancho (ver `pack.md`) y `sessionEnv` reescribe `BUNJI_SQL_URL` hacia el clon, como cualquier otra
+  URL que termina en el nombre de la plantilla. No hizo falta cambiar la réplica ni el guardia: el contenedor sigue sin
+  montajes.
+- Prueba U: `TestREP02_1_TheHookPointsToTheDatabaseOfTheSession`. Prueba I (en `internal/pack`):
+  `TestREP02_1_HardcodedDatabaseAddressPerSession`, dos sesiones que escriben y solo ven lo suyo.

@@ -69,3 +69,21 @@ Las pruebas I usan Docker real con imágenes ya fijadas en el repo (Postgres 17,
   (0644): Postgres y nginx leen como otro usuario.
 - **Mantenimiento de pruebas.** `TestNotImplementedCommands` ya no incluye `package` (ahora existe); el criterio
   T-CLI-05.2 sigue cubierto con `init` y `generate`.
+
+## Direcciones de base escritas en el código, en el despliegue (2026-12-24)
+
+- **Sin sesiones:** el paquete copia los ganchos de `mongo.go` y `sql.go` a `files/` y el despliegue los monta en la
+  misma ruta y con las mismas variables que el sandbox. Ya era así; ahora lo comprueban pruebas U e I.
+- **Con sesiones:** el guardia de Docker rechaza montajes, así que `bunji package` crea una imagen derivada de la del
+  servicio web (`FROM` esa imagen, `COPY` del gancho SQL a `/etc/bunji/…`; `internal/pack/hooks.go`). `compose.yml`,
+  `session.json`, el manifiesto e `images.tar` usan el ID de esa imagen. El guardia no cambia.
+- `HookImager` (`AddFiles`) es una interfaz aparte de `Docker`; `ExecDocker` la cumple. Si la aplicación necesita el
+  gancho y no se puede poner en la imagen, empaquetar falla con un error claro.
+- **MongoDB:** las sesiones no clonan sus datos: todos los enlaces usan el servicio del despliegue, que empieza vacío.
+  Su gancho se sigue quitando en las sesiones. El manifiesto lo advierte en la nota de `data-template`, que solo
+  muestra `bunji package --json`: falta que la CLI la imprima en su salida normal.
+- **Límite encontrado, sin corregir:** un sistema generado con aislamiento y simuladores no se puede empaquetar:
+  `Render` rechaza el montaje absoluto de `simulators/trust/ca.pem`. Además, su entrada es el servicio `gateway`, que
+  las sesiones tomarían como plantilla en lugar de la aplicación.
+- Pruebas: `hooks_test.go` (U) y `session_hooks_integration_test.go` (I: Node con MySQL y Python con PostgreSQL, con y
+  sin sesiones).

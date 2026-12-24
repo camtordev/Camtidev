@@ -68,6 +68,11 @@ type RenderInput struct {
 	// of wollomatic/socket-proxy, pinned by ID.
 	Sessions         *Sessions
 	SocketProxyImage string
+	// HooksInImage reports that the image of Web has the SQL hooks its environment loads, so the session containers
+	// load them without mounts.
+	HooksInImage bool
+	// SharedMongo reports sessions whose application uses MongoDB, which they do not clone.
+	SharedMongo bool
 	// OAuth is the base URL of the login simulator of the system; the replica serves it under its own
 	// domain (HU-REP-09). Empty when the system runs none.
 	OAuth string

@@ -181,6 +181,36 @@ func (x ExecDocker) BuildReplica(ctx context.Context, binary, tag string) error 
 	return err
 }
 
+// AddFiles builds an image from ref with the files, readable by any user of the container, and returns its ID.
+func (x ExecDocker) AddFiles(ctx context.Context, ref string, files []ImageFile) (string, error) {
+	dir, err := os.MkdirTemp("", "bunji-image-files-")
+	if err != nil {
+		return "", fmt.Errorf("pack: temporary folder: %w", err)
+	}
+	defer func() { _ = os.RemoveAll(dir) }()
+	// BuildKit finds a local image by its name, not by its ID.
+	dockerfile := "FROM " + ref + "\n"
+	for i, f := range files {
+		name := "file" + strconv.Itoa(i)
+		if err := copyFile(f.Source, filepath.Join(dir, name)); err != nil {
+			return "", err
+		}
+		if err := share(filepath.Join(dir, name), sharedFileMode); err != nil {
+			return "", err
+		}
+		dockerfile += "COPY " + name + " " + f.Path + "\n"
+	}
+	if err := writeFile(filepath.Join(dir, "Dockerfile"), []byte(dockerfile)); err != nil {
+		return "", err
+	}
+	// Without attestations, which carry the time, the same files give the same image.
+	out, err := x.run(ctx, []string{"BUILDX_NO_DEFAULT_ATTESTATIONS=1"}, "build", "-q", dir)
+	if err != nil {
+		return "", err
+	}
+	return x.ImageID(ctx, strings.TrimSpace(string(out)))
+}
+
 // EnsureReplica returns nil when the image ref exists; otherwise it builds it from the binary that find returns.
 func (x ExecDocker) EnsureReplica(ctx context.Context, ref string, find func() (string, error)) error {
 	if _, err := x.ImageID(ctx, ref); err == nil {
