@@ -8,6 +8,7 @@ databases:
       - {file: [application.properties, application.yml, application.yaml], contains: ['jdbc:postgresql']}
       - {file: composer.json, contains: ['"ext-pdo_pgsql"', '"ext-pgsql"']}
       - {file: [requirements.txt], regex: '(?mi)^(psycopg2|psycopg|asyncpg)\b'}
+      - {file: [pyproject.toml, Pipfile], regex: '(?mi)(^|["''])\s*(psycopg2|psycopg|asyncpg)\b'}
       - {file: schema.prisma, regex: '(?m)^\s*provider\s*=\s*"(postgresql|postgres)"'}
       - {file: .env.example, regex: '(?m)^DATABASE_URL=["'']?postgres(ql)?://'}
       - {file: .env.example, regex: '(?m)^DB_CONNECTION=(pgsql|postgres|postgresql)\s*$'}
@@ -19,6 +20,7 @@ databases:
       - {file: [application.properties, application.yml, application.yaml], contains: ['jdbc:mysql', 'jdbc:mariadb']}
       - {file: composer.json, contains: ['"ext-pdo_mysql"', '"ext-mysqli"']}
       - {file: [requirements.txt], regex: '(?mi)^(mysqlclient|pymysql)\b'}
+      - {file: [pyproject.toml, Pipfile], regex: '(?mi)(^|["''])\s*(mysqlclient|pymysql)\b'}
       - {file: schema.prisma, regex: '(?m)^\s*provider\s*=\s*"mysql"'}
       - {file: .env.example, regex: '(?m)^DATABASE_URL=["'']?mysql://'}
       - {file: .env.example, regex: '(?m)^DB_CONNECTION=(mysql|mariadb)\s*$'}

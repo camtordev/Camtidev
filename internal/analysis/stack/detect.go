@@ -7,6 +7,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"sort"
 	"strings"
@@ -63,8 +64,27 @@ func (s *scan) read(rel string) []byte {
 	defer func() { _ = f.Close() }()
 	buf := make([]byte, maxRead)
 	n, _ := f.Read(buf)
-	s.cache[rel] = buf[:n]
+	s.cache[rel] = buf[:n] // before the includes, so that a file that includes itself ends
+	if path.Base(rel) == "requirements.txt" || strings.HasPrefix(path.Base(folder(rel)), "requirements") {
+		s.cache[rel] = s.withIncludes(rel, buf[:n])
+	}
 	return s.cache[rel]
+}
+
+// requirementsInclude matches a line of a requirements file that includes another one: "-r requirements/prod.txt".
+var requirementsInclude = regexp.MustCompile(`(?m)^\s*(?:-r|--requirement)[ =]\s*(\S+)`)
+
+// withIncludes adds to a requirements file the ones that it includes, relative to its folder: projects split them by
+// environment, and the framework may be only in the common one (flasky).
+func (s *scan) withIncludes(rel string, data []byte) []byte {
+	out := slices.Clone(data)
+	for _, m := range requirementsInclude.FindAllSubmatch(data, -1) {
+		included := path.Join(folder(rel), string(m[1]))
+		if s.has(included) {
+			out = append(append(out, '\n'), s.read(included)...)
+		}
+	}
+	return out
 }
 
 func (s *scan) has(rel string) bool { return slices.Contains(s.files, rel) }

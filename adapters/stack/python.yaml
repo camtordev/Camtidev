@@ -29,6 +29,64 @@ rules:
     package_manager: pip
     version: {file: requirements.txt, regex: ['(?mi)^flask==([\w.]+)']}
     port: 5000
+  # Poetry, uv and Pipenv keep the dependencies in their own files; requirements.txt wins when both are there.
+  - id: django-pyproject
+    language: python
+    framework: django
+    kind: backend
+    priority: 99
+    manifest: pyproject.toml
+    contains_regex: '(?mi)(^\s*"?django"?\s*=|["'']django\s*(\[[^\]]*\])?\s*([<>=!~;@,][^"'']*)?["''])'
+    package_manager: pip
+    version: {file: pyproject.toml, regex: ['(?mi)["'']?django["'']?\s*(?:==|=\s*["'']\D?)\s*([\w.]+)']}
+    port: 8000
+  - id: django-pipfile
+    language: python
+    framework: django
+    kind: backend
+    priority: 99
+    manifest: Pipfile
+    contains_regex: '(?mi)^"?django"?\s*='
+    package_manager: pip
+    port: 8000
+  - id: fastapi-pyproject
+    language: python
+    framework: fastapi
+    kind: backend
+    priority: 99
+    manifest: pyproject.toml
+    contains_regex: '(?mi)(^\s*"?fastapi"?\s*=|["'']fastapi\s*(\[[^\]]*\])?\s*([<>=!~;@,][^"'']*)?["''])'
+    package_manager: pip
+    version: {file: pyproject.toml, regex: ['(?mi)["'']?fastapi["'']?\s*(?:==|=\s*["'']\D?)\s*([\w.]+)']}
+    port: 8000
+  - id: fastapi-pipfile
+    language: python
+    framework: fastapi
+    kind: backend
+    priority: 99
+    manifest: Pipfile
+    contains_regex: '(?mi)^"?fastapi"?\s*='
+    package_manager: pip
+    port: 8000
+  - id: flask-pyproject
+    language: python
+    framework: flask
+    kind: backend
+    priority: 99
+    manifest: pyproject.toml
+    contains_regex: '(?mi)(^\s*"?flask"?\s*=|["'']flask\s*(\[[^\]]*\])?\s*([<>=!~;@,][^"'']*)?["''])'
+    package_manager: pip
+    version: {file: pyproject.toml, regex: ['(?mi)["'']?flask["'']?\s*(?:==|=\s*["'']\D?)\s*([\w.]+)']}
+    port: 5000
+  - id: flask-pipfile
+    language: python
+    framework: flask
+    kind: backend
+    priority: 99
+    manifest: Pipfile
+    contains_regex: '(?mi)^"?flask"?\s*='
+    package_manager: pip
+    port: 5000
   - id: python
     language: python
     framework: ""
