@@ -98,3 +98,17 @@ func pick(m map[string]string, keys ...string) map[string]string {
 	}
 	return out
 }
+
+// HU-EJE-06: Laravel does not use the configuration that the build cached without the variables of the sandbox; another
+// PHP application gets no variable that it does not know.
+func TestEJE06_LaravelReadsTheVariablesOfTheSandbox(t *testing.T) {
+	env := func(example string) map[string]string {
+		got, err := sandbox.GenerateEnv(sandbox.EnvInput{Example: sandbox.ParseDotenv([]byte(example)), Language: "php"},
+			rand.Reader)
+		require.NoError(t, err)
+		return got.Vars
+	}
+
+	assert.Equal(t, "/tmp/bunji-laravel-config.php", env("APP_KEY=\nDB_HOST=127.0.0.1\n")["APP_CONFIG_CACHE"])
+	assert.NotContains(t, env("DB_HOST=127.0.0.1\n"), "APP_CONFIG_CACHE")
+}

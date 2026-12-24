@@ -75,6 +75,9 @@ func GenerateEnv(in EnvInput, random io.Reader) (Env, error) {
 	simulatedVars(vars, in.Recipe)
 	// Laravel writes its errors to a file of the container; in the log of the container they explain a failure.
 	setIfPresent(vars, "stderr", "LOG_CHANNEL")
+	if in.Language == "php" && has(vars, "APP_KEY") {
+		vars["APP_CONFIG_CACHE"] = laravelConfigCache
+	}
 	if in.Port > 0 {
 		vars["PORT"] = strconv.Itoa(in.Port)
 	}
@@ -100,6 +103,11 @@ func GenerateEnv(in EnvInput, random io.Reader) (Env, error) {
 	}
 	return env, nil
 }
+
+// laravelConfigCache is where Laravel keeps its cached configuration in the sandbox. The build of Railpack caches it
+// before the variables of the sandbox exist, and an application that finds that cache reads none of them: it looks for
+// its database at 127.0.0.1. With another path it ignores that one and writes its own when it starts.
+const laravelConfigCache = "/tmp/bunji-laravel-config.php"
 
 // secrets gives a random value to the application keys and the empty secrets, and returns them.
 func (e *Env) secrets(random io.Reader) (map[string]string, error) {
