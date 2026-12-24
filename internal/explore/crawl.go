@@ -29,6 +29,9 @@ func (c *Crawler) Explore(ctx context.Context, in Input) (*Result, error) {
 			return nil, err
 		}
 	}
+	if err := r.exploreWithProvider(ctx); err != nil {
+		return nil, err
+	}
 	if err := r.phases(ctx); err != nil {
 		return nil, err
 	}
@@ -41,6 +44,11 @@ func (c *Crawler) Explore(ctx context.Context, in Input) (*Result, error) {
 		if err := r.phases(ctx); err != nil {
 			return nil, err
 		}
+	}
+	// The routes left for later get what remains of the limits.
+	r.later = nil
+	if err := r.phases(ctx); err != nil {
+		return nil, err
 	}
 	return r.result(), nil
 }
@@ -100,6 +108,10 @@ type run struct {
 	destroying   bool
 	// only are the normalized routes of a partial run; empty explores everything.
 	only map[string]bool
+	// later are the prefixes of the routes to visit after the rest (Input.Later).
+	later []string
+	// provider is the page where a visitor can sign in with a provider (provider_login.go).
+	provider string
 }
 
 // knownRoute is a route found by a link or declared by the analysis.
@@ -136,7 +148,7 @@ func newRun(c *Crawler, in Input, base *url.URL) *run {
 		r.rec.roles[role.Name] = model.RoleID(role.Name)
 		r.visited[role.Name] = map[string]bool{}
 	}
-	r.only = onlyRoutes(in.Only)
+	r.only, r.later = onlyRoutes(in.Only), in.Later
 	r.report.Partial = slices.Sorted(slices.Values(in.Only))
 	for _, p := range in.Only {
 		if !strings.Contains(p, "{") && !excluded(in.Exclude, p) {
@@ -199,8 +211,8 @@ func (r *run) exploreRole(ctx context.Context, role Role) error {
 	for len(queue) > 0 {
 		it := queue[0]
 		queue = queue[1:]
-		if r.skip(it.route) {
-			continue
+		if r.skip(it.route) || (r.isLater(it.route) && it.page == nil) {
+			continue // a route left for later is known now, and visited with the known ones
 		}
 		if reason := r.limit(); reason != "" {
 			r.stop(reason, role.Name, it.route)
@@ -244,7 +256,7 @@ func (r *run) visitKnown(ctx context.Context) error {
 func (r *run) visitPending(ctx context.Context, tab Tab, role string) (bool, error) {
 	visited := false
 	for _, route := range sortedKeys(r.known) {
-		if r.visited[role][route] || r.skip(route) {
+		if r.visited[role][route] || r.skip(route) || r.isLater(route) {
 			continue
 		}
 		if reason := r.limit(); reason != "" {
@@ -298,6 +310,13 @@ func onlyRoutes(routes []string) map[string]bool {
 // skip reports whether a partial run leaves route alone.
 func (r *run) skip(route string) bool {
 	return r.only != nil && !r.only[normalRoute(route)]
+}
+
+// isLater reports whether route waits until the rest of the system was explored.
+func (r *run) isLater(route string) bool {
+	return slices.ContainsFunc(r.later, func(prefix string) bool {
+		return route == prefix || strings.HasPrefix(route, strings.TrimSuffix(prefix, "/")+"/")
+	})
 }
 
 // normalRoute replaces every data segment of a route pattern, whatever its name, by "{}".

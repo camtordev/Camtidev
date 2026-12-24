@@ -6,5 +6,10 @@ routes:
   - {method: GET, path: '/login/oauth/authorize', forward: {to: oidc, path: /default/authorize, banner: "SIMULACIÓN: proveedor de inicio de sesión simulado, no es el servicio real"}}
   - {method: POST, path: '/login/oauth/access_token', forward: {to: oidc, path: /default/token, banner: "SIMULACIÓN: proveedor de inicio de sesión simulado, no es el servicio real"}}
   - {method: GET, path: '/user', forward: {to: oidc, path: /default/userinfo, banner: "SIMULACIÓN: proveedor de inicio de sesión simulado, no es el servicio real"}}
+  - method: GET
+    path: '/user/emails'
+    status: 200
+    headers: {Content-Type: application/json}
+    body: '[{"email":"usuario.prueba@example.test","primary":true,"verified":true,"visibility":"public"}]'
   - {method: GET, path: '/default/**', forward: {to: oidc, banner: "SIMULACIÓN: proveedor de inicio de sesión simulado, no es el servicio real"}}
   - {method: POST, path: '/default/**', forward: {to: oidc, banner: "SIMULACIÓN: proveedor de inicio de sesión simulado, no es el servicio real"}}

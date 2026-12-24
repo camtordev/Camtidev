@@ -1,0 +1,118 @@
+# How a running Express application lists its routes (HU-ANA-02). Express has no command for it, so the script loads the
+# application again in a second process that never listens, and reads the routes that it registers. "guards" are the
+# named middleware of a route, or of a router above it, that check the session or the role.
+introspections:
+  - frameworks: [express]
+    parser: json-routes
+    command:
+      - sh
+      - -c
+      - |
+        cat > /tmp/bunji_hook.cjs <<'JS'
+        const path = require('path');
+        const net = require('net');
+        const { createRequire } = require('module');
+        const GUARD = /auth|log(ged)?_?in|sign(ed)?_?in|admin|role|permission|protect|require|session.?check|verify|owner/i;
+        const OTHER = /guest|forward|not_?auth|un_?auth|if_?auth|redirect|passport|optional|initialize|expressInit|async|wrap|param|body|file/i;
+        const apps = [];
+        const express = createRequire(path.join(process.cwd(), 'bunji.js'))('express');
+        const mounts = new WeakMap();
+        // every layer that a use() adds remembers its path: Express 4 keeps only a regular expression
+        const router = typeof express.Router.use === 'function' ? express.Router : express.Router.prototype;
+        const use = router.use;
+        router.use = function (first) {
+          const before = (this.stack || []).length;
+          const out = use.apply(this, arguments);
+          const at = typeof first === 'string' ? [first] : Array.isArray(first) && first.every((p) => typeof p === 'string') ? first : ['/'];
+          (this.stack || []).slice(before).forEach((l) => mounts.set(l, at));
+          return out;
+        };
+        const init = express.application.init;
+        express.application.init = function () { apps.push(this); return init.apply(this, arguments); };
+        const appUse = express.application.use;
+        const children = new WeakMap();
+        const nested = new Set();
+        express.application.use = function () {
+          const args = Array.from(arguments).flat(9);
+          const at = typeof args[0] === 'string' ? args[0] : '/';
+          const subs = args.filter((a) => typeof a === 'function' && a.handle && a.set);
+          if (subs.length) children.set(this, (children.get(this) || []).concat(subs.map((s) => [at, s])));
+          subs.forEach((s) => nested.add(s));
+          return appUse.apply(this, arguments);
+        };
+        net.Server.prototype.listen = function () { return this; };
+
+        const join = (a, b) => (a + '/' + b).replace(/\/+/g, '/').replace(/(.)\/$/, '$1');
+        // passport.session() is the same function as passport.authenticate(): used for the whole application, or on the
+        // routes of a login, it protects nothing
+        const isPassport = (fn) => fn.name === 'authenticate' && /failureRedirect|failureFlash/.test(String(fn));
+        const isGuard = (fn, uri) => fn.name && GUARD.test(fn.name) && !OTHER.test(fn.name) &&
+          !(isPassport(fn) && (uri === undefined || /auth|log-?in|sign-?in|callback/i.test(uri)));
+        const under = (p, at) => at.some((a) => a === '/' || p === a || p.startsWith(a.replace(/\/$/, '') + '/'));
+        const stackOf = (r) => (r && r.stack) || [];
+        function walk(stack, prefix, above, out, seen) {
+          const local = [];
+          for (const layer of stack) {
+            const at = mounts.get(layer) || ['/'];
+            const held = (p) => above.concat(local.filter((g) => under(p, g.at)).map((g) => g.name));
+            if (layer.route) {
+              for (const p of [].concat(layer.route.path).filter((p) => typeof p === 'string')) {
+                const own = layer.route.stack.slice(0, -1).map((l) => l.handle)
+                  .filter((f) => isGuard(f, join(prefix, p))).map((f) => f.name);
+                const last = layer.route.stack[layer.route.stack.length - 1];
+                const methods = new Set(layer.route.stack.map((l) => (l.method || 'get').toUpperCase()));
+                for (const method of methods) {
+                  out.push({ method, uri: join(prefix, p) || '/', name: '', action: (last && last.name) || '',
+                    guards: Array.from(new Set(held(p).concat(own))) });
+                }
+              }
+            } else if (stackOf(layer.handle).length && !seen.has(layer.handle)) {
+              for (const a of at) walk(layer.handle.stack, join(prefix, a), held(a), out, new Set(seen).add(layer.handle));
+            } else if (layer.handle && isGuard(layer.handle)) {
+              local.push({ at, name: layer.handle.name });
+            }
+          }
+        }
+        function routesOf(app, prefix, out) {
+          walk(stackOf(Object.getOwnPropertyDescriptor(app, 'router') && !app._router ? app.router : app._router), prefix, [], out, new Set());
+          for (const [at, sub] of children.get(app) || []) routesOf(sub, join(prefix, at), out);
+        }
+        let last = -1, steady = 0, turns = 0;
+        const say = process.stdout.write.bind(process.stdout);
+        setInterval(() => {
+          const out = [];
+          try { apps.filter((a) => !nested.has(a)).forEach((a) => routesOf(a, '/', out)); } catch (e) { say(String(e) + '\n'); }
+          steady = out.length === last ? steady + 1 : 0;
+          last = out.length;
+          if ((out.length && steady >= 4) || ++turns > 40) {
+            say(out.length ? '\nBUNJI_ROUTES ' + JSON.stringify(out) + '\n' : '\nno Express routes\n', () => process.kill(process.pid, 'SIGKILL'));
+          }
+        }, 250);
+        JS
+        cat > /tmp/bunji_run.cjs <<'JS'
+        // starts the same program as the running server, with its flags, folder and environment, and the hook before it
+        const fs = require('fs');
+        const path = require('path');
+        const { spawnSync } = require('child_process');
+        const TOOL = /(^|\/)(npm|npx|yarn|pnpm|corepack|nodemon|concurrently|cross-env|turbo|nx)(-cli)?(\.c?js)?$/;
+        const found = [];
+        for (const pid of fs.readdirSync('/proc').filter((d) => /^\d+$/.test(d) && Number(d) !== process.pid)) {
+          try {
+            const argv = fs.readFileSync(`/proc/${pid}/cmdline`, 'utf8').split('\0').filter(Boolean);
+            if (!/^node(js)?$/.test(path.basename(argv[0]))) continue;
+            const cwd = fs.readlinkSync(`/proc/${pid}/cwd`);
+            const at = argv.findIndex((a, i) => i > 0 && !a.startsWith('-') && ['', '.js', '.cjs', '.mjs', '.ts', '/index.js'].some((e) => {
+              try { return fs.statSync(path.resolve(cwd, a) + e).isFile(); } catch { return false; } }));
+            if (at < 0 || TOOL.test(argv[at]) || argv.some((a) => a.includes('bunji_'))) continue;
+            const env = Object.fromEntries(fs.readFileSync(`/proc/${pid}/environ`, 'utf8').split('\0').filter(Boolean)
+              .map((v) => [v.slice(0, v.indexOf('=')), v.slice(v.indexOf('=') + 1)]));
+            found.push({ pid: Number(pid), argv, cwd, env });
+          } catch { /* the process went away or is not ours */ }
+        }
+        found.sort((a, b) => b.pid - a.pid);
+        if (!found.length) { console.log('no running node program'); process.exit(1); }
+        const { argv, cwd, env } = found[0];
+        const run = spawnSync(process.execPath, ['--require', '/tmp/bunji_hook.cjs', ...argv.slice(1)], { cwd, env, timeout: 20000, encoding: 'utf8', maxBuffer: 1 << 26 });
+        process.stdout.write((run.stdout || '') + (run.stderr || ''));
+        JS
+        node /tmp/bunji_run.cjs

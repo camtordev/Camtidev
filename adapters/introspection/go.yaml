@@ -1,0 +1,16 @@
+# How a running Gin application lists its routes (HU-ANA-02). In debug mode Gin prints each route when it registers it,
+# before it listens, so a second process of the same binary prints them all and ends when it finds the port taken.
+introspections:
+  - frameworks: [gin]
+    parser: gin-routes
+    command:
+      - sh
+      - -c
+      - |
+        for p in /proc/[0-9]*; do
+          exe=$(readlink "$p/exe" 2>/dev/null) || continue
+          grep -qa 'gin-gonic/gin' "$exe" 2>/dev/null || continue
+          cd "$(readlink "$p/cwd")" && GIN_MODE=debug timeout 10 "$exe" 2>&1 | head -c 1000000
+          exit 0
+        done
+        echo 'no running Gin program'

@@ -1,0 +1,56 @@
+# How the running Rails lists its routes (HU-ANA-02), without an adapter of its own because no grammar reads its code.
+# "guards" are the login and permission filters (before_action) that apply to the action of the route, the ones of the
+# parent controllers too. The conditions of a filter (only, except, if) are asked to a controller that never runs.
+introspections:
+  - frameworks: [rails]
+    parser: json-routes
+    command:
+      - sh
+      - -c
+      - |
+        cat > /tmp/bunji_routes.rb <<'RB'
+        require 'json'
+        guard = /auth|logged|log_in|login|sign(ed)?_in|admin|require|permission|correct|current_user|owner|role|access|allow/i
+        guest = /require_no_|no_auth|guest|redirect_if|logged_out|allow_param|authenticity|require_param|required_param/i
+        skip = %r{\A/(rails|assets|cable|packs|webpack)(/|\z)}
+
+        applies = lambda do |callback, controller|
+          holds = lambda do |cond|
+            if cond.respond_to?(:match?) && !cond.is_a?(Symbol) && !cond.is_a?(String)
+              cond.match?(controller)
+            elsif cond.is_a?(Proc)
+              cond.arity == 0 ? controller.instance_exec(&cond) : cond.call(controller)
+            end
+          rescue StandardError
+            nil # a condition on the request or on the data is not known here
+          end
+          Array(callback.instance_variable_get(:@if)).none? { |c| holds.call(c) == false } &&
+            Array(callback.instance_variable_get(:@unless)).none? { |c| holds.call(c) == true }
+        end
+
+        guards = lambda do |name, action|
+          klass = "#{name}_controller".camelize.constantize
+          controller = klass.new
+          controller.instance_variable_set(:@_action_name, action)
+          klass._process_action_callbacks.select do |c|
+            c.kind == :before && c.filter.is_a?(Symbol) && c.filter =~ guard && c.filter !~ guest && applies.call(c, controller)
+          end.map { |c| c.filter.to_s }.uniq
+        rescue StandardError, LoadError
+          []
+        end
+
+        routes = Rails.application.routes.routes.flat_map do |r|
+          controller, action = r.defaults[:controller], r.defaults[:action]
+          uri = r.path.spec.to_s.gsub(/\([^()]*\)/, '').gsub(/\([^()]*\)/, '')
+          next [] if controller.nil? || action.nil? || uri =~ skip || controller.start_with?('rails/')
+
+          verbs = r.verb.to_s.gsub(/[^A-Z|]/, '').split('|')
+          verbs = ['GET'] if verbs.empty?
+          verbs.map do |verb|
+            { method: verb, uri: uri, name: r.name.to_s, action: "#{controller}##{action}",
+              guards: guards.call(controller, action) }
+          end
+        end
+        puts "BUNJI_ROUTES #{JSON.generate(routes)}"
+        RB
+        if [ -x bin/rails ]; then bin/rails runner /tmp/bunji_routes.rb; else bundle exec rails runner /tmp/bunji_routes.rb; fi

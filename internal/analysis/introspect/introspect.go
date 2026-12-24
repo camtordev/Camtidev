@@ -78,7 +78,8 @@ type Route struct {
 type Parser func(output string) ([]Route, error)
 
 // parsers are the known parsers by name.
-var parsers = map[string]Parser{"laravel-routes": ParseLaravelRoutes, "json-routes": ParseJSONRoutes}
+var parsers = map[string]Parser{"laravel-routes": ParseLaravelRoutes, "json-routes": ParseJSONRoutes,
+	"gin-routes": ParseGinRoutes}
 
 // Introspector lists the routes of the running components.
 type Introspector struct {

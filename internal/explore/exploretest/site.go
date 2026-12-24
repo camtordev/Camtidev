@@ -38,6 +38,8 @@ type Click struct {
 	Page explore.Page
 	// Path, when set, navigates to that page of the site instead.
 	Path string
+	// SignIn opens the session of this role, such as a login provider that sends the browser back.
+	SignIn string
 	// Dialog makes the element ask with a JavaScript confirm() first: Click dismisses it and leaves
 	// the page as it is; Confirm accepts it and does the click (HU-EXP-04).
 	Dialog bool
@@ -150,6 +152,9 @@ func (t *tab) click(selector string, confirm bool) explore.Page {
 	}
 	if ok && c.Do != nil {
 		c.Do(s)
+	}
+	if ok && c.SignIn != "" {
+		t.role = c.SignIn
 	}
 	if ok && c.Path != "" {
 		p := t.at(s.serve(t.role, c.Path, nil))

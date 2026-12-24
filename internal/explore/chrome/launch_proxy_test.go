@@ -40,3 +40,19 @@ func TestEJE09_ProxyNeedsTheHostAddress(t *testing.T) {
 		explore.Target{Network: "p_sandbox", Entry: "p_edge", Proxy: "http://gateway:80"})
 	assert.ErrorIs(t, err, explore.ErrBrowser)
 }
+
+// CA-SIM-02.2: the browser opens the hosts of the simulated login providers at the address of the simulators, without
+// the proxy, and accepts only the certificates of their authority.
+func TestSIM02_BrowserOpensTheSimulatedProviders(t *testing.T) {
+	d := &dockerLog{}
+	l := chrome.ContainerLauncher{Commander: d, StartTimeout: 50 * time.Millisecond}
+
+	_, err := l.Launch(context.Background(), explore.Target{Network: "p_sandbox", Entry: "p_edge",
+		HostURL: "http://127.0.0.1:32768", Proxy: "http://gateway:80", AuthorityKey: "a2V5",
+		Hosts: map[string]string{"accounts.google.com": "10.77.1.2", "github.com": "10.77.1.2"}})
+
+	require.Error(t, err)
+	assert.Contains(t, d.cmds[0], "--add-host accounts.google.com:10.77.1.2 --add-host github.com:10.77.1.2")
+	assert.Contains(t, d.cmds[0], "192.168.0.0/16;accounts.google.com;github.com")
+	assert.Contains(t, d.cmds[0], "--ignore-certificate-errors-spki-list=a2V5")
+}

@@ -69,6 +69,29 @@ func TestSIM02_FixedGoogleURLsGoToTheOIDCSimulatorWithBanner(t *testing.T) {
 	}
 }
 
+// CA-SIM-02.2: an application may ask the provider for plain OAuth, without the openid scope (storybooks) or the
+// response type (GitHub needs none); the simulator, which only speaks OpenID Connect, answered 400.
+func TestSIM02_PlainOAuthRequestIsCompleted(t *testing.T) {
+	var scopes, types []string
+	oidc := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		scopes = append(scopes, r.URL.Query().Get("scope"))
+		types = append(types, r.URL.Query().Get("response_type"))
+	}))
+	defer oidc.Close()
+	m, _, _ := startWith(t, func(o *simulators.Options) { o.Components = map[string]string{"oidc": oidc.URL} })
+
+	call(t, m, "GET", "accounts.google.com", "/o/oauth2/v2/auth?scope=profile&response_type=code", "", "")
+	call(t, m, "GET", "github.com", "/login/oauth/authorize?scope=user:email", "", "")
+	call(t, m, "GET", "accounts.google.com", "/o/oauth2/v2/auth?scope=openid%20email&response_type=code", "", "")
+
+	if got := strings.Join(scopes, "|"); got != "openid profile|openid user:email|openid email" {
+		t.Fatalf("scopes %q", got)
+	}
+	if got := strings.Join(types, "|"); got != "code|code|code" {
+		t.Fatalf("response types %q", got)
+	}
+}
+
 func TestSIM02_ComponentDownIsAControlled502(t *testing.T) {
 	m, _, _ := start(t)
 	if code, _ := call(t, m, "GET", "github.com", "/login/oauth/authorize", "", ""); code != 502 {

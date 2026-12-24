@@ -69,8 +69,13 @@ introspections:
                     except ValueError:
                         continue
                     for d in held if isinstance(held, (list, tuple)) else [held]:
-                        if d is not getattr(f, '__wrapped__', None) and callable(d):
-                            names.append(getattr(d, '__name__', '') or '')
+                        if d is getattr(f, '__wrapped__', None) or not callable(d) or isinstance(d, type):
+                            continue
+                        names.append(getattr(d, '__name__', '') or '')
+                        # Django 1.x to 2.0 keep the decorator one closure deeper, in a helper of method_decorator
+                        if getattr(d, '__module__', '') == 'django.utils.decorators':
+                            names += [getattr(c.cell_contents, '__name__', '') or '' for c in d.__closure__ or ()
+                                      if callable(c.cell_contents) and not isinstance(c.cell_contents, type)]
                 out += [n for n in names if GUARD.search(n)]
                 f = getattr(f, '__wrapped__', None)
             return out

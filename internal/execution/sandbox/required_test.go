@@ -81,3 +81,16 @@ func TestEJE06_1_RequiredVarsOfAPrismaSchema(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, []sandbox.Var{{Key: "DATABASE_URL"}}, vars)
 }
+
+// CA-EJE-06.1: the credentials of a login provider that JavaScript reads are required, since passport stops without
+// them; other variables, and the ones with a default, are not.
+func TestEJE06_1_RequiredVarsOfAProviderInJavaScript(t *testing.T) {
+	dir := sourceTree(t, map[string]string{"config/passport.js": "new G({ clientID: process.env.GOOGLE_CLIENT_ID,\n" +
+		"  clientSecret: process.env.GOOGLE_CLIENT_SECRET })\n" +
+		"const x = process.env.GITHUB_CLIENT_ID || 'demo'\napp.listen(process.env.PORT)\n"})
+
+	vars, err := sandbox.RequiredVars(dir, ".")
+
+	require.NoError(t, err)
+	assert.Equal(t, []sandbox.Var{{Key: "GOOGLE_CLIENT_ID"}, {Key: "GOOGLE_CLIENT_SECRET"}}, vars)
+}

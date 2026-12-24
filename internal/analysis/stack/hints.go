@@ -56,7 +56,22 @@ var loginVar = regexp.MustCompile(`(?m)^(OIDC_[A-Z_]+|OAUTH_ISSUER|JWT_ISSUER_UR
 var storageVar = regexp.MustCompile(`(?m)^(AWS_BUCKET|S3_BUCKET|AWS_ENDPOINT|AWS_URL|AWS_ENDPOINT_URL(_S3)?|` +
 	`S3_ENDPOINT|MINIO_ENDPOINT)=`)
 
-func loginConfigured(s *scan) bool   { return envExampleHas(s, loginVar) }
+// loginLibrary matches the libraries that sign in with a provider of the simulators, in a manifest of the project.
+var loginLibrary = regexp.MustCompile(`passport-(google|github|azure|microsoft)|` +
+	`omniauth-(google|github|microsoft|azure)|laravel/socialite|spring-boot-starter-oauth2-client|` +
+	`"(openid-client|express-openid-connect)"`)
+
+// loginManifests are the manifests where loginLibrary is looked for.
+var loginManifests = []string{"package.json", "Gemfile", "composer.json", "pom.xml", "build.gradle", "build.gradle.kts"}
+
+// loginConfigured reports whether the project signs in with a provider: .env.example names its variables or a manifest
+// its library, since many projects document the variables only in their README (storybooks).
+func loginConfigured(s *scan) bool {
+	return envExampleHas(s, loginVar) || slices.ContainsFunc(s.files, func(rel string) bool {
+		return slices.Contains(loginManifests, path.Base(rel)) && loginLibrary.Match(s.read(rel))
+	})
+}
+
 func storageConfigured(s *scan) bool { return envExampleHas(s, storageVar) }
 
 // envExampleHas reports whether any .env.example of the project has a line that re matches.

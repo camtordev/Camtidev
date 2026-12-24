@@ -6,9 +6,11 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"maps"
 	"net"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 	"time"
 
@@ -42,12 +44,19 @@ const privateRanges = "10.0.0.0/8;172.16.0.0/12;192.168.0.0/16"
 // closedFlags are the network flags of a browser in a closed sandbox. With an entry point (D-18) everything goes
 // through it, the loopback included ("<-loopback>" drops the implicit bypass), so the browser opens the host
 // address of the system; the entry point opens no tunnel, so HTTPS to the Internet still fails. Without one, the
-// browser sends everything to a proxy that does not exist.
-func closedFlags(proxy string) []string {
-	if proxy == "" {
+// browser sends everything to a proxy that does not exist. The simulated login providers are reached directly, at the
+// address of the simulators, and only the certificates that their authority signs are accepted.
+func closedFlags(t Target) []string {
+	if t.Proxy == "" {
 		return closedBrowser
 	}
-	return []string{"--proxy-server=" + proxy, "--proxy-bypass-list=<-loopback>;" + privateRanges}
+	bypass := append([]string{"<-loopback>", privateRanges}, slices.Sorted(maps.Keys(t.Hosts))...)
+	flags := []string{"--proxy-server=" + t.Proxy, "--proxy-bypass-list=" + strings.Join(bypass, ";")}
+	if t.AuthorityKey != "" {
+		// Chrome only honors the list with a user data folder of its own.
+		flags = append(flags, "--ignore-certificate-errors-spki-list="+t.AuthorityKey, "--user-data-dir=/tmp/bunji")
+	}
+	return flags
 }
 
 // devtoolsPort is the DevTools port the image publishes.
@@ -182,9 +191,12 @@ func (l ContainerLauncher) start(ctx context.Context, docker func(context.Contex
 	network := t.Network
 	if t.Entry != "" {
 		network = t.Entry
-		flags = append(flags, closedFlags(t.Proxy)...)
+		flags = append(flags, closedFlags(t)...)
 	}
 	args := []string{"run", "-d", "--rm", "--name", name, "--network", network, "--shm-size", "512m"}
+	for _, h := range slices.Sorted(maps.Keys(t.Hosts)) {
+		args = append(args, "--add-host", h+":"+t.Hosts[h])
+	}
 	if t.Network != hostNetwork {
 		args = append(args, "-p", "127.0.0.1::"+devtoolsPort)
 	}

@@ -126,6 +126,11 @@ type Input struct {
 	// Exclude are the routes of exclude_paths: exact paths, path.Match patterns or a prefix ending
 	// in "*". They are never visited (CA-EXP-01.4).
 	Exclude []string
+	// Later are the prefixes of the routes to visit once the rest of the system was explored, such as the
+	// administration panel that Django adds: its many pages took the limit of states and left others unseen.
+	Later []string
+	// ProviderLogin says that the sandbox simulates the login providers, so signing in with one of them works.
+	ProviderLogin bool
 	// LoginPath is visited when the start page has no login form; empty means DefaultLoginPath.
 	LoginPath string
 	// Language is the language of the project (config.yml), for the messages of a page that does not declare its
@@ -197,6 +202,10 @@ type Target struct {
 	// system sees the same Host everywhere (D-18). A Django app whose ALLOWED_HOSTS lists 127.0.0.1 then answers,
 	// and an absolute URL the system builds goes through the entry point again.
 	Proxy string
+	// Hosts maps the hosts of the simulated login providers to the address of the simulators, for the browser to open
+	// their pages; AuthorityKey is the SHA-256 of the public key, in base64, of the authority that signs them.
+	Hosts        map[string]string
+	AuthorityKey string
 }
 
 // Session is a started browser with the address of the system it must use.

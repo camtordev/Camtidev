@@ -30,7 +30,14 @@ const (
 	// oidcConfig makes the server log anyone in without a form and return the known test user.
 	oidcConfig = `{"interactiveLogin":false,"tokenCallbacks":[{"issuerId":"default","requestMappings":[` +
 		`{"requestParam":"scope","match":"*","claims":{"sub":"usuario-prueba","email":"` + TestUserEmail + `",` +
-		`"email_verified":true,"name":"Usuario de Prueba"}}]}]}`
+		`"email_verified":true,"name":"Usuario de Prueba","given_name":"Usuario","family_name":"de Prueba",` +
+		// The names that the APIs of GitHub and Microsoft give to the same data.
+		`"id":"1001","login":"usuario-prueba","displayName":"Usuario de Prueba","mail":"` + TestUserEmail + `",` +
+		`"userPrincipalName":"` + TestUserEmail + `","avatar_url":"` + testUserPicture + `","picture":"` +
+		testUserPicture + `"}}]}]}`
+
+	// testUserPicture is an address of the provider without an image; the applications only need it to be there.
+	testUserPicture = "https://accounts.google.com/default/picture.png"
 )
 
 // OIDCSimulator returns the login provider simulator (navikt/mock-oauth2-server).

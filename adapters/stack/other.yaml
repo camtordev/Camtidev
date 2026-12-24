@@ -1,5 +1,24 @@
-# Manifests of languages without a framework rule: they are reported, as unknown, never guessed.
+# Manifests of languages without a framework rule: they are reported, as unknown, never guessed. Rails and Gin have one,
+# since they can list their own routes (adapters/introspection).
 rules:
+  - id: rails
+    language: ruby
+    framework: rails
+    kind: backend
+    priority: 70
+    manifest: Gemfile
+    contains_regex: '(?m)^\s*gem\s+["'']rails["'']'
+    package_manager: bundler
+    port: 3000
+  - id: gin
+    language: go
+    framework: gin
+    kind: backend
+    priority: 70
+    manifest: go.mod
+    contains: 'github.com/gin-gonic/gin '
+    package_manager: go
+    port: 8080
   - {id: ruby, language: ruby, framework: "", kind: backend, priority: 10, manifest: Gemfile, package_manager: bundler, port: 3000}
   - {id: go, language: go, framework: "", kind: backend, priority: 10, manifest: go.mod, package_manager: go, port: 8080}
   - {id: rust, language: rust, framework: "", kind: backend, priority: 10, manifest: Cargo.toml, package_manager: cargo, port: 8080}

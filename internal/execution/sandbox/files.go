@@ -84,6 +84,9 @@ func (s *Sandbox) renderGenerated(t Target, rc recipe.Recipe, envs map[string]En
 		envs[c.Name] = env
 		vars[c.Name] = env.Vars
 	}
+	if err := redirectMongo(rc, t.WorkDir, vars); err != nil {
+		return nil, err
+	}
 	if rc.Gateway != nil {
 		caddy, err := Caddyfile(*rc.Gateway, rc.Components)
 		if err != nil {

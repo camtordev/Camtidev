@@ -7,6 +7,8 @@ routes:
   - {method: GET, path: '/o/oauth2/auth', forward: {to: oidc, path: /default/authorize, banner: "SIMULACIÓN: proveedor de inicio de sesión simulado, no es el servicio real"}}
   - {method: GET, path: '/.well-known/openid-configuration', forward: {to: oidc, path: /default/.well-known/openid-configuration, banner: "SIMULACIÓN: proveedor de inicio de sesión simulado, no es el servicio real"}}
   - {method: POST, path: '/token', forward: {to: oidc, path: /default/token, banner: "SIMULACIÓN: proveedor de inicio de sesión simulado, no es el servicio real"}}
+  # passport-google-oauth20 asks for the token here
+  - {method: POST, path: '/oauth2/v4/token', forward: {to: oidc, path: /default/token, banner: "SIMULACIÓN: proveedor de inicio de sesión simulado, no es el servicio real"}}
   - {method: GET, path: '/oauth2/v3/certs', forward: {to: oidc, path: /default/jwks, banner: "SIMULACIÓN: proveedor de inicio de sesión simulado, no es el servicio real"}}
   - {method: GET, path: '/v1/userinfo', forward: {to: oidc, path: /default/userinfo, banner: "SIMULACIÓN: proveedor de inicio de sesión simulado, no es el servicio real"}}
   - {method: GET, path: '/oauth2/v3/userinfo', forward: {to: oidc, path: /default/userinfo, banner: "SIMULACIÓN: proveedor de inicio de sesión simulado, no es el servicio real"}}

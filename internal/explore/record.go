@@ -23,19 +23,21 @@ var destructiveName = regexp.MustCompile(`(?i)` + destructiveWords)
 type recorder struct {
 	base *url.URL
 	// data are the path segments known to be data (datasegments.go).
-	data        dataValues
-	roles       map[string]string // role name -> role ID
-	screens     map[string]*screenAcc
-	states      map[string]model.State
-	elements    map[string]model.Element
-	fields      map[string]model.Field
-	actions     map[string]model.Action
-	transitions map[string]model.Transition
-	edges       []edge
-	firstState  map[[2]string]string // role, route -> first state ID
-	claims      []model.Claim
-	screenshots map[string][]byte
-	network     map[string]NetworkRecord
+	data dataValues
+	// noCredentials are the roles without a user in config.yml.
+	noCredentials map[string]bool
+	roles         map[string]string // role name -> role ID
+	screens       map[string]*screenAcc
+	states        map[string]model.State
+	elements      map[string]model.Element
+	fields        map[string]model.Field
+	actions       map[string]model.Action
+	transitions   map[string]model.Transition
+	edges         []edge
+	firstState    map[[2]string]string // role, route -> first state ID
+	claims        []model.Claim
+	screenshots   map[string][]byte
+	network       map[string]NetworkRecord
 }
 
 // screenAcc gathers what the visits of every role said about one route.

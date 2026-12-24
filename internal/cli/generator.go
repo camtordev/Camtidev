@@ -29,6 +29,7 @@ import (
 	"github.com/camtordev/bunji/internal/regen"
 	"github.com/camtordev/bunji/internal/review"
 	"github.com/camtordev/bunji/internal/seed"
+	"github.com/camtordev/bunji/internal/simulators"
 	"github.com/camtordev/bunji/internal/telemetry"
 )
 
@@ -270,13 +271,23 @@ func (g *LocalGenerator) stages(req GenerateRequest, src ingest.Source, id inges
 			explore.NewStage(explore.StageOptions{Launcher: g.deps.Launcher, Language: req.Config.Language,
 				Exclude: req.Config.ExcludePaths, Limits: exploreLimits(req.Config.Explore),
 				Granularity: explore.Granularity(req.Config.Explore.Granularity), LLM: g.deps.LLM,
-				RouteFacts: routeFacts, Regen: true}),
+				RouteFacts: routeFacts, Regen: true, Authority: authorityOf(g.deps.Prepare)}),
 			modelStage{static: static, introspect: static, regen: true},
 			reviewStage{decisions: decisionsPath(req), lang: req.Config.Language, standalone: !req.KeepRunning,
 				regen: true},
 			brainStage{html: req.HTML, lang: req.Config.Language})
 	}
 	return stages, exec
+}
+
+// authorityOf is the certificate of the simulators when a stage of the run creates it.
+func authorityOf(stages []pipeline.Stage) pipeline.ArtifactRef {
+	for _, s := range stages {
+		if s.Name() == simulators.StageName {
+			return simulators.TrustArtifact()
+		}
+	}
+	return pipeline.ArtifactRef{}
 }
 
 // decisionsPath is the review.yml the dev edits: the one of the local repository, or the one of the copy

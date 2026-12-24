@@ -73,6 +73,22 @@ func DeclaredPaths(facts []Fact) []string { return declared(facts, false) }
 // "/product/{id}".
 func DeclaredPatterns(facts []Fact) []string { return declared(facts, true) }
 
+// FrameworkAdmin is the action that the introspection gives to the administration panel that a framework adds by itself
+// (django.contrib.admin): one route stands for all its pages.
+const FrameworkAdmin = "admin.index"
+
+// AdminPaths are the paths of the administration panels of the frameworks, sorted.
+func AdminPaths(facts []Fact) []string {
+	var out []string
+	for _, f := range facts {
+		if _, uri, ok := strings.Cut(f.Subject, " "); ok && f.Predicate == "route" && f.Value == FrameworkAdmin {
+			out = append(out, RoutePattern(uri))
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
 func declared(facts []Fact, withParams bool) []string {
 	seen := map[string]bool{}
 	var out []string

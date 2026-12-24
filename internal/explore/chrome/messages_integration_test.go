@@ -79,3 +79,24 @@ func TestFieldsOfPickersAndHiddenControls(t *testing.T) {
 	assert.Equal(t, map[string]bool{"since": false, "at": false, "when": false, "tint": false, "title": false,
 		"body": true, "photo": true}, hidden)
 }
+
+// CA-EXP-02 in a real browser: the viewer that Chrome puts around a JSON answer has controls of its own; they are not
+// fields of the system, and the text of the answer stays.
+func TestJSONAnswerHasNoControls(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = fmt.Fprint(w, `{"tags":["a"]}`)
+	}))
+	t.Cleanup(srv.Close)
+	l := launch(t, srv, chrome.Options{})
+	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+	defer cancel()
+	tab, err := l.Open(ctx)
+	require.NoError(t, err)
+
+	page, err := tab.Visit(ctx, l.BaseURL()+"/api/tags")
+
+	require.NoError(t, err)
+	assert.Empty(t, page.Elements)
+	assert.False(t, page.Blank)
+}

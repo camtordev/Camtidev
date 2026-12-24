@@ -70,6 +70,12 @@ func subnetOf(project string) (subnet, simulatorsIP, ipRange string) {
 	return "10.77." + third + ".0/24", "10.77." + third + ".2", "10.77." + third + ".128/25"
 }
 
+// SimulatorsAddress is the address of the simulators on the closed network of a project.
+func SimulatorsAddress(project string) string {
+	_, ip, _ := subnetOf(project)
+	return ip
+}
+
 func isolate(cf *composeFile, project, runID string, iso *Isolation) error {
 	entry, ok := cf.Services[recipe.GatewayName]
 	if !ok {

@@ -24,6 +24,9 @@ var (
 	decoupleImport = regexp.MustCompile(`^\s*(from|import)\s+decouple\b`)
 	// rubyFetch matches ENV.fetch("X"); a default follows as a second argument or as a block.
 	rubyFetch = regexp.MustCompile(`\bENV\.fetch\(\s*['"]([A-Z][A-Z0-9_]*)['"]\s*\)\s*(\{|do\b)?`)
+	// jsProvider matches process.env.GOOGLE_CLIENT_ID and the like. A missing credential of a login provider
+	// stops the application (passport throws); any other variable is only undefined, so it is not asked for.
+	jsProvider = regexp.MustCompile(`\bprocess\.env\.([A-Z][A-Z0-9_]*_CLIENT_(?:ID|SECRET))\b\s*(\|\||\?\?|=[^=])?`)
 	// prismaEnv matches env("X") in a Prisma schema, which takes no default.
 	prismaEnv = regexp.MustCompile(`\benv\(\s*"([A-Z][A-Z0-9_]*)"\s*\)()`)
 )
@@ -79,10 +82,10 @@ func (r *required) all() map[string]string {
 	return all
 }
 
-// read adds the variables of one file, when it is Python or Ruby code of the application or a Prisma schema.
+// read adds the variables of one file, when it is code of the application or a Prisma schema.
 func (r *required) read(p string, d fs.DirEntry) error {
 	ext := filepath.Ext(p)
-	code := slices.Contains([]string{".py", ".rb", ".prisma"}, ext)
+	code := slices.Contains([]string{".py", ".rb", ".prisma", ".js", ".cjs", ".mjs", ".ts"}, ext)
 	if !d.Type().IsRegular() || !code || strings.HasPrefix(d.Name(), "test") {
 		return nil
 	}
@@ -115,6 +118,9 @@ func (r *required) scan(ext, code string) {
 			continue
 		case ".prisma":
 			addUnset(r.unset, prismaEnv.FindAllStringSubmatch(line, -1))
+			continue
+		case ".js", ".cjs", ".mjs", ".ts":
+			addUnset(r.unset, jsProvider.FindAllStringSubmatch(line, -1))
 			continue
 		}
 		r.usesDecouple = r.usesDecouple || decoupleImport.MatchString(line)

@@ -48,7 +48,8 @@ func (brainStage) Name() string { return brainStageName }
 func (brainStage) Standalone() bool { return true }
 
 func (brainStage) Inputs() []pipeline.ArtifactRef {
-	return []pipeline.ArtifactRef{publishedArtifact(), explore.ReportArtifact(), ingest.IdentityArtifact()}
+	return []pipeline.ArtifactRef{publishedArtifact(), reviewReportArtifact(), modelArtifact(model.ManifestFileName),
+		explore.ReportArtifact(), ingest.IdentityArtifact()}
 }
 
 func (s brainStage) Outputs() []pipeline.ArtifactRef {
@@ -60,13 +61,9 @@ func (s brainStage) Outputs() []pipeline.ArtifactRef {
 
 // Run builds the brain and writes brain/brain.bto, and brain/brain.html when asked.
 func (s brainStage) Run(ctx context.Context, env pipeline.StageEnv) error {
-	store, err := model.NewStore()
+	m, err := brainModel(ctx, env)
 	if err != nil {
 		return err
-	}
-	m, err := store.Load(ctx, env.InputPath(publishedArtifact()))
-	if err != nil {
-		return fmt.Errorf("cli: brain: load published model: %w", err)
 	}
 	var id ingest.Identity
 	if err := readJSONFile(env.InputPath(ingest.IdentityArtifact()), &id); err != nil {

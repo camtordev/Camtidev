@@ -72,3 +72,33 @@ func TestBrainStageWritesThePageWhenAsked(t *testing.T) {
 	assert.Len(t, brainStage{}.Outputs(), 1)
 	assert.Len(t, brainStage{html: true}.Outputs(), 2)
 }
+
+// The brain knows the routes that only the code declares, marked as not explored; a screen that the dev hid, or that
+// failed, stays out whatever its method. An API has no pages, so all its endpoints are in.
+func TestBrainKnowsTheRoutesOfTheCode(t *testing.T) {
+	code := func(id, method, route string) model.Screen {
+		return model.Screen{ID: id, Method: method, Route: route, Visibility: model.VisibilityHidden,
+			Facts: []string{"fct_" + id}}
+	}
+	full := &model.Model{Screens: []model.Screen{code("reset", "GET", "/reset/{id}"), code("secret", "GET", "/secret"),
+		code("send", "POST", "/send"), code("drop", "POST", "/drop")},
+		Facts: []model.Fact{{ID: "fct_reset", Evidence: []string{"evd_1"}},
+			{ID: "fct_secret", Evidence: []string{"evd_2"}}},
+		Evidence: []model.Evidence{{ID: "evd_1"}, {ID: "evd_2"}}}
+	withheld := []string{"secret", "drop"}
+	routes := func(m *model.Model) []string {
+		var out []string
+		for _, s := range m.Screens {
+			out = append(out, s.Method+" "+s.Route)
+		}
+		return out
+	}
+
+	web := withCodeRoutes(&model.Model{Elements: []model.Element{{ID: "elm"}}}, full, withheld)
+	api := withCodeRoutes(&model.Model{}, full, withheld)
+
+	assert.Equal(t, []string{"GET /reset/{id}"}, routes(web))
+	assert.Equal(t, []model.Fact{full.Facts[0]}, web.Facts)
+	assert.Equal(t, []model.Evidence{{ID: "evd_1"}}, web.Evidence)
+	assert.Equal(t, []string{"GET /reset/{id}", "POST /send"}, routes(api))
+}

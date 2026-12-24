@@ -10,6 +10,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 )
 
@@ -121,7 +122,11 @@ func (s *Server) oauth(pg pages) http.Handler {
 		}
 		r2 := r.Clone(context.WithValue(r.Context(), oauthIDKey{}, id))
 		r2.URL.Path = target
-		r2.URL.RawQuery = s.publicRedirect(r.URL.Query()).Encode()
+		q := s.publicRedirect(r.URL.Query())
+		if strings.HasSuffix(target, "/authorize") {
+			q = openIDRequest(q)
+		}
+		r2.URL.RawQuery = q.Encode()
 		proxy.ServeHTTP(w, r2)
 	})
 }
@@ -157,6 +162,18 @@ func (s *Server) publicRedirect(q url.Values) url.Values {
 		ru.Path = base + ru.Path
 	}
 	q.Set("redirect_uri", ru.String())
+	return q
+}
+
+// openIDRequest completes the query of a login: the simulator only speaks OpenID Connect, while the application may ask
+// its provider for plain OAuth ("profile" to Google, "user:email" to GitHub, which needs no response_type).
+func openIDRequest(q url.Values) url.Values {
+	if scopes := strings.Fields(strings.ReplaceAll(q.Get("scope"), ",", " ")); !slices.Contains(scopes, "openid") {
+		q.Set("scope", strings.Join(append([]string{"openid"}, scopes...), " "))
+	}
+	if q.Get("response_type") == "" {
+		q.Set("response_type", "code")
+	}
 	return q
 }
 

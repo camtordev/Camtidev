@@ -8,13 +8,10 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
-	"strconv"
 
-	"github.com/camtordev/bunji/internal/analysis"
 	"github.com/camtordev/bunji/internal/dbclone"
 	"github.com/camtordev/bunji/internal/execution"
 	"github.com/camtordev/bunji/internal/execution/recipe"
-	"github.com/camtordev/bunji/internal/execution/sandbox"
 	"github.com/camtordev/bunji/internal/llm"
 	"github.com/camtordev/bunji/internal/model"
 	"github.com/camtordev/bunji/internal/pipeline"
@@ -85,6 +82,9 @@ type StageOptions struct {
 	RouteFacts []pipeline.ArtifactRef
 	// Regen reads regen/plan.json: a partial plan explores only the routes of the affected screens (HU-REG-02).
 	Regen bool
+	// Authority is the folder with the certificate of the authority of the simulators, when the run has them: the
+	// browser then opens the simulated login providers. The zero value means no simulators.
+	Authority pipeline.ArtifactRef
 }
 
 // Stage is the pipeline stage that explores the running system.
@@ -105,6 +105,9 @@ func (s *Stage) Inputs() []pipeline.ArtifactRef {
 	in := []pipeline.ArtifactRef{execution.SystemArtifact(), execution.RecipeArtifact(), usersArtifact()}
 	if s.opts.Regen {
 		in = append(in, regen.PlanArtifact())
+	}
+	if s.opts.Authority.Name != "" {
+		in = append(in, s.opts.Authority)
 	}
 	return append(in, s.opts.RouteFacts...)
 }
@@ -132,7 +135,7 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	if err != nil {
 		return err
 	}
-	declared, patterns, err := s.declared(env)
+	in, err := s.declared(env)
 	if err != nil {
 		return err
 	}
@@ -140,17 +143,20 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	if err != nil {
 		return err
 	}
-	session, err := s.opts.Launcher.Launch(ctx, TargetOf(sys, rc))
+	target := TargetOf(sys, rc)
+	if err := s.simulatedProviders(env, sys, rc, &target); err != nil {
+		return err
+	}
+	session, err := s.opts.Launcher.Launch(ctx, target)
 	if err != nil {
 		return err
 	}
 	deps := Deps{Browser: session, Clock: s.opts.Clock, Logger: env.Logger, LLM: s.opts.LLM,
 		Resetter: s.resetter(ctx, sys, rc, env.Logger)}
-	res, runErr := New(deps).Explore(ctx, Input{
-		AnalysisKey: env.Workspace.AnalysisKey(), BaseURL: session.BaseURL(), Roles: roles,
-		Exclude: s.opts.Exclude, Limits: s.opts.Limits, Granularity: s.opts.Granularity, Routes: declared,
-		Patterns: patterns,
-		Only:     only, Language: s.opts.Language})
+	in.AnalysisKey, in.BaseURL, in.Roles, in.Only = env.Workspace.AnalysisKey(), session.BaseURL(), roles, only
+	in.Exclude, in.Limits, in.Granularity = s.opts.Exclude, s.opts.Limits, s.opts.Granularity
+	in.Language, in.ProviderLogin = s.opts.Language, len(target.Hosts) > 0
+	res, runErr := New(deps).Explore(ctx, in)
 	closeErr := session.Close(ctx)
 	if runErr != nil {
 		return errors.Join(runErr, closeErr)
@@ -186,34 +192,6 @@ func (s *Stage) only(env pipeline.StageEnv) ([]string, error) {
 	}
 	env.Logger.Info("partial exploration", "routes", p.Routes, "previous", p.Previous)
 	return append([]string{}, p.Routes...), nil
-}
-
-// TargetOf returns where the browser finds the system: the host URL, the network of its
-// sandbox (the default one of its compose project unless it is isolated) and the web service by name with its
-// container port.
-func TargetOf(sys *execution.System, rc recipe.Recipe) Target {
-	port := 0
-	if rc.Compose != nil {
-		port = rc.Compose.Port
-	} else if rc.Gateway != nil && sys.Web == recipe.GatewayName {
-		port = rc.Gateway.Port
-	} else if c, ok := rc.Component(sys.Web); ok {
-		port = c.Port
-	}
-	network := sys.Network
-	if network == "" {
-		network = sys.Project + "_default"
-	}
-	t := Target{HostURL: sys.URL, Network: network}
-	if sys.Network != "" { // the closed network cannot publish the DevTools port of the browser
-		t.Entry = sys.Project + "_" + sandbox.NetworkEdge
-		// A closed sandbox always has its entry point, the gateway, on the entry network too (D-18).
-		t.Proxy = "http://" + recipe.GatewayName + ":" + strconv.Itoa(sandbox.GatewayPort)
-	}
-	if port > 0 {
-		t.InternalURL = "http://" + sys.Web + ":" + strconv.Itoa(port)
-	}
-	return t
 }
 
 // loadRoles reads users.json and keeps the first user of each role.
@@ -314,17 +292,4 @@ func (r snapshotReset) Reset(ctx context.Context) error {
 		return fmt.Errorf("explore: %w", err)
 	}
 	return nil
-}
-
-// declared reads the declared routes of the RouteFacts: the ones to visit and the ones with a parameter.
-func (s *Stage) declared(env pipeline.StageEnv) (routes, patterns []string, err error) {
-	var facts []analysis.Fact
-	for _, ref := range s.opts.RouteFacts {
-		got, err := analysis.ReadFacts(env.InputPath(ref))
-		if err != nil {
-			return nil, nil, err
-		}
-		facts = append(facts, got...)
-	}
-	return analysis.DeclaredPaths(facts), analysis.DeclaredPatterns(facts), nil
 }

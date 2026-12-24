@@ -129,7 +129,7 @@ func (r *recorder) input(key string, roleNames []string) model.Input {
 	m := model.Model{}
 	for _, name := range roleNames {
 		ref := name
-		if name == AnonymousRole {
+		if name == AnonymousRole || r.noCredentials[name] {
 			ref = ""
 		}
 		m.Roles = append(m.Roles, model.Role{ID: r.roles[name], Name: name, CredentialsRef: ref})

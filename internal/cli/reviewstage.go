@@ -80,7 +80,7 @@ func (s reviewStage) Inputs() []pipeline.ArtifactRef {
 
 func (s reviewStage) Outputs() []pipeline.ArtifactRef {
 	out := []pipeline.ArtifactRef{publishedArtifact(), pendingArtifact(),
-		{Stage: reviewStageName, Name: reviewReportName, FormatVersion: 1}}
+		reviewReportArtifact()}
 	if s.regen {
 		out = append(out, changesArtifact())
 	}
@@ -269,4 +269,9 @@ func copyFile(src, dst string) error {
 		return fmt.Errorf("cli: write evidence: %w", err)
 	}
 	return nil
+}
+
+// reviewReportArtifact is review/report.json, what the review hid and why.
+func reviewReportArtifact() pipeline.ArtifactRef {
+	return pipeline.ArtifactRef{Stage: reviewStageName, Name: reviewReportName, FormatVersion: 1}
 }

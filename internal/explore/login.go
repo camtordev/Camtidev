@@ -42,9 +42,7 @@ func (r *run) login(ctx context.Context, tab Tab, role Role) (*item, error) {
 	}
 	form, ok := findLoginForm(page.Elements)
 	if !ok {
-		rec.Error = errNoLoginForm.Error()
-		r.report.Logins = append(r.report.Logins, rec)
-		return nil, nil
+		return r.signInWithProvider(ctx, tab, role, page, rec)
 	}
 	r.loginPath = pathOf(page.URL)
 	loginRoute := r.data.pattern(pathOf(page.URL))
@@ -58,7 +56,8 @@ func (r *run) login(ctx context.Context, tab Tab, role Role) (*item, error) {
 
 // loginPage finds the login form when the start page has none: the configured login path, then the login link
 // of the start page (a public home page such as flasky's "Hello, Stranger!" links to /auth/login), then the
-// default login path.
+// default login path. Without any, it returns the first of those pages that signs in with a provider, or the
+// start page.
 func (r *run) loginPage(ctx context.Context, tab Tab, start Page) (Page, error) {
 	var tries []string
 	if r.in.LoginPath != "" {
@@ -68,7 +67,8 @@ func (r *run) loginPage(ctx context.Context, tab Tab, start Page) (Page, error) 
 		tries = append(tries, link)
 	}
 	tries = append(tries, r.base.String()+DefaultLoginPath)
-	page := start
+	page, provider := start, start
+	found := r.in.ProviderLogin && r.providerControl(start.Elements) >= 0
 	for _, u := range tries {
 		var err error
 		if page, err = r.open(ctx, tab, u); err != nil {
@@ -77,8 +77,11 @@ func (r *run) loginPage(ctx context.Context, tab Tab, start Page) (Page, error) 
 		if page.hasPassword() {
 			return page, nil
 		}
+		if !found && r.in.ProviderLogin && r.providerControl(page.Elements) >= 0 {
+			provider, found = page, true
+		}
 	}
-	return page, nil
+	return provider, nil
 }
 
 // loginWords name a link to the login page, in its text or its address.

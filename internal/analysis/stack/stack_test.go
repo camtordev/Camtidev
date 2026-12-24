@@ -234,3 +234,28 @@ func TestANA01_MetadataOnlyPackageJSONIsNoComponent(t *testing.T) {
 	}
 	assert.ElementsMatch(t, []string{".", "tools/server"}, paths, "a package.json with an entry point still counts")
 }
+
+// HU-ANA-01, HU-ANA-02: Rails and Gin are known, so that their routes are asked to them; another Ruby or Go project
+// stays unknown.
+func TestANA01_RailsAndGin(t *testing.T) {
+	for want, files := range map[string]map[string]string{
+		"rails":                   {"Gemfile": "source 'https://rubygems.org'\ngem 'rails', '6.1.4'\n"},
+		"gin":                     {"go.mod": "module x\nrequire (\n\tgithub.com/gin-gonic/gin v1.10.0\n)\n"},
+		analysis.FrameworkUnknown: {"Gemfile": "gem 'railties-lite'\ngem 'sinatra'\n"},
+	} {
+		rep := detect(t, project(t, files))
+		require.Len(t, rep.Components, 1)
+		assert.Equal(t, want, rep.Components[0].Framework)
+	}
+}
+
+// CA-SIM-02.1: a library that signs in with a provider is enough to simulate it, since many projects name the
+// variables only in their README (storybooks).
+func TestSIM02_LoginLibraryAsksForTheProvider(t *testing.T) {
+	with := detect(t, project(t, map[string]string{"package.json": `{"dependencies":{"express":"4",` +
+		`"passport-google-oauth20":"2"}}`}))
+	assert.True(t, with.Login)
+	without := detect(t, project(t, map[string]string{"package.json": `{"dependencies":{"express":"4",` +
+		`"passport-local":"1"}}`}))
+	assert.False(t, without.Login)
+}

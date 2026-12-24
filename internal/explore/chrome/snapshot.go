@@ -56,20 +56,14 @@ func snapshot(ctx context.Context, p *explore.Page) error {
 	p.Coarse = coarseFingerprint(nodes)
 	p.Dialog = hasDialog(nodes)
 	p.Blank = blank(nodes)
-	for _, n := range nodes {
-		if !interactiveRoles[n.role] || n.backend == 0 {
-			continue
-		}
-		e, ok, err := describe(ctx, n)
-		if err != nil {
+	html, err := chromedp.Run(ctx, chromedp.Evaluate[bool](isHTMLScript))
+	if err != nil {
+		return fmt.Errorf("chrome: content type: %w", err)
+	}
+	if html {
+		if err := elements(ctx, nodes, p); err != nil {
 			return err
 		}
-		if ok {
-			p.Elements = append(p.Elements, e)
-		}
-	}
-	if err := hiddenControls(ctx, p); err != nil {
-		return err
 	}
 	if p.Title, err = chromedp.Run(ctx, chromedp.Title()); err != nil {
 		return fmt.Errorf("chrome: title: %w", err)
@@ -87,6 +81,23 @@ func snapshot(ctx context.Context, p *explore.Page) error {
 		return fmt.Errorf("chrome: screenshot: %w", err)
 	}
 	return nil
+}
+
+// elements describes the interactive nodes of the page and its hidden controls.
+func elements(ctx context.Context, nodes []axNode, p *explore.Page) error {
+	for _, n := range nodes {
+		if !interactiveRoles[n.role] || n.backend == 0 {
+			continue
+		}
+		e, ok, err := describe(ctx, n)
+		if err != nil {
+			return err
+		}
+		if ok {
+			p.Elements = append(p.Elements, e)
+		}
+	}
+	return hiddenControls(ctx, p)
 }
 
 func axNodes(raw []*accessibility.Node) []axNode {

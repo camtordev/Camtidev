@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/http/httputil"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -89,6 +90,9 @@ func (p *Proxy) forward(w http.ResponseWriter, r *http.Request, f *catalog.Forwa
 			out := pr.Out
 			out.URL.Scheme, out.URL.Host, out.URL.Path, out.URL.RawPath = target.Scheme, target.Host, path, ""
 			out.Host = r.Host
+			if strings.HasSuffix(path, "/authorize") {
+				out.URL.RawQuery = openIDRequest(r.URL.Query()).Encode()
+			}
 			out.Body = io.NopCloser(bytes.NewReader(body))
 			out.ContentLength = int64(len(body))
 			if f.Banner != "" {
@@ -101,6 +105,18 @@ func (p *Proxy) forward(w http.ResponseWriter, r *http.Request, f *catalog.Forwa
 		},
 	}
 	rp.ServeHTTP(w, r)
+}
+
+// openIDRequest completes the query of a login: the simulator only speaks OpenID Connect, while an application may ask
+// a real provider for plain OAuth ("profile" to Google, "user:email" to GitHub, which needs no response_type).
+func openIDRequest(q url.Values) url.Values {
+	if scopes := strings.Fields(strings.ReplaceAll(q.Get("scope"), ",", " ")); !slices.Contains(scopes, "openid") {
+		q.Set("scope", strings.Join(append([]string{"openid"}, scopes...), " "))
+	}
+	if q.Get("response_type") == "" {
+		q.Set("response_type", "code")
+	}
+	return q
 }
 
 func bucketOf(host string) string {

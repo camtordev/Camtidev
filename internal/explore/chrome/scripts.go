@@ -162,3 +162,7 @@ const hiddenControlsScript = `(() => {
       !['hidden', 'submit', 'button', 'reset', 'image'].includes(el.type))
     .slice(0, 100).map((el) => describe.call(el));
 })()`
+
+// isHTMLScript tells a page of the system from the viewer that Chrome puts around JSON or plain text, whose controls
+// ("Pretty-print") are not of the system.
+const isHTMLScript = `/html/.test(document.contentType)`
