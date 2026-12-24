@@ -89,19 +89,30 @@ func GenerateEnv(in EnvInput, random io.Reader) (Env, error) {
 		databaseVars(vars, db, in.Language)
 	}
 	mongoVars(vars, in.Recipe)
-	for _, k := range slices.Sorted(maps.Keys(vars)) {
-		if vars[k] == "" {
-			env.Missing = append(env.Missing, k)
-			if unset[k] {
-				delete(vars, k)
-				continue
-			}
+	env.finish(in.Required, unset, fresh)
+	return env, nil
+}
+
+// finish lists what was generated and what is still missing. A variable of required without a value is not set, and
+// is only missing when the code cannot do without it.
+func (e *Env) finish(required []Var, unset map[string]bool, fresh map[string]string) {
+	optional := map[string]bool{}
+	for _, v := range required {
+		optional[v.Key] = v.Optional && unset[v.Key]
+	}
+	for _, k := range slices.Sorted(maps.Keys(e.Vars)) {
+		v := e.Vars[k]
+		if v == "" && !optional[k] {
+			e.Missing = append(e.Missing, k)
 		}
-		if v, ok := fresh[k]; ok && vars[k] == v {
-			env.Generated = append(env.Generated, k)
+		if v == "" && unset[k] {
+			delete(e.Vars, k)
+			continue
+		}
+		if made, ok := fresh[k]; ok && v == made {
+			e.Generated = append(e.Generated, k)
 		}
 	}
-	return env, nil
 }
 
 // laravelConfigCache is where Laravel keeps its cached configuration in the sandbox. The build of Railpack caches it
@@ -123,12 +134,24 @@ func (e *Env) secrets(random io.Reader) (map[string]string, error) {
 		}
 		if k == "APP_KEY" {
 			e.Vars[k] = "base64:" + base64.StdEncoding.EncodeToString(buf)
-		} else {
+		} else if isAppKey {
 			e.Vars[k] = hex.EncodeToString(buf)
+		} else {
+			e.Vars[k] = digits(buf)
 		}
 		fresh[k] = e.Vars[k]
 	}
 	return fresh, nil
+}
+
+// digits writes each byte as two decimal digits. The secret of an external service is a number for some applications,
+// which read it as int(API_KEY), and a hexadecimal text for others: this is both.
+func digits(random []byte) string {
+	var b strings.Builder
+	for _, x := range random {
+		fmt.Fprintf(&b, "%02d", x%100)
+	}
+	return b.String()
 }
 
 func databaseVars(vars map[string]string, db recipe.Service, language string) {

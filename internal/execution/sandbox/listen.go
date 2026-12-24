@@ -49,7 +49,8 @@ func (w *portWatch) check(ctx context.Context) error {
 		if c.Port == 0 {
 			continue
 		}
-		out, err := w.exec(ctx, c.Name, "sh", "-c", "cat /proc/net/tcp /proc/net/tcp6 2>/dev/null")
+		// A machine without IPv6 has no tcp6, which must not hide the ports of tcp.
+		out, err := w.exec(ctx, c.Name, "sh", "-c", "cat /proc/net/tcp /proc/net/tcp6 2>/dev/null; true")
 		if err != nil {
 			continue // not running yet, or without a shell
 		}

@@ -379,3 +379,13 @@ porque ahí un contenedor que termina es un fallo que la cascada debe ver.
 
 **Dos ejecuciones a la vez (HU-EJE-09, 2026-12-24):** al empezar, `bunji generate` borraba los sandbox de cualquier otra en marcha. Cada proceso
 anota ahora los suyos (`sandbox.Leases`) y la limpieza respeta los de un proceso vivo.
+
+## Sondeo de 20 proyectos nuevos (2026-12-24)
+
+Con el binario de ese día arrancaban 6 de 20 y mostraban su página 4. Causas corregidas en este paso:
+
+- **HU-EJE-06:** `API_KEY=<API_KEY>` es un hueco, no un valor. Los secretos inventados para servicios externos son solo dígitos, así valen como número y
+  como hexadecimal. `DATABASE_URL` se pone también si el código la lee sin valor por defecto y ningún archivo de ejemplo la nombra.
+- **HU-EJE-02:** la vigilancia de puertos funcionaba solo en máquinas con IPv6.
+- **HU-DAT-01:** la redirección de MongoDB fallaba en Node anterior a 16.9.
+- **HU-DAT-03:** un texto cortado a mitad de una letra hacía fallar todos los datos sintéticos en PostgreSQL.

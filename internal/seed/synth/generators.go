@@ -5,6 +5,7 @@ import (
 	"regexp"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/brianvoe/gofakeit/v7"
 )
@@ -102,8 +103,8 @@ func (g *gen) value(name string, c Column) any {
 		return c.Enum[g.f.IntN(len(c.Enum))]
 	}
 	v := g.byName(name, c)
-	if s, ok := v.(string); ok && c.Len > 0 && len(s) > c.Len {
-		return s[:c.Len]
+	if s, ok := v.(string); ok && c.Len > 0 {
+		return shorten(s, c.Len)
 	}
 	if f, ok := v.(float64); ok && c.Min != nil && f < *c.Min {
 		return *c.Min + f
@@ -112,6 +113,17 @@ func (g *gen) value(name string, c Column) any {
 		return int(*c.Min) + i
 	}
 	return v
+}
+
+// shorten cuts s to limit bytes, which fits a limit in characters too, never in the middle of a letter.
+func shorten(s string, limit int) string {
+	if len(s) <= limit {
+		return s
+	}
+	for limit > 0 && !utf8.RuneStart(s[limit]) {
+		limit--
+	}
+	return s[:limit]
 }
 
 type valueFunc func(g *gen, c Column) any

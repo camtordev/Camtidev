@@ -21,7 +21,7 @@ function wrap(driver) {
   const changed = {};
   for (const name of NAMES) if (typeof driver[name] === 'function') changed[name] = redirected(driver[name]);
   if (!Object.keys(changed).length) return driver;
-  const own = (key) => typeof key === 'string' && Object.hasOwn(changed, key);
+  const own = (key) => typeof key === 'string' && Object.prototype.hasOwnProperty.call(changed, key);
   return new Proxy(driver, {
     get: (d, key) => (own(key) ? changed[key] : Reflect.get(d, key)),
     // versions before 4 export a connect function

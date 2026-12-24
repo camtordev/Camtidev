@@ -11,14 +11,19 @@ import (
 type Var struct {
 	Key   string
 	Value string
+	// Optional is set on a variable that the code reads and can do without: with no value it is not reported.
+	Optional bool
 }
 
 var dotenvLine = regexp.MustCompile(`^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$`)
 
 var interpolation = regexp.MustCompile(`\$\{([A-Za-z_][A-Za-z0-9_]*)\}`)
 
+// placeholder is a value that only says what goes there, such as <API_KEY>.
+var placeholder = regexp.MustCompile(`^<[^<>]*>$`)
+
 // ParseDotenv reads a .env.example file: KEY=VALUE lines, optional quotes, comments and ${VAR}
-// references to earlier variables. Commented-out variables are ignored.
+// references to earlier variables. Commented-out variables are ignored, and a value such as <API_KEY> is none.
 func ParseDotenv(data []byte) []Var {
 	var vars []Var
 	seen := map[string]string{}
@@ -33,6 +38,9 @@ func ParseDotenv(data []byte) []Var {
 			value = interpolation.ReplaceAllStringFunc(value, func(ref string) string {
 				return seen[interpolation.FindStringSubmatch(ref)[1]]
 			})
+		}
+		if placeholder.MatchString(value) {
+			value = ""
 		}
 		seen[m[1]] = value
 		vars = append(vars, Var{Key: m[1], Value: value})

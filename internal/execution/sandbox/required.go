@@ -14,6 +14,8 @@ import (
 // maxConfigFile bounds the source files read for required variables; a settings file is far smaller.
 const maxConfigFile = 1 << 20
 
+const databaseURLName = "DATABASE_URL"
+
 // Reads of a variable that stop the application when it is not set.
 var (
 	// pyEnviron matches os.environ['X']; an assignment to it is left out by the caller.
@@ -27,6 +29,11 @@ var (
 	// jsProvider matches process.env.GOOGLE_CLIENT_ID and the like. A missing credential of a login provider
 	// stops the application (passport throws); any other variable is only undefined, so it is not asked for.
 	jsProvider = regexp.MustCompile(`\bprocess\.env\.([A-Z][A-Z0-9_]*_CLIENT_(?:ID|SECRET))\b\s*(\|\||\?\?|=[^=])?`)
+	// urlRead matches a read of DATABASE_URL, by its name or through django-environ and dj-database-url. The last group
+	// is its default, which stays: the hooks of the sandbox send that address where it belongs.
+	urlRead = regexp.MustCompile(`(?:(?:getenv|environ\.get|\benv)\(\s*['"]DATABASE_URL['"]\s*\)|` +
+		`\bprocess\.env\.DATABASE_URL\b|\benv\.db\(\s*\)|\bdj_database_url\.config\()` +
+		`(\s*or\b|\s*\|\||\s*\?\?|\s*=[^=]|[^)]*\bdefault\s*=)?`)
 	// prismaEnv matches env("X") in a Prisma schema, which takes no default.
 	prismaEnv = regexp.MustCompile(`\benv\(\s*"([A-Z][A-Z0-9_]*)"\s*\)()`)
 )
@@ -60,6 +67,9 @@ func RequiredVars(src, dir string) ([]Var, error) {
 	for k, v := range all {
 		vars = append(vars, Var{Key: k, Value: v})
 	}
+	if _, ok := all[databaseURLName]; found.readsURL && !ok {
+		vars = append(vars, Var{Key: databaseURLName, Optional: true})
+	}
 	slices.SortFunc(vars, func(a, b Var) int { return strings.Compare(a.Key, b.Key) })
 	return vars, nil
 }
@@ -70,6 +80,8 @@ func RequiredVars(src, dir string) ([]Var, error) {
 type required struct {
 	unset, decouple map[string]string
 	usesDecouple    bool
+	// readsURL is set when the code reads the address of its database from DATABASE_URL.
+	readsURL bool
 }
 
 // all returns the variables with their values.
@@ -112,6 +124,7 @@ func (r *required) scan(ext, code string) {
 		if trimmed := strings.TrimSpace(line); strings.HasPrefix(trimmed, "#") || strings.HasPrefix(trimmed, "//") {
 			continue
 		}
+		r.readsURL = r.readsURL || readsURL(line)
 		switch ext {
 		case ".rb":
 			addUnset(r.unset, rubyFetch.FindAllStringSubmatch(line, -1))
@@ -132,6 +145,12 @@ func (r *required) scan(ext, code string) {
 			}
 		}
 	}
+}
+
+// readsURL reports whether a line reads DATABASE_URL without a default.
+func readsURL(line string) bool {
+	m := urlRead.FindStringSubmatch(line)
+	return m != nil && m[1] == ""
 }
 
 // addUnset adds the matches whose second group is empty: neither an assignment nor a read with a default.
