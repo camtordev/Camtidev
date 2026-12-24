@@ -192,7 +192,7 @@ type description struct {
 	Max       string `json:"max"`
 	MinLength int    `json:"minLength"`
 	Pattern   string `json:"pattern"`
-	// Options are the texts of the options of a select.
+	// Options are the texts of the options of a select, or of the controls of a radio or checkbox group.
 	Options []string `json:"options"`
 }
 

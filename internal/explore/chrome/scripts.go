@@ -70,6 +70,17 @@ const describeScript = `function () {
       if (near) message = near.textContent.trim().replace(/\s+/g, ' ');
     }
   }
+  // The controls of a group: the radio buttons, or the checkboxes, that share a name in the same form. One alone is no
+  // group. The text of each is the one the user reads: its label or, without one, the text that follows it.
+  const labelOf = (n) => Array.from(n.labels || []).map((l) => l.textContent).join(' ') ||
+    (n.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean).map((id) => document.getElementById(id))
+      .filter(Boolean).map((l) => l.textContent).join(' ') || n.getAttribute('aria-label') ||
+    (n.nextSibling && n.nextSibling.nodeType === Node.TEXT_NODE ? n.nextSibling.textContent : '');
+  const group = tag === 'input' && ['radio', 'checkbox'].includes(el.type) && name
+    ? Array.from(document.querySelectorAll('input[type=' + el.type + ']'))
+      .filter((n) => n.getAttribute('name') === name && n.form === el.form) : [];
+  const choices = tag === 'select' ? Array.from(el.options) : group.length > 1 ? group : [];
+  const choiceText = tag === 'select' ? (o) => o.textContent : labelOf;
   return {
     message: message, validation: (control && el.validity && !el.validity.valid) ? el.validationMessage : '',
     min: control ? (el.getAttribute('min') || '') : '', max: control ? (el.getAttribute('max') || '') : '',
@@ -80,8 +91,8 @@ const describeScript = `function () {
     field: field, form: form ? path(form) : '', label: labels.replace(/\s+/g, ' '),
     required: !!el.required, maxLength: el.maxLength > 0 ? el.maxLength : 0, selector: selector, popup: popup,
     // A long list is data of the system (every customer), not something to say about the field.
-    options: tag === 'select' && el.options.length <= 30 ? Array.from(el.options).filter((o) => o.value && !o.disabled)
-      .map((o) => o.textContent.trim().replace(/\s+/g, ' ').slice(0, 80)).filter(Boolean) : [],
+    options: choices.length <= 30 ? choices.filter((o) => o.value && !o.disabled)
+      .map((o) => choiceText(o).trim().replace(/\s+/g, ' ').slice(0, 80)).filter(Boolean) : [],
   };
 }`
 

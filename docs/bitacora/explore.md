@@ -319,3 +319,9 @@ por nombre ni por dirección pública. Pruebas U `TestEJE09_TargetOfJoinsTheNetw
 - **Página que se bloquea (HU-EXP-05):** se detienen sus scripts; si vuelve a bloquearse, se termina su proceso. Queda como
   `timeout`, no se abre otra vez y la exploración sigue. Tres distintas seguidas se toman como fallo del navegador.
 - **Campos repetidos en filas (HU-EXP-07):** el esquema que se pedía al modelo era inválido y el formulario no se rellenaba.
+
+## Huecos de la exploración (2026-12-24)
+
+- **Opciones de grupos (HU-EXP-02):** los botones de radio, y las casillas, que comparten nombre en un formulario dan al campo
+  `options` con la etiqueta visible de cada uno, en el orden de la página y con el mismo tope de 30 de un `select`. Sin
+  etiqueta se toma el texto que sigue al control. Una casilla sola no es un grupo.
