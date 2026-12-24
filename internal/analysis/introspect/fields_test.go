@@ -43,7 +43,7 @@ func TestANA02_1_FormsOfTheFramework(t *testing.T) {
 
 	var m model.Model
 	_, _ = analysis.ToModel(res.Facts, &m)
-	assert.Len(t, analysis.FieldClaims(res.Facts, &m), 3, "the type and two rules")
+	assert.Len(t, analysis.FieldClaims(res.Facts, &m, nil), 3, "the type and two rules")
 }
 
 // Fields that cannot be read do not lose the routes.

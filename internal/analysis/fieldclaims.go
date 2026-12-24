@@ -12,9 +12,15 @@ const rulePrefix = "rule:"
 
 // FieldClaims joins the rules that the code declares to the fields that the exploration saw, as claims on those fields;
 // before, they were lost. A page gets the form that the code links to its route or, without a link, the only one that
-// its fields match. A page that only the code declares gets the fields of its form too, for who asks about it.
-func FieldClaims(facts []Fact, entities *model.Model) []model.Claim {
+// its fields match. A page that only the code declares gets the fields of its form too, for who asks about it. seen are
+// the claims of the exploration, which say the type of each input.
+func FieldClaims(facts []Fact, entities *model.Model, seen []model.Claim) []model.Claim {
 	c := newCatalog(facts)
+	for _, s := range seen {
+		if s.Predicate == "type" {
+			c.types[s.Subject] = s.Value
+		}
+	}
 	if len(c.forms) == 0 {
 		return nil
 	}
@@ -55,7 +61,7 @@ func (c *catalog) claimsOf(route string, fields []model.Field) []model.Claim {
 			forms = append(slices.Clone(linked), c.entityOf(object)...)
 		}
 		for _, form := range forms {
-			claims = append(claims, ruleClaims(f.ID, form.facts[name])...)
+			claims = append(claims, c.ruleClaims(f.ID, form.facts[name])...)
 		}
 	}
 	return claims
@@ -89,23 +95,43 @@ func (c *catalog) declareFields(s model.Screen, entities *model.Model) []model.C
 					claims = append(claims, claimOn(id, f))
 				}
 			}
-			claims = append(claims, ruleClaims(id, form.facts[name])...)
+			claims = append(claims, c.ruleClaims(id, form.facts[name])...)
 		}
 	}
 	return claims
 }
 
 // ruleClaims turns the rules among facts into claims on a field. A custom rule without a value says nothing.
-func ruleClaims(field string, facts []Fact) []model.Claim {
+func (c *catalog) ruleClaims(field string, facts []Fact) []model.Claim {
 	var out []model.Claim
 	for _, f := range facts {
 		kind, ok := strings.CutPrefix(f.Predicate, rulePrefix)
 		if !ok || (kind == string(model.RuleCustom) && f.Value == "") {
 			continue
 		}
+		if isText(c.types[field]) && f.Origin == model.OriginStatic {
+			f.Predicate = rulePrefix + string(ofText(model.RuleKind(kind)))
+		}
 		out = append(out, claimOn(field, f))
 	}
 	return out
+}
+
+// isText reports whether an input of that type takes a text; an unknown type does not count.
+func isText(inputType string) bool {
+	return slices.Contains([]string{"text", "email", "password", "textarea", "search", "tel", "url"}, inputType)
+}
+
+// ofText is the kind of a rule on a text: Laravel writes max:255 for a length and for a number, and the static rules do
+// not always know which one it is.
+func ofText(kind model.RuleKind) model.RuleKind {
+	switch kind {
+	case model.RuleMax:
+		return model.RuleMaxLength
+	case model.RuleMin:
+		return model.RuleMinLength
+	}
+	return kind
 }
 
 func claimOn(subject string, f Fact) model.Claim {

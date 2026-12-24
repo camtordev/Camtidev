@@ -142,7 +142,7 @@ func (s modelStage) input(env pipeline.StageEnv) (model.Input, error) {
 			"claims", len(claims), "skipped", skipped)
 	}
 	// The forms of the code are joined once every route has its screen.
-	rules := analysis.FieldClaims(all, &in.Entities)
+	rules := analysis.FieldClaims(all, &in.Entities, in.Claims)
 	in.Claims = append(in.Claims, rules...)
 	env.Logger.Info("rules of the code joined to the fields", "claims", len(rules))
 	return in, nil

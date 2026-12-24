@@ -59,7 +59,7 @@ func TestFieldClaims_LinkedForms(t *testing.T) {
 		fact("field:UpdateUser.first_name", "rule:required", ""),
 	}
 
-	claims := analysis.FieldClaims(facts, &m)
+	claims := analysis.FieldClaims(facts, &m, nil)
 
 	assert.Equal(t, []string{"/login#email rule:maxLength=64", "/users/create#first_name rule:maxLength=50",
 		"/users/{id}/edit#first_name rule:required="}, joined(m, claims))
@@ -80,7 +80,7 @@ func TestFieldClaims_FormsByTheirFields(t *testing.T) {
 	page(&m, "/write", "title", "body")
 	page(&m, "/news", "email")
 
-	claims := analysis.FieldClaims(facts, &m)
+	claims := analysis.FieldClaims(facts, &m, nil)
 
 	assert.Equal(t, []string{"/in#email rule:email=", "/in#password rule:required=", "/up#email rule:unique=",
 		"/up#password rule:minLength=8", "/up#name rule:required="}, joined(m, claims))
@@ -97,7 +97,7 @@ func TestFieldClaims_DataModels(t *testing.T) {
 	page(&m, "/write", "title", "body")
 	page(&m, "/search", "title", "q")
 
-	claims := analysis.FieldClaims(facts, &m)
+	claims := analysis.FieldClaims(facts, &m, nil)
 
 	assert.Equal(t, []string{"/posts/new#blog_post[title] rule:maxLength=50", "/write#title rule:maxLength=50",
 		"/write#body rule:required="}, joined(m, claims))
@@ -118,9 +118,26 @@ func TestFieldClaims_PagesThatNobodyOpened(t *testing.T) {
 	var m model.Model
 	_, _ = analysis.ToModel(facts, &m)
 
-	claims := analysis.FieldClaims(facts, &m)
+	claims := analysis.FieldClaims(facts, &m, nil)
 
 	assert.Len(t, m.Fields, 1)
 	assert.Equal(t, []string{"/reset/{id}#password type=password", "/reset/{id}#password rule:required="},
+		joined(m, claims))
+}
+
+// The static max of Laravel is a length on a text input and a value on a number.
+func TestFieldClaims_LimitsByTheTypeOfTheInput(t *testing.T) {
+	limit := func(name string) analysis.Fact {
+		return analysis.Fact{Subject: "field:StoreUser." + name, Predicate: "rule:max", Value: "50",
+			Origin: model.OriginStatic}
+	}
+	var m model.Model
+	page(&m, "/users/create", "name", "age")
+	seen := []model.Claim{{Subject: m.Fields[0].ID, Predicate: "type", Value: "text"},
+		{Subject: m.Fields[1].ID, Predicate: "type", Value: "number"}}
+
+	claims := analysis.FieldClaims([]analysis.Fact{limit("name"), limit("age")}, &m, seen)
+
+	assert.Equal(t, []string{"/users/create#name rule:maxLength=50", "/users/create#age rule:max=50"},
 		joined(m, claims))
 }

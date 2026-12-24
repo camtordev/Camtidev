@@ -127,6 +127,9 @@ func (x *entityIndex) applyField(f *Field, g group, value string) error {
 // group to it: the losing facts stay as evidence (CA-MOD-03.1).
 func (x *entityIndex) applyRule(f *Field, kind RuleKind, g group, value string) {
 	params := splitList(value)
+	if (kind == RuleCustom || kind == RulePattern) && value != "" {
+		params = []string{value} // "accept:jpg,png" and "a{2,}" are one value with a comma
+	}
 	id := RuleID(f.ID, kind, params)
 	i, ok := x.rules[id]
 	if !ok {
