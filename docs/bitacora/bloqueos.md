@@ -166,3 +166,15 @@ hizo mientras tanto.
 - **Análisis:** ejecutadas una por una, las cinco primeras pasan. No es un fallo del producto.
 - **Opciones:** (1) que cada parte abra una sesión nueva y que T-AGE-03.1 espere también `unique` (recomendada); (2) dejarla en rojo.
 - **Mientras tanto:** no se tocó.
+
+## BL-013 — Un error de JavaScript repetido en todas las páginas oculta la aplicación entera
+
+- **Abierto:** 2026-12-24. **Historias afectadas:** HU-EXP-05 (CA-EXP-05.1) y HU-REV-01 (CA-REV-01.2).
+- **Descripción:** `urlhub` lanza en cada página el mismo error, `First argument must be a String, HTMLElement…`, de un script de su plantilla
+  común. Las páginas funcionan. Cada una queda «con errores» y la revisión las oculta: de 90 estados se publican 7.
+- **Análisis:** el producto cumple la especificación, pero el resultado no es útil, como en BL-007. Un error que sale igual en casi todas las
+  páginas es de la plantilla y no distingue una pantalla rota de una sana.
+- **Opciones:** (1) si el mismo error de JavaScript sale en la mayoría de las páginas visitadas, se informa una vez como fallo de la aplicación
+  y no marca cada pantalla (recomendada); (2) dejarlo así, y que el dev muestre las pantallas a mano en `review.yml`; (3) mostrar con
+  advertencia toda pantalla cuyo único problema sea un error de JavaScript.
+- **Mientras tanto:** sin cambios. El cerebro sí incluye esas páginas, sus campos y sus reglas.

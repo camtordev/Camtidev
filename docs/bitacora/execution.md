@@ -332,3 +332,5 @@ porque ahí un contenedor que termina es un fallo que la cascada debe ver.
 - **Migración rota en Laravel (HU-DAT-01):** la imagen migra al arrancar y se detenía. Ahora arranca una vez sin migrar y la etapa de datos
   dice cuál falla.
 - **Trazas en el registro de un fallo (CA-EJE-06.3):** quedan sus 3 primeras líneas; las demás tapaban la causa.
+- **PHP sin `composer.lock` (HU-EJE-02):** se añaden las extensiones que Composer pide, una vuelta tras otra, sin gastar reparaciones. Si
+  `composer.json` usa parches o paquetes en carpetas, Composer ve el proyecto completo.
