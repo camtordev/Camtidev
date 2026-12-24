@@ -66,6 +66,8 @@ type Signal struct {
 	Regex    string     `yaml:"regex"`
 	// Config says that the file chooses the database, as an address does; a driver only allows it.
 	Config bool `yaml:"config"`
+	// Code says that the signal is in the Python code of the project (see pythonDatabases); it has no file.
+	Code bool `yaml:"code"`
 }
 
 type databaseRule struct {

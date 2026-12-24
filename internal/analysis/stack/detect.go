@@ -95,10 +95,10 @@ func (d *Detector) DetectStack(ctx context.Context, dir string) (analysis.StackR
 	if err := s.walk(ctx); err != nil {
 		return analysis.StackReport{}, err
 	}
-	rep := analysis.StackReport{
-		Components: d.components(s), Databases: d.databaseEngines(s), Containers: containers(s),
+	rep := analysis.StackReport{Components: d.components(s), Containers: containers(s),
 		ServiceHints: []analysis.ServiceHint{}, Unknown: []analysis.Unknown{},
 	}
+	rep.Databases = d.databaseEngines(s, rep.Components)
 	rep.Mail = mailConfigured(s)
 	rep.Login = loginConfigured(s)
 	rep.Storage = storageConfigured(s)

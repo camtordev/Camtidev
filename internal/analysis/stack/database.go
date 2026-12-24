@@ -9,8 +9,9 @@ import (
 )
 
 // databaseEngines applies the database signals to every file; the evidence of an engine is the first file, in
-// path order, that shows it. A project with the drivers of two SQL engines uses the one of its configuration.
-func (d *Detector) databaseEngines(s *scan) []analysis.Database {
+// path order, that shows it. A project with the drivers of two SQL engines uses the one of its configuration. The code
+// of a Python project decides only what its other files leave open.
+func (d *Detector) databaseEngines(s *scan, components []analysis.Component) []analysis.Database {
 	var out []analysis.Database
 	configured := map[string]bool{}
 	for _, engine := range d.rules.databases {
@@ -22,6 +23,9 @@ func (d *Detector) databaseEngines(s *scan) []analysis.Database {
 		if _, ok := engine.evidence(s, true); ok && engine.engine != mongoDB {
 			configured[engine.engine] = true
 		}
+	}
+	if len(configured) == 0 && slices.ContainsFunc(components, isPython) {
+		out = d.withPythonDatabases(s, out)
 	}
 	if len(configured) > 0 {
 		out = slices.DeleteFunc(out, func(db analysis.Database) bool {
