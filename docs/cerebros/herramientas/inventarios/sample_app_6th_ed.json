@@ -1,0 +1,72 @@
+{
+ "project": "sample_app_6th_ed",
+ "framework": "rails",
+ "ui": "server-rendered",
+ "pages": [
+  {"route": "/", "auth": "public", "source": "config/routes.rb:2 static_pages#home (feed + micropost form when logged in)"},
+  {"route": "/help", "auth": "public", "source": "config/routes.rb:3"},
+  {"route": "/about", "auth": "public", "source": "config/routes.rb:4"},
+  {"route": "/contact", "auth": "public", "source": "config/routes.rb:5"},
+  {"route": "/signup", "auth": "public", "source": "config/routes.rb:6 users#new"},
+  {"route": "/login", "auth": "public", "source": "config/routes.rb:7 sessions#new"},
+  {"route": "/users", "auth": "login", "source": "config/routes.rb:10 users#index; app/controllers/users_controller.rb:2"},
+  {"route": "/users/new", "auth": "public", "source": "config/routes.rb:10 users#new"},
+  {"route": "/users/{id}", "auth": "public", "source": "config/routes.rb:10 users#show"},
+  {"route": "/users/{id}/edit", "auth": "login", "source": "config/routes.rb:10 users#edit; users_controller.rb:2,4 (correct_user only, else redirect root)"},
+  {"route": "/users/{id}/following", "auth": "login", "source": "config/routes.rb:12; users_controller.rb:2"},
+  {"route": "/users/{id}/followers", "auth": "login", "source": "config/routes.rb:12; users_controller.rb:2"},
+  {"route": "/password_resets/new", "auth": "public", "source": "config/routes.rb:16"},
+  {"route": "/password_resets/{id}/edit", "auth": "public", "source": "config/routes.rb:16 (needs valid reset token in {id} and ?email=, else redirect root; password_resets_controller.rb:2-4)"},
+  {"route": "/microposts", "auth": "public", "source": "config/routes.rb:19 -> static_pages#home"}
+ ],
+ "forms": [
+  {"route": "/signup", "source": "app/views/users/new.html.erb:6 form_with(model: @user) POST /users; app/models/user.rb:14-20", "fields": [
+   {"name": "user[name]", "type": "text", "required": true, "rules": ["maxLength(50)"]},
+   {"name": "user[email]", "type": "email", "required": true, "rules": ["maxLength(255)", "email", "pattern(\\A[\\w+\\-.]+@[a-z\\d\\-.]+\\.[a-z]+\\z)", "unique"]},
+   {"name": "user[password]", "type": "password", "required": true, "rules": ["minLength(6)", "maxLength(72)"]},
+   {"name": "user[password_confirmation]", "type": "password", "required": true, "rules": ["equalTo(user[password])"]}
+  ]},
+  {"route": "/users/new", "source": "app/views/users/new.html.erb:6 (same form as /signup)", "fields": [
+   {"name": "user[name]", "type": "text", "required": true, "rules": ["maxLength(50)"]},
+   {"name": "user[email]", "type": "email", "required": true, "rules": ["maxLength(255)", "email", "pattern(\\A[\\w+\\-.]+@[a-z\\d\\-.]+\\.[a-z]+\\z)", "unique"]},
+   {"name": "user[password]", "type": "password", "required": true, "rules": ["minLength(6)", "maxLength(72)"]},
+   {"name": "user[password_confirmation]", "type": "password", "required": true, "rules": ["equalTo(user[password])"]}
+  ]},
+  {"route": "/login", "source": "app/views/sessions/new.html.erb:6 form_with(url: login_path, scope: :session)", "fields": [
+   {"name": "session[email]", "type": "email", "required": true, "rules": []},
+   {"name": "session[password]", "type": "password", "required": true, "rules": []},
+   {"name": "session[remember_me]", "type": "checkbox", "required": false, "rules": []}
+  ]},
+  {"route": "/users/{id}/edit", "source": "app/views/users/edit.html.erb:6 PATCH /users/{id}; app/models/user.rb:14-20", "fields": [
+   {"name": "user[name]", "type": "text", "required": true, "rules": ["maxLength(50)"]},
+   {"name": "user[email]", "type": "email", "required": true, "rules": ["maxLength(255)", "email", "pattern(\\A[\\w+\\-.]+@[a-z\\d\\-.]+\\.[a-z]+\\z)", "unique"]},
+   {"name": "user[password]", "type": "password", "required": false, "rules": ["minLength(6)", "maxLength(72)"]},
+   {"name": "user[password_confirmation]", "type": "password", "required": false, "rules": ["equalTo(user[password])"]}
+  ]},
+  {"route": "/password_resets/new", "source": "app/views/password_resets/new.html.erb:6 scope :password_reset POST /password_resets", "fields": [
+   {"name": "password_reset[email]", "type": "email", "required": true, "rules": []}
+  ]},
+  {"route": "/password_resets/{id}/edit", "source": "app/views/password_resets/edit.html.erb:6 PATCH /password_resets/{id}; password_resets_controller.rb:26", "fields": [
+   {"name": "email", "type": "hidden", "required": true, "rules": []},
+   {"name": "user[password]", "type": "password", "required": true, "rules": ["minLength(6)", "maxLength(72)"]},
+   {"name": "user[password_confirmation]", "type": "password", "required": true, "rules": ["equalTo(user[password])"]}
+  ]},
+  {"route": "/", "source": "app/views/shared/_micropost_form.html.erb:1 (logged in only) POST /microposts; app/models/micropost.rb:3-10", "fields": [
+   {"name": "micropost[content]", "type": "textarea", "required": true, "rules": ["maxLength(140)"]},
+   {"name": "micropost[image]", "type": "file", "required": false, "rules": ["accept(image/jpeg,image/gif,image/png)", "maxSize(5MB)"]}
+  ]},
+  {"route": "/users/{id}", "source": "app/views/users/_follow.html.erb:1 (logged in, other user) POST /relationships (remote)", "fields": [
+   {"name": "followed_id", "type": "hidden", "required": true, "rules": []}
+  ]}
+ ],
+ "roles": ["user", "admin"],
+ "test_user": {
+  "role": "user",
+  "login": "email",
+  "password": "Demo-pass-2026",
+  "login_path": "/login",
+  "seed_command": "bin/rails runner \"u=User.find_or_initialize_by(email: 'demo@example.com'); u.name='Demo User'; u.password='Demo-pass-2026'; u.password_confirmation='Demo-pass-2026'; u.activated=true; u.activated_at=Time.zone.now; u.save!; puts 'seed-ok'\""
+ },
+ "build_notes": "Ruby 2.7.5 (.ruby-version, Gemfile:4), Bundler 2.2.31, rails 6.1.4.6, sqlite3 1.4.2 (dev/test only), pg 1.2.3 + aws-sdk-s3 in production group (bundle config without production avoids libpq). Run with RAILS_ENV=development: config/database.yml development = sqlite db/development.sqlite3; run bin/rails db:migrate (or db:setup; db/seeds.rb uses faker and creates admin example@railstutorial.org/foobar + 99 users + microposts). Host check: development.rb calls config.hosts.clear -> any Host allowed. Assets: sprockets (sass-rails 6, bootstrap-sass 3.4.1) + webpacker 5.4.0 with javascript_pack_tag in layout and compile: true in development -> needs Node + yarn install (webpack 4; on Node >=17 set NODE_OPTIONS=--openssl-legacy-provider) or precompiled packs. image_processing/mini_magick need ImageMagick for micropost image variants. Mailer: development uses default SMTP with raise_delivery_errors=false (signup/password-reset mails silently fail). Production needs postgres (SAMPLE_APP_DATABASE_PASSWORD), SECRET_KEY_BASE/RAILS_MASTER_KEY (no master.key committed), S3 env (AWS_*), force_ssl.",
+ "notes": "Login by email; users must have activated=true to log in (sessions_controller.rb:9) -> seed sets activated. Signup creates inactive user and sends activation mail (redirects to root). Admin (users.admin boolean) only gains a 'delete' link on /users (DELETE /users/{id}); no admin-only pages. /users/{id}/edit redirects to root unless current user. GET /microposts maps to home (used after failed micropost post). Skipped: POST /login, DELETE /logout, /account_activations/{id}/edit (redirect-only), POST/DELETE microposts and relationships, PATCH/DELETE users. Unfollow form on /users/{id} is a DELETE remote form with no fields. Follow form is AJAX (local: false) rendering relationships/create.js.erb. Rails field names are user[...]/session[...]/micropost[...] as rendered by form_with."
+}

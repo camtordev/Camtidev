@@ -1,0 +1,286 @@
+{
+ "project": "node-express-mongoose-demo",
+ "framework": "express",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "config/routes.js:88"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "config/routes.js:32"
+  },
+  {
+   "route": "/signup",
+   "auth": "public",
+   "source": "config/routes.js:33"
+  },
+  {
+   "route": "/users/{userId}",
+   "auth": "public",
+   "source": "config/routes.js:44"
+  },
+  {
+   "route": "/articles",
+   "auth": "public",
+   "source": "config/routes.js:79"
+  },
+  {
+   "route": "/articles/new",
+   "auth": "login",
+   "source": "config/routes.js:80"
+  },
+  {
+   "route": "/articles/{id}",
+   "auth": "public",
+   "source": "config/routes.js:82"
+  },
+  {
+   "route": "/articles/{id}/edit",
+   "auth": "login",
+   "source": "config/routes.js:83",
+   "note": "also article owner only (config/middlewares/authorization.js:31)"
+  },
+  {
+   "route": "/tags/{tag}",
+   "auth": "public",
+   "source": "config/routes.js:101"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/login",
+   "action": "POST /users/session",
+   "source": "app/views/users/login.pug:4",
+   "fields": [
+    {
+     "name": "_csrf",
+     "type": "hidden",
+     "required": true,
+     "rules": [
+      "csurf token (config/express.js:133)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "required",
+      "email",
+      "must exist (config/passport/local.js:27)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "required",
+      "bcrypt match"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/signup",
+   "action": "POST /users",
+   "source": "app/views/users/signup.pug:4",
+   "fields": [
+    {
+     "name": "_csrf",
+     "type": "hidden",
+     "required": true,
+     "rules": [
+      "csurf token (config/express.js:133)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "required",
+      "email",
+      "not blank (app/models/user.js:56)",
+      "unique (app/models/user.js:61)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "required",
+      "not blank (app/models/user.js:78)"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "required",
+      "not blank (app/models/user.js:51)"
+     ]
+    },
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "no HTML required attr; server: not blank (app/models/user.js:73)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/articles/new",
+   "action": "POST /articles (multipart)",
+   "source": "app/views/articles/form.pug:12",
+   "fields": [
+    {
+     "name": "_csrf",
+     "type": "hidden",
+     "required": true,
+     "rules": [
+      "csurf token (config/express.js:133)"
+     ]
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(400) (app/models/article.js:27)",
+      "required (app/models/article.js:49)",
+      "trim"
+     ]
+    },
+    {
+     "name": "image",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "multer single('image') (config/express.js:96); upload code commented out, ignored"
+     ]
+    },
+    {
+     "name": "body",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "maxLength(1000) (app/models/article.js:28)",
+      "required (app/models/article.js:50)",
+      "trim"
+     ]
+    },
+    {
+     "name": "tags",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "comma-separated, max 10 tags (app/models/article.js:18)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/articles/{id}/edit",
+   "action": "PUT /articles/{id} (POST + _method)",
+   "source": "app/views/articles/form.pug:12",
+   "fields": [
+    {
+     "name": "_csrf",
+     "type": "hidden",
+     "required": true,
+     "rules": [
+      "csurf token (config/express.js:133)"
+     ]
+    },
+    {
+     "name": "_method",
+     "type": "hidden",
+     "required": true,
+     "rules": [
+      "value PUT"
+     ]
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(400) (app/models/article.js:27)",
+      "required (app/models/article.js:49)",
+      "trim"
+     ]
+    },
+    {
+     "name": "image",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "multer single('image') (config/express.js:96); upload code commented out, ignored"
+     ]
+    },
+    {
+     "name": "body",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "maxLength(1000) (app/models/article.js:28)",
+      "required (app/models/article.js:50)",
+      "trim"
+     ]
+    },
+    {
+     "name": "tags",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "comma-separated, max 10 tags (app/models/article.js:18)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/articles/{id}",
+   "action": "POST /articles/{id}/comments (requires login)",
+   "source": "app/views/comments/form.pug:1",
+   "fields": [
+    {
+     "name": "_csrf",
+     "type": "hidden",
+     "required": true,
+     "rules": [
+      "csurf token (config/express.js:133)"
+     ]
+    },
+    {
+     "name": "body",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(1000) (app/models/article.js:32)"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "user"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "demo@example.com",
+  "password": "Demo-pass-2026",
+  "login_path": "/login",
+  "seed_command": "node -e 'require(\"dotenv\").config();const m=require(\"mongoose\");require(\"./app/models/user\");const U=m.model(\"User\");(async()=>{await m.connect(process.env.MONGODB_URL||\"mongodb://localhost/noobjs_dev\",{useNewUrlParser:true,useUnifiedTopology:true});let u=await U.findOne({email:\"demo@example.com\"});if(!u)u=new U({name:\"Demo User\",email:\"demo@example.com\",username:\"demo\",provider:\"local\"});u.password=\"Demo-pass-2026\";await u.save();console.log(\"seed-ok\");await m.disconnect()})().catch(e=>{console.error(e);process.exit(1)})'"
+ },
+ "build_notes": "package.json engines node 24.7.0 (root Dockerfile node:24.7.0-slim with build-essential/python); docker/node/Dockerfile uses node:16-alpine. bcrypt 5.0.1 is native (needs build tools or prebuilt; Node 16 safest for mongoose 5.13 + bcrypt 5.0.1). Env: MONGODB_URL (config/env/development.js:10, default mongodb://localhost/noobjs_dev; production has no default), NODE_ENV must be development (default) or test: any other value triggers forced https redirect (config/middlewares/require-https.js) and production config. GITHUB_CLIENTID/GITHUB_SECRET, GOOGLE_CLIENTID/GOOGLE_SECRET, TWITTER_CLIENTID/TWITTER_SECRET, LINKEDIN_CLIENTID/LINKEDIN_SECRET must be set (dummy ok) or OAuth strategy constructors throw at startup (config/passport.js). Session secret is pkg name, sessions stored in Mongo via connect-mongo. npm start uses nodemon (devDependency); `node server.js` works. DB: MongoDB.",
+ "notes": "Login also offers OAuth links (/auth/github, /auth/twitter, /auth/google, /auth/linkedin) - external. Delete article and delete comment forms are button-only (_csrf + _method=DELETE), not listed. GET /articles/{id}/comments is mapped to comments.create (config/routes.js:93) - odd, redirect only. Comment creation calls Postmark notifier (external email, app/mailer/index.js). view-helpers may serve *.mobile.pug variants to mobile user agents. Error pages 404/422/500 not listed. Users lack roles; edit/delete restricted to owner."
+}

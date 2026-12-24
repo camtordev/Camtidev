@@ -1,0 +1,335 @@
+{
+ "project": "bluelog",
+ "framework": "flask",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "bluelog/blueprints/blog.py:20"
+  },
+  {
+   "route": "/about",
+   "auth": "public",
+   "source": "bluelog/blueprints/blog.py:29"
+  },
+  {
+   "route": "/category/{id}",
+   "auth": "public",
+   "source": "bluelog/blueprints/blog.py:34"
+  },
+  {
+   "route": "/post/{id}",
+   "auth": "public",
+   "source": "bluelog/blueprints/blog.py:44"
+  },
+  {
+   "route": "/auth/login",
+   "auth": "public",
+   "source": "bluelog/blueprints/auth.py:18"
+  },
+  {
+   "route": "/admin/settings",
+   "auth": "login",
+   "source": "bluelog/blueprints/admin.py:22"
+  },
+  {
+   "route": "/admin/post/manage",
+   "auth": "login",
+   "source": "bluelog/blueprints/admin.py:41"
+  },
+  {
+   "route": "/admin/post/new",
+   "auth": "login",
+   "source": "bluelog/blueprints/admin.py:51"
+  },
+  {
+   "route": "/admin/post/{id}/edit",
+   "auth": "login",
+   "source": "bluelog/blueprints/admin.py:70"
+  },
+  {
+   "route": "/admin/comment/manage",
+   "auth": "login",
+   "source": "bluelog/blueprints/admin.py:112"
+  },
+  {
+   "route": "/admin/category/manage",
+   "auth": "login",
+   "source": "bluelog/blueprints/admin.py:150"
+  },
+  {
+   "route": "/admin/category/new",
+   "auth": "login",
+   "source": "bluelog/blueprints/admin.py:156"
+  },
+  {
+   "route": "/admin/category/{id}/edit",
+   "auth": "login",
+   "source": "bluelog/blueprints/admin.py:170"
+  },
+  {
+   "route": "/admin/link/manage",
+   "auth": "login",
+   "source": "bluelog/blueprints/admin.py:200"
+  },
+  {
+   "route": "/admin/link/new",
+   "auth": "login",
+   "source": "bluelog/blueprints/admin.py:206"
+  },
+  {
+   "route": "/admin/link/{id}/edit",
+   "auth": "login",
+   "source": "bluelog/blueprints/admin.py:221"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/auth/login",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(20)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(128)"
+     ]
+    },
+    {
+     "name": "remember",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/settings",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(30)"
+     ]
+    },
+    {
+     "name": "blog_title",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(60)"
+     ]
+    },
+    {
+     "name": "blog_sub_title",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "about",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/post/new",
+   "fields": [
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(60)"
+     ]
+    },
+    {
+     "name": "category",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "body",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/post/{id}/edit",
+   "fields": [
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(60)"
+     ]
+    },
+    {
+     "name": "category",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "body",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/category/new",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(30)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/category/{id}/edit",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(30)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/link/new",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(30)"
+     ]
+    },
+    {
+     "name": "url",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "url",
+      "minLength(1)",
+      "maxLength(255)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/link/{id}/edit",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(30)"
+     ]
+    },
+    {
+     "name": "url",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "url",
+      "minLength(1)",
+      "maxLength(255)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/post/{id}",
+   "fields": [
+    {
+     "name": "author",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(30)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "email",
+      "minLength(1)",
+      "maxLength(254)"
+     ]
+    },
+    {
+     "name": "site",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "url",
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "body",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "admin"
+ ],
+ "test_user": {
+  "role": "admin",
+  "login": "demo",
+  "password": "Demo-pass-2026",
+  "login_path": "/auth/login",
+  "seed_command": "python -c 'from bluelog import create_app; from bluelog.extensions import db; from bluelog.models import Admin, Category; app=create_app(); app.app_context().push(); db.create_all(); a=Admin.query.first() or Admin(blog_title=\"Bluelog\", blog_sub_title=\"Demo blog\", name=\"Admin\", about=\"About\"); a.username=\"demo\"; a.set_password(\"Demo-pass-2026\"); db.session.add(a); c=Category.query.first() or Category(name=\"Default\"); db.session.add(c); db.session.commit(); print(\"seed-ok\")'"
+ },
+ "build_notes": "Python 3.8 (Flask 1.1.2, Werkzeug 1.0.1, Jinja2 2.11.1, MarkupSafe 1.1.1, SQLAlchemy 1.3.15, WTForms 2.2.1, flask-ckeditor 0.4.3, flask-debugtoolbar 0.11.0; pathtools/watchdog dev deps fail on >=3.12). FLASK_APP=bluelog (.flaskenv). create_app() reads FLASK_CONFIG (default 'development' -> sqlite data-dev.db at repo root); wsgi.py uses 'production' -> DATABASE_URL or sqlite data.db. Seed and server must use the same FLASK_CONFIG/DB. Optional env: SECRET_KEY, MAIL_SERVER/MAIL_USERNAME/MAIL_PASSWORD, BLUELOG_EMAIL. Requires writable logs/ dir (RotatingFileHandler logs/bluelog.log is constructed at startup, __init__.py:61, even in debug) and uploads/. Tables NOT created on start: `flask initdb`, `flask init --username X --password Y` (creates admin + Default category) or `flask forge` (fake data, admin from fakes.py). Flask-Migrate configured but no migrations dir.",
+ "notes": "Single-admin blog: login checks only Admin.query.first() (auth.py:28), so the seed overwrites the first admin's username/password rather than adding a second one. Only one role (the Admin model); all /admin/* pages are @login_required. Category id=1 is the undeletable default (admin.py:175,192). /post/{id} form: anonymous users get CommentForm (author,email,site,body); logged-in admin gets AdminCommentForm where author/email/site become hidden fields (forms.py:61). about/body are CKEditorField (textarea + CKEditor JS). Email() and URL() fields render as type=text. Button-only POST forms (delete post/comment/category/link, approve comment, toggle comments) contain just csrf_token and are not listed. Skipped routes: /reply/comment/{id} and /change-theme/{name} (redirects), /auth/logout, /admin/uploads/{file} (file), /admin/upload (CKEditor upload JSON). Every page queries Admin/Category/Link in a context processor (__init__.py:104)."
+}

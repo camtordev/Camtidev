@@ -1,0 +1,528 @@
+{
+ "project": "pingcrm",
+ "framework": "laravel",
+ "ui": "spa",
+ "pages": [
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "routes/web.php:25"
+  },
+  {
+   "route": "/",
+   "auth": "login",
+   "source": "routes/web.php:38"
+  },
+  {
+   "route": "/users",
+   "auth": "login",
+   "source": "routes/web.php:44"
+  },
+  {
+   "route": "/users/create",
+   "auth": "login",
+   "source": "routes/web.php:48"
+  },
+  {
+   "route": "/users/{user}/edit",
+   "auth": "login",
+   "source": "routes/web.php:56"
+  },
+  {
+   "route": "/organizations",
+   "auth": "login",
+   "source": "routes/web.php:74"
+  },
+  {
+   "route": "/organizations/create",
+   "auth": "login",
+   "source": "routes/web.php:78"
+  },
+  {
+   "route": "/organizations/{organization}/edit",
+   "auth": "login",
+   "source": "routes/web.php:86"
+  },
+  {
+   "route": "/contacts",
+   "auth": "login",
+   "source": "routes/web.php:104"
+  },
+  {
+   "route": "/contacts/create",
+   "auth": "login",
+   "source": "routes/web.php:108"
+  },
+  {
+   "route": "/contacts/{contact}/edit",
+   "auth": "login",
+   "source": "routes/web.php:116"
+  },
+  {
+   "route": "/reports",
+   "auth": "login",
+   "source": "routes/web.php:134"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/login",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "remember",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/users/create",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(50)",
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "owner",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "boolean"
+     ]
+    },
+    {
+     "name": "photo",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "image"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/users/{user}/edit",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(50)",
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "owner",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "boolean"
+     ]
+    },
+    {
+     "name": "photo",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "image"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/organizations/create",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(50)",
+      "email"
+     ]
+    },
+    {
+     "name": "phone",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "address",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(150)"
+     ]
+    },
+    {
+     "name": "city",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "region",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "country",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "maxLength(2)",
+      "in(CA,US)"
+     ]
+    },
+    {
+     "name": "postal_code",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(25)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/organizations/{organization}/edit",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(50)",
+      "email"
+     ]
+    },
+    {
+     "name": "phone",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "address",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(150)"
+     ]
+    },
+    {
+     "name": "city",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "region",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "country",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "maxLength(2)",
+      "in(CA,US)"
+     ]
+    },
+    {
+     "name": "postal_code",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(25)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/contacts/create",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "organization_id",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "exists(organizations.id)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(50)",
+      "email"
+     ]
+    },
+    {
+     "name": "phone",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "address",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(150)"
+     ]
+    },
+    {
+     "name": "city",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "region",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "country",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "maxLength(2)",
+      "in(CA,US)"
+     ]
+    },
+    {
+     "name": "postal_code",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(25)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/contacts/{contact}/edit",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "organization_id",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "exists(organizations.id)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(50)",
+      "email"
+     ]
+    },
+    {
+     "name": "phone",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "address",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(150)"
+     ]
+    },
+    {
+     "name": "city",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "region",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "country",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "maxLength(2)",
+      "in(CA,US)"
+     ]
+    },
+    {
+     "name": "postal_code",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(25)"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "user"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "email",
+  "password": "Demo-pass-2026",
+  "login_path": "/login",
+  "seed_command": "php artisan tinker --execute=\"\\$a=\\App\\Models\\Account::first() ?? \\App\\Models\\Account::create(['name'=>'Demo Account']); \\$u=\\App\\Models\\User::withTrashed()->firstOrNew(['email'=>'demo@example.com']); \\$u->forceFill(['account_id'=>\\$a->id,'first_name'=>'Demo','last_name'=>'User','password'=>'Demo-pass-2026','owner'=>true,'deleted_at'=>null])->save(); echo 'seed-ok';\""
+ },
+ "build_notes": "Laravel v11.41.3 + inertiajs/inertia-laravel v1.3.2 (composer.lock); composer.json php ^8.2, nette/* allow 8.1-8.4 -> PHP 8.2 or 8.3. Frontend Vue 3 + Vite 5 (package.json); must run npm ci && npm run build (Inertia pages are client-rendered, @vite manifest required). Node 18+/20. .env.example: DB_CONNECTION=sqlite (touch database/database.sqlite), SESSION_DRIVER=file, CACHE_STORE=file, APP_KEY empty -> php artisan key:generate. 10 migrations (accounts, users, organizations, contacts, password_resets, failed_jobs, personal_access_tokens, cache...). DatabaseSeeder: account 'Acme Corporation', owner user johndoe@example.com / 'secret' (password mutator hashes), 5 random users, 100 organizations, 100 contacts. Model::unguard() in AppServiceProvider::register. Photos stored via default disk, served through /img/{path} (league/glide).",
+ "notes": "Inertia SPA: every GET route renders the Inertia root view (app.blade.php) with a Vue page (Pages/Auth/Login, Dashboard/Index, Users/*, Organizations/*, Contacts/*, Reports/Index). Form submit targets: login POST /login (LoginRequest rules required|string|email, required|string; app/Http/Requests/Auth/LoginRequest.php:27-30); users POST /users and POST /users/{id} with _method put (UsersController.php:44-51, :86-93); organizations POST /organizations, PUT /organizations/{id} (OrganizationsController.php:167-176, :204-213); contacts POST /contacts, PUT /contacts/{id} (ContactsController.php:284-297, :331-345). No HTML required attrs; TextInput default type=text, so email fields in user/org/contact forms are type text. Selects: owner (true/false) users; country CA/US (only options, server rule is max:2); organization_id from account organizations. Edit pages also have Delete / Restore buttons (DELETE and PUT .../restore). Index pages (users, organizations, contacts) have live filter controls (search text, trashed select, users also role select user/owner) that do Inertia GET, not <form>s, so not listed. Roles: users have a boolean 'owner' flag (filterable on /users) but no route, policy or gate depends on it; all authenticated users have the same access -> single role. No registration page; users are created only by logged-in users at /users/create. Demo-mode guard: in APP_ENV=demo, johndoe@example.com cannot be edited/deleted (UsersController.php:82,110). /img/{path} (routes/web.php:140) returns images, public, skipped. Reports/Index and Dashboard are static pages. Route model binding has no account scoping (any logged-in user can open /users/{id}/edit of another account). Users DB columns first_name/last_name are string(25) while validation allows max 50."
+}

@@ -1,0 +1,751 @@
+{
+ "project": "hackathon-starter",
+ "framework": "express",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "app.js:250"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "app.js:251",
+   "note": "redirects to / if logged in"
+  },
+  {
+   "route": "/login/2fa",
+   "auth": "public",
+   "source": "app.js:254",
+   "note": "only renders with pending 2FA session (controllers/user.js:851), else redirects /login"
+  },
+  {
+   "route": "/login/2fa/totp",
+   "auth": "public",
+   "source": "app.js:257",
+   "note": "only renders with pending TOTP 2FA session (controllers/user.js:1033)"
+  },
+  {
+   "route": "/forgot",
+   "auth": "public",
+   "source": "app.js:263"
+  },
+  {
+   "route": "/reset/{token}",
+   "auth": "public",
+   "source": "app.js:265",
+   "note": "renders only with valid hex reset token (controllers/user.js:521)"
+  },
+  {
+   "route": "/signup",
+   "auth": "public",
+   "source": "app.js:267"
+  },
+  {
+   "route": "/contact",
+   "auth": "public",
+   "source": "app.js:269"
+  },
+  {
+   "route": "/account",
+   "auth": "login",
+   "source": "app.js:273"
+  },
+  {
+   "route": "/account/2fa/totp/setup",
+   "auth": "login",
+   "source": "app.js:278"
+  },
+  {
+   "route": "/api",
+   "auth": "public",
+   "source": "app.js:292"
+  },
+  {
+   "route": "/api/itunes",
+   "auth": "public",
+   "source": "app.js:293"
+  },
+  {
+   "route": "/api/openlibrary",
+   "auth": "public",
+   "source": "app.js:294"
+  },
+  {
+   "route": "/api/steam",
+   "auth": "login",
+   "source": "app.js:295",
+   "note": "also requires linked steam OAuth token (passportConfig.isAuthorized, config/passport.js:948)"
+  },
+  {
+   "route": "/api/stripe",
+   "auth": "public",
+   "source": "app.js:296"
+  },
+  {
+   "route": "/api/scraping",
+   "auth": "public",
+   "source": "app.js:298"
+  },
+  {
+   "route": "/api/twilio",
+   "auth": "public",
+   "source": "app.js:299"
+  },
+  {
+   "route": "/api/foursquare",
+   "auth": "public",
+   "source": "app.js:301"
+  },
+  {
+   "route": "/api/tumblr",
+   "auth": "login",
+   "source": "app.js:302",
+   "note": "also requires linked tumblr OAuth token (passportConfig.isAuthorized, config/passport.js:948)"
+  },
+  {
+   "route": "/api/facebook",
+   "auth": "login",
+   "source": "app.js:303",
+   "note": "also requires linked facebook OAuth token (passportConfig.isAuthorized, config/passport.js:948)"
+  },
+  {
+   "route": "/api/github",
+   "auth": "public",
+   "source": "app.js:304"
+  },
+  {
+   "route": "/api/twitch",
+   "auth": "login",
+   "source": "app.js:305",
+   "note": "also requires linked twitch OAuth token (passportConfig.isAuthorized, config/passport.js:948)"
+  },
+  {
+   "route": "/api/paypal",
+   "auth": "public",
+   "source": "app.js:306"
+  },
+  {
+   "route": "/api/paypal/success",
+   "auth": "public",
+   "source": "app.js:307"
+  },
+  {
+   "route": "/api/paypal/cancel",
+   "auth": "public",
+   "source": "app.js:308"
+  },
+  {
+   "route": "/api/lob",
+   "auth": "public",
+   "source": "app.js:309"
+  },
+  {
+   "route": "/api/upload",
+   "auth": "public",
+   "source": "app.js:310"
+  },
+  {
+   "route": "/api/here-maps",
+   "auth": "public",
+   "source": "app.js:312"
+  },
+  {
+   "route": "/api/google-maps",
+   "auth": "public",
+   "source": "app.js:313"
+  },
+  {
+   "route": "/api/google/drive",
+   "auth": "login",
+   "source": "app.js:314",
+   "note": "also requires linked google OAuth token (passportConfig.isAuthorized, config/passport.js:948)"
+  },
+  {
+   "route": "/api/chart",
+   "auth": "public",
+   "source": "app.js:315"
+  },
+  {
+   "route": "/api/google/sheets",
+   "auth": "login",
+   "source": "app.js:316",
+   "note": "also requires linked google OAuth token (passportConfig.isAuthorized, config/passport.js:948)"
+  },
+  {
+   "route": "/api/quickbooks",
+   "auth": "login",
+   "source": "app.js:317",
+   "note": "also requires linked quickbooks OAuth token (passportConfig.isAuthorized, config/passport.js:948)"
+  },
+  {
+   "route": "/api/tvmaze",
+   "auth": "public",
+   "source": "app.js:318"
+  },
+  {
+   "route": "/api/pubchem",
+   "auth": "public",
+   "source": "app.js:319"
+  },
+  {
+   "route": "/api/wikipedia",
+   "auth": "public",
+   "source": "app.js:320"
+  },
+  {
+   "route": "/api/giphy",
+   "auth": "public",
+   "source": "app.js:321"
+  },
+  {
+   "route": "/ai",
+   "auth": "public",
+   "source": "app.js:326"
+  },
+  {
+   "route": "/ai/llm-classifier",
+   "auth": "public",
+   "source": "app.js:327"
+  },
+  {
+   "route": "/ai/llm-camera",
+   "auth": "public",
+   "source": "app.js:329"
+  },
+  {
+   "route": "/ai/rag",
+   "auth": "public",
+   "source": "app.js:331"
+  },
+  {
+   "route": "/ai/ai-agent",
+   "auth": "public",
+   "source": "app.js:334"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/login",
+   "action": "POST /login",
+   "source": "views/account/login.pug:6",
+   "fields": [
+    {
+     "name": "_csrf",
+     "type": "hidden",
+     "required": true,
+     "rules": [
+      "lusca csrf (app.js:163)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "required",
+      "email",
+      "isEmail (controllers/user.js:35)"
+     ]
+    },
+    {
+     "name": "loginByEmailLink",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "if on, sends email login link instead of password"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "required",
+      "not empty (controllers/user.js:96)"
+     ]
+    },
+    {
+     "name": "useEmailWithBiometrics",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "only visible when passkeys supported; used by formaction /login/webauthn-start"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/signup",
+   "action": "POST /signup",
+   "source": "views/account/signup.pug:6",
+   "fields": [
+    {
+     "name": "_csrf",
+     "type": "hidden",
+     "required": true,
+     "rules": [
+      "lusca csrf (app.js:163)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "required",
+      "email",
+      "mailchecker non-disposable (controllers/user.js:258)",
+      "unique (models/User.js:7)"
+     ]
+    },
+    {
+     "name": "passwordless",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "if checked, password fields not required"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "required",
+      "minLength(8) (controllers/user.js:249)"
+     ]
+    },
+    {
+     "name": "confirmPassword",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "required",
+      "minLength(8)",
+      "equals(password) (controllers/user.js:250)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/forgot",
+   "action": "POST /forgot",
+   "source": "views/account/forgot.pug:6",
+   "fields": [
+    {
+     "name": "_csrf",
+     "type": "hidden",
+     "required": true,
+     "rules": [
+      "lusca csrf (app.js:163)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "required",
+      "email",
+      "isEmail (controllers/user.js:704)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/reset/{token}",
+   "action": "POST /reset/{token}",
+   "source": "views/account/reset.pug:6",
+   "fields": [
+    {
+     "name": "_csrf",
+     "type": "hidden",
+     "required": true,
+     "rules": [
+      "lusca csrf (app.js:163)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "required",
+      "minLength(8) (controllers/user.js:643)"
+     ]
+    },
+    {
+     "name": "confirm",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "required",
+      "minLength(8)",
+      "equals(password) (controllers/user.js:644)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/contact",
+   "action": "POST /contact",
+   "source": "views/contact.pug:11",
+   "fields": [
+    {
+     "name": "_csrf",
+     "type": "hidden",
+     "required": true,
+     "rules": [
+      "lusca csrf (app.js:163)"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "required",
+      "only shown when not logged in",
+      "not empty (controllers/contact.js:56)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "required",
+      "email",
+      "only shown when not logged in (controllers/contact.js:57)"
+     ]
+    },
+    {
+     "name": "message",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "required",
+      "not empty (controllers/contact.js:59)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/account",
+   "action": "POST /account/profile",
+   "source": "views/account/profile.pug:7",
+   "fields": [
+    {
+     "name": "_csrf",
+     "type": "hidden",
+     "required": true,
+     "rules": [
+      "lusca csrf (app.js:163)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "required",
+      "email",
+      "mailchecker non-disposable (controllers/user.js:321)",
+      "unique"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "gender",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "radio group: male|female|other"
+     ]
+    },
+    {
+     "name": "location",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "website",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "pictureSource",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "radio group, only shown when >1 OAuth profile picture (views/account/profile.pug:57)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/account",
+   "action": "POST /account/password",
+   "source": "views/account/profile.pug:75",
+   "fields": [
+    {
+     "name": "_csrf",
+     "type": "hidden",
+     "required": true,
+     "rules": [
+      "lusca csrf (app.js:163)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "required",
+      "minLength(8) (controllers/user.js:376)"
+     ]
+    },
+    {
+     "name": "confirmPassword",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "required",
+      "minLength(8)",
+      "equals(password) (controllers/user.js:377)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/account/2fa/totp/setup",
+   "action": "POST /account/2fa/totp/setup",
+   "source": "views/account/totp-setup.pug:19",
+   "fields": [
+    {
+     "name": "_csrf",
+     "type": "hidden",
+     "required": true,
+     "rules": [
+      "lusca csrf (app.js:163)"
+     ]
+    },
+    {
+     "name": "code",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(6)",
+      "pattern([0-9]{6})",
+      "numeric length 6 (controllers/user.js:889)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/login/2fa",
+   "action": "POST /login/2fa",
+   "source": "views/account/two-factor.pug:14",
+   "fields": [
+    {
+     "name": "_csrf",
+     "type": "hidden",
+     "required": true,
+     "rules": [
+      "lusca csrf (app.js:163)"
+     ]
+    },
+    {
+     "name": "code",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(6)",
+      "pattern([0-9]{6})",
+      "numeric length 6 (controllers/user.js:889)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/login/2fa/totp",
+   "action": "POST /login/2fa/totp",
+   "source": "views/account/two-factor.pug:14",
+   "fields": [
+    {
+     "name": "_csrf",
+     "type": "hidden",
+     "required": true,
+     "rules": [
+      "lusca csrf (app.js:163)"
+     ]
+    },
+    {
+     "name": "code",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(6)",
+      "pattern([0-9]{6})",
+      "numeric length 6 (controllers/user.js:889)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/api/twilio",
+   "action": "POST /api/twilio",
+   "source": "views/api/twilio.pug:87",
+   "fields": [
+    {
+     "name": "_csrf",
+     "type": "hidden",
+     "required": true,
+     "rules": [
+      "lusca csrf (app.js:163)"
+     ]
+    },
+    {
+     "name": "number",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "server: not empty (controllers/api.js:585)"
+     ]
+    },
+    {
+     "name": "message",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "server: not empty (controllers/api.js:588)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/api/upload",
+   "action": "POST /api/upload (multipart)",
+   "source": "views/api/upload.pug:21",
+   "fields": [
+    {
+     "name": "_csrf",
+     "type": "hidden",
+     "required": true,
+     "rules": [
+      "lusca csrf (app.js:163)"
+     ]
+    },
+    {
+     "name": "myFile",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "max size 1MB (controllers/api.js:1228)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/api/wikipedia",
+   "action": "GET /api/wikipedia",
+   "source": "views/api/wikipedia.pug:55",
+   "fields": [
+    {
+     "name": "q",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "required",
+      "maxLength(200) (controllers/api.js:1488)",
+      "alphanumeric + \" -_,.()'\""
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/api/giphy",
+   "action": "GET /api/giphy",
+   "source": "views/api/giphy.pug:21",
+   "fields": [
+    {
+     "name": "search",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "required"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/ai/llm-classifier",
+   "action": "POST /ai/llm-classifier",
+   "source": "views/ai/llm-classifier.pug:25",
+   "fields": [
+    {
+     "name": "_csrf",
+     "type": "hidden",
+     "required": true,
+     "rules": [
+      "lusca csrf (app.js:163)"
+     ]
+    },
+    {
+     "name": "inputText",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "required",
+      "maxLength(300)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/ai/rag",
+   "action": "POST /ai/rag/ask",
+   "source": "views/ai/rag.pug:95",
+   "fields": [
+    {
+     "name": "_csrf",
+     "type": "hidden",
+     "required": true,
+     "rules": [
+      "lusca csrf (app.js:163)"
+     ]
+    },
+    {
+     "name": "question",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "required",
+      "maxLength(500) (controllers/ai.js:384)"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "user"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "demo@example.com",
+  "password": "Demo-pass-2026",
+  "login_path": "/login",
+  "seed_command": "node -e 'try{process.loadEnvFile(\".env.example\")}catch(e){};const m=require(\"mongoose\");const U=require(\"./models/User\");(async()=>{await m.connect(process.env.MONGODB_URI);let u=await U.findOne({email:\"demo@example.com\"});if(!u)u=new U({email:\"demo@example.com\"});u.password=\"Demo-pass-2026\";u.emailVerified=true;await u.save();console.log(\"seed-ok\");await m.disconnect()})().catch(e=>{console.error(e);process.exit(1)})'"
+ },
+ "build_notes": "package.json engines node >=26.15.0; needs at least Node 22+ (process.loadEnvFile, mongoose ^9.13, express ^5, mongodb ^7). @node-rs/bcrypt is a prebuilt N-API binary (no compile; needs glibc/musl matching prebuild). postinstall runs patch-package + sass build (npm run scss); `npm start` runs scss then node app.js. Env loaded from .env.example via process.loadEnvFile (app.js:22) without overriding existing vars: MONGODB_URI (app.js:116, session store too), SESSION_SECRET, BASE_URL (required: app.js:34 crashes if unset; https -> secure cookies), SITE_CONTACT_EMAIL, SMTP_*; many API keys for /api/* demos (GROQ_API_KEY, STRIPE_SKEY, TWILIO_*, etc.). PORT default 8080. NODE_ENV=development enables errorhandler. DB: MongoDB (also used by langchain vector store/checkpoints).",
+ "notes": "Local email/password login plus OAuth (Google, Microsoft, Facebook, X, GitHub, LinkedIn, Twitch, Discord), passkeys/WebAuthn and email-link/2FA flows. Rate limiters: login 10/hr, strict 5/hr (contact GET, forgot, upload). Most /api/* and /ai/* pages call external APIs (Groq LLM, Stripe, PayPal, Twilio, GitHub, Giphy, Wikipedia, etc.) and may 500 without keys/network. Button-only forms not listed: /ai/rag ingest, /ai/ai-agent reset, /api/stripe checkout, /login/2fa/resend, account 2FA enable/remove, webauthn remove/register, logout-everywhere, delete account. /ai/ai-agent chat textarea and /ai/llm-camera select are JS-driven (fetch), no HTML form. WebAuthn login/register pages are rendered from POST, not GET. Contact form shows reCAPTCHA if GOOGLE_RECAPTCHA_SITE_KEY set. 404 is plain text."
+}

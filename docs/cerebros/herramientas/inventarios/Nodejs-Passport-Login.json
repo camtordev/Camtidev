@@ -1,0 +1,80 @@
+{
+ "project": "Nodejs-Passport-Login",
+ "framework": "express",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "login",
+   "source": "server.js:34"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "server.js:38"
+  },
+  {
+   "route": "/register",
+   "auth": "public",
+   "source": "server.js:48"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/login",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/register",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "user"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "email",
+  "password": "Demo-pass-2026",
+  "login_path": "/login",
+  "seed_command": "node -e \"const q='name=Demo+User&email=demo%40example.com&password=Demo-pass-2026';const r=require('http').request({host:'127.0.0.1',port:3000,path:'/register',method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','Content-Length':Buffer.byteLength(q)}},s=>{if(s.headers.location==='/login'){console.log('seed-ok')}else{console.log('seed-fail '+s.statusCode+' '+s.headers.location);process.exitCode=1}});r.on('error',e=>{console.error(e.message);process.exit(1)});r.end(q)\""
+ },
+ "build_notes": "Express 4.17.1, EJS 2.6.2, passport 0.4.0, bcrypt 3.0.6 (native, node-pre-gyp 0.12.0, nan 2.14.0) from package-lock.json (lockfileVersion 1). Use Node 10 or 12 (bcrypt 3.0.6 prebuilds/nan 2.14.0 do not build on Node >=14 without toolchain; needs python2/make/g++ if compiling). No database: users live in an in-memory array (server.js:20), lost on restart. Env: SESSION_SECRET required (express-session errors without secret, server.js:26); dotenv is a devDependency but is required at startup unless NODE_ENV=production (server.js:1-3), so install dev deps or set NODE_ENV=production. Port hardcoded 3000 (server.js:87). Start: node server.js (package.json only has devStart with nodemon). No migrations, no seeders.",
+ "notes": "Pages: / (index.ejs, shows 'Hi <name>' + logout form, checkAuthenticated), /login and /register (checkNotAuthenticated: logged-in users redirected to /). Forms post to same paths: POST /login (passport-local, usernameField email, passport-config.js:21), POST /register (server.js:52, no server-side validation at all; only HTML required attrs and type=email in views/register.ejs:5-15 and views/login.ejs:6-12). Duplicate emails allowed on register; login matches first user with that email. Logout is POST /logout?_method=DELETE (views/index.ejs:2) via method-override. Note view engine set with app.set('view-engine','ejs') (typo key, server.js:22) but res.render uses explicit .ejs extension so it works. req.logOut() without callback works with passport 0.4.0. seed_command posts to the running app on 127.0.0.1:3000 (in-memory store, so must run after app start and after every restart); success = 302 to /login."
+}

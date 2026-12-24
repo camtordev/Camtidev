@@ -1,0 +1,467 @@
+[
+ {
+  "project": "bluelog",
+  "ui": "server-rendered",
+  "pages_truth": 16,
+  "page_recall": 94,
+  "page_explored": 94,
+  "invented": 1,
+  "fields_truth": 23,
+  "field_recall": 83,
+  "field_name_recall": 87,
+  "required_ok": 84,
+  "rule_recall": 67,
+  "guard_recall": 100,
+  "missing_pages": [
+   "/admin/category/:id/edit"
+  ],
+  "invented_pages": [
+   "/change-theme/:id"
+  ],
+  "states": 31,
+  "name": "bluelog"
+ },
+ {
+  "project": "albumy",
+  "ui": "server-rendered",
+  "pages_truth": 33,
+  "page_recall": 88,
+  "page_explored": 70,
+  "invented": 5,
+  "fields_truth": 44,
+  "field_recall": 59,
+  "field_name_recall": 86,
+  "required_ok": 100,
+  "rule_recall": 56,
+  "guard_recall": 100,
+  "missing_pages": [
+   "/auth/reset-password/:id",
+   "/admin/profile/:id",
+   "/admin/manage/photo/:id",
+   "/admin/manage/comment/:id"
+  ],
+  "invented_pages": [
+   "/ajax/notifications-count",
+   "/auth/resend-confirm-email",
+   "/photo/n/:id",
+   "/photo/p/:id",
+   "/uploads/:id"
+  ],
+  "states": 57,
+  "name": "albumy"
+ },
+ {
+  "project": "microblog",
+  "ui": "server-rendered",
+  "pages_truth": 12,
+  "page_recall": 83,
+  "page_explored": 75,
+  "invented": 4,
+  "fields_truth": 16,
+  "field_recall": 75,
+  "field_name_recall": 94,
+  "required_ok": 100,
+  "rule_recall": 88,
+  "guard_recall": 100,
+  "missing_pages": [
+   "/send_message/:id",
+   "/auth/reset_password/:id"
+  ],
+  "invented_pages": [
+   "/None",
+   "/api/users",
+   "/export_posts",
+   "/notifications"
+  ],
+  "states": 19,
+  "name": "microblog"
+ },
+ {
+  "project": "flasky",
+  "ui": "server-rendered",
+  "pages_truth": 16,
+  "page_recall": 88,
+  "page_explored": 75,
+  "invented": 6,
+  "fields_truth": 28,
+  "field_recall": 68,
+  "field_name_recall": 93,
+  "required_ok": 100,
+  "rule_recall": 42,
+  "guard_recall": 83,
+  "missing_pages": [
+   "/auth/reset/:id",
+   "/edit-profile/:id"
+  ],
+  "invented_pages": [
+   "/all",
+   "/api/v1/comments",
+   "/api/v1/posts",
+   "/auth/confirm",
+   "/followed",
+   "/shutdown"
+  ],
+  "states": 21,
+  "name": "flasky"
+ },
+ {
+  "project": "sayhello",
+  "ui": "server-rendered",
+  "pages_truth": 1,
+  "page_recall": 100,
+  "page_explored": 100,
+  "invented": 0,
+  "fields_truth": 2,
+  "field_recall": 100,
+  "field_name_recall": 100,
+  "required_ok": 100,
+  "rule_recall": 100,
+  "guard_recall": null,
+  "missing_pages": [],
+  "invented_pages": [],
+  "states": 5,
+  "name": "sayhello"
+ },
+ {
+  "project": "django-ecommerce",
+  "ui": "server-rendered",
+  "pages_truth": 22,
+  "page_recall": 86,
+  "page_explored": 64,
+  "invented": 4,
+  "fields_truth": 35,
+  "field_recall": 43,
+  "field_name_recall": 54,
+  "required_ok": 100,
+  "rule_recall": 53,
+  "guard_recall": 71,
+  "missing_pages": [
+   "/payment/:id",
+   "/accounts/confirm-email/:id",
+   "/accounts/password/reset/key/{uidb36}-{key}"
+  ],
+  "invented_pages": [
+   "/accounts/social/signup",
+   "/add-coupon",
+   "/add-to-cart/:id",
+   "/remove-from-cart/:id"
+  ],
+  "states": 25,
+  "name": "django-ecommerce"
+ },
+ {
+  "project": "django-locallibrary-tutorial",
+  "ui": "server-rendered",
+  "pages_truth": 37,
+  "page_recall": 89,
+  "page_explored": 89,
+  "invented": 46,
+  "fields_truth": 42,
+  "field_recall": 93,
+  "field_name_recall": 98,
+  "required_ok": 100,
+  "rule_recall": 85,
+  "guard_recall": 100,
+  "missing_pages": [
+   "/catalog/book/:id/renew",
+   "/catalog/author/:id/delete",
+   "/catalog/genre/:id/delete",
+   "/accounts/reset/:id/:id"
+  ],
+  "invented_pages": [
+   "/admin/auth",
+   "/admin/auth/group",
+   "/admin/auth/group/:id/change",
+   "/admin/auth/group/:id/delete",
+   "/admin/auth/group/:id/history",
+   "/admin/auth/group/add",
+   "/admin/auth/user",
+   "/admin/auth/user/:id/change",
+   "/admin/auth/user/:id/delete",
+   "/admin/auth/user/:id/history",
+   "/admin/auth/user/:id/password",
+   "/admin/auth/user/add"
+  ],
+  "states": 200,
+  "name": "django-locallibrary-tutorial"
+ },
+ {
+  "project": "django-beginners-guide",
+  "ui": "server-rendered",
+  "pages_truth": 16,
+  "page_recall": 94,
+  "page_explored": 88,
+  "invented": 0,
+  "fields_truth": 19,
+  "field_recall": 89,
+  "field_name_recall": 100,
+  "required_ok": 100,
+  "rule_recall": 67,
+  "guard_recall": 43,
+  "missing_pages": [
+   "/reset/:id/:id"
+  ],
+  "invented_pages": [],
+  "states": 21,
+  "name": "django-beginners-guide"
+ },
+ {
+  "project": "simple-django-login-and-register",
+  "ui": "server-rendered",
+  "pages_truth": 14,
+  "page_recall": 93,
+  "page_explored": 86,
+  "invented": 1,
+  "fields_truth": 21,
+  "field_recall": 90,
+  "field_name_recall": 100,
+  "required_ok": 95,
+  "rule_recall": 65,
+  "guard_recall": 100,
+  "missing_pages": [
+   "/accounts/restore/:id/:id"
+  ],
+  "invented_pages": [
+   "/i18n/setlang"
+  ],
+  "states": 23,
+  "name": "simple-django-login-and-register"
+ },
+ {
+  "project": "pingcrm",
+  "ui": "spa",
+  "pages_truth": 12,
+  "page_recall": 100,
+  "page_explored": 100,
+  "invented": 2,
+  "fields_truth": 51,
+  "field_recall": 82,
+  "field_name_recall": 82,
+  "required_ok": 76,
+  "rule_recall": 53,
+  "guard_recall": 100,
+  "missing_pages": [],
+  "invented_pages": [
+   "/sanctum/csrf-cookie",
+   "/up"
+  ],
+  "states": 41,
+  "name": "pingcrm"
+ },
+ {
+  "project": "sample_app_6th_ed",
+  "ui": "server-rendered",
+  "pages_truth": 15,
+  "page_recall": 87,
+  "page_explored": 87,
+  "invented": 2,
+  "fields_truth": 20,
+  "field_recall": 70,
+  "field_name_recall": 100,
+  "required_ok": 57,
+  "rule_recall": 21,
+  "guard_recall": 0,
+  "missing_pages": [
+   "/users/new",
+   "/password_resets/:id/edit"
+  ],
+  "invented_pages": [
+   "/microposts/:id",
+   "/password_resets"
+  ],
+  "states": 18,
+  "name": "sample_app_6th_ed"
+ },
+ {
+  "project": "hackathon-starter",
+  "ui": "server-rendered",
+  "pages_truth": 42,
+  "page_recall": 98,
+  "page_explored": 71,
+  "invented": 28,
+  "fields_truth": 32,
+  "field_recall": 59,
+  "field_name_recall": 88,
+  "required_ok": 95,
+  "rule_recall": 67,
+  "guard_recall": 100,
+  "missing_pages": [
+   "/reset/:id"
+  ],
+  "invented_pages": [
+   "/account/verify",
+   "/account/webauthn/register",
+   "/auth/discord",
+   "/auth/discord/callback",
+   "/auth/facebook",
+   "/auth/facebook/callback",
+   "/auth/failure",
+   "/auth/github",
+   "/auth/github/callback",
+   "/auth/google",
+   "/auth/google/callback",
+   "/auth/linkedin"
+  ],
+  "states": 72,
+  "name": "hackathon-starter"
+ },
+ {
+  "project": "node-express-mongoose-demo",
+  "ui": "server-rendered",
+  "pages_truth": 9,
+  "page_recall": 100,
+  "page_explored": 100,
+  "invented": 8,
+  "fields_truth": 15,
+  "field_recall": 100,
+  "field_name_recall": 100,
+  "required_ok": 73,
+  "rule_recall": 38,
+  "guard_recall": 100,
+  "missing_pages": [],
+  "invented_pages": [
+   "/auth/github",
+   "/auth/github/callback",
+   "/auth/google",
+   "/auth/google/callback",
+   "/auth/linkedin",
+   "/auth/twitter",
+   "/auth/twitter/callback",
+   "/users"
+  ],
+  "states": 23,
+  "name": "node-express-mongoose-demo"
+ },
+ {
+  "project": "Mybrary",
+  "ui": "server-rendered",
+  "pages_truth": 9,
+  "page_recall": 78,
+  "page_explored": 78,
+  "invented": 0,
+  "fields_truth": 18,
+  "field_recall": 67,
+  "field_name_recall": 100,
+  "required_ok": 42,
+  "rule_recall": 100,
+  "guard_recall": null,
+  "missing_pages": [
+   "/books/:id",
+   "/books/:id/edit"
+  ],
+  "invented_pages": [],
+  "states": 9,
+  "name": "Mybrary"
+ },
+ {
+  "project": "Nodejs-Passport-Login",
+  "ui": "server-rendered",
+  "pages_truth": 3,
+  "page_recall": 100,
+  "page_explored": 67,
+  "invented": 0,
+  "fields_truth": 5,
+  "field_recall": 100,
+  "field_name_recall": 100,
+  "required_ok": 100,
+  "rule_recall": 100,
+  "guard_recall": 100,
+  "missing_pages": [],
+  "invented_pages": [],
+  "states": 2,
+  "name": "Nodejs-Passport-Login"
+ },
+ {
+  "project": "node_passport_login",
+  "ui": "server-rendered",
+  "pages_truth": 4,
+  "page_recall": 100,
+  "page_explored": 25,
+  "invented": 0,
+  "fields_truth": 6,
+  "field_recall": 33,
+  "field_name_recall": 67,
+  "required_ok": 0,
+  "rule_recall": 100,
+  "guard_recall": 0,
+  "missing_pages": [],
+  "invented_pages": [],
+  "states": 1,
+  "name": "node_passport_login"
+ },
+ {
+  "project": "storybooks",
+  "ui": "server-rendered",
+  "pages_truth": 8,
+  "page_recall": 50,
+  "page_explored": 12,
+  "invented": 1,
+  "fields_truth": 7,
+  "field_recall": 0,
+  "field_name_recall": 0,
+  "required_ok": null,
+  "rule_recall": null,
+  "guard_recall": 100,
+  "missing_pages": [
+   "/stories/:id",
+   "/stories/edit/:id",
+   "/stories/user/:id",
+   "/stories/search/:id"
+  ],
+  "invented_pages": [
+   "/auth/google"
+  ],
+  "states": 1,
+  "name": "storybooks"
+ },
+ {
+  "project": "node-express-realworld-example-app",
+  "ui": "api",
+  "pages_truth": 8,
+  "page_recall": 50,
+  "page_explored": 38,
+  "invented": 0,
+  "fields_truth": 0,
+  "field_recall": null,
+  "field_name_recall": null,
+  "required_ok": null,
+  "rule_recall": null,
+  "guard_recall": 100,
+  "missing_pages": [
+   "/api/articles/feed",
+   "/api/articles/:id",
+   "/api/articles/:id/comments",
+   "/api/profiles/:id"
+  ],
+  "invented_pages": [],
+  "states": 3,
+  "name": "node-express-realworld-example-app"
+ },
+ {
+  "project": "golang-gin-realworld-example-app",
+  "ui": "api",
+  "pages_truth": 8,
+  "page_recall": 0,
+  "page_explored": 0,
+  "invented": 0,
+  "fields_truth": 0,
+  "field_recall": null,
+  "field_name_recall": null,
+  "required_ok": null,
+  "rule_recall": null,
+  "guard_recall": null,
+  "missing_pages": [
+   "/api/user",
+   "/api/profiles/:id",
+   "/api/articles",
+   "/api/articles/feed",
+   "/api/articles/:id",
+   "/api/articles/:id/comments",
+   "/api/tags",
+   "/api/ping"
+  ],
+  "invented_pages": [],
+  "states": 0,
+  "name": "golang-gin-realworld-example-app"
+ }
+]

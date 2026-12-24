@@ -1,0 +1,73 @@
+{
+ "project": "django-beginners-guide",
+ "framework": "django",
+ "ui": "server-rendered",
+ "pages": [
+  {"route": "/", "auth": "public", "source": "myproject/urls.py:10"},
+  {"route": "/signup", "auth": "public", "source": "myproject/urls.py:11"},
+  {"route": "/login", "auth": "public", "source": "myproject/urls.py:12"},
+  {"route": "/reset", "auth": "public", "source": "myproject/urls.py:15"},
+  {"route": "/reset/done", "auth": "public", "source": "myproject/urls.py:22"},
+  {"route": "/reset/{uidb64}/{token}", "auth": "public", "source": "myproject/urls.py:25"},
+  {"route": "/reset/complete", "auth": "public", "source": "myproject/urls.py:28"},
+  {"route": "/settings/account", "auth": "login", "source": "myproject/urls.py:32"},
+  {"route": "/settings/password", "auth": "login", "source": "myproject/urls.py:33"},
+  {"route": "/settings/password/done", "auth": "login", "source": "myproject/urls.py:35"},
+  {"route": "/boards/{pk}", "auth": "public", "source": "myproject/urls.py:38"},
+  {"route": "/boards/{pk}/new", "auth": "login", "source": "myproject/urls.py:39"},
+  {"route": "/boards/{pk}/topics/{topic_pk}", "auth": "public", "source": "myproject/urls.py:40"},
+  {"route": "/boards/{pk}/topics/{topic_pk}/reply", "auth": "login", "source": "myproject/urls.py:41"},
+  {"route": "/boards/{pk}/topics/{topic_pk}/posts/{post_pk}/edit", "auth": "login", "source": "myproject/urls.py:42"},
+  {"route": "/admin", "auth": "role:staff", "source": "myproject/urls.py:44"}
+ ],
+ "forms": [
+  {"route": "/signup", "source": "accounts/forms.py:6 SignUpForm(UserCreationForm)", "fields": [
+   {"name": "username", "type": "text", "required": true, "rules": ["maxLength(150)", "unique", "pattern(^[\\w.@+-]+$)"]},
+   {"name": "email", "type": "email", "required": true, "rules": ["maxLength(254)"]},
+   {"name": "password1", "type": "password", "required": true, "rules": ["minLength(8)"]},
+   {"name": "password2", "type": "password", "required": true, "rules": ["equalTo(password1)"]}
+  ]},
+  {"route": "/login", "source": "myproject/urls.py:12 AuthenticationForm (Django 1.11); templates/login.html:11", "fields": [
+   {"name": "username", "type": "text", "required": true, "rules": ["maxLength(254)"]},
+   {"name": "password", "type": "password", "required": true, "rules": []},
+   {"name": "next", "type": "hidden", "required": false, "rules": []}
+  ]},
+  {"route": "/reset", "source": "myproject/urls.py:15 PasswordResetForm; templates/password_reset.html:12", "fields": [
+   {"name": "email", "type": "email", "required": true, "rules": ["maxLength(254)", "email"]}
+  ]},
+  {"route": "/reset/{uidb64}/{token}", "source": "myproject/urls.py:25 SetPasswordForm; templates/password_reset_confirm.html:18", "fields": [
+   {"name": "new_password1", "type": "password", "required": true, "rules": ["minLength(8)"]},
+   {"name": "new_password2", "type": "password", "required": true, "rules": ["equalTo(new_password1)"]}
+  ]},
+  {"route": "/settings/account", "source": "accounts/forms.py:14 UserInformationUpdateForm", "fields": [
+   {"name": "first_name", "type": "text", "required": false, "rules": ["maxLength(30)"]},
+   {"name": "last_name", "type": "text", "required": false, "rules": ["maxLength(30)"]},
+   {"name": "email", "type": "email", "required": true, "rules": ["email"]}
+  ]},
+  {"route": "/settings/password", "source": "myproject/urls.py:33 PasswordChangeForm; templates/password_change.html:12", "fields": [
+   {"name": "old_password", "type": "password", "required": true, "rules": []},
+   {"name": "new_password1", "type": "password", "required": true, "rules": ["minLength(8)"]},
+   {"name": "new_password2", "type": "password", "required": true, "rules": ["equalTo(new_password1)"]}
+  ]},
+  {"route": "/boards/{pk}/new", "source": "boards/forms.py:6 NewTopicForm; boards/models.py:26", "fields": [
+   {"name": "subject", "type": "text", "required": true, "rules": ["maxLength(255)"]},
+   {"name": "message", "type": "textarea", "required": true, "rules": ["maxLength(4000)"]}
+  ]},
+  {"route": "/boards/{pk}/topics/{topic_pk}/reply", "source": "boards/forms.py:20 PostForm; boards/models.py:56", "fields": [
+   {"name": "message", "type": "textarea", "required": true, "rules": ["maxLength(4000)"]}
+  ]},
+  {"route": "/boards/{pk}/topics/{topic_pk}/posts/{post_pk}/edit", "source": "boards/views.py:109 PostUpdateView fields=('message',)", "fields": [
+   {"name": "message", "type": "textarea", "required": true, "rules": ["maxLength(4000)"]}
+  ]}
+ ],
+ "roles": ["user", "staff"],
+ "test_user": {
+  "role": "user",
+  "login": "username",
+  "password": "Demo-pass-2026",
+  "login_path": "/login",
+  "seed_command": "python manage.py shell -c \"from django.contrib.auth.models import User; u,_=User.objects.get_or_create(username='demo', defaults={'email':'demo@example.com'}); u.set_password('Demo-pass-2026'); u.save(); print('seed-ok')\""
+ },
+ "build_notes": "Django==1.11.29 (requirements.txt:2) -> Python 3.6/3.7 (README badge says 3.6; Django 1.11 not supported on 3.8+). Markdown==2.6.9, requests==2.26.0, python-decouple==3.1, dj-database-url==0.4.2, django-widget-tweaks==1.4.1. Settings read via decouple, no defaults: SECRET_KEY, ALLOWED_HOSTS (Csv), DATABASE_URL are required (myproject/settings.py:9,13,66); .env.example gives DATABASE_URL=sqlite:///db.sqlite3, ALLOWED_HOSTS=.localhost,127.0.0.1, DEBUG=True, EMAIL_BACKEND console. Optional: DEBUG, EMAIL_*, GOOGLE_RECAPTCHA_ENABLED (default False; if True, signup/new topic/reply POST to google.com -> network). DB: sqlite via DATABASE_URL. Run python manage.py migrate. ALLOWED_HOSTS must include the replica host (e.g. ALLOWED_HOSTS=*). Use `url()` routing (django.conf.urls.url) and ForeignKey without on_delete -> requires Django<2.0.",
+ "notes": "Home '/' lists boards; boards only creatable via /admin (boards/admin.py:5) so seed needs a Board for board pages. PostUpdateView filters queryset by created_by=request.user -> 404 for other users' posts. SignUpForm.email is a CharField with EmailInput widget (no server-side email validator). Login form username maxLength 254 in Django 1.11 AuthenticationForm. Password validators: UserAttributeSimilarity, MinimumLength(8), CommonPassword, Numeric (settings.py:71-84). Forms rendered with novalidate. Logout at /logout (skipped). Topic views counter increments on GET /boards/{pk}/topics/{topic_pk}."
+}

@@ -1,0 +1,129 @@
+{
+ "project": "django-locallibrary-tutorial",
+ "framework": "django",
+ "ui": "server-rendered",
+ "pages": [
+  {"route": "/catalog", "auth": "public", "source": "catalog/urls.py:7 (included at locallibrary/urls.py:30)"},
+  {"route": "/catalog/books", "auth": "public", "source": "catalog/urls.py:8"},
+  {"route": "/catalog/book/{pk}", "auth": "public", "source": "catalog/urls.py:9"},
+  {"route": "/catalog/authors", "auth": "public", "source": "catalog/urls.py:10"},
+  {"route": "/catalog/author/{pk}", "auth": "public", "source": "catalog/urls.py:11"},
+  {"route": "/catalog/mybooks", "auth": "login", "source": "catalog/urls.py:17"},
+  {"route": "/catalog/borrowed", "auth": "role:librarian", "source": "catalog/urls.py:18 (perm catalog.can_mark_returned, views.py:101)"},
+  {"route": "/catalog/book/{pk}/renew", "auth": "role:librarian", "source": "catalog/urls.py:24 (pk is uuid; perm catalog.can_mark_returned, views.py:119-120)"},
+  {"route": "/catalog/author/create", "auth": "role:librarian", "source": "catalog/urls.py:30 (perm catalog.add_author)"},
+  {"route": "/catalog/author/{pk}/update", "auth": "role:librarian", "source": "catalog/urls.py:31 (perm catalog.change_author)"},
+  {"route": "/catalog/author/{pk}/delete", "auth": "role:librarian", "source": "catalog/urls.py:32 (perm catalog.delete_author)"},
+  {"route": "/catalog/book/create", "auth": "role:librarian", "source": "catalog/urls.py:37 (perm catalog.add_book)"},
+  {"route": "/catalog/book/{pk}/update", "auth": "role:librarian", "source": "catalog/urls.py:38 (perm catalog.change_book)"},
+  {"route": "/catalog/book/{pk}/delete", "auth": "role:librarian", "source": "catalog/urls.py:39 (perm catalog.delete_book)"},
+  {"route": "/catalog/genres", "auth": "public", "source": "catalog/urls.py:45"},
+  {"route": "/catalog/genre/{pk}", "auth": "public", "source": "catalog/urls.py:46"},
+  {"route": "/catalog/genre/create", "auth": "role:librarian", "source": "catalog/urls.py:47 (perm catalog.add_genre)"},
+  {"route": "/catalog/genre/{pk}/update", "auth": "role:librarian", "source": "catalog/urls.py:48 (perm catalog.change_genre)"},
+  {"route": "/catalog/genre/{pk}/delete", "auth": "role:librarian", "source": "catalog/urls.py:49 (perm catalog.delete_genre)"},
+  {"route": "/catalog/languages", "auth": "public", "source": "catalog/urls.py:54"},
+  {"route": "/catalog/language/{pk}", "auth": "public", "source": "catalog/urls.py:55"},
+  {"route": "/catalog/language/create", "auth": "role:librarian", "source": "catalog/urls.py:57 (perm catalog.add_language)"},
+  {"route": "/catalog/language/{pk}/update", "auth": "role:librarian", "source": "catalog/urls.py:58 (perm catalog.change_language)"},
+  {"route": "/catalog/language/{pk}/delete", "auth": "role:librarian", "source": "catalog/urls.py:60 (perm catalog.delete_language)"},
+  {"route": "/catalog/bookinstances", "auth": "public", "source": "catalog/urls.py:66"},
+  {"route": "/catalog/bookinstance/{pk}", "auth": "public", "source": "catalog/urls.py:67 (uuid)"},
+  {"route": "/catalog/bookinstance/create", "auth": "role:librarian", "source": "catalog/urls.py:69 (perm catalog.add_bookinstance)"},
+  {"route": "/catalog/bookinstance/{pk}/update", "auth": "role:librarian", "source": "catalog/urls.py:71 (uuid; perm catalog.change_bookinstance)"},
+  {"route": "/catalog/bookinstance/{pk}/delete", "auth": "role:librarian", "source": "catalog/urls.py:73 (uuid; perm catalog.delete_bookinstance)"},
+  {"route": "/admin", "auth": "role:staff", "source": "locallibrary/urls.py:25"},
+  {"route": "/accounts/login", "auth": "public", "source": "locallibrary/urls.py:52 django.contrib.auth.urls; templates/registration/login.html"},
+  {"route": "/accounts/password_change", "auth": "login", "source": "locallibrary/urls.py:52 django.contrib.auth.urls (admin's registration template)"},
+  {"route": "/accounts/password_change/done", "auth": "login", "source": "locallibrary/urls.py:52 django.contrib.auth.urls"},
+  {"route": "/accounts/password_reset", "auth": "public", "source": "locallibrary/urls.py:52; templates/registration/password_reset_form.html"},
+  {"route": "/accounts/password_reset/done", "auth": "public", "source": "locallibrary/urls.py:52; templates/registration/password_reset_done.html"},
+  {"route": "/accounts/reset/{uidb64}/{token}", "auth": "public", "source": "locallibrary/urls.py:52; templates/registration/password_reset_confirm.html"},
+  {"route": "/accounts/reset/done", "auth": "public", "source": "locallibrary/urls.py:52; templates/registration/password_reset_complete.html"}
+ ],
+ "forms": [
+  {"route": "/accounts/login", "source": "AuthenticationForm; templates/registration/login.html:18", "fields": [
+   {"name": "username", "type": "text", "required": true, "rules": ["maxLength(150)"]},
+   {"name": "password", "type": "password", "required": true, "rules": []},
+   {"name": "next", "type": "hidden", "required": false, "rules": []}
+  ]},
+  {"route": "/accounts/password_change", "source": "PasswordChangeForm", "fields": [
+   {"name": "old_password", "type": "password", "required": true, "rules": []},
+   {"name": "new_password1", "type": "password", "required": true, "rules": ["minLength(8)"]},
+   {"name": "new_password2", "type": "password", "required": true, "rules": ["equalTo(new_password1)"]}
+  ]},
+  {"route": "/accounts/password_reset", "source": "PasswordResetForm; templates/registration/password_reset_form.html:5", "fields": [
+   {"name": "email", "type": "email", "required": true, "rules": ["email", "maxLength(254)"]}
+  ]},
+  {"route": "/accounts/reset/{uidb64}/{token}", "source": "SetPasswordForm; templates/registration/password_reset_confirm.html:7", "fields": [
+   {"name": "new_password1", "type": "password", "required": true, "rules": ["minLength(8)"]},
+   {"name": "new_password2", "type": "password", "required": true, "rules": ["equalTo(new_password1)"]}
+  ]},
+  {"route": "/catalog/book/{pk}/renew", "source": "catalog/forms.py:8 RenewBookForm", "fields": [
+   {"name": "renewal_date", "type": "date", "required": true, "rules": [">= today", "<= today+4 weeks"]}
+  ]},
+  {"route": "/catalog/author/create", "source": "catalog/views.py:160 AuthorCreate; catalog/models.py:145-148", "fields": [
+   {"name": "first_name", "type": "text", "required": true, "rules": ["maxLength(100)"]},
+   {"name": "last_name", "type": "text", "required": true, "rules": ["maxLength(100)"]},
+   {"name": "date_of_birth", "type": "date", "required": false, "rules": []},
+   {"name": "date_of_death", "type": "date", "required": false, "rules": []}
+  ]},
+  {"route": "/catalog/author/{pk}/update", "source": "catalog/views.py:166 AuthorUpdate fields='__all__'", "fields": [
+   {"name": "first_name", "type": "text", "required": true, "rules": ["maxLength(100)"]},
+   {"name": "last_name", "type": "text", "required": true, "rules": ["maxLength(100)"]},
+   {"name": "date_of_birth", "type": "date", "required": false, "rules": []},
+   {"name": "date_of_death", "type": "date", "required": false, "rules": []}
+  ]},
+  {"route": "/catalog/book/create", "source": "catalog/views.py:189 BookCreate; catalog/models.py:61-76", "fields": [
+   {"name": "title", "type": "text", "required": true, "rules": ["maxLength(200)"]},
+   {"name": "author", "type": "select", "required": true, "rules": []},
+   {"name": "summary", "type": "textarea", "required": true, "rules": ["maxLength(1000)"]},
+   {"name": "isbn", "type": "text", "required": true, "rules": ["maxLength(13)", "unique"]},
+   {"name": "genre", "type": "select", "required": true, "rules": ["multiple"]},
+   {"name": "language", "type": "select", "required": true, "rules": []}
+  ]},
+  {"route": "/catalog/book/{pk}/update", "source": "catalog/views.py:195 BookUpdate", "fields": [
+   {"name": "title", "type": "text", "required": true, "rules": ["maxLength(200)"]},
+   {"name": "author", "type": "select", "required": true, "rules": []},
+   {"name": "summary", "type": "textarea", "required": true, "rules": ["maxLength(1000)"]},
+   {"name": "isbn", "type": "text", "required": true, "rules": ["maxLength(13)", "unique"]},
+   {"name": "genre", "type": "select", "required": true, "rules": ["multiple"]},
+   {"name": "language", "type": "select", "required": true, "rules": []}
+  ]},
+  {"route": "/catalog/genre/create", "source": "catalog/views.py:216 GenreCreate; catalog/models.py:11", "fields": [
+   {"name": "name", "type": "text", "required": true, "rules": ["maxLength(200)", "unique"]}
+  ]},
+  {"route": "/catalog/genre/{pk}/update", "source": "catalog/views.py:222 GenreUpdate", "fields": [
+   {"name": "name", "type": "text", "required": true, "rules": ["maxLength(200)", "unique"]}
+  ]},
+  {"route": "/catalog/language/create", "source": "catalog/views.py:234 LanguageCreate; catalog/models.py:37", "fields": [
+   {"name": "name", "type": "text", "required": true, "rules": ["maxLength(200)", "unique"]}
+  ]},
+  {"route": "/catalog/language/{pk}/update", "source": "catalog/views.py:240 LanguageUpdate", "fields": [
+   {"name": "name", "type": "text", "required": true, "rules": ["maxLength(200)", "unique"]}
+  ]},
+  {"route": "/catalog/bookinstance/create", "source": "catalog/views.py:252 BookInstanceCreate; catalog/models.py:104-128", "fields": [
+   {"name": "book", "type": "select", "required": true, "rules": []},
+   {"name": "imprint", "type": "text", "required": true, "rules": ["maxLength(200)"]},
+   {"name": "due_back", "type": "date", "required": false, "rules": []},
+   {"name": "borrower", "type": "select", "required": false, "rules": []},
+   {"name": "status", "type": "select", "required": false, "rules": []}
+  ]},
+  {"route": "/catalog/bookinstance/{pk}/update", "source": "catalog/views.py:258 BookInstanceUpdate", "fields": [
+   {"name": "imprint", "type": "text", "required": true, "rules": ["maxLength(200)"]},
+   {"name": "due_back", "type": "date", "required": false, "rules": []},
+   {"name": "borrower", "type": "select", "required": false, "rules": []},
+   {"name": "status", "type": "select", "required": false, "rules": []}
+  ]}
+ ],
+ "roles": ["user", "librarian", "staff"],
+ "test_user": {
+  "role": "librarian",
+  "login": "username",
+  "password": "Demo-pass-2026",
+  "login_path": "/accounts/login",
+  "seed_command": "python manage.py shell -c \"from django.contrib.auth.models import User, Permission; u,_=User.objects.get_or_create(username='demo', defaults={'email':'demo@example.com'}); u.is_staff=True; u.set_password('Demo-pass-2026'); u.save(); u.user_permissions.set(Permission.objects.filter(content_type__app_label='catalog')); print('seed-ok')\""
+ },
+ "build_notes": "runtime.txt python-3.14.7; Django==6.1.4 (needs Python >=3.12), dj-database-url==3.1.2, gunicorn==26.2.0, psycopg[binary]==3.3.6, whitenoise==6.12.0, python-dotenv==1.2.3. No required env vars: DJANGO_SECRET_KEY has an insecure default, DJANGO_DEBUG defaults to True (anything but 'False'), DATABASE_URL optional (else sqlite BASE_DIR/db.sqlite3); loads optional .env via python-dotenv. Host check: ALLOWED_HOSTS hardcoded (settings.py:38) ['.railway.app', '.pythonanywhere.com', '127.0.0.1'] (settings.py) -> with DEBUG=True only Host 127.0.0.1 works (localhost/other hosts -> 400) unless overridden. CSRF_TRUSTED_ORIGINS only railway/pythonanywhere https (fine for same-origin http POST). STORAGES staticfiles = whitenoise CompressedManifestStaticFilesStorage -> with DEBUG=False run collectstatic first. SECURE_CSP via django.middleware.csp (Django 6.0+): default-src 'self', style-src self + cdn.jsdelivr.net (blocks inline scripts / external scripts). Run python manage.py migrate (catalog migrations 0001-0029). Procfile uses gunicorn locallibrary.wsgi.",
+ "notes": "Root '/' is a permanent RedirectView to /catalog/ (skipped). /accounts/logout is POST-only (skipped). /accounts/password_change and /done use django.contrib.admin's registration templates (no project template). Permission-gated pages (PermissionRequiredMixin / permission_required): anonymous -> redirect to login; logged-in without perm -> 403. Role 'librarian' = user with catalog model permissions (can_mark_returned + add/change/delete for author, book, genre, language, bookinstance); no Group is created in code. Base template shows a 'Staff' menu (all-borrowed link) only for user.is_staff (base_generic.html:44). Delete pages render confirm forms with no fields (POST); deleting objects with RESTRICT relations redirects back. Genre/Language names have case-insensitive UniqueConstraint (models.py:28, 52). Book/Author detail routes have no trailing slash in urls.py (book/<int:pk>), BookInstance pk is UUID. AuthorCreate initial date_of_death=2023-11-11. Index counts session visits. Django DateField widgets render as type=text (not HTML date)."
+}

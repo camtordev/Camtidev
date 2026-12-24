@@ -1,0 +1,52 @@
+{
+  "project": "Mybrary",
+  "framework": "express",
+  "ui": "server-rendered",
+  "pages": [
+    {"route": "/", "auth": "public", "source": "routes/index.js:5"},
+    {"route": "/authors", "auth": "public", "source": "routes/authors.js:7"},
+    {"route": "/authors/new", "auth": "public", "source": "routes/authors.js:24"},
+    {"route": "/authors/{id}", "auth": "public", "source": "routes/authors.js:44"},
+    {"route": "/authors/{id}/edit", "auth": "public", "source": "routes/authors.js:57"},
+    {"route": "/books", "auth": "public", "source": "routes/books.js:8"},
+    {"route": "/books/new", "auth": "public", "source": "routes/books.js:31"},
+    {"route": "/books/{id}", "auth": "public", "source": "routes/books.js:55"},
+    {"route": "/books/{id}/edit", "auth": "public", "source": "routes/books.js:67"}
+  ],
+  "forms": [
+    {"route": "/authors", "action": "GET /authors", "source": "views/authors/index.ejs:2", "fields": [
+      {"name": "name", "type": "text", "required": false, "rules": []}
+    ]},
+    {"route": "/authors/new", "action": "POST /authors", "source": "views/authors/new.ejs:2", "fields": [
+      {"name": "name", "type": "text", "required": true, "rules": ["required (mongoose models/author.js:5)"]}
+    ]},
+    {"route": "/authors/{id}/edit", "action": "PUT /authors/{id} (POST ?_method=PUT)", "source": "views/authors/edit.ejs:2", "fields": [
+      {"name": "name", "type": "text", "required": true, "rules": ["required (mongoose models/author.js:5)"]}
+    ]},
+    {"route": "/books", "action": "GET /books", "source": "views/books/index.ejs:2", "fields": [
+      {"name": "title", "type": "text", "required": false, "rules": []},
+      {"name": "publishedAfter", "type": "date", "required": false, "rules": []},
+      {"name": "publishedBefore", "type": "date", "required": false, "rules": []}
+    ]},
+    {"route": "/books/new", "action": "POST /books", "source": "views/books/new.ejs:2 + views/books/_form_fields.ejs", "fields": [
+      {"name": "title", "type": "text", "required": true, "rules": ["required (mongoose models/book.js:3)"]},
+      {"name": "author", "type": "select", "required": true, "rules": ["required", "ObjectId ref Author (models/book.js:31)"]},
+      {"name": "publishDate", "type": "date", "required": true, "rules": ["required (models/book.js:10)"]},
+      {"name": "pageCount", "type": "number", "required": true, "rules": ["min(1)", "required (models/book.js:14)"]},
+      {"name": "cover", "type": "file", "required": true, "rules": ["filepond JSON-encoded base64", "mime in image/jpeg,image/png (routes/books.js:5)", "coverImage required (models/book.js:23)"]},
+      {"name": "description", "type": "textarea", "required": false, "rules": []}
+    ]},
+    {"route": "/books/{id}/edit", "action": "PUT /books/{id} (POST ?_method=PUT)", "source": "views/books/edit.ejs:2 + views/books/_form_fields.ejs", "fields": [
+      {"name": "title", "type": "text", "required": true, "rules": ["required"]},
+      {"name": "author", "type": "select", "required": true, "rules": ["required"]},
+      {"name": "publishDate", "type": "date", "required": true, "rules": ["required"]},
+      {"name": "pageCount", "type": "number", "required": true, "rules": ["min(1)", "required"]},
+      {"name": "cover", "type": "file", "required": false, "rules": ["optional on edit (routes/books.js:87)", "mime in image/jpeg,image/png"]},
+      {"name": "description", "type": "textarea", "required": false, "rules": []}
+    ]}
+  ],
+  "roles": [],
+  "test_user": null,
+  "build_notes": "Node 14-16 safest (mongoose ^5.4, optional catch binding needs >=10; no native modules). Env: DATABASE_URL (mongo URI, server.js:24), PORT (default 3000). dotenv is devDependency and loaded only when NODE_ENV!=production via require('dotenv').load() (server.js:2); with NODE_ENV=production install --production is fine, otherwise devDeps needed. DB: MongoDB.",
+  "notes": "No authentication at all. Delete forms (views/partials/deleteForm.ejs:1, POST ?_method=DELETE on /authors/{id} and /books/{id}) are button-only, not listed. Cover upload uses FilePond from unpkg CDN (external) encoding the image as JSON in a field named cover; form is urlencoded not multipart. Book creation fails (coverImage required) without a valid cover. Author delete blocked if author has books (models/author.js pre-remove)."
+}

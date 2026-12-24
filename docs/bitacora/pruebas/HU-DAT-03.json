@@ -1,66 +1,82 @@
 [
- {
-  "id": "T-DAT-03.1",
-  "ca": "03.1",
-  "tipo": "U",
-  "resultado": "pasa",
-  "duracion_ms": 0,
-  "evidencia": "sin violaciones y FKs a filas existentes; la I TestDAT03_RealPostgresAcceptsTheGeneratedData pasa con PostgreSQL real (2026-12-17, Docker real)"
- },
- {
-  "id": "T-DAT-03.2",
-  "ca": "03.2",
-  "tipo": "U",
-  "resultado": "pasa",
-  "duracion_ms": 0,
-  "evidencia": "correos válidos, nombres no vacíos, montos no negativos"
- },
- {
-  "id": "T-DAT-03.3",
-  "ca": "03.3",
-  "tipo": "U",
-  "resultado": "pasa",
-  "duracion_ms": 0,
-  "evidencia": "misma semilla, mismas sentencias"
- },
- {
-  "id": "T-DAT-03.4",
-  "ca": "03.4",
-  "tipo": "U",
-  "resultado": "pasa",
-  "duracion_ms": 0,
-  "evidencia": "idioma en/es verificado"
- },
- {
-  "id": "T-DAT-03.5",
-  "ca": "03.5",
-  "tipo": "U",
-  "resultado": "pasa",
-  "duracion_ms": 0,
-  "evidencia": "25 filas por tabla; I con PostgreSQL real pasa (2026-12-17, Docker real)"
- },
- {
-  "id": "T-DAT-03.1",
-  "ca": "03.1",
-  "tipo": "U",
-  "resultado": "pasa",
-  "duracion_ms": 40,
-  "evidencia": "SQLite real en proceso (modernc): esquema desde sqlite_master y PRAGMA (PK, rowid, varchar(n), únicos simples y compuestos, FK implícita, checks IN y >=); 25 filas por tabla con FKs aplicadas y PRAGMA foreign_key_check vacío; django_migrations y alembic_version intactas (TestDAT03_1_SQLite*)"
- },
- {
-  "id": "T-DAT-03.1",
-  "ca": "03.1",
-  "tipo": "I",
-  "resultado": "pasa",
-  "duracion_ms": 6400,
-  "evidencia": "TestDAT03_RealSQLiteInTheAppContainerGetsValidRows: contenedor python:3.12-alpine sin servicio de base; archivo por DATABASE_URL y por búsqueda, abierto con python3; 25 filas por tabla, foreign_key_check vacío, username y name únicos, views >= 0"
- },
- {
-  "id": "T-DAT-03.3",
-  "ca": "03.3",
-  "tipo": "U",
-  "resultado": "pasa",
-  "duracion_ms": 60,
-  "evidencia": "SQLite: misma semilla, volcados idénticos (TestDAT03_3_SQLiteSameSeedSameRows)"
- }
+  {
+    "id": "T-DAT-03.1",
+    "ca": "03.1",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "sin violaciones y FKs a filas existentes; la I TestDAT03_RealPostgresAcceptsTheGeneratedData pasa con PostgreSQL real (2026-12-17, Docker real)"
+  },
+  {
+    "id": "T-DAT-03.2",
+    "ca": "03.2",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "correos válidos, nombres no vacíos, montos no negativos"
+  },
+  {
+    "id": "T-DAT-03.3",
+    "ca": "03.3",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "misma semilla, mismas sentencias"
+  },
+  {
+    "id": "T-DAT-03.4",
+    "ca": "03.4",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "idioma en/es verificado"
+  },
+  {
+    "id": "T-DAT-03.5",
+    "ca": "03.5",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "25 filas por tabla; I con PostgreSQL real pasa (2026-12-17, Docker real)"
+  },
+  {
+    "id": "T-DAT-03.1",
+    "ca": "03.1",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 40,
+    "evidencia": "SQLite real en proceso (modernc): esquema desde sqlite_master y PRAGMA (PK, rowid, varchar(n), únicos simples y compuestos, FK implícita, checks IN y >=); 25 filas por tabla con FKs aplicadas y PRAGMA foreign_key_check vacío; django_migrations y alembic_version intactas (TestDAT03_1_SQLite*)"
+  },
+  {
+    "id": "T-DAT-03.1",
+    "ca": "03.1",
+    "tipo": "I",
+    "resultado": "pasa",
+    "duracion_ms": 6400,
+    "evidencia": "TestDAT03_RealSQLiteInTheAppContainerGetsValidRows: contenedor python:3.12-alpine sin servicio de base; archivo por DATABASE_URL y por búsqueda, abierto con python3; 25 filas por tabla, foreign_key_check vacío, username y name únicos, views >= 0"
+  },
+  {
+    "id": "T-DAT-03.3",
+    "ca": "03.3",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 60,
+    "evidencia": "SQLite: misma semilla, volcados idénticos (TestDAT03_3_SQLiteSameSeedSameRows)"
+  },
+  {
+    "id": "T-DAT-03.1",
+    "ca": "CA-DAT-03.1",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestDAT03_1_TableGetsTheRowsThatFit y TestDAT03_1_UnusedDatabaseServiceFallsBackToSQLite. Duración no medida."
+  },
+  {
+    "id": "T-DAT-03.2",
+    "ca": "CA-DAT-03.2",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestDAT03_2_FixedLengthTextIsAUUID y TestDAT03_2_JSONTextIsJSON. Duración no medida."
+  }
 ]

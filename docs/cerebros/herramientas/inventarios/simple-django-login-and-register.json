@@ -1,0 +1,75 @@
+{
+ "project": "simple-django-login-and-register",
+ "framework": "django",
+ "ui": "server-rendered",
+ "pages": [
+  {"route": "/", "auth": "public", "source": "source/app/urls.py:9"},
+  {"route": "/language", "auth": "public", "source": "source/app/urls.py:11"},
+  {"route": "/admin", "auth": "role:staff", "source": "source/app/urls.py:8"},
+  {"route": "/accounts/log-in", "auth": "public", "source": "source/accounts/urls.py:39"},
+  {"route": "/accounts/log-out/confirm", "auth": "login", "source": "source/accounts/urls.py:40"},
+  {"route": "/accounts/resend/activation-code", "auth": "public", "source": "source/accounts/urls.py:42"},
+  {"route": "/accounts/sign-up", "auth": "public", "source": "source/accounts/urls.py:47"},
+  {"route": "/accounts/restore/password", "auth": "public", "source": "source/accounts/urls.py:49"},
+  {"route": "/accounts/restore/password/done", "auth": "public", "source": "source/accounts/urls.py:50"},
+  {"route": "/accounts/restore/{uidb64}/{token}", "auth": "public", "source": "source/accounts/urls.py:55"},
+  {"route": "/accounts/remind/username", "auth": "public", "source": "source/accounts/urls.py:60"},
+  {"route": "/accounts/change/profile", "auth": "public", "source": "source/accounts/urls.py:61"},
+  {"route": "/accounts/change/password", "auth": "login", "source": "source/accounts/urls.py:62"},
+  {"route": "/accounts/change/email", "auth": "public", "source": "source/accounts/urls.py:63"}
+ ],
+ "forms": [
+  {"route": "/accounts/log-in", "source": "source/accounts/forms.py:95 SignInViaEmailForm (LOGIN_VIA_EMAIL=True, USE_REMEMBER_ME=True: source/app/conf/development/settings.py:103,107)", "fields": [
+   {"name": "email", "type": "email", "required": true, "rules": ["email", "maxLength(320)"]},
+   {"name": "password", "type": "password", "required": true, "rules": []},
+   {"name": "remember_me", "type": "checkbox", "required": false, "rules": []}
+  ]},
+  {"route": "/accounts/sign-up", "source": "source/accounts/forms.py:133 SignUpForm(UserCreationForm), fields=SIGN_UP_FIELDS (development/settings.py:112)", "fields": [
+   {"name": "username", "type": "text", "required": true, "rules": ["maxLength(150)", "unique", "pattern(^[\\w.@+-]+$)"]},
+   {"name": "first_name", "type": "text", "required": false, "rules": ["maxLength(150)"]},
+   {"name": "last_name", "type": "text", "required": false, "rules": ["maxLength(150)"]},
+   {"name": "email", "type": "email", "required": true, "rules": ["email", "maxLength(320)", "unique"]},
+   {"name": "password1", "type": "password", "required": true, "rules": ["minLength(8)"]},
+   {"name": "password2", "type": "password", "required": true, "rules": ["equalTo(password1)"]}
+  ]},
+  {"route": "/accounts/resend/activation-code", "source": "source/accounts/forms.py:152 ResendActivationCodeForm", "fields": [
+   {"name": "email_or_username", "type": "text", "required": true, "rules": []}
+  ]},
+  {"route": "/accounts/restore/password", "source": "source/accounts/forms.py:218 RestorePasswordForm(EmailForm:77)", "fields": [
+   {"name": "email", "type": "email", "required": true, "rules": ["email", "maxLength(320)"]}
+  ]},
+  {"route": "/accounts/restore/{uidb64}/{token}", "source": "source/accounts/views.py:370 PasswordResetConfirmView -> SetPasswordForm", "fields": [
+   {"name": "new_password1", "type": "password", "required": true, "rules": ["minLength(8)"]},
+   {"name": "new_password2", "type": "password", "required": true, "rules": ["equalTo(new_password1)"]}
+  ]},
+  {"route": "/accounts/remind/username", "source": "source/accounts/forms.py:253 RemindUsernameForm(EmailForm:77)", "fields": [
+   {"name": "email", "type": "email", "required": true, "rules": ["email", "maxLength(320)"]}
+  ]},
+  {"route": "/accounts/change/profile", "source": "source/accounts/forms.py:226 ChangeProfileForm", "fields": [
+   {"name": "first_name", "type": "text", "required": false, "rules": ["maxLength(30)"]},
+   {"name": "last_name", "type": "text", "required": false, "rules": ["maxLength(150)"]}
+  ]},
+  {"route": "/accounts/change/password", "source": "source/accounts/views.py:355 PasswordChangeView -> PasswordChangeForm", "fields": [
+   {"name": "old_password", "type": "password", "required": true, "rules": []},
+   {"name": "new_password1", "type": "password", "required": true, "rules": ["minLength(8)"]},
+   {"name": "new_password2", "type": "password", "required": true, "rules": ["equalTo(new_password1)"]}
+  ]},
+  {"route": "/accounts/change/email", "source": "source/accounts/forms.py:231 ChangeEmailForm", "fields": [
+   {"name": "email", "type": "email", "required": true, "rules": ["email", "maxLength(320)", "unique"]}
+  ]},
+  {"route": "/language", "source": "source/content/templates/main/change_language.html:12 (POST to /i18n/setlang/)", "fields": [
+   {"name": "next", "type": "hidden", "required": false, "rules": []},
+   {"name": "language", "type": "select", "required": true, "rules": []}
+  ]}
+ ],
+ "roles": ["user", "staff"],
+ "test_user": {
+  "role": "user",
+  "login": "email",
+  "password": "Demo-pass-2026",
+  "login_path": "/accounts/log-in",
+  "seed_command": "python manage.py shell -c \"from django.contrib.auth.models import User; u,_=User.objects.get_or_create(username='demo', defaults={'email':'demo@example.com'}); u.email='demo@example.com'; u.is_active=True; u.set_password('Demo-pass-2026'); u.save(); print('seed-ok')\""
+ },
+ "build_notes": "manage.py lives in source/ (app root = source/). Django==6.1.4, django-bootstrap4==26.3 (requirements.txt); pyproject requires-python >=3.12 (README uses 3.13; code uses `X | None` annotations). No env vars required: source/app/settings.py:3 picks development settings unless IS_PRODUCTION is set (production has ALLOWED_HOSTS=['example.com'], DEBUG=False). Development: SECRET_KEY hardcoded, DEBUG=True, ALLOWED_HOSTS=['*'] (development/settings.py:19-22), sqlite at <repo>/db.sqlite3 (BASE_DIR=parents[3] -> repo root, settings.py:16,82). EMAIL_BACKEND filebased -> content/tmp/emails (must be writable). django.contrib.sites installed with SITE_ID=1. Run `python manage.py migrate` from source/. development settings set warnings.simplefilter('error', DeprecationWarning) (settings.py:14) so any DeprecationWarning from deps raises.",
+ "notes": "ENABLE_USER_ACTIVATION=True: sign-up creates inactive user and sends activation email (file backend); seeded user must be is_active=True. Login is by email (LOGIN_VIA_EMAIL=True), field 'email' not 'username'. ChangeProfileView and ChangeEmailView are declared `class X(FormView, LoginRequiredMixin)` (views.py:245,272): LoginRequiredMixin comes after View in MRO so its dispatch never runs -> pages reachable anonymously (intended auth: login); POST to /accounts/change/email as anonymous crashes (AnonymousUser has no .email). GuestOnlyView pages (log-in, sign-up, resend, restore/password, remind/username) redirect authenticated users to '/'. Skipped: /accounts/log-out (POST only in Django 5+), /accounts/activate/{code} and /accounts/change/email/{code} (redirect-only), /i18n/setlang (POST/redirect). /accounts/log-out/confirm has a form with only a submit button (no fields). ChangeProfileForm.first_name max_length=30 although User.first_name allows 150."
+}

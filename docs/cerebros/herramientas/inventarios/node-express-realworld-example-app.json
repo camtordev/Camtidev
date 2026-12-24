@@ -1,0 +1,60 @@
+{
+ "project": "node-express-realworld-example-app",
+ "framework": "express",
+ "ui": "api",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "src/main.ts:21"
+  },
+  {
+   "route": "/api/tags",
+   "auth": "public",
+   "source": "src/app/routes/tag/tag.controller.ts:13"
+  },
+  {
+   "route": "/api/articles",
+   "auth": "public",
+   "source": "src/app/routes/article/article.controller.ts:30"
+  },
+  {
+   "route": "/api/articles/feed",
+   "auth": "login",
+   "source": "src/app/routes/article/article.controller.ts:45"
+  },
+  {
+   "route": "/api/articles/{slug}",
+   "auth": "public",
+   "source": "src/app/routes/article/article.controller.ts:87"
+  },
+  {
+   "route": "/api/articles/{slug}/comments",
+   "auth": "public",
+   "source": "src/app/routes/article/article.controller.ts:149"
+  },
+  {
+   "route": "/api/profiles/{username}",
+   "auth": "public",
+   "source": "src/app/routes/profile/profile.controller.ts:14"
+  },
+  {
+   "route": "/api/user",
+   "auth": "login",
+   "source": "src/app/routes/auth/auth.controller.ts:45"
+  }
+ ],
+ "forms": [],
+ "roles": [
+  "user"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "email",
+  "password": "Demo-pass-2026",
+  "login_path": "/api/users/login",
+  "seed_command": null
+ },
+ "build_notes": "Nx 17.2.6 workspace, TypeScript ~5.2, express 4.18.2, @prisma/client + prisma 4.16.2 (package-lock.json; engines node >=14.17). Use Node 18 or 20 (@types/node 18.16.9; Dockerfile uses node:lts-alpine). DB: PostgreSQL (src/prisma/schema.prisma:2, url env DATABASE_URL). Required env: DATABASE_URL, JWT_SECRET (falls back to 'superSecret' if unset, src/app/routes/auth/auth.ts:16), optional PORT (default 3000, src/main.ts:53). Steps: npm ci; npx prisma generate; npx prisma migrate deploy (4 migrations in src/prisma/migrations); build npx nx build api -> dist/api/main.js; run node dist/api/main.js (or npx nx serve api). Seeder: npx prisma db seed (package.json prisma.seed -> ts-node src/prisma/seed.ts): 12 random users (randEmail/randPassword, demo:true, unknown passwords), 12 articles each, comments. On alpine, Prisma 4 engines may need openssl installed.",
+ "notes": "API-only (RealWorld/Conduit backend), no HTML; 'pages' lists GET endpoints (GET / returns JSON status, src/main.ts:21). All routes mounted under /api (src/app/routes/routes.ts:13). Auth via express-jwt with header 'Token <jwt>' or 'Bearer <jwt>' (src/app/routes/auth/auth.ts:4-12); auth.optional on tags, article list/detail, comments list, profiles; auth.required on /api/user, /api/articles/feed and all writes. GET /api/articles query: tag, author, favorited, offset, limit (article.service.ts:30-83). Non-GET JSON endpoints (no UI forms, so forms=[]): POST /api/users {user:{email,username,password required non-blank after trim; email and username unique; image, bio optional}} (auth.service.ts:37-54, 28-34); POST /api/users/login {user:{email,password required}} (auth.service.ts:84-94; wrong creds -> 403); PUT /api/user; POST/DELETE /api/profiles/{username}/follow; POST /api/articles {article:{title,description,body required; title must be unique; tagList}} (article.service.ts:166-190); PUT /api/articles/{slug} (author only, 403); DELETE /api/articles/{slug}; POST /api/articles/{slug}/comments {comment:{body required}} (article.service.ts:474); DELETE /api/articles/{slug}/comments/{id}; POST/DELETE /api/articles/{slug}/favorite. No format/length validation on email or password. Static images served from src/assets via express.static (e.g. /images/demo-avatar.png). Test user: no login UI so seed_command null; create via POST /api/users {user:{username,email,password}}. Routes /api/articles/feed declared before /api/articles/:slug so no shadowing. Error handler maps UnauthorizedError -> 401."
+}

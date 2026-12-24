@@ -217,3 +217,67 @@ las 11 etapas con D-17 y D-18.
 Las 12 inaccesibles que quedan en flasky son prefijos de blueprint perdidos entre archivos (`/login` frente a
 `/auth/login`), un límite del bot de extracción de estas pruebas, no de la sintaxis. No se emparejan rutas con texto
 libre (`/user/<username>` con `/user/ana`): sería una heurística que podría fusionar dos pantallas distintas.
+
+# Séptima corrida: 20 proyectos frente a un inventario independiente (2026-12-23 y 24)
+
+20 proyectos públicos de Flask, Django, Laravel, Rails, Express y Go. De cada uno se hizo aparte un inventario leyendo su
+código (páginas, campos, reglas, permisos), sin usar Bunji, y se comparó con el cerebro generado. Inventarios y comparador:
+`docs/cerebros/herramientas/inventarios/` y `comparar.py`. Cifras completas: `pruebas/corrida-20-proyectos.json`.
+
+**Resultado:** 19 de 20 completan las 11 etapas. `laragigs` no se puede construir (BL-009).
+
+| Proyecto | Tecnología | Páginas | Visitadas | Nombres de campos | Campos en su página | Reglas | Permisos | Ayuda |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| bluelog | Flask | 94 % | 94 % | 87 % | 83 % | 67 % | 100 % | sí |
+| albumy | Flask | 88 % | 70 % | 86 % | 59 % | 56 % | 100 % | sí |
+| microblog | Flask | 83 % | 75 % | 94 % | 75 % | 88 % | 100 % | sí |
+| flasky | Flask | 88 % | 75 % | 93 % | 68 % | 42 % | 83 % | sí |
+| sayhello | Flask | 100 % | 100 % | 100 % | 100 % | 100 % | — | sí |
+| django-ecommerce | Django | 86 % | 64 % | 54 % | 43 % | 53 % | 71 % | sí |
+| django-locallibrary-tutorial | Django | 89 % | 89 % | 98 % | 93 % | 85 % | 100 % | no |
+| django-beginners-guide | Django | 94 % | 88 % | 100 % | 89 % | 67 % | 43 % | sí |
+| simple-django-login-and-register | Django | 93 % | 86 % | 100 % | 90 % | 65 % | 100 % | sí |
+| pingcrm | Laravel + Vue | 100 % | 100 % | 82 % | 82 % | 53 % | 100 % | sí |
+| sample_app_6th_ed | Rails | 87 % | 87 % | 100 % | 70 % | 21 % | 0 % | receta |
+| hackathon-starter | Express | 98 % | 71 % | 88 % | 59 % | 67 % | 100 % | no |
+| node-express-mongoose-demo | Express + MongoDB | 100 % | 100 % | 100 % | 100 % | 38 % | 100 % | no |
+| Mybrary | Express + MongoDB | 78 % | 78 % | 100 % | 67 % | 100 % | — | no |
+| Nodejs-Passport-Login | Express | 100 % | 67 % | 100 % | 100 % | 100 % | 100 % | sí |
+| node_passport_login | Express + MongoDB | 100 % | 25 % | 67 % | 33 % | 100 % | 0 % | no |
+| storybooks | Express + MongoDB | 50 % | 12 % | 0 % | 0 % | — | 100 % | no |
+| node-express-realworld-example-app | Express + Prisma (API) | 50 % | 38 % | — | — | — | 100 % | no |
+| golang-gin-realworld-example-app | Go/Gin (API) | 0 % | 0 % | — | — | — | — | sí |
+
+Cada cifra es la parte del inventario que aparece en el cerebro. «Ayuda»: `sí`, el agente de reparación necesitó una respuesta,
+que se dio a mano; `receta`, la receta se escribió a mano; `no`, se construyó y arrancó solo.
+
+Media de los 17 proyectos con interfaz (sin peso por tamaño, y sin los que no tienen el dato): páginas 90 %, visitadas 75 %,
+nombres de campos 85 %, campos en su página 71 %, reglas 69 %, permisos 80 %.
+
+## Cómo leer estas cifras
+
+- **El LLM es simulado.** Un bot de patrones extrae los hechos y las reparaciones las escribió una persona o la sesión: no miden
+  un modelo real (BL-006). 11 proyectos necesitaron una reparación y 1 una receta escrita a mano.
+- **Los proyectos se prepararon.** Los usuarios de prueba y, en 14 de ellos, los comandos de datos se escribieron en su
+  `config.yml`.
+- **Los arreglos salieron de estos mismos proyectos.** Es de esperar que un proyecto nuevo dé cifras más bajas; para medirlo
+  hace falta un grupo que no se haya usado para corregir.
+- **El inventario también puede fallar.** Lo hicieron agentes que leyeron el código; no se revisó campo por campo.
+- **«Reglas» no cuenta `required`**, que se mide aparte (`required_ok`), ni las notas de texto libre del inventario.
+- Algunos inventarios tienen muy pocas reglas: el 100 % de Mybrary, sayhello o node_passport_login pesa poco.
+- Todos corrieron con el mismo binario, salvo `microblog`, que se repitió con uno posterior que solo
+  añade la columna JSON.
+
+## Lo que falta
+
+| Hueco | Dónde se ve |
+| --- | --- |
+| Entrar con Google u otro proveedor | storybooks |
+| Base de datos fija en el código | node_passport_login |
+| Páginas con enlace de un solo uso (restablecer contraseña) | casi todos |
+| Pantallas de administrador, sin un usuario con ese rol en la configuración | albumy, flasky |
+| Página con error de JavaScript al cargar | `/checkout` de django-ecommerce |
+| Permisos y rutas de Rails (no hay introspección) | sample_app_6th_ed |
+| APIs sin interfaz | golang-gin, realworld |
+| Reglas que no se deducen de un mensaje (`equalTo`, formato) | Flask, Rails |
+| El panel `/admin` de Django gasta el tope de 200 estados | django-locallibrary |

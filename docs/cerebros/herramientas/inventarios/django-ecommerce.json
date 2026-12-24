@@ -1,0 +1,101 @@
+{
+ "project": "django-ecommerce",
+ "framework": "django",
+ "ui": "server-rendered",
+ "pages": [
+  {"route": "/", "auth": "public", "source": "core/urls.py:36 (included at djecommerce/urls.py:9)"},
+  {"route": "/checkout", "auth": "login", "source": "core/urls.py:37"},
+  {"route": "/order-summary", "auth": "login", "source": "core/urls.py:38"},
+  {"route": "/product/{slug}", "auth": "public", "source": "core/urls.py:39"},
+  {"route": "/payment/{payment_option}", "auth": "login", "source": "core/urls.py:45"},
+  {"route": "/request-refund", "auth": "public", "source": "core/urls.py:46"},
+  {"route": "/admin", "auth": "role:staff", "source": "djecommerce/urls.py:7"},
+  {"route": "/accounts/login", "auth": "public", "source": "djecommerce/urls.py:8 allauth 0.39.1 account/urls.py account_login"},
+  {"route": "/accounts/signup", "auth": "public", "source": "djecommerce/urls.py:8 allauth account_signup"},
+  {"route": "/accounts/password/change", "auth": "login", "source": "djecommerce/urls.py:8 allauth account_change_password"},
+  {"route": "/accounts/password/set", "auth": "login", "source": "djecommerce/urls.py:8 allauth account_set_password"},
+  {"route": "/accounts/inactive", "auth": "public", "source": "djecommerce/urls.py:8 allauth account_inactive"},
+  {"route": "/accounts/email", "auth": "login", "source": "djecommerce/urls.py:8 allauth account_email"},
+  {"route": "/accounts/confirm-email", "auth": "public", "source": "djecommerce/urls.py:8 allauth account_email_verification_sent"},
+  {"route": "/accounts/confirm-email/{key}", "auth": "public", "source": "djecommerce/urls.py:8 allauth account_confirm_email"},
+  {"route": "/accounts/password/reset", "auth": "public", "source": "djecommerce/urls.py:8 allauth account_reset_password"},
+  {"route": "/accounts/password/reset/done", "auth": "public", "source": "djecommerce/urls.py:8 allauth account_reset_password_done"},
+  {"route": "/accounts/password/reset/key/{uidb36}-{key}", "auth": "public", "source": "djecommerce/urls.py:8 allauth account_reset_password_from_key"},
+  {"route": "/accounts/password/reset/key/done", "auth": "public", "source": "djecommerce/urls.py:8 allauth account_reset_password_from_key_done"},
+  {"route": "/accounts/social/login/cancelled", "auth": "public", "source": "djecommerce/urls.py:8 allauth socialaccount_login_cancelled"},
+  {"route": "/accounts/social/login/error", "auth": "public", "source": "djecommerce/urls.py:8 allauth socialaccount_login_error"},
+  {"route": "/accounts/social/connections", "auth": "login", "source": "djecommerce/urls.py:8 allauth socialaccount_connections"}
+ ],
+ "forms": [
+  {"route": "/checkout", "source": "core/forms.py:12 CheckoutForm; templates/checkout.html:12", "fields": [
+   {"name": "shipping_address", "type": "text", "required": false, "rules": []},
+   {"name": "shipping_address2", "type": "text", "required": false, "rules": []},
+   {"name": "shipping_country", "type": "select", "required": false, "rules": []},
+   {"name": "shipping_zip", "type": "text", "required": false, "rules": []},
+   {"name": "same_billing_address", "type": "checkbox", "required": false, "rules": []},
+   {"name": "set_default_shipping", "type": "checkbox", "required": false, "rules": []},
+   {"name": "use_default_shipping", "type": "checkbox", "required": false, "rules": []},
+   {"name": "billing_address", "type": "text", "required": false, "rules": []},
+   {"name": "billing_address2", "type": "text", "required": false, "rules": []},
+   {"name": "billing_country", "type": "select", "required": false, "rules": []},
+   {"name": "billing_zip", "type": "text", "required": false, "rules": []},
+   {"name": "set_default_billing", "type": "checkbox", "required": false, "rules": []},
+   {"name": "use_default_billing", "type": "checkbox", "required": false, "rules": []},
+   {"name": "payment_option", "type": "select", "required": true, "rules": []}
+  ]},
+  {"route": "/checkout", "source": "core/forms.py:41 CouponForm; templates/order_snippet.html:32 (POST /add-coupon)", "fields": [
+   {"name": "code", "type": "text", "required": true, "rules": []}
+  ]},
+  {"route": "/payment/{payment_option}", "source": "core/forms.py:58 PaymentForm; templates/payment.html:137", "fields": [
+   {"name": "stripeToken", "type": "hidden", "required": false, "rules": []},
+   {"name": "save", "type": "checkbox", "required": false, "rules": []}
+  ]},
+  {"route": "/request-refund", "source": "core/forms.py:50 RefundForm; templates/request_refund.html:9", "fields": [
+   {"name": "ref_code", "type": "text", "required": true, "rules": []},
+   {"name": "message", "type": "textarea", "required": true, "rules": []},
+   {"name": "email", "type": "email", "required": true, "rules": ["email"]}
+  ]},
+  {"route": "/accounts/login", "source": "allauth 0.39.1 LoginForm; templates/account/login.html:40", "fields": [
+   {"name": "login", "type": "text", "required": true, "rules": ["maxLength(150)"]},
+   {"name": "password", "type": "password", "required": true, "rules": []},
+   {"name": "remember", "type": "checkbox", "required": false, "rules": []},
+   {"name": "next", "type": "hidden", "required": false, "rules": []}
+  ]},
+  {"route": "/accounts/signup", "source": "allauth 0.39.1 SignupForm; templates/account/signup.html:15", "fields": [
+   {"name": "username", "type": "text", "required": true, "rules": ["minLength(1)", "maxLength(150)", "unique", "pattern(^[\\w.@+-]+$)"]},
+   {"name": "email", "type": "email", "required": false, "rules": ["email", "unique"]},
+   {"name": "password1", "type": "password", "required": true, "rules": ["minLength(6)"]},
+   {"name": "password2", "type": "password", "required": true, "rules": ["equalTo(password1)"]},
+   {"name": "next", "type": "hidden", "required": false, "rules": []}
+  ]},
+  {"route": "/accounts/password/change", "source": "allauth ChangePasswordForm; templates/account/password_change.html:10", "fields": [
+   {"name": "oldpassword", "type": "password", "required": true, "rules": []},
+   {"name": "password1", "type": "password", "required": true, "rules": ["minLength(6)"]},
+   {"name": "password2", "type": "password", "required": true, "rules": ["equalTo(password1)"]}
+  ]},
+  {"route": "/accounts/password/set", "source": "allauth SetPasswordForm; templates/account/password_set.html:10", "fields": [
+   {"name": "password1", "type": "password", "required": true, "rules": ["minLength(6)"]},
+   {"name": "password2", "type": "password", "required": true, "rules": ["equalTo(password1)"]}
+  ]},
+  {"route": "/accounts/email", "source": "allauth AddEmailForm; templates/account/email.html:50", "fields": [
+   {"name": "email", "type": "email", "required": true, "rules": ["email", "unique"]}
+  ]},
+  {"route": "/accounts/password/reset", "source": "allauth ResetPasswordForm; templates/account/password_reset.html:17", "fields": [
+   {"name": "email", "type": "email", "required": true, "rules": ["email"]}
+  ]},
+  {"route": "/accounts/password/reset/key/{uidb36}-{key}", "source": "allauth ResetPasswordKeyForm; templates/account/password_reset_from_key.html:14", "fields": [
+   {"name": "password1", "type": "password", "required": true, "rules": ["minLength(6)"]},
+   {"name": "password2", "type": "password", "required": true, "rules": ["equalTo(password1)"]}
+  ]}
+ ],
+ "roles": ["user", "staff"],
+ "test_user": {
+  "role": "user",
+  "login": "username",
+  "password": "Demo-pass-2026",
+  "login_path": "/accounts/login",
+  "seed_command": "python manage.py shell -c \"from django.contrib.auth.models import User; u,_=User.objects.get_or_create(username='demo', defaults={'email':'demo@example.com'}); u.set_password('Demo-pass-2026'); u.save(); print('seed-ok')\""
+ },
+ "build_notes": "Django==2.2.14, django-allauth==0.39.1, django-countries==5.3.3, django-crispy-forms==1.7.2, django-debug-toolbar==1.10.1, Pillow==6.2.2, stripe==2.27.0 (requirements.txt) -> Python 3.7/3.8 (Pillow 6.2.2 has no wheels past cp38). manage.py defaults DJANGO_SETTINGS_MODULE=djecommerce.settings.development; djecommerce/wsgi.py points to 'djecommerce.settings' (empty package __init__) -> for gunicorn/wsgi set DJANGO_SETTINGS_MODULE=djecommerce.settings.development. Required env (python-decouple, no defaults): SECRET_KEY (base.py), STRIPE_TEST_PUBLIC_KEY, STRIPE_TEST_SECRET_KEY (development.py); a committed .env provides placeholders. DB: sqlite db.sqlite3 at repo root (committed); run python manage.py migrate (core/migrations 0001-0004 + allauth + sites). Host check: development.py hardcodes ALLOWED_HOSTS=['127.0.0.1'] with DEBUG=True -> requests must use Host 127.0.0.1 (localhost or any other host -> 400 DisallowedHost) unless settings are overridden. django.contrib.sites SITE_ID=1. No EMAIL_BACKEND set -> SMTP localhost:25; allauth ACCOUNT_EMAIL_VERIFICATION default 'optional' sends a confirmation email on signup when an email is given -> 500 without SMTP. debug_toolbar is always shown (SHOW_TOOLBAR_CALLBACK returns True) and mounted at /__debug__. Production settings need postgres DB_* vars and STRIPE_LIVE_* keys.",
+ "notes": "CheckoutView, PaymentView, AddCouponView, RequestRefundView have no login guard (core/views.py:40,209,470,487): anonymous GET /checkout or /payment/* raises (Order.objects.get(user=AnonymousUser)) -> 500, so effectively login-only; /request-refund is truly public. Logged-in user with no active order: GET /checkout redirects to itself (infinite redirect loop, views.py:70-72); GET /payment/* raises Order.DoesNotExist -> 500; /payment/* renders only if order has billing_address, and calls Stripe API if userprofile.one_click_purchasing. payment.html loads Stripe.js (network). Items only creatable via admin; Item.image is ImageField (media_root). Cart actions /add-to-cart/{slug}, /remove-from-cart/{slug}, /remove-item-from-cart/{slug} (login_required) and /add-coupon (POST) are redirect-only -> skipped. payment_option is a radio group (mapped to select). allauth login is by username (ACCOUNT_AUTHENTICATION_METHOD default). No AUTH_PASSWORD_VALIDATORS in development -> only allauth ACCOUNT_PASSWORD_MIN_LENGTH=6. /accounts/social/signup skipped (redirects to login without a pending social login; no social providers installed). Allauth templates overridden in templates/account and templates/socialaccount. Repo also contains a committed db.sqlite3 and .env. core/views.py:25 products() view references products.html but is not routed."
+}

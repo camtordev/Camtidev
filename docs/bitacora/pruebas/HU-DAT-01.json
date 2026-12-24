@@ -22,5 +22,13 @@
     "resultado": "pasa",
     "duracion_ms": 0,
     "evidencia": "TestDAT01_3_ExternalDatabaseIsIgnored: DB_HOST, DB_DATABASE, DB_USERNAME, DB_PASSWORD y DATABASE_URL externos, venga de .env.example, config.yml o la receta, quedan reemplazados por los de la base del sandbox. La I TestDAT01_3_ExternalDatabaseHostIsIgnored está escrita; falta correrla"
+  },
+  {
+    "id": "T-DAT-01.1",
+    "ca": "CA-DAT-01.1",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "TestDAT01_1_PrismaMigrationsOnAnEmptyDatabase. Duración no medida."
   }
 ]

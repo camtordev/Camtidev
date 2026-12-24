@@ -1,0 +1,241 @@
+{
+ "project": "microblog",
+ "framework": "flask",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "login",
+   "source": "app/main/routes.py:25"
+  },
+  {
+   "route": "/index",
+   "auth": "login",
+   "source": "app/main/routes.py:26"
+  },
+  {
+   "route": "/explore",
+   "auth": "login",
+   "source": "app/main/routes.py:54"
+  },
+  {
+   "route": "/user/{username}",
+   "auth": "login",
+   "source": "app/main/routes.py:71"
+  },
+  {
+   "route": "/edit_profile",
+   "auth": "login",
+   "source": "app/main/routes.py:97"
+  },
+  {
+   "route": "/search",
+   "auth": "login",
+   "source": "app/main/routes.py:165"
+  },
+  {
+   "route": "/send_message/{recipient}",
+   "auth": "login",
+   "source": "app/main/routes.py:181"
+  },
+  {
+   "route": "/messages",
+   "auth": "login",
+   "source": "app/main/routes.py:199"
+  },
+  {
+   "route": "/auth/login",
+   "auth": "public",
+   "source": "app/auth/routes.py:14"
+  },
+  {
+   "route": "/auth/register",
+   "auth": "public",
+   "source": "app/auth/routes.py:39"
+  },
+  {
+   "route": "/auth/reset_password_request",
+   "auth": "public",
+   "source": "app/auth/routes.py:55"
+  },
+  {
+   "route": "/auth/reset_password/{token}",
+   "auth": "public",
+   "source": "app/auth/routes.py:72"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/auth/login",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "remember_me",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/auth/register",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password2",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/auth/reset_password_request",
+   "fields": [
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/auth/reset_password/{token}",
+   "fields": [
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password2",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/",
+   "fields": [
+    {
+     "name": "post",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(140)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/index",
+   "fields": [
+    {
+     "name": "post",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(140)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/edit_profile",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "about_me",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(140)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/send_message/{recipient}",
+   "fields": [
+    {
+     "name": "message",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(140)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/search",
+   "fields": [
+    {
+     "name": "q",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "user"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "demo",
+  "password": "Demo-pass-2026",
+  "login_path": "/auth/login",
+  "seed_command": "python -c 'import sqlalchemy as sa; from app import create_app, db; from app.models import User; app=create_app(); app.app_context().push(); db.create_all(); u=db.session.scalar(sa.select(User).where(User.username==\"demo\")) or User(username=\"demo\", email=\"demo@example.com\"); u.set_password(\"Demo-pass-2026\"); db.session.add(u); db.session.commit(); print(\"seed-ok\")'"
+ },
+ "build_notes": "Python 3.11 or 3.12 (Flask 3.0.0, Werkzeug 3.0.1, SQLAlchemy 2.0.23, greenlet 3.0.1, psycopg2-binary 2.9.9 have no cp313 wheels; Dockerfile's unpinned python:slim may now be 3.13 and fail). FLASK_APP=microblog.py. Optional env (config.py): SECRET_KEY, DATABASE_URL (default sqlite app.db at repo root; postgres/mysql supported), REDIS_URL (default redis://, only touched by export_posts/RQ tasks), ELASTICSEARCH_URL (unset = search disabled/empty), MS_TRANSLATOR_KEY, MAIL_*, LOG_TO_STDOUT, SERVER_NAME. Tables created by Alembic migrations: `flask db upgrade` (boot.sh); app does not create_all. Run the seed AFTER `flask db upgrade` (if create_all runs first, a later upgrade fails on existing tables). Dockerfile also runs `flask translate compile` (needs pybabel) and serves gunicorn microblog:app on :5000. Non-debug mode without LOG_TO_STDOUT writes logs/microblog.log (dir auto-created).",
+ "notes": "No roles/permissions: every main page is @login_required; auth pages public. Login by username. g.search_form (navbar GET form to /search, csrf off) is shown on every page for authenticated users; /search redirects to /explore if q empty and needs Elasticsearch for results. / and /index are the same view (PostForm). Follow/Unfollow on /user/{username} are EmptyForm button-only POST forms (not listed). Skipped: /user/{username}/popup (HTML fragment for hover popup via AJAX), /notifications (JSON), /export_posts (redirect, enqueues RQ task), /translate (POST JSON), /auth/logout, all /api/* (JSON, token/basic auth). Email fields render type=text; WTForms 3 DataRequired adds HTML required attribute. i18n en/es via flask-babel (Accept-Language)."
+}

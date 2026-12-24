@@ -1,0 +1,109 @@
+{
+ "project": "node_passport_login",
+ "framework": "express",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "routes/index.js:6",
+   "note": "forwardAuthenticated: redirects to /dashboard if logged in"
+  },
+  {
+   "route": "/dashboard",
+   "auth": "login",
+   "source": "routes/index.js:9"
+  },
+  {
+   "route": "/users/login",
+   "auth": "public",
+   "source": "routes/users.js:11"
+  },
+  {
+   "route": "/users/register",
+   "auth": "public",
+   "source": "routes/users.js:14"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/users/login",
+   "action": "POST /users/login",
+   "source": "views/login.ejs:15",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "must be registered (config/passport.js:11)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "bcrypt match (config/passport.js:17)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/users/register",
+   "action": "POST /users/register",
+   "source": "views/register.ejs:15",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "required (routes/users.js:21, models/User.js:4)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "required",
+      "unique (checked routes/users.js:44)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6) (routes/users.js:29)",
+      "required"
+     ]
+    },
+    {
+     "name": "password2",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equals(password) (routes/users.js:25)",
+      "required"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "user"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "demo@example.com",
+  "password": "Demo-pass-2026",
+  "login_path": "/users/login",
+  "seed_command": "node -e 'const m=require(\"mongoose\");const b=require(\"bcryptjs\");const U=require(\"./models/User\");(async()=>{await m.connect(process.env.MONGO_URI||require(\"./config/keys\").mongoURI);const h=await b.hash(\"Demo-pass-2026\",10);await U.updateOne({email:\"demo@example.com\"},{$set:{name:\"Demo User\",email:\"demo@example.com\",password:h}},{upsert:true});console.log(\"seed-ok\");await m.disconnect()})().catch(e=>{console.error(e);process.exit(1)})'"
+ },
+ "build_notes": "Node >=20.19 (mongoose ^9.6, express ^5, ejs ^5). No native modules (bcryptjs is pure JS). Mongo URI is NOT read from env: hardcoded placeholder Atlas URL in config/keys.js:1 (mongodb+srv://YOUR_USERNAME_HERE...), app.js:14 uses it -> must patch config/keys.js to point at the container Mongo (seed command accepts MONGO_URI override). Session secret hardcoded 'secret' (app.js:32). PORT default 5000. DB: MongoDB.",
+ "notes": "Single implicit role 'user'. No HTML required attributes; validation is server-side only. Logout is GET /users/logout (routes/users.js:85). Welcome '/' and auth pages redirect to /dashboard when already logged in."
+}

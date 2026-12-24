@@ -1,0 +1,368 @@
+{
+ "project": "flasky",
+ "framework": "flask",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "app/main/views.py:35"
+  },
+  {
+   "route": "/user/{username}",
+   "auth": "public",
+   "source": "app/main/views.py:60"
+  },
+  {
+   "route": "/post/{id}",
+   "auth": "public",
+   "source": "app/main/views.py:118"
+  },
+  {
+   "route": "/followers/{username}",
+   "auth": "public",
+   "source": "app/main/views.py:194"
+  },
+  {
+   "route": "/followed_by/{username}",
+   "auth": "public",
+   "source": "app/main/views.py:211"
+  },
+  {
+   "route": "/auth/login",
+   "auth": "public",
+   "source": "app/auth/views.py:30"
+  },
+  {
+   "route": "/auth/register",
+   "auth": "public",
+   "source": "app/auth/views.py:53"
+  },
+  {
+   "route": "/auth/reset",
+   "auth": "public",
+   "source": "app/auth/views.py:109"
+  },
+  {
+   "route": "/auth/reset/{token}",
+   "auth": "public",
+   "source": "app/auth/views.py:127"
+  },
+  {
+   "route": "/auth/unconfirmed",
+   "auth": "login",
+   "source": "app/auth/views.py:23"
+  },
+  {
+   "route": "/auth/change-password",
+   "auth": "login",
+   "source": "app/auth/views.py:93"
+  },
+  {
+   "route": "/auth/change_email",
+   "auth": "login",
+   "source": "app/auth/views.py:142"
+  },
+  {
+   "route": "/edit-profile",
+   "auth": "login",
+   "source": "app/main/views.py:72"
+  },
+  {
+   "route": "/edit/{id}",
+   "auth": "login",
+   "source": "app/main/views.py:142"
+  },
+  {
+   "route": "/edit-profile/{id}",
+   "auth": "role:Administrator",
+   "source": "app/main/views.py:90"
+  },
+  {
+   "route": "/moderate",
+   "auth": "role:Moderator",
+   "source": "app/main/views.py:244"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/auth/login",
+   "fields": [
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(64)",
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "remember_me",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/auth/register",
+   "fields": [
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(64)",
+      "email"
+     ]
+    },
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(64)",
+      "pattern(^[A-Za-z][A-Za-z0-9_.]*$)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password2)"
+     ]
+    },
+    {
+     "name": "password2",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/auth/change-password",
+   "fields": [
+    {
+     "name": "old_password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password2)"
+     ]
+    },
+    {
+     "name": "password2",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/auth/reset",
+   "fields": [
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(64)",
+      "email"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/auth/reset/{token}",
+   "fields": [
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password2)"
+     ]
+    },
+    {
+     "name": "password2",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/auth/change_email",
+   "fields": [
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(64)",
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/",
+   "fields": [
+    {
+     "name": "body",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/post/{id}",
+   "fields": [
+    {
+     "name": "body",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/edit/{id}",
+   "fields": [
+    {
+     "name": "body",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/edit-profile",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(64)"
+     ]
+    },
+    {
+     "name": "location",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(64)"
+     ]
+    },
+    {
+     "name": "about_me",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/edit-profile/{id}",
+   "fields": [
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(64)",
+      "email"
+     ]
+    },
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(64)",
+      "pattern(^[A-Za-z][A-Za-z0-9_.]*$)"
+     ]
+    },
+    {
+     "name": "confirmed",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "role",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(64)"
+     ]
+    },
+    {
+     "name": "location",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(64)"
+     ]
+    },
+    {
+     "name": "about_me",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "User",
+  "Moderator",
+  "Administrator"
+ ],
+ "test_user": {
+  "role": "User",
+  "login": "demo@example.com",
+  "password": "Demo-pass-2026",
+  "login_path": "/auth/login",
+  "seed_command": "SERVER_NAME=${SERVER_NAME:-localhost} python -c 'import os; from app import create_app, db; from app.models import Role, User; app=create_app(os.getenv(\"FLASK_CONFIG\") or \"default\"); app.app_context().push(); db.create_all(); Role.insert_roles(); u=User.query.filter_by(email=\"demo@example.com\").first() or User(email=\"demo@example.com\", username=\"demo\"); u.password=\"Demo-pass-2026\"; u.confirmed=True; db.session.add(u); db.session.commit(); print(\"seed-ok\")'"
+ },
+ "build_notes": "Python 3.6 (Dockerfile FROM python:3.6-alpine; Flask 0.12.2, Werkzeug 0.12.2, Jinja2 2.9.6, SQLAlchemy 1.1.11, Flask-SQLAlchemy 2.2, WTForms 2.1, itsdangerous 0.24, bleach 2.0.0, html5lib 0.999999999; these old pins break on 3.8+). Install requirements/docker.txt (common + gunicorn + pymysql) or requirements/dev.txt. FLASK_APP=flasky.py. REQUIRED env: SERVER_NAME must be set for ANY config, because config.py ProductionConfig class body reads os.environ['SERVER_NAME'] at import time (KeyError otherwise); with FLASK_CONFIG=production/docker that SERVER_NAME is also enforced for URL routing (Host header must match). FLASK_CONFIG (default 'default' = development -> DEV_DATABASE_URL or sqlite data-dev.sqlite; production/docker -> DATABASE_URL or data.sqlite). Optional: SECRET_KEY, FLASKY_ADMIN (email that gets Administrator role), MAIL_* (default smtp.googlemail.com; register/reset/change_email send mail synchronously in a thread). Tables: `flask deploy` (boot.sh) = alembic upgrade + Role.insert_roles + add_self_follows; app does not create_all. Seed uses create_all; if run before `flask deploy` the alembic upgrade will fail, so run seed after deploy.",
+ "notes": "Bitmask permissions (models.py:13): User{FOLLOW,COMMENT,WRITE}, Moderator{+MODERATE}, Administrator{+ADMIN}; default role User. before_app_request (auth/views.py:12) redirects any logged-in unconfirmed user to /auth/unconfirmed for every non-auth endpoint, so seed sets confirmed=True. Login by email. / shows PostForm only if can(WRITE); /post/{id} shows CommentForm only if can(COMMENT) (otherwise these pages are public read-only). /edit/{id} requires author or ADMIN (abort 403). PageDownField renders as textarea + live Markdown preview. Email() fields render type=text. Skipped: /shutdown (testing only), /all and /followed (set cookie + redirect), /follow/{u} /unfollow/{u} (GET redirects, need FOLLOW), /moderate/enable|disable/{id} (redirects), /auth/confirm, /auth/confirm/{token}, /auth/change_email/{token}, /auth/logout, /api/v1/* (JSON, HTTP basic/token auth). /followers/{u} and /followed_by/{u} redirect to / if user missing."
+}

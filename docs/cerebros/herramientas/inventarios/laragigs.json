@@ -1,0 +1,52 @@
+{
+ "project": "laragigs", "framework": "laravel", "ui": "server-rendered",
+ "pages": [
+  {"route": "/", "auth": "public", "source": "routes/web.php:30"},
+  {"route": "/listings/create", "auth": "login", "source": "routes/web.php:33"},
+  {"route": "/listings/{listing}/edit", "auth": "login", "source": "routes/web.php:39"},
+  {"route": "/listings/manage", "auth": "login", "source": "routes/web.php:48"},
+  {"route": "/listings/{listing}", "auth": "public", "source": "routes/web.php:51"},
+  {"route": "/register", "auth": "public", "source": "routes/web.php:54"},
+  {"route": "/login", "auth": "public", "source": "routes/web.php:63"}
+ ],
+ "forms": [
+  {"route": "/", "fields": [
+   {"name": "search", "type": "text", "required": false, "rules": []}
+  ]},
+  {"route": "/listings/create", "fields": [
+   {"name": "company", "type": "text", "required": true, "rules": ["unique"]},
+   {"name": "title", "type": "text", "required": true, "rules": []},
+   {"name": "location", "type": "text", "required": true, "rules": []},
+   {"name": "email", "type": "text", "required": true, "rules": ["email"]},
+   {"name": "website", "type": "text", "required": true, "rules": []},
+   {"name": "tags", "type": "text", "required": true, "rules": []},
+   {"name": "logo", "type": "file", "required": false, "rules": []},
+   {"name": "description", "type": "textarea", "required": true, "rules": []}
+  ]},
+  {"route": "/listings/{listing}/edit", "fields": [
+   {"name": "company", "type": "text", "required": true, "rules": []},
+   {"name": "title", "type": "text", "required": true, "rules": []},
+   {"name": "location", "type": "text", "required": true, "rules": []},
+   {"name": "email", "type": "text", "required": true, "rules": ["email"]},
+   {"name": "website", "type": "text", "required": true, "rules": []},
+   {"name": "tags", "type": "text", "required": true, "rules": []},
+   {"name": "logo", "type": "file", "required": false, "rules": []},
+   {"name": "description", "type": "textarea", "required": true, "rules": []}
+  ]},
+  {"route": "/register", "fields": [
+   {"name": "name", "type": "text", "required": true, "rules": ["minLength(3)"]},
+   {"name": "email", "type": "email", "required": true, "rules": ["email", "unique"]},
+   {"name": "password", "type": "password", "required": true, "rules": ["minLength(6)", "equalTo(password_confirmation)"]},
+   {"name": "password_confirmation", "type": "password", "required": false, "rules": []}
+  ]},
+  {"route": "/login", "fields": [
+   {"name": "email", "type": "email", "required": true, "rules": ["email"]},
+   {"name": "password", "type": "password", "required": true, "rules": []}
+  ]}
+ ],
+ "roles": ["user"],
+ "test_user": {"role": "user", "login": "email", "password": "Demo-pass-2026", "login_path": "/login",
+  "seed_command": "php artisan tinker --execute=\"\\App\\Models\\User::updateOrCreate(['email'=>'demo@example.com'],['name'=>'Demo User','password'=>bcrypt('Demo-pass-2026')]); echo 'seed-ok';\""},
+ "build_notes": "Laravel v9.9.0 (composer.lock). PHP ^8.0.2; nette/schema 1.2.2 and nette/utils 3.2.7 require php <8.2, so PHP 8.0 or 8.1 (use 8.1). Frontend: laravel-mix 6 (webpack.mix.js) but layout loads Tailwind/FontAwesome/Alpine from CDN, npm build optional. .env.example: DB_CONNECTION=mysql, DB_DATABASE=laragigs, APP_KEY empty -> php artisan key:generate. config/database.php sqlite connection also available. 5 migrations (users, password_resets, failed_jobs, personal_access_tokens, listings). DatabaseSeeder: User::factory john@gmail.com / password 'password' (UserFactory bcrypt hash) + 6 listings via ListingFactory. Logo upload uses 'public' disk -> needs php artisan storage:link. AppServiceProvider calls Model::unguard().",
+ "notes": "Form actions: /listings/create -> POST /listings; /listings/{listing}/edit -> POST /listings/{listing} with @method PUT; /register -> POST /users; /login -> POST /users/authenticate (routes/web.php:66); search form on / is GET / with ?search= (partials/_search.blade.php:1); tag filter via /?tag=. Validation: ListingController.php:32-40 (store, company unique in listings), :65-73 (update, no unique); UserController.php:120-124 (register: name min:3, email unique users, password required|confirmed|min:6), :156-159 (login). No HTML 'required' attrs in any view; email inputs in listing forms are type=text. Required flags come from server validation. Edit/update/delete have owner check (abort 403 if listing->user_id != auth id) but route only has auth middleware. Delete buttons (manage.blade.php:23, DELETE /listings/{id}) have no fields; show.blade.php delete form is commented out. Bug: ListingController::destroy uses Storage facade without import (line 91) -> fatal error when deleting a listing that has a logo. /register and /login have guest middleware (logged-in users redirected to /). Roles: none in code, single implicit 'user'."
+}

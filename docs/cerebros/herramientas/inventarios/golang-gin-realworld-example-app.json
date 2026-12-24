@@ -1,0 +1,60 @@
+{
+ "project": "golang-gin-realworld-example-app",
+ "framework": "gin",
+ "ui": "api",
+ "pages": [
+  {
+   "route": "/api/user",
+   "auth": "login",
+   "source": "users/routers.go:19"
+  },
+  {
+   "route": "/api/profiles/{username}",
+   "auth": "public",
+   "source": "users/routers.go:26"
+  },
+  {
+   "route": "/api/articles",
+   "auth": "public",
+   "source": "articles/routers.go:28"
+  },
+  {
+   "route": "/api/articles/feed",
+   "auth": "login",
+   "source": "articles/routers.go:15"
+  },
+  {
+   "route": "/api/articles/{slug}",
+   "auth": "public",
+   "source": "articles/routers.go:30"
+  },
+  {
+   "route": "/api/articles/{slug}/comments",
+   "auth": "public",
+   "source": "articles/routers.go:31"
+  },
+  {
+   "route": "/api/tags",
+   "auth": "public",
+   "source": "articles/routers.go:35"
+  },
+  {
+   "route": "/api/ping/",
+   "auth": "public",
+   "source": "hello.go:56"
+  }
+ ],
+ "forms": [],
+ "roles": [
+  "user"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "email",
+  "password": "Demo-pass-2026",
+  "login_path": "/api/users/login",
+  "seed_command": null
+ },
+ "build_notes": "Go module go 1.21 (go.mod:3); gin v1.10.0, gorm v1.25.12, gorm.io/driver/sqlite v1.5.7 -> mattn/go-sqlite3 v1.14.22 needs CGO_ENABLED=1 and gcc. Go 1.21-1.23 fine. DB: SQLite file at DB_PATH (default ./data/gorm.db, dir auto-created, common/database.go:20-26). Env: PORT (default 8080), GIN_MODE, DB_PATH (.env.example; not auto-loaded, plain os.Getenv). Migrations: GORM AutoMigrate at startup (hello.go:15-22: users, articles, tags, favorites, article_users, comments). No seeders. JWT secret is a hardcoded constant (common/utils.go:43). Build: go build -o app . ; run ./app.",
+ "notes": "API-only (RealWorld/Conduit backend), no HTML; 'pages' lists GET endpoints under /api. Auth: Authorization: 'Token <jwt>' header or ?access_token= (users/middlewares.go:13-25). /api/articles, /api/tags, /api/profiles/* groups use optional auth AuthMiddleware(false) (hello.go:43-46); /api/user and /api/articles/feed and all writes require auth AuthMiddleware(true) (hello.go:48-52). /api/user and /api/articles/ list also respond on trailing-slash variants (RedirectTrailingSlash=false, hello.go:39). GET /api/articles query params: tag, author, favorited, limit, offset; feed: limit, offset. Non-GET endpoints and JSON bodies (no UI forms, so forms=[]): POST /api/users {user:{username required min4 max255, email required email, password required min8 max255, bio max1024, image omitempty url}} (users/validators.go:12-19); POST /api/users/login {user:{email required email, password required min8 max255}} (users/validators.go:94-98); PUT /api/user partial update with same rules (users/validators.go:52-59); POST/DELETE /api/profiles/{username}/follow; POST /api/articles {article:{title required min4, description required max2048, body required max2048, tagList []string}} (articles/validators.go:10-16); PUT /api/articles/{slug} partial (articles/validators.go:51-57); DELETE /api/articles/{slug}; POST/DELETE /api/articles/{slug}/favorite; POST /api/articles/{slug}/comments {comment:{body required max2048}} (articles/validators.go:87-90); DELETE /api/articles/{slug}/comments/{id}. Test user: no login UI so seed_command null; create via POST /api/users with JSON {user:{username,email,password}} then login at POST /api/users/login (returns user.token). Note: login validator requires password min 8, Demo-pass-2026 is 14 chars OK. Repo includes FRONTEND/MOBILE/BACKEND_INSTRUCTIONS.md and AGENTS.md docs, not code."
+}

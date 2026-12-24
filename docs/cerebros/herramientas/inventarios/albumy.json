@@ -1,0 +1,658 @@
+{
+ "project": "albumy",
+ "framework": "flask",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "albumy/blueprints/main.py:25"
+  },
+  {
+   "route": "/explore",
+   "auth": "public",
+   "source": "albumy/blueprints/main.py:43"
+  },
+  {
+   "route": "/search",
+   "auth": "public",
+   "source": "albumy/blueprints/main.py:49"
+  },
+  {
+   "route": "/photo/{id}",
+   "auth": "public",
+   "source": "albumy/blueprints/main.py:139"
+  },
+  {
+   "route": "/photo/{id}/collectors",
+   "auth": "public",
+   "source": "albumy/blueprints/main.py:231"
+  },
+  {
+   "route": "/tag/{id}",
+   "auth": "public",
+   "source": "albumy/blueprints/main.py:370"
+  },
+  {
+   "route": "/tag/{id}/{order}",
+   "auth": "public",
+   "source": "albumy/blueprints/main.py:371"
+  },
+  {
+   "route": "/user/{username}",
+   "auth": "public",
+   "source": "albumy/blueprints/user.py:24"
+  },
+  {
+   "route": "/user/{username}/collections",
+   "auth": "public",
+   "source": "albumy/blueprints/user.py:40"
+  },
+  {
+   "route": "/user/{username}/followers",
+   "auth": "public",
+   "source": "albumy/blueprints/user.py:80"
+  },
+  {
+   "route": "/user/{username}/following",
+   "auth": "public",
+   "source": "albumy/blueprints/user.py:90"
+  },
+  {
+   "route": "/auth/login",
+   "auth": "public",
+   "source": "albumy/blueprints/auth.py:21"
+  },
+  {
+   "route": "/auth/register",
+   "auth": "public",
+   "source": "albumy/blueprints/auth.py:61"
+  },
+  {
+   "route": "/auth/forget-password",
+   "auth": "public",
+   "source": "albumy/blueprints/auth.py:109"
+  },
+  {
+   "route": "/auth/reset-password/{token}",
+   "auth": "public",
+   "source": "albumy/blueprints/auth.py:127"
+  },
+  {
+   "route": "/auth/re-authenticate",
+   "auth": "login",
+   "source": "albumy/blueprints/auth.py:40"
+  },
+  {
+   "route": "/notifications",
+   "auth": "login",
+   "source": "albumy/blueprints/main.py:69"
+  },
+  {
+   "route": "/upload",
+   "auth": "role:User",
+   "source": "albumy/blueprints/main.py:117"
+  },
+  {
+   "route": "/user/settings/profile",
+   "auth": "login",
+   "source": "albumy/blueprints/user.py:100"
+  },
+  {
+   "route": "/user/settings/avatar",
+   "auth": "login",
+   "source": "albumy/blueprints/user.py:121"
+  },
+  {
+   "route": "/user/settings/change-password",
+   "auth": "login",
+   "source": "albumy/blueprints/user.py:165"
+  },
+  {
+   "route": "/user/settings/change-email",
+   "auth": "login",
+   "source": "albumy/blueprints/user.py:180"
+  },
+  {
+   "route": "/user/settings/notification",
+   "auth": "login",
+   "source": "albumy/blueprints/user.py:203"
+  },
+  {
+   "route": "/user/settings/privacy",
+   "auth": "login",
+   "source": "albumy/blueprints/user.py:220"
+  },
+  {
+   "route": "/user/settings/account/delete",
+   "auth": "login",
+   "source": "albumy/blueprints/user.py:233"
+  },
+  {
+   "route": "/admin/",
+   "auth": "role:Moderator",
+   "source": "albumy/blueprints/admin.py:20"
+  },
+  {
+   "route": "/admin/profile/{id}",
+   "auth": "role:Administrator",
+   "source": "albumy/blueprints/admin.py:38"
+  },
+  {
+   "route": "/admin/manage/user",
+   "auth": "role:Moderator",
+   "source": "albumy/blueprints/admin.py:129"
+  },
+  {
+   "route": "/admin/manage/photo",
+   "auth": "role:Moderator",
+   "source": "albumy/blueprints/admin.py:155"
+  },
+  {
+   "route": "/admin/manage/photo/{order}",
+   "auth": "role:Moderator",
+   "source": "albumy/blueprints/admin.py:156"
+  },
+  {
+   "route": "/admin/manage/tag",
+   "auth": "role:Moderator",
+   "source": "albumy/blueprints/admin.py:172"
+  },
+  {
+   "route": "/admin/manage/comment",
+   "auth": "role:Moderator",
+   "source": "albumy/blueprints/admin.py:183"
+  },
+  {
+   "route": "/admin/manage/comment/{order}",
+   "auth": "role:Moderator",
+   "source": "albumy/blueprints/admin.py:184"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/auth/login",
+   "fields": [
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(254)",
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "remember_me",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/auth/re-authenticate",
+   "fields": [
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(254)",
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "remember_me",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/auth/register",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(30)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(254)",
+      "email"
+     ]
+    },
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(20)",
+      "pattern(^[a-zA-Z0-9]*$)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "maxLength(128)",
+      "equalTo(password2)"
+     ]
+    },
+    {
+     "name": "password2",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/auth/forget-password",
+   "fields": [
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(254)",
+      "email"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/auth/reset-password/{token}",
+   "fields": [
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(254)",
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "maxLength(128)",
+      "equalTo(password2)"
+     ]
+    },
+    {
+     "name": "password2",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/search",
+   "fields": [
+    {
+     "name": "q",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/upload",
+   "fields": [
+    {
+     "name": "file",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(image)",
+      "maxSize(3MB)",
+      "maxFiles(30)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/photo/{id}",
+   "fields": [
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(500)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/photo/{id}",
+   "fields": [
+    {
+     "name": "tag",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(64)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/photo/{id}",
+   "fields": [
+    {
+     "name": "body",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/user/settings/profile",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(30)"
+     ]
+    },
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(20)",
+      "pattern(^[a-zA-Z0-9]*$)"
+     ]
+    },
+    {
+     "name": "website",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "location",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "bio",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(120)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/user/settings/avatar",
+   "fields": [
+    {
+     "name": "image",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "accept(jpg,png)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/user/settings/avatar",
+   "fields": [
+    {
+     "name": "x",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "y",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "w",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "h",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/user/settings/change-password",
+   "fields": [
+    {
+     "name": "old_password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "maxLength(128)",
+      "equalTo(password2)"
+     ]
+    },
+    {
+     "name": "password2",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/user/settings/change-email",
+   "fields": [
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(254)",
+      "email"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/user/settings/notification",
+   "fields": [
+    {
+     "name": "receive_comment_notification",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "receive_follow_notification",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "receive_collect_notification",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/user/settings/privacy",
+   "fields": [
+    {
+     "name": "public_collections",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/user/settings/account/delete",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(20)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/profile/{id}",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(30)"
+     ]
+    },
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(20)",
+      "pattern(^[a-zA-Z0-9]*$)"
+     ]
+    },
+    {
+     "name": "website",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "location",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "bio",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(120)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(254)",
+      "email"
+     ]
+    },
+    {
+     "name": "role",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "active",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "confirmed",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "Locked",
+  "User",
+  "Moderator",
+  "Administrator"
+ ],
+ "test_user": {
+  "role": "User",
+  "login": "demo@example.com",
+  "password": "Demo-pass-2026",
+  "login_path": "/auth/login",
+  "seed_command": "python -c 'from albumy import create_app; from albumy.extensions import db; from albumy.models import Role, User; app=create_app(); app.app_context().push(); db.create_all(); Role.init_role(); u=User.query.filter_by(email=\"demo@example.com\").first() or User(name=\"Demo User\", username=\"demo\", email=\"demo@example.com\"); u.confirmed=True; u.active=True; u.locked=False; u.role=Role.query.filter_by(name=\"User\").first(); u.set_password(\"Demo-pass-2026\"); db.session.add(u); db.session.commit(); print(\"seed-ok\")'"
+ },
+ "build_notes": "Python 3.8 (pillow 7.1.1 has wheels only up to cp38; Flask 1.1.2, Werkzeug 1.0.1, Jinja2 2.11.1, SQLAlchemy 1.3.15, WTForms 2.2.1, flask-whooshee 0.7.0 + whoosh 2.7.4, flask-avatars 0.2.2, flask-dropzone 1.5.4). FLASK_APP=albumy (.flaskenv). create_app() reads FLASK_CONFIG (default 'development' -> sqlite data-dev.db at repo root; 'production' -> DATABASE_URL or data.db). Optional env: SECRET_KEY, ALBUMY_ADMIN (email that gets Administrator role on user creation, default admin@helloflask.com), MAIL_SERVER/MAIL_USERNAME/MAIL_PASSWORD (register/confirm/reset send mail). Needs writable uploads/ and uploads/avatars/ (User() constructor generates identicon avatar files, models.py:122-126,199) and a writable cwd for the whoosh index dir. Tables NOT created on start: `flask init` (create_all + Role.init_role) or `flask forge` (fake data; admin admin@helloflask.com / helloflask). Roles MUST exist before creating users (User.__init__ -> set_role). No migrations.",
+ "notes": "Permission-based RBAC (models.py:38-58): Locked{FOLLOW,COLLECT}, User{+COMMENT,UPLOAD}, Moderator{+MODERATE}, Administrator{+ADMINISTER}. auth 'role:X' = lowest role holding the required permission: /upload needs login+confirmed+UPLOAD (role:User); /admin/* needs MODERATE (role:Moderator) except /admin/profile/{id} needs ADMINISTER. confirm_required redirects unconfirmed users on /upload and /user/settings/avatar. change-password, change-email, account/delete use fresh_login_required (redirect to /auth/re-authenticate after remember-me login). /search renders only when q is non-empty (else redirect_back). /photo/{id} hosts 3 forms posting elsewhere: description (-> /photo/{id}/description, author only), tag (-> /photo/{id}/tag/new, author only), comment (-> /photo/{id}/comment/new). /user/settings/avatar hosts upload form (-> /user/settings/avatar/upload) and hidden crop form (-> /user/settings/avatar/crop). Search form is in base.html navbar (GET /search, q required attr) on every page. /upload is a Dropzone.js widget (field 'file', image only, 3MB, 30 files) not a WTForm. Email() fields render type=text. Login is by email. /ajax/profile/{id} returns an HTML fragment for hover popups (skipped, AJAX); other /ajax/* are JSON. Skipped redirect-only GETs: /photo/n/{id}, /photo/p/{id}, /reply/comment/{id}, /auth/confirm/{token}, /auth/resend-confirm-email, /user/change-email/{token}, /admin/delete/tag/{id}; plus /uploads/* and /avatars/* files. Button-only POST forms (follow, collect, report, delete, block/lock, read notification) not listed. CSRF error handler returns 500 (__init__.py:104)."
+}

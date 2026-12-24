@@ -1,0 +1,157 @@
+{
+ "project": "storybooks",
+ "framework": "express",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "routes/index.js:9",
+   "note": "ensureGuest: login landing, redirects to /dashboard if logged in"
+  },
+  {
+   "route": "/dashboard",
+   "auth": "login",
+   "source": "routes/index.js:17"
+  },
+  {
+   "route": "/stories/add",
+   "auth": "login",
+   "source": "routes/stories.js:9"
+  },
+  {
+   "route": "/stories",
+   "auth": "login",
+   "source": "routes/stories.js:28"
+  },
+  {
+   "route": "/stories/{id}",
+   "auth": "login",
+   "source": "routes/stories.js:46",
+   "note": "private stories only visible to owner"
+  },
+  {
+   "route": "/stories/edit/{id}",
+   "auth": "login",
+   "source": "routes/stories.js:69",
+   "note": "owner only, else redirect /stories"
+  },
+  {
+   "route": "/stories/user/{userId}",
+   "auth": "login",
+   "source": "routes/stories.js:142"
+  },
+  {
+   "route": "/stories/search/{query}",
+   "auth": "login",
+   "source": "routes/stories.js:162",
+   "note": "uses ?query= param; form posts to literal /stories/search/:query"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/stories/add",
+   "action": "POST /stories",
+   "source": "views/stories/add.hbs:3",
+   "fields": [
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "required (models/Story.js:6)",
+      "trim"
+     ]
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "enum(public,private) (models/Story.js:16)",
+      "default public"
+     ]
+    },
+    {
+     "name": "body",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "required (models/Story.js:11)",
+      "CKEditor rich text (views/layouts/main.hbs:29)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/stories/edit/{id}",
+   "action": "PUT /stories/{id} (POST + _method)",
+   "source": "views/stories/edit.hbs:3",
+   "fields": [
+    {
+     "name": "_method",
+     "type": "hidden",
+     "required": true,
+     "rules": [
+      "value PUT"
+     ]
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "required (models/Story.js:6)",
+      "trim"
+     ]
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "enum(public,private) (models/Story.js:16)",
+      "default public"
+     ]
+    },
+    {
+     "name": "body",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "required (models/Story.js:11)",
+      "CKEditor rich text (views/layouts/main.hbs:29)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/stories",
+   "action": "GET /stories/search/:query",
+   "source": "views/stories/index.hbs:4",
+   "fields": [
+    {
+     "name": "query",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "input type=search",
+      "used as case-insensitive regex on title"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "user"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "Google OAuth only (no local credentials)",
+  "password": "Demo-pass-2026",
+  "login_path": "/auth/google",
+  "seed_command": null
+ },
+ "build_notes": "Node 16-20 (mongoose ^7.8 needs >=14.20.1; no native modules). Env (dotenv from .env, fallback config/config.env; postinstall copies .env.example to .env): MONGO_URI (config/db.js:5, also session store app.js:80), GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET (must be non-empty or GoogleStrategy throws at startup, config/passport.js:10), PORT default 3000. npm start uses cross-env (a devDependency) to set NODE_ENV=production; with --omit=dev run `node app.js` instead. Session secret hardcoded 'keyboard cat'. DB: MongoDB.",
+ "notes": "Login is Google OAuth only (/auth/google, routes/auth.js:7); User model requires googleId, displayName, firstName, lastName (models/User.js). To test logged-in pages one must insert a User doc and forge a session (passport user id in Mongo 'sessions' collection) - no local login. Every page except / requires login. Delete story form on /dashboard is button-only (_method=DELETE), not listed. CDN assets: materialize, CKEditor 4, fontawesome (external). The index.hbs view (with search form) is also rendered by /stories/user/{userId} and /stories/search/{query}."
+}

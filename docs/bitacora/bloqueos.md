@@ -120,3 +120,12 @@ hizo mientras tanto.
   las decide el dueño.
 - **Mientras tanto:** sin cambios. La corrida termina sus 11 etapas con el cerebro solo de las rutas del código.
 
+
+## BL-009 — `laragigs` (PHP 8.0) no se puede construir con Railpack
+
+- **Abierto:** 2026-12-23. **Historia afectada:** HU-EJE-04 (corrida de 20 proyectos).
+- **Descripción:** `composer.json` pide PHP `^8.0.2` y sus dependencias no admiten 8.2 o posterior. Railpack 0.43 toma la
+  versión de `composer.json`, ignora `RAILPACK_PHP_VERSION` y su imagen de PHP (FrankenPHP) solo existe desde 8.2.
+- **Opciones:** (1) un proyecto con esa versión trae su propio compose o Dockerfile; (2) una receta con otra imagen base para
+  PHP antiguo; (3) aceptarlo como límite y decirlo en el mensaje de error.
+- **Mientras tanto:** queda fuera de la corrida; los otros 19 proyectos terminan.
