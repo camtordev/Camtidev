@@ -83,7 +83,7 @@ func (r *run) remember(f form, since, probes int) {
 		return
 	}
 	screen := r.rec.screen(f.route).id
-	p := probedForm{form: f, empty: records[0], claims: slices.Clone(r.rec.claims[since:]), email: r.seenEmail != "",
+	p := probedForm{form: f, empty: records[0], claims: slices.Clone(r.rec.claims[since:]), email: len(r.emails) > 0,
 		failed: slices.ContainsFunc(records, func(rec ProbeRecord) bool { return rec.Status >= 500 }),
 		elsewhere: !slices.ContainsFunc(records, func(rec ProbeRecord) bool {
 			return r.rec.states[rec.State].Screen == screen
@@ -130,7 +130,7 @@ func (r *run) copyProbes(f form) bool {
 // the unique rule is known only now.
 func (r *run) sameAnswer(f form, rec ProbeRecord) (probedForm, bool) {
 	p, ok := r.probed[f.samePage()]
-	if !ok || p.form.role == f.role || p.failed || (!p.email && r.seenEmail != "") ||
+	if !ok || p.form.role == f.role || p.failed || (!p.email && len(r.emails) > 0) ||
 		p.empty.Status != rec.Status || p.empty.Accepted != rec.Accepted ||
 		!slices.Equal(p.empty.Messages, rec.Messages) {
 		return probedForm{}, false

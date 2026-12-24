@@ -1,16 +1,11 @@
 package explore
 
 import (
-	"regexp"
 	"slices"
 	"strings"
 
 	"github.com/camtordev/bunji/internal/model"
 )
-
-// emailPattern finds the email addresses an application shows; the first one in order probes the
-// unique rule of email fields.
-var emailPattern = regexp.MustCompile(`[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}`)
 
 // ProbeMessage is an error message shown after a probe, associated to its field (CA-EXP-03.2).
 type ProbeMessage struct {
@@ -102,21 +97,6 @@ func (r *run) probeClaims(f form, kind probeKind, msgs []ProbeMessage, expect ma
 	if kind == probeEmpty && accepted {
 		for _, e := range f.fields {
 			r.rec.claim(model.FieldID(screen, e.Field), "required", "false", ev...)
-		}
-	}
-}
-
-// noteEmails keeps the first email address, in order, that the application shows; the logins of
-// the roles are left out, since they are users, not records of the forms.
-func (r *run) noteEmails(p Page) {
-	for _, text := range p.Text {
-		for _, m := range emailPattern.FindAllString(text, -1) {
-			if slices.ContainsFunc(r.roles, func(role Role) bool { return strings.EqualFold(role.Login, m) }) {
-				continue
-			}
-			if r.seenEmail == "" || m < r.seenEmail {
-				r.seenEmail = m
-			}
 		}
 	}
 }

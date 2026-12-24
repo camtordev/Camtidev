@@ -53,7 +53,7 @@ func (r *run) visit(ctx context.Context, tab Tab, role string, it item) ([]item,
 	state, links, clicks := r.rec.state(role, it.route, page)
 	r.problems(role, it.route, state, page, reqs, main)
 	r.content(it.route, page)
-	r.noteEmails(page)
+	r.noteEmails(it.route, page)
 	r.noteProvider(role, it, page)
 	r.collectForms(role, it, state, page)
 	r.collectDestructive(role, it.route, it.path, state, "", page)

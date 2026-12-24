@@ -118,8 +118,11 @@ type run struct {
 	formSeen  map[string]bool
 	formsDone int
 	// probed are the forms already sent, by what makes another form equal to them (reuse.go).
-	probed    map[string]probedForm
-	seenEmail string
+	probed map[string]probedForm
+	// emails are, by route, the first address that its page shows (emails.go).
+	emails map[string]string
+	// sent are the addresses of the submissions that the server accepted.
+	sent map[string]bool
 	// data are the path segments known to be data (datasegments.go).
 	data dataValues
 	// loginPath is where the login form was found, for the relogin after a destructive action.
@@ -164,7 +167,8 @@ func newRun(c *Crawler, in Input, base *url.URL) *run {
 		known: map[string]*knownRoute{}, visited: map[string]map[string]bool{}, expanded: map[string]bool{},
 		formSeen: map[string]bool{}, probed: map[string]probedForm{}, guests: map[string]bool{},
 		destructSeen: map[string]bool{},
-		providerAt:   map[string]string{}, stuck: map[string]bool{}}
+		providerAt:   map[string]string{}, stuck: map[string]bool{},
+		emails: map[string]string{}, sent: map[string]bool{}}
 	r.roles = slices.Clone(in.Roles)
 	if len(r.roles) == 0 {
 		r.roles = []Role{{Name: AnonymousRole}}

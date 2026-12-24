@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/http"
 	"slices"
 	"strings"
 
@@ -133,12 +134,17 @@ func (r *run) submitProbe(ctx context.Context, tab Tab, f form, kind probeKind, 
 	if before.TimedOut {
 		return ProbeRecord{}, fmt.Errorf("%w: %s did not load", errProbe, f.path)
 	}
-	fills, expect := probeFills(kind, f, valid, r.seenEmail)
+	valid = r.unsent(f, valid)
+	fills, expect := probeFills(kind, f, valid, r.takenEmail(f.route))
 	after, err := tab.Probe(ctx, fills, f.submit.Selector)
 	if err != nil {
 		return ProbeRecord{}, fmt.Errorf("%w: %s %s: %w", errProbe, f.route, f.submit.Selector, err)
 	}
-	return r.recordProbe(f, kind, tier, before, after, expect), nil
+	rec := r.recordProbe(f, kind, tier, before, after, expect)
+	if kind == probeValid && rec.Accepted {
+		r.noteSent(f, valid)
+	}
+	return rec, nil
 }
 
 // recordProbe records what a submission showed: the state after it, the transition from the form, the
@@ -187,7 +193,10 @@ func (r *run) probeState(f form, after Page, msgs []ProbeMessage) string {
 		return f.state
 	}
 	route := f.route
-	if p := r.data.pattern(pathOf(after.URL)); after.URL != "" && p != "" {
+	// A form that comes back with its errors in the answer to the POST is still its page, whatever address the POST
+	// has.
+	returned := len(msgs) > 0 && answersPost(after)
+	if p := r.data.pattern(pathOf(after.URL)); after.URL != "" && p != "" && !returned {
 		route = p
 	}
 	if route != f.route || len(msgs) == 0 {
@@ -210,6 +219,17 @@ func (r *run) probeState(f form, after Page, msgs []ProbeMessage) string {
 		r.rec.elementsOf(id, scr, after.Elements)
 	}
 	return id
+}
+
+// answersPost reports whether the page is the answer to a POST, without a redirect to another one.
+func answersPost(p Page) bool {
+	method := ""
+	for _, q := range p.Requests {
+		if q.Type == "Document" {
+			method = q.Method
+		}
+	}
+	return method == http.MethodPost
 }
 
 // pendForm records a form left without probes.

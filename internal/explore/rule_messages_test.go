@@ -66,3 +66,23 @@ func TestEXP02_AttributesAreRules(t *testing.T) {
 		{kind: model.RulePattern, param: "[0-9]{6}"}}, attributeRules(Element{Min: "1", Max: "9", Pattern: "[0-9]{6}"}))
 	assert.Empty(t, attributeRules(Element{Type: "text"}))
 }
+
+// CA-EXP-03.2: the messages of Laravel name their field after an article, in English and in Spanish (F-LAR).
+func TestEXP03_2_ListedErrorsOfLaravel(t *testing.T) {
+	texts := []string{"El campo correo electrónico es obligatorio.", "El valor del campo código ya está en uso.",
+		"The title field is required.", "El campo contraseña debe ser válido."}
+	for want, e := range map[string]Element{texts[0]: {Name: "Correo electrónico", Field: "email"},
+		texts[1]: {Name: "Código:", Field: "code"}, texts[2]: {Name: "Título", Field: "title"}} {
+		assert.Equal(t, want, listedMessage(e, texts))
+	}
+	assert.Empty(t, listedMessage(Element{Name: "Confirmar contraseña", Field: "password2"}, texts))
+}
+
+// CA-EXP-02.2: a form that comes back with its errors in the answer to the POST is a state of its own page, not a page
+// at the address where it was sent; after a redirect the page is the one of the new address.
+func TestEXP02_2_AnswerToThePost(t *testing.T) {
+	doc := func(method string) Request { return Request{Method: method, Type: "Document"} }
+	assert.True(t, answersPost(Page{Requests: []Request{doc("POST"), {Method: "GET", Type: "Image"}}}))
+	assert.False(t, answersPost(Page{Requests: []Request{doc("POST"), doc("GET")}}))
+	assert.False(t, answersPost(Page{Requests: []Request{{Method: "POST", Type: "XHR"}}}))
+}

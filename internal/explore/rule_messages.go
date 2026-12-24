@@ -95,8 +95,12 @@ func provenRules(text string, tested ruleProbe, wasTested bool) []ruleProbe {
 	return out
 }
 
-// listedMessage returns the error of the list above a form, as Rails shows it ("Email has already been taken"), that
-// starts with the name of the field e; "" when there is none.
+// fieldLead matches what a message says before the name of its field: "The name field is required", "El campo nombre es
+// obligatorio", "El valor del campo correo ya está en uso".
+var fieldLead = regexp.MustCompile(`^(?:the |(?:el |la )?(?:valor del )?campo |el |la )`)
+
+// listedMessage returns the error of the list above or below a form, as Rails ("Email has already been taken") and
+// Laravel ("The email field is required") show it, that starts with the name of the field e; "" when there is none.
 func listedMessage(e Element, texts []string) string {
 	field := e.Field
 	if i := strings.LastIndex(strings.TrimSuffix(field, "]"), "["); i >= 0 {
@@ -109,8 +113,9 @@ func listedMessage(e Element, texts []string) string {
 		if len(low) > 200 || !errorCue.MatchString(low) {
 			continue
 		}
+		named := fieldLead.ReplaceAllString(low, "")
 		for _, n := range names {
-			if n != "" && strings.HasPrefix(low, n+" ") {
+			if n != "" && (strings.HasPrefix(low, n+" ") || strings.HasPrefix(named, n+" ")) {
 				return strings.TrimSpace(t)
 			}
 		}
