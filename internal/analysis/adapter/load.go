@@ -88,6 +88,13 @@ func loadOne(files fs.FS, dir string) (Adapter, *LoadError) {
 	if err := validate(a, dir); err != nil {
 		return Adapter{}, &LoadError{File: file, Reason: err.Error()}
 	}
+	if in := a.Introspection; in != nil && in.FieldsFile != "" {
+		src, err := fs.ReadFile(files, path.Join(dir, in.FieldsFile))
+		if err != nil {
+			return Adapter{}, &LoadError{File: path.Join(dir, in.FieldsFile), Reason: err.Error()}
+		}
+		in.FieldsScript = string(src)
+	}
 	for i, q := range a.Queries {
 		src, err := fs.ReadFile(files, path.Join(dir, q.File))
 		if err != nil {

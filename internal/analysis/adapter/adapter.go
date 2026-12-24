@@ -33,6 +33,12 @@ type Introspection struct {
 	// StartsApplication says that the command runs the whole program again, with what it does to its database when it
 	// starts, so it must run before the test data exists.
 	StartsApplication bool `yaml:"starts_application"`
+	// FieldsCommand runs after Command with the text of FieldsFile, a script in the folder of the adapter, as its last
+	// argument, and prints the fields and rules that the application declares.
+	FieldsCommand []string `yaml:"fields_command"`
+	FieldsFile    string   `yaml:"fields_file"`
+	// FieldsScript is the content of FieldsFile; the loader fills it.
+	FieldsScript string `yaml:"-"`
 }
 
 // Query is one tree-sitter query of an adapter.

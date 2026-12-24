@@ -304,3 +304,8 @@ Límites:
 - No se sigue un valor que el controlador pasa suelto al servicio (`register(dto.getEmail())`): el servicio ve solo un texto.
 - El cerebro une los controles por ruta sin mirar el método: `GET /api/articles`, que es pública, comparte pantalla con
   `POST /api/articles`, que no lo es.
+
+**Reglas de Laravel pedidas a la aplicación (HU-ANA-04, 2026-12-24):** además de las rutas, `adapters/laravel/fields.php` evalúa en el
+sandbox los arreglos de reglas de `rules()`, `$rules`, `validate` y `Validator::make`. Así se ven las que vienen de otra clase
+(`...UserRules::email()`) o de un objeto (`Password::min(8)`), que no están como texto en ningún archivo. Lo que depende de una variable
+se deja fuera.

@@ -120,8 +120,12 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	if rc.Compose != nil && rc.Compose.Framework != "" {
 		comps = append(comps, Component{Name: rc.Compose.WebService, Framework: rc.Compose.Framework})
 	}
-	res, err := New(s.adapters(), exec, env.Logger).Run(ctx, comps)
+	in := New(s.adapters(), exec, env.Logger)
+	res, err := in.Run(ctx, comps)
 	if err != nil {
+		return err
+	}
+	if err := in.DeclaredFields(ctx, comps, &res); err != nil {
 		return err
 	}
 	if s.opts.AfterBoot {

@@ -35,6 +35,9 @@ maps:
 introspection:
   command: ["php", "artisan", "route:list", "--json"]
   parser: laravel-routes
+  # The rules that come from another class or from an object, which no file has as text.
+  fields_command: ["php", "-r"]
+  fields_file: fields.php
 queries:
   - id: routes
     file: routes.scm
