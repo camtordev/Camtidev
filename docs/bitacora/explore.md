@@ -334,3 +334,11 @@ por nombre ni por dirección pública. Pruebas U `TestEJE09_TargetOfJoinsTheNetw
 - **Límites:** solo cuentan las rutas ya conocidas del mismo origen; una con parámetro que ningún enlace alcanza no se añade.
   En F-RS ninguna página llama a `/api/users`, así que de ella no se afirma nada. El login por script se juzga por la última
   respuesta: si la página de inicio termina con un 403, pasa por login rechazado (anterior a este cambio, sin corregir).
+- **Coste de los sondeos (HU-EXP-03, `reuse.go`):** un formulario `GET` con dirección propia (el buscador de la plantilla) se
+  envía 4 veces en total, no 4 por página: lo probado se copia a los campos, la acción y las transiciones de las demás. En la
+  prueba, 4 páginas pasan de 16 envíos a 4 con los mismos campos, reglas y transiciones. Un segundo rol que recibe la misma
+  respuesta al envío vacío en la misma página solo añade el válido: 2 envíos en vez de 4. Queda en `reused_forms` del informe.
+- **Lo que no se ahorra:** un formulario que escribe se repite en cada página, y no se quitan los envíos con valores iguales
+  dentro de uno: repetir un valor es lo que descubre la regla `unique`. Tampoco se copia si la respuesta sale en la propia
+  página, si algún envío dio 5xx o si al sondear aún no se conocía un correo existente. Del segundo rol no quedan las
+  transiciones de los envíos inválido y límite. Con un solo rol y formularios grandes distintos no hay ahorro.

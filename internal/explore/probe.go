@@ -66,16 +66,23 @@ func (r *run) probeForms(ctx context.Context) error {
 }
 
 // probeForm submits f four times, reloading the form before each one: empty, with invalid values
-// for its types, with values past its limits and with valid values (CA-EXP-03.1). When the valid
-// values of the fast model are rejected, the strong model fills them once more (CA-EXP-07.2).
+// for its types, with values past its limits and with valid values (CA-EXP-03.1). What an equal form already proved is
+// not asked again (reuse.go).
 func (r *run) probeForm(ctx context.Context, tab Tab, f form) error {
+	if r.copyProbes(f) {
+		return nil
+	}
 	valid, tier, err := r.formValues(ctx, f, llm.TierFast)
 	if errors.Is(err, llm.ErrBudgetExceeded) {
 		r.report.Stopped = StopBudget
 		r.pendForm(f)
 		return nil
 	}
-	for _, kind := range probeKinds {
+	claims, probes := len(r.rec.claims), len(r.report.Probes)
+	kinds, whole := probeKinds, true
+	for len(kinds) > 0 {
+		kind := kinds[0]
+		kinds = kinds[1:]
 		if reason := r.limit(); reason != "" {
 			r.report.Stopped = reason
 			r.pendForm(f)
@@ -85,19 +92,34 @@ func (r *run) probeForm(ctx context.Context, tab Tab, f form) error {
 		if err != nil {
 			return err
 		}
-		if kind != probeValid || rec.Accepted || tier != llm.TierFast {
-			continue
+		if kind == probeEmpty {
+			if p, same := r.sameAnswer(f, rec); same {
+				kinds, whole = []probeKind{probeValid}, false
+				r.reuse(f, p, []probeKind{probeInvalid, probeBoundary})
+			}
 		}
-		valid, tier, err = r.formValues(ctx, f, llm.TierStrong)
-		if errors.Is(err, llm.ErrBudgetExceeded) {
-			r.report.Stopped = StopBudget
-			return nil
-		}
-		if _, err := r.submitProbe(ctx, tab, f, kind, valid, tier); err != nil {
-			return err
+		if kind == probeValid && !rec.Accepted && tier == llm.TierFast {
+			if err := r.probeStrong(ctx, tab, f); err != nil {
+				return err
+			}
 		}
 	}
+	if whole {
+		r.remember(f, claims, probes)
+	}
 	return nil
+}
+
+// probeStrong submits f once more with the values of the strong model, when the server rejected the valid values of the
+// fast one (CA-EXP-07.2).
+func (r *run) probeStrong(ctx context.Context, tab Tab, f form) error {
+	valid, tier, err := r.formValues(ctx, f, llm.TierStrong)
+	if errors.Is(err, llm.ErrBudgetExceeded) {
+		r.report.Stopped = StopBudget
+		return nil
+	}
+	_, err = r.submitProbe(ctx, tab, f, probeValid, valid, tier)
+	return err
 }
 
 // submitProbe reloads the form, fills it for kind and submits it.
@@ -116,13 +138,13 @@ func (r *run) submitProbe(ctx context.Context, tab Tab, f form, kind probeKind, 
 	if err != nil {
 		return ProbeRecord{}, fmt.Errorf("%w: %s %s: %w", errProbe, f.route, f.submit.Selector, err)
 	}
-	return r.probed(f, kind, tier, before, after, expect), nil
+	return r.recordProbe(f, kind, tier, before, after, expect), nil
 }
 
-// probed records what a submission showed: the state after it, the transition from the form, the
+// recordProbe records what a submission showed: the state after it, the transition from the form, the
 // requests, the messages of the fields and the facts they prove, with the screenshot and the
 // response of the server as evidence (CA-EXP-03.2).
-func (r *run) probed(f form, kind probeKind, tier llm.Tier, before, after Page,
+func (r *run) recordProbe(f form, kind probeKind, tier llm.Tier, before, after Page,
 	expect map[string]ruleProbe) ProbeRecord {
 	key := f.action + " probe " + string(kind) + " " + string(tier)
 	reqs := r.rec.requests(f.role, key, after.Requests)

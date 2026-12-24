@@ -81,8 +81,21 @@ const describeScript = `function () {
       .filter((n) => n.getAttribute('name') === name && n.form === el.form) : [];
   const choices = tag === 'select' ? Array.from(el.options) : group.length > 1 ? group : [];
   const choiceText = tag === 'select' ? (o) => o.textContent : labelOf;
+  // The address and the hidden values of a GET form, to know the same form on another page. The value of a token
+  // changes on every page and is left out.
+  let query = '';
+  if (form && typed && ['submit', 'image'].includes(el.type)) try {
+    const action = el.getAttribute('formaction') || form.getAttribute('action');
+    const method = el.getAttribute('formmethod') || form.getAttribute('method') || 'get';
+    if (action && method.toLowerCase() === 'get') {
+      const sent = Array.from(form.elements).filter((n) => n.type === 'hidden' && n.name)
+        .map((n) => [n.name, /token|csrf|nonce/i.test(n.name) ? '' : n.value]);
+      query = JSON.stringify([new URL(action, document.baseURI).href, sent]);
+    }
+  } catch (e) { query = ''; } // an address that is not one
   return {
-    message: message, validation: (control && el.validity && !el.validity.valid) ? el.validationMessage : '',
+    query: query, message: message,
+    validation: (control && el.validity && !el.validity.valid) ? el.validationMessage : '',
     min: control ? (el.getAttribute('min') || '') : '', max: control ? (el.getAttribute('max') || '') : '',
     minLength: (control && el.minLength > 0) ? el.minLength : 0,
     pattern: control ? (el.getAttribute('pattern') || '') : '',

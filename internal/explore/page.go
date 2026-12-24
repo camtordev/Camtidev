@@ -61,6 +61,9 @@ type Element struct {
 	Field string `json:"field,omitempty"`
 	// Form is the selector of the form the element belongs to, if any.
 	Form string `json:"form,omitempty"`
+	// Query is, on the submit button of a GET form with an address of its own, that address and the hidden values it
+	// sends; empty otherwise. It only serves to compare forms, and is never written.
+	Query string `json:"-"`
 	// Label is the text of the label of a form control.
 	Label string `json:"label,omitempty"`
 	// Required is the required attribute of a form control.

@@ -130,6 +130,8 @@ type Report struct {
 	Frontier []Frontier `json:"frontier,omitempty"`
 	// Probes are the submissions of the forms (HU-EXP-03).
 	Probes []ProbeRecord `json:"probes,omitempty"`
+	// ReusedForms are the forms that were not sent, or not in full, because an equal one was.
+	ReusedForms []ReusedForm `json:"reused_forms,omitempty"`
 	// PendingForms are the forms left without probes when a limit cut the run (CA-EXP-07.3).
 	PendingForms []PendingForm `json:"pending_forms,omitempty"`
 	// LLMCalls are the calls to the language model, all of them to fill forms (HU-EXP-07).
