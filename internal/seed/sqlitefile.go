@@ -44,8 +44,8 @@ func locateSQLite(ctx context.Context, sys System) (sqliteTarget, error) {
 	probe := keyValues(out)
 	r := sqliteRunner{sys: sys, component: comp, tool: probe["TOOL"]}
 	if r.tool == "" {
-		return sqliteTarget{}, fmt.Errorf("no sqlite3 or python3 in %s, nor PHP or a recent ` +
-	`Node, to open a SQLite file", comp)
+		return sqliteTarget{}, fmt.Errorf(
+			"no sqlite3 or python3 in %s, nor PHP or a recent Node, to open a SQLite file", comp)
 	}
 	if paths, why := configuredSQLite(probe); len(paths) > 0 {
 		found, err := r.withTables(ctx, existing(ctx, sys, comp, paths))
