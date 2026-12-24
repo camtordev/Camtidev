@@ -287,18 +287,20 @@ introspections:
         const fs = require('fs');
         const path = require('path');
         const { spawnSync } = require('child_process');
-        const TOOL = /(^|\/)(npm|npx|yarn|pnpm|corepack|nodemon|concurrently|cross-env|turbo|nx)(-cli)?(\.c?js)?$/;
+        const TOOL = /(^|\/)(npm|npx|yarn|pnpm|corepack|nodemon|concurrently|cross-env|turbo|nx|pm2(-\w+)?|forever)(-cli)?(\.c?js)?$/;
         const found = [];
         for (const pid of fs.readdirSync('/proc').filter((d) => /^\d+$/.test(d) && Number(d) !== process.pid)) {
           try {
-            const argv = fs.readFileSync(`/proc/${pid}/cmdline`, 'utf8').split('\0').filter(Boolean);
+            let argv = fs.readFileSync(`/proc/${pid}/cmdline`, 'utf8').split('\0').filter((a) => a.trim());
+            if (argv.length === 1) argv = argv[0].trim().split(/\s+/); // pm2 writes it as the title of the process
             if (!/^node(js)?$/.test(path.basename(argv[0]))) continue;
             const cwd = fs.readlinkSync(`/proc/${pid}/cwd`);
             const at = argv.findIndex((a, i) => i > 0 && !a.startsWith('-') && ['', '.js', '.cjs', '.mjs', '.ts', '/index.js'].some((e) => {
               try { return fs.statSync(path.resolve(cwd, a) + e).isFile(); } catch { return false; } }));
             if (at < 0 || TOOL.test(argv[at]) || argv.some((a) => a.includes('bunji_'))) continue;
             const env = Object.fromEntries(fs.readFileSync(`/proc/${pid}/environ`, 'utf8').split('\0').filter(Boolean)
-              .map((v) => [v.slice(0, v.indexOf('=')), v.slice(v.indexOf('=') + 1)]));
+              .map((v) => [v.slice(0, v.indexOf('=')), v.slice(v.indexOf('=') + 1)])
+              .filter(([k]) => !/^(NODE_UNIQUE_ID|NODE_CHANNEL_\w+)$/.test(k))); // it is not a worker of that parent
             found.push({ pid: Number(pid), argv, cwd, env });
           } catch { /* the process went away or is not ours */ }
         }
