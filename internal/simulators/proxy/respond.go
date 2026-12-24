@@ -99,7 +99,10 @@ func (p *Proxy) forward(w http.ResponseWriter, r *http.Request, f *catalog.Forwa
 				out.Header.Del("Accept-Encoding")
 			}
 		},
-		ModifyResponse: func(resp *http.Response) error { return addBanner(resp, f.Banner) },
+		ModifyResponse: func(resp *http.Response) error {
+			returnToOrigin(resp, r.Referer())
+			return addBanner(resp, f.Banner)
+		},
 		ErrorHandler: func(w http.ResponseWriter, _ *http.Request, err error) {
 			writeError(w, http.StatusBadGateway, "component "+f.To+": "+err.Error())
 		},
@@ -117,6 +120,24 @@ func openIDRequest(q url.Values) url.Values {
 		q.Set("response_type", "code")
 	}
 	return q
+}
+
+// returnToOrigin sends the browser back to the address it came from when a login returns to another loopback address.
+// Many applications write http://localhost:3000/callback in their code, but the sandbox publishes them at
+// http://127.0.0.1:<port>: there the browser would arrive without the cookies of its session.
+func returnToOrigin(resp *http.Response, referer string) {
+	back, err := url.Parse(resp.Header.Get("Location"))
+	from, ferr := url.Parse(referer)
+	if err != nil || ferr != nil || !isLoopback(back.Hostname()) || !isLoopback(from.Hostname()) {
+		return
+	}
+	back.Scheme, back.Host = from.Scheme, from.Host
+	resp.Header.Set("Location", back.String())
+}
+
+func isLoopback(host string) bool {
+	ip := net.ParseIP(host)
+	return host == "localhost" || (ip != nil && ip.IsLoopback())
 }
 
 func bucketOf(host string) string {

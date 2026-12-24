@@ -29,7 +29,7 @@ const (
 
 	// oidcConfig makes the server log anyone in without a form and return the known test user.
 	oidcConfig = `{"interactiveLogin":false,"tokenCallbacks":[{"issuerId":"default","requestMappings":[` +
-		`{"requestParam":"scope","match":"*","claims":{"sub":"usuario-prueba","email":"` + TestUserEmail + `",` +
+		`{"requestParam":"grant_type","match":"*","claims":{"sub":"usuario-prueba","email":"` + TestUserEmail + `",` +
 		`"email_verified":true,"name":"Usuario de Prueba","given_name":"Usuario","family_name":"de Prueba",` +
 		// The names that the APIs of GitHub and Microsoft give to the same data.
 		`"id":"1001","login":"usuario-prueba","displayName":"Usuario de Prueba","mail":"` + TestUserEmail + `",` +

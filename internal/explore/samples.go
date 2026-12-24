@@ -1,0 +1,124 @@
+package explore
+
+import (
+	"context"
+	"fmt"
+	"regexp"
+	"slices"
+	"strings"
+)
+
+// oneUse matches the routes whose parameter is a secret sent by mail or by a provider: any other value shows only an
+// error page, which would pass for the real one.
+var oneUse = regexp.MustCompile(`(?i)reset|restore|recover|activat|confirm|verif|token|callback|invit|unsubscribe|` +
+	`password|key|hash|signature`)
+
+// maxSamples bounds the addresses tried for one declared route.
+const maxSamples = 4
+
+// visitPatterns visits the declared routes with a parameter that no link reached, such as the edition of a category
+// that only a script opens. The values are the ones that other routes of the system showed, never invented ones other
+// than the first ID; an address that does not answer leaves no trace, since the value may be the reason.
+func (r *run) visitPatterns(ctx context.Context) error {
+	for _, declared := range r.in.Patterns {
+		route := r.data.pattern(declared)
+		if oneUse.MatchString(route) || destructiveName.MatchString(strings.ReplaceAll(route, "/", " ")) ||
+			endsSession.MatchString(route) || devTool.MatchString(route) || r.skip(route) || r.isLater(route) ||
+			r.known[route] != nil {
+			continue
+		}
+		for _, role := range r.roles {
+			tab, ok := r.tabs[role.Name]
+			if !ok || !r.loggedIn(role.Name) {
+				continue
+			}
+			if reason := r.limit(); reason != "" {
+				return nil // the route stays as declared: it was never known to answer
+			}
+			if err := r.visitPattern(ctx, tab, role, route); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// visitPattern visits route as role with the first sample that answers with the route itself.
+func (r *run) visitPattern(ctx context.Context, tab Tab, role Role, route string) error {
+	if r.visited[role.Name][route] {
+		return nil
+	}
+	for _, path := range r.samples(route, role) {
+		if excluded(r.in.Exclude, path) {
+			continue
+		}
+		page, err := r.open(ctx, tab, r.base.String()+path)
+		if err != nil {
+			return fmt.Errorf("%w: visit %s: %w", ErrBrowser, path, err)
+		}
+		if page.Status >= 400 || page.TimedOut || accessOf(r.data, route, page) != AccessAllowed {
+			continue
+		}
+		if _, err := r.visit(ctx, tab, role.Name, item{path: path, route: route, page: &page}); err != nil {
+			return err
+		}
+		// It answers, but nothing in the interface leads to it. Its links are known now, for the next phase.
+		r.known[route].declared, r.known[route].linked = true, false
+		return nil
+	}
+	return nil
+}
+
+// samples returns the addresses to try for a route with parameters: each parameter takes the values that known
+// addresses have after the same segment (/category/3 gives 3 to /admin/category/{id}/edit), then the first ID, then
+// the user name of the role.
+func (r *run) samples(route string, role Role) []string {
+	local, _, _ := strings.Cut(role.Login, "@")
+	paths := []string{""}
+	parts := strings.Split(strings.TrimPrefix(route, "/"), "/")
+	for i, part := range parts {
+		values := []string{part}
+		if part == paramSegment {
+			values = nil
+			if i > 0 {
+				values = r.valuesAfter(parts[i-1])
+			}
+			for _, v := range []string{"1", local} {
+				if v != "" && !slices.Contains(values, v) {
+					values = append(values, v)
+				}
+			}
+		}
+		var next []string
+		for _, p := range paths {
+			for _, v := range values {
+				next = append(next, p+"/"+v)
+			}
+		}
+		paths = next[:min(len(next), maxSamples)]
+	}
+	return paths
+}
+
+// valuesAfter returns, sorted, up to two data segments that follow segment in the known addresses.
+func (r *run) valuesAfter(segment string) []string {
+	if segment == paramSegment {
+		return nil
+	}
+	var out []string
+	for _, route := range sortedKeys(r.known) {
+		sample := strings.Split(strings.Trim(r.known[route].sample, "/"), "/")
+		pattern := strings.Split(strings.Trim(route, "/"), "/")
+		for i := 1; i < len(sample) && i < len(pattern); i++ {
+			if singular(sample[i-1]) == singular(segment) && pattern[i] == paramSegment &&
+				!slices.Contains(out, sample[i]) {
+				out = append(out, sample[i])
+			}
+		}
+	}
+	slices.Sort(out)
+	return out[:min(len(out), 2)]
+}
+
+// singular lets /users/3 give its value to /user/{id}.
+func singular(s string) string { return strings.TrimSuffix(strings.ToLower(s), "s") }

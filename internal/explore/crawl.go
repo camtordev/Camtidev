@@ -45,7 +45,13 @@ func (c *Crawler) Explore(ctx context.Context, in Input) (*Result, error) {
 			return nil, err
 		}
 	}
-	// The routes left for later get what remains of the limits.
+	if err := r.visitPatterns(ctx); err != nil {
+		return nil, err
+	}
+	// What those pages lead to comes first; the routes left for later get what remains of the limits.
+	if err := r.phases(ctx); err != nil {
+		return nil, err
+	}
 	r.later = nil
 	if err := r.phases(ctx); err != nil {
 		return nil, err
