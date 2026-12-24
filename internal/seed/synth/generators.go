@@ -46,8 +46,11 @@ var nameRules = []struct {
 // kindOf picks the generator of a column and says whether it was recognized by name or by a non text type.
 func kindOf(c Column) (gen string, recognized bool) {
 	n := strings.ToLower(c.Name)
+	if g := momentOf(c); g != "" { // email_verified_at is a moment, not an address
+		return g, true
+	}
 	for _, r := range nameRules {
-		if r.re.MatchString(n) {
+		if r.re.MatchString(n) && accepts(c, r.gen) {
 			return r.gen, true
 		}
 	}
@@ -56,10 +59,6 @@ func kindOf(c Column) (gen string, recognized bool) {
 		return "uuid", true
 	case strings.Contains(c.Type, "bool") || c.Type == "tinyint" && c.Len == 0 && strings.HasPrefix(n, "is_"):
 		return "bool", true
-	case strings.Contains(c.Type, "timestamp") || strings.Contains(c.Type, "datetime"):
-		return "datetime", true
-	case c.Type == "date":
-		return "date", true
 	case isInt(c.Type):
 		return "int", true
 	case isFloat(c.Type):
@@ -68,6 +67,24 @@ func kindOf(c Column) (gen string, recognized bool) {
 		return "json", true
 	}
 	return "word", false
+}
+
+// accepts reports whether a column can hold what a generator chosen by its name gives: password_client, a number, is
+// not a password.
+func accepts(c Column, gen string) bool {
+	number := isInt(c.Type) || isFloat(c.Type) || strings.Contains(c.Type, "bool")
+	return !number || gen == "amount" || gen == "quantity" || gen == "zip"
+}
+
+// momentOf returns the generator of a column that only holds dates, or "".
+func momentOf(c Column) string {
+	switch {
+	case strings.Contains(c.Type, "timestamp") || strings.Contains(c.Type, "datetime"):
+		return "datetime"
+	case c.Type == "date":
+		return "date"
+	}
+	return ""
 }
 
 // hexUUID is the length of a UUID without hyphens, as Django keeps it where the database has no uuid type; with them it

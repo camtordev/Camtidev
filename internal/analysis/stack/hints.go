@@ -5,7 +5,6 @@ import (
 	"path"
 	"regexp"
 	"slices"
-	"strconv"
 	"strings"
 
 	"github.com/camtordev/bunji/internal/analysis"
@@ -68,16 +67,16 @@ var loginManifests = []string{"package.json", "Gemfile", "composer.json", "pom.x
 // its library, since many projects document the variables only in their README (storybooks).
 func loginConfigured(s *scan) bool {
 	return envExampleHas(s, loginVar) || slices.ContainsFunc(s.files, func(rel string) bool {
-		return slices.Contains(loginManifests, path.Base(rel)) && loginLibrary.Match(s.read(rel))
+		return slices.Contains(loginManifests, path.Base(rel)) && loginLibrary.MatchString(s.code(rel))
 	})
 }
 
 func storageConfigured(s *scan) bool { return envExampleHas(s, storageVar) }
 
-// envExampleHas reports whether any .env.example of the project has a line that re matches.
+// envExampleHas reports whether an example environment of the project has a line that re matches.
 func envExampleHas(s *scan, re *regexp.Regexp) bool {
 	for _, rel := range s.files {
-		if path.Base(rel) == ".env.example" && re.Match(s.read(rel)) {
+		if analysis.IsEnvExample(rel) && re.MatchString(s.code(rel)) {
 			return true
 		}
 	}
@@ -101,36 +100,9 @@ func serviceHints(s *scan) []analysis.ServiceHint {
 		if !isSource(rel) {
 			continue
 		}
-		for _, m := range localDefault.FindAllSubmatch(s.read(rel), -1) {
-			out = append(out, analysis.ServiceHint{Variable: string(m[1]), Default: string(m[2]), File: rel})
+		for _, m := range localDefault.FindAllStringSubmatch(s.code(rel), -1) {
+			out = append(out, analysis.ServiceHint{Variable: m[1], Default: m[2], File: rel})
 		}
 	}
 	return out
-}
-
-// envPort matches `process.env.PORT ?? 3000`.
-var envPort = regexp.MustCompile(`process\.env\.PORT\s*(?:\?\?|\|\|)\s*['"]?(\d{2,5})`)
-
-// assignNodePorts gives a Node backend the port its code falls back to when PORT is not set (RP-21).
-func assignNodePorts(s *scan, comps []analysis.Component) {
-	for i, c := range comps {
-		if c.Kind != analysis.KindBackend || (c.Language != "javascript" && c.Language != "typescript") {
-			continue
-		}
-		for _, rel := range s.files {
-			if !isSource(rel) || !inside(c.Path, rel) {
-				continue
-			}
-			if m := envPort.FindSubmatch(s.read(rel)); m != nil {
-				if p, err := strconv.Atoi(string(m[1])); err == nil {
-					comps[i].Port = p
-					break
-				}
-			}
-		}
-	}
-}
-
-func inside(dir, rel string) bool {
-	return dir == "." || strings.HasPrefix(rel, dir+"/")
 }

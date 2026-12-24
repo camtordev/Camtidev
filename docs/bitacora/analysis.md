@@ -312,3 +312,21 @@ se deja fuera.
 
 **Campos por el destino de su formulario (HU-ANA-04, 2026-12-24):** cada campo recuerda a qué ruta lo envía su formulario (`sends_to`, con el
 método de `_method`), y recibe las reglas que el código aplica en ella. Antes solo contaba la dirección de la página.
+
+## Detección de proyectos nunca vistos (HU-ANA-01, 2026-12-24)
+
+Sale del estudio de 20 proyectos. Pruebas en `evidence_test.go` y `phpcode_test.go`.
+
+- **Carpetas que no son la aplicación** (`vendored.go`): no se leen `bower_components`, `jspm_packages` ni `site-packages`. Un `bin/` u `out/` con el
+  mismo manifiesto que su carpeta madre es una copia y sale entero, también como evidencia de la base. Un componente dentro de lo que un servidor
+  entrega al navegador (`static`, `public`, `assets`, `wwwroot`…) se descarta, salvo un frontend con scripts propios que no sea una librería.
+- **Los comentarios no son evidencia** (`comments.go`): XML, properties, YAML, TOML, Gradle, Java, JavaScript, PHP, Python, `requirements.txt` y Gemfile.
+- **H2:** si la configuración elige `jdbc:h2`, el driver de otra base no cuenta. Lo de `src/test/` tampoco.
+- **Puerto** (`ports.go`): `listen(8080)`, `app.set('port', …)`, `const port = …`, `run(port=…)` y `server.port` de `application.yml`, solo si el código
+  no lee ninguna variable con PORT.
+- **PHP sin `composer.json`** (`phpcode.go`): se reconoce por su primera página (`index.php`; `index.html` junto a PHP; si no hay índice, `home`, `main` o
+  `login.php`). La base sale del código: `mysqli`, `mysql_connect`, `mysql:`, `pgsql:`, `sqlite:`.
+- **Entorno de ejemplo:** `analysis.EnvExamples` lista los nombres admitidos. Los que empiezan por `.env.` no llegan a la copia (BL-014).
+
+La detección de los 34 proyectos ya conocidos no cambió. Límites: se leen tres niveles de carpetas; un proyecto de PHP sin ninguna de esas páginas no se
+detecta; una expresión regular de JavaScript con comillas puede dejar un comentario sin quitar en esa línea.

@@ -16,6 +16,8 @@ type adapter struct {
 	migrationName func(out string) string
 	// userCommand creates or updates one user; the values arrive as BUNJI_* variables.
 	userCommand []string
+	// withoutTinker does the same when the tool of userCommand does not know how to run it, or is not installed.
+	withoutTinker []string
 	// optionalUser makes a failure of userCommand a warning: the user model of the project may ask for more data.
 	optionalUser bool
 }
@@ -24,10 +26,14 @@ type adapter struct {
 // the application. The name goes to the name columns the users table has: name, or first_name and last_name
 // (pingcrm has no name column, and writing one failed the seed); the role goes to a role column when there is one. A
 // login that is not an address is the username of a table with that column, which needs an address as well.
-const laravelUser = `$login = getenv('BUNJI_LOGIN'); $t = (new \App\Models\User)->getTable();` +
+//
+// The model is the one of the configuration, since it is App\User before Laravel 8 and any project may move it.
+const laravelUser = `$login = getenv('BUNJI_LOGIN'); $m = config('auth.providers.users.model');` +
+	`if (! $m || ! class_exists($m)) { $m = class_exists('App\Models\User') ? 'App\Models\User' : 'App\User'; }` +
+	`$t = (new $m)->getTable();` +
 	`$has = fn ($c) => \Illuminate\Support\Facades\Schema::hasColumn($t, $c);` +
 	`$key = $has('username') && ! str_contains($login, '@') ? 'username' : 'email';` +
-	`$u = \App\Models\User::query()->firstOrNew([$key => $login]);` +
+	`$u = $m::query()->firstOrNew([$key => $login]);` +
 	`if (! $u->exists && $key === 'username' && $has('email')) {` +
 	` $u->forceFill(['email' => $login.'@example.com']); }` +
 	`if (! $u->exists && $key === 'email' && $has('username')) {` +
@@ -38,6 +44,11 @@ const laravelUser = `$login = getenv('BUNJI_LOGIN'); $t = (new \App\Models\User)
 	`if ($has('last_name')) { $u->forceFill(['last_name' => 'Bunji']); }` +
 	`if ($has('role')) { $u->forceFill(['role' => getenv('BUNJI_ROLE')]); }` +
 	`$u->save(); echo 'bunji-user-ok';`
+
+// laravelBoot starts the application for a text that follows, in the projects whose Tinker cannot run one given as an
+// option, as the first versions.
+const laravelBoot = `require 'vendor/autoload.php'; $app = require 'bootstrap/app.php';` +
+	`$app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();`
 
 // adapters by framework.
 var adapters = map[string]adapter{
@@ -50,12 +61,16 @@ var adapters = map[string]adapter{
 		migrate:       "php artisan migrate --force",
 		migrationName: laravelMigration,
 		commands: func(src string) []string {
-			if exists(filepath.Join(src, "database", "seeders", "DatabaseSeeder.php")) {
-				return []string{"php artisan db:seed --force"}
+			// Laravel before 8, and the projects that come from it, keep them in seeds.
+			for _, folder := range []string{"seeders", "seeds"} {
+				if exists(filepath.Join(src, "database", folder, "DatabaseSeeder.php")) {
+					return []string{"php artisan db:seed --force"}
+				}
 			}
 			return nil
 		},
-		userCommand: []string{"php", "artisan", "tinker", "--execute=" + laravelUser},
+		userCommand:   []string{"php", "artisan", "tinker", "--execute=" + laravelUser},
+		withoutTinker: []string{"php", "-r", laravelBoot + laravelUser},
 	},
 }
 

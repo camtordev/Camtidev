@@ -19,7 +19,7 @@ import (
 
 // skipDirs are never read: dependencies, build output and bunji's own folder.
 var skipDirs = []string{".git", "node_modules", "vendor", "dist", "build", "target", ".next", ".bunji",
-	"__pycache__", "testdata"}
+	"__pycache__", "testdata", "bower_components", "jspm_packages", "site-packages"}
 
 // maxDepth is how many folders below the root are read.
 const maxDepth = 3
@@ -51,6 +51,7 @@ type scan struct {
 	root  string
 	files []string // slash-separated, relative to root, sorted
 	cache map[string][]byte
+	codes map[string]string // the same without comments, see code
 }
 
 func (s *scan) read(rel string) []byte {
@@ -103,7 +104,7 @@ func (d *Detector) DetectStack(ctx context.Context, dir string) (analysis.StackR
 	rep.Login = loginConfigured(s)
 	rep.Storage = storageConfigured(s)
 	rep.ServiceHints = serviceHints(s)
-	assignNodePorts(s, rep.Components)
+	assignPorts(s, rep.Components)
 	for _, c := range rep.Components {
 		if c.Framework == analysis.FrameworkUnknown {
 			rep.Unknown = append(rep.Unknown, analysis.Unknown{
@@ -143,6 +144,7 @@ func (s *scan) walk(ctx context.Context) error {
 		return fmt.Errorf("stack: read project: %w", err)
 	}
 	sort.Strings(s.files)
+	s.withoutCopies()
 	return nil
 }
 

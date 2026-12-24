@@ -76,8 +76,7 @@ func detectBackground(root string, comps []Component) Background {
 
 // laravel adds the queue worker when the queue is not synchronous, and the scheduler when the project schedules tasks.
 func (bg *Background) laravel(path, dir string, procs [][2]string) {
-	data, _ := os.ReadFile(filepath.Join(dir, ".env.example"))
-	if m := queueVar.FindSubmatch(data); m != nil && string(m[1]) != "" && string(m[1]) != "sync" &&
+	if m := queueVar.FindStringSubmatch(exampleText(dir)); m != nil && m[1] != "" && m[1] != "sync" &&
 		!slices.ContainsFunc(procs, func(p [2]string) bool { return strings.Contains(p[1], "queue:work") }) {
 		bg.Processes = append(bg.Processes, DetectedProcess{Path: path, Name: "queue", Command: laravelQueue,
 			Source: recipe.SourceAdapter})

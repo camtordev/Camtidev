@@ -181,3 +181,13 @@ hizo mientras tanto.
   advertencia toda pantalla cuyo único problema sea un error de JavaScript.
 - **Mientras tanto:** sin cambios. El cerebro sí incluye esas páginas, sus campos y sus reglas.
 - **Resuelto (2026-12-24):** el dueño eligió la opción 1 (D-19).
+
+## BL-014 — `.env.sample`, `.env.dist` y `.env.template` no llegan a la copia del proyecto
+
+- **Abierto:** 2026-12-24. **Historias afectadas:** HU-ING-01 (CA-ING-01.2), HU-ANA-01 y HU-EJE-06.
+- **Descripción:** CA-ING-01.2 dice que ningún `.env.*` se copia, salvo `.env.example`. Muchos proyectos usan otro nombre para el mismo archivo
+  (`eduzen/website` tiene `.env.sample`), y Bunji trabaja solo con la copia.
+- **Análisis:** son archivos de ejemplo, publicados por el autor, pero el criterio es literal y protege de copiar secretos.
+- **Opciones:** (1) ampliar la excepción a `.env.sample`, `.env.dist` y `.env.template` (recomendada; en `ingest.Excluded` es una línea); (2) dejarlo así.
+- **Mientras tanto:** todo el que leía `.env.example` acepta ya esos nombres y los que no empiezan por `.env.` (`env.example`, `example.env`…), que sí se
+  copian. Requiere decisión del dueño.

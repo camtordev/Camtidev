@@ -27,6 +27,11 @@ func (d *Detector) databaseEngines(s *scan, components []analysis.Component) []a
 	if len(configured) == 0 && slices.ContainsFunc(components, isPython) {
 		out = d.withPythonDatabases(s, out)
 	}
+	if len(configured) == 0 && slices.ContainsFunc(components, isPlainPHP) {
+		if code := d.phpDatabases(s); len(code) > 0 {
+			out = code
+		}
+	}
 	if len(configured) > 0 {
 		out = slices.DeleteFunc(out, func(db analysis.Database) bool {
 			return db.Engine != mongoDB && !configured[db.Engine]
@@ -42,9 +47,15 @@ const mongoDB = "mongodb"
 // evidence returns the first file that shows the engine; with config, only the ones that choose it count.
 func (e dbEngine) evidence(s *scan, config bool) (string, bool) {
 	for _, rel := range s.files {
+		if strings.Contains("/"+rel, "/src/test/") {
+			continue // the tests of Java use a database of their own
+		}
 		base := path.Base(rel)
+		if analysis.IsEnvExample(rel) {
+			base = analysis.EnvExamples[0]
+		}
 		for _, sig := range e.signals {
-			if (sig.Config || !config) && slices.Contains(sig.File, base) && sig.shows(string(s.read(rel))) {
+			if (sig.Config || !config) && slices.Contains(sig.File, base) && sig.shows(s.code(rel)) {
 				return rel, true
 			}
 		}

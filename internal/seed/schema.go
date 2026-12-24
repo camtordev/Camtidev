@@ -56,8 +56,8 @@ func introspect(ctx context.Context, sys System, db Database) (Schema, error) {
 	var env map[string]string
 	switch db.Engine {
 	case sandbox.EngineMySQL:
-		cmd = []string{"mysql", "-N", "-B", "-u" + sandbox.DBUser, "-p" + sandbox.DBPassword, sandbox.DBName, "-e",
-			columnsQueryMySQL}
+		cmd = []string{"mysql", "-N", "-B", "-u" + sandbox.DBUser, sandbox.DBName, "-e", columnsQueryMySQL}
+		env = mysqlPassword()
 	case sandbox.EnginePostgres:
 		cmd = []string{"psql", "-U", sandbox.DBUser, "-d", sandbox.DBName, "-At", "-F", "\t", "-c",
 			columnsQueryPostgres}
@@ -71,6 +71,10 @@ func introspect(ctx context.Context, sys System, db Database) (Schema, error) {
 	}
 	return parseSchema(out), nil
 }
+
+// mysqlPassword gives the client its password without the command line: there it writes a warning, which arrives in the
+// middle of the rows and gave a table named "mysql: admin".
+func mysqlPassword() map[string]string { return map[string]string{"MYSQL_PWD": sandbox.DBPassword} }
 
 // parseSchema reads rows "table<TAB>column<TAB>type<TAB>YES|NO<TAB>PRI|..." into tables.
 func parseSchema(out string) Schema {

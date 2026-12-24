@@ -389,3 +389,22 @@ Con el binario de ese día arrancaban 6 de 20 y mostraban su página 4. Causas c
 - **HU-EJE-02:** la vigilancia de puertos funcionaba solo en máquinas con IPv6.
 - **HU-DAT-01:** la redirección de MongoDB fallaba en Node anterior a 16.9.
 - **HU-DAT-03:** un texto cortado a mitad de una letra hacía fallar todos los datos sintéticos en PostgreSQL.
+
+## PHP de páginas y Laravel anterior a 8 (HU-EJE-02, HU-DAT-01, HU-DAT-02, 2026-12-24)
+
+- **Imagen** (`cascade/phpserver.go`, `sandbox/phpapache.go`): Railpack solo tiene PHP 8.2 o posterior y su servidor ignora `.htaccess`. Los proyectos de
+  páginas y Laravel 7 o anterior usan la imagen oficial `php:X-apache`, fijada por digest; el resto del plan de Railpack (Composer, Node) queda igual.
+  Laravel va con 7.4. Las páginas, con 8.2 si su código o su volcado de phpMyAdmin son de PHP 8, con 5.6 si solo usan `mysql_connect`, y con 7.4 si no.
+- **Base escrita en el código** (`sandbox/mysql-proxy.php`): PHP no deja cambiar `mysqli` ni `PDO` desde fuera. Un programa pequeño habla el protocolo
+  de MySQL en el socket y en los puertos locales 3306, 3307, 3308 y 8889 del contenedor, acepta cualquier usuario y contraseña, y conecta con la base del
+  sandbox aunque el código le dé otro nombre (`USE`, `CREATE DATABASE`, `otra.tabla`). Se prefirió a crear en MySQL el usuario y la base del código: no hay
+  que leerlos de ningún archivo, y la carga, la siembra y las sesiones siguen con una sola base. Va dentro de la imagen y no monta nada.
+- **Composer:** ve el proyecto entero si `autoload` tiene `classmap`. La lista de paquetes se pasa al formato de Composer 1 para los Laravel que no entienden el
+  de Composer 2.
+- **Siembra:** se buscan también los seeders de `database/seeds`; el modelo de usuario sale de `auth.providers.users.model`, y si Tinker no tiene `--execute` el
+  usuario se crea sin él. La contraseña de MySQL ya no va en la orden: su aviso se mezclaba con las filas y creaba una tabla falsa.
+- **Datos sintéticos (HU-DAT-03):** el tipo de la columna manda sobre su nombre (`email_verified_at`, `password_client`), y para evitar un repetido solo cambian
+  las columnas únicas.
+- **Límites:** un servidor de base que no sea localhost ni salga de una variable, y PostgreSQL escrito en el código PHP, no se redirigen. En PHP 5.6 las
+  extensiones que piden paquetes de Debian no se probaron. Laravel 5.4 o anterior tiene consultas que PHP 7.2 rechaza. Si un proyecto con migraciones trae además un
+  volcado con otras tablas, el volcado no se carga. No se probó empaquetar para la réplica un sistema con Apache.
