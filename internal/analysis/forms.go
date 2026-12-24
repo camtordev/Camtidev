@@ -20,6 +20,8 @@ const (
 	PredicateField = "field"
 	// PredicateForm links an action to the form that validates it.
 	PredicateForm = "form"
+	// PredicateSends says, on a field that the exploration saw, the route that gets it: "POST /links".
+	PredicateSends = "sends_to"
 	// PredicateRouteForm links a route to a form that it shows or validates.
 	PredicateRouteForm = "route.form"
 )
@@ -37,13 +39,16 @@ type catalog struct {
 	forms map[string]*declaredForm
 	// byRoute are the scopes linked to "<METHOD> <pattern>".
 	byRoute map[string][]string
+	// sends is the route that gets each field when its form is sent.
+	sends map[string]string
 	// types are the types of the inputs that the exploration saw, by field.
 	types map[string]string
 }
 
 // newCatalog reads the forms of facts. A scope never has a dot: the name of the field starts after the first one.
 func newCatalog(facts []Fact) *catalog {
-	c := &catalog{forms: map[string]*declaredForm{}, byRoute: map[string][]string{}, types: map[string]string{}}
+	c := &catalog{forms: map[string]*declaredForm{}, byRoute: map[string][]string{}, types: map[string]string{},
+		sends: map[string]string{}}
 	actions := map[string][]string{} // controller action -> scopes
 	for _, f := range facts {
 		if action, ok := strings.CutPrefix(f.Subject, ActionPrefix); ok && f.Predicate == PredicateForm {

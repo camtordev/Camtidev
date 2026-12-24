@@ -182,6 +182,7 @@ type description struct {
 	Field     string `json:"field"`
 	Form      string `json:"form"`
 	Query     string `json:"query"`
+	Sends     string `json:"sends"`
 	Label     string `json:"label"`
 	Required  bool   `json:"required"`
 	MaxLength int    `json:"maxLength"`
@@ -232,7 +233,7 @@ func (d description) element(role, name string) explore.Element {
 	return explore.Element{Role: role, Name: name, Tag: d.Tag, Type: d.Type, Selector: d.Selector, Href: d.Href,
 		Field: d.Field, Form: d.Form, Label: d.Label, Required: d.Required, MaxLength: d.MaxLength,
 		Popup: d.Popup, Message: d.Message, Validation: d.Valid, Min: d.Min, Max: d.Max, MinLength: d.MinLength,
-		Pattern: d.Pattern, Options: d.Options, Query: d.Query}
+		Pattern: d.Pattern, Options: d.Options, Query: d.Query, Sends: d.Sends}
 }
 
 // hiddenControls adds the controls that a visible form keeps out of sight and out of the accessibility tree: the text

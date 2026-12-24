@@ -309,3 +309,6 @@ Límites:
 sandbox los arreglos de reglas de `rules()`, `$rules`, `validate` y `Validator::make`. Así se ven las que vienen de otra clase
 (`...UserRules::email()`) o de un objeto (`Password::min(8)`), que no están como texto en ningún archivo. Lo que depende de una variable
 se deja fuera.
+
+**Campos por el destino de su formulario (HU-ANA-04, 2026-12-24):** cada campo recuerda a qué ruta lo envía su formulario (`sends_to`, con el
+método de `_method`), y recibe las reglas que el código aplica en ella. Antes solo contaba la dirección de la página.

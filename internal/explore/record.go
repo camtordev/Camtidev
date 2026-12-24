@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/camtordev/bunji/internal/analysis"
 	"github.com/camtordev/bunji/internal/model"
 )
 
@@ -213,6 +214,9 @@ func (r *recorder) field(scr *screenAcc, state, element string, e Element) {
 	}
 	for _, rp := range attributeRules(e) {
 		r.claim(id, "rule:"+string(rp.kind), rp.param, shot)
+	}
+	if method, address, ok := strings.Cut(e.Sends, " "); ok && strings.HasPrefix(r.relative(address), "/") {
+		r.claim(id, analysis.PredicateSends, method+" "+r.data.pattern(pathOf(r.relative(address))), shot)
 	}
 }
 

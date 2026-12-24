@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -104,4 +105,33 @@ func TestJSONAnswerHasNoControls(t *testing.T) {
 	require.NoError(t, err)
 	assert.Empty(t, page.Elements)
 	assert.False(t, page.Blank)
+}
+
+// CA-ANA-04.1 in a real browser: each field says where its form sends it, with the method of the hidden _method field;
+// a form without a method says nothing.
+func TestFieldsSayWhereTheyGo(t *testing.T) {
+	const body = `<form method="post" action="/links"><input name="url"></form>` +
+		`<form method="post" action="/users/7"><input type="hidden" name="_method" value="put">` +
+		`<input name="mail"></form>` +
+		`<form><input name="q"></form><input name="loose">`
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_, _ = fmt.Fprintf(w, pageTmpl, "Form", body)
+	}))
+	t.Cleanup(srv.Close)
+	l := launch(t, srv, chrome.Options{})
+	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+	defer cancel()
+	tab, err := l.Open(ctx)
+	require.NoError(t, err)
+	page, err := tab.Visit(ctx, l.BaseURL()+"/")
+	require.NoError(t, err)
+
+	got := map[string]string{}
+	for _, e := range page.Elements {
+		if e.Field != "" {
+			got[e.Field] = strings.Replace(e.Sends, l.BaseURL(), "", 1)
+		}
+	}
+	assert.Equal(t, map[string]string{"url": "POST /links", "mail": "PUT /users/7", "q": "", "loose": ""}, got)
 }

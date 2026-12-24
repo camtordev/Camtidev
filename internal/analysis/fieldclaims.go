@@ -22,6 +22,9 @@ func FieldClaims(facts []Fact, entities *model.Model, seen []model.Claim) []mode
 		switch {
 		case s.Predicate == "type":
 			c.types[s.Subject] = s.Value
+		case s.Predicate == PredicateSends:
+			method, route, _ := strings.Cut(s.Value, " ")
+			c.sends[s.Subject] = method + " " + RoutePattern(route)
 		case s.Predicate == "tech_status" && s.Value == string(model.TechError):
 			broken[s.Subject] = true
 		}
@@ -66,8 +69,11 @@ func (c *catalog) claimsOf(route string, fields []model.Field) []model.Claim {
 	for _, f := range fields {
 		object, name := inputName(f.Name)
 		forms := linked
+		if own := c.sentTo(f.ID); len(own) > 0 {
+			forms = own // the form says where it goes, which is surer than the address of its page
+		}
 		if object != "" { // the data model of another object says nothing about this one
-			forms = append(slices.DeleteFunc(slices.Clone(linked), func(l *declaredForm) bool { return l.entity }),
+			forms = append(slices.DeleteFunc(slices.Clone(forms), func(l *declaredForm) bool { return l.entity }),
 				c.entityOf(object)...)
 		}
 		for _, form := range forms {
@@ -75,6 +81,15 @@ func (c *catalog) claimsOf(route string, fields []model.Field) []model.Claim {
 		}
 	}
 	return claims
+}
+
+// sentTo returns the forms of the route that gets a field.
+func (c *catalog) sentTo(field string) []*declaredForm {
+	var out []*declaredForm
+	for _, scope := range c.byRoute[c.sends[field]] {
+		out = append(out, c.forms[scope])
+	}
+	return out
 }
 
 // entityOf returns the data model of the object of a form, if any.

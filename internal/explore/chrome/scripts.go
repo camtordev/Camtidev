@@ -93,8 +93,15 @@ const describeScript = `function () {
       query = JSON.stringify([new URL(action, document.baseURI).href, sent]);
     }
   } catch (e) { query = ''; } // an address that is not one
+  // Where a field goes when its form is sent, with the method that Laravel, Rails and Express read from a hidden field.
+  let sends = '';
+  if (form && typed && el.name) try {
+    const spoofed = form.querySelector('input[type=hidden][name=_method]');
+    const method = (spoofed && spoofed.value) || form.getAttribute('method') || '';
+    if (method) sends = method.toUpperCase() + ' ' + new URL(form.getAttribute('action') || '', document.baseURI).href;
+  } catch (e) { sends = ''; }
   return {
-    query: query, message: message,
+    sends: sends, query: query, message: message,
     validation: (control && el.validity && !el.validity.valid) ? el.validationMessage : '',
     min: control ? (el.getAttribute('min') || '') : '', max: control ? (el.getAttribute('max') || '') : '',
     minLength: (control && el.minLength > 0) ? el.minLength : 0,

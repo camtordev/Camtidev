@@ -192,3 +192,20 @@ func TestFieldClaims_JavaLimitsAreValues(t *testing.T) {
 
 	assert.Contains(t, joined(m, analysis.FieldClaims(facts, &m, seen)), "/add#year rule:min=4")
 }
+
+// CA-ANA-04.1: a field has the rules of the route where its form is sent, whatever the address of the page: the home
+// page of urlhub sends its field to another route, and has less fields than the form of the code.
+func TestFieldClaims_RouteThatGetsTheForm(t *testing.T) {
+	facts := []analysis.Fact{
+		{Subject: "route:POST /shorten", Predicate: "route", Value: "LinkController@create"},
+		{Subject: "form:LinkController@create", Predicate: "form", Value: "StoreUrlRequest"},
+		fact("field:StoreUrlRequest.long_url", "rule:maxLength", "7000"),
+		fact("field:StoreUrlRequest.expired_url", "rule:maxLength", "9"),
+		fact("field:Other.long_url", "rule:maxLength", "1"),
+	}
+	var m model.Model
+	page(&m, "/", "long_url")
+	seen := []model.Claim{{Subject: m.Fields[0].ID, Predicate: "sends_to", Value: "POST /shorten"}}
+
+	assert.Equal(t, []string{"/#long_url rule:maxLength=7000"}, joined(m, analysis.FieldClaims(facts, &m, seen)))
+}
