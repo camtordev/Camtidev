@@ -15,4 +15,5 @@ var python2 = regexp.MustCompile(
 	`NameError: name '(?:reload|unicode|raw_input|xrange|basestring|unichr)' is not ` +
 		`defined|` +
 		`SyntaxError: Missing parentheses in call to '(?:print|exec)'|` +
-		`(?:ModuleNotFoundError|ImportError): No module named '?(?:urllib2|urlparse|ConfigParser|StringIO|cPickle|Queue)\b`)
+		`(?:ModuleNotFoundError|ImportError): No module named '?` +
+		`(?:urllib2|urlparse|ConfigParser|StringIO|cPickle|Queue)\b`)
