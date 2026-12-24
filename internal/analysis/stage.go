@@ -116,7 +116,8 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 		"files": all.Unparsed})
 }
 
-// extract runs every extractor in order and gives the route facts of a mounted file their full path.
+// extract runs every extractor in order, gives the route facts of a mounted file their full path and adds what only
+// the code as a whole says.
 func (s *Stage) extract(ctx context.Context, env pipeline.StageEnv, src string, rep StackReport) (Extraction, error) {
 	all := Extraction{Facts: []Fact{}, Unparsed: []Unparsed{}, Sources: []Source{}, Pending: []string{}}
 	for _, ex := range s.extractors {
@@ -136,6 +137,12 @@ func (s *Stage) extract(ctx context.Context, env pipeline.StageEnv, src string, 
 	var rewritten int
 	all.Facts, rewritten = WithMounts(all.Facts, table)
 	env.Logger.InfoContext(ctx, "route prefixes resolved", "rewritten", rewritten)
+	read, err := codeFacts(ctx, src, rep, all.Facts)
+	if err != nil {
+		return all, fmt.Errorf("analysis: read the code: %w", err)
+	}
+	all.Facts = append(all.Facts, read...)
+	env.Logger.InfoContext(ctx, "guards and rules of the code read", "facts", len(read))
 	return all, nil
 }
 
