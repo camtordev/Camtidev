@@ -85,6 +85,8 @@ func TestBrainKnowsTheRoutesOfTheCode(t *testing.T) {
 		code("danger", "GET", "/admin/danger")},
 		Facts: []model.Fact{{ID: "fct_reset", Evidence: []string{"evd_1"}},
 			{ID: "fct_secret", Evidence: []string{"evd_2"}}},
+		Fields:   []model.Field{{ID: "fld_new", Screen: "reset", Name: "password"}, {ID: "fld_pay", Screen: "secret"}},
+		Rules:    []model.Rule{{ID: "rul_new", Field: "fld_new"}, {ID: "rul_pay", Field: "fld_pay"}},
 		Evidence: []model.Evidence{{ID: "evd_1"}, {ID: "evd_2"}}}
 	withheld := []string{"secret", "drop"}
 	routes := func(m *model.Model) []string {
@@ -100,6 +102,8 @@ func TestBrainKnowsTheRoutesOfTheCode(t *testing.T) {
 
 	assert.Equal(t, []string{"GET /reset/{id}"}, routes(web))
 	assert.Equal(t, []model.Fact{full.Facts[0]}, web.Facts)
+	assert.Equal(t, []model.Field{full.Fields[0]}, web.Fields)
+	assert.Equal(t, []model.Rule{full.Rules[0]}, web.Rules)
 	assert.Equal(t, []model.Evidence{{ID: "evd_1"}}, web.Evidence)
 	assert.Equal(t, []string{"GET /reset/{id}", "POST /send"}, routes(api))
 }

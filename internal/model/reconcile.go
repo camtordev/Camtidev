@@ -72,11 +72,14 @@ func resetFactLinks(m *Model) {
 
 // groupFacts groups the facts by subject and predicate, in that order.
 func groupFacts(m *Model) []group {
-	byKey := map[[2]string]int{}
+	byKey := map[[3]string]int{}
 	var groups []group
 	for i := range m.Facts {
 		f := &m.Facts[i]
-		k := [2]string{f.Subject, f.Predicate}
+		k := [3]string{f.Subject, f.Predicate}
+		if additive(f.Predicate) {
+			k[2] = f.Value
+		}
 		pos, ok := byKey[k]
 		if !ok {
 			pos = len(groups)
@@ -89,6 +92,12 @@ func groupFacts(m *Model) []group {
 		return cmp.Or(cmp.Compare(a.subject, b.subject), cmp.Compare(a.predicate, b.predicate))
 	})
 	return groups
+}
+
+// additive reports whether several values of a predicate are all true, instead of a contradiction: a field can have
+// more than one custom rule, and a route more than one guard.
+func additive(predicate string) bool {
+	return predicate == predRule+string(RuleCustom) || predicate == "route.middleware"
 }
 
 // resolve picks the value of a group: highest source rank, then most distinct sources, then the

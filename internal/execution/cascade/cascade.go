@@ -121,6 +121,7 @@ func (c Cascade) Run(ctx context.Context, in Input) (*Result, error) {
 	if err != nil {
 		return res, err
 	}
+	generatePrismaClient(&rc, in.Target.SrcDir)
 	res.Undeclared = rep.Background.Undeclared
 	rc.Answers = answers
 	if err := c.reapply(ctx, &rc, rep, in, res); err != nil {

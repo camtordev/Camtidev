@@ -1,0 +1,126 @@
+package analysis_test
+
+import (
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+
+	"github.com/camtordev/bunji/internal/analysis"
+	"github.com/camtordev/bunji/internal/model"
+)
+
+// page is an explored screen with its fields.
+func page(m *model.Model, route string, fields ...string) {
+	id := model.ScreenID(route, "GET")
+	m.Screens = append(m.Screens, model.Screen{ID: id, Route: route, Method: "GET",
+		Visibility: model.VisibilityVisible})
+	for _, f := range fields {
+		m.Fields = append(m.Fields, model.Field{ID: model.FieldID(id, f), Screen: id, Name: f})
+	}
+}
+
+func fact(subject, predicate, value string) analysis.Fact {
+	return analysis.Fact{Subject: subject, Predicate: predicate, Value: value, Origin: model.OriginIntrospection}
+}
+
+// joined returns "<route>#<field> <predicate>=<value>" for each claim on a field of m.
+func joined(m model.Model, claims []model.Claim) []string {
+	names := map[string]string{}
+	for _, s := range m.Screens {
+		for _, f := range m.Fields {
+			if f.Screen == s.ID {
+				names[f.ID] = s.Route + "#" + f.Name
+			}
+		}
+	}
+	out := []string{}
+	for _, c := range claims {
+		out = append(out, names[c.Subject]+" "+c.Predicate+"="+c.Value)
+	}
+	return out
+}
+
+// CA-ANA-03.1: the rules of the form that the code links to a page reach the fields that the exploration saw there, by
+// its route, by the action of its controller or by the route where the convention of the framework sends it.
+func TestFieldClaims_LinkedForms(t *testing.T) {
+	var m model.Model
+	page(&m, "/login", "email", "password")
+	page(&m, "/users/create", "first_name")
+	page(&m, "/users/{id}/edit", "first_name")
+	facts := []analysis.Fact{
+		fact("route:GET /login", "route.form", "LoginForm"),
+		fact("field:LoginForm.email", "field", "email"),
+		fact("field:LoginForm.email", "rule:maxLength", "64"),
+		fact("field:LoginForm.email", "rule:custom", ""),
+		fact("route:POST /users", "route", "UsersController@store"),
+		fact("field:UsersController@store.first_name", "rule:maxLength", "50"),
+		fact("route:PUT /users/{user}", "route", "UsersController@update"),
+		fact("form:UsersController@update", "form", "UpdateUser"),
+		fact("field:UpdateUser.first_name", "rule:required", ""),
+	}
+
+	claims := analysis.FieldClaims(facts, &m)
+
+	assert.Equal(t, []string{"/login#email rule:maxLength=64", "/users/create#first_name rule:maxLength=50",
+		"/users/{id}/edit#first_name rule:required="}, joined(m, claims))
+}
+
+// Without a link, a page gets the only form whose fields it has; when two fit, or the page lacks one, it gets none.
+func TestFieldClaims_FormsByTheirFields(t *testing.T) {
+	facts := []analysis.Fact{
+		fact("field:Login.email", "rule:email", ""), fact("field:Login.password", "rule:required", ""),
+		fact("field:SignUp.email", "rule:unique", ""), fact("field:SignUp.password", "rule:minLength", "8"),
+		fact("field:SignUp.name", "rule:required", ""),
+		fact("field:One.title", "rule:required", ""), fact("field:One.body", "rule:required", ""),
+		fact("field:Two.title", "rule:required", ""), fact("field:Two.body", "rule:required", ""),
+	}
+	var m model.Model
+	page(&m, "/in", "email", "password", "remember")
+	page(&m, "/up", "email", "password", "name")
+	page(&m, "/write", "title", "body")
+	page(&m, "/news", "email")
+
+	claims := analysis.FieldClaims(facts, &m)
+
+	assert.Equal(t, []string{"/in#email rule:email=", "/in#password rule:required=", "/up#email rule:unique=",
+		"/up#password rule:minLength=8", "/up#name rule:required="}, joined(m, claims))
+}
+
+// A data model gives its rules to the inputs of its object (user[email]) and to a page whose fields are all its own.
+func TestFieldClaims_DataModels(t *testing.T) {
+	facts := []analysis.Fact{
+		fact("entity:BlogPost.title", "rule:maxLength", "50"), fact("entity:BlogPost.body", "rule:required", ""),
+		fact("entity:BlogPost.views", "field", "number"),
+	}
+	var m model.Model
+	page(&m, "/posts/new", "blog_post[title]", "other[title]")
+	page(&m, "/write", "title", "body")
+	page(&m, "/search", "title", "q")
+
+	claims := analysis.FieldClaims(facts, &m)
+
+	assert.Equal(t, []string{"/posts/new#blog_post[title] rule:maxLength=50", "/write#title rule:maxLength=50",
+		"/write#body rule:required="}, joined(m, claims))
+}
+
+// A page that only the code declares, such as the one of a reset link, has the fields of the form that it shows; a data
+// model says nothing about what a page shows.
+func TestFieldClaims_PagesThatNobodyOpened(t *testing.T) {
+	facts := []analysis.Fact{
+		{Subject: "route:GET /reset/{token}", Predicate: "route", Value: "reset", Origin: model.OriginIntrospection},
+		fact("route:GET /reset/{token}", "route.form", "ResetForm"),
+		fact("field:ResetForm.password", "field", "password"),
+		fact("field:ResetForm.password", "rule:required", ""),
+		{Subject: "route:GET /api", Predicate: "route", Value: "api", Origin: model.OriginIntrospection},
+		fact("route:GET /api", "route.form", "User"),
+		fact("entity:User.name", "rule:required", ""),
+	}
+	var m model.Model
+	_, _ = analysis.ToModel(facts, &m)
+
+	claims := analysis.FieldClaims(facts, &m)
+
+	assert.Len(t, m.Fields, 1)
+	assert.Equal(t, []string{"/reset/{id}#password type=password", "/reset/{id}#password rule:required="},
+		joined(m, claims))
+}

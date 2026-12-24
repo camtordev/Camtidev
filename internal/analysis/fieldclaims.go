@@ -1,0 +1,115 @@
+package analysis
+
+import (
+	"slices"
+	"strings"
+
+	"github.com/camtordev/bunji/internal/model"
+)
+
+// rulePrefix starts the predicate of a rule: "rule:<kind>".
+const rulePrefix = "rule:"
+
+// FieldClaims joins the rules that the code declares to the fields that the exploration saw, as claims on those fields;
+// before, they were lost. A page gets the form that the code links to its route or, without a link, the only one that
+// its fields match. A page that only the code declares gets the fields of its form too, for who asks about it.
+func FieldClaims(facts []Fact, entities *model.Model) []model.Claim {
+	c := newCatalog(facts)
+	if len(c.forms) == 0 {
+		return nil
+	}
+	var claims []model.Claim
+	for _, s := range entities.Screens {
+		if s.Method != "GET" {
+			continue
+		}
+		fields := screenFields(entities, s.ID)
+		if len(fields) == 0 && s.Visibility == model.VisibilityHidden {
+			claims = append(claims, c.declareFields(s, entities)...)
+			continue
+		}
+		claims = append(claims, c.claimsOf(s.Route, fields)...)
+	}
+	return claims
+}
+
+// claimsOf returns the rules of the code for the fields of a page.
+func (c *catalog) claimsOf(route string, fields []model.Field) []model.Claim {
+	linked := c.linked(route)
+	var plain []string
+	for _, f := range fields {
+		if object, name := inputName(f.Name); object == "" {
+			plain = append(plain, name)
+		}
+	}
+	if len(linked) == 0 {
+		if f := c.resembling(plain); f != nil {
+			linked = append(linked, f)
+		}
+	}
+	var claims []model.Claim
+	for _, f := range fields {
+		object, name := inputName(f.Name)
+		forms := linked
+		if object != "" {
+			forms = append(slices.Clone(linked), c.entityOf(object)...)
+		}
+		for _, form := range forms {
+			claims = append(claims, ruleClaims(f.ID, form.facts[name])...)
+		}
+	}
+	return claims
+}
+
+// entityOf returns the data model of the object of a form, if any.
+func (c *catalog) entityOf(object string) []*declaredForm {
+	for _, scope := range sortedScopes(c.forms) {
+		if f := c.forms[scope]; f.entity && objectOf(scope) == object {
+			return []*declaredForm{f}
+		}
+	}
+	return nil
+}
+
+// declareFields adds to entities the fields of the forms that a page nobody opened shows, and returns their claims.
+func (c *catalog) declareFields(s model.Screen, entities *model.Model) []model.Claim {
+	var claims []model.Claim
+	for _, form := range c.linked(s.Route) {
+		if !c.shown(s.Route, form) {
+			continue
+		}
+		for _, name := range form.names {
+			id := model.FieldID(s.ID, name)
+			if !slices.ContainsFunc(entities.Fields, func(f model.Field) bool { return f.ID == id }) {
+				entities.Fields = append(entities.Fields, model.Field{ID: id, Screen: s.ID, Name: name})
+			}
+			for _, f := range form.facts[name] {
+				if f.Predicate == PredicateField && f.Value != "" {
+					f.Predicate = "type"
+					claims = append(claims, claimOn(id, f))
+				}
+			}
+			claims = append(claims, ruleClaims(id, form.facts[name])...)
+		}
+	}
+	return claims
+}
+
+// ruleClaims turns the rules among facts into claims on a field. A custom rule without a value says nothing.
+func ruleClaims(field string, facts []Fact) []model.Claim {
+	var out []model.Claim
+	for _, f := range facts {
+		kind, ok := strings.CutPrefix(f.Predicate, rulePrefix)
+		if !ok || (kind == string(model.RuleCustom) && f.Value == "") {
+			continue
+		}
+		out = append(out, claimOn(field, f))
+	}
+	return out
+}
+
+func claimOn(subject string, f Fact) model.Claim {
+	c := f.Claim()
+	c.Subject = subject
+	return c
+}

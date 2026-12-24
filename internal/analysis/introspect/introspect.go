@@ -72,6 +72,8 @@ type Route struct {
 	Middleware []string `json:"middleware,omitempty"`
 	// Guards are the login and permission checks of the route.
 	Guards []string `json:"guards,omitempty"`
+	// Forms are the scopes of the fields that the route shows or validates.
+	Forms []string `json:"forms,omitempty"`
 }
 
 // Parser reads the output of an introspection command.
@@ -118,14 +120,12 @@ func (in *Introspector) Run(ctx context.Context, comps []Component) (Result, err
 		rep, facts, out := in.one(ctx, c)
 		res.Report = append(res.Report, rep)
 		res.Facts = append(res.Facts, facts...)
-		if out != nil {
-			res.Outputs = append(res.Outputs, *out)
-		}
+		res.Outputs = append(res.Outputs, out...)
 	}
 	return res, nil
 }
 
-func (in *Introspector) one(ctx context.Context, c Component) (ComponentReport, []analysis.Fact, *Output) {
+func (in *Introspector) one(ctx context.Context, c Component) (ComponentReport, []analysis.Fact, []Output) {
 	rep := ComponentReport{Component: c.Name, Framework: c.Framework, Origin: OriginStatic}
 	spec, ok := in.specs[c.Framework]
 	if !ok {
@@ -151,7 +151,26 @@ func (in *Introspector) one(ctx context.Context, c Component) (ComponentReport, 
 	out := evidenceOf(c.Name, routes)
 	rep.Origin, rep.Routes = OriginIntrospection, len(routes)
 	in.logger.InfoContext(ctx, "routes introspected", "component", c.Name, "routes", len(routes))
-	return rep, routeFacts(routes, out), &out
+	facts, outs := routeFacts(routes, out), []Output{out}
+	declared, more, err := in.fields(text, c.Name)
+	if err != nil { // the routes are still true
+		rep.Error = err.Error()
+		in.logger.WarnContext(ctx, "fields of the code not read", "component", c.Name, "error", err)
+	}
+	return rep, append(facts, declared...), append(outs, more...)
+}
+
+// fields reads the fields that the script of a component printed beside its routes.
+func (in *Introspector) fields(text, component string) ([]analysis.Fact, []Output, error) {
+	fields, err := ParseFields(text)
+	if err != nil || len(fields) == 0 {
+		return nil, nil, err
+	}
+	out, err := fieldsOutput(component, fields)
+	if err != nil {
+		return nil, nil, err
+	}
+	return fieldFacts(fields, out), []Output{out}, nil
 }
 
 // evidenceOf writes the routes one per line, so each fact points to the line of its route.
@@ -191,6 +210,9 @@ func routeFacts(routes []Route, out Output) []analysis.Fact {
 		}
 		for _, g := range r.Guards {
 			add("route.middleware", g)
+		}
+		for _, f := range r.Forms {
+			add(analysis.PredicateRouteForm, scopeName(f))
 		}
 	}
 	return facts

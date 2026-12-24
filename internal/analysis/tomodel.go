@@ -39,7 +39,7 @@ func RoutePattern(uri string) string {
 // ToModel turns the route facts of the static analysis or the introspection into claims on the screens of
 // entities. A route that no screen has yet becomes a hidden screen: the framework declares it but the
 // exploration did not show it, so the dev decides in the review whether to show it. Facts about other subjects
-// have no entity of the model yet and are counted in skipped.
+// are counted in skipped: FieldClaims joins the ones of forms to the fields.
 func ToModel(facts []Fact, entities *model.Model) (claims []model.Claim, skipped int) {
 	known := map[string]bool{}
 	for _, s := range entities.Screens {
@@ -47,7 +47,7 @@ func ToModel(facts []Fact, entities *model.Model) (claims []model.Claim, skipped
 	}
 	for _, f := range facts {
 		method, uri, ok := strings.Cut(strings.TrimPrefix(f.Subject, RoutePrefix), " ")
-		if !strings.HasPrefix(f.Subject, RoutePrefix) || !ok || method == "" {
+		if !strings.HasPrefix(f.Subject, RoutePrefix) || !ok || method == "" || f.Predicate == PredicateRouteForm {
 			skipped++
 			continue
 		}

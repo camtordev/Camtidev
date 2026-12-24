@@ -47,16 +47,36 @@ func withCodeRoutes(pub, full *model.Model, withheld, exclude []string) *model.M
 		}
 	}
 	out := *pub
-	facts := map[string]bool{}
+	added, facts := map[string]bool{}, map[string]bool{}
 	for _, s := range full.Screens {
 		page := s.Method == "GET" || len(pub.Elements) == 0
 		if s.Visibility == model.VisibilityHidden && page && !private[brain.NormalizeRoute(s.Route)] {
 			out.Screens = append(slices.Clip(out.Screens), s)
+			added[s.ID] = true
 			mark(facts, s.Facts)
 		}
 	}
+	addFields(&out, full, added, facts)
 	addProof(&out, full, facts)
 	return &out
+}
+
+// addFields adds to out the fields of the screens in the set with their rules, and marks their facts.
+func addFields(out, full *model.Model, screens, facts map[string]bool) {
+	fields := map[string]bool{}
+	for _, f := range full.Fields {
+		if screens[f.Screen] {
+			fields[f.ID] = true
+			out.Fields = append(slices.Clip(out.Fields), f)
+			mark(facts, f.Facts)
+		}
+	}
+	for _, r := range full.Rules {
+		if fields[r.Field] {
+			out.Rules = append(slices.Clip(out.Rules), r)
+			mark(facts, r.Facts)
+		}
+	}
 }
 
 // addProof adds to out the facts of full in the set, with the evidence that out does not have yet.

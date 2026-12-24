@@ -129,16 +129,22 @@ func (s modelStage) input(env pipeline.StageEnv) (model.Input, error) {
 	if s.introspect {
 		files = append(files, env.InputPath(introspect.FactsArtifact()))
 	}
+	var all []analysis.Fact
 	for _, f := range files {
 		facts, err := analysis.ReadFacts(f)
 		if err != nil {
 			return in, err
 		}
+		all = append(all, facts...)
 		claims, skipped := analysis.ToModel(facts, &in.Entities)
 		in.Claims = append(in.Claims, claims...)
 		env.Logger.Info("facts added to the model", "file", filepath.Base(filepath.Dir(f))+"/"+filepath.Base(f),
 			"claims", len(claims), "skipped", skipped)
 	}
+	// The forms of the code are joined once every route has its screen.
+	rules := analysis.FieldClaims(all, &in.Entities)
+	in.Claims = append(in.Claims, rules...)
+	env.Logger.Info("rules of the code joined to the fields", "claims", len(rules))
 	return in, nil
 }
 

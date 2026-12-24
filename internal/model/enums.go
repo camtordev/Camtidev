@@ -160,6 +160,16 @@ const (
 	RuleCustom    RuleKind = "custom"    // RuleCustom is any other rule.
 )
 
+// Valid reports whether k is a kind of the model.
+func (k RuleKind) Valid() bool {
+	switch k {
+	case RuleRequired, RuleEmail, RuleUnique, RuleMin, RuleMax, RuleMinLength, RuleMaxLength, RulePattern, RuleEnum,
+		RuleExists, RuleCustom:
+		return true
+	}
+	return false
+}
+
 // IntegrationKind is the kind of an external integration.
 type IntegrationKind string
 
