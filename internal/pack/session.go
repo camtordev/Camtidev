@@ -82,8 +82,8 @@ func withSessions(doc, services map[string]any, in RenderInput) error {
 	env[EnvProject] = project
 	env["BUNJI_SESSION_NETWORK"] = project + "_" + network
 	depends := map[string]any{GuardService: map[string]any{"condition": "service_started"}}
-	if in.Database != "" {
-		depends[in.Database] = map[string]any{"condition": "service_started"}
+	if db := in.clonedService(); db != "" {
+		depends[db] = map[string]any{"condition": "service_started"}
 	}
 	rep["depends_on"] = depends
 	nets, _ := rep["networks"].(map[string]any)
@@ -92,7 +92,7 @@ func withSessions(doc, services map[string]any, in RenderInput) error {
 	}
 	nets[dockerNet] = map[string]any{}
 	rep["networks"] = nets
-	services[GuardService] = guardService(in, project, project+"_"+network)
+	services[GuardService] = guardService(in, guardScope(in, project), project+"_"+network)
 	services[SocketProxyService] = socketProxyService(in)
 	top, _ := doc["networks"].(map[string]any)
 	if top == nil {
@@ -125,7 +125,7 @@ func socketProxyService(in RenderInput) map[string]any {
 	// The project is only known at deploy time: compose puts it in place of the placeholder, and every
 	// other $ of the regular expressions is escaped for compose.
 	const placeholder = "BUNJIPROJECTPLACEHOLDER"
-	for _, f := range replica.WollomaticFlags(placeholder + "-" + in.Database + "-") {
+	for _, f := range replica.WollomaticFlags(placeholder + "-" + in.clonedService() + "-") {
 		f = strings.ReplaceAll(f, "$", "$$")
 		command = append(command, strings.ReplaceAll(f, placeholder, project))
 	}
@@ -158,12 +158,15 @@ func SessionSpec(in RenderInput) ([]byte, error) {
 	}
 	s := in.Sessions
 	spec := replica.SessionSpec{Image: in.Images[in.Web], DNS: web.DNS,
-		Env:        sessionEnvironment(environment(web.Environment), in.HooksInImage),
+		Env:        sessionEnvironment(environment(web.Environment), in),
 		Entrypoint: words(web.Entrypoint), Cmd: words(web.Command), WorkingDir: web.WorkingDir, User: web.User,
 		Port: in.WebPort, Roles: s.Roles, DefaultRole: s.DefaultRole, LoginPath: s.LoginPath}
 	if in.Database != "" {
 		spec.Database = &replica.SessionDB{Service: in.Database, Engine: in.DatabaseEngine, Name: s.DBName,
 			User: s.DBUser, Password: s.DBPassword, Port: s.DBPort}
+	}
+	if in.clonesMongo() {
+		spec.Mongo = &replica.SessionMongo{Service: in.Mongo, Port: mongoPort, Template: initFolder + MongoDumpFile}
 	}
 	return json.MarshalIndent(spec, "", "  ")
 }

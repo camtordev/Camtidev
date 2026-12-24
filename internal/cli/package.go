@@ -13,6 +13,7 @@ import (
 	"github.com/camtordev/bunji/internal/config"
 	"github.com/camtordev/bunji/internal/execution"
 	"github.com/camtordev/bunji/internal/execution/recipe"
+	"github.com/camtordev/bunji/internal/execution/sandbox"
 	"github.com/camtordev/bunji/internal/explore"
 	"github.com/camtordev/bunji/internal/ingest"
 	"github.com/camtordev/bunji/internal/manifest"
@@ -25,6 +26,9 @@ import (
 // ErrUnsupportedMethod reports a run whose system was started with the compose file of the project: only systems
 // built with Railpack can be packaged in the MVP.
 var ErrUnsupportedMethod = errors.New("cli: only systems built with Railpack can be packaged")
+
+// keyPackageSharedMongo is the warning of a package whose sessions share MongoDB.
+const keyPackageSharedMongo = "cli.package.shared_mongo"
 
 // PackageRequest says where the package goes and how its configuration starts.
 type PackageRequest struct {
@@ -145,8 +149,9 @@ func (p WorkspacePackager) source(ctx context.Context, ws pipeline.Workspace, re
 		ProjectSHA: id.SHA, ToolVersion: p.ToolVersion,
 		ComposeProject: sys.Compose.Project, ComposeFile: sys.Compose.Files[0],
 		ProjectDir: projectDir(sys.Compose.ProjectDir, sys.Compose.Files[0]),
-		Database:   database(rc), PublishedDir: published, RecipeFile: ws.ArtifactPath(execution.RecipeArtifact()),
-		ReplicaImage: req.ReplicaImage, Deploy: defaultDeploy(req.Lang, cfg.LLM), KeyEnv: keyEnv(cfg.LLM),
+		Database:   database(rc), Mongo: mongoService(rc), PublishedDir: published,
+		RecipeFile: ws.ArtifactPath(execution.RecipeArtifact()), ReplicaImage: req.ReplicaImage,
+		Deploy: defaultDeploy(req.Lang, cfg.LLM), KeyEnv: keyEnv(cfg.LLM),
 		Sessions: sessions(rc, cfg), Components: components(rc),
 	}, undecided, nil
 }
@@ -212,6 +217,16 @@ func database(rc recipe.Recipe) *pack.Database {
 	return nil
 }
 
+// mongoService is the name of the MongoDB service of the system, which has its own data template.
+func mongoService(rc recipe.Recipe) string {
+	for _, s := range rc.Services {
+		if s.Engine == sandbox.EngineMongo {
+			return s.Name
+		}
+	}
+	return ""
+}
+
 // loadedConfig reads config.yml of the repository for the LLM of the agent; the defaults when there is none.
 func loadedConfig(root string) config.Config {
 	loaded, err := config.Load(config.Path(root))
@@ -259,6 +274,11 @@ func (a *App) runPackage(ctx context.Context, w io.Writer, lang string, req Pack
 	}
 	if res.Undecided > 0 {
 		if _, err := fmt.Fprintln(a.deps.Err, a.tr.T(lang, keyPackageUndecided, res.Undecided)); err != nil {
+			return fmt.Errorf("cli: write: %w", err)
+		}
+	}
+	if pack.SharesMongo(res.Manifest) {
+		if _, err := fmt.Fprintln(a.deps.Err, a.tr.T(lang, keyPackageSharedMongo)); err != nil {
 			return fmt.Errorf("cli: write: %w", err)
 		}
 	}

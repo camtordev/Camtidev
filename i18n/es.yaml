@@ -109,6 +109,7 @@ cli.review.not_written: "No se escribió nada: agrega --write para guardar las d
 cli.error.package_method: "solo se pueden empaquetar sistemas construidos con Railpack; este se levantó con el compose del proyecto"
 cli.error.package_not_running: "el sistema de la última ejecución ya no está levantado, así que no se puede volcar su base: ejecuta bunji generate --keep-running y luego bunji package (%s)"
 cli.package.undecided: "Aviso: quedan %d pendientes de revisión sin decidir (bunji review)."
+cli.package.shared_mongo: "Aviso: todos los enlaces de este paquete comparten un MongoDB: lo que un visitante cambia ahí lo ven los demás, y una aplicación con la dirección de MongoDB escrita en su código no llega a él."
 cli.package.done: "Paquete %s listo en %s"
 cli.flag.package_out: carpeta del paquete (por defecto bunji-<versión>)
 cli.flag.replica_image: imagen local de bunji-replica

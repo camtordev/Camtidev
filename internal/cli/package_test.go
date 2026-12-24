@@ -77,3 +77,20 @@ func TestDeployCommandNeedsAPackageOrARollback(t *testing.T) {
 	assert.Equal(t, cli.ExitUsage, h.run("deploy"))
 	assert.Equal(t, cli.ExitUsage, h.run("deploy", "pkg", "--rollback", "v1"))
 }
+
+// HU-EMP-01: the package whose sessions share MongoDB says it in the normal output, in the language of the command, and
+// any other package does not. The warning comes from the manifest that the packager writes.
+func TestPackageCommandWarnsAboutASharedMongoDB(t *testing.T) {
+	shared := manifest.Manifest{Version: "abc", Components: []manifest.Component{{Name: manifest.ComponentData,
+		Note: pack.MongoNote}}}
+	for lang, want := range map[string]string{"es": "comparten un MongoDB", "en": "share one MongoDB"} {
+		h := newHarness(t)
+		h.deps.Packager = &fakePackager{res: cli.PackageResult{Manifest: shared}}
+		require.Equal(t, cli.ExitOK, h.run("package", "--lang", lang), h.stderr.String())
+		assert.Contains(t, h.stderr.String(), want)
+	}
+	h := newHarness(t)
+	h.deps.Packager = &fakePackager{res: cli.PackageResult{Manifest: manifest.Manifest{Version: "abc"}}}
+	require.Equal(t, cli.ExitOK, h.run("package"), h.stderr.String())
+	assert.NotContains(t, h.stderr.String(), "MongoDB")
+}

@@ -65,14 +65,16 @@ func (x ExecDocker) Load(ctx context.Context, path string) error {
 	return err
 }
 
-// dumpScripts are the commands that print the database as SQL, with the variables of the official images; the
-// password goes through MYSQL_PWD, never on the command line.
+// dumpScripts are the commands that print the database, as SQL or as an archive of mongodump, with the variables of
+// the official images; the password goes through MYSQL_PWD, never on the command line.
 var dumpScripts = map[string]string{
 	"postgres": `pg_dump -U "${POSTGRES_USER:-postgres}" --no-owner --no-privileges ` +
 		`"${POSTGRES_DB:-${POSTGRES_USER:-postgres}}"`,
 	"mysql": `d=$(command -v mysqldump || command -v mariadb-dump); ` +
 		`MYSQL_PWD="${MYSQL_ROOT_PASSWORD:-$MARIADB_ROOT_PASSWORD}" "$d" -uroot --single-transaction ` +
 		`"${MYSQL_DATABASE:-$MARIADB_DATABASE}"`,
+	// Without a name it takes every database but local and config.
+	mongoEngine: `mongodump --quiet --archive`,
 }
 
 // engineFamily maps the engine names of the recipe to the dump scripts.
@@ -87,11 +89,12 @@ func engineFamily(engine string) string {
 	}
 }
 
-// Dump returns the SQL of the database of the running system.
+// Dump returns the data of the database of the running system, as dumpScripts prints it.
 func (x ExecDocker) Dump(ctx context.Context, project, composeFile, projectDir string, db Database) ([]byte, error) {
 	script, ok := dumpScripts[engineFamily(db.Engine)]
 	if !ok {
-		return nil, fmt.Errorf("pack: the data template supports postgresql, mysql and mariadb, not %q", db.Engine)
+		return nil, fmt.Errorf("pack: the data template supports postgresql, mysql, mariadb and mongodb, not %q",
+			db.Engine)
 	}
 	compose := []string{"compose", "-p", project, "-f", composeFile, "--project-directory", projectDir}
 	ps, err := x.run(ctx, nil, append(compose, "ps", "-q", db.Service)...)

@@ -50,6 +50,8 @@ type Source struct {
 	ProjectDir     string
 	// Database is nil when the system has no database service.
 	Database *Database
+	// Mongo is the MongoDB service of the system, beside Database or alone; empty when it has none.
+	Mongo string
 	// PublishedDir is the model after the review (review/published).
 	PublishedDir string
 	// RecipeFile is recipe.yml of the run.
@@ -75,7 +77,8 @@ type Docker interface {
 	ImageID(ctx context.Context, ref string) (string, error)
 	// Save writes the images to a tar file, as docker save does.
 	Save(ctx context.Context, path string, refs []string) error
-	// Dump returns the SQL of the database of the running system; ErrNotRunning when it is down.
+	// Dump returns the SQL of the database, or the archive of mongodump for MongoDB, of the running system;
+	// ErrNotRunning when it is down.
 	Dump(ctx context.Context, project, composeFile, projectDir string, db Database) ([]byte, error)
 }
 
@@ -155,7 +158,7 @@ func renderInput(ctx context.Context, src Source, system []byte, d Docker) (Rend
 		return RenderInput{}, err
 	}
 	in := RenderInput{System: system, Images: map[string]string{}, Web: web, WebPort: port, KeyEnv: src.KeyEnv,
-		Sessions: src.Sessions}
+		Sessions: src.Sessions, Mongo: src.Mongo}
 	if in.OAuth, err = systemOAuth(system); err != nil {
 		return RenderInput{}, err
 	}
@@ -255,10 +258,18 @@ func copyContent(src Source, out string) error {
 	return writeFile(filepath.Join(out, DeployFile), src.Deploy)
 }
 
-// writeData writes the data template: the SQL dump of the database, or a note when the system has none.
+// writeData writes the data template: the dump of each database, or a note when the system has none.
 func writeData(ctx context.Context, src Source, out string, d Docker) error {
 	dir := filepath.Join(out, DataDir)
-	if src.Database == nil {
+	if src.Mongo != "" {
+		if err := writeMongoData(ctx, src, dir, d); err != nil {
+			return err
+		}
+	}
+	switch {
+	case src.Database == nil && src.Mongo != "":
+		return nil
+	case src.Database == nil:
 		note := "The system has no database service: the replica starts with the data that the images hold.\n"
 		return writeFile(filepath.Join(dir, NoDataFile), []byte(note))
 	}
@@ -266,11 +277,15 @@ func writeData(ctx context.Context, src Source, out string, d Docker) error {
 	if err != nil {
 		return err
 	}
-	path := filepath.Join(dir, DumpFile)
-	if err := writeFile(path, dump); err != nil {
+	return writeShared(dir, DumpFile, dump)
+}
+
+// writeShared writes a file that the entrypoint of a database image reads as its own user.
+func writeShared(dir, name string, content []byte) error {
+	path := filepath.Join(dir, name)
+	if err := writeFile(path, content); err != nil {
 		return err
 	}
-	// The entrypoint of the database image reads the dump as its own user.
 	if err := share(dir, sharedDirMode); err != nil {
 		return err
 	}
@@ -309,7 +324,7 @@ func packageManifest(src Source, in RenderInput, hasFiles bool) manifest.Manifes
 	}
 	dataNote := ""
 	if in.SharedMongo {
-		dataNote = mongoNote
+		dataNote = MongoNote
 	}
 	return manifest.Manifest{
 		Version:     manifest.Version(src.ProjectSHA, src.ToolVersion),
