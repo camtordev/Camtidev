@@ -309,3 +309,13 @@ por nombre ni por dirección pública. Pruebas U `TestEJE09_TargetOfJoinsTheNetw
 - **Panel del framework al final (HU-EXP-08):** el `/admin` de Django gastaba el tope de estados.
 - **Respuestas JSON:** los controles del visor de Chrome ya no son campos.
 - **La misma visita con dos respuestas (HU-EXP-06):** una evidencia pisaba a la otra y la etapa `model` se detenía.
+
+## Proyectos no vistos (2026-12-24)
+
+- **Puerto 80 (HU-EXP-01):** con `:80` en la dirección base, todo enlace parecía de otro sitio y no se seguía ninguno.
+- **Páginas que piden sesión (HU-EXP-01):** al final se abren sin sesión las que vio algún rol; las que echan al visitante llevan
+  `loginRequired` en el informe y la guarda `login (observed)` en el cerebro, si el código no explica ninguna.
+- **Salidas de sesión:** se reconocen también `/logout_user` y `/user_logout`.
+- **Página que se bloquea (HU-EXP-05):** se detienen sus scripts; si vuelve a bloquearse, se termina su proceso. Queda como
+  `timeout`, no se abre otra vez y la exploración sigue. Tres distintas seguidas se toman como fallo del navegador.
+- **Campos repetidos en filas (HU-EXP-07):** el esquema que se pedía al modelo era inválido y el formulario no se rellenaba.

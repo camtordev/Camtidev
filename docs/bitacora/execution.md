@@ -304,3 +304,21 @@ porque ahí un contenedor que termina es un fallo que la cascada debe ver.
 - **Receta escrita a mano:** si no nombra el framework, se detecta. Sin él no había lista de rutas.
 - **Puerto de la aplicación (HU-EJE-06):** si un componente escucha un rato en un único puerto distinto del suyo, el arranque se
   corta y se repite con ese puerto. Antes se esperaba todo el plazo (180 s) y se gastaba una reparación.
+
+## Construir y arrancar proyectos no vistos (2026-12-24)
+
+- **Lo que lee el agente de reparación (HU-EJE-03):** el registro de los componentes va al final y con más espacio que el de los
+  servicios, y recibe los manifiestos (`requirements.txt`, `pom.xml`…), nunca un `.env`. Hasta 5 reparaciones (antes 3).
+- **PHP (HU-EJE-02):** versión, extensiones y driver de la base salen de `composer.lock`. La versión se elige con
+  `RAILPACK_PACKAGES=php@X` y se quita del plan la compilación de PHP que eso añade. Si los paquetes son anteriores a toda imagen
+  (laragigs), se resuelven otra vez dentro de `composer.json`. Composer rechaza por sus avisos de seguridad toda versión de un
+  framework sin soporte; en ese caso se desactiva ese bloqueo.
+- **Laravel (HU-EJE-06):** la construcción guarda la configuración en caché sin las variables del sandbox y la aplicación buscaba su
+  base en `127.0.0.1`. `APP_CONFIG_CACHE` apunta a otra ruta. Los errores van al registro del contenedor (`LOG_CHANNEL`).
+- **Java (HU-EJE-02):** se usa la versión de `pom.xml`. Si este nombra el compilador del PC de su autor (`C:\…\javac.exe`), se quita
+  esa línea en la imagen; el proyecto no se toca.
+- **`requirements.txt` que incluye otros (HU-EJE-02):** se instala con el proyecto completo.
+- **Portada que falla sin datos (HU-EJE-06):** si `/` da un error propio de la aplicación y otra ruta responde por debajo de 500, el
+  sistema está arriba y se cargan los datos. El criterio de CA-EJE-06.2 no cambia. Una ruta elegida por el dev se respeta.
+- **Python 2 (HU-EJE-03):** Railpack no lo construye. Se dice así, sin gastar reparaciones.
+- **Proyecto con su propio compose:** la receta guarda el framework del único servidor, y así hay usuarios de prueba e introspección.

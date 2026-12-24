@@ -198,3 +198,10 @@ página con ese registro (`django-locallibrary`).
 **Migraciones de Prisma (HU-DAT-01):** si la base del sandbox está vacía y el proyecto trae `migrations/*/migration.sql`
 junto a `schema.prisma`, se ejecuta `prisma migrate deploy`. `DATABASE_URL` se toma del propio esquema aunque no haya
 `.env.example`.
+
+**Migraciones (HU-DAT-01):** Django, Rails y Flask-Migrate aplican las suyas antes de los comandos de `config.yml`; si fallan, queda un
+aviso. **Script de datos (HU-DAT-02):** en Node se ejecuta `db:seed`, `seed` y nombres parecidos de `package.json`.
+
+**Usuario de prueba (HU-DAT-04):** Django lo crea con su propio modelo de usuario. En Laravel, un login que no es un correo va a la
+columna `username`. Si los comandos del dev ya preparan los datos, no poder crearlo es un aviso. Los errores de Laravel muestran el
+mensaje de la excepción y no la última línea de la traza.

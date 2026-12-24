@@ -260,3 +260,13 @@ como «inalcanzable»: pendientes falsos y pantallas repetidas.
 - **Páginas que nadie abrió:** tienen los campos del formulario que el código dice que muestran. Siguen ocultas en la réplica.
 - **Laravel:** se leen las reglas escritas en los controladores (`validate`, `Validator::make`), no solo los `FormRequest`.
 - **Límites:** en Express no se sabe qué hace una función anónima; en Gin no se listan los permisos.
+
+## Lo que faltaba en proyectos no vistos (2026-12-24)
+
+- **Motor de la base (HU-ANA-01):** con los drivers de dos bases SQL en el proyecto, manda la configuración (`application.properties`,
+  `.env.example`, `schema.prisma`). OnlineShop trae los de MySQL y PostgreSQL y arrancaba con la equivocada.
+- **Servidor con React entre sus dependencias (HU-ANA-01):** si se inicia con `node`, es un backend de Express.
+- **Archivos del navegador (HU-ANA-05):** lo que se sirve tal cual (`static`, `public`, `vendor`, `.min.js`) no se envía al modelo.
+  En student-management eran 1 822 llamadas y 4,4 millones de tokens.
+- **Spring (HU-ANA-03, HU-ANA-04):** prefijo de la clase, también con constantes de otras clases; `@Length`, `@Min` y `@Max`;
+  métodos sin ruta propia; y el objeto que valida cada método (`@Valid`), que une sus reglas a la página.
