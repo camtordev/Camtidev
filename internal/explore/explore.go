@@ -129,8 +129,8 @@ type Input struct {
 	// Later are the prefixes of the routes to visit once the rest of the system was explored, such as the
 	// administration panel that Django adds: its many pages took the limit of states and left others unseen.
 	Later []string
-	// CheckGuests also opens without a session the pages that some role saw, to tell which ones ask for a login, and the
-	// public ones when no role could sign in.
+	// CheckGuests also opens without a session the pages that some role saw, to tell which ones ask for a login,
+	// and the public ones when no role could sign in.
 	CheckGuests bool
 	// ProviderLogin says that the sandbox simulates the login providers, so signing in with one of them works.
 	ProviderLogin bool

@@ -362,3 +362,5 @@ por nombre ni por dirección pública. Pruebas U `TestEJE09_TargetOfJoinsTheNetw
 - **Límites:** el rompecabezas se reconoce por su texto; uno sin texto conocido sigue como «login rejected». Con captcha, unas
   credenciales erróneas dan el mismo mensaje. Si falla el login de todos los roles, las páginas públicas no se exploran (ya era
   así): en `My-Blog-layui`, con un control deslizante, solo queda la página de login.
+- **Ningún rol puede entrar (HU-EXP-01):** se exploran las páginas públicas sin sesión y el login fallido queda en el informe. Antes la
+  exploración terminaba vacía.
