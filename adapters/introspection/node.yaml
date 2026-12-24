@@ -189,7 +189,7 @@ introspections:
         const net = require('net');
         const { createRequire } = require('module');
         const GUARD = /auth|log(ged)?_?in|sign(ed)?_?in|admin|role|permission|protect|require|session.?check|verify|owner/i;
-        const OTHER = /guest|forward|not_?auth|un_?auth|if_?auth|redirect|passport|optional|initialize|expressInit|async|wrap|param|body|file/i;
+        const OTHER = /https?|guest|forward|not_?auth|un_?auth|if_?auth|redirect|passport|optional|initialize|expressInit|async|wrap|param|body|file/i;
         const apps = [];
         const express = createRequire(path.join(process.cwd(), 'bunji.js'))('express');
         let fields = null;

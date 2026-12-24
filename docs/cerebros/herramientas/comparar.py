@@ -24,6 +24,8 @@ def rulekey(r):
     size = re.fullmatch(r'(\d+)([KMG]B?)', value.upper())
     if kind == 'maxsize' and size: value = str(int(size.group(1)) * UNITS[size.group(2)])
     if kind == 'unique': value = ''
+    if kind == 'pattern': value = re.sub(r'\\[zZ]$', '$', re.sub(r'^\\A', '^', value))
+    if kind == 'equalto' and value.endswith(']'): value = value[value.rindex('[') + 1:-1]
     if kind == 'exists': value = value.replace('.', ',')
     return (kind, value)
 

@@ -51,3 +51,9 @@ func TestANA02_1_PythonFrameworksListTheirRoutes(t *testing.T) {
 		assert.Equal(t, []string{"route:GET /accounts/email/ login_required"}, guards)
 	}
 }
+
+// CA-ANA-02.3: the error of an introspection without routes ends with what the program said last.
+func TestParseJSONRoutes_ErrorShowsTheEndOfTheOutput(t *testing.T) {
+	_, err := introspect.ParseJSONRoutes("starting\nError: Cannot find module 'express'\n")
+	require.ErrorContains(t, err, "Cannot find module 'express'")
+}

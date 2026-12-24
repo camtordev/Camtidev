@@ -14,12 +14,21 @@ const routesMarker = "BUNJI_ROUTES "
 // errNoRoutes is an output without the line of the routes.
 var errNoRoutes = errors.New("introspect: the output has no " + strings.TrimSpace(routesMarker) + " line")
 
+// maxTail bounds the part of an output that an error shows.
+const maxTail = 300
+
+// tail returns the end of an output, where a program says why it stopped.
+func tail(output string) string {
+	output = strings.TrimSpace(output)
+	return strings.ToValidUTF8(output[max(0, len(output)-maxTail):], "")
+}
+
 // ParseJSONRoutes reads the output of a script of the introspection rules: a line with routesMarker and the routes
 // as a JSON list of Route.
 func ParseJSONRoutes(output string) ([]Route, error) {
 	i := strings.LastIndex(output, routesMarker)
 	if i < 0 {
-		return nil, errNoRoutes
+		return nil, fmt.Errorf("%w; it ends with %q", errNoRoutes, tail(output))
 	}
 	line, _, _ := strings.Cut(output[i+len(routesMarker):], "\n")
 	var routes []Route
