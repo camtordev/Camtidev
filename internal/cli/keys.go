@@ -104,6 +104,7 @@ const (
 	keyQuestionFormat    = "cli.question.format"
 	keyNeedsAnswer       = "cli.error.needs_answer"
 	keyNotStarted        = "cli.error.not_started"
+	keyPython2           = "cli.error.python2"
 	keySeedFailed        = "cli.error.seed_failed"
 	keyRecipeInvalid     = "cli.error.recipe_invalid"
 	keyBrowserFailed     = "cli.error.browser_failed"

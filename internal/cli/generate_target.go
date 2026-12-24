@@ -69,7 +69,11 @@ func targetError(workspace string, err error) error {
 		return &UserError{Key: keyNeedsAnswer, Args: []any{q.ID, q.Error},
 			Err: fmt.Errorf("%w: %w", ErrTargetSystem, err)}
 	case errors.Is(err, execution.ErrNotStarted):
-		return &UserError{Key: keyNotStarted, Args: []any{logsDir(workspace)},
+		key := keyNotStarted
+		if errors.Is(err, execution.ErrPython2) {
+			key = keyPython2
+		}
+		return &UserError{Key: key, Args: []any{logsDir(workspace)},
 			Err: fmt.Errorf("%w: %w", ErrTargetSystem, err)}
 	case errors.Is(err, seed.ErrSeedFailed), errors.Is(err, seed.ErrUserFailed):
 		return &UserError{Key: keySeedFailed, Args: []any{err.Error()}, Err: fmt.Errorf("%w: %w", ErrTargetSystem, err)}

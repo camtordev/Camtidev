@@ -27,6 +27,9 @@ func (c Cascade) railpack(ctx context.Context, in Input, rc recipe.Recipe, res *
 		if !errors.As(err, &f) {
 			return err
 		}
+		if python2.MatchString(f.Log) {
+			return fmt.Errorf("%w: %w: %w", ErrNotStarted, ErrPython2, f)
+		}
 		if c.usePort(ctx, &rc, err) {
 			continue
 		}

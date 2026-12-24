@@ -14,6 +14,8 @@ import (
 var (
 	// ErrNotStarted reports a system that did not start; the logs of its containers are saved.
 	ErrNotStarted = cascade.ErrNotStarted
+	// ErrPython2 reports an application for Python 2, which no recipe can start; it comes with ErrNotStarted.
+	ErrPython2 = cascade.ErrPython2
 	// ErrNeedsAnswer reports a question without answer in non-interactive mode; see *QuestionError.
 	ErrNeedsAnswer = cascade.ErrNeedsAnswer
 	// ErrInvalidRecipe reports a recipe.yml of the dev that does not satisfy the schema.

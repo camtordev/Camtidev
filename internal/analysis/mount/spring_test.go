@@ -9,15 +9,18 @@ import (
 // TestSpring_ClassMapping puts the methods of a controller under the path of its class, written in it or in a constant
 // of another one, as OnlineShop does (HU-ANA-04, CA-ANA-04.1).
 func TestSpring_ClassMapping(t *testing.T) {
-	const user = "@Controller\n@RequestMapping(PathConstants.USER)\n" +
-		"@RequiredArgsConstructor(onConstructor = @__(@A))\npublic class UserController {\n  @GetMapping(\"/info\")\n  String info() {}\n" +
+	const user = "@Controller\n" +
+		"@RequestMapping(PathConstants.USER)\n" +
+		"@RequiredArgsConstructor(onConstructor = @__(@A))\npublic class UserController {\n" +
+		"  @GetMapping(\"/info\")\n  String info() {}\n" +
 		"  @RequestMapping(\"/own\")\n  String own() {}\n}\n"
 	table := scan(t, map[string]string{
 		"src/PathConstants.java": "public class PathConstants {\n  static final String API = \"/api\";\n" +
 			"  public static final String USER = API + \"/user\";\n}\n",
 		"src/UserController.java": user,
 		"src/PetController.java": "@RestController\n" +
-			"@RequestMapping(path = {\"/pets\", \"/animals\"}, produces = \"x\")\nclass PetController {\n  @GetMapping\n  void all() {}\n}\n",
+			"@RequestMapping(path = {\"/pets\", \"/animals\"}, produces = \"x\")\n" +
+			"class PetController {\n  @GetMapping\n  void all() {}\n}\n",
 		"src/Home.java":  "@Controller\nclass Home {\n  @RequestMapping(\"/home\")\n  void home() {}\n}\n",
 		"src/Lost.java":  "@RequestMapping(Missing.PATH)\nclass Lost {\n  @GetMapping(\"/x\")\n  void x() {}\n}\n",
 		"src/Old.java":   "// @RequestMapping(\"/old\")\nclass Old {\n  @GetMapping(\"/y\")\n  void y() {}\n}\n",
