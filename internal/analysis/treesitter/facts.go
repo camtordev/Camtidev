@@ -66,29 +66,37 @@ func fromSpec(f file, a adapter.Adapter, spec adapter.Fact, b binding) []analysi
 			return nil
 		}
 	}
-	pieces := []map[string]string{b.vars}
-	if spec.Split != nil {
-		pieces = nil
-		for _, piece := range strings.Split(b.vars[spec.Split.Var], spec.Split.Sep) {
-			if piece = strings.TrimSpace(piece); piece != "" {
-				vars := cloneVars(b.vars)
-				vars[spec.Split.Var] = piece
-				pieces = append(pieces, vars)
-			}
-		}
-	}
-	if spec.When != "" {
-		if got, ok := render(spec.When, b.vars, a.Maps); !ok || got != spec.Is {
-			return nil
-		}
-	}
 	node := b.first
 	if n, ok := b.nodes[spec.Line]; ok && spec.Line != "" {
 		node = n
 	}
 	var out []analysis.Fact
-	for _, vars := range pieces {
+	for _, vars := range split(spec.Split, b.vars) {
+		if spec.When != "" {
+			if got, ok := render(spec.When, vars, a.Maps); !ok || got != spec.Is {
+				continue
+			}
+		}
 		out = append(out, build(f, a, spec, vars, node)...)
+	}
+	return out
+}
+
+// split returns the variables of every piece of s, or vars alone when there is nothing to cut.
+func split(s *adapter.Split, vars map[string]string) []map[string]string {
+	if s == nil {
+		return []map[string]string{vars}
+	}
+	if _, ok := vars[s.If]; s.If != "" && !ok {
+		return []map[string]string{vars}
+	}
+	var out []map[string]string
+	for _, piece := range strings.Split(vars[s.Var], s.Sep) {
+		if piece = strings.TrimSpace(piece); piece != "" {
+			next := cloneVars(vars)
+			next[s.Var] = piece
+			out = append(out, next)
+		}
 	}
 	return out
 }

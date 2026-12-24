@@ -3,16 +3,33 @@ version: 1
 frameworks: [laravel]
 language: php
 maps:
-  # Names of the validation rules of Laravel in the vocabulary of the model.
-  rule:
-    required: required
-    email: email
-    unique: unique
-    exists: exists
-    min: min
-    max: max
-    in: enum
-    regex: pattern
+  # Names of the validation rules of Laravel in the vocabulary of the model. An empty name leaves the rule to
+  # another fact, or out when it says nothing about the values (nullable, string).
+  rule: {required: required, email: email, regex: pattern, "*": ""}
+  reference: {unique: unique, exists: exists, "*": ""}
+  enum: {in: enum, "*": ""}
+  accept: {mimes: accept, mimetypes: accept, extensions: accept, "*": ""}
+  lower: {min: lower, size: lower, between: lower, "*": ""}
+  upper: {max: upper, size: upper, between: upper, "*": ""}
+  other:
+    required: ""
+    email: ""
+    regex: ""
+    unique: ""
+    exists: ""
+    in: ""
+    mimes: ""
+    mimetypes: ""
+    extensions: ""
+    min: ""
+    max: ""
+    size: ""
+    between: ""
+    nullable: ""
+    sometimes: ""
+    string: ""
+    bail: ""
+    array: ""
     "*": custom
 # The running framework lists its routes (HU-ANA-02).
 introspection:
@@ -40,16 +57,129 @@ queries:
     file: rules.scm
     applies_to: ["app/Http/Requests/**/*.php"]
     scope: {from: field, type: class_declaration, field: name}
-    facts:
-      - subject: "field:{scope}.{field|unquote}"
+    within: {file: class_rules.scm, region: rules, node: pair}
+    variant:
+      by: pair
+      of: "{rule|kind|lower}"
+      split: {var: rule, sep: "|", if: joined}
+      cases: &types
+        - {name: file, any: [file, image, mimes, mimetypes, extensions, dimensions]}
+        - {name: list, any: [array, list]}
+        - {name: number, any: [numeric, integer, decimal, digits, digits_between]}
+      # The limits of a FormRequest field with no other type keep the names of Laravel, min and max.
+      default: number
+    facts: &rules
+      - subject: "field:{scope}.{field}"
         predicate: "rule:{rule|kind|lower|map:rule}"
         value: "{rule|params}"
         needs: [scope]
         line: field
-        split: {var: rule, sep: "|"}
+        split: &pieces {var: rule, sep: "|", if: joined}
         derive: {when: "rule|kind|lower", is: required, predicate: required, value: "true"}
-      - subject: "field:{scope}.{field|unquote}"
-        predicate: "rule:unique"
-        value: "{table},{column}"
-        needs: [scope, ruleclass]
+      - subject: "field:{scope}.{field}"
+        predicate: "rule:{rule|kind|lower|map:reference}"
+        value: "{rule|params|head:2}"
         line: field
+        split: *pieces
+      - subject: "field:{scope}.{field}"
+        predicate: "rule:{rule|kind|lower|map:enum}"
+        value: "{rule|params|filled}"
+        line: field
+        split: *pieces
+      - subject: "field:{scope}.{field}"
+        predicate: "rule:custom"
+        value: "{rule|kind|lower|map:accept}:{rule|params|filled}"
+        line: field
+        split: *pieces
+      - subject: "field:{scope}.{field}"
+        predicate: "rule:{rule|kind|lower|map:other}"
+        value: "{rule}"
+        line: field
+        split: *pieces
+      # min, max, size and between depend on the type of the field; for a list they count items and are left out.
+      - subject: "field:{scope}.{field}"
+        predicate: "rule:minLength"
+        value: "{rule|params|head:1|filled}"
+        when: "{variant} {rule|kind|lower|map:lower}"
+        is: text lower
+        line: field
+        split: *pieces
+      - subject: "field:{scope}.{field}"
+        predicate: "rule:maxLength"
+        value: "{rule|params|last|filled}"
+        when: "{variant} {rule|kind|lower|map:upper}"
+        is: text upper
+        line: field
+        split: *pieces
+      - subject: "field:{scope}.{field}"
+        predicate: "rule:min"
+        value: "{rule|params|head:1|filled}"
+        when: "{variant} {rule|kind|lower|map:lower}"
+        is: number lower
+        line: field
+        split: *pieces
+      - subject: "field:{scope}.{field}"
+        predicate: "rule:max"
+        value: "{rule|params|last|filled}"
+        when: "{variant} {rule|kind|lower|map:upper}"
+        is: number upper
+        line: field
+        split: *pieces
+      - subject: "field:{scope}.{field}"
+        predicate: "rule:custom"
+        value: "minSize:{rule|params|head:1|times:1024}"
+        when: "{variant} {rule|kind|lower|map:lower}"
+        is: file lower
+        line: field
+        split: *pieces
+      - subject: "field:{scope}.{field}"
+        predicate: "rule:custom"
+        value: "maxSize:{rule|params|last|times:1024}"
+        when: "{variant} {rule|kind|lower|map:upper}"
+        is: file upper
+        line: field
+        split: *pieces
+      - subject: "field:{scope}.{field}"
+        predicate: "rule:{rulekind|map:reference}"
+        value: "{ruleargs|list|head:2}"
+        line: field
+      - subject: "field:{scope}.{field}"
+        predicate: "rule:{rulekind|map:enum}"
+        value: "{ruleargs|list|filled}"
+        line: field
+  - id: action_rules
+    file: rules.scm
+    applies_to: ["app/Http/Controllers/**/*.php"]
+    scope:
+      from: pair
+      path: [{type: class_declaration, field: name}, {type: method_declaration, field: name}]
+      sep: "@"
+    within: {file: action_rules.scm, region: rules, node: pair}
+    variant:
+      by: pair
+      of: "{rule|kind|lower}"
+      split: {var: rule, sep: "|", if: joined}
+      cases: *types
+      default: text
+    facts: *rules
+  - id: livewire_rules
+    file: rules.scm
+    applies_to: ["app/Livewire/**/*.php", "app/Http/Livewire/**/*.php"]
+    scope: {from: field, type: class_declaration, field: name}
+    within: {file: class_rules.scm, region: rules, node: pair}
+    variant:
+      by: pair
+      of: "{rule|kind|lower}"
+      split: {var: rule, sep: "|", if: joined}
+      cases: *types
+      default: text
+    facts: *rules
+  - id: forms
+    file: forms.scm
+    applies_to: ["app/Http/Controllers/**/*.php"]
+    scope:
+      from: form
+      path: [{type: class_declaration, field: name}, {type: method_declaration, field: name}]
+      sep: "@"
+    facts:
+      - {subject: "form:{scope}", predicate: form, value: "{form}", line: form}

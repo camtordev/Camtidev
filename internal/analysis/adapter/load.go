@@ -94,6 +94,14 @@ func loadOne(files fs.FS, dir string) (Adapter, *LoadError) {
 			return Adapter{}, &LoadError{File: path.Join(dir, q.File), Reason: err.Error()}
 		}
 		a.Queries[i].Source = string(src)
+		if q.Within == nil {
+			continue
+		}
+		src, err = fs.ReadFile(files, path.Join(dir, q.Within.File))
+		if err != nil {
+			return Adapter{}, &LoadError{File: path.Join(dir, q.Within.File), Reason: err.Error()}
+		}
+		q.Within.Source = string(src)
 	}
 	return a, nil
 }
@@ -111,6 +119,37 @@ func validate(a Adapter, dir string) error {
 		}
 		if q.Group != "" && q.Attrs == nil {
 			return fmt.Errorf("query %q groups matches but names no attrs", q.ID)
+		}
+		if err := validateContext(q); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// validateContext checks the parts of a query that look around the match: scope, within and variant.
+func validateContext(q Query) error {
+	if q.Scope != nil {
+		if err := validateScope(q.ID, *q.Scope); err != nil {
+			return err
+		}
+	}
+	if w := q.Within; w != nil && (w.File == "" || w.Region == "" || w.Node == "") {
+		return fmt.Errorf("query %q: within needs file, region and node", q.ID)
+	}
+	if v := q.Variant; v != nil && (v.By == "" || v.Of == "" || v.Default == "") {
+		return fmt.Errorf("query %q: variant needs by, of and default", q.ID)
+	}
+	return nil
+}
+
+func validateScope(query string, s Scope) error {
+	if len(s.Path) > 0 && s.Level != (Level{}) {
+		return fmt.Errorf("query %q: scope takes type and field, or path, not both", query)
+	}
+	for _, l := range s.Levels() {
+		if s.From == "" || l.Type == "" || l.Field == "" {
+			return fmt.Errorf("query %q: scope needs from, and type and field at every level", query)
 		}
 	}
 	return nil

@@ -27,7 +27,12 @@ var skipDirs = []string{".git", "node_modules", "vendor", "dist", "build", "targ
 type compiled struct {
 	adapter adapter.Adapter
 	lang    *ts.Language
-	queries []*ts.Query
+	queries []compiledQuery
+}
+
+// compiledQuery is a query with the one that finds its regions, nil when it reads the whole file.
+type compiledQuery struct {
+	main, within *ts.Query
 }
 
 // Extractor is the analysis.Extractor backed by tree-sitter and declarative adapters.
@@ -65,17 +70,37 @@ func compile(a adapter.Adapter, langs map[string]*ts.Language) (compiled, *adapt
 			Reason: fmt.Sprintf("language %q is not compiled into bunji", a.Language)}
 	}
 	c := compiled{adapter: a, lang: lang}
+	cache := map[string]*ts.Query{}
 	for _, q := range a.Queries {
-		query, qerr := ts.NewQuery(lang, q.Source)
-		if qerr != nil {
-			return compiled{}, &adapter.LoadError{
-				File: path.Join(a.ID, q.File), Line: int(qerr.Row) + 1, Column: int(qerr.Column) + 1,
-				Reason: qerr.Message,
+		var query compiledQuery
+		var err *adapter.LoadError
+		if query.main, err = compileQuery(lang, cache, path.Join(a.ID, q.File), q.Source); err != nil {
+			return compiled{}, err
+		}
+		if w := q.Within; w != nil {
+			if query.within, err = compileQuery(lang, cache, path.Join(a.ID, w.File), w.Source); err != nil {
+				return compiled{}, err
 			}
 		}
 		c.queries = append(c.queries, query)
 	}
 	return c, nil
+}
+
+// compileQuery compiles a query file once: several queries of an adapter may name the same one.
+func compileQuery(lang *ts.Language, cache map[string]*ts.Query, file, source string) (*ts.Query, *adapter.LoadError) {
+	key := file + "\x00" + source
+	if query, ok := cache[key]; ok {
+		return query, nil
+	}
+	query, err := ts.NewQuery(lang, source)
+	if err != nil {
+		return nil, &adapter.LoadError{
+			File: file, Line: int(err.Row) + 1, Column: int(err.Column) + 1, Reason: err.Message,
+		}
+	}
+	cache[key] = query
+	return query, nil
 }
 
 // Extract applies the adapters of every component of the stack to its files.

@@ -54,3 +54,26 @@ func TestLoad_BrokenAdapterIsReportedAndTheOthersLoad(t *testing.T) {
 	assert.ElementsMatch(t, []string{"unknown/adapter.yaml", "noid/adapter.yaml", "wrongname/adapter.yaml",
 		"nofile/missing.scm"}, broken)
 }
+
+// TestLoad_IncompleteContextIsReported checks that a scope, a region or a variant with a missing part does not load.
+func TestLoad_IncompleteContextIsReported(t *testing.T) {
+	cases := map[string]string{
+		"scope: {from: n, type: a, field: b, path: [{type: a, field: b}]}": "not both",
+		"scope: {from: n, path: [{type: a}]}":                              "at every level",
+		"within: {file: q.scm, node: n}":                                   "within needs",
+		"within: {file: none.scm, region: r, node: n}":                     "none.scm",
+		"variant: {by: n, of: x}":                                          "variant needs",
+	}
+	for part, reason := range cases {
+		files := fstest.MapFS{
+			"a/adapter.yaml": {Data: []byte("id: a\nversion: 1\nframeworks: [x]\nlanguage: php\nqueries:\n" +
+				"  - {id: q, file: q.scm, applies_to: [\"*.php\"], facts: [{subject: s}], " + part + "}\n")},
+			"a/q.scm": {Data: []byte("(name) @n")},
+		}
+
+		_, problems := adapter.Load(files)
+
+		require.Len(t, problems, 1, part)
+		assert.Contains(t, problems[0].Error(), reason)
+	}
+}

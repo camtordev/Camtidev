@@ -2,6 +2,7 @@ package treesitter
 
 import (
 	"strconv"
+	"strings"
 
 	ts "github.com/tree-sitter/go-tree-sitter"
 
@@ -12,26 +13,45 @@ import (
 func itoa(n int) string { return strconv.Itoa(n) }
 
 // run applies one compiled query to a parsed file and returns the facts of its matches.
-func run(f file, a adapter.Adapter, q adapter.Query, query *ts.Query, root *ts.Node) []analysis.Fact {
+func run(f file, a adapter.Adapter, q adapter.Query, query compiledQuery, root *ts.Node) []analysis.Fact {
+	found := bindings(f, q, query, root)
+	if q.Variant != nil {
+		classify(a, *q.Variant, found)
+	}
+	if q.Group != "" {
+		groups := newGroups()
+		for _, b := range found {
+			groups.add(q, b)
+		}
+		found = groups.bindings()
+	}
+	var out []analysis.Fact
+	for _, b := range found {
+		out = append(out, facts(f, a, q, b)...)
+	}
+	return out
+}
+
+// bindings returns the matches of a query, without the ones outside its regions.
+func bindings(f file, q adapter.Query, query compiledQuery, root *ts.Node) []binding {
+	var inside map[uintptr]bool
+	if q.Within != nil {
+		inside = regions(f, *q.Within, query.within, root)
+		if len(inside) == 0 {
+			return nil
+		}
+	}
 	qc := ts.NewQueryCursor()
 	defer qc.Close()
-	names := query.CaptureNames()
-	matches := qc.Matches(query, root, f.src)
-	var out []analysis.Fact
-	groups := newGroups()
+	names := query.main.CaptureNames()
+	matches := qc.Matches(query.main, root, f.src)
+	var out []binding
 	for m := matches.Next(); m != nil; m = matches.Next() {
 		b := bind(f, q, names, m)
-		if b.first == nil {
+		if b.first == nil || q.Within != nil && !isEntry(b.nodes[q.Within.Node], inside) {
 			continue
 		}
-		if q.Group == "" {
-			out = append(out, facts(f, a, q, b)...)
-			continue
-		}
-		groups.add(q, b)
-	}
-	for _, b := range groups.bindings() {
-		out = append(out, facts(f, a, q, b)...)
+		out = append(out, b)
 	}
 	return out
 }
@@ -61,16 +81,30 @@ func bind(f file, q adapter.Query, names []string, m *ts.QueryMatch) binding {
 	return b
 }
 
-// scopeName reads a field of the nearest ancestor of node with the type of the scope.
+// scopeName joins the names of the levels of the scope around node, or returns "" when one is missing.
 func scopeName(f file, node *ts.Node, s adapter.Scope) string {
-	for n := node.Parent(); n != nil; n = n.Parent() {
-		if n.Kind() != s.Type {
-			continue
+	levels := s.Levels()
+	names := make([]string, len(levels))
+	for i := len(levels) - 1; i >= 0; i-- {
+		node = ancestor(node, levels[i].Type)
+		if node == nil {
+			return ""
 		}
-		if field := n.ChildByFieldName(s.Field); field != nil {
-			return field.Utf8Text(f.src)
+		field := node.ChildByFieldName(levels[i].Field)
+		if field == nil {
+			return ""
 		}
-		return ""
+		names[i] = field.Utf8Text(f.src)
 	}
-	return ""
+	return strings.Join(names, s.Sep)
+}
+
+// ancestor returns the nearest ancestor of node with a type, or nil.
+func ancestor(node *ts.Node, kind string) *ts.Node {
+	for n := node.Parent(); n != nil; n = n.Parent() {
+		if n.Kind() == kind {
+			return n
+		}
+	}
+	return nil
 }
