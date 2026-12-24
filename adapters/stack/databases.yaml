@@ -1,7 +1,8 @@
 # Database engines. A signal is a file (by base name) and a text or regular expression in it; the evidence of
 # the engine is that file. With config, the file says which database is used and not only which driver is installed:
 # when some engine has it, the SQL engines without it are left out. With code, the signal is looked for in the Python code
-# of the project, without its comments and its tests: with config it is the address, and without it only the driver.
+# of the project, without its comments and its tests: with config it is the address, and without it only the driver. With
+# php, it is looked for in the pages of a PHP project without framework. Comments never count, in any file.
 databases:
   - engine: postgresql
     signals:
@@ -18,6 +19,7 @@ databases:
       - {code: true, config: true, regex: '(?m)^[^#\n]*["'']django\.(db|contrib\.gis\.db)\.backends\.(postgresql|postgresql_psycopg2|postgis)["'']'}
       - {code: true, config: true, regex: '(?m)^[^#\n]*["'']postgres(ql)?(\+\w+)?://[^"'']'}
       - {code: true, regex: '(?m)^\s*(import|from)\s+(psycopg2?|asyncpg)\b'}
+      - {php: true, regex: '(?i)\bpg_p?connect\s*\(|["'']pgsql:'}
   - engine: mysql
     signals:
       - {file: package.json, contains: ['"mysql2"', '"mysql"']}
@@ -33,11 +35,17 @@ databases:
       - {code: true, config: true, regex: '(?m)^[^#\n]*["''](django\.(db|contrib\.gis\.db)\.backends\.mysql|mysql\.connector\.django)["'']'}
       - {code: true, config: true, regex: '(?m)^[^#\n]*["''](mysql|mariadb)(\+\w+)?://[^"'']'}
       - {code: true, regex: '(?m)^\s*(import|from)\s+(MySQLdb|pymysql|mysql\.connector|aiomysql|flask_mysqldb|flaskext\.mysql)\b'}
+      - {php: true, regex: '(?i)\bmysqli?_p?connect\s*\(|\bmysqli_(init|real_connect)\s*\(|\b(new|extends)\s+\\?mysqli\b|["'']mysql:'}
   - engine: sqlite
     signals:
       - {config: true, file: schema.prisma, regex: '(?m)^\s*provider\s*=\s*"sqlite"'}
       - {config: true, file: .env.example, regex: '(?m)^DB_CONNECTION=sqlite\s*$'}
       - {file: package.json, contains: ['"better-sqlite3"', '"sqlite3"']}
+      - {php: true, regex: '(?i)["'']sqlite:|\bnew\s+\\?SQLite3\b'}
+  # H2 runs inside the application: it needs no service, and says that the drivers next to it are not the ones in use.
+  - engine: h2
+    signals:
+      - {config: true, file: [application.properties, application.yml, application.yaml], contains: ['jdbc:h2']}
   - engine: mongodb
     signals:
       - {config: true, file: schema.prisma, regex: '(?m)^\s*provider\s*=\s*"mongodb"'}

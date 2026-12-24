@@ -19,3 +19,11 @@ rules:
     manifest: composer.json
     package_manager: composer
     port: 8080
+  # A project without composer.json: its first page, in the folder that the server shows (see firstPage).
+  - id: php-pages
+    language: php
+    framework: ""
+    kind: backend
+    priority: 3
+    manifest: "*.*"
+    port: 8080

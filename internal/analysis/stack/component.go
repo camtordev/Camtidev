@@ -30,6 +30,10 @@ func (d *Detector) components(s *scan) []analysis.Component {
 	if c, ok := d.codeComponent(s); ok && !hasServer(best, c) {
 		best[c.Path] = c
 	}
+	if c, ok := d.plainPHP(s, best); ok {
+		best[c.Path] = c
+	}
+	s.withoutVendored(best)
 	out := make([]analysis.Component, 0, len(best))
 	for _, c := range best {
 		out = append(out, c)
@@ -53,7 +57,7 @@ func (d *Detector) match(s *scan, r compiled, rel string) (analysis.Component, b
 	if len(r.OnlyIn) > 0 && !slices.Contains(r.OnlyIn, dir) {
 		return analysis.Component{}, false
 	}
-	content := string(s.read(rel))
+	content := s.code(rel)
 	if r.Contains != "" && !strings.Contains(content, r.Contains) {
 		return analysis.Component{}, false
 	}
@@ -107,8 +111,8 @@ func packageManager(s *scan, r compiled, dir string) string {
 
 func port(s *scan, r compiled, dir string) int {
 	if r.PortFrom != nil && r.portRe != nil {
-		if m := r.portRe.FindSubmatch(s.read(join(dir, r.PortFrom.File))); m != nil {
-			if p, err := strconv.Atoi(string(m[1])); err == nil {
+		if m := r.portRe.FindStringSubmatch(s.code(join(dir, r.PortFrom.File))); m != nil {
+			if p, err := strconv.Atoi(m[1]); err == nil {
 				return p
 			}
 		}

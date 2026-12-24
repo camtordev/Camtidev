@@ -8,7 +8,10 @@ import (
 )
 
 // fromCode reports whether the rule recognizes a component from its code and not from a manifest.
-func (r compiled) fromCode() bool { return path.Ext(r.Manifest) == ".py" }
+func (r compiled) fromCode() bool { return path.Ext(r.Manifest) == ".py" || r.fromPHP() }
+
+// fromPHP reports whether the rule recognizes a component from its PHP pages (see plainPHP).
+func (r compiled) fromPHP() bool { return r.Language == "php" && r.PackageManager == "" }
 
 // codeComponent returns the component that the code of a project without manifest shows: the one of the rule of highest
 // priority and, among them, the nearest to the root. There is only one, since a second match is a script or an example
@@ -17,7 +20,7 @@ func (d *Detector) codeComponent(s *scan) (analysis.Component, bool) {
 	var best analysis.Component
 	priority := 0
 	for _, r := range d.rules.components {
-		if !r.fromCode() {
+		if !r.fromCode() || r.fromPHP() {
 			continue
 		}
 		for _, rel := range s.files {

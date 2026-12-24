@@ -68,6 +68,8 @@ type Signal struct {
 	Config bool `yaml:"config"`
 	// Code says that the signal is in the Python code of the project (see pythonDatabases); it has no file.
 	Code bool `yaml:"code"`
+	// PHP says that the signal is in the PHP pages of a project without framework (see phpDatabases); it has no file.
+	PHP bool `yaml:"php"`
 }
 
 type databaseRule struct {
