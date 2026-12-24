@@ -1,0 +1,214 @@
+{
+ "project": "bestbags-nodejs-ecommerce",
+ "framework": "express",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "routes/index.js:15"
+  },
+  {
+   "route": "/shopping-cart",
+   "auth": "public",
+   "source": "routes/index.js:85"
+  },
+  {
+   "route": "/checkout",
+   "auth": "login",
+   "source": "routes/index.js:202 (redirects to /shopping-cart without cart)"
+  },
+  {
+   "route": "/pages/about-us",
+   "auth": "public",
+   "source": "routes/pages.js:13"
+  },
+  {
+   "route": "/pages/shipping-policy",
+   "auth": "public",
+   "source": "routes/pages.js:20"
+  },
+  {
+   "route": "/pages/careers",
+   "auth": "public",
+   "source": "routes/pages.js:27"
+  },
+  {
+   "route": "/pages/contact-us",
+   "auth": "public",
+   "source": "routes/pages.js:34"
+  },
+  {
+   "route": "/products",
+   "auth": "public",
+   "source": "routes/products.js:8"
+  },
+  {
+   "route": "/products/search",
+   "auth": "public",
+   "source": "routes/products.js:39"
+  },
+  {
+   "route": "/products/{slug}",
+   "auth": "public",
+   "source": "routes/products.js:74"
+  },
+  {
+   "route": "/products/{slug}/{id}",
+   "auth": "public",
+   "source": "routes/products.js:107"
+  },
+  {
+   "route": "/user/signup",
+   "auth": "public",
+   "source": "routes/user.js:20 (guests only)"
+  },
+  {
+   "route": "/user/signin",
+   "auth": "public",
+   "source": "routes/user.js:66 (guests only)"
+  },
+  {
+   "route": "/user/profile",
+   "auth": "login",
+   "source": "routes/user.js:118"
+  },
+  {
+   "route": "/admin",
+   "auth": "role:admin",
+   "source": "app.js:26 (AdminBro panel, own login with ADMIN_EMAIL/ADMIN_PASSWORD)"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/",
+   "source": "views/partials/header.ejs:57 (header of every page; input type=search)",
+   "fields": [
+    {
+     "name": "search",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/user/signin",
+   "source": "views/user/signin.ejs:13 config/validator.js",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(4)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/user/signup",
+   "source": "views/user/signup.ejs:12 config/validator.js, config/passport.js",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(4)"
+     ]
+    },
+    {
+     "name": "password2",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/pages/contact-us",
+   "source": "views/pages/contact-us.ejs:92 config/validator.js",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "message",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "minLength(10)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/checkout",
+   "source": "views/shop/checkout.ejs:17 (card-name has id but no name; card data is a Stripe Element iframe)",
+   "fields": [
+    {
+     "name": "card-name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "address",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "user",
+  "admin"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "demo@example.com",
+  "password": "Demo-pass-2026",
+  "login_path": "/user/signin",
+  "seed_command": "node -e 'require(\"dotenv\").config();const m=require(\"mongoose\");const U=require(\"./models/user\");(async()=>{await m.connect(process.env.MONGO_URI||\"mongodb://localhost/bags-ecommerce\",{useNewUrlParser:true,useUnifiedTopology:true});let u=await U.findOne({email:\"demo@example.com\"});if(!u)u=new U({email:\"demo@example.com\"});u.username=\"Demo User\";u.password=u.encryptPassword(\"Demo-pass-2026\");await u.save();console.log(\"seed-ok\");await m.disconnect()})().catch(e=>{console.error(e);process.exit(1)})'"
+ },
+ "build_notes": "Express 4.16, EJS 2.6, Mongoose 5.13, AdminBro 2.9; README: Node 12.16.3, MongoDB 4.2. README variables: MONGO_URI, SESSION_SECRET, STRIPE_PRIVATE_KEY, GMAIL_EMAIL, GMAIL_PASSWORD, ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_COOKIE_NAME, ADMIN_COOKIE_PASSWORD. Catalogue data: node seedDB/category-seed.js and products-seed.js (not idempotent, not in config).",
+ "notes": "Skipped: GET actions /add-to-cart/{id}, /reduce/{id}, /removeAll/{id}, /user/logout; AdminBro resources beyond its index. Explicit _csrf hidden inputs omitted. name inputs use invalid type=\"name\" (behaves as text)."
+}

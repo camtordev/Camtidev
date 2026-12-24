@@ -1,0 +1,588 @@
+{
+ "project": "Blog_mini",
+ "framework": "flask",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "app/main/views.py:11"
+  },
+  {
+   "route": "/article-types/{id}",
+   "auth": "public",
+   "source": "app/main/views.py:23"
+  },
+  {
+   "route": "/article-sources/{id}",
+   "auth": "public",
+   "source": "app/main/views.py:37"
+  },
+  {
+   "route": "/article-detials/{id}",
+   "auth": "public",
+   "source": "app/main/views.py:51"
+  },
+  {
+   "route": "/auth/login",
+   "auth": "public",
+   "source": "app/auth/views.py:9"
+  },
+  {
+   "route": "/admin/submit-articles",
+   "auth": "login",
+   "source": "app/admin/views.py:27"
+  },
+  {
+   "route": "/admin/edit-articles/{id}",
+   "auth": "login",
+   "source": "app/admin/views.py:61"
+  },
+  {
+   "route": "/admin/manage-articles",
+   "auth": "login",
+   "source": "app/admin/views.py:94"
+  },
+  {
+   "route": "/admin/manage-comments",
+   "auth": "login",
+   "source": "app/admin/views.py:277"
+  },
+  {
+   "route": "/admin/manage-articleTypes",
+   "auth": "login",
+   "source": "app/admin/views.py:342"
+  },
+  {
+   "route": "/admin/manage-articleTypes/nav",
+   "auth": "login",
+   "source": "app/admin/views.py:505"
+  },
+  {
+   "route": "/admin/custom/blog-info",
+   "auth": "login",
+   "source": "app/admin/views.py:634"
+  },
+  {
+   "route": "/admin/custom/blog-plugin",
+   "auth": "login",
+   "source": "app/admin/views.py:675"
+  },
+  {
+   "route": "/admin/custom/blog-plugin/add",
+   "auth": "login",
+   "source": "app/admin/views.py:770"
+  },
+  {
+   "route": "/admin/custom/blog-plugin/edit/{id}",
+   "auth": "login",
+   "source": "app/admin/views.py:797"
+  },
+  {
+   "route": "/admin/account",
+   "auth": "login",
+   "source": "app/admin/views.py:823"
+  },
+  {
+   "route": "/admin/help",
+   "auth": "login",
+   "source": "app/admin/views.py:868"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/auth/login",
+   "source": "app/auth/forms.py:7",
+   "fields": [
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(64)",
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/article-detials/{id}",
+   "source": "app/main/forms.py:7",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(64)",
+      "email"
+     ]
+    },
+    {
+     "name": "content",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(1024)"
+     ]
+    },
+    {
+     "name": "follow",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/submit-articles",
+   "source": "app/admin/forms.py:14",
+   "fields": [
+    {
+     "name": "types",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "source",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(64)"
+     ]
+    },
+    {
+     "name": "content",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "summary",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/edit-articles/{id}",
+   "source": "app/admin/forms.py:14",
+   "fields": [
+    {
+     "name": "types",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "source",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(64)"
+     ]
+    },
+    {
+     "name": "content",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "summary",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/manage-articles",
+   "source": "app/admin/forms.py:20 (filter)",
+   "fields": [
+    {
+     "name": "types",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "source",
+     "type": "select",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/manage-articles",
+   "source": "app/admin/forms.py:28 POST /admin/manage-articles/delete-articles",
+   "fields": [
+    {
+     "name": "articleIds",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/manage-articles",
+   "source": "app/admin/forms.py:24 POST /admin/manage-articles/delete-article",
+   "fields": [
+    {
+     "name": "articleId",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/manage-comments",
+   "source": "app/admin/forms.py:36 (reply modal; name and email readonly)",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(64)",
+      "email"
+     ]
+    },
+    {
+     "name": "content",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(1024)"
+     ]
+    },
+    {
+     "name": "follow",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "article",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/manage-comments",
+   "source": "app/admin/forms.py:32 POST /admin/manage-comments/delete-comments",
+   "fields": [
+    {
+     "name": "commentIds",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/manage-articleTypes",
+   "source": "app/admin/forms.py:40 (add modal)",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(64)",
+      "unique"
+     ]
+    },
+    {
+     "name": "setting_hide",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(1,2)"
+     ]
+    },
+    {
+     "name": "introduction",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "menus",
+     "type": "select",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/manage-articleTypes",
+   "source": "app/admin/forms.py:48 (edit modal) POST /admin/manage-articletypes/edit-articleType",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(64)",
+      "unique"
+     ]
+    },
+    {
+     "name": "setting_hide",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(1,2)"
+     ]
+    },
+    {
+     "name": "introduction",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "menus",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "articleType_id",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/manage-articleTypes/nav",
+   "source": "app/admin/forms.py:52 (add modal)",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(64)",
+      "unique"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/manage-articleTypes/nav",
+   "source": "app/admin/forms.py:56 (edit modal) POST /admin/manage-articleTypes/nav/edit-nav",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(64)",
+      "unique"
+     ]
+    },
+    {
+     "name": "nav_id",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/custom/blog-info",
+   "source": "app/admin/forms.py:64 (modal)",
+   "fields": [
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "signature",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "navbar",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(1,2)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/custom/blog-plugin/add",
+   "source": "app/admin/forms.py:70",
+   "fields": [
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "note",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "content",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/custom/blog-plugin/edit/{id}",
+   "source": "app/admin/forms.py:70",
+   "fields": [
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "note",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "content",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/account",
+   "source": "app/admin/forms.py:76 (modal) POST /admin/account/change-password",
+   "fields": [
+    {
+     "name": "old_password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password2)"
+     ]
+    },
+    {
+     "name": "password2",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/account",
+   "source": "app/admin/forms.py:83 (modal) POST /admin/account/edit-user-info",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(64)",
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "admin"
+ ],
+ "test_user": {
+  "role": "admin",
+  "login": "demo@example.com",
+  "password": "Demo-pass-2026",
+  "login_path": "/auth/login",
+  "seed_command": "python -c 'from manage import app; from app import db; from app.models import User, BlogInfo, ArticleTypeSetting, Source, ArticleType, Plugin, BlogView; app.app_context().push(); db.create_all(); BlogInfo.query.first() or BlogInfo.insert_blog_info(); ArticleTypeSetting.query.first() or ArticleTypeSetting.insert_system_setting(); Source.query.first() or Source.insert_sources(); ArticleType.query.first() or ArticleType.insert_system_articleType(); Plugin.query.first() or Plugin.insert_system_plugin(); BlogView.query.first() or BlogView.insert_view(); u=User.query.filter_by(email=\"demo@example.com\").first() or User(email=\"demo@example.com\", username=\"demo\", password=\"Demo-pass-2026\"); u.password=\"Demo-pass-2026\"; db.session.add(u); db.session.commit(); print(\"seed-ok\")'"
+ },
+ "build_notes": "Flask 0.10.1 with flask.ext.* imports, old pins (Jinja2 2.8, Werkzeug 0.11.3, SQLAlchemy 1.0.11) -> Python <= 3.6/3.7. SQLite data.sqlite unless DATABASE_URL. Official init: python manage.py deploy product (migrations + base rows); every public page needs a BlogView and BlogInfo row. psycopg2 in requirements.txt.",
+ "notes": "Every logged-in user is the blog admin (login_required only). Skipped: /admin/ (redirect to blog-info), GET actions (delete/sort/enable/disable), get-*-info JSON endpoints, /admin/account/change-password and /edit-user-info (POST targets), logout. CSRF tokens omitted."
+}

@@ -1,0 +1,872 @@
+{
+ "project": "OnlineShop",
+ "framework": "spring-boot",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "src/main/java/com/gmail/merikbest2015/ecommerce/controller/HomeController.java:16"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "src/main/java/com/gmail/merikbest2015/ecommerce/configuration/MvcConfiguration.java:28"
+  },
+  {
+   "route": "/registration",
+   "auth": "public",
+   "source": "src/main/java/com/gmail/merikbest2015/ecommerce/controller/RegistrationController.java:26"
+  },
+  {
+   "route": "/auth/forgot",
+   "auth": "public",
+   "source": "src/main/java/com/gmail/merikbest2015/ecommerce/controller/AuthenticationController.java:26"
+  },
+  {
+   "route": "/auth/reset/{code}",
+   "auth": "public",
+   "source": "src/main/java/com/gmail/merikbest2015/ecommerce/controller/AuthenticationController.java:36"
+  },
+  {
+   "route": "/perfume",
+   "auth": "public",
+   "source": "src/main/java/com/gmail/merikbest2015/ecommerce/controller/PerfumeController.java:31"
+  },
+  {
+   "route": "/perfume/search",
+   "auth": "public",
+   "source": "src/main/java/com/gmail/merikbest2015/ecommerce/controller/PerfumeController.java:36"
+  },
+  {
+   "route": "/perfume/{perfumeId}",
+   "auth": "public",
+   "source": "src/main/java/com/gmail/merikbest2015/ecommerce/controller/PerfumeController.java:24"
+  },
+  {
+   "route": "/user/contacts",
+   "auth": "public",
+   "source": "src/main/java/com/gmail/merikbest2015/ecommerce/controller/UserController.java:31"
+  },
+  {
+   "route": "/cart",
+   "auth": "login",
+   "source": "src/main/java/com/gmail/merikbest2015/ecommerce/controller/CartController.java:21"
+  },
+  {
+   "route": "/order",
+   "auth": "login",
+   "source": "src/main/java/com/gmail/merikbest2015/ecommerce/controller/OrderController.java:38"
+  },
+  {
+   "route": "/order/{orderId}",
+   "auth": "login",
+   "source": "src/main/java/com/gmail/merikbest2015/ecommerce/controller/OrderController.java:31"
+  },
+  {
+   "route": "/order/user/orders",
+   "auth": "login",
+   "source": "src/main/java/com/gmail/merikbest2015/ecommerce/controller/OrderController.java:43"
+  },
+  {
+   "route": "/user/reset",
+   "auth": "login",
+   "source": "src/main/java/com/gmail/merikbest2015/ecommerce/controller/UserController.java:36"
+  },
+  {
+   "route": "/user/account",
+   "auth": "login",
+   "source": "src/main/java/com/gmail/merikbest2015/ecommerce/controller/UserController.java:41"
+  },
+  {
+   "route": "/user/orders/search",
+   "auth": "login",
+   "source": "src/main/java/com/gmail/merikbest2015/ecommerce/controller/UserController.java:47"
+  },
+  {
+   "route": "/user/info",
+   "auth": "login",
+   "source": "src/main/java/com/gmail/merikbest2015/ecommerce/controller/UserController.java:53"
+  },
+  {
+   "route": "/user/info/edit",
+   "auth": "login",
+   "source": "src/main/java/com/gmail/merikbest2015/ecommerce/controller/UserController.java:59"
+  },
+  {
+   "route": "/admin/perfumes",
+   "auth": "role:ADMIN",
+   "source": "src/main/java/com/gmail/merikbest2015/ecommerce/controller/AdminController.java:31"
+  },
+  {
+   "route": "/admin/perfumes/search",
+   "auth": "role:ADMIN",
+   "source": "src/main/java/com/gmail/merikbest2015/ecommerce/controller/AdminController.java:37"
+  },
+  {
+   "route": "/admin/users",
+   "auth": "role:ADMIN",
+   "source": "src/main/java/com/gmail/merikbest2015/ecommerce/controller/AdminController.java:43"
+  },
+  {
+   "route": "/admin/users/search",
+   "auth": "role:ADMIN",
+   "source": "src/main/java/com/gmail/merikbest2015/ecommerce/controller/AdminController.java:49"
+  },
+  {
+   "route": "/admin/orders",
+   "auth": "role:ADMIN",
+   "source": "src/main/java/com/gmail/merikbest2015/ecommerce/controller/AdminController.java:61"
+  },
+  {
+   "route": "/admin/orders/search",
+   "auth": "role:ADMIN",
+   "source": "src/main/java/com/gmail/merikbest2015/ecommerce/controller/AdminController.java:67"
+  },
+  {
+   "route": "/admin/order/{orderId}",
+   "auth": "role:ADMIN",
+   "source": "src/main/java/com/gmail/merikbest2015/ecommerce/controller/AdminController.java:55"
+  },
+  {
+   "route": "/admin/perfume/{perfumeId}",
+   "auth": "role:ADMIN",
+   "source": "src/main/java/com/gmail/merikbest2015/ecommerce/controller/AdminController.java:73"
+  },
+  {
+   "route": "/admin/add/perfume",
+   "auth": "role:ADMIN",
+   "source": "src/main/java/com/gmail/merikbest2015/ecommerce/controller/AdminController.java:88"
+  },
+  {
+   "route": "/admin/user/{userId}",
+   "auth": "role:ADMIN",
+   "source": "src/main/java/com/gmail/merikbest2015/ecommerce/controller/AdminController.java:102"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/login",
+   "source": "src/main/resources/templates/login.html:14",
+   "fields": [
+    {
+     "name": "username",
+     "type": "email",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/registration",
+   "source": "src/main/resources/templates/registration.html:10 UserRequest, RegistrationServiceImpl",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "firstName",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "maxLength(16)"
+     ]
+    },
+    {
+     "name": "password2",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "maxLength(16)",
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/auth/forgot",
+   "source": "src/main/resources/templates/forgot-password.html:10",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/auth/reset/{code}",
+   "source": "src/main/resources/templates/reset-password.html:10 PasswordResetRequest",
+   "fields": [
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "maxLength(16)"
+     ]
+    },
+    {
+     "name": "password2",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "maxLength(16)",
+      "equalTo(password)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/user/reset",
+   "source": "src/main/resources/templates/user-password-reset.html:18 POST /user/change/password",
+   "fields": [
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "maxLength(16)"
+     ]
+    },
+    {
+     "name": "password2",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "maxLength(16)",
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/user/info/edit",
+   "source": "src/main/resources/templates/user-info-edit.html:16 EditUserRequest",
+   "fields": [
+    {
+     "name": "firstName",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "lastName",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "city",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "address",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "phoneNumber",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "postIndex",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/order",
+   "source": "src/main/resources/templates/ordering.html:11 OrderRequest",
+   "fields": [
+    {
+     "name": "firstName",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "lastName",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "city",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "address",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "postIndex",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "min(5)"
+     ]
+    },
+    {
+     "name": "phoneNumber",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "totalPrice",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/cart",
+   "source": "src/main/resources/templates/cart.html:34 (one per item)",
+   "fields": [
+    {
+     "name": "perfumeId",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/perfume",
+   "source": "src/main/resources/templates/perfumes.html:13 (filter, submits on change; price is a radio group)",
+   "fields": [
+    {
+     "name": "perfumers",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "genders",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "in(female,male)"
+     ]
+    },
+    {
+     "name": "price",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(0,10,60,110,160)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/perfume/search",
+   "source": "src/main/resources/templates/perfumes.html:13 (filter, submits on change; price is a radio group)",
+   "fields": [
+    {
+     "name": "perfumers",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "genders",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "in(female,male)"
+     ]
+    },
+    {
+     "name": "price",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(0,10,60,110,160)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/perfume",
+   "source": "src/main/resources/templates/perfumes.html:66",
+   "fields": [
+    {
+     "name": "searchType",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(perfumer,perfumeTitle,country)"
+     ]
+    },
+    {
+     "name": "text",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/perfume/search",
+   "source": "src/main/resources/templates/perfumes.html:66",
+   "fields": [
+    {
+     "name": "searchType",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(perfumer,perfumeTitle,country)"
+     ]
+    },
+    {
+     "name": "text",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/perfumes",
+   "source": "src/main/resources/templates/admin-perfumes.html:18",
+   "fields": [
+    {
+     "name": "searchType",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(perfumer,perfumeTitle,country)"
+     ]
+    },
+    {
+     "name": "text",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/perfumes/search",
+   "source": "src/main/resources/templates/admin-perfumes.html:18",
+   "fields": [
+    {
+     "name": "searchType",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(perfumer,perfumeTitle,country)"
+     ]
+    },
+    {
+     "name": "text",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/users",
+   "source": "src/main/resources/templates/admin-all-users.html:17",
+   "fields": [
+    {
+     "name": "searchType",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(email,firstName,lastName)"
+     ]
+    },
+    {
+     "name": "text",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/users/search",
+   "source": "src/main/resources/templates/admin-all-users.html:17",
+   "fields": [
+    {
+     "name": "searchType",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(email,firstName,lastName)"
+     ]
+    },
+    {
+     "name": "text",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/orders",
+   "source": "src/main/resources/templates/orders.html:17",
+   "fields": [
+    {
+     "name": "searchType",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(email,firstName,lastName)"
+     ]
+    },
+    {
+     "name": "text",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/orders/search",
+   "source": "src/main/resources/templates/orders.html:17",
+   "fields": [
+    {
+     "name": "searchType",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(email,firstName,lastName)"
+     ]
+    },
+    {
+     "name": "text",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/order/user/orders",
+   "source": "src/main/resources/templates/orders.html:17",
+   "fields": [
+    {
+     "name": "searchType",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(email,firstName,lastName)"
+     ]
+    },
+    {
+     "name": "text",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/user/orders/search",
+   "source": "src/main/resources/templates/orders.html:17",
+   "fields": [
+    {
+     "name": "searchType",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(email,firstName,lastName)"
+     ]
+    },
+    {
+     "name": "text",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/add/perfume",
+   "source": "src/main/resources/templates/admin-add-perfume.html:18 PerfumeRequest",
+   "fields": [
+    {
+     "name": "perfumeTitle",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "perfumer",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "year",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "min(4)"
+     ]
+    },
+    {
+     "name": "country",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "type",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "maxLength(255)",
+      "in(Eau de Parfum,Eau de Toilette)"
+     ]
+    },
+    {
+     "name": "volume",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "perfumeGender",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "maxLength(255)",
+      "in(male,female)"
+     ]
+    },
+    {
+     "name": "fragranceTopNotes",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "fragranceMiddleNotes",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "fragranceBaseNotes",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "price",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "min(1)"
+     ]
+    },
+    {
+     "name": "file",
+     "type": "file",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/perfume/{perfumeId}",
+   "source": "src/main/resources/templates/admin-edit-perfume.html:14 PerfumeRequest, POST /admin/edit/perfume",
+   "fields": [
+    {
+     "name": "perfumeTitle",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "perfumer",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "year",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "min(4)"
+     ]
+    },
+    {
+     "name": "country",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "type",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "maxLength(255)",
+      "in(Eau de Parfum,Eau de Toilette)"
+     ]
+    },
+    {
+     "name": "volume",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "perfumeGender",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "maxLength(255)",
+      "in(male,female)"
+     ]
+    },
+    {
+     "name": "fragranceTopNotes",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "fragranceMiddleNotes",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "fragranceBaseNotes",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "price",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "min(1)"
+     ]
+    },
+    {
+     "name": "file",
+     "type": "file",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "filename",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "USER",
+  "ADMIN"
+ ],
+ "test_user": {
+  "role": "ADMIN",
+  "login": "admin@gmail.com",
+  "password": "admin",
+  "login_path": "/login",
+  "seed_command": ""
+ },
+ "build_notes": "Spring Boot 2.3.6.RELEASE, Java 8 target, Maven (no wrapper), PostgreSQL; datasource hard-coded to jdbc:postgresql://localhost/perfume postgres/root in application.properties; Flyway migrations create schema, users and catalogue.",
+ "notes": "Test user comes from Flyway V2__Add_users.sql (published in README); demo@example.com cannot be inserted from the app container without knowing the runtime (no SQL client, registration needs reCAPTCHA). Skipped: /registration/activate/{code} (activation action), /logout, /error, POST targets. /perfume/{id} has an add-to-cart form whose only control is a submit button named perfumeId. g-recaptcha-response on /registration is injected by the widget. /perfume/popular (form action on home, never submitted) is not a page. CSRF disabled. /order/{id} only for own orders."
+}

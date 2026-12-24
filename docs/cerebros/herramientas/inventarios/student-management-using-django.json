@@ -1,0 +1,1224 @@
+{
+ "project": "student-management-using-django",
+ "framework": "django",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "main_app/urls.py:21 views.login_page (redirects to role home when logged in)"
+  },
+  {
+   "route": "/accounts/password_reset",
+   "auth": "public",
+   "source": "student_management_system/urls.py:23"
+  },
+  {
+   "route": "/accounts/password_reset/done",
+   "auth": "public",
+   "source": "student_management_system/urls.py:23"
+  },
+  {
+   "route": "/accounts/reset/{uidb64}/{token}",
+   "auth": "public",
+   "source": "student_management_system/urls.py:23"
+  },
+  {
+   "route": "/accounts/reset/done",
+   "auth": "public",
+   "source": "student_management_system/urls.py:23"
+  },
+  {
+   "route": "/accounts/password_change",
+   "auth": "login",
+   "source": "student_management_system/urls.py:23 (admin's registration template, not linked)"
+  },
+  {
+   "route": "/accounts/password_change/done",
+   "auth": "login",
+   "source": "student_management_system/urls.py:23 (admin's registration template)"
+  },
+  {
+   "route": "/admin",
+   "auth": "role:HOD",
+   "source": "student_management_system/urls.py:24 (is_staff user)"
+  },
+  {
+   "route": "/admin/home",
+   "auth": "role:HOD",
+   "source": "main_app/urls.py:26"
+  },
+  {
+   "route": "/staff/add",
+   "auth": "role:HOD",
+   "source": "main_app/urls.py:27"
+  },
+  {
+   "route": "/course/add",
+   "auth": "role:HOD",
+   "source": "main_app/urls.py:28"
+  },
+  {
+   "route": "/add_session",
+   "auth": "role:HOD",
+   "source": "main_app/urls.py:33"
+  },
+  {
+   "route": "/admin_notify_student",
+   "auth": "role:HOD",
+   "source": "main_app/urls.py:34"
+  },
+  {
+   "route": "/admin_notify_staff",
+   "auth": "role:HOD",
+   "source": "main_app/urls.py:36"
+  },
+  {
+   "route": "/admin_view_profile",
+   "auth": "role:HOD",
+   "source": "main_app/urls.py:38"
+  },
+  {
+   "route": "/session/manage",
+   "auth": "role:HOD",
+   "source": "main_app/urls.py:42"
+  },
+  {
+   "route": "/session/edit/{session_id}",
+   "auth": "role:HOD",
+   "source": "main_app/urls.py:44"
+  },
+  {
+   "route": "/student/view/feedback",
+   "auth": "role:HOD",
+   "source": "main_app/urls.py:45"
+  },
+  {
+   "route": "/staff/view/feedback",
+   "auth": "role:HOD",
+   "source": "main_app/urls.py:47"
+  },
+  {
+   "route": "/student/view/leave",
+   "auth": "role:HOD",
+   "source": "main_app/urls.py:49"
+  },
+  {
+   "route": "/staff/view/leave",
+   "auth": "role:HOD",
+   "source": "main_app/urls.py:51"
+  },
+  {
+   "route": "/attendance/view",
+   "auth": "role:HOD",
+   "source": "main_app/urls.py:52"
+  },
+  {
+   "route": "/student/add",
+   "auth": "role:HOD",
+   "source": "main_app/urls.py:56"
+  },
+  {
+   "route": "/subject/add",
+   "auth": "role:HOD",
+   "source": "main_app/urls.py:57"
+  },
+  {
+   "route": "/staff/manage",
+   "auth": "role:HOD",
+   "source": "main_app/urls.py:58"
+  },
+  {
+   "route": "/student/manage",
+   "auth": "role:HOD",
+   "source": "main_app/urls.py:59"
+  },
+  {
+   "route": "/course/manage",
+   "auth": "role:HOD",
+   "source": "main_app/urls.py:60"
+  },
+  {
+   "route": "/subject/manage",
+   "auth": "role:HOD",
+   "source": "main_app/urls.py:61"
+  },
+  {
+   "route": "/staff/edit/{staff_id}",
+   "auth": "role:HOD",
+   "source": "main_app/urls.py:62"
+  },
+  {
+   "route": "/student/edit/{student_id}",
+   "auth": "role:HOD",
+   "source": "main_app/urls.py:78"
+  },
+  {
+   "route": "/course/edit/{course_id}",
+   "auth": "role:HOD",
+   "source": "main_app/urls.py:80"
+  },
+  {
+   "route": "/subject/edit/{subject_id}",
+   "auth": "role:HOD",
+   "source": "main_app/urls.py:82"
+  },
+  {
+   "route": "/staff/home",
+   "auth": "role:Staff",
+   "source": "main_app/urls.py:86"
+  },
+  {
+   "route": "/staff/apply/leave",
+   "auth": "role:Staff",
+   "source": "main_app/urls.py:87"
+  },
+  {
+   "route": "/staff/feedback",
+   "auth": "role:Staff",
+   "source": "main_app/urls.py:89"
+  },
+  {
+   "route": "/staff/view/profile",
+   "auth": "role:Staff",
+   "source": "main_app/urls.py:90"
+  },
+  {
+   "route": "/staff/attendance/take",
+   "auth": "role:Staff",
+   "source": "main_app/urls.py:92"
+  },
+  {
+   "route": "/staff/attendance/update",
+   "auth": "role:Staff",
+   "source": "main_app/urls.py:94"
+  },
+  {
+   "route": "/staff/view/notification",
+   "auth": "role:Staff",
+   "source": "main_app/urls.py:104"
+  },
+  {
+   "route": "/staff/result/add",
+   "auth": "role:Staff",
+   "source": "main_app/urls.py:106"
+  },
+  {
+   "route": "/staff/result/edit",
+   "auth": "role:Staff",
+   "source": "main_app/urls.py:107"
+  },
+  {
+   "route": "/student/home",
+   "auth": "role:Student",
+   "source": "main_app/urls.py:115"
+  },
+  {
+   "route": "/student/view/attendance",
+   "auth": "role:Student",
+   "source": "main_app/urls.py:116"
+  },
+  {
+   "route": "/student/apply/leave",
+   "auth": "role:Student",
+   "source": "main_app/urls.py:118"
+  },
+  {
+   "route": "/student/feedback",
+   "auth": "role:Student",
+   "source": "main_app/urls.py:120"
+  },
+  {
+   "route": "/student/view/profile",
+   "auth": "role:Student",
+   "source": "main_app/urls.py:122"
+  },
+  {
+   "route": "/student/view/notification",
+   "auth": "role:Student",
+   "source": "main_app/urls.py:126"
+  },
+  {
+   "route": "/student/view/result",
+   "auth": "role:Student",
+   "source": "main_app/urls.py:128"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/",
+   "source": "main_app/templates/main_app/login.html:46 POST /doLogin/",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/accounts/password_reset",
+   "source": "main_app/templates/registration/password_reset_form.html:6 PasswordResetForm rendered as type=text",
+   "fields": [
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(254)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/accounts/reset/{uidb64}/{token}",
+   "source": "main_app/templates/registration/password_reset_confirm.html:7 SetPasswordForm rendered as type=text (AUTH_PASSWORD_VALIDATORS)",
+   "fields": [
+    {
+     "name": "new_password1",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(8)"
+     ]
+    },
+    {
+     "name": "new_password2",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "equalTo(new_password1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/accounts/password_change",
+   "source": "student_management_system/urls.py:23 PasswordChangeForm",
+   "fields": [
+    {
+     "name": "old_password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "new_password1",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)"
+     ]
+    },
+    {
+     "name": "new_password2",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(new_password1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/staff/add",
+   "source": "main_app/forms.py:77",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(320)",
+      "unique"
+     ]
+    },
+    {
+     "name": "gender",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(M,F)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "profile_pic",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "image"
+     ]
+    },
+    {
+     "name": "address",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "course",
+     "type": "select",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/student/add",
+   "source": "main_app/forms.py:58",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(320)",
+      "unique"
+     ]
+    },
+    {
+     "name": "gender",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(M,F)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "profile_pic",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "image"
+     ]
+    },
+    {
+     "name": "address",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "course",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "session",
+     "type": "select",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/staff/edit/{staff_id}",
+   "source": "main_app/forms.py:77 (password optional on edit; picture keeps its initial value)",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(320)",
+      "unique"
+     ]
+    },
+    {
+     "name": "gender",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(M,F)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "profile_pic",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "image"
+     ]
+    },
+    {
+     "name": "address",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "course",
+     "type": "select",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/student/edit/{student_id}",
+   "source": "main_app/forms.py:58 (password optional on edit; picture keeps its initial value)",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(320)",
+      "unique"
+     ]
+    },
+    {
+     "name": "gender",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(M,F)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "profile_pic",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "image"
+     ]
+    },
+    {
+     "name": "address",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "course",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "session",
+     "type": "select",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin_view_profile",
+   "source": "main_app/forms.py:68 (picture required while the account has none)",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(320)",
+      "unique"
+     ]
+    },
+    {
+     "name": "gender",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(M,F)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "profile_pic",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "image"
+     ]
+    },
+    {
+     "name": "address",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/staff/view/profile",
+   "source": "main_app/forms.py:172",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(320)",
+      "unique"
+     ]
+    },
+    {
+     "name": "gender",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(M,F)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "profile_pic",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "image"
+     ]
+    },
+    {
+     "name": "address",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/student/view/profile",
+   "source": "main_app/forms.py:163",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(320)",
+      "unique"
+     ]
+    },
+    {
+     "name": "gender",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(M,F)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "profile_pic",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "image"
+     ]
+    },
+    {
+     "name": "address",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/course/add",
+   "source": "main_app/forms.py:87",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(120)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/course/edit/{course_id}",
+   "source": "main_app/forms.py:87",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(120)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/subject/add",
+   "source": "main_app/forms.py:96",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(120)"
+     ]
+    },
+    {
+     "name": "staff",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "course",
+     "type": "select",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/subject/edit/{subject_id}",
+   "source": "main_app/forms.py:96",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(120)"
+     ]
+    },
+    {
+     "name": "staff",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "course",
+     "type": "select",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/add_session",
+   "source": "main_app/forms.py:106",
+   "fields": [
+    {
+     "name": "start_year",
+     "type": "date",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "end_year",
+     "type": "date",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/session/edit/{session_id}",
+   "source": "main_app/forms.py:106",
+   "fields": [
+    {
+     "name": "start_year",
+     "type": "date",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "end_year",
+     "type": "date",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/staff/apply/leave",
+   "source": "main_app/forms.py:119",
+   "fields": [
+    {
+     "name": "date",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "maxLength(60)"
+     ]
+    },
+    {
+     "name": "message",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/staff/feedback",
+   "source": "main_app/forms.py:131",
+   "fields": [
+    {
+     "name": "feedback",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin_notify_staff",
+   "source": "main_app/templates/hod_template/staff_notification.html:73 (modal, AJAX POST /send_staff_notification/, control has id but no name)",
+   "fields": [
+    {
+     "name": "message",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/staff/view/feedback",
+   "source": "main_app/templates/hod_template/staff_feedback_template.html:77 (modal, AJAX POST same route as id, reply)",
+   "fields": [
+    {
+     "name": "reply_message",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/staff/view/leave",
+   "source": "main_app/templates/hod_template/staff_leave_view.html:81 (modal, AJAX POST same route as id, status; control has id but no name)",
+   "fields": [
+    {
+     "name": "reply_leave_status",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(1,-1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/student/apply/leave",
+   "source": "main_app/forms.py:141",
+   "fields": [
+    {
+     "name": "date",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "maxLength(60)"
+     ]
+    },
+    {
+     "name": "message",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/student/feedback",
+   "source": "main_app/forms.py:153",
+   "fields": [
+    {
+     "name": "feedback",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin_notify_student",
+   "source": "main_app/templates/hod_template/student_notification.html:73 (modal, AJAX POST /send_student_notification/, control has id but no name)",
+   "fields": [
+    {
+     "name": "message",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/student/view/feedback",
+   "source": "main_app/templates/hod_template/student_feedback_template.html:79 (modal, AJAX POST same route as id, reply)",
+   "fields": [
+    {
+     "name": "reply_message",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/student/view/leave",
+   "source": "main_app/templates/hod_template/student_leave_view.html:81 (modal, AJAX POST same route as id, status; control has id but no name)",
+   "fields": [
+    {
+     "name": "reply_leave_status",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(1,-1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/attendance/view",
+   "source": "main_app/templates/hod_template/admin_view_attendance.html:48 (AJAX, no form tag; attendance_date appears after the first fetch)",
+   "fields": [
+    {
+     "name": "subject",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "session",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "attendance_date",
+     "type": "select",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/staff/attendance/take",
+   "source": "main_app/templates/staff_template/staff_take_attendance.html:24 (AJAX; date and students rendered after fetch; POST /staff/attendance/save/)",
+   "fields": [
+    {
+     "name": "subject",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "session",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "attendance_date",
+     "type": "date",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "student_data[]",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/staff/attendance/update",
+   "source": "main_app/templates/staff_template/staff_update_attendance.html:24 (AJAX; date and students rendered after fetch; POST /staff/attendance/update/save/)",
+   "fields": [
+    {
+     "name": "subject",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "session",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "attendance_date",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "student_data[]",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/staff/result/add",
+   "source": "main_app/templates/staff_template/staff_add_result.html:11 (student_list, test, exam rendered after fetch; staff_views.py parse_scores)",
+   "fields": [
+    {
+     "name": "subject",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "session",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "student_list",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "test",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0)",
+      "max(40)"
+     ]
+    },
+    {
+     "name": "exam",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0)",
+      "max(60)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/staff/result/edit",
+   "source": "main_app/forms.py:181 (limits in staff_views.py parse_scores)",
+   "fields": [
+    {
+     "name": "session_year",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "subject",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "student",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "test",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0)",
+      "max(40)"
+     ]
+    },
+    {
+     "name": "exam",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0)",
+      "max(60)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/student/view/attendance",
+   "source": "main_app/templates/student_template/student_view_attendance.html:48 (AJAX, no form tag; subject has id but no name)",
+   "fields": [
+    {
+     "name": "subject",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "start_date",
+     "type": "date",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "end_date",
+     "type": "date",
+     "required": false,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "HOD",
+  "Staff",
+  "Student"
+ ],
+ "test_user": {
+  "role": "HOD",
+  "login": "demo@example.com",
+  "password": "Demo-pass-2026",
+  "login_path": "/",
+  "seed_command": "/app/.venv/bin/python manage.py shell -c \"from main_app.models import CustomUser; u=CustomUser.objects.filter(email='demo@example.com').first() or CustomUser.objects.create_superuser(email='demo@example.com', password='Demo-pass-2026', first_name='Demo', last_name='User', gender='M', address='Demo street 1'); u.set_password('Demo-pass-2026'); u.save(); print('seed-ok')\""
+ },
+ "build_notes": "Django 5.2.19, Python 3.10+; README: DEBUG=True is the only variable needed locally (DEBUG=False needs MY_SECRET_KEY and forces HTTPS redirect). SQLite unless DATABASE_URL. Migrations required.",
+ "notes": "Role check in main_app/middleware.py by view module (hod/staff/student); wrong role -> redirect to own home, anonymous -> /. Skipped: /accounts/login (no registration/login.html template), logout, delete/POST-only/AJAX JSON routes, firebase-messaging-sw.js. Fields without a name attribute are listed by id. CSRF tokens and field-less delete/logout forms omitted. FKs restrict to existing rows (selects)."
+}

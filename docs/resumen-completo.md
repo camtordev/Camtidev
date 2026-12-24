@@ -9,7 +9,12 @@ planificó. No sustituye a la especificación (`docs/spec/`, fuente de verdad) n
 > (`internal/brain`, ver `docs/bitacora/brain.md`). Se probó con cinco proyectos de código abierto y se arreglaron cinco
 > bugs del producto (login por formulario, login con recursos de CDN, login enlazado desde una portada pública, únicos
 > de PostgreSQL en los datos sintéticos y avisos de Compose); detalle en `docs/bitacora/corrida-proyectos-reales.md`.
-> Nuevos bloqueos: BL-007 y BL-008.
+> BL-007 y BL-008, abiertos ese día, quedaron resueltos con D-17 y D-18.
+
+> **Novedades del 2026-12-24.** Con 19 proyectos conocidos, Bunji encuentra el 100 % de las páginas, el 97 % de los campos y el 93 % de las
+> reglas. Con cinco proyectos no vistos y sin tocar Bunji terminó 1; con los fallos corregidos terminan 4, y el quinto es de Python 2.
+> F-LAR y F-RS completan el recorrido en la sesión. Detalle en `docs/bitacora/corrida-proyectos-reales.md` (octava corrida).
+> BL-009 resuelto; BL-010 abierto: dos pruebas esperan cosas opuestas.
 
 ---
 
@@ -387,6 +392,7 @@ ninguno: F-NOS, F-SUB y F-PRV no son carpetas, las construyen sus pruebas (esque
 ### D. Decisiones del dueño
 - **BL-003:** ¿ampliar D-01, mover el `go:embed` de `i18n` a `internal/i18n`, o mantener los textos duplicados?
 - **BL-004:** ¿autorizar `tree-sitter-ruby`, crear otro fixture o dejar T-ANA-06.1 parcial?
+- **BL-010:** ¿que T-EJE-02.3 espere `gateway`, como T-EJE-08.1?
 - **API key del LLM** (BL-006) y elegir el proyecto open source en Python o Node para H10.
 - Renombrar el repositorio remoto `camtordev/camtidev` a `bunji` en GitHub.
 - Permitir en la red de la sesión `pkg-containers.githubusercontent.com` y `mise.jdx.dev` (BL-005), si se quiere correr I/A aquí.

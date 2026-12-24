@@ -1,0 +1,1153 @@
+{
+ "project": "inventory-management-system",
+ "framework": "laravel",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/register",
+   "auth": "public",
+   "source": "routes/auth.php:15"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "routes/auth.php:20"
+  },
+  {
+   "route": "/forgot-password",
+   "auth": "public",
+   "source": "routes/auth.php:25"
+  },
+  {
+   "route": "/reset-password/{token}",
+   "auth": "public",
+   "source": "routes/auth.php:31"
+  },
+  {
+   "route": "/verify-email",
+   "auth": "login",
+   "source": "routes/auth.php:39 (only while email_verified_at is null)"
+  },
+  {
+   "route": "/confirm-password",
+   "auth": "login",
+   "source": "routes/auth.php:50"
+  },
+  {
+   "route": "/dashboard",
+   "auth": "login",
+   "source": "routes/web.php:16"
+  },
+  {
+   "route": "/profile",
+   "auth": "login",
+   "source": "routes/web.php:17"
+  },
+  {
+   "route": "/master/customers",
+   "auth": "login",
+   "source": "routes/web.php:23"
+  },
+  {
+   "route": "/master/suppliers",
+   "auth": "login",
+   "source": "routes/web.php:24"
+  },
+  {
+   "route": "/master/categories",
+   "auth": "login",
+   "source": "routes/web.php:25"
+  },
+  {
+   "route": "/master/units",
+   "auth": "login",
+   "source": "routes/web.php:26"
+  },
+  {
+   "route": "/master/products",
+   "auth": "login",
+   "source": "routes/web.php:27"
+  },
+  {
+   "route": "/master/low-stock",
+   "auth": "login",
+   "source": "routes/web.php:28"
+  },
+  {
+   "route": "/purchases",
+   "auth": "login",
+   "source": "routes/web.php:36"
+  },
+  {
+   "route": "/purchases/create",
+   "auth": "login",
+   "source": "routes/web.php:36"
+  },
+  {
+   "route": "/purchases/{purchase}",
+   "auth": "login",
+   "source": "routes/web.php:36"
+  },
+  {
+   "route": "/purchases/{purchase}/edit",
+   "auth": "login",
+   "source": "routes/web.php:36"
+  },
+  {
+   "route": "/sales",
+   "auth": "login",
+   "source": "routes/web.php:46"
+  },
+  {
+   "route": "/sales/create",
+   "auth": "login",
+   "source": "routes/web.php:46"
+  },
+  {
+   "route": "/sales/{sale}",
+   "auth": "login",
+   "source": "routes/web.php:46"
+  },
+  {
+   "route": "/sales/{sale}/print",
+   "auth": "login",
+   "source": "routes/web.php:48"
+  },
+  {
+   "route": "/finance/categories",
+   "auth": "login",
+   "source": "routes/web.php:57"
+  },
+  {
+   "route": "/finance/transactions",
+   "auth": "login",
+   "source": "routes/web.php:58"
+  },
+  {
+   "route": "/finance/transactions/print/{printId}",
+   "auth": "login",
+   "source": "routes/web.php:59"
+  },
+  {
+   "route": "/users",
+   "auth": "login",
+   "source": "routes/web.php:65"
+  },
+  {
+   "route": "/settings",
+   "auth": "login",
+   "source": "routes/web.php:66"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/login",
+   "source": "resources/views/auth/login.blade.php:11",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "remember",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/register",
+   "source": "resources/views/auth/register.blade.php:8",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "equalTo(password_confirmation)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/forgot-password",
+   "source": "resources/views/auth/forgot-password.blade.php:9",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/reset-password/{token}",
+   "source": "resources/views/auth/reset-password.blade.php:8",
+   "fields": [
+    {
+     "name": "token",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "equalTo(password_confirmation)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/confirm-password",
+   "source": "resources/views/auth/confirm-password.blade.php:6",
+   "fields": [
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/profile",
+   "source": "app/Livewire/Profile/EditProfile.php:24",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "unique"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/profile",
+   "source": "app/Livewire/Profile/UpdatePassword.php:16",
+   "fields": [
+    {
+     "name": "current_password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "equalTo(password_confirmation)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/master/customers",
+   "source": "app/Livewire/Customers/CustomerForm.php:29 (Livewire create/edit modal)",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": false,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "phone",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(20)"
+     ]
+    },
+    {
+     "name": "address",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(1000)"
+     ]
+    },
+    {
+     "name": "notes",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(1000)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/master/suppliers",
+   "source": "app/Livewire/Suppliers/SupplierForm.php:31 (Livewire create/edit modal)",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "contact_person",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": false,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "phone",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(20)"
+     ]
+    },
+    {
+     "name": "address",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(1000)"
+     ]
+    },
+    {
+     "name": "notes",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(1000)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/master/categories",
+   "source": "app/Livewire/Categories/CategoryForm.php:23 (Livewire create/edit modal)",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(100)",
+      "unique"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/master/units",
+   "source": "app/Livewire/Units/UnitForm.php:21 (Livewire create/edit modal)",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(50)",
+      "unique"
+     ]
+    },
+    {
+     "name": "symbol",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(10)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/master/products",
+   "source": "app/Livewire/Products/ProductForm.php:81 (Livewire create/edit modal) (sku: hidden on create, readonly on edit)",
+   "fields": [
+    {
+     "name": "sku",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(50)",
+      "unique"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(150)"
+     ]
+    },
+    {
+     "name": "category_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(categories.id)"
+     ]
+    },
+    {
+     "name": "unit_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(units.id)"
+     ]
+    },
+    {
+     "name": "purchase_price",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "min(0)"
+     ]
+    },
+    {
+     "name": "selling_price",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "min(0)"
+     ]
+    },
+    {
+     "name": "quantity",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0)"
+     ]
+    },
+    {
+     "name": "min_stock",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0)"
+     ]
+    },
+    {
+     "name": "is_active",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "boolean"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "notes",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/master/low-stock",
+   "source": "app/Livewire/Products/ProductForm.php:81 (Livewire create/edit modal) (sku: hidden on create, readonly on edit)",
+   "fields": [
+    {
+     "name": "sku",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(50)",
+      "unique"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(150)"
+     ]
+    },
+    {
+     "name": "category_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(categories.id)"
+     ]
+    },
+    {
+     "name": "unit_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(units.id)"
+     ]
+    },
+    {
+     "name": "purchase_price",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "min(0)"
+     ]
+    },
+    {
+     "name": "selling_price",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "min(0)"
+     ]
+    },
+    {
+     "name": "quantity",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0)"
+     ]
+    },
+    {
+     "name": "min_stock",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0)"
+     ]
+    },
+    {
+     "name": "is_active",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "boolean"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "notes",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/purchases/create",
+   "source": "app/Http/Requests/StorePurchaseRequest.php:15 (item row appears after choosing a product; prices typed in unnamed text inputs bound to the hidden ones)",
+   "fields": [
+    {
+     "name": "supplier_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(suppliers.id)"
+     ]
+    },
+    {
+     "name": "invoice_number",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "proof_image",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(image/*)"
+     ]
+    },
+    {
+     "name": "purchase_date",
+     "type": "date",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "due_date",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "afterOrEqual(purchase_date)"
+     ]
+    },
+    {
+     "name": "notes",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "items[0][product_id]",
+     "type": "hidden",
+     "required": true,
+     "rules": [
+      "exists(products.id)"
+     ]
+    },
+    {
+     "name": "items[0][product_name]",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "items[0][product_code]",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "items[0][quantity]",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(1)"
+     ]
+    },
+    {
+     "name": "items[0][unit_price]",
+     "type": "hidden",
+     "required": true,
+     "rules": [
+      "min(0)"
+     ]
+    },
+    {
+     "name": "items[0][selling_price]",
+     "type": "hidden",
+     "required": false,
+     "rules": [
+      "min(0)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/purchases/{purchase}/edit",
+   "source": "app/Http/Requests/UpdatePurchaseRequest.php:15 (only draft/ordered purchases, else 403)",
+   "fields": [
+    {
+     "name": "supplier_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(suppliers.id)"
+     ]
+    },
+    {
+     "name": "invoice_number",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "proof_image",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(image/*)"
+     ]
+    },
+    {
+     "name": "purchase_date",
+     "type": "date",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "due_date",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "afterOrEqual(purchase_date)"
+     ]
+    },
+    {
+     "name": "notes",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "items[0][product_id]",
+     "type": "hidden",
+     "required": true,
+     "rules": [
+      "exists(products.id)"
+     ]
+    },
+    {
+     "name": "items[0][product_name]",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "items[0][product_code]",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "items[0][quantity]",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(1)"
+     ]
+    },
+    {
+     "name": "items[0][unit_price]",
+     "type": "hidden",
+     "required": true,
+     "rules": [
+      "min(0)"
+     ]
+    },
+    {
+     "name": "items[0][selling_price]",
+     "type": "hidden",
+     "required": false,
+     "rules": [
+      "min(0)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/purchases/{purchase}",
+   "source": "resources/views/purchases/show.blade.php:235 (receive modal, only when ordered; each field only if still empty)",
+   "fields": [
+    {
+     "name": "invoice_number",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "proof_image",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "image",
+      "accept(image/*)",
+      "maxSize(2MB)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/sales/create",
+   "source": "app/Http/Requests/StoreSaleRequest.php:25 (POS, Alpine/AJAX JSON; controls have no name, listed by payload key; quantity and discount per cart row)",
+   "fields": [
+    {
+     "name": "customer_id",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "exists(customers.id)"
+     ]
+    },
+    {
+     "name": "quantity",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(1)"
+     ]
+    },
+    {
+     "name": "discount",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "min(0)"
+     ]
+    },
+    {
+     "name": "global_discount",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "min(0)"
+     ]
+    },
+    {
+     "name": "cash_received",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "min(0)"
+     ]
+    },
+    {
+     "name": "notes",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/sales/create",
+   "source": "app/Http/Controllers/Api/CustomerController.php:41 (new customer modal, AJAX; new_address/new_notes have id but no name)",
+   "fields": [
+    {
+     "name": "new_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "new_email",
+     "type": "email",
+     "required": false,
+     "rules": [
+      "email",
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "new_phone",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(20)"
+     ]
+    },
+    {
+     "name": "new_address",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(500)"
+     ]
+    },
+    {
+     "name": "new_notes",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(500)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/sales/{sale}",
+   "source": "resources/views/sales/show.blade.php:227 (cancel modal, only when pending)",
+   "fields": [
+    {
+     "name": "reason",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/finance/categories",
+   "source": "app/Livewire/FinanceCategories/FinanceCategoryForm.php:24 (Livewire create/edit modal) (type is a radio group)",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "type",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(income,expense)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/finance/transactions",
+   "source": "app/Livewire/FinanceTransactions/FinanceTransactionForm.php:54 (Livewire create/edit modal) (type is a radio group; finance_category_id is a hidden input behind a searchable select)",
+   "fields": [
+    {
+     "name": "transaction_date",
+     "type": "date",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "external_reference",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "type",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(income,expense)"
+     ]
+    },
+    {
+     "name": "finance_category_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(finance_categories.id)"
+     ]
+    },
+    {
+     "name": "amount",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "min(0.01)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/users",
+   "source": "app/Livewire/Users/UserForm.php:23 (Livewire create/edit modal) (password optional on edit)",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "equalTo(password_confirmation)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/settings",
+   "source": "app/Livewire/Settings/SettingForm.php:18 (Livewire create/edit modal) (key only on create; value control depends on the key on edit)",
+   "fields": [
+    {
+     "name": "key",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(100)",
+      "pattern(^[a-z0-9_]+$)",
+      "unique"
+     ]
+    },
+    {
+     "name": "value",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "user"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "demo",
+  "password": "Demo-pass-2026",
+  "login_path": "/login",
+  "seed_command": "php artisan tinker --execute=\"\\App\\Models\\User::updateOrCreate(['username'=>'demo'],['name'=>'Demo User','email'=>'demo@example.com','password'=>bcrypt('Demo-pass-2026')]); echo 'seed-ok';\""
+ },
+ "build_notes": "PHP ^8.2, laravel/framework v12.45.0, livewire v3.7.3 (composer.lock), Livewire PowerGrid 6; Vite build needed (npm). .env.example uses SQLite, database sessions/cache/queue. DatabaseSeeder creates admin/password plus demo data.",
+ "notes": "Login by username. No roles: every authenticated user has the same access. 'verified' middleware is a no-op (User does not implement MustVerifyEmail). Most create/edit forms are Livewire modals; controls without name are listed by wire:model. Skipped: / (redirect to dashboard), /ajax/* (POST JSON), /up, verify-email/{id}/{hash}, PATCH/DELETE actions, PowerGrid filters and dashboard period filter (not forms), field-less confirmation forms. /finance/transactions/print/{printId} needs a cached print id, else 404. CSRF/_method omitted. email on /register also has 'lowercase'."
+}

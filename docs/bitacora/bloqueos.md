@@ -18,6 +18,8 @@ hizo mientras tanto.
   vengan de registros accesibles (npm, Maven Central, PyPI).
 - **Mientras tanto:** se revirtió el ajuste de Composer en `spikes/p1`; se sigue con los proyectos que usan
   npm y Maven.
+- **Actualización (2026-12-24):** en la sesión actual Composer sí descarga. pingcrm, laragigs, inventory-management-system y F-LAR se
+  construyen, y T-EJE-02.1 y 02.2 pasan. Quedan por correr las demás pruebas I y A de F-LAR.
 
 ## BL-002 — Java/Maven (petclinic-reactjs) no se puede construir en la sesión en la nube
 
@@ -30,6 +32,8 @@ hizo mientras tanto.
   construcción; esa acción fue bloqueada por los permisos de la sesión. No es un fallo de la cascada.
 - **Opciones:** (1) que el dev autorice esa acción o amplíe la red del entorno; (2) correr el proyecto en la
   máquina del dev; (3) usar proyectos cuyas dependencias se descarguen sin Java (npm, PyPI).
+- **Actualización (2026-12-24):** resuelto en la sesión para las pruebas: `executiontest.SessionPatcher` importa la CA de la sesión en el
+  almacén de Java durante la construcción. No entra en el producto. OnlineShop y F-RS se construyen.
 - **Mientras tanto:** se revirtió el cambio del truststore; se conservan la detección de `server.port`, la
   pregunta por fallo de construcción y el paso de variables a Railpack como secrets de BuildKit.
 
@@ -129,3 +133,16 @@ hizo mientras tanto.
 - **Opciones:** (1) un proyecto con esa versión trae su propio compose o Dockerfile; (2) una receta con otra imagen base para
   PHP antiguo; (3) aceptarlo como límite y decirlo en el mensaje de error.
 - **Mientras tanto:** queda fuera de la corrida; los otros 19 proyectos terminan.
+- **Resuelto (2026-12-24):** `RAILPACK_PACKAGES=php@8.2` sí elige la imagen, y los paquetes se resuelven otra vez dentro de los límites de
+  `composer.json`, que admite PHP 8.2. Termina sin ayuda.
+
+## BL-010 — T-EJE-02.3 y T-EJE-08.1 esperan una entrada distinta
+
+- **Abierto:** 2026-12-24. **Historias afectadas:** HU-EJE-02, HU-EJE-08.
+- **Descripción:** `TestEJE02_3_FrontendReachesBackend` (F-RS) espera `sys.Web == "frontend"` y `TestEJE08_1` (F-SPLIT) espera `"gateway"`
+  para el mismo tipo de proyecto. La primera se escribió antes del gateway de HU-EJE-08 y nunca había corrido (BL-002).
+- **Análisis:** el resto de T-EJE-02.3 pasa: los dos componentes se construyen y el frontend alcanza el backend, que es lo que pide
+  CA-EJE-02.3. Con el gateway, la entrada es `gateway`.
+- **Opciones:** (1) que la prueba de HU-EJE-02 espere `gateway` (recomendada); (2) que `Web` nombre al frontend, y entonces falla la de
+  HU-EJE-08.
+- **Mientras tanto:** no se tocó ninguna de las dos; T-EJE-02.3 queda en rojo por esa línea.

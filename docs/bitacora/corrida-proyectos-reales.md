@@ -281,3 +281,87 @@ nombres de campos 85 %, campos en su página 71 %, reglas 69 %, permisos 80 %.
 | APIs sin interfaz | golang-gin, realworld |
 | Reglas que no se deducen de un mensaje (`equalTo`, formato) | Flask, Rails |
 | El panel `/admin` de Django gasta el tope de 200 estados | django-locallibrary |
+
+# Octava corrida: los huecos corregidos y cinco proyectos no vistos (2026-12-24)
+
+Dos mediciones que no se deben mezclar. En la primera, Bunji se corrigió con los mismos proyectos que se miden. En la segunda, los
+proyectos los eligió e inventarió otro agente, y Bunji quedó congelado (commit `82ea614`) antes de verlos.
+Cifras completas: `pruebas/corrida-proyectos-nuevos.json`.
+
+## Los 19 conocidos, con los huecos de la séptima corrida corregidos
+
+Todos completan las etapas. Media de los 17 con interfaz (misma cuenta que en la séptima corrida; los cerebros de antes, puntuados con
+el comparador actual, dan las mismas medias de antes):
+
+| Qué | Séptima corrida | Ahora |
+| --- | --- | --- |
+| Páginas encontradas | 90 % | 100 % |
+| Páginas visitadas | 75 % | 86 % |
+| Nombres de campos | 85 % | 97 % |
+| Campos en su página | 71 % | 92 % |
+| Reglas | 69 % | 93 % |
+| Permisos | 80 % | 97 % |
+
+Los más flojos: reglas de `django-ecommerce` (58 %) y `hackathon-starter` (67 %), y permisos de las APIs (`golang-gin` 0 %,
+`realworld` 50 %).
+
+## Cinco proyectos nuevos, a ciegas
+
+Con Bunji congelado y como mucho 3 reparaciones, respondidas solo con el error a la vista: **1 de 5 terminó, y con una ayuda**.
+
+| Proyecto | Tecnología | Resultado a ciegas | Causa |
+| --- | --- | --- | --- |
+| Blog_mini | Flask 0.10 | no arrancó | código de Python 2 |
+| inventory-management-system | Laravel 12 | no arrancó | faltaba el driver de PostgreSQL; la causa no llegaba al registro |
+| bestbags-nodejs-ecommerce | Express + MongoDB | dado por caído | su portada falla sin datos, y los datos se cargan después |
+| OnlineShop | Spring Boot 2.3 | no se construyó | `pom.xml` nombra el compilador del PC del autor |
+| student-management-using-django | Django | terminó, con `migrate` añadido a mano a su configuración | páginas 100 %, visitadas 15 %, nombres de campos 89 %, reglas 65 %, permisos 7 % |
+
+Lo que falla con un proyecto desconocido es **construir y arrancar**, no analizar.
+
+## Los mismos cinco, después de corregir
+
+Ya no es una medición a ciegas: dice que los arreglos funcionan, no cuánto acertará Bunji con otro proyecto.
+
+| Proyecto | Páginas | Visitadas | Nombres de campos | Campos en su página | Reglas | Permisos | Ayuda |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| OnlineShop | 100 % | 93 % | 100 % | 97 % | 57 % | 95 % | no |
+| bestbags-nodejs-ecommerce | 100 % | 87 % | 92 % | 92 % | 75 % | 67 % | comandos de datos de su README en `config.yml` |
+| inventory-management-system | 96 % | 67 % | 85 % | 62 % | 44 % | 100 % | no |
+| student-management-using-django | 100 % | 65 % | 89 % | 79 % | 65 % | 63 % | no |
+| Blog_mini | — | — | — | — | — | — | no se puede construir; el mensaje lo explica |
+
+`laragigs`, bloqueado en la séptima corrida (BL-009), también termina sin ayuda: 100 % de páginas, campos y permisos, 89 % de reglas.
+`pingcrm` da las mismas cifras con 1 reparación en vez de 4. Se repitieron F-DEMO, flasky, storybooks, Mybrary y
+simple-django-login-and-register, sin cambios a peor.
+
+Los arreglos están en `analysis.md`, `execution.md`, `explore.md` y `seed.md`, en la sección del 2026-12-24.
+
+## F-LAR y F-RS de punta a punta
+
+Las primeras corridas completas de los dos fixtures de cierre en esta sesión. No es la prueba final de H10, que pide un LLM real.
+
+- **F-LAR:** entra con `admin` y `staff`, 9 estados y 6 campos; `/users` queda permitida a `admin` y negada a `staff`.
+- **F-RS:** entra con los dos usuarios en la SPA, 3 estados y 5 campos.
+- Construir F-LAR descubrió un fallo de los arreglos de PHP (un proyecto sin Node no se construía), ya corregido.
+
+## Cómo leer estas cifras
+
+- **El LLM sigue siendo simulado** (BL-006): un bot de patrones extrae y las reparaciones se responden a mano.
+- **Las opciones de un `select`** están en el cerebro con el texto visible; el inventario apunta el valor interno y el comparador las
+  cuenta como regla que falta.
+- `inventory-management-system` gasta los 20 minutos de exploración: tiene formularios grandes y una página que se bloquea.
+- Tras la última corrida de los conocidos cambiaron las reglas de Spring, la espera de los backends y la construcción de PHP sin Node.
+  Se probaron con OnlineShop, F-LAR y F-RS, no con los 19.
+
+## Lo que falta
+
+| Hueco | Dónde se ve |
+| --- | --- |
+| Datos de prueba para MongoDB | bestbags |
+| Permisos en Gin | golang-gin |
+| Reglas escritas a mano en un controlador (`equalTo`, `unique`) en Java | OnlineShop |
+| Opciones de los grupos de `radio` y `checkbox` | OnlineShop |
+| Una API abierta por su dirección no lleva el token de la SPA y sale negada para todos | F-RS |
+| Python 2 | Blog_mini |
+| Una medición a ciegas con otro grupo, para saber cuánto mejoró | — |
