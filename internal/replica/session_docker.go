@@ -34,6 +34,8 @@ type SessionSpec struct {
 	Cmd        []string          `json:"cmd,omitempty"`
 	WorkingDir string            `json:"working_dir,omitempty"`
 	User       string            `json:"user,omitempty"`
+	// DNS are the resolvers of the container: the simulators of the deployment. Empty means the ones of Docker.
+	DNS []string `json:"dns,omitempty"`
 	// Port is the port the application listens on inside its container.
 	Port int `json:"port"`
 	// Database is the database to clone per session; nil when the system has none.
@@ -155,7 +157,7 @@ func (b *DockerBackend) containerSpec(key string, env map[string]string) Contain
 		WorkingDir: b.Spec.WorkingDir, User: b.Spec.User, Labels: map[string]string{"bunji.session": key},
 		HostConfig: HostConfig{CapDrop: []string{"ALL"}, CapAdd: caps, SecurityOpt: []string{"no-new-privileges"},
 			NetworkMode: b.Network, Memory: mem, NanoCPUs: int64(cpus * 1e9), PidsLimit: &pids,
-			Runtime: b.Runtime},
+			Runtime: b.Runtime, DNS: b.Spec.DNS},
 		Networking: &NetworkingConfig{EndpointsConfig: map[string]EndpointSettings{b.Network: {}}}}
 }
 

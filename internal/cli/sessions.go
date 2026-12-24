@@ -17,6 +17,9 @@ func sessions(rc recipe.Recipe, cfg config.Config) *pack.Sessions {
 	}
 	s := &pack.Sessions{SocketProxyImage: pack.SocketProxyImage,
 		DBName: sandbox.DBName, DBUser: sandbox.DBUser, DBPassword: sandbox.DBPassword}
+	if len(rc.Components) == 1 {
+		s.Web, s.WebPort = rc.Components[0].Name, rc.Components[0].Port
+	}
 	for _, svc := range rc.Services {
 		if svc.Kind == recipe.KindDatabase {
 			s.DBPort = svc.Port

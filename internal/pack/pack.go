@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"time"
 
 	"go.yaml.in/yaml/v3"
 
@@ -61,6 +62,11 @@ type Source struct {
 	KeyEnv []string
 	// Sessions, when set, gives each link of the deployment its own container and database (HU-REP-01).
 	Sessions *Sessions
+	// Components are the services of the application, whose own files go in their images. Empty leaves the images as
+	// they were built.
+	Components []string
+	// Now stamps the authority of the simulators; nil means the system clock.
+	Now func() time.Time
 }
 
 // Docker is what the packager needs from Docker.
@@ -82,14 +88,23 @@ func Package(ctx context.Context, src Source, out string, d Docker) (manifest.Ma
 	if err != nil {
 		return manifest.Manifest{}, fmt.Errorf("pack: read compose of the run: %w", err)
 	}
+	system, closed, err := closeSystem(system, out, src.Now)
+	if err != nil {
+		return manifest.Manifest{}, err
+	}
+	if src.Sessions != nil && src.Sessions.Web != "" {
+		if system, err = withoutGateway(system); err != nil {
+			return manifest.Manifest{}, err
+		}
+	}
 	in, err := renderInput(ctx, src, system, d)
 	if err != nil {
 		return manifest.Manifest{}, err
 	}
-	if in.Files, err = copyMounts(system, src.ProjectDir, out); err != nil {
+	if in.Files, err = copyMounts(system, src.ProjectDir, out, closed); err != nil {
 		return manifest.Manifest{}, err
 	}
-	if err := addSessionHooks(ctx, &in, out, d); err != nil {
+	if err := addToImages(ctx, src, &in, out, d); err != nil {
 		return manifest.Manifest{}, err
 	}
 	if err := writeSystem(in, out); err != nil {
@@ -131,7 +146,7 @@ func writeSystem(in RenderInput, out string) error {
 
 // renderInput pins every image of the run and of the replica by ID and finds where the replica proxies to.
 func renderInput(ctx context.Context, src Source, system []byte, d Docker) (RenderInput, error) {
-	web, port, err := Entry(system)
+	web, port, err := entry(src, system)
 	if err != nil {
 		return RenderInput{}, err
 	}
@@ -169,6 +184,14 @@ func renderInput(ctx context.Context, src Source, system []byte, d Docker) (Rend
 	return in, nil
 }
 
+// entry is what the replica talks to: the entry point of the system or, with sessions, their application.
+func entry(src Source, system []byte) (string, int, error) {
+	if s := src.Sessions; s != nil && s.Web != "" {
+		return s.Web, s.WebPort, nil
+	}
+	return Entry(system)
+}
+
 func serviceImages(system []byte) (map[string]string, error) {
 	var doc struct {
 		Services map[string]struct {
@@ -188,8 +211,9 @@ func serviceImages(system []byte) (map[string]string, error) {
 	return out, nil
 }
 
-// copyMounts copies the relative bind-mount sources of the run, such as the Caddyfile of the gateway, to files/.
-func copyMounts(system []byte, projectDir, out string) (map[string]string, error) {
+// copyMounts copies the relative bind-mount sources of the run, such as the Caddyfile of the gateway, to files/, but
+// for the ones that are ready in the package.
+func copyMounts(system []byte, projectDir, out string, ready map[string]string) (map[string]string, error) {
 	var doc struct {
 		Services map[string]struct {
 			Volumes []any `yaml:"volumes"`
@@ -199,6 +223,7 @@ func copyMounts(system []byte, projectDir, out string) (map[string]string, error
 		return nil, fmt.Errorf("%w: %w", ErrCompose, err)
 	}
 	files := map[string]string{}
+	maps.Copy(files, ready)
 	for _, svc := range doc.Services {
 		for _, v := range svc.Volumes {
 			src, _, found := strings.Cut(fmt.Sprint(v), ":")
@@ -234,7 +259,7 @@ func copyContent(src Source, out string) error {
 func writeData(ctx context.Context, src Source, out string, d Docker) error {
 	dir := filepath.Join(out, DataDir)
 	if src.Database == nil {
-		note := "The system has no database service: the replica starts with the data the images already hold.\n"
+		note := "The system has no database service: the replica starts with the data that the images hold.\n"
 		return writeFile(filepath.Join(dir, NoDataFile), []byte(note))
 	}
 	dump, err := d.Dump(ctx, src.ComposeProject, src.ComposeFile, src.ProjectDir, *src.Database)

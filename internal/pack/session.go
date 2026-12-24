@@ -38,6 +38,10 @@ const (
 type Sessions struct {
 	// SocketProxyImage is a local image of wollomatic/socket-proxy.
 	SocketProxyImage string
+	// Web and WebPort are the component of the application, which each session runs, and its port. Empty takes the
+	// service that publishes the port of the system: right only when no gateway stands in front.
+	Web     string
+	WebPort int
 	// Roles are the roles with their test user; DefaultRole is the one a session starts with.
 	Roles       []replica.RoleLogin
 	DefaultRole string
@@ -153,7 +157,7 @@ func SessionSpec(in RenderInput) ([]byte, error) {
 		return nil, fmt.Errorf("%w: no sessions for %s", ErrCompose, in.Web)
 	}
 	s := in.Sessions
-	spec := replica.SessionSpec{Image: in.Images[in.Web],
+	spec := replica.SessionSpec{Image: in.Images[in.Web], DNS: web.DNS,
 		Env:        sessionEnvironment(environment(web.Environment), in.HooksInImage),
 		Entrypoint: words(web.Entrypoint), Cmd: words(web.Command), WorkingDir: web.WorkingDir, User: web.User,
 		Port: in.WebPort, Roles: s.Roles, DefaultRole: s.DefaultRole, LoginPath: s.LoginPath}
@@ -171,28 +175,31 @@ func environment(v any) map[string]string {
 	case map[string]any:
 		for k, val := range env {
 			if val != nil {
-				out[k] = fmt.Sprint(val)
+				out[k] = unescape(fmt.Sprint(val))
 			}
 		}
 	case []any:
 		for _, item := range env {
 			if k, val, ok := strings.Cut(fmt.Sprint(item), "="); ok {
-				out[k] = val
+				out[k] = unescape(val)
 			}
 		}
 	}
 	return out
 }
 
+// unescape undoes the $$ with which a compose file writes a plain $.
+func unescape(s string) string { return strings.ReplaceAll(s, "$$", "$") }
+
 // words reads an entrypoint or a command of compose, as a list or as a shell string.
 func words(v any) []string {
 	switch w := v.(type) {
 	case string:
-		return []string{"/bin/sh", "-c", w}
+		return []string{"/bin/sh", "-c", unescape(w)}
 	case []any:
 		out := make([]string, 0, len(w))
 		for _, item := range w {
-			out = append(out, fmt.Sprint(item))
+			out = append(out, unescape(fmt.Sprint(item)))
 		}
 		return out
 	}

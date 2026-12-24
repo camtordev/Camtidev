@@ -198,7 +198,11 @@ func (x ExecDocker) AddFiles(ctx context.Context, ref string, files []ImageFile)
 		if err := share(filepath.Join(dir, name), sharedFileMode); err != nil {
 			return "", err
 		}
-		dockerfile += "COPY " + name + " " + f.Path + "\n"
+		instruction := "COPY "
+		if f.Archive {
+			instruction = "ADD " // which extracts it
+		}
+		dockerfile += instruction + name + " " + f.Path + "\n"
 	}
 	if err := writeFile(filepath.Join(dir, "Dockerfile"), []byte(dockerfile)); err != nil {
 		return "", err

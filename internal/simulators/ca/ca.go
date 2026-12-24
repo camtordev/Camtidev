@@ -46,6 +46,11 @@ type Authority struct {
 
 // Generate creates a new authority and saves it in dir with permissions 0600 (the directory is created 0700).
 func Generate(dir string, now func() time.Time) (*Authority, error) {
+	return GenerateFor(dir, caValidity, now)
+}
+
+// GenerateFor is Generate for an authority that lasts validity.
+func GenerateFor(dir string, validity time.Duration, now func() time.Time) (*Authority, error) {
 	if now == nil {
 		now = time.Now
 	}
@@ -55,7 +60,7 @@ func Generate(dir string, now func() time.Time) (*Authority, error) {
 	}
 	tmpl := &x509.Certificate{
 		SerialNumber: serial(), Subject: pkix.Name{CommonName: "Bunji sandbox CA", Organization: []string{"Bunji"}},
-		NotBefore: now().Add(-clockSkew), NotAfter: now().Add(caValidity),
+		NotBefore: now().Add(-clockSkew), NotAfter: now().Add(validity),
 		KeyUsage: x509.KeyUsageCertSign | x509.KeyUsageCRLSign, BasicConstraintsValid: true, IsCA: true,
 		MaxPathLenZero: true,
 	}

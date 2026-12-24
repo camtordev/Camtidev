@@ -87,3 +87,17 @@ Las pruebas I usan Docker real con imágenes ya fijadas en el repo (Postgres 17,
   las sesiones tomarían como plantilla en lugar de la aplicación.
 - Pruebas: `hooks_test.go` (U) y `session_hooks_integration_test.go` (I: Node con MySQL y Python con PostgreSQL, con y
   sin sesiones).
+
+## Paquetes de ejecuciones reales (HU-EMP-01, 2026-12-24)
+
+**Problema:** ninguna ejecución normal de `bunji generate` se podía empaquetar. El sandbox cerrado monta los simuladores con rutas absolutas de la
+máquina del dev, y el empaquetador las rechaza. Las pruebas no lo vieron porque usaban un compose sin simuladores.
+
+- **Simuladores (`closed.go`):** viajan con una autoridad propia, creada al empaquetar y válida 10 años. La clave de la ejecución no sale de la máquina.
+  La red cerrada pasa de `10.77.` a `10.78.`, para poder desplegar con el sandbox encendido.
+- **Sesiones:** cada enlace ejecuta la aplicación y no el gateway, con los simuladores como DNS. El guardián de Docker exige exactamente ese DNS.
+- **Datos en archivos (`state.go`):** lo que la aplicación escribió en su carpeta (SQLite, imágenes de los seeders) se añade a la imagen de cada
+  componente, con su dueño. Antes una aplicación con SQLite llegaba sin tablas. No se copian registros, temporales, sesiones ni archivos `.pid`.
+- **Valores con `$`:** el contenedor de una sesión los recibía duplicados.
+- **Prueba con Docker:** `TestEMP01_1_ClosedRunWithDocker`, con y sin sesiones: datos de SQLite, simulador por HTTPS y aislamiento entre visitantes.
+- **Límite:** empaquetar exige ahora la ejecución encendida (`--keep-running`) también sin servicio de base de datos.

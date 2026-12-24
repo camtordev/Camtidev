@@ -51,6 +51,7 @@ type HostConfig struct {
 	PidsLimit      *int64   `json:"PidsLimit,omitempty"`
 	Runtime        string   `json:"Runtime,omitempty"`
 	ReadonlyRootfs bool     `json:"ReadonlyRootfs,omitempty"`
+	DNS            []string `json:"Dns,omitempty"`
 }
 
 // Mount is a mount of a container.

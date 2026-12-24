@@ -147,7 +147,7 @@ func (p WorkspacePackager) source(ctx context.Context, ws pipeline.Workspace, re
 		ProjectDir: projectDir(sys.Compose.ProjectDir, sys.Compose.Files[0]),
 		Database:   database(rc), PublishedDir: published, RecipeFile: ws.ArtifactPath(execution.RecipeArtifact()),
 		ReplicaImage: req.ReplicaImage, Deploy: defaultDeploy(req.Lang, cfg.LLM), KeyEnv: keyEnv(cfg.LLM),
-		Sessions: sessions(rc, cfg),
+		Sessions: sessions(rc, cfg), Components: components(rc),
 	}, undecided, nil
 }
 
@@ -193,6 +193,14 @@ func publishAgain(ctx context.Context, ws pipeline.Workspace, root, lang string)
 		return "", 0, err
 	}
 	return dir, len(review.Undecided(items)), nil
+}
+
+func components(rc recipe.Recipe) []string {
+	out := make([]string, 0, len(rc.Components))
+	for _, c := range rc.Components {
+		out = append(out, c.Name)
+	}
+	return out
 }
 
 func database(rc recipe.Recipe) *pack.Database {

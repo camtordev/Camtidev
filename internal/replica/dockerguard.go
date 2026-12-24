@@ -37,6 +37,8 @@ type GuardConfig struct {
 	// Network, when set, is the only network a session container may join: the internal network of the
 	// system, with no way out.
 	Network string
+	// DNS are the resolvers a session container must use, exactly: the simulators of the deployment, or none.
+	DNS []string
 }
 
 // guardRoutes are the calls the replica needs, by method; anything else is refused (CA-REP-11.1).
@@ -126,6 +128,9 @@ func (g *dockerGuard) checkCreate(name string, body []byte) ([]byte, error) {
 	}
 	if g.cfg.Runtime != "" && spec.HostConfig.Runtime != g.cfg.Runtime {
 		return nil, fmt.Errorf("runtime must be %s", g.cfg.Runtime)
+	}
+	if !slices.Equal(spec.HostConfig.DNS, g.cfg.DNS) {
+		return nil, fmt.Errorf("the resolvers are not the ones of the package")
 	}
 	if err := g.checkNetwork(spec); err != nil {
 		return nil, err

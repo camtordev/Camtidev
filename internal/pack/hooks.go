@@ -4,11 +4,13 @@ import (
 	"context"
 	"fmt"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"go.yaml.in/yaml/v3"
 
 	"github.com/camtordev/bunji/internal/execution/sandbox"
+	"github.com/camtordev/bunji/internal/simulators/ca"
 )
 
 // mongoNote warns, in the manifest, about a deployment with sessions whose application uses MongoDB.
@@ -16,10 +18,12 @@ const mongoNote = "Warning: sessions do not clone the data of MongoDB. All the l
 	"the deployment, which starts empty, and an application with the address of MongoDB written in its code cannot " +
 	"reach it."
 
-// ImageFile is a file to add to an image: Source on this machine, Path inside the image.
+// ImageFile is a file to add to an image: Source on this machine, Path inside the image. An Archive is a tar whose
+// content goes under Path with its owners.
 type ImageFile struct {
-	Source string
-	Path   string
+	Source  string
+	Path    string
+	Archive bool
 }
 
 // HookImager is a Docker that adds files to an image. A deployment with sessions needs it when the application loads
@@ -31,12 +35,14 @@ type HookImager interface {
 
 // webService is what a session container takes from the web service of the system.
 type webService struct {
-	Image       string `yaml:"image"`
-	Environment any    `yaml:"environment"`
-	Entrypoint  any    `yaml:"entrypoint"`
-	Command     any    `yaml:"command"`
-	WorkingDir  string `yaml:"working_dir"`
-	User        string `yaml:"user"`
+	Image       string   `yaml:"image"`
+	Environment any      `yaml:"environment"`
+	Entrypoint  any      `yaml:"entrypoint"`
+	Command     any      `yaml:"command"`
+	WorkingDir  string   `yaml:"working_dir"`
+	User        string   `yaml:"user"`
+	Volumes     []any    `yaml:"volumes"`
+	DNS         []string `yaml:"dns"`
 }
 
 func readWebService(system []byte, name string) (webService, error) {
@@ -53,42 +59,46 @@ func readWebService(system []byte, name string) (webService, error) {
 	return web, nil
 }
 
-// addSessionHooks replaces the image of the web service by one that has the SQL hooks its environment loads, taken
-// from the copies in the package at out (HU-REP-02). Without sessions, or without hooks, nothing changes.
-func addSessionHooks(ctx context.Context, in *RenderInput, out string, d Docker) error {
+// sessionMounts are the files that the image of the web service must have because its session containers mount nothing:
+// the SQL hooks its environment loads and the files with which it trusts the simulators, taken from the copies in the
+// package at out (HU-REP-02). There are none without sessions.
+func sessionMounts(in *RenderInput, out string) ([]ImageFile, error) {
 	if in.Sessions == nil {
-		return nil
+		return nil, nil
 	}
 	web, err := readWebService(in.System, in.Web)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	env := environment(web.Environment)
 	in.SharedMongo = usesMongo(env)
-	mounts := sandbox.SQLHookVolumes(env)
-	if len(mounts) == 0 {
-		return nil
-	}
-	files := make([]ImageFile, 0, len(mounts))
-	for _, mount := range mounts {
+	hooks := sandbox.SQLHookVolumes(env)
+	in.HooksInImage = len(hooks) > 0
+	var files []ImageFile
+	for _, mount := range slices.Concat(hooks, trustMounts(web.Volumes)) {
 		src, rest, _ := strings.Cut(mount, ":")
 		copied, ok := in.Files[src]
 		if !ok {
-			return fmt.Errorf("%w: service %s loads %s without mounting it", ErrCompose, in.Web, src)
+			return nil, fmt.Errorf("%w: service %s loads %s without mounting it", ErrCompose, in.Web, src)
 		}
 		files = append(files, ImageFile{Source: filepath.Join(out, filepath.FromSlash(copied)),
 			Path: strings.TrimSuffix(rest, ":ro")})
 	}
-	imager, ok := d.(HookImager)
-	if !ok {
-		return fmt.Errorf("pack: this Docker cannot add the database hooks to the image of %s", in.Web)
+	return files, nil
+}
+
+// trustMounts are the mounts with which a service trusts the authority of the simulators.
+func trustMounts(volumes []any) []string {
+	var out []string
+	for _, v := range volumes {
+		mount := fmt.Sprint(v)
+		_, target, _ := strings.Cut(mount, ":")
+		switch strings.TrimSuffix(target, ":ro") {
+		case ca.ContainerCAPath, ca.PHPIniPath:
+			out = append(out, mount)
+		}
 	}
-	id, err := imager.AddFiles(ctx, web.Image, files)
-	if err != nil {
-		return fmt.Errorf("pack: image of the sessions: %w", err)
-	}
-	in.Images[in.Web], in.HooksInImage = id, true
-	return nil
+	return out
 }
 
 // sessionEnvironment is the environment of the session containers, which mount nothing: only the hooks that their
