@@ -2,23 +2,33 @@ package analysis
 
 import (
 	"context"
+	"strings"
 
 	"github.com/camtordev/bunji/internal/analysis/ginguard"
+	"github.com/camtordev/bunji/internal/analysis/springcode"
 	"github.com/camtordev/bunji/internal/model"
 )
 
 // Frameworks whose code is read as a whole.
-const frameworkGin = "gin"
+const (
+	frameworkGin    = "gin"
+	frameworkSpring = "spring"
+)
 
-// codeFacts returns what no single file says, so that the declarative adapters cannot: which middleware reaches each
-// route of a Gin application.
-func codeFacts(ctx context.Context, dir string, stack StackReport) ([]Fact, error) {
+// codeFacts returns what no single file says, so that the declarative adapters cannot: which checks each route of a Gin
+// or Spring application passes. known are the facts found so far, whose
+// routes already have their full path.
+func codeFacts(ctx context.Context, dir string, stack StackReport, known []Fact) ([]Fact, error) {
 	var claims []model.Claim
 	for _, c := range stack.Components {
-		if c.Framework != frameworkGin {
-			continue
+		var found []model.Claim
+		var err error
+		switch c.Framework {
+		case frameworkGin:
+			found, err = ginguard.Scan(ctx, dir, c.Path)
+		case frameworkSpring:
+			found, err = springcode.Scan(ctx, dir, c.Path, routesUnder(c.Path, known))
 		}
-		found, err := ginguard.Scan(ctx, dir, c.Path)
 		if err != nil {
 			return nil, err
 		}
@@ -30,4 +40,19 @@ func codeFacts(ctx context.Context, dir string, stack StackReport) ([]Fact, erro
 			Evidence: c.Evidence})
 	}
 	return facts, nil
+}
+
+// routesUnder returns the routes that the facts declare in the files of a component.
+func routesUnder(component string, facts []Fact) []springcode.Route {
+	var out []springcode.Route
+	for _, f := range facts {
+		method, uri, ok := strings.Cut(strings.TrimPrefix(f.Subject, RoutePrefix), " ")
+		file, line, found := codeRef(f.Evidence)
+		if f.Predicate != "route" || !ok || !found ||
+			component != "." && !strings.HasPrefix(file, component+"/") {
+			continue
+		}
+		out = append(out, springcode.Route{Method: method, URI: uri, File: file, Line: line})
+	}
+	return out
 }

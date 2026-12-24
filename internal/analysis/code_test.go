@@ -8,8 +8,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/camtordev/bunji/adapters"
 	"github.com/camtordev/bunji/internal/analysis"
+	"github.com/camtordev/bunji/internal/analysis/adapter"
 	"github.com/camtordev/bunji/internal/analysis/stack"
+	"github.com/camtordev/bunji/internal/analysis/treesitter"
 	"github.com/camtordev/bunji/internal/ingest"
 	"github.com/camtordev/bunji/internal/ingest/ingesttest"
 	"github.com/camtordev/bunji/internal/pipeline"
@@ -58,4 +61,30 @@ func TestANA02_2_GinGuardsAreFacts(t *testing.T) {
 			"func main() {\n\tr := gin.Default()\n\tr.GET(\"/open\", nil)\n\tr.GET(\"/me\", auth, nil)\n}\n",
 	})
 	assert.Equal(t, map[string][]string{"route:GET /me route.middleware": {"main.auth"}}, got)
+}
+
+// HU-ANA-04, CA-ANA-04.1: the filter chain of Spring Security protects the routes by their full path, with the one of
+// the class.
+func TestANA04_1_SpringGuardsAndChecksAreFacts(t *testing.T) {
+	list, problems := adapter.Load(adapters.Files())
+	require.Empty(t, problems)
+	extractor, problems := treesitter.New(list, nil)
+	require.Empty(t, problems)
+	const src = "server/src/main/java/"
+	got := stageFacts(t, map[string]string{
+		"server/pom.xml": "<project><artifactId>spring-boot-starter-web</artifactId></project>",
+		src + "Security.java": "class Security {\n  void configure(HttpSecurity http) {\n    http.authorizeRequests()" +
+			".antMatchers(\"/join/**\").permitAll().anyRequest().authenticated();\n  }\n}\n",
+		src + "Join.java": "@RequestMapping(\"/join\")\nclass Join {\n  @PostMapping(\"/now\")\n" +
+			"  String now(@Valid Person person) { return service.add(person); }\n}\n",
+		src + "Pets.java":   "@RequestMapping(\"/pets\")\nclass Pets {\n  @GetMapping(\"/all\")\n  String all() {}\n}\n",
+		src + "Person.java": "class Person {\n  @NotBlank\n  private String email;\n}\n",
+		src + "Service.java": "class Service {\n  String add(Person p) {\n    if (repo.existsByEmail(p.getEmail()))" +
+			" throw new Taken();\n    return \"\";\n  }\n}\n",
+	}, extractor)
+
+	assert.Equal(t, []string{"Pets@all"}, got["route:GET /pets/all route"])
+	assert.Equal(t, []string{"authenticated"}, got["route:GET /pets/all route.middleware"])
+	assert.Equal(t, []string{"Join@now"}, got["route:POST /join/now route"])
+	assert.NotContains(t, got, "route:POST /join/now route.middleware")
 }
