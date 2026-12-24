@@ -376,3 +376,6 @@ porque ahí un contenedor que termina es un fallo que la cascada debe ver.
 - **Límites:** las sesiones de la réplica no montan estos archivos (igual que el de MongoDB), así que ahí la dirección del código sigue siendo
   la del autor. Tampoco se cambian el SQL que nombra otra base (`USE x`, `CREATE DATABASE`), un driver empaquetado en un bundle, `import` de
   postgres.js con Node anterior a 22.15, `mysql.connector.aio`, pg8000, el conector de MariaDB, `python -I` ni un `PYTHONPATH` puesto dentro de la orden.
+
+**Dos ejecuciones a la vez (HU-EJE-09, 2026-12-24):** al empezar, `bunji generate` borraba los sandbox de cualquier otra en marcha. Cada proceso
+anota ahora los suyos (`sandbox.Leases`) y la limpieza respeta los de un proceso vivo.

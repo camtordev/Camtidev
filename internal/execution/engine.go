@@ -137,6 +137,7 @@ func (e *Engine) Stop(ctx context.Context, sys *System) error {
 	if err := sys.compose(e.deps.Commander).Down(ctx); err != nil {
 		return fmt.Errorf("execution: stop: %w", err)
 	}
+	sandbox.Leases{}.Release(sys.Project)
 	return nil
 }
 
@@ -171,7 +172,8 @@ func writeJSON(path string, v any) error {
 }
 
 // Sweep removes what earlier runs left behind: containers, networks and volumes labeled bunji.run whose run is not
-// running in this engine (CA-EJE-09.3). The CLI calls it at start. It returns the run IDs it cleaned.
+// running in this engine nor in another process that is alive (CA-EJE-09.3). The CLI calls it at start. It returns the
+// run IDs it cleaned.
 func (e *Engine) Sweep(ctx context.Context) ([]string, error) {
 	e.mu.Lock()
 	live := map[string]bool{}
@@ -179,7 +181,9 @@ func (e *Engine) Sweep(ctx context.Context) ([]string, error) {
 		live[sys.Project] = true
 	}
 	e.mu.Unlock()
-	cleaned, err := sandbox.Sweep(ctx, e.deps.Commander, func(id string) bool { return live[id] })
+	cleaned, err := sandbox.Sweep(ctx, e.deps.Commander, func(id string) bool {
+		return live[id] || sandbox.Leases{}.HeldByOther(id)
+	})
 	if err != nil {
 		return cleaned, fmt.Errorf("execution: %w", err)
 	}

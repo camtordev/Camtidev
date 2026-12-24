@@ -161,6 +161,9 @@ func (s *Sandbox) Up(ctx context.Context, t Target, rc recipe.Recipe) (*Running,
 		return nil, err
 	}
 	run.Compose = compose
+	if err := (Leases{}).Hold(t.Project); err != nil {
+		s.log.WarnContext(ctx, "another run may take this sandbox for a leftover", "error", err)
+	}
 	timeout := time.Duration(rc.Health.TimeoutSeconds) * time.Second
 	web := rc.WebName()
 	if err := compose.Up(ctx, rc.Health.TimeoutSeconds); err != nil {
@@ -202,6 +205,7 @@ func (s *Sandbox) Down(ctx context.Context, t Target, rc recipe.Recipe) error {
 	if _, statErr := os.Stat(c.Files[len(c.Files)-1]); statErr != nil {
 		return nil // never rendered, nothing started
 	}
+	defer Leases{}.Release(t.Project)
 	return c.Down(ctx)
 }
 
