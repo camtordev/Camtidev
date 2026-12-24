@@ -158,10 +158,15 @@ func (b *builder) screenFacts(id string, acc *screenAcc, factIDs []string) {
 			continue
 		}
 		acc.origins = addUnique(acc.origins, string(f.Origin))
-		if f.Predicate == "route.middleware" {
-			for _, g := range strings.Split(f.Value, ",") {
-				b.guard(id, strings.TrimSpace(g))
-			}
+		var guards []string
+		switch f.Predicate {
+		case "route.middleware":
+			guards = strings.Split(f.Value, ",")
+		case "route.middlewares":
+			guards = accessGuards(f.Value)
+		}
+		for _, g := range guards {
+			b.guard(id, strings.TrimSpace(g))
 		}
 		for _, eid := range f.Evidence {
 			if ref, ok := b.codeRef(eid); ok {

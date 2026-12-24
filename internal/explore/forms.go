@@ -61,7 +61,7 @@ func (r *run) collectForms(role string, it item, state string, page Page) {
 func formFields(elements []Element, sel string) []Element {
 	var out []Element
 	for _, e := range elements {
-		if e.Form != sel || !e.isControl() || e.Field == "" {
+		if e.Form != sel || !e.isControl() || e.Field == "" || e.Hidden {
 			continue
 		}
 		if slices.Contains([]string{"checkbox", "radio", "file"}, e.Type) {

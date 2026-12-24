@@ -295,3 +295,7 @@ por nombre ni por dirección pública. Pruebas U `TestEJE09_TargetOfJoinsTheNetw
   alrededor de una etiqueta o un control con error (`.field_with_errors`) ya no se toma por el mensaje.
 - **Reglas de los atributos (HU-EXP-02):** `minlength`, `min`, `max` y `pattern` de la página son reglas del campo, como ya
   lo era `maxlength`.
+- **Selectores del navegador (HU-EXP-02):** los campos de fecha, hora, fecha y hora, y color no se registraban, porque
+  Chrome les da roles propios (`Date`, `DateTime`, `InputTime`, `ColorWell`).
+- **Controles que la página oculta (HU-EXP-02):** el área de texto detrás de un editor enriquecido, el archivo detrás de un
+  botón o una sección plegada de un formulario visible son campos de la pantalla (`hidden`). Los sondeos no los rellenan.

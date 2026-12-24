@@ -82,7 +82,8 @@ func (r *required) all() map[string]string {
 // read adds the variables of one file, when it is Python or Ruby code of the application or a Prisma schema.
 func (r *required) read(p string, d fs.DirEntry) error {
 	ext := filepath.Ext(p)
-	if !d.Type().IsRegular() || !slices.Contains([]string{".py", ".rb", ".prisma"}, ext) || strings.HasPrefix(d.Name(), "test") {
+	code := slices.Contains([]string{".py", ".rb", ".prisma"}, ext)
+	if !d.Type().IsRegular() || !code || strings.HasPrefix(d.Name(), "test") {
 		return nil
 	}
 	if info, err := d.Info(); err != nil || info.Size() > maxConfigFile {

@@ -47,3 +47,35 @@ func TestMessagesOfBootstrap3AndRails(t *testing.T) {
 	assert.Equal(t, map[string]string{"username": "Username already in use.", "hint": "", "user[name]": "",
 		"user[email]": ""}, got)
 }
+
+// CA-EXP-02 in a real browser: the pickers of the browser and the controls that a visible form keeps out of sight are
+// fields; a hidden token and the controls of a closed dialog are not.
+func TestFieldsOfPickersAndHiddenControls(t *testing.T) {
+	const body = `<form method="post"><label for="d">Since</label><input id="d" type="date" name="since">` +
+		`<input type="time" name="at"><input type="datetime-local" name="when"><input type="color" name="tint">` +
+		`<textarea name="body" style="display:none" required></textarea><div>editor</div>` +
+		`<input type="file" name="photo" style="display:none"><input type="hidden" name="csrf" value="x">` +
+		`<input name="title"><button>Save</button></form>` +
+		`<div style="display:none"><form method="post"><input name="closed"></form></div>`
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_, _ = fmt.Fprintf(w, pageTmpl, "Form", body)
+	}))
+	t.Cleanup(srv.Close)
+	l := launch(t, srv, chrome.Options{})
+	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+	defer cancel()
+	tab, err := l.Open(ctx)
+	require.NoError(t, err)
+	page, err := tab.Visit(ctx, l.BaseURL()+"/")
+	require.NoError(t, err)
+
+	hidden := map[string]bool{}
+	for _, e := range page.Elements {
+		if e.Field != "" {
+			hidden[e.Field] = e.Hidden
+		}
+	}
+	assert.Equal(t, map[string]bool{"since": false, "at": false, "when": false, "tint": false, "title": false,
+		"body": true, "photo": true}, hidden)
+}

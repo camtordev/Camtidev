@@ -80,6 +80,8 @@ type Element struct {
 	Max       string `json:"max,omitempty"`
 	MinLength int    `json:"minLength,omitempty"`
 	Pattern   string `json:"pattern,omitempty"`
+	// Hidden marks a control that the page does not render, such as the text area behind a rich text editor.
+	Hidden bool `json:"hidden,omitempty"`
 	// Box is the position in CSS pixels; nil for an element without layout.
 	Box *Box `json:"box,omitempty"`
 }

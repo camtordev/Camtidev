@@ -88,3 +88,6 @@ Los textos de la interfaz siguen `language` de `config.yml` (es/en; otro idioma 
 | `bunji generate --html` real sobre F-DEMO | imprime la ruta, `--json` la reporta; sin la opción, la página desaparece | pasa |
 
 Las páginas de las seis corridas están junto a sus cerebros en `docs/cerebros/corridas/`.
+
+**Permisos de Laravel (`internal/brain/guards.go`):** el cerebro reconoce, dentro de la lista completa de middleware de una
+ruta, los que protegen (`Authenticate`, `auth:*`, `role:*`, `can:*`). Antes ninguna pantalla de pingcrm salía protegida.

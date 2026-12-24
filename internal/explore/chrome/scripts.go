@@ -151,3 +151,14 @@ const probeScript = `((fills, submit) => {
 })(%s, %s)`
 
 func cdpBackend(id int64) cdp.BackendNodeID { return cdp.BackendNodeID(id) }
+
+// hiddenControlsScript describes the named controls of a visible form that are not rendered. The hidden inputs of the
+// application (type=hidden, such as a token) are not controls of the user.
+const hiddenControlsScript = `(() => {
+  const describe = ` + describeScript + `;
+  const shown = (n) => n.getClientRects().length > 0;
+  return Array.from(document.querySelectorAll('form input, form select, form textarea'))
+    .filter((el) => el.name && !el.disabled && !shown(el) && el.form && shown(el.form) &&
+      !['hidden', 'submit', 'button', 'reset', 'image'].includes(el.type))
+    .slice(0, 100).map((el) => describe.call(el));
+})()`

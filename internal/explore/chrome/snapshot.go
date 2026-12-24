@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"slices"
 	"strings"
 
 	"github.com/chromedp/cdproto/accessibility"
@@ -22,6 +23,8 @@ var interactiveRoles = map[string]bool{
 	"link": true, "button": true, "textbox": true, "searchbox": true, "combobox": true, "listbox": true,
 	"checkbox": true, "radio": true, "switch": true, "tab": true, "menuitem": true, "slider": true,
 	"spinbutton": true, "menuitemcheckbox": true, "menuitemradio": true,
+	// The pickers of the browser, with the names that Chrome gives them.
+	"Date": true, "DateTime": true, "InputTime": true, "ColorWell": true,
 }
 
 // namedRoles keep their name in the fingerprint: they describe the structure, not the data.
@@ -64,6 +67,9 @@ func snapshot(ctx context.Context, p *explore.Page) error {
 		if ok {
 			p.Elements = append(p.Elements, e)
 		}
+	}
+	if err := hiddenControls(ctx, p); err != nil {
+		return err
 	}
 	if p.Title, err = chromedp.Run(ctx, chromedp.Title()); err != nil {
 		return fmt.Errorf("chrome: title: %w", err)
@@ -200,15 +206,41 @@ func describe(ctx context.Context, n axNode) (explore.Element, bool, error) {
 	if err := json.Unmarshal(res.Result.Value, &d); err != nil {
 		return explore.Element{}, false, fmt.Errorf("chrome: decode element: %w", err)
 	}
-	e := explore.Element{Role: n.role, Name: n.name, Tag: d.Tag, Type: d.Type, Selector: d.Selector, Href: d.Href,
-		Field: d.Field, Form: d.Form, Label: d.Label, Required: d.Required, MaxLength: d.MaxLength,
-		Popup: d.Popup, Message: d.Message, Validation: d.Valid, Min: d.Min, Max: d.Max, MinLength: d.MinLength,
-		Pattern: d.Pattern}
+	e := d.element(n.role, n.name)
 	if bm, err := chromedp.Call(ctx, dom.GetBoxModel, dom.GetBoxModelParams{BackendNodeID: backend}); err == nil &&
 		bm.Model != nil {
 		e.Box = boxOf(bm.Model)
 	}
 	return e, true, nil
+}
+
+func (d description) element(role, name string) explore.Element {
+	return explore.Element{Role: role, Name: name, Tag: d.Tag, Type: d.Type, Selector: d.Selector, Href: d.Href,
+		Field: d.Field, Form: d.Form, Label: d.Label, Required: d.Required, MaxLength: d.MaxLength,
+		Popup: d.Popup, Message: d.Message, Validation: d.Valid, Min: d.Min, Max: d.Max, MinLength: d.MinLength,
+		Pattern: d.Pattern}
+}
+
+// hiddenControls adds the controls that a visible form keeps out of sight and out of the accessibility tree: the text
+// area behind a rich text editor, the file input behind a styled button or a collapsed section. The user fills them
+// another way, so they are fields of the screen, never filled by the probes.
+func hiddenControls(ctx context.Context, p *explore.Page) error {
+	found, err := chromedp.Run(ctx, chromedp.Evaluate[[]description](hiddenControlsScript))
+	if err != nil {
+		return fmt.Errorf("chrome: hidden controls: %w", err)
+	}
+	for _, d := range found {
+		known := slices.ContainsFunc(p.Elements, func(e explore.Element) bool {
+			return e.Field == d.Field && e.Form == d.Form
+		})
+		if d.Field == "" || known {
+			continue
+		}
+		e := d.element("textbox", d.Label)
+		e.Hidden = true
+		p.Elements = append(p.Elements, e)
+	}
+	return nil
 }
 
 // boxOf returns the border box of a box model in whole CSS pixels.
