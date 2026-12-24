@@ -22,6 +22,8 @@ type Report struct {
 	ComposeFile string
 	// Databases are the database engines found, e.g. mysql.
 	Databases []string
+	// OldMySQL is true when a component of Node uses the package mysql, which needs sandbox.WithOldClients.
+	OldMySQL bool
 	// Mail is true when .env.example configures outgoing mail.
 	Mail bool
 	// Login is true when .env.example configures a login provider; the sandbox answers it with a simulator (HU-SIM-02).
@@ -81,6 +83,8 @@ func fromStack(root string, sr analysis.StackReport) Report {
 	rep := Report{Mail: sr.Mail, Login: sr.Login, Storage: sr.Storage, ComposeFile: composeFile(sr.Containers)}
 	for _, c := range sr.Components {
 		rep.Components = append(rep.Components, component(root, c))
+		manifest := readFile(filepath.Join(root, filepath.FromSlash(c.Path)), "package.json")
+		rep.OldMySQL = rep.OldMySQL || oldMySQL.MatchString(manifest)
 	}
 	for _, db := range sr.Databases {
 		rep.Databases = append(rep.Databases, db.Engine)
@@ -92,6 +96,9 @@ func fromStack(root string, sr analysis.StackReport) Report {
 	}
 	return rep
 }
+
+// oldMySQL matches the package mysql in the dependencies of a package.json.
+var oldMySQL = regexp.MustCompile(`"mysql"\s*:\s*"`)
 
 // component translates one component: the build tool of a frontend (vite, create-react-app) is its framework
 // for the cascade, and an unknown or static framework is "".

@@ -45,6 +45,11 @@ const (
 	EngineMongo    = "mongodb"
 )
 
+// mysqlMode is the default mode of the server without ONLY_FULL_GROUP_BY, which MariaDB and the versions before 5.7 do
+// not have: the queries of many projects fail with it.
+const mysqlMode = "--sql-mode=STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO," +
+	"NO_ENGINE_SUBSTITUTION"
+
 // DatabaseService returns the database service of engine (mysql, mariadb, postgresql or pgsql).
 // SQLite needs no service.
 func DatabaseService(engine string) (recipe.Service, bool) {
@@ -55,6 +60,7 @@ func DatabaseService(engine string) (recipe.Service, bool) {
 				"MYSQL_DATABASE": DBName, "MYSQL_USER": DBUser, "MYSQL_PASSWORD": DBPassword,
 				"MYSQL_ROOT_PASSWORD": DBPassword,
 			},
+			Command:     []string{mysqlMode},
 			Healthcheck: []string{"CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u" + DBUser, "-p" + DBPassword},
 		}, true
 	case "postgresql", "pgsql", "postgres":
@@ -66,6 +72,16 @@ func DatabaseService(engine string) (recipe.Service, bool) {
 	default:
 		return recipe.Service{}, false
 	}
+}
+
+// WithOldClients makes a MySQL service accept the clients that only know the password method before MySQL 8, as the
+// package mysql of Node, which has no newer version. The other clients know it too.
+func WithOldClients(db recipe.Service) recipe.Service {
+	if db.Engine == EngineMySQL {
+		db.Command = append(slices.Clone(db.Command), "--mysql-native-password=ON",
+			"--authentication-policy=*:mysql_native_password")
+	}
+	return db
 }
 
 // MongoService is the MongoDB of an application that uses it (Mongoose, the MongoDB drivers): without it four of

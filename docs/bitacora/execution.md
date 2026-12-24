@@ -357,3 +357,22 @@ porque ahí un contenedor que termina es un fallo que la cascada debe ver.
   django-locallibrary-tutorial. flasky construye y pregunta por `SERVER_NAME`; Blog_mini es de Python 2.
 - **Queda fuera:** proyectos con `poetry.lock`, `uv.lock` o `pdm.lock` no tienen reintento por época; tampoco una fábrica de Flask que
   exige argumentos.
+
+## Base SQL escrita en el código (2026-12-24)
+
+- **Python y Node (HU-DAT-01, CA-DAT-01.3):** si la receta tiene MySQL o PostgreSQL, los componentes de esos lenguajes y sus procesos de fondo
+  cargan un archivo de solo lectura que manda toda conexión a la base del sandbox, aunque la dirección esté en el código. Cambia host,
+  puerto, usuario, contraseña, base, socket y TLS; el resto de opciones queda. Python: `sql_redirect.py`, montado como `sitecustomize` en
+  `PYTHONPATH` (ejecuta también el del proyecto). Node: `sql-redirect.cjs` con `NODE_OPTIONS`, junto al de MongoDB.
+- **Probado contra MySQL 8.4 y PostgreSQL 17:** mysqlclient, PyMySQL, mysql-connector-python, aiomysql, psycopg2, psycopg 3 y asyncpg (Python 3.9 y
+  3.13, versiones antiguas y actuales); mysql, mysql2, pg y postgres (Node 18 y 22;
+  las versiones antiguas de los tres últimos, también con Node 14 o 12).
+- **MySQL del sandbox:** arranca sin `ONLY_FULL_GROUP_BY`, que hacía fallar la portada de job-web-demo. Con el paquete `mysql` de Node usa
+  `mysql_native_password`, el único método que ese paquete conoce.
+- **Detección (HU-ANA-01):** si ningún otro archivo dice la base de un proyecto de Python, la da su código (`ENGINE` de Django, una URL o el
+  `import` de un driver). No cuentan los comentarios ni las pruebas. Si algún ajuste de Django usa SQLite, solo cuentan los que carga `manage.py`.
+- **Tablas de Flask (HU-DAT-01):** con Flask-SQLAlchemy y sin `migrations/`, si la base está vacía (servicio o archivo SQLite) se llama a
+  `create_all()` antes de los comandos de datos. Un fallo es una advertencia.
+- **Límites:** las sesiones de la réplica no montan estos archivos (igual que el de MongoDB), así que ahí la dirección del código sigue siendo
+  la del autor. Tampoco se cambian el SQL que nombra otra base (`USE x`, `CREATE DATABASE`), un driver empaquetado en un bundle, `import` de
+  postgres.js con Node anterior a 22.15, `mysql.connector.aio`, pg8000, el conector de MariaDB, `python -I` ni un `PYTHONPATH` puesto dentro de la orden.

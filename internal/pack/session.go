@@ -165,7 +165,7 @@ func SessionSpec(in RenderInput) ([]byte, error) {
 		return nil, fmt.Errorf("%w: web service %s", ErrCompose, in.Web)
 	}
 	s := in.Sessions
-	spec := replica.SessionSpec{Image: in.Images[in.Web], Env: sandbox.WithoutMongoHook(environment(web.Environment)),
+	spec := replica.SessionSpec{Image: in.Images[in.Web], Env: sandbox.WithoutHooks(environment(web.Environment)),
 		Entrypoint: words(web.Entrypoint), Cmd: words(web.Command), WorkingDir: web.WorkingDir, User: web.User,
 		Port: in.WebPort, Roles: s.Roles, DefaultRole: s.DefaultRole, LoginPath: s.LoginPath}
 	if in.Database != "" {

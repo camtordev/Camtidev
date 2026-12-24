@@ -108,7 +108,7 @@ func RenderIsolated(project, runID string, rc recipe.Recipe, env map[string]map[
 		if len(deps) > 0 {
 			svc.DependsOn = deps
 		}
-		svc.Volumes = mongoVolumes(env[c.Name])
+		svc.Volumes = hookVolumes(env[c.Name])
 		if c.Command != "" {
 			svc.run(c.Command)
 		}
@@ -278,7 +278,7 @@ func addProcesses(services map[string]composeService, rc recipe.Recipe, env map[
 			continue
 		}
 		svc := composeService{Image: c.Image, Environment: escape(env[c.Name]), Labels: labels,
-			Restart: "unless-stopped", Volumes: mongoVolumes(env[c.Name])}
+			Restart: "unless-stopped", Volumes: hookVolumes(env[c.Name])}
 		svc.run(p.Command)
 		if len(deps) > 0 {
 			svc.DependsOn = deps

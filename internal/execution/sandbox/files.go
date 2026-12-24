@@ -1,6 +1,7 @@
 package sandbox
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -84,7 +85,7 @@ func (s *Sandbox) renderGenerated(t Target, rc recipe.Recipe, envs map[string]En
 		envs[c.Name] = env
 		vars[c.Name] = env.Vars
 	}
-	if err := redirectMongo(rc, t.WorkDir, vars); err != nil {
+	if err := errors.Join(redirectMongo(rc, t.WorkDir, vars), redirectSQL(rc, t.WorkDir, vars)); err != nil {
 		return nil, err
 	}
 	if rc.Gateway != nil {

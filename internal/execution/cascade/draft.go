@@ -64,6 +64,11 @@ func draftRailpack(rep Report, project string) (recipe.Recipe, error) {
 		})
 	}
 	rc.Services = append(rc.Services, databases(rep.Databases)...)
+	for i := range rc.Services {
+		if rep.OldMySQL {
+			rc.Services[i] = sandbox.WithOldClients(rc.Services[i])
+		}
+	}
 	if rep.Mail {
 		rc.Services = append(rc.Services, sandbox.MailCatcher())
 	}
