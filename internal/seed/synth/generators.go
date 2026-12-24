@@ -2,6 +2,7 @@ package synth
 
 import (
 	"fmt"
+	"math"
 	"regexp"
 	"strings"
 	"time"
@@ -119,7 +120,7 @@ func (g *gen) value(name string, c Column) any {
 	if len(c.Enum) > 0 {
 		return c.Enum[g.f.IntN(len(c.Enum))]
 	}
-	v := g.byName(name, c)
+	v := under(g.byName(name, c), c.Under)
 	if s, ok := v.(string); ok && c.Len > 0 {
 		return shorten(s, c.Len)
 	}
@@ -128,6 +129,22 @@ func (g *gen) value(name string, c Column) any {
 	}
 	if i, ok := v.(int); ok && c.Min != nil && float64(i) < *c.Min {
 		return int(*c.Min) + i
+	}
+	return v
+}
+
+// under brings a number below limit, with room for the database to round it.
+func under(v any, limit float64) any {
+	const room = 0.9
+	switch x := v.(type) {
+	case float64:
+		if limit > 0 && x >= limit*room {
+			return math.Floor(math.Mod(x, limit*room)*100) / 100
+		}
+	case int:
+		if limit > 0 && float64(x) >= limit {
+			return x % max(int(limit), 1)
+		}
 	}
 	return v
 }

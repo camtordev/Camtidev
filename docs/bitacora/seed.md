@@ -261,3 +261,7 @@ Límites: una base con alguna tabla ya no se toca, aunque le falten otras. No se
 archivos de una misma tabla. Varias bases de un proyecto acaban en una sola. Un archivo que no es UTF-8 se lee como Latin-1 (GBK
 sale mal). No se detecta una aplicación que guardó el fallo pero responde 200. El reinicio se probó a mano, no con un proyecto
 que lo necesitara.
+
+**Datos que caben (HU-DAT-03, 2026-12-24):** al repetir el sondeo, un solo valor rechazado por la base detenía toda la corrida. Los decimales respetan las cifras
+de su columna, los valores forzados a ser distintos respetan su longitud, y las claves únicas se comparan sin mayúsculas ni acentos, como hace MySQL. Si
+la base rechaza una tabla por una regla que no se ve en su esquema, queda vacía con un aviso y las demás se llenan.

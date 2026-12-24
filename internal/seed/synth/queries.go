@@ -25,7 +25,8 @@ func queriesFor(engine, db string) (queries, error) {
 func mysqlQueries(db string) queries {
 	return queries{
 		columns: "SELECT table_name, column_name, data_type, is_nullable, IF(column_key='PRI','PRI',''), " +
-			"IF(extra LIKE '%auto_increment%','auto',''), IFNULL(character_maximum_length,0) " +
+			"IF(extra LIKE '%auto_increment%','auto',''), IFNULL(character_maximum_length,0), " +
+			"IF(data_type='decimal', numeric_precision-numeric_scale, '') " +
 			"FROM information_schema.columns WHERE table_schema='" + db + "' ORDER BY table_name, ordinal_position",
 		fks: "SELECT table_name, column_name, referenced_table_name, referenced_column_name " +
 			"FROM information_schema.key_column_usage WHERE table_schema='" + db + "' " +
@@ -45,7 +46,9 @@ func postgresQueries() queries {
 		columns: "SELECT c.table_name, c.column_name, c.data_type, c.is_nullable, " +
 			"CASE WHEN pk.column_name IS NULL THEN '' ELSE 'PRI' END, " +
 			"CASE WHEN c.column_default LIKE 'nextval%' OR c.is_identity='YES' THEN 'auto' ELSE '' END, " +
-			"COALESCE(c.character_maximum_length,0) FROM information_schema.columns c LEFT JOIN (" +
+			"COALESCE(c.character_maximum_length,0), CASE WHEN c.data_type='numeric' " +
+			"THEN COALESCE((c.numeric_precision-c.numeric_scale)::text, '') ELSE '' END " +
+			"FROM information_schema.columns c LEFT JOIN (" +
 			"SELECT k.table_name, k.column_name FROM information_schema.table_constraints t " +
 			"JOIN information_schema.key_column_usage k ON k.constraint_name=t.constraint_name " +
 			"AND k.table_schema=t.table_schema WHERE t.constraint_type='PRIMARY KEY' AND t.table_schema='public') pk " +

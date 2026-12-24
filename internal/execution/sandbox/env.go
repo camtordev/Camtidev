@@ -73,6 +73,7 @@ func GenerateEnv(in EnvInput, random io.Reader) (Env, error) {
 		mailVars(vars, in.Language)
 	}
 	simulatedVars(vars, in.Recipe)
+	allowLocalHost(vars)
 	// Laravel writes its errors to a file of the container; in the log of the container they explain a failure.
 	setIfPresent(vars, "stderr", "LOG_CHANNEL")
 	if in.Language == "php" && has(vars, "APP_KEY") {
@@ -111,6 +112,27 @@ func (e *Env) finish(required []Var, unset map[string]bool, fresh map[string]str
 		}
 		if made, ok := fresh[k]; ok && v == made {
 			e.Generated = append(e.Generated, k)
+		}
+	}
+}
+
+// allowLocalHost lets the sandbox in where the example only has the domains of the author: the application is opened at
+// 127.0.0.1 (D-18), and Django answers 400 to any host outside its list.
+func allowLocalHost(vars map[string]string) {
+	for k, v := range vars {
+		if !strings.HasSuffix(k, "ALLOWED_HOSTS") || strings.Contains(v, "127.0.0.1") || strings.Contains(v, "*") {
+			continue
+		}
+		v = strings.TrimSpace(v)
+		switch {
+		case v == "":
+			vars[k] = "127.0.0.1"
+		case strings.HasPrefix(v, "["):
+			vars[k] = `["127.0.0.1", ` + strings.TrimPrefix(v, "[")
+		case strings.Contains(v, " ") && !strings.Contains(v, ","):
+			vars[k] = v + " 127.0.0.1"
+		default:
+			vars[k] = v + ",127.0.0.1"
 		}
 	}
 }
@@ -180,8 +202,26 @@ func databaseVars(vars map[string]string, db recipe.Service, language string) {
 		set["SPRING_DATASOURCE_USERNAME"] = DBUser
 		set["SPRING_DATASOURCE_PASSWORD"] = DBPassword
 	}
+	for k := range vars {
+		if m := databaseName.FindStringSubmatch(k); m != nil && set[k] == "" && !otherStore.MatchString(k) {
+			set[k] = map[string]string{"HOST": db.Name, "PORT": port, "NAME": DBName, "USER": DBUser,
+				"PASS": DBPassword}[databaseParts[m[1]]]
+		}
+	}
 	maps.Copy(vars, set)
 }
+
+// databaseName matches the other names of the parts of an address: POSTGRES_USER, MYSQL_DATABASE, DB_PASS or
+// DB_USER_PASSWORD. Each ending is one of databaseParts.
+var databaseName = regexp.MustCompile(`^(?:\w+_)?(?:DB|DATABASE|POSTGRES|POSTGRESQL|PG|MYSQL|MARIADB|SQL|RDS)` +
+	`_?(?:\w+_)??(HOST|HOSTNAME|SERVER|PORT|NAME|DBNAME|DATABASE|DB|USER|USERNAME|PASSWORD|PASS|PWD)$`)
+
+// otherStore matches the variables of a store that is not the SQL one.
+var otherStore = regexp.MustCompile(`REDIS|MONGO|ELASTIC|MEMCACHE|TEST`)
+
+var databaseParts = map[string]string{"HOST": "HOST", "HOSTNAME": "HOST", "SERVER": "HOST", "PORT": "PORT",
+	"NAME": "NAME", "DBNAME": "NAME", "DATABASE": "NAME", "DB": "NAME", "USER": "USER", "USERNAME": "USER",
+	"PASSWORD": "PASS", "PASS": "PASS", "PWD": "PASS"}
 
 func mailVars(vars map[string]string, language string) {
 	port := strconv.Itoa(MailSMTPPort)

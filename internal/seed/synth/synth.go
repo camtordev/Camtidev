@@ -49,6 +49,7 @@ type TableReport struct {
 const (
 	ReasonHasRows   = "has rows"
 	ReasonFramework = "framework table"
+	ReasonRefused   = "refused by the database"
 )
 
 // frameworkTables are bookkeeping of frameworks, never data of the application: fake rows there would break the
@@ -153,13 +154,26 @@ func (r *run) table(ctx context.Context, name string) error {
 		return err
 	}
 	if len(gen) > 0 {
+		pending := len(r.deferredRows)
 		if err := r.insert(ctx, t, gen); err != nil {
-			return err
+			r.deferredRows = r.deferredRows[:pending]
+			return r.leaveTable(ctx, t, err)
 		}
 	}
 	r.rows[name] = gen
 	r.rep.Tables = append(r.rep.Tables, TableReport{Name: name, Rows: len(gen)})
 	return nil
+}
+
+// leaveTable goes on after a table that the database refused, for a rule that its schema does not show: a system with
+// one empty table is worth exploring. Its children use the rows that did get in.
+func (r *run) leaveTable(ctx context.Context, t *Table, cause error) error {
+	if ctx.Err() != nil {
+		return cause
+	}
+	r.rep.Warnings = append(r.rep.Warnings, cause.Error())
+	r.rep.Tables = append(r.rep.Tables, TableReport{Name: t.Name, Skipped: true, Reason: ReasonRefused})
+	return r.loadKeys(ctx, t)
 }
 
 // loadKeys reads the key values of a table that already has data, so its children can point to them.

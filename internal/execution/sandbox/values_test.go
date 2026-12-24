@@ -58,3 +58,23 @@ func TestDAT01_3_DatabaseURLOfTheCode(t *testing.T) {
 		assert.NotContains(t, env.Vars, "DATABASE_URL", code)
 	}
 }
+
+// CA-DAT-01.3: the parts of the address of the database get the ones of the sandbox under any name, and other stores
+// keep theirs. The sandbox opens the application at 127.0.0.1, which the hosts of the example must allow.
+func TestDAT01_3_OtherNamesOfTheDatabase(t *testing.T) {
+	db, ok := DatabaseService(EnginePostgres)
+	require.True(t, ok)
+	example := ParseDotenv([]byte("DB_NAME=x\nDB_USER=me\nDB_USER_PASSWORD=<PASS>\nPOSTGRES_DB=y\nMYSQL_PORT=1\n" +
+		"PGHOST=elsewhere\nREDIS_DB=0\nAPP_NAME=shop\nUSER_NAME=ana\n" +
+		"DJANGO_ALLOWED_HOSTS=a.com,b.com\nALLOWED_HOSTS=*\n"))
+
+	env, err := GenerateEnv(EnvInput{Example: example, Recipe: recipe.Recipe{Services: []recipe.Service{db}}},
+		bytes.NewReader(bytes.Repeat([]byte{7}, 64)))
+
+	require.NoError(t, err)
+	for k, want := range map[string]string{"DB_NAME": DBName, "DB_USER": DBUser, "DB_USER_PASSWORD": DBPassword,
+		"POSTGRES_DB": DBName, "MYSQL_PORT": "5432", "PGHOST": "db", "REDIS_DB": "0", "APP_NAME": "shop",
+		"USER_NAME": "ana", "DJANGO_ALLOWED_HOSTS": "a.com,b.com,127.0.0.1", "ALLOWED_HOSTS": "*"} {
+		assert.Equal(t, want, env.Vars[k], k)
+	}
+}

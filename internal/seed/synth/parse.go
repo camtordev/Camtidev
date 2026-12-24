@@ -1,6 +1,7 @@
 package synth
 
 import (
+	"math"
 	"regexp"
 	"strconv"
 	"strings"
@@ -25,7 +26,8 @@ func parseSchema(columns, fks, uniques, checks string) Schema {
 		t := table(f[0])
 		n, _ := strconv.Atoi(f[6])
 		t.Columns = append(t.Columns, Column{Name: f[1], Type: strings.ToLower(f[2]),
-			Nullable: strings.EqualFold(f[3], "YES"), Auto: f[5] == "auto", Len: n})
+			Nullable: strings.EqualFold(f[3], "YES"), Auto: f[5] == "auto", Len: n,
+			Under: boundOf(f)})
 		if f[4] == "PRI" {
 			t.PK = append(t.PK, f[1])
 		}
@@ -44,6 +46,18 @@ func parseSchema(columns, fks, uniques, checks string) Schema {
 	}
 	resolveRefs(&s)
 	return s
+}
+
+// boundOf reads how many digits a decimal column has before its point.
+func boundOf(f []string) float64 {
+	if len(f) < 8 {
+		return 0
+	}
+	digits, err := strconv.Atoi(f[7])
+	if err != nil || digits < 0 {
+		return 0
+	}
+	return math.Pow10(digits)
 }
 
 // resolveRefs completes the foreign keys that name only the parent table (SQLite: REFERENCES parent), which point

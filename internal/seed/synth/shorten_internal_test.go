@@ -13,3 +13,14 @@ func TestDAT03_1_ShortenKeepsWholeLetters(t *testing.T) {
 	assert.Equal(t, "Ana", shorten("Ana", 5))
 	assert.Empty(t, shorten("ñ", 1))
 }
+
+// CA-DAT-03.1: a number fits the digits of its column, also after the database rounds it.
+func TestDAT03_1_NumbersUnderTheirBound(t *testing.T) {
+	g := newGen(3, "en")
+	for range 300 {
+		v, ok := g.value("amount", Column{Name: "crawl_delay", Type: "numeric", Under: 100}).(float64)
+		assert.True(t, ok)
+		assert.Less(t, v, 99.95)
+	}
+	assert.Equal(t, 5000.5, under(5000.5, 0))
+}

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strconv"
 	"strings"
 )
 
@@ -48,10 +49,13 @@ func uniqueGroups(t *Table) [][]string {
 func groupKey(row map[string]any, cols []string) string {
 	parts := make([]string, len(cols))
 	for i, c := range cols {
-		parts[i] = fmt.Sprint(row[c])
+		parts[i] = plainLetters.Replace(strings.ToLower(strings.TrimSpace(fmt.Sprint(row[c]))))
 	}
 	return strings.Join(parts, "\x00")
 }
+
+// plainLetters removes the accents of the words: MySQL takes "luz", "LUZ" and "lúz" for the same key.
+var plainLetters = strings.NewReplacer("á", "a", "é", "e", "í", "i", "ó", "o", "ú", "u", "ü", "u", "ñ", "n")
 
 // validRow redraws the row until it is unique in every group; from the tenth attempt it makes the values distinct
 // on purpose, so a column with few possible values still gets its rows.
@@ -129,9 +133,9 @@ func (r *run) plain(t *Table, c Column, i, attempt int) any {
 	switch x := v.(type) {
 	case string:
 		if at := strings.IndexByte(x, '@'); at > 0 {
-			return fmt.Sprintf("%s%d%s", x[:at], i+1, x[at:])
+			return distinct(x[:at], strconv.Itoa(i+1), max(c.Len-len(x[at:]), 0)) + x[at:]
 		}
-		return fmt.Sprintf("%s-%d", x, i+1)
+		return distinct(x, "-"+strconv.Itoa(i+1), c.Len)
 	case int:
 		if c.Type == "tinyint" { // its largest value is 127
 			return (x + i) % intMax(c)
@@ -139,6 +143,19 @@ func (r *run) plain(t *Table, c Column, i, attempt int) any {
 		return x + (i+1)*1000
 	}
 	return v
+}
+
+// distinct ends text with mark, cutting it to fit in limit (0 is none). Where not even the mark fits, as in a code of
+// two letters, the text is only the number, in letters and digits.
+func distinct(text, mark string, limit int) string {
+	switch {
+	case limit == 0 || len(text)+len(mark) <= limit:
+		return text + mark
+	case len(mark) < limit:
+		return shorten(text, limit-len(mark)) + mark
+	}
+	n, _ := strconv.ParseInt(strings.TrimPrefix(mark, "-"), 10, 64)
+	return shorten(strings.ToUpper(strconv.FormatInt(n, 36)), limit)
 }
 
 func (r *run) fkValue(t *Table, c Column, fk FK, row map[string]any, prev []map[string]any) (any, error) {

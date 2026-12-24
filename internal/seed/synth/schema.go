@@ -47,6 +47,8 @@ type Column struct {
 	Enum []string
 	// Min is the lower bound a check constraint gives; nil when unconstrained.
 	Min *float64
+	// Under is the bound that the digits of a decimal column give: decimal(3,1) holds numbers under 100. 0 is none.
+	Under float64
 }
 
 // FK is a foreign key of one column.
