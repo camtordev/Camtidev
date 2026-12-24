@@ -18,12 +18,14 @@ const maxFileBytes = 1 << 20
 const (
 	langPython = "python"
 	langJS     = "javascript"
+	langJava   = "java"
 )
 
 var (
 	skipDirs = []string{".git", "node_modules", "vendor", "target", "build", "dist", "venv", ".venv", "env",
 		"__pycache__", "site-packages", "coverage", "public", "static"}
-	langByExt = map[string]string{".py": langPython, ".js": langJS, ".mjs": langJS, ".cjs": langJS, ".ts": langJS}
+	langByExt = map[string]string{".py": langPython, ".js": langJS, ".mjs": langJS, ".cjs": langJS, ".ts": langJS,
+		".java": langJava}
 )
 
 // source is the code of a project that can mount routes, by path relative to the root.

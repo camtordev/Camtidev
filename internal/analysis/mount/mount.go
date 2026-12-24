@@ -36,6 +36,7 @@ func Scan(ctx context.Context, dir string) (*Table, error) {
 	scanDjango(src, t)
 	scanFlask(src, t)
 	scanExpress(src, t)
+	scanSpring(src, t)
 	return t, nil
 }
 
