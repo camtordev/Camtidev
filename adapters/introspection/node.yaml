@@ -1,6 +1,8 @@
 # How a running Express application lists its routes (HU-ANA-02). Express has no command for it, so the script loads the
 # application again in a second process that never listens, and reads the routes that it registers. "guards" are the
 # named middleware of a route, or of a router above it, that check the session or the role.
+# BUNJI_FIELDS, before the routes, are the validations of its Mongoose and Sequelize models and of its express-validator
+# chains; "forms" of a route names the chains that it has.
 introspections:
   - frameworks: [express]
     starts_application: true
@@ -9,6 +11,179 @@ introspections:
       - sh
       - -c
       - |
+        cat > /tmp/bunji_fields.cjs <<'JS'
+        // The validations that the application declares: its Mongoose and Sequelize models, and the express-validator chains
+        // of a route. Only what is declared is said: a rule written as a function is not known.
+        const path = require('path');
+        const Module = require('module');
+        const text = (v) => (v instanceof Date ? v.toISOString().slice(0, 10) : v instanceof RegExp ? v.source : String(v));
+        const known = (v) => v !== undefined && v !== null && typeof v !== 'function';
+        const nameType = (name) => (/password|passwd/i.test(name) ? 'password' : /(^|[._])e?_?mail$|Email$/i.test(name) ? 'email' : '');
+        const attempt = (fn, other) => { try { return fn(); } catch { return other; } };
+
+        function field(name) {
+          const rules = [];
+          const add = (kind, ...params) => {
+            if (!params.every(known)) return;
+            const rule = params.length ? { kind, params: params.map(text) } : { kind };
+            if (!rules.some((r) => JSON.stringify(r) === JSON.stringify(rule))) rules.push(rule);
+          };
+          const oneOf = (values) => { if (Array.isArray(values) && values.length && values.length <= 20) add('enum', ...values); };
+          return { name, type: '', rules, add, oneOf };
+        }
+        function finish(f, type) {
+          const has = (kind, param) => f.rules.some((r) => r.kind === kind && (!param || r.params[0] === param));
+          f.type = has('enum') ? 'select' : has('email') ? 'email' : has('custom', 'url') ? 'url' :
+            (type === 'text' || !type) ? nameType(f.name) || type || '' : type;
+          return { name: f.name, type: f.type, label: '', rules: f.rules };
+        }
+        const scope = (name, kind, fields) => fields.filter((f) => f.rules.length).map((f) => ({ scope: name, kind, ...f }));
+
+        // Mongoose: the instances that the application itself loaded
+        const MONGOOSE = { String: 'text', Number: 'number', Date: 'date', Boolean: 'checkbox', Buffer: 'file' };
+        const LIMITS = { minlength: 'minLength', maxlength: 'maxLength', min: 'min', max: 'max' };
+        function mongoosePath(name, type, unique) {
+          const f = field(name);
+          const byDefault = known(type.defaultValue) ? type.defaultValue !== '' : typeof type.defaultValue === 'function';
+          for (const v of type.validators || []) {
+            if (v.type === 'required' && type.isRequired && typeof type.originalRequiredValue !== 'function' && !byDefault) f.add('required');
+            if (LIMITS[v.type]) f.add(LIMITS[v.type], v[v.type]);
+            if (v.type === 'regexp') f.add('pattern', v.regexp);
+            if (v.type === 'enum') f.oneOf(v.enumValues.filter(known));
+          }
+          if (unique.has(name)) f.add('unique');
+          return finish(f, MONGOOSE[type.instance] || '');
+        }
+        function mongooseFields(schema, prefix, seen) {
+          const stamps = schema.options.timestamps || {};
+          const skip = new Set(['_id', '__v', schema.options.versionKey, stamps.createdAt, stamps.updatedAt]
+            .concat(schema.options.timestamps ? ['createdAt', 'updatedAt'] : []));
+          const unique = new Set(attempt(() => schema.indexes(), []).filter(([keys, o]) => o && o.unique && Object.keys(keys).length === 1)
+            .map(([keys]) => Object.keys(keys)[0]));
+          const out = [];
+          schema.eachPath((name, type) => {
+            if (skip.has(name) || /^ObjectI[dD]$/.test(type.instance)) return;
+            const own = attempt(() => mongoosePath(name, type, unique));
+            if (own) out.push({ ...own, name: prefix + name });
+            if (type.schema && !type.$isMongooseDocumentArray && !seen.includes(type.schema)) {
+              out.push(...mongooseFields(type.schema, prefix + name + '.', seen.concat(type.schema)));
+            }
+          });
+          return out;
+        }
+        function mongooseModels() {
+          const found = new Map();
+          for (const file of Object.keys(Module._cache).filter((f) => /[\\/]node_modules[\\/]mongoose[\\/]index\.js$/.test(f))) {
+            const lib = Module._cache[file].exports;
+            for (const from of [lib].concat(attempt(() => lib.connections, []) || [])) {
+              for (const [name, model] of Object.entries(from.models || {})) if (!found.has(name)) found.set(name, model.schema);
+            }
+          }
+          return Array.from(found).flatMap(([name, schema]) => attempt(() => scope(name, 'entity', mongooseFields(schema, '', [schema])), []));
+        }
+
+        // Sequelize: every model goes through Model.init, the ones of define() too
+        const models = new Set();
+        for (const from of [process.cwd(), path.dirname(process.argv[1] || '/')]) {
+          const found = attempt(() => {
+            const { Model } = Module.createRequire(path.join(from, 'bunji.js'))('sequelize');
+            const init = Model.init;
+            Model.init = function () { models.add(this); return init.apply(this, arguments); };
+            return true;
+          });
+          if (found) break;
+        }
+        const SEQUELIZE = { STRING: 'text', CHAR: 'text', CITEXT: 'text', TEXT: 'textarea', BOOLEAN: 'checkbox', DATE: 'datetime',
+          DATEONLY: 'date', TIME: 'time', INTEGER: 'number', BIGINT: 'number', SMALLINT: 'number', TINYINT: 'number', MEDIUMINT: 'number',
+          FLOAT: 'number', DOUBLE: 'number', 'DOUBLE PRECISION': 'number', REAL: 'number', DECIMAL: 'number', ENUM: 'select' };
+        function sequelizeField(name, at) {
+          const f = field(name);
+          const key = (at.type && at.type.key) || '';
+          const checks = Object.entries(at.validate || {}).filter(([, v]) => known(v) && v !== false);
+          if (at.allowNull === false && at.defaultValue === undefined) f.add('required');
+          if (at.unique) f.add('unique');
+          for (const [check, given] of checks) {
+            const plain = typeof given === 'object' && !Array.isArray(given) && !(given instanceof RegExp);
+            if (plain && given.args === false) continue;
+            const args = [].concat(plain ? given.args : given);
+            if (check === 'notEmpty') f.add('required');
+            if (check === 'isEmail') f.add('email');
+            if (check === 'isUrl') f.add('custom', 'url');
+            if (check === 'len' && args.every(known)) { f.add('minLength', args[0]); f.add('maxLength', args[1]); }
+            if (check === 'min' || check === 'max') f.add(check, args[0]);
+            if (check === 'is' || check === 'isRegex') f.add('pattern', args[0]);
+            if (check === 'isIn') f.oneOf(args[0]);
+          }
+          if ((key === 'STRING' || key === 'CHAR') && !f.rules.some((r) => r.kind === 'maxLength')) {
+            f.add('maxLength', at.type.options && at.type.options.length);
+          }
+          if (key === 'ENUM') f.oneOf(at.type.values);
+          return finish(f, SEQUELIZE[key] || '');
+        }
+        function sequelizeModels() {
+          return Array.from(models).flatMap((model) => attempt(() => scope(model.name, 'entity', Object.entries(model.rawAttributes)
+            .filter(([, at]) => !at._autoGenerated && !at.autoIncrement && !at.primaryKey && !at.references)
+            .map(([name, at]) => attempt(() => sequelizeField(name, at))).filter(Boolean)), []));
+        }
+
+        // express-validator: a chain is a middleware of the route that carries what it checks
+        const EXISTS = /^\(?value\)? ?=> ?(value !== undefined|value != null|!!value)$/;
+        // a function that compares its value with another field: "if (value !== req.body.other) throw", "return value === ..."
+        function sameAs(fn) {
+          const src = String(fn);
+          const value = (/^(?:async\s*)?(?:function\s*\w*\s*)?\(?\s*(\w+)/.exec(src) || [])[1];
+          const other = String.raw`(?:\w+\.)+body(?:\.(\w+)|\[['"](\w+)['"]\])`;
+          const asks = (op) => String.raw`\(*\s*(?:${value}\s*${op}\s*${other}|${other}\s*${op}\s*${value}\b)`;
+          const m = new RegExp(String.raw`\bif\s*` + asks('!==?')).exec(src) || new RegExp(String.raw`(?:\breturn\b|=>)\s*` + asks('===?')).exec(src);
+          return m && m.slice(1).find(Boolean);
+        }
+        function chainRule(f, item, optional) {
+          const [a, b] = item.options || [];
+          const name = item.validator && item.validator.name;
+          if (!item.options) { // a check of our own, or exists()
+            if (item.negated || typeof item.validator !== 'function') return;
+            if (EXISTS.test(String(item.validator)) && !optional) f.add('required');
+            const other = sameAs(item.validator);
+            if (other && other !== f.name) f.add('custom', 'equalTo:' + other);
+            return;
+          }
+          if (item.negated) { if (name === 'isEmpty' && !optional) f.add('required'); return; }
+          const o = a && typeof a === 'object' ? a : {};
+          if (name === 'isEmail') f.add('email');
+          if (name === 'isURL') f.add('custom', 'url');
+          if (name === 'isLength') { f.add('minLength', o === a ? o.min || undefined : a || undefined); f.add('maxLength', o === a ? o.max : b); }
+          if (name === 'isStrongPassword') f.add('minLength', known(o.minLength) ? o.minLength : 8);
+          if (name === 'isInt' || name === 'isFloat') { f.add('min', o.min); f.add('max', o.max); }
+          if (name === 'matches') f.add('pattern', a);
+          if (name === 'isIn') f.oneOf(a);
+          if (name === 'equals') f.add('enum', a);
+          if (/^(isInt|isFloat|isNumeric|isDecimal)$/.test(name)) f.type = 'number';
+          if (/^(isDate|isISO8601)$/.test(name)) f.type = 'date';
+        }
+        function form(name, handlers) {
+          const fields = new Map();
+          for (const { builder } of handlers.filter((h) => h && h.builder && Array.isArray(h.builder.stack))) {
+            const at = builder.locations || [];
+            if (at.length && !at.includes('body') && !at.includes('query')) continue;
+            for (const one of [].concat(builder.fields).filter((n) => n && typeof n === 'string')) {
+              if (!fields.has(one)) fields.set(one, field(one));
+              builder.stack.forEach((item) => attempt(() => chainRule(fields.get(one), item, builder.optional)));
+            }
+          }
+          return scope(name, 'form', Array.from(fields.values()).map((f) => finish(f, f.type)));
+        }
+
+        // The line of the validations, and the name of its form in each route that has one. "handlers" gives the ones of a route.
+        exports.line = (routes, handlers) => {
+          const forms = routes.flatMap((r) => {
+            const own = attempt(() => form(`${r.method} ${r.uri}`, handlers(r)), []);
+            if (own.length) r.forms = [own[0].scope];
+            return own;
+          });
+          const all = attempt(mongooseModels, []).concat(attempt(sequelizeModels, []), forms);
+          return all.length ? '\nBUNJI_FIELDS ' + JSON.stringify(all) + '\n' : '';
+        };
+        JS
         cat > /tmp/bunji_hook.cjs <<'JS'
         const path = require('path');
         const net = require('net');
@@ -17,7 +192,10 @@ introspections:
         const OTHER = /guest|forward|not_?auth|un_?auth|if_?auth|redirect|passport|optional|initialize|expressInit|async|wrap|param|body|file/i;
         const apps = [];
         const express = createRequire(path.join(process.cwd(), 'bunji.js'))('express');
+        let fields = null;
+        try { fields = require('/tmp/bunji_fields.cjs'); } catch { /* the routes are listed without validations */ }
         const mounts = new WeakMap();
+        const origin = new WeakMap(); // the route of Express that each listed route comes from
         // every layer that a use() adds remembers its path: Express 4 keeps only a regular expression
         const router = typeof express.Router.use === 'function' ? express.Router : express.Router.prototype;
         const use = router.use;
@@ -73,8 +251,10 @@ introspections:
                   .filter((f) => isGuard(f, join(prefix, p))).map((f) => f.name);
                 const last = layer.route.stack[layer.route.stack.length - 1];
                 for (const method of methodsOf(layer.route)) {
-                  out.push({ method, uri: clean(join(prefix, p)) || '/', name: '', action: (last && last.name) || '',
-                    guards: Array.from(new Set(held(p).concat(own))) });
+                  const found = { method, uri: clean(join(prefix, p)) || '/', name: '', action: (last && last.name) || '',
+                    guards: Array.from(new Set(held(p).concat(own))) };
+                  origin.set(found, layer.route);
+                  out.push(found);
                 }
               }
             } else if (stackOf(layer.handle).length && !seen.has(layer.handle)) {
@@ -88,6 +268,8 @@ introspections:
           walk(stackOf(Object.getOwnPropertyDescriptor(app, 'router') && !app._router ? app.router : app._router), prefix, [], out, new Set());
           for (const [at, sub] of children.get(app) || []) routesOf(sub, join(prefix, at), out);
         }
+        const handlersOf = (r) => origin.get(r).stack.filter((l) => !l.method || l.method.toUpperCase() === r.method).map((l) => l.handle);
+        const validations = (out) => { try { return fields ? fields.line(out, handlersOf) : ''; } catch { return ''; } };
         let last = -1, steady = 0, turns = 0;
         const say = process.stdout.write.bind(process.stdout);
         setInterval(() => {
@@ -96,7 +278,7 @@ introspections:
           steady = out.length === last ? steady + 1 : 0;
           last = out.length;
           if ((out.length && steady >= 4) || ++turns > 40) {
-            say(out.length ? '\nBUNJI_ROUTES ' + JSON.stringify(out) + '\n' : '\nno Express routes\n', () => process.kill(process.pid, 'SIGKILL'));
+            say(out.length ? validations(out) + '\nBUNJI_ROUTES ' + JSON.stringify(out) + '\n' : '\nno Express routes\n', () => process.kill(process.pid, 'SIGKILL'));
           }
         }, 250);
         JS

@@ -1,6 +1,8 @@
 # How the running Rails lists its routes (HU-ANA-02), without an adapter of its own because no grammar reads its code.
 # "guards" are the login and permission filters (before_action) that apply to the action of the route, the ones of the
 # parent controllers too. The conditions of a filter (only, except, if) are asked to a controller that never runs.
+# BUNJI_FIELDS, before the routes, are the validations of the models and form objects; "forms" of a route names the ones
+# whose attributes its action takes from the request.
 introspections:
   - frameworks: [rails]
     parser: json-routes
@@ -8,6 +10,248 @@ introspections:
       - sh
       - -c
       - |
+        cat > /tmp/bunji_fields.rb <<'RB'
+        # The validations of the models and form objects of the application, and the ones that each action receives.
+        module BunjiFields
+          TYPES = { integer: 'number', bigint: 'number', decimal: 'number', float: 'number', boolean: 'checkbox', date: 'date',
+                    datetime: 'datetime', timestamp: 'datetime', timestamptz: 'datetime', time: 'time', text: 'textarea',
+                    string: 'text' }.freeze
+
+          # The validations of one attribute, without repeating a rule and with the strictest length
+          class Field
+            attr_reader :rules
+
+            def initialize
+              @rules = []
+            end
+
+            def add(kind, *params)
+              return if params.any? { |p| p.nil? || p.is_a?(Proc) || p.is_a?(Symbol) }
+
+              kept = @rules.find { |r| r[:kind] == kind && %w[minLength maxLength].include?(kind) }
+              if kept
+                limits = [kept[:params][0].to_i, params[0].to_i]
+                kept[:params] = [(kind == 'maxLength' ? limits.min : limits.max).to_s]
+              else
+                rule = params.empty? ? { kind: kind } : { kind: kind, params: params.map { |p| text(p) } }
+                @rules << rule unless @rules.include?(rule)
+              end
+            end
+
+            def has?(kind, param = nil)
+              @rules.any? { |r| r[:kind] == kind && (param.nil? || r[:params][0].start_with?(param)) }
+            end
+
+            private
+
+            def text(value)
+              case value
+              when BigDecimal then value.to_s('F')
+              when Regexp then value.source.gsub(/\\A/, '^').gsub(/\\[zZ]/, '$')
+              else value.to_s
+              end
+            end
+          end
+
+          module_function
+
+          # The classes that the files of app/models and app/forms define: never the ones of Rails or of a gem
+          def models
+            @models ||= %w[models forms].flat_map do |dir|
+              root = Rails.root.join('app', dir)
+              Dir[root.join('**', '*.rb')].sort.map do |file|
+                name = file.delete_prefix("#{root}/").delete_suffix('.rb')
+                next if name.start_with?('concerns/')
+
+                klass = name.camelize.constantize
+                klass if klass.is_a?(Class) && klass.respond_to?(:validators) && !abstract?(klass)
+              rescue StandardError, ScriptError
+                nil
+              end
+            end.compact.uniq
+          end
+
+          def abstract?(klass)
+            klass.respond_to?(:abstract_class?) && klass.abstract_class?
+          end
+
+          def all
+            models.flat_map do |klass|
+              fields = fields_of(klass)
+              fields.reject { |_, f| f.rules.empty? }.map do |name, f|
+                { scope: klass.name, kind: 'entity', name: name, type: type_of(klass, name, f), label: '', rules: f.rules }
+              end
+            rescue StandardError
+              []
+            end
+          end
+
+          def fields_of(klass)
+            fields = Hash.new { |all, name| all[name] = Field.new }
+            owners = references(klass)
+            klass.validators.each do |v|
+              next unless v.respond_to?(:attributes)
+
+              v.attributes.map(&:to_s).each { |name| read(fields, name, v) unless owners.include?(name) }
+            rescue StandardError
+              next
+            end
+            secure_password(klass, fields)
+            enums(klass).each { |name, values| fields[name].add('enum', *values) if values.size <= 20 }
+            fields
+          end
+
+          # A reference to another record is not something that a person writes
+          def references(klass)
+            return [] unless klass.respond_to?(:reflect_on_all_associations)
+
+            klass.reflect_on_all_associations(:belongs_to).flat_map { |r| [r.name.to_s, r.foreign_key.to_s] }
+          end
+
+          def enums(klass)
+            klass.respond_to?(:defined_enums) ? klass.defined_enums.transform_values(&:keys) : {}
+          end
+
+          # With a condition on the data, or in a context of its own, a value may be missing
+          def always?(options)
+            options[:if].nil? && options[:unless].nil? && (Array(options[:on]) - %i[create update save]).empty?
+          end
+
+          def read(fields, name, validator)
+            options = validator.options
+            field = fields[name]
+            case validator.kind
+            when :presence, :attached then field.add('required') if always?(options)
+            when :length then length(field, options)
+            when :format then format(field, name, options[:with])
+            when :uniqueness then field.add('unique')
+            when :numericality then number(field, options)
+            when :inclusion then inclusion(field, options[:in] || options[:within])
+            when :confirmation then fields["#{name}_confirmation"].add('custom', "equalTo:#{name}")
+            when :acceptance then field.add('custom', 'accepted')
+            when :email then field.add('email')
+            when :url then field.add('custom', 'url')
+            when :content_type then content_type(field, options)
+            when :size then size(field, options)
+            end
+          end
+
+          def length(field, options)
+            { minLength: :minimum, maxLength: :maximum }.each do |kind, option|
+              field.add(kind.to_s, options[option]) if options[option] && options[option] != Float::INFINITY
+              field.add(kind.to_s, options[:is]) if options[:is]
+            end
+          end
+
+          def format(field, name, regex)
+            return unless regex.is_a?(Regexp)
+
+            # a pattern with spaces and comments says nothing outside Ruby: the one that URI builds is of this kind
+            extended = !(regex.options & Regexp::EXTENDED).zero?
+            field.add('pattern', regex) unless extended
+            field.add('email') if name =~ /email/i || regex == URI::MailTo::EMAIL_REGEXP
+            field.add('custom', 'url') if (extended || name =~ /url|website/i) && regex.source.include?('http')
+          end
+
+          def number(field, options)
+            range = options[:in].is_a?(Range) ? options[:in] : nil
+            whole = options[:only_integer] == true
+            above, below = options.values_at(:greater_than, :less_than)
+            field.add('min', options[:greater_than_or_equal_to] || range&.min) if options[:greater_than_or_equal_to] || range
+            field.add('max', options[:less_than_or_equal_to] || range&.max) if options[:less_than_or_equal_to] || range
+            field.add('min', above + 1) if whole && above.is_a?(Integer)
+            field.add('max', below - 1) if whole && below.is_a?(Integer)
+          end
+
+          def inclusion(field, values)
+            if values.is_a?(Range) && values.begin.is_a?(Numeric)
+              field.add('min', values.begin)
+              field.add('max', values.end) unless values.exclude_end?
+            elsif values.is_a?(Array) && values.size <= 20 && (values - [true, false, nil]).any?
+              field.add('enum', *values.compact.map(&:to_s))
+            end
+          end
+
+          def content_type(field, options)
+            given = [options[:with], options[:in]].compact.flat_map { |v| v.is_a?(Proc) ? [] : Array(v) }
+            types = given.map do |type|
+              next type.source[%r{(image|video|audio|text)\\?/}, 1]&.concat('/*') if type.is_a?(Regexp)
+
+              type.to_s.include?('/') ? type.to_s : Mime[type]&.to_s
+            end
+            field.add('custom', "accept:#{types.join(',')}") if types.any? && types.all?
+          end
+
+          def size(field, options)
+            limit = options[:less_than] || options[:less_than_or_equal_to]
+            limit ||= options[:between].max if options[:between].is_a?(Range)
+            field.add('custom', "maxSize:#{limit.to_i}") if limit.is_a?(Numeric) || limit.is_a?(ActiveSupport::Duration)
+          end
+
+          # has_secure_password asks for the password with a block, that no validator names
+          def secure_password(klass, fields)
+            own = klass.validators.select { |v| v.respond_to?(:attributes) && v.attributes.include?(:password) }
+            return unless klass.method_defined?(:authenticate) && own.any? { |v| v.kind == :confirmation }
+
+            fields['password'].add('maxLength', 72)
+            optional = own.any? { |v| v.kind != :confirmation && (v.options[:allow_nil] || v.options[:allow_blank]) }
+            fields['password'].add('required') unless optional
+          end
+
+          def column(klass, name)
+            @columns ||= Hash.new do |all, model|
+              all[model] = model.respond_to?(:columns_hash) ? model.columns_hash : {}
+            rescue StandardError
+              all[model] = {} # the table does not exist yet
+            end
+            @columns[klass][name]
+          end
+
+          def type_of(klass, name, field)
+            return 'select' if field.has?('enum')
+            return 'email' if field.has?('email')
+            return 'url' if field.has?('custom', 'url')
+            return 'checkbox' if field.has?('custom', 'accepted')
+            return 'file' if field.has?('custom', 'accept:') || field.has?('custom', 'maxSize:') || attachment?(klass, name)
+            return 'password' if name =~ /password/
+
+            type = TYPES[column(klass, name)&.type].to_s
+            ['', 'text'].include?(type) && name =~ /(\A|_)e?mail\z/ ? 'email' : type
+          end
+
+          def attachment?(klass, name)
+            klass.respond_to?(:reflect_on_attachment) && !klass.reflect_on_attachment(name).nil?
+          end
+
+          # The models whose attributes an action takes from the request: params.require(:user) in the action or in the
+          # *_params method that it calls. "new" and "edit" show the form of "create" and "update".
+          def of_action(controller, action)
+            klass = "#{controller}_controller".camelize.constantize
+            target = { 'new' => 'create', 'edit' => 'update' }.fetch(action, action)
+            code = source(klass, target)
+            code += code.scan(/\b\w+_params\b/).uniq.map { |name| source(klass, name) }.join
+            keys = code.scan(/params\s*\.\s*(?:require|fetch)[\s(]*:(\w+)/) + code.scan(/params\s*\.\s*expect[\s(]*(\w+):/)
+            keys.flatten.uniq.map { |key| by_key[key] }.compact
+          rescue StandardError, ScriptError
+            []
+          end
+
+          def by_key
+            @by_key ||= begin
+              named = all.map { |f| f[:scope] }.uniq
+              models.select { |m| named.include?(m.name) }.map { |m| [m.model_name.param_key, m.name] }.to_h
+            end
+          end
+
+          def source(klass, name)
+            return '' unless klass.method_defined?(name) || klass.private_method_defined?(name)
+
+            method = klass.instance_method(name)
+            first, _, last, = RubyVM::InstructionSequence.of(method).to_a[4][:code_location]
+            File.readlines(method.source_location[0])[first - 1..last - 1].join
+          end
+        end
+        RB
         cat > /tmp/bunji_routes.rb <<'RB'
         require 'json'
         guard = /auth|logged|log_in|login|sign(ed)?_in|admin|require|permission|correct|current_user|owner|role|access|allow/i
@@ -39,6 +283,15 @@ introspections:
           []
         end
 
+        # without the validations, whatever fails in them, the routes are still listed
+        fields = begin
+          load '/tmp/bunji_fields.rb'
+          BunjiFields.all
+        rescue StandardError, ScriptError
+          []
+        end
+        forms = ->(name, action) { fields.empty? ? [] : BunjiFields.of_action(name, action) }
+
         routes = Rails.application.routes.routes.flat_map do |r|
           controller, action = r.defaults[:controller], r.defaults[:action]
           uri = r.path.spec.to_s.gsub(/\([^()]*\)/, '').gsub(/\([^()]*\)/, '')
@@ -47,10 +300,13 @@ introspections:
           verbs = r.verb.to_s.gsub(/[^A-Z|]/, '').split('|')
           verbs = ['GET'] if verbs.empty?
           verbs.map do |verb|
-            { method: verb, uri: uri, name: r.name.to_s, action: "#{controller}##{action}",
-              guards: guards.call(controller, action) }
+            route = { method: verb, uri: uri, name: r.name.to_s, action: "#{controller}##{action}",
+                      guards: guards.call(controller, action) }
+            shown = forms.call(controller, action)
+            shown.empty? ? route : route.merge(forms: shown)
           end
         end
+        puts "BUNJI_FIELDS #{JSON.generate(fields)}" unless fields.empty?
         puts "BUNJI_ROUTES #{JSON.generate(routes)}"
         RB
         if [ -x bin/rails ]; then bin/rails runner /tmp/bunji_routes.rb; else bundle exec rails runner /tmp/bunji_routes.rb; fi
