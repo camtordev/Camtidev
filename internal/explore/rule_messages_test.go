@@ -57,3 +57,12 @@ func TestEXP03_2_ListedErrorsBelongToTheirField(t *testing.T) {
 	assert.Equal(t, "First name can't be blank", listedMessage(Element{Field: "user[first_name]"}, texts))
 	assert.Empty(t, listedMessage(Element{Name: "Name", Field: "user[name]"}, texts), "a value is not an error")
 }
+
+// HU-EXP-02: the limits that a page declares in the attributes of a control are rules of its field.
+func TestEXP02_AttributesAreRules(t *testing.T) {
+	assert.Equal(t, []ruleProbe{{kind: model.RuleMaxLength, param: "72"}, {kind: model.RuleMinLength, param: "8"}},
+		attributeRules(Element{MinLength: 8, MaxLength: 72}))
+	assert.Equal(t, []ruleProbe{{kind: model.RuleMax, param: "9"}, {kind: model.RuleMin, param: "1"},
+		{kind: model.RulePattern, param: "[0-9]{6}"}}, attributeRules(Element{Min: "1", Max: "9", Pattern: "[0-9]{6}"}))
+	assert.Empty(t, attributeRules(Element{Type: "text"}))
+}

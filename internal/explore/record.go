@@ -185,8 +185,8 @@ func (r *recorder) field(scr *screenAcc, state, element string, e Element) {
 	if e.Tag == "input" && e.Type == "email" {
 		r.claim(id, "rule:"+string(model.RuleEmail), "", shot)
 	}
-	if e.MaxLength > 0 {
-		r.claim(id, "rule:"+string(model.RuleMaxLength), strconv.Itoa(e.MaxLength), shot)
+	for _, rp := range attributeRules(e) {
+		r.claim(id, "rule:"+string(rp.kind), rp.param, shot)
 	}
 }
 

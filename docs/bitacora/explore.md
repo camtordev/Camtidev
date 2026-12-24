@@ -293,3 +293,5 @@ por nombre ni por dirección pública. Pruebas U `TestEJE09_TargetOfJoinsTheNetw
   lo que muestran sus formularios.
 - **Errores de Bootstrap 3 y Rails (CA-EXP-03.2):** se lee `.has-error .help-block`; el contenedor que Rails pone
   alrededor de una etiqueta o un control con error (`.field_with_errors`) ya no se toma por el mensaje.
+- **Reglas de los atributos (HU-EXP-02):** `minlength`, `min`, `max` y `pattern` de la página son reglas del campo, como ya
+  lo era `maxlength`.

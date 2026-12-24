@@ -2,6 +2,8 @@ package explore
 
 import (
 	"regexp"
+	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/camtordev/bunji/internal/model"
@@ -24,6 +26,25 @@ var (
 	errorCue = regexp.MustCompile(`(?i)can't|cannot|can not|\bmust\b|invalid|is too|required|already|should|doesn't|` +
 		`does not|is not|obligatori|\bdebe\b|no puede|inv[aá]lid|no es v[aá]lid|\bya\b|demasiado|requerid`)
 )
+
+// attributeRules returns the rules that the page itself declares in the attributes of a control.
+func attributeRules(e Element) []ruleProbe {
+	var out []ruleProbe
+	if e.MaxLength > 0 {
+		out = append(out, ruleProbe{kind: model.RuleMaxLength, param: strconv.Itoa(e.MaxLength)})
+	}
+	if e.MinLength > 0 {
+		out = append(out, ruleProbe{kind: model.RuleMinLength, param: strconv.Itoa(e.MinLength)})
+	}
+	for kind, v := range map[model.RuleKind]string{model.RulePattern: e.Pattern, model.RuleMin: e.Min,
+		model.RuleMax: e.Max} {
+		if v != "" {
+			out = append(out, ruleProbe{kind: kind, param: v})
+		}
+	}
+	slices.SortFunc(out, func(a, b ruleProbe) int { return strings.Compare(string(a.kind), string(b.kind)) })
+	return out
+}
 
 // rulesIn returns the rules an error message names, with their limits: "between 1 and 60 characters" is a minimum and
 // a maximum length. A message that names none gives nothing.
