@@ -87,3 +87,29 @@ func TestEJE02_3_WaitReadyReportsExitedComponent(t *testing.T) {
 
 	assert.ErrorIs(t, err, ErrExited)
 }
+
+// CA-EJE-06.2: a port that Docker publishes accepts connections before the program listens, and closes them at once:
+// that is not a component that is ready (F-RS).
+func TestEJE06_2_PublishedPortWithoutProgram(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = ln.Close() })
+	go func() {
+		for {
+			c, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			_ = c.Close()
+		}
+	}()
+	open := func(addr string) bool {
+		conn, err := net.Dial("tcp", addr)
+		require.NoError(t, err)
+		defer func() { _ = conn.Close() }()
+		return staysOpen(conn)
+	}
+
+	assert.False(t, open(ln.Addr().String()))
+	assert.True(t, open(listenOnFreePort(t)))
+}

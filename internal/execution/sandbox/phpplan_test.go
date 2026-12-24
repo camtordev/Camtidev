@@ -39,3 +39,18 @@ func TestEJE02_ComposerUpdate(t *testing.T) {
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"cmd":"env COMPOSER_NO_SECURITY_BLOCKING=1 composer update --no-scripts"}`, string(data))
 }
+
+// HU-EJE-02: a project without Node has no tool left when PHP comes from its image, and the folders that the plan
+// copies must exist (F-LAR).
+func TestEJE02_PHPWithoutOtherTools(t *testing.T) {
+	plan := filepath.Join(t.TempDir(), "plan.json")
+	const before = `{"cmd":"mise install","mise":"[tools]\n  php = \"8.4.29\"\n"}`
+	require.NoError(t, os.WriteFile(plan, []byte(before), 0o600))
+
+	require.NoError(t, adaptPHP(plan, map[string]string{"RAILPACK_PACKAGES": "php@8.4"}))
+
+	data, err := os.ReadFile(plan)
+	require.NoError(t, err)
+	assert.Contains(t, string(data), "mkdir -p /mise/shims /mise/installs")
+	assert.NotContains(t, string(data), "php =")
+}

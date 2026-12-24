@@ -1,6 +1,7 @@
 package execution
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -20,7 +21,10 @@ type System struct {
 	HealthURL string `json:"healthUrl"`
 	// Web is the component or compose service that serves the web interface.
 	Web string `json:"web"`
-	// Framework is the framework of the web component, if known.
+	// App is the component that runs the commands of the application, such as its seeders, when it is not Web: behind a
+	// gateway, the backend.
+	App string `json:"app,omitempty"`
+	// Framework is the framework of the component that runs the commands, if known.
 	Framework string `json:"framework,omitempty"`
 	// Network is the Docker network the browser joins to reach the web service; empty means the default network of
 	// the compose project. An isolated sandbox has its own (HU-EJE-09).
@@ -39,7 +43,13 @@ func newSystem(t sandbox.Target, rc recipe.Recipe, run *sandbox.Running, cmd san
 	isolated bool) *System {
 	sys := &System{cmd: cmd, Project: t.Project, URL: run.URL, HealthURL: run.URL + rc.Health.Path, Web: rc.WebName(),
 		Compose: *run.Compose, GeneratedEnv: map[string][]string{}}
-	if c, ok := rc.Component(sys.Web); ok {
+	if rc.Gateway != nil && sys.Web == recipe.GatewayName {
+		sys.App = rc.Gateway.Default
+		if len(rc.Gateway.Routes) > 0 {
+			sys.App = rc.Gateway.Routes[0].Component
+		}
+	}
+	if c, ok := rc.Component(sys.WebComponent()); ok {
 		sys.Framework = c.Framework
 	} else if rc.Compose != nil {
 		sys.Framework = rc.Compose.Framework
@@ -88,8 +98,9 @@ func (s *System) Exec(ctx context.Context, component string, env map[string]stri
 	return out, nil
 }
 
-// WebComponent returns the component or service that serves the web interface.
-func (s *System) WebComponent() string { return s.Web }
+// WebComponent returns the component or service that runs the application: the one of the web interface, or the backend
+// behind a gateway, which has neither the code nor its commands.
+func (s *System) WebComponent() string { return cmp.Or(s.App, s.Web) }
 
-// WebFramework returns the framework of the web component, or "".
+// WebFramework returns the framework of WebComponent, or "".
 func (s *System) WebFramework() string { return s.Framework }

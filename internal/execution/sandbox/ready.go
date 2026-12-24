@@ -2,6 +2,7 @@ package sandbox
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net"
 	"time"
@@ -79,6 +80,20 @@ func listens(ctx context.Context, p Project, c recipe.Component) (bool, string) 
 	if dialErr != nil {
 		return false, dialErr.Error()
 	}
-	_ = conn.Close()
+	defer func() { _ = conn.Close() }()
+	if !staysOpen(conn) {
+		return false, "the connection is closed at once"
+	}
 	return true, ""
+}
+
+// staysOpen reports whether a program is behind conn. Docker accepts the connections to a published port before the
+// program listens, and closes them at once; a server waits for the request.
+func staysOpen(conn net.Conn) bool {
+	if err := conn.SetReadDeadline(time.Now().Add(300 * time.Millisecond)); err != nil {
+		return false
+	}
+	n, err := conn.Read(make([]byte, 1))
+	var timeout net.Error
+	return n > 0 || (errors.As(err, &timeout) && timeout.Timeout())
 }

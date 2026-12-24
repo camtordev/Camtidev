@@ -21,6 +21,10 @@ const composerUpdate = "env COMPOSER_NO_SECURITY_BLOCKING=1 composer update "
 // misePHP matches the line of PHP in the tools that the plan installs, as the text of a JSON string has it.
 var misePHP = regexp.MustCompile(`\\n\s*php = \\"[^"\\]*\\"`)
 
+// miseInstall is the order that installs the tools of a plan, as its JSON has it. A project without Node has none left
+// once PHP is out, and the plan copies the folders that only an installation makes.
+const miseInstall = `"sh -c 'mkdir -p /mise/shims /mise/installs /root/.local/state/mise && mise install'"`
+
 // adaptPHP changes in a plan what Railpack has no option for: where PHP comes from and which packages it installs.
 func adaptPHP(plan string, env map[string]string) error {
 	fromImage := strings.Contains(env["RAILPACK_PACKAGES"], phpPackage)
@@ -33,7 +37,7 @@ func adaptPHP(plan string, env map[string]string) error {
 	}
 	text := string(data)
 	if fromImage {
-		text = phpFromImage(text)
+		text = strings.ReplaceAll(phpFromImage(text), `"mise install"`, miseInstall)
 	}
 	if env[ComposerUpdate] != "" {
 		text = strings.ReplaceAll(text, "composer install ", composerUpdate)
