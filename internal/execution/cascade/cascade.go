@@ -8,6 +8,7 @@ import (
 	"maps"
 	"path"
 	"slices"
+	"time"
 
 	"github.com/camtordev/bunji/internal/analysis"
 	"github.com/camtordev/bunji/internal/execution/recipe"
@@ -63,6 +64,8 @@ type Input struct {
 	Previous *recipe.Recipe
 	// Stack is the stack found by the analysis stage; nil makes the cascade detect it itself.
 	Stack *analysis.StackReport
+	// CommitDate is the date of the last commit of the project; zero when it is not known.
+	CommitDate time.Time
 }
 
 // Attempt records one step of the cascade.
@@ -124,6 +127,9 @@ func (c Cascade) Run(ctx context.Context, in Input) (*Result, error) {
 	generatePrismaClient(&rc, in.Target.SrcDir)
 	configurePHP(&rc, in.Target.SrcDir)
 	installIncludedRequirements(&rc, in.Target.SrcDir)
+	if unknown := configurePython(&rc, in); len(unknown) > 0 {
+		c.logger().WarnContext(ctx, "modules of no known package, not installed", "modules", unknown)
+	}
 	configureJava(&rc, in.Target.SrcDir)
 	res.Undeclared = rep.Background.Undeclared
 	rc.Answers = answers

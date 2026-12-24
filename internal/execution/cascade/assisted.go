@@ -18,6 +18,7 @@ import (
 // system starts, a question has no answer or the same question would be asked twice.
 func (c Cascade) railpack(ctx context.Context, in Input, rc recipe.Recipe, res *Result) error {
 	repairOff := false
+	var retry era
 	for {
 		err := c.start(ctx, in, rc, string(recipe.MethodRailpack), res)
 		if err == nil {
@@ -30,7 +31,8 @@ func (c Cascade) railpack(ctx context.Context, in Input, rc recipe.Recipe, res *
 		if python2.MatchString(f.Log) {
 			return fmt.Errorf("%w: %w: %w", ErrNotStarted, ErrPython2, f)
 		}
-		if c.adjust(ctx, &rc, f) {
+		f = retry.undo(&rc, f)
+		if c.adjustAll(ctx, in, &rc, f, &retry) {
 			continue
 		}
 		if c.Repairer != nil && !repairOff && res.RepairIterations < c.MaxRepairs {

@@ -1,0 +1,55 @@
+package pysource
+
+import (
+	"path"
+	"regexp"
+	"time"
+)
+
+// djangoHeader matches the line that "startproject" writes at the start of the settings.
+var djangoHeader = regexp.MustCompile(`using Django (\d+\.\d+)`)
+
+// djangoReleases are the months when the series of Django came out. The later ones have the format of the packages of
+// today.
+var djangoReleases = map[string]string{
+	"1.8": "2015-04", "1.9": "2015-12", "1.10": "2016-08", "1.11": "2017-04", "2.0": "2017-12", "2.1": "2018-08",
+	"2.2": "2019-04", "3.0": "2019-12", "3.1": "2020-08", "3.2": "2021-04", "4.0": "2021-12", "4.1": "2022-08",
+	"4.2": "2023-04", "5.0": "2023-12", "5.1": "2024-08", "5.2": "2025-04",
+}
+
+// seriesLife is how long after its release the projects that a series of Django created are still written.
+const seriesLife = 18
+
+// ManageDir returns the folder of the manage.py of Django nearest to the root, "." for the root itself, or "".
+func (s *Source) ManageDir() string {
+	for _, f := range s.files {
+		if path.Base(f.path) == "manage.py" && importsDjango.MatchString(f.code) {
+			return path.Dir(f.path)
+		}
+	}
+	return ""
+}
+
+var (
+	importsDjango = regexp.MustCompile(`(?m)^\s*(?:from|import)\s+django\b`)
+	staticFiles   = regexp.MustCompile(`['"]django\.contrib\.staticfiles['"]`)
+)
+
+// ServesStatic reports whether the development server of Django can serve the static files of the project.
+func (s *Source) ServesStatic() bool { return s.mentions(staticFiles) }
+
+// DjangoSeries returns the series of Django that created the project, as "2.1", and the date until which its packages
+// were written, zero for a series that is not known. Both are empty when the settings do not say it.
+func (s *Source) DjangoSeries() (series string, until time.Time) {
+	for _, f := range s.files {
+		m := djangoHeader.FindStringSubmatch(f.header)
+		if m == nil {
+			continue
+		}
+		if released, err := time.Parse("2006-01", djangoReleases[m[1]]); err == nil {
+			until = released.AddDate(0, seriesLife, 0)
+		}
+		return m[1], until
+	}
+	return "", time.Time{}
+}

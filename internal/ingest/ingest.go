@@ -67,6 +67,9 @@ type Identity struct {
 	ToolVersion   string `json:"toolVersion"`
 	ConfigHash    string `json:"configHash"`
 	DirtyHash     string `json:"dirtyHash,omitempty"`
+	// CommitDate is when the project last changed, in RFC 3339: the date of the last commit up to SHA that changes
+	// something besides Bunji's own folder and the texts. It is not part of the key, and empty when it is not known.
+	CommitDate string `json:"commitDate,omitempty"`
 	// Reproducible is false when the current state has uncommitted changes (CA-ING-03.3).
 	Reproducible bool `json:"reproducible"`
 }
@@ -166,6 +169,7 @@ func (g *GitIngestor) identify(ctx context.Context, repo git, src Source) (Ident
 	} else if id.SHA, err = resolveCommit(ctx, repo, src.Ref); err != nil {
 		return Identity{}, nil, err
 	}
+	id.CommitDate = commitDate(ctx, repo, id.SHA)
 	return withKey(id, changes), changes, nil
 }
 

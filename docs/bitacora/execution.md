@@ -334,3 +334,26 @@ porque ahí un contenedor que termina es un fallo que la cascada debe ver.
 - **Trazas en el registro de un fallo (CA-EJE-06.3):** quedan sus 3 primeras líneas; las demás tapaban la causa.
 - **PHP sin `composer.lock` (HU-EJE-02):** se añaden las extensiones que Composer pide, una vuelta tras otra, sin gastar reparaciones. Si
   `composer.json` usa parches o paquetes en carpetas, Composer ve el proyecto completo.
+
+## Proyectos de Python sin ayuda (2026-12-24)
+
+- **Sin manifiesto (HU-ANA-01, HU-EJE-02):** el componente se reconoce por su código (`manage.py` de Django o un módulo que crea `Flask(`),
+  solo si ningún manifiesto muestra un servidor. Sus paquetes salen de los `import` y de los ajustes de Django
+  (`cascade/pysource`), con una tabla de nombres de PyPI. Un nombre desconocido no se instala, se avisa: cualquiera puede registrar en PyPI un
+  paquete con el nombre de un módulo. Railpack no ve estos proyectos, así que el intérprete se copia dentro de la aplicación.
+- **Paquetes de su época (HU-EJE-02):** si un componente de Python falla, se repite una vez, antes del agente, con
+  `uv pip install --exclude-newer <fecha>` y un Python de entonces. La fecha es la del último commit que cambia algo más que textos o
+  `.bunji/` (`commitDate` en `source.json`, fuera de la clave). La versión de Python mira también las versiones fijadas. Si el
+  reintento queda peor (no construye lo que antes sí), se vuelve a la receta anterior. Sin fecha no se hace.
+- **Límites elegidos:** Python 3.9 es el más antiguo, porque mise no pudo verificar el origen de los archivos de 3.8 (la API de
+  GitHub respondió 403 en esta sesión) y esa verificación no se desactiva. Por eso ningún límite es anterior al 2021-01-15, cuando ya
+  había paquetes compilados para 3.9.
+- **Paquete olvidado (HU-EJE-02):** si el arranque dice que falta un módulo conocido, se instala, una vez cada uno.
+- **Orden de inicio (HU-EJE-06):** Django usa `migrate` y `runserver` si no instala gunicorn o si `manage.py` está en una subcarpeta;
+  Flask usa `flask run` con el `FLASK_APP` encontrado, y antes crea las tablas (migraciones o la orden del proyecto). Lo que ya
+  arrancaba con Railpack no cambia.
+- **Probado con Docker, sin agente ni respuestas:** arrancan Django-WebApp, job-web-demo (la portada da 500 hasta tener tablas), sayhello,
+  albumy, bluelog, microblog, django-beginners-guide, simple-django-login-and-register, django-ecommerce y
+  django-locallibrary-tutorial. flasky construye y pregunta por `SERVER_NAME`; Blog_mini es de Python 2.
+- **Queda fuera:** proyectos con `poetry.lock`, `uv.lock` o `pdm.lock` no tienen reintento por época; tampoco una fábrica de Flask que
+  exige argumentos.

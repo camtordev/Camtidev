@@ -3,6 +3,7 @@ package stack
 import (
 	"context"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"path"
@@ -62,11 +63,10 @@ func (s *scan) read(rel string) []byte {
 		return nil
 	}
 	defer func() { _ = f.Close() }()
-	buf := make([]byte, maxRead)
-	n, _ := f.Read(buf)
-	s.cache[rel] = buf[:n] // before the includes, so that a file that includes itself ends
+	data, _ := io.ReadAll(io.LimitReader(f, maxRead))
+	s.cache[rel] = data // before the includes, so that a file that includes itself ends
 	if path.Base(rel) == "requirements.txt" || strings.HasPrefix(path.Base(folder(rel)), "requirements") {
-		s.cache[rel] = s.withIncludes(rel, buf[:n])
+		s.cache[rel] = s.withIncludes(rel, data)
 	}
 	return s.cache[rel]
 }

@@ -108,7 +108,11 @@ func (g *GitIngestor) materializeRemote(ctx context.Context, src Source, dst str
 	}
 	j := job{id: id, dst: dst, maxBytes: src.MaxBytes,
 		repo: func(ctx context.Context, scratch string) (git, error) {
-			return g.fetchCommit(ctx, src.URL, src.Ref, id.SHA, scratch)
+			repo, err := g.fetchCommit(ctx, src.URL, src.Ref, id.SHA, scratch)
+			if err == nil { // only now is there a commit to read
+				id.CommitDate = commitDate(ctx, repo, id.SHA)
+			}
+			return repo, err
 		}}
 	if err := g.copyInto(ctx, j); err != nil {
 		return Identity{}, err

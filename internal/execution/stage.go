@@ -59,9 +59,9 @@ func NewStage(runner Runner, opts StageOptions) *Stage { return &Stage{runner: r
 // Name returns StageName.
 func (s *Stage) Name() string { return StageName }
 
-// Inputs returns the isolated copy of the source.
+// Inputs returns the isolated copy of the source, its identity and its stack.
 func (s *Stage) Inputs() []pipeline.ArtifactRef {
-	return []pipeline.ArtifactRef{ingest.SourceArtifact(), analysis.StackArtifact()}
+	return []pipeline.ArtifactRef{ingest.SourceArtifact(), ingest.IdentityArtifact(), analysis.StackArtifact()}
 }
 
 // Outputs returns recipe.yml, system.json, report.json and pending.json.
@@ -75,6 +75,7 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	plan, err := s.runner.Prepare(ctx, Project{
 		Key: env.Workspace.AnalysisKey(), SrcDir: src, WorkDir: env.Dir,
 		StackPath:  env.InputPath(analysis.StackArtifact()),
+		CommitDate: ingest.ReadCommitDate(env.InputPath(ingest.IdentityArtifact())),
 		RecipePath: filepath.Join(src, ".bunji", recipe.FileName), Env: s.opts.Env, Asker: s.opts.Asker,
 	})
 	if err != nil {
