@@ -48,7 +48,7 @@ func schemaCommand(framework, src string) string {
 			return inVenv + "flask db upgrade"
 		}
 	case "rails":
-		return "bin/rails db:prepare"
+		return railsSchema
 	}
 	return ""
 }
@@ -73,3 +73,7 @@ func (p *Preparer) createSchema(ctx context.Context, in Input, rep *Report) {
 	}
 	rep.Commands = append(rep.Commands, run)
 }
+
+// railsSchema creates the tables of Rails. The task that also loads the seeds is of version 6: before it they go apart.
+const railsSchema = "bundle exec rake db:prepare || { bundle exec rake db:migrate && " +
+	"{ bundle exec rake db:seed || echo 'seeds not loaded'; }; }"

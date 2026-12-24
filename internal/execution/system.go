@@ -43,6 +43,22 @@ type System struct {
 	stopScheduler context.CancelFunc
 }
 
+// onlyBackend returns the component beside the frontend of a gateway without routes: a browser that calls the backend
+// by its whole address shows none, and the commands of the application still belong to the backend.
+func onlyBackend(rc recipe.Recipe) string {
+	backend := ""
+	for _, c := range rc.Components {
+		if c.Name == rc.Gateway.Default {
+			continue
+		}
+		if backend != "" {
+			return ""
+		}
+		backend = c.Name
+	}
+	return backend
+}
+
 func newSystem(t sandbox.Target, rc recipe.Recipe, run *sandbox.Running, cmd sandbox.Commander,
 	isolated bool) *System {
 	sys := &System{cmd: cmd, Project: t.Project, URL: run.URL, HealthURL: run.URL + rc.Health.Path, Web: rc.WebName(),
@@ -51,6 +67,8 @@ func newSystem(t sandbox.Target, rc recipe.Recipe, run *sandbox.Running, cmd san
 		sys.App = rc.Gateway.Default
 		if len(rc.Gateway.Routes) > 0 {
 			sys.App = rc.Gateway.Routes[0].Component
+		} else if backend := onlyBackend(rc); backend != "" {
+			sys.App = backend
 		}
 	}
 	if c, ok := rc.Component(sys.WebComponent()); ok {

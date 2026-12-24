@@ -14,6 +14,8 @@ const probeScript = `for v in DATABASE_URL SQLALCHEMY_DATABASE_URI DATABASE_URI 
 	`elif command -v python3 >/dev/null 2>&1; then echo TOOL=python3; ` +
 	`elif command -v php >/dev/null 2>&1 && php -r 'exit(class_exists("SQLite3") ? 0 : 1);'; ` +
 	`then echo TOOL=php; ` +
+	`elif command -v bundle >/dev/null 2>&1 && bundle exec ruby -W0 -e 'require "sqlite3"' >/dev/null 2>&1; ` +
+	`then echo TOOL=ruby; ` +
 	`elif command -v node >/dev/null 2>&1 && node -e 'require("node:sqlite").backup.name' >/dev/null 2>&1; ` +
 	`then echo TOOL=node; fi`
 

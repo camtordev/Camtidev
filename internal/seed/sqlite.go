@@ -11,6 +11,7 @@ const (
 	toolPython  = "python3"
 	toolPHP     = "php"
 	toolNode    = "node"
+	toolRuby    = "ruby"
 )
 
 // Variables that carry the file and the statement, so neither appears in the command line.
@@ -45,6 +46,10 @@ const nodeClient = `const {DatabaseSync} = require("node:sqlite"); ` +
 	`? (s.setReturnArrays(true), s.all()) : (s.run(), []); ` +
 	`for (const r of rows) console.log(r.map((v) => v === null ? "" : String(v)).join("\t"));`
 
+// rubyClient runs one statement with the gem of the application, which Bundler finds.
+const rubyClient = `require "sqlite3"; c = SQLite3::Database.new(ENV["` + envSQLiteFile + `"]); ` +
+	`c.busy_timeout(30000); c.execute(ENV["` + envSQL + `"]).each { |r| puts r.to_a.map(&:to_s).join("\t") }`
+
 // Copies of a SQLite file with the backup of SQLite itself, which is safe while the application has it open, in both
 // directions.
 var sqliteCopies = map[string][]string{
@@ -56,6 +61,9 @@ var sqliteCopies = map[string][]string{
 		"a.backup(b)\nb.close()\n"},
 	toolPHP: {toolPHP, "-r", `$a = new SQLite3(getenv("` + envSQLiteFile + `")); $b = new SQLite3(getenv("` +
 		envSQLiteCopy + `")); $b->busyTimeout(30000); if (!$a->backup($b)) { exit(1); }`},
+	toolRuby: {"bundle", "exec", toolRuby, "-W0", "-e", `require "sqlite3"; ` +
+		`a = SQLite3::Database.new(ENV["` + envSQLiteFile + `"]); b = SQLite3::Database.new(ENV["` + envSQLiteCopy +
+		`"]); b.busy_timeout(30000); k = SQLite3::Backup.new(b, "main", a, "main"); k.step(-1); k.finish; b.close`},
 	toolNode: {toolNode, "--no-warnings", "-e", `const s = require("node:sqlite"); ` +
 		`s.backup(new s.DatabaseSync(process.env.` + envSQLiteFile + `), process.env.` + envSQLiteCopy + `)` +
 		`.catch((e) => { console.error(e); process.exit(1); });`},
@@ -79,6 +87,8 @@ func (r sqliteRunner) Query(ctx context.Context, sql string) (string, error) {
 		cmd = []string{"sh", "-c", sqlite3Client}
 	case toolPHP:
 		cmd = []string{toolPHP, "-r", phpClient}
+	case toolRuby:
+		cmd = []string{"bundle", "exec", toolRuby, "-W0", "-e", rubyClient}
 	case toolNode:
 		cmd = []string{toolNode, "--no-warnings", "-e", nodeClient}
 	default:
