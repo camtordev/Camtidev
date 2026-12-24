@@ -35,26 +35,34 @@ func (r dbRunner) Query(ctx context.Context, sql string) (string, error) {
 }
 
 // synthesize fills the empty tables after the seeders of the project ran (seeders, then factories, then ours).
-// Without a database service, the database is the SQLite file of the web component, when one can be found.
+// Without a database service, or when the service has no tables because the application does not use it, the database
+// is the SQLite file of the web component, when one can be found.
 func (p *Preparer) synthesize(ctx context.Context, in Input, rep *Report) error {
 	if in.Synthetic == nil {
 		return nil
 	}
-	engine, runner := "", synth.Runner(nil)
 	if in.Database != nil {
-		engine, runner = in.Database.Engine, dbRunner{sys: in.System, db: *in.Database}
-	} else {
-		target, err := locateSQLite(ctx, in.System)
-		if err != nil {
-			p.deps.Logger.WarnContext(ctx, "synthetic data skipped", "reason", err)
-			rep.Warnings = append(rep.Warnings, "synthetic data skipped: "+err.Error())
+		if err := p.fill(ctx, in, rep, in.Database.Engine, dbRunner{sys: in.System, db: *in.Database}); err != nil {
+			return err
+		}
+		if len(rep.Synthetic.Tables) > 0 {
 			return nil
 		}
-		p.deps.Logger.InfoContext(ctx, "SQLite database for synthetic data", "file", target.runner.file,
-			"client", target.runner.tool, "why", target.why)
-		rep.SQLite = &SQLiteFile{File: target.runner.file, Client: target.runner.tool, Why: target.why}
-		engine, runner = synth.EngineSQLite, target.runner
 	}
+	target, err := locateSQLite(ctx, in.System)
+	if err != nil {
+		p.deps.Logger.WarnContext(ctx, "synthetic data skipped", "reason", err)
+		rep.Warnings = append(rep.Warnings, "synthetic data skipped: "+err.Error())
+		return nil
+	}
+	p.deps.Logger.InfoContext(ctx, "SQLite database for synthetic data", "file", target.runner.file,
+		"client", target.runner.tool, "why", target.why)
+	rep.SQLite = &SQLiteFile{File: target.runner.file, Client: target.runner.tool, Why: target.why}
+	return p.fill(ctx, in, rep, synth.EngineSQLite, target.runner)
+}
+
+// fill generates the rows of one database.
+func (p *Preparer) fill(ctx context.Context, in Input, rep *Report, engine string, runner synth.Runner) error {
 	cfg := synth.Config{Engine: engine, Database: sandbox.DBName, Runner: runner, Seed: in.Synthetic.Seed,
 		Lang: in.Synthetic.Lang, Rows: in.Synthetic.Rows, RowsByTable: in.Synthetic.RowsByTable,
 		Mapping: in.Synthetic.Mapping, Mapper: in.Synthetic.Mapper}

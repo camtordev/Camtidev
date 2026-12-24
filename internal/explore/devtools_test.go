@@ -24,11 +24,14 @@ func TestEXP01_DevelopmentToolsAreNotScreens(t *testing.T) {
 		site.Pages[p] = exploretest.SitePage{Page: explore.Page{Title: "SQL", Fingerprint: "fp:sql"}}
 	}
 
-	res := explored(t, site, adminInput())
+	in := adminInput()
+	in.Routes = append(in.Routes, "/_ignition/health-check", "/mini-profiler-resources/results")
+
+	res := explored(t, site, in)
 
 	assert.Zero(t, site.Visits(link))
 	for _, r := range res.Report.Routes {
-		assert.NotContains(t, r.Route, "_debug_toolbar")
+		assert.NotRegexp(t, "_debug_toolbar|_ignition|mini-profiler", r.Route)
 	}
 	for _, s := range built(t, res).Screens {
 		assert.NotContains(t, s.Route, "_debug_toolbar")

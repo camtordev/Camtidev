@@ -291,3 +291,5 @@ por nombre ni por dirección pública. Pruebas U `TestEJE09_TargetOfJoinsTheNetw
 - **Herramientas de desarrollo (HU-EXP-01):** las páginas que añade el framework (`/_debug_toolbar`, `/__debug__`,
   `/_debugbar`, `/_profiler`, `/_wdt`, `/rails/info`) no son pantallas del sistema: no se siguen sus enlaces ni se guarda
   lo que muestran sus formularios.
+- **Errores de Bootstrap 3 y Rails (CA-EXP-03.2):** se lee `.has-error .help-block`; el contenedor que Rails pone
+  alrededor de una etiqueta o un control con error (`.field_with_errors`) ya no se toma por el mensaje.

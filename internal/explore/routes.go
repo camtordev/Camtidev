@@ -18,8 +18,10 @@ var logoutPath = regexp.MustCompile(`(?i)(^|/)(logout|log-out|signout|sign-out|s
 var endsSession = regexp.MustCompile(`(?i)(^|/)(logout|log-out|signout|sign-out|salir|cerrar-sesion)/?$`)
 
 // devTool matches the pages that a development tool of the framework adds to the application (Flask and Django debug
-// toolbars, Laravel Debugbar, Symfony profiler, Rails info). They are not part of the system.
-var devTool = regexp.MustCompile(`^/(_debug_toolbar|__debug__|_debugbar|_profiler|_wdt|rails/info)(/|$)`)
+// toolbars, Laravel Debugbar and Ignition, Symfony profiler, Rack Mini Profiler, Rails info). They are not part of the
+// system.
+var devTool = regexp.MustCompile(`^/(_debug_toolbar|__debug__|_debugbar|_profiler|_wdt|_ignition|` +
+	`mini-profiler-resources|rails/info)(/|$)`)
 
 // paramSegment is the placeholder of a data segment in a route pattern.
 const paramSegment = "{id}"

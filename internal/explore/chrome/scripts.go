@@ -60,11 +60,13 @@ const describeScript = `function () {
     message = textOf(el.getAttribute('aria-errormessage')) || textOf(el.getAttribute('aria-describedby'));
     if (!message) {
       // The message next to the field: an alert, or an element whose class names an error (.form-error of Inertia,
-      // .invalid-feedback of Bootstrap, .errorlist of Django), never a control, which may carry an error class too.
+      // .invalid-feedback of Bootstrap, .help-block of Bootstrap 3, .errorlist of Django), never a control or a label,
+      // nor the wrapper of one, which may carry an error class too (.field_with_errors of Rails).
       const box = el.parentElement;
-      const near = box && Array.from(box.querySelectorAll('[role=alert], [class*=error], [class*=invalid], .errors'))
+      const near = box && Array.from(box.querySelectorAll('[role=alert], [class*=error], [class*=invalid], .errors, ' +
+        '.has-error .help-block'))
         .find((n) => n !== el && !['INPUT', 'SELECT', 'TEXTAREA', 'LABEL', 'BUTTON'].includes(n.tagName) &&
-          shown(n) && n.textContent.trim());
+          !n.querySelector('input, select, textarea, label') && shown(n) && n.textContent.trim());
       if (near) message = near.textContent.trim().replace(/\s+/g, ' ');
     }
   }

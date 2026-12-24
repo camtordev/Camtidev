@@ -195,6 +195,34 @@ func TestSQLiteWithoutClientOrFileIsAWarning(t *testing.T) {
 
 	rep = prepareLite(t, &liteSystem{probe: "PWD=/app\nTOOL=python3\n"})
 	require.Len(t, rep.Warnings, 1)
-	assert.Contains(t, rep.Warnings[0], "no database service and no SQLite file with tables in app under /app")
+	assert.Contains(t, rep.Warnings[0],
+		"no database service with tables and no SQLite file with tables in app under /app")
 	assert.Nil(t, rep.Synthetic)
+}
+
+// serviceSystem has a database service that the application does not use: it answers every query with no rows.
+type serviceSystem struct{ *liteSystem }
+
+func (s serviceSystem) Exec(ctx context.Context, comp string, env map[string]string, cmd ...string) (string, error) {
+	if comp == "db" {
+		return "", nil
+	}
+	return s.liteSystem.Exec(ctx, comp, env, cmd...)
+}
+
+// T-DAT-03.1 with a database service without tables: the application keeps its data in SQLite (flasky declares MySQL
+// for production only), so the rows go to that file.
+func TestDAT03_1_UnusedDatabaseServiceFallsBackToSQLite(t *testing.T) {
+	db := liteFile(t, boardsSchema)
+	sys := serviceSystem{&liteSystem{probe: "PWD=/app\nTOOL=python3\n", search: []string{"/app/data.sqlite"},
+		files: map[string]*sql.DB{"/app/data.sqlite": db}}}
+
+	rep, err := seed.New(seed.Deps{}).Prepare(context.Background(), seed.Input{System: sys, SrcDir: t.TempDir(),
+		Database:  &seed.Database{Service: "db", Engine: "mysql"},
+		Synthetic: &seed.Synthetic{Seed: 5, Lang: "en", Rows: 6}})
+
+	require.NoError(t, err)
+	require.NotNil(t, rep.SQLite)
+	assert.Equal(t, "/app/data.sqlite", rep.SQLite.File)
+	assert.Equal(t, 6, count(t, db, "boards_topic"))
 }

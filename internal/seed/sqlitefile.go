@@ -68,7 +68,7 @@ func orNoFile(err error, comp, dir string) error {
 	if err != nil {
 		return err
 	}
-	return fmt.Errorf("no database service and no SQLite file with tables in %s under %s", comp, dir)
+	return fmt.Errorf("no database service with tables and no SQLite file with tables in %s under %s", comp, dir)
 }
 
 // withTables returns the only file of files that is a SQLite database with tables; "" when none, an error when

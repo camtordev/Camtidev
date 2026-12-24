@@ -185,3 +185,6 @@ Los valores de `CHECK (x IN (0, 1))` se leen aunque no lleven comillas. SQLAlche
 corridas de `bluelog` y `albumy` fallaban en `seed`.
 
 En `seed`, una columna `site`, `link` u `homepage` recibe una dirección web; con una palabra suelta salían enlaces falsos.
+
+**Servicio de base de datos sin usar (HU-DAT-03):** si el servicio declarado no tiene tablas, los datos se generan en el
+archivo SQLite de la aplicación. Flasky declara MySQL solo para producción y se exploraba sin datos.
