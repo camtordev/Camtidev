@@ -212,3 +212,16 @@ el login de la sesión. Así no la rechazan `ALLOWED_HOSTS` de Django ni `config
 JavaScript y CSS salen con `public_url`. Antes un enlace de F-LAR llevaba al nombre interno de su contenedor.
 
 **Sesiones huérfanas (HU-REP-06, `session_sweep.go`):** al arrancar, la réplica retira las sesiones que dejó el proceso anterior en su red.
+
+## Un MongoDB por sesión (HU-REP-02, 2026-12-24)
+
+- Cada sesión arranca **otro servidor `mongod` dentro del contenedor de MongoDB** del despliegue, con su carpeta y su puerto (desde 27100), y carga ahí
+  la plantilla del paquete (`internal/dbclone/mongo.go`). Al reiniciar o cerrar la sesión se detiene y se borra.
+- **Por qué no una base por sesión, como en SQL:** muchas aplicaciones escriben el nombre de la base en el código (`client.db('shop')`). Con un solo
+  servidor, esa base la verían todos los visitantes.
+- `session_mongo.go` cambia el servidor en todas las variables con una dirección `mongodb://` (también `BUNJI_MONGO_URI`, que usa el gancho) y conserva el
+  nombre de la base. También cambia las variables de MongoDB que solo tienen el puerto.
+- **Costo medido:** unos 95 MB de memoria y menos de 1 s por sesión, con datos pequeños.
+- **Límites:** si se reinicia el contenedor de MongoDB, las sesiones abiertas pierden su base y hay que reiniciarlas. Una aplicación que recibe el host en
+  una variable y escribe el puerto 27017 en su código llega al servidor común, no al de su sesión.
+- Pruebas: `TestREP02_1_EachSessionHasItsOwnMongoDB` (U), `TestDAT05_2_MongoClones` (I) y, en `internal/pack`, `TestREP02_1_MongoDBPerSession` (I).

@@ -107,3 +107,18 @@ máquina del dev, y el empaquetador las rechaza. Las pruebas no lo vieron porque
 - **HU-EMP-05:** el mismo commit vuelto a empaquetar no se desplegaba y se anunciaba como éxito. Ahora es otra versión, con parte de su hash en el
   nombre, y la anterior queda para `--rollback`.
 - **HU-EMP-05:** una versión nueva conservaba la base de datos de la anterior; ahora carga la plantilla de su paquete.
+
+## Datos de MongoDB en el paquete (HU-EMP-01, 2026-12-24)
+
+**Problema:** el volcado solo conocía SQL. Una aplicación con MongoDB llegaba al cliente con la base vacía, y todos los enlaces compartían esa base.
+
+- **Datos (`mongo.go`):** `bunji package` guarda todas las bases de MongoDB, con cualquier nombre, en `data/bunji-mongo.archive` (`mongodump --archive`
+  dentro del contenedor). La imagen las carga en su primer arranque con `data/bunji-mongo.sh`.
+- **Healthcheck:** mientras carga los datos, el servidor solo escucha en `127.0.0.1`. La comprobación del paquete usa el nombre del contenedor, para que
+  una aplicación que se cierra si no conecta no arranque antes de tiempo.
+- **Sesiones:** cada enlace tiene su propio MongoDB (ver `replica.md`) y la imagen de la sesión lleva el gancho para direcciones escritas en el código.
+- **Guardián de Docker:** recibe `--project <proyecto>-<servicio de MongoDB>`, y así su prefijo es exactamente el del contenedor de MongoDB. Sin eso
+  dejaría ejecutar comandos en cualquier contenedor del despliegue.
+- **Límite:** si la aplicación usa MongoDB y además una base SQL, las sesiones comparten MongoDB, ahora con los datos de la ejecución. El manifiesto lo
+  advierte y `bunji package` también lo muestra en su salida normal. Clonar ambas exige que `cmd/bunji-replica/sessions.go` acepte dos prefijos.
+- **Pruebas:** `mongo_test.go` (U) y `mongo_integration_test.go` (I, Node con el driver `mongodb`, dirección en variable y en el código, con y sin sesiones).

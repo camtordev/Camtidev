@@ -58,6 +58,8 @@ type RenderInput struct {
 	WebPort int
 	// Database is the service that loads the data template; empty when the system has none.
 	Database string
+	// Mongo is the MongoDB service, which loads its own data template; empty when the system has none.
+	Mongo string
 	// ReplicaImage is the image of bunji-replica, pinned by digest.
 	ReplicaImage string
 	// KeyEnv are the variables that may hold the key of the LLM; they pass from the host, never with a value.
@@ -68,7 +70,7 @@ type RenderInput struct {
 	// of wollomatic/socket-proxy, pinned by ID.
 	Sessions         *Sessions
 	SocketProxyImage string
-	// HooksInImage reports that the image of Web has the SQL hooks its environment loads, so the session containers
+	// HooksInImage reports that the image of Web has the hooks its environment loads, so the session containers
 	// load them without mounts.
 	HooksInImage bool
 	// SharedMongo reports sessions whose application uses MongoDB, which they do not clone.
@@ -108,6 +110,9 @@ func Render(in RenderInput) ([]byte, error) {
 		}
 		db["volumes"] = append(asList(db["volumes"]),
 			"./"+DataDir+"/"+DumpFile+":/docker-entrypoint-initdb.d/"+DumpFile+":ro")
+	}
+	if err := withMongoData(services, in); err != nil {
+		return nil, err
 	}
 	if _, taken := services[ReplicaService]; taken {
 		return nil, fmt.Errorf("%w: a service is already called %s", ErrCompose, ReplicaService)

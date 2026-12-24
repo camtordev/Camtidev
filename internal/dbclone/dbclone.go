@@ -16,6 +16,7 @@ const (
 	EnginePostgres = "postgresql"
 	EngineMySQL    = "mysql"
 	EngineSQLite   = "sqlite"
+	EngineMongo    = "mongodb"
 )
 
 // Methods recorded for each clone (CA-DAT-05.3).
@@ -23,6 +24,7 @@ const (
 	MethodTemplateDatabase = "template-database"
 	MethodDumpRestore      = "dump-restore"
 	MethodFileCopy         = "file-copy"
+	MethodOwnServer        = "own-server"
 )
 
 // ErrBadName is returned for a clone name that is not a plain identifier.
@@ -63,7 +65,7 @@ type Cloner interface {
 // Config configures New.
 type Config struct {
 	Engine string
-	// Runner runs commands in the database container (PostgreSQL and MySQL).
+	// Runner runs commands in the database container (PostgreSQL, MySQL and MongoDB).
 	Runner Runner
 	Clock  Clock
 	// Database, User and Password are the credentials of the sandbox database.
@@ -75,6 +77,8 @@ type Config struct {
 	Dir string
 	// DumpCommand is the dump program of MySQL or MariaDB; empty is mysqldump.
 	DumpCommand string
+	// Template is the archive of mongodump, inside the container, that every clone of MongoDB loads.
+	Template string
 	// Clones receives one JSON line per clone (clones.jsonl); nil records nothing.
 	Clones io.Writer
 }
@@ -95,6 +99,8 @@ func New(cfg Config) (Cloner, error) {
 			return nil, errors.New("dbclone: sqlite needs a directory")
 		}
 		return &sqlite{cfg: cfg, rec: rec}, nil
+	case EngineMongo:
+		return newMongo(cfg, rec)
 	default:
 		return nil, fmt.Errorf("dbclone: unsupported engine %q", cfg.Engine)
 	}

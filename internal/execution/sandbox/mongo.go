@@ -71,6 +71,11 @@ func mongoVolumes(env map[string]string) []string {
 	return []string{"./" + mongoHookName + ":" + mongoHookPath + ":ro"}
 }
 
+// MongoHookVolumes returns the mount of the MongoDB hook that env loads, as SQLHookVolumes does for the SQL ones.
+func MongoHookVolumes(env map[string]string) []string {
+	return mongoVolumes(env)
+}
+
 // WithoutMongoHook returns env without the hook, for a container that does not mount it: Node stops when it cannot find
 // a file that NODE_OPTIONS loads.
 func WithoutMongoHook(env map[string]string) map[string]string {

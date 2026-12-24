@@ -40,6 +40,8 @@ type SessionSpec struct {
 	Port int `json:"port"`
 	// Database is the database to clone per session; nil when the system has none.
 	Database *SessionDB `json:"database,omitempty"`
+	// Mongo is the MongoDB to clone per session; nil when the system has none or its sessions share it.
+	Mongo *SessionMongo `json:"mongo,omitempty"`
 	// Roles are the roles with their test users; DefaultRole is the one a new session starts with.
 	Roles       []RoleLogin `json:"roles,omitempty"`
 	DefaultRole string      `json:"default_role,omitempty"`
@@ -114,6 +116,13 @@ func (b *DockerBackend) Prepare(ctx context.Context, key string) (string, error)
 			return "", err
 		}
 		env = sessionEnv(env, b.Spec.Database.Name, target.Database)
+	}
+	if b.Spec.Mongo != nil {
+		address, err := b.cloneMongo(ctx, cloneName(key))
+		if err != nil {
+			return "", err
+		}
+		env = mongoSessionEnv(env, *b.Spec.Mongo, address)
 	}
 	// The guard only lets the replica act on session containers by their name, not by their ID.
 	if _, err := b.Docker.Create(ctx, key, b.containerSpec(key, env)); err != nil {
@@ -202,6 +211,11 @@ func (b *DockerBackend) Destroy(ctx context.Context, key string) error {
 	}
 	if b.Cloner != nil && b.Spec.Database != nil {
 		if err := b.Cloner.Drop(ctx, cloneName(key)); err != nil {
+			errs = append(errs, err)
+		}
+	}
+	if b.Spec.Mongo != nil {
+		if err := b.dropMongo(ctx, cloneName(key)); err != nil {
 			errs = append(errs, err)
 		}
 	}

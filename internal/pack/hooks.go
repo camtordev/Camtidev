@@ -10,13 +10,19 @@ import (
 	"go.yaml.in/yaml/v3"
 
 	"github.com/camtordev/bunji/internal/execution/sandbox"
+	"github.com/camtordev/bunji/internal/manifest"
 	"github.com/camtordev/bunji/internal/simulators/ca"
 )
 
-// mongoNote warns, in the manifest, about a deployment with sessions whose application uses MongoDB.
-const mongoNote = "Warning: sessions do not clone the data of MongoDB. All the links use the MongoDB service of " +
-	"the deployment, which starts empty, and an application with the address of MongoDB written in its code cannot " +
-	"reach it."
+// MongoNote warns, in the manifest, about a deployment whose sessions share MongoDB.
+const MongoNote = "Warning: sessions do not clone the data of MongoDB. All the links use the MongoDB service of " +
+	"the deployment, so what a visitor changes there the others see, and an application with the address of MongoDB " +
+	"written in its code cannot reach it."
+
+// SharesMongo reports whether the sessions of the package share one MongoDB, as its manifest warns.
+func SharesMongo(m manifest.Manifest) bool {
+	return slices.ContainsFunc(m.Components, func(c manifest.Component) bool { return c.Note == MongoNote })
+}
 
 // ImageFile is a file to add to an image: Source on this machine, Path inside the image. An Archive is a tar whose
 // content goes under Path with its owners.
@@ -60,8 +66,8 @@ func readWebService(system []byte, name string) (webService, error) {
 }
 
 // sessionMounts are the files that the image of the web service must have because its session containers mount nothing:
-// the SQL hooks its environment loads and the files with which it trusts the simulators, taken from the copies in the
-// package at out (HU-REP-02). There are none without sessions.
+// the hooks of the databases its environment loads and the files with which it trusts the simulators, taken from
+// the copies in the package at out (HU-REP-02). There are none without sessions.
 func sessionMounts(in *RenderInput, out string) ([]ImageFile, error) {
 	if in.Sessions == nil {
 		return nil, nil
@@ -71,8 +77,11 @@ func sessionMounts(in *RenderInput, out string) ([]ImageFile, error) {
 		return nil, err
 	}
 	env := environment(web.Environment)
-	in.SharedMongo = usesMongo(env)
+	in.SharedMongo = !in.clonesMongo() && (in.Mongo != "" || usesMongo(env))
 	hooks := sandbox.SQLHookVolumes(env)
+	if in.clonesMongo() {
+		hooks = append(hooks, sandbox.MongoHookVolumes(env)...)
+	}
 	in.HooksInImage = len(hooks) > 0
 	var files []ImageFile
 	for _, mount := range slices.Concat(hooks, trustMounts(web.Volumes)) {
@@ -102,12 +111,16 @@ func trustMounts(volumes []any) []string {
 }
 
 // sessionEnvironment is the environment of the session containers, which mount nothing: only the hooks that their
-// image has stay. The sessions share MongoDB, so its hook never stays.
-func sessionEnvironment(env map[string]string, hooksInImage bool) map[string]string {
-	if hooksInImage {
+// image has stay. The hook of MongoDB stays only when each session has its own.
+func sessionEnvironment(env map[string]string, in RenderInput) map[string]string {
+	switch {
+	case !in.HooksInImage:
+		return sandbox.WithoutHooks(env)
+	case in.clonesMongo():
+		return env
+	default:
 		return sandbox.WithoutMongoHook(env)
 	}
-	return sandbox.WithoutHooks(env)
 }
 
 // usesMongo reports whether a variable has the address of a MongoDB.
