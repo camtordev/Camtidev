@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"path"
 
 	"github.com/camtordev/bunji/internal/execution/recipe"
 	"github.com/camtordev/bunji/internal/execution/sandbox"
@@ -24,6 +25,9 @@ type System struct {
 	// App is the component that runs the commands of the application, such as its seeders, when it is not Web: behind a
 	// gateway, the backend.
 	App string `json:"app,omitempty"`
+	// Folder is the folder of the project that the container of WebComponent has as its root; empty for the whole
+	// project.
+	Folder string `json:"folder,omitempty"`
 	// Framework is the framework of the component that runs the commands, if known.
 	Framework string `json:"framework,omitempty"`
 	// Network is the Docker network the browser joins to reach the web service; empty means the default network of
@@ -51,6 +55,9 @@ func newSystem(t sandbox.Target, rc recipe.Recipe, run *sandbox.Running, cmd san
 	}
 	if c, ok := rc.Component(sys.WebComponent()); ok {
 		sys.Framework = c.Framework
+		if folder := path.Clean(c.Path); folder != "." {
+			sys.Folder = folder
+		}
 	} else if rc.Compose != nil {
 		sys.Framework = rc.Compose.Framework
 	}
@@ -101,6 +108,9 @@ func (s *System) Exec(ctx context.Context, component string, env map[string]stri
 // WebComponent returns the component or service that runs the application: the one of the web interface, or the backend
 // behind a gateway, which has neither the code nor its commands.
 func (s *System) WebComponent() string { return cmp.Or(s.App, s.Web) }
+
+// WebFolder returns the folder of the project where WebComponent is, or "" when it is its root.
+func (s *System) WebFolder() string { return s.Folder }
 
 // WebFramework returns the framework of WebComponent, or "".
 func (s *System) WebFramework() string { return s.Framework }

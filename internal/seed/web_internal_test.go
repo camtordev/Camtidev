@@ -58,3 +58,26 @@ func TestDAT01_1_RestartOfTheApplication(t *testing.T) {
 	require.ErrorIs(t, direct.Restart(ctx), errDirectPort)
 	assert.Empty(t, cmd.Calls)
 }
+
+type inFolder struct {
+	System
+	folder string
+}
+
+func (s inFolder) WebFolder() string { return s.folder }
+
+// CA-DAT-02.2: a command written from the root of the project runs in the container, whose root is the folder of the
+// component (Django-WebApp).
+func TestDAT02_2_CommandsFromTheRootOfTheProject(t *testing.T) {
+	sys := inFolder{folder: "django_web_app"}
+	for command, want := range map[string]string{
+		"cd django_web_app && python manage.py seed":  "python manage.py seed",
+		"cd ./django_web_app; python manage.py seed":  "python manage.py seed",
+		"cd django_web_app/ && python manage.py seed": "python manage.py seed",
+		"cd django_web_app2 && make":                  "cd django_web_app2 && make",
+		"python manage.py seed":                       "python manage.py seed",
+	} {
+		assert.Equal(t, want, fromFolder(sys, command))
+	}
+	assert.Equal(t, "cd x && y", fromFolder(inFolder{}, "cd x && y"))
+}

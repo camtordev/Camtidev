@@ -64,7 +64,7 @@ func (p *Preparer) Prepare(ctx context.Context, in Input) (*Report, error) {
 func (p *Preparer) runCommands(ctx context.Context, in Input, commands []string, rep *Report) error {
 	for _, c := range commands {
 		p.deps.Logger.InfoContext(ctx, "seed command", "command", c)
-		out, err := in.System.Exec(ctx, in.System.WebComponent(), nil, "sh", "-c", c)
+		out, err := in.System.Exec(ctx, in.System.WebComponent(), nil, "sh", "-c", fromFolder(in.System, c))
 		run := CommandRun{Command: c, OK: err == nil, seeds: true}
 		if err == nil {
 			rep.Commands = append(rep.Commands, run)
@@ -213,4 +213,26 @@ func (p *Preparer) readSchema(ctx context.Context, in Input, rep *Report) {
 		return
 	}
 	rep.Schema = &s
+}
+
+// located is a system that knows which folder of the project its web component is.
+type located interface {
+	WebFolder() string
+}
+
+// fromFolder returns a command of the dev as the container has to run it. The dev writes "cd backend && ..." from the
+// root of the project, and that folder is already the root of the container.
+func fromFolder(sys System, command string) string {
+	at, ok := sys.(located)
+	if !ok || at.WebFolder() == "" {
+		return command
+	}
+	for _, cd := range []string{"cd " + at.WebFolder(), "cd ./" + at.WebFolder(), "cd " + at.WebFolder() + "/"} {
+		for _, then := range []string{" && ", "; "} {
+			if rest, found := strings.CutPrefix(strings.TrimSpace(command), cd+then); found {
+				return rest
+			}
+		}
+	}
+	return command
 }
