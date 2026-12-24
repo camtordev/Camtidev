@@ -114,7 +114,7 @@ func (b *builder) access(routes []RouteAccess) {
 		for _, role := range roles {
 			b.edge(b.role(role), RelAccess, id, map[string]any{"result": r.Access[role]})
 		}
-		if r.LoginRequired && !b.guarded[id] {
+		if r.LoginRequired && len(b.guards[id]) == 0 {
 			b.guard(id, observedGuard)
 		}
 	}

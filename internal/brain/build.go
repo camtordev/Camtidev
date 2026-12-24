@@ -22,8 +22,8 @@ type builder struct {
 	// screenOf maps a model screen ID to the ID of its node.
 	screenOf map[string]string
 	screens  map[string]*screenAcc
-	// guarded are the screens with a guard.
-	guarded map[string]bool
+	// guards are the names of the guards of each screen.
+	guards map[string][]string
 }
 
 // screenAcc gathers the screens of the model that share one node.
@@ -54,7 +54,7 @@ func newBuilder(m *model.Model) *builder {
 	}
 	b := &builder{m: m, nodes: map[string]Node{}, edges: map[string]Edge{}, facts: map[string]model.Fact{},
 		evidence: map[string]model.Evidence{}, roleName: map[string]string{}, screenOf: map[string]string{},
-		screens: map[string]*screenAcc{}, guarded: map[string]bool{}}
+		screens: map[string]*screenAcc{}, guards: map[string][]string{}}
 	for _, f := range m.Facts {
 		b.facts[f.ID] = f
 	}
@@ -139,8 +139,9 @@ func (b *builder) screenNodes() {
 			acc.titles = addUnique(acc.titles, name)
 		}
 		acc.explored = acc.explored || count[s.ID] > 0
-		b.screenFacts(id, acc, s.Facts)
+		b.screenFacts(acc, s.Facts)
 	}
+	b.screenGuards()
 }
 
 func (b *builder) acc(id string) *screenAcc {
@@ -152,39 +153,20 @@ func (b *builder) acc(id string) *screenAcc {
 	return a
 }
 
-// screenFacts reads the guards and the code references of the facts of a screen.
-func (b *builder) screenFacts(id string, acc *screenAcc, factIDs []string) {
+// screenFacts reads the origins and the code references of the facts of a screen.
+func (b *builder) screenFacts(acc *screenAcc, factIDs []string) {
 	for _, fid := range factIDs {
 		f, ok := b.facts[fid]
 		if !ok {
 			continue
 		}
 		acc.origins = addUnique(acc.origins, string(f.Origin))
-		var guards []string
-		switch f.Predicate {
-		case "route.middleware":
-			guards = strings.Split(f.Value, ",")
-		case "route.middlewares":
-			guards = accessGuards(f.Value)
-		}
-		for _, g := range guards {
-			b.guard(id, strings.TrimSpace(g))
-		}
 		for _, eid := range f.Evidence {
 			if ref, ok := b.codeRef(eid); ok {
 				acc.sources = addUnique(acc.sources, ref)
 			}
 		}
 	}
-}
-
-func (b *builder) guard(screen, name string) {
-	if name == "" {
-		return
-	}
-	b.node("guard:"+name, KindGuard, map[string]any{"name": name})
-	b.edge(screen, RelProtectedBy, "guard:"+name, nil)
-	b.guarded[screen] = true
 }
 
 // codeRef returns the "path:line" of an evidence that points to code.

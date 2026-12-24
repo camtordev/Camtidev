@@ -95,3 +95,6 @@ ruta, los que protegen (`Authenticate`, `auth:*`, `role:*`, `can:*`). Antes ning
 **Rutas que solo conoce el código:** el cerebro las incluye con `explored: false`, con sus permisos, campos y reglas. En un sistema
 sin páginas (una API) entran todos los métodos. Lo que el dev oculta en `review.yml` o excluye en `exclude_paths` no aparece, por
 ruta y con cualquier método. La réplica sigue sin mostrarlas.
+
+**Permisos por método (2026-12-24):** una página y lo que se envía a su dirección son un solo nodo. Si solo el envío pide sesión, la guarda
+lleva su método (`auth (POST)`); antes la página pública parecía protegida.
