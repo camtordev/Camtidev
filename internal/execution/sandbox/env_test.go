@@ -103,8 +103,8 @@ func pick(m map[string]string, keys ...string) map[string]string {
 // PHP application gets no variable that it does not know.
 func TestEJE06_LaravelReadsTheVariablesOfTheSandbox(t *testing.T) {
 	env := func(example string) map[string]string {
-		got, err := sandbox.GenerateEnv(sandbox.EnvInput{Example: sandbox.ParseDotenv([]byte(example)), Language: "php"},
-			rand.Reader)
+		in := sandbox.EnvInput{Example: sandbox.ParseDotenv([]byte(example)), Language: "php"}
+		got, err := sandbox.GenerateEnv(in, rand.Reader)
 		require.NoError(t, err)
 		return got.Vars
 	}

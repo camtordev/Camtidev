@@ -17,3 +17,9 @@ func TestDAT04_1_LaravelUserWritesOnlyTheColumnsTheTableHas(t *testing.T) {
 		"name is never written without checking the column")
 	assert.True(t, strings.HasSuffix(laravelUser, "echo 'bunji-user-ok';"))
 }
+
+// CA-DAT-04.1: a login that is not an address is the username of the users table (inventory-management-system).
+func TestDAT04_1_LaravelUserWithUsername(t *testing.T) {
+	assert.Contains(t, laravelUser, "firstOrNew([$key => $login])")
+	assert.Contains(t, laravelUser, "$has('username') && ! str_contains($login, '@') ? 'username' : 'email'")
+}

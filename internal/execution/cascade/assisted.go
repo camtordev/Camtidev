@@ -195,6 +195,9 @@ func missingVariable(log string, comp recipe.Component, rc recipe.Recipe, t sand
 
 // errorLine returns the last line that mentions an error, or the last non-empty line.
 func errorLine(log string) string {
+	if msg := LaravelMessage(log); msg != "" {
+		return msg
+	}
 	lines := strings.Split(strings.TrimSpace(log), "\n")
 	last := ""
 	for i := len(lines) - 1; i >= 0; i-- {

@@ -102,13 +102,9 @@ func (p *Preparer) offerContinue(ctx context.Context, in Input, run CommandRun, 
 func (p *Preparer) createUsers(ctx context.Context, in Input, ad adapter, known bool, rep *Report) error {
 	for _, role := range in.Roles {
 		for _, u := range role.Users {
-			rec := UserRecord{Role: role.Name, Login: u.Login, Password: u.Password}
-			if rec.Password == "" {
-				pw, err := p.password()
-				if err != nil {
-					return err
-				}
-				rec.Password, rec.Generated = pw, true
+			rec, err := p.userRecord(role.Name, u.Login, u.Password)
+			if err != nil {
+				return err
 			}
 			if !known {
 				rep.Warnings = append(rep.Warnings, fmt.Sprintf("no user mechanism for framework %q: create %s (%s)",
@@ -117,7 +113,8 @@ func (p *Preparer) createUsers(ctx context.Context, in Input, ad adapter, known 
 				continue
 			}
 			if err := p.createUser(ctx, in.System, ad, rec); err != nil {
-				if !ad.optionalUser {
+				// The commands of the dev may have created the user in their own way.
+				if !ad.optionalUser && len(in.Commands) == 0 {
 					return err
 				}
 				rep.Warnings = append(rep.Warnings, err.Error())
@@ -126,6 +123,17 @@ func (p *Preparer) createUsers(ctx context.Context, in Input, ad adapter, known 
 		}
 	}
 	return nil
+}
+
+// userRecord returns the record of a test user, with a generated password when it has none.
+func (p *Preparer) userRecord(role, login, password string) (UserRecord, error) {
+	rec := UserRecord{Role: role, Login: login, Password: password}
+	if password != "" {
+		return rec, nil
+	}
+	pw, err := p.password()
+	rec.Password, rec.Generated = pw, true
+	return rec, err
 }
 
 func (p *Preparer) createUser(ctx context.Context, sys System, ad adapter, u UserRecord) error {
@@ -148,8 +156,11 @@ func (p *Preparer) password() (string, error) {
 	return hex.EncodeToString(buf), nil
 }
 
-// lastLine returns the last non-empty line of out, or the error.
+// lastLine returns the line of out that explains a failure, the last non-empty one except in Laravel, or the error.
 func lastLine(out string, err error) string {
+	if msg := cascade.LaravelMessage(out); msg != "" {
+		return msg
+	}
 	lines := strings.Split(strings.TrimSpace(out), "\n")
 	for i := len(lines) - 1; i >= 0; i-- {
 		if l := strings.TrimSpace(lines[i]); l != "" && !strings.HasPrefix(l, "sandbox:") {
