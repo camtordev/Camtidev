@@ -3,6 +3,7 @@ package chrome
 import (
 	"context"
 	"iter"
+	"regexp"
 	"slices"
 	"strings"
 	"sync"
@@ -103,7 +104,7 @@ func (l *eventLog) sent(ev *network.EventRequestWillBeSent) {
 		}
 	}
 	e := entry{id: ev.RequestID, req: explore.Request{Method: ev.Request.Method, URL: ev.Request.URL,
-		Type: string(ev.Type)}}
+		Type: string(ev.Type), SendsSession: sendsSession(ev.Request.Headers)}}
 	h := hop{id: ev.RequestID, url: ev.Request.URL}
 	if status, ok := l.early[h]; ok {
 		e.req.Status = status
@@ -114,6 +115,34 @@ func (l *eventLog) sent(ev *network.EventRequestWillBeSent) {
 		applyFailure(&e.req, f)
 	}
 	l.entries = append(l.entries, e)
+}
+
+// sessionHeader matches the names of the headers that carry a session; csrfHeader, the ones that only prove where the
+// request comes from.
+var (
+	sessionHeader = regexp.MustCompile(`(?i)authorization|token|session|jwt`)
+	csrfHeader    = regexp.MustCompile(`(?i)csrf|xsrf`)
+)
+
+// sendsSession reports whether the headers that a script set carry a session. The value is only checked to be one: a
+// page without a session often sends "Bearer null".
+func sendsSession(headers network.Headers) bool {
+	for name, v := range headers {
+		if !sessionHeader.MatchString(name) || csrfHeader.MatchString(name) {
+			continue
+		}
+		value, _ := v.(string)
+		words := strings.Fields(value)
+		if len(words) == 0 {
+			continue
+		}
+		switch strings.ToLower(words[len(words)-1]) {
+		case "null", "undefined", "bearer", "token", "basic", "false":
+			continue
+		}
+		return true
+	}
+	return false
 }
 
 // response sets the status of its hop, or keeps it until the hop is recorded.

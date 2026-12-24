@@ -107,6 +107,9 @@ type Request struct {
 	// Failed is true when the request did not complete (network error, blocked).
 	Failed bool   `json:"failed,omitempty"`
 	Error  string `json:"error,omitempty"`
+	// SendsSession is true when a header set by a script carries a session, such as a bearer token. Only the fact is
+	// known here: the value never leaves the browser, and the evidence does not have even the fact.
+	SendsSession bool `json:"-"`
 }
 
 // Fill writes Value into the field found by Selector.

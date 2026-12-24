@@ -215,6 +215,9 @@ func (s *Site) serve(role, path string, first *explore.Request) explore.Page {
 	case !ok:
 		sp = SitePage{Public: true, Page: explore.Page{Status: 404, Title: "No encontrado", Fingerprint: "fp:404"}}
 	case !sp.Public && role == "":
+		if first == nil { // the server redirects, as the browser lists it
+			first = &explore.Request{Method: "GET", URL: s.Base + path, Type: "Document", Status: 302}
+		}
 		path, sp = s.LoginPath, s.Pages[s.LoginPath]
 	case len(sp.Roles) > 0 && !slices.Contains(sp.Roles, role):
 		sp = SitePage{Page: explore.Page{Status: 403, Title: "Acceso denegado", Fingerprint: "fp:403"}}

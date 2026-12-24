@@ -46,7 +46,9 @@ func (r *recorder) finishScreens(routes []RouteReport) {
 			continue
 		}
 		r.claim(scr.id, "title", scr.title, *ev)
-		r.claim(scr.id, "roles", r.allowedRoles(scr), *ev)
+		if !scr.unsettled { // the list would say that a role it lacks has no access
+			r.claim(scr.id, "roles", r.allowedRoles(scr), *ev)
+		}
 		tech := model.TechOK
 		if len(scr.problems) > 0 {
 			tech = model.TechError

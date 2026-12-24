@@ -325,3 +325,12 @@ por nombre ni por dirección pública. Pruebas U `TestEJE09_TargetOfJoinsTheNetw
 - **Opciones de grupos (HU-EXP-02):** los botones de radio, y las casillas, que comparten nombre en un formulario dan al campo
   `options` con la etiqueta visible de cada uno, en el orden de la página y con el mismo tope de 30 de un `select`. Sin
   etiqueta se toma el texto que sigue al control. Una casilla sola no es un grupo.
+- **Acceso a las rutas de una API (CA-EXP-01.2):** en una SPA con el token en una cabecera, abrir `/api/users` por dirección
+  daba 401 a todos y el informe negaba la ruta a cada rol. Ahora manda lo que obtuvieron las páginas del rol al llamarla con
+  `GET` (`calls.go`): 2xx es permitido; 401 o 403 con la sesión, denegado. Si nadie la llamó y la sesión va en una cabecera, no
+  se dice nada: el rol falta en `access` y la pantalla queda sin el hecho `roles`. Si el navegador lleva además una sesión
+  propia (una página que vio un rol echa al visitante), solo se descarta el 401. Del token solo se sabe que existe
+  (`Request.SendsSession`), y ni eso llega a la evidencia, al informe o al log.
+- **Límites:** solo cuentan las rutas ya conocidas del mismo origen; una con parámetro que ningún enlace alcanza no se añade.
+  En F-RS ninguna página llama a `/api/users`, así que de ella no se afirma nada. El login por script se juzga por la última
+  respuesta: si la página de inicio termina con un 403, pasa por login rechazado (anterior a este cambio, sin corregir).

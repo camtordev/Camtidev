@@ -79,7 +79,8 @@ type RouteReport struct {
 	// Declared is true for a route of Input.Routes; Linked for one a link of the interface reaches.
 	Declared bool `json:"declared,omitempty"`
 	Linked   bool `json:"linked"`
-	// Access is the access of each role that visited it.
+	// Access is the access of each role that visited it or whose pages called it. A role is missing when nothing
+	// proves its access, such as a route of an API that asks for a token and was only opened by address.
 	Access map[string]Access `json:"access"`
 	// Status is the classification of CA-EXP-05.
 	Status   RouteStatus `json:"status"`
