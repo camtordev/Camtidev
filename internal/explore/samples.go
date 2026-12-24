@@ -18,7 +18,7 @@ const maxSamples = 4
 
 // visitPatterns visits the declared routes with a parameter that no link reached, such as the edition of a category
 // that only a script opens. The values are the ones that other routes of the system showed, never invented ones other
-// than the first ID; an address that does not answer leaves no trace, since the value may be the reason.
+// than the first IDs; an address that does not answer leaves no trace, since the value may be the reason.
 func (r *run) visitPatterns(ctx context.Context) error {
 	for _, declared := range r.in.Patterns {
 		route := r.data.pattern(declared)
@@ -70,8 +70,8 @@ func (r *run) visitPattern(ctx context.Context, tab Tab, role Role, route string
 }
 
 // samples returns the addresses to try for a route with parameters: each parameter takes the values that known
-// addresses have after the same segment (/category/3 gives 3 to /admin/category/{id}/edit), then the first ID, then
-// the user name of the role.
+// addresses have after the same segment (/category/3 gives 3 to /admin/category/{id}/edit), then the first IDs,
+// since a system may protect the first one (the default category of bluelog), then the user name of the role.
 func (r *run) samples(route string, role Role) []string {
 	local, _, _ := strings.Cut(role.Login, "@")
 	paths := []string{""}
@@ -83,7 +83,7 @@ func (r *run) samples(route string, role Role) []string {
 			if i > 0 {
 				values = r.valuesAfter(parts[i-1])
 			}
-			for _, v := range []string{"1", local} {
+			for _, v := range []string{"1", "2", local} {
 				if v != "" && !slices.Contains(values, v) {
 					values = append(values, v)
 				}

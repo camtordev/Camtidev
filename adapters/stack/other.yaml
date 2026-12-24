@@ -16,7 +16,8 @@ rules:
     kind: backend
     priority: 70
     manifest: go.mod
-    contains: 'github.com/gin-gonic/gin '
+    # not the ones that go.mod marks as indirect: they are of a library
+    contains_regex: '(?m)^\s*(require\s+)?github\.com/gin-gonic/gin\s+v\S+\s*$'
     package_manager: go
     port: 8080
   - {id: ruby, language: ruby, framework: "", kind: backend, priority: 10, manifest: Gemfile, package_manager: bundler, port: 3000}

@@ -200,9 +200,31 @@ func (r *run) reach(ctx context.Context, tab Tab, d destructive) (Page, string, 
 	return page, "", nil
 }
 
+// reenter opens again the sessions that the resets of the destructive actions closed, for what is left to visit.
+func (r *run) reenter(ctx context.Context) error {
+	if len(r.report.Resets) == 0 {
+		return nil
+	}
+	for _, role := range r.roles {
+		tab, ok := r.tabs[role.Name]
+		if !ok || role.Name == AnonymousRole || !r.loggedIn(role.Name) {
+			continue
+		}
+		if in, err := r.relogin(ctx, tab, role.Name); err != nil {
+			return err
+		} else if !in {
+			r.c.deps.Logger.WarnContext(ctx, "login after the destructive actions failed", "role", role.Name)
+		}
+	}
+	return nil
+}
+
 // relogin submits the login form again when the session of role ended; it is not recorded in
 // the model, which already has the login.
 func (r *run) relogin(ctx context.Context, tab Tab, roleName string) (bool, error) {
+	if from, ok := r.providerAt[roleName]; ok {
+		return r.reenterWithProvider(ctx, tab, from)
+	}
 	i := slices.IndexFunc(r.roles, func(x Role) bool { return x.Name == roleName })
 	if i < 0 || r.roles[i].Login == "" {
 		return true, nil

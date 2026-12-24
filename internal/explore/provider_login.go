@@ -6,6 +6,7 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/camtordev/bunji/internal/execution/sandbox"
 	"github.com/camtordev/bunji/internal/model"
 )
 
@@ -45,7 +46,15 @@ func (r *run) noteProvider(role string, it item, page Page) {
 // exploreWithProvider explores with ProviderRole a system without declared roles where a visitor can sign in with a
 // provider: storybooks, with only "Log in with Google", showed nothing but its home page.
 func (r *run) exploreWithProvider(ctx context.Context) error {
-	if r.provider == "" || len(r.roles) != 1 {
+	if !r.in.ProviderLogin || len(r.roles) != 1 || r.roles[0].Name != AnonymousRole {
+		return nil
+	}
+	if r.provider == "" && r.only != nil {
+		if err := r.findProvider(ctx); err != nil {
+			return err
+		}
+	}
+	if r.provider == "" {
 		return nil
 	}
 	role := Role{Name: ProviderRole}
@@ -55,12 +64,65 @@ func (r *run) exploreWithProvider(ctx context.Context) error {
 	return r.exploreRole(ctx, role)
 }
 
+// findProvider looks for the page to sign in from in a partial run, which does not explore the start page again.
+func (r *run) findProvider(ctx context.Context) error {
+	tab := r.tabs[AnonymousRole]
+	page, err := r.open(ctx, tab, r.base.String()+"/")
+	if err != nil {
+		return fmt.Errorf("%w: visit start page: %w", ErrBrowser, err)
+	}
+	if r.providerControl(page.Elements) < 0 {
+		if page, err = r.loginPage(ctx, tab, page); err != nil {
+			return err
+		}
+	}
+	r.noteProvider(AnonymousRole, item{path: pathOf(page.URL)}, page)
+	return nil
+}
+
+// signsInAsTestUser reports whether role can be the test user of the simulated provider: the only role there is, or the
+// one with its address. With several roles, everything seen would be attributed to a role that nobody signed in as.
+func (r *run) signsInAsTestUser(role Role) bool {
+	return role.Login == "" || strings.EqualFold(role.Login, sandbox.TestUserEmail) || len(r.roles) == 1
+}
+
+// backIn reports whether the browser returned from the provider with a session: to a page of the system that answers,
+// other than the one it left, and that no longer offers to sign in.
+func (r *run) backIn(from, landing Page) bool {
+	return strings.HasPrefix(landing.URL, r.base.String()+"/") && landing.Status < 400 && !landing.hasPassword() &&
+		(landing.Fingerprint != from.Fingerprint || pathOf(landing.URL) != pathOf(from.URL)) &&
+		r.providerControl(landing.Elements) < 0
+}
+
+// reenterWithProvider signs role in again when its session ended, such as after the database went back to its template
+// data. Without the control on the page the session is still open.
+func (r *run) reenterWithProvider(ctx context.Context, tab Tab, from string) (bool, error) {
+	page, err := r.open(ctx, tab, r.base.String()+from)
+	if err != nil {
+		return false, fmt.Errorf("%w: visit login page: %w", ErrBrowser, err)
+	}
+	i := r.providerControl(page.Elements)
+	if i < 0 {
+		return true, nil
+	}
+	landing, err := tab.Click(ctx, page.Elements[i].Selector)
+	if err != nil {
+		return false, fmt.Errorf("%w: sign in with a provider: %w", ErrBrowser, err)
+	}
+	return r.backIn(page, landing), nil
+}
+
 // signInWithProvider clicks the control of page that signs in with a provider. The simulator logs its test user in and
 // sends the browser back to the system; it returns the page where the session starts, or nil when there is none.
 func (r *run) signInWithProvider(ctx context.Context, tab Tab, role Role, page Page, rec Login) (*item, error) {
 	i := r.providerControl(page.Elements)
 	if !r.in.ProviderLogin || i < 0 {
 		rec.Error = errNoLoginForm.Error()
+		r.report.Logins = append(r.report.Logins, rec)
+		return nil, nil
+	}
+	if !r.signsInAsTestUser(role) {
+		rec.Error = "the simulated provider only signs in " + sandbox.TestUserEmail
 		r.report.Logins = append(r.report.Logins, rec)
 		return nil, nil
 	}
@@ -78,13 +140,13 @@ func (r *run) signInWithProvider(ctx context.Context, tab Tab, role Role, page P
 		return nil, fmt.Errorf("%w: sign in with a provider: %w", ErrBrowser, err)
 	}
 	rec.Login, rec.URL = providerLogin, r.rec.relative(landing.URL)
-	back := strings.HasPrefix(landing.URL, r.base.String()+"/") && landing.Status < 400 && !landing.hasPassword()
-	if rec.OK = back && landing.Fingerprint != page.Fingerprint; !rec.OK {
+	if rec.OK = r.backIn(page, landing); !rec.OK {
 		rec.Error = fmt.Sprintf("login with the provider rejected: %s at %s", statusText(landing.Status), rec.URL)
 		r.report.Logins = append(r.report.Logins, rec)
 		return nil, nil
 	}
 	r.report.Logins = append(r.report.Logins, rec)
+	r.providerAt[role.Name] = path
 	act := r.controlAction(role.Name, route, page.Elements, i)
 	to := r.data.pattern(pathOf(landing.URL))
 	// With a session the same addresses can be other pages.

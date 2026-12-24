@@ -2,6 +2,7 @@
 # before it listens, so a second process of the same binary prints them all and ends when it finds the port taken.
 introspections:
   - frameworks: [gin]
+    starts_application: true
     parser: gin-routes
     command:
       - sh

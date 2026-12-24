@@ -87,3 +87,50 @@ func TestEXP01_1_DeclaredRoleSignsInWithTheProvider(t *testing.T) {
 	require.Len(t, res.Report.Logins, 1)
 	assert.True(t, res.Report.Logins[0].OK, res.Report.Logins[0].Error)
 }
+
+// A partial run does not explore the start page again, but it still finds there how to sign in: otherwise the affected
+// screens lost their role and their states.
+func TestREG02_PartialRunSignsInWithTheProvider(t *testing.T) {
+	in := providerInput(true)
+	in.Only = []string{"/stories/add", "/dashboard"}
+
+	res := explored(t, providerSite("/dashboard"), in)
+
+	add := route(t, res.Report, "/stories/add")
+	assert.Equal(t, explore.AccessAllowed, add.Access[explore.ProviderRole])
+}
+
+// CA-EXP-01.1: a login page with a form and a provider: without a user in config.yml the provider is the way in,
+// and the form is not sent empty.
+func TestEXP01_1_ProviderBesideAForm(t *testing.T) {
+	site := providerSite("/dashboard")
+	home := site.Pages["/inicio"]
+	form := exploretest.DemoSite()
+	home.Page.Elements = append(home.Page.Elements, form.Pages[form.LoginPath].Page.Elements...)
+	site.Pages["/inicio"] = home
+
+	res := explored(t, site, providerInput(true))
+
+	require.Len(t, res.Report.Logins, 2)
+	assert.True(t, res.Report.Logins[1].OK, res.Report.Logins[1].Error)
+	for _, s := range site.Submissions() {
+		for _, f := range s.Fills {
+			assert.NotEmpty(t, f.Value, "the form is never sent empty")
+		}
+	}
+}
+
+// The provider signs in one user, so it cannot stand for each of several roles: what an editor sees would be recorded
+// as what the administrator sees.
+func TestEXP01_1_ProviderDoesNotStandForSeveralRoles(t *testing.T) {
+	in := providerInput(true)
+	in.Roles = []explore.Role{{Name: "admin", Login: "ana@example.test"}, {Name: "editor", Login: "luis@example.test"}}
+
+	res := explored(t, providerSite("/dashboard"), in)
+
+	require.Len(t, res.Report.Logins, 2)
+	for _, l := range res.Report.Logins {
+		assert.False(t, l.OK)
+		assert.Contains(t, l.Error, "only signs in")
+	}
+}

@@ -35,6 +35,12 @@ func (r *run) login(ctx context.Context, tab Tab, role Role) (*item, error) {
 		return &item{path: pathOf(page.URL), route: route, page: &page}, nil
 	}
 	rec := Login{Role: role.Name, Login: role.Login}
+	if role.Login == "" && r.provider != "" { // the page may also have a form with a password, for who has one
+		if page, err = r.open(ctx, tab, r.base.String()+r.provider); err != nil {
+			return nil, fmt.Errorf("%w: visit login page: %w", ErrBrowser, err)
+		}
+		return r.signInWithProvider(ctx, tab, role, page, rec)
+	}
 	if !page.hasPassword() {
 		if page, err = r.loginPage(ctx, tab, page); err != nil {
 			return nil, err

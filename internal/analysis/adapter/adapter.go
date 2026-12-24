@@ -29,6 +29,9 @@ type Introspection struct {
 	Endpoint string `yaml:"endpoint"`
 	// Parser names the reader of the output, such as laravel-routes.
 	Parser string `yaml:"parser"`
+	// StartsApplication says that the command runs the whole program again, with what it does to its database when it
+	// starts, so it must run before the test data exists.
+	StartsApplication bool `yaml:"starts_application"`
 }
 
 // Query is one tree-sitter query of an adapter.

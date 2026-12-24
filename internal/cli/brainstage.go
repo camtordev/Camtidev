@@ -35,6 +35,8 @@ type brainStage struct {
 	html bool
 	// lang is the language of the texts of the page.
 	lang string
+	// exclude are the exclude_paths of config.yml: the brain does not name them.
+	exclude []string
 }
 
 var (
@@ -61,7 +63,7 @@ func (s brainStage) Outputs() []pipeline.ArtifactRef {
 
 // Run builds the brain and writes brain/brain.bto, and brain/brain.html when asked.
 func (s brainStage) Run(ctx context.Context, env pipeline.StageEnv) error {
-	m, err := brainModel(ctx, env)
+	m, err := brainModel(ctx, env, s.exclude)
 	if err != nil {
 		return err
 	}

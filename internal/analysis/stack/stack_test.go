@@ -241,7 +241,7 @@ func TestANA01_RailsAndGin(t *testing.T) {
 	for want, files := range map[string]map[string]string{
 		"rails":                   {"Gemfile": "source 'https://rubygems.org'\ngem 'rails', '6.1.4'\n"},
 		"gin":                     {"go.mod": "module x\nrequire (\n\tgithub.com/gin-gonic/gin v1.10.0\n)\n"},
-		analysis.FrameworkUnknown: {"Gemfile": "gem 'railties-lite'\ngem 'sinatra'\n"},
+		analysis.FrameworkUnknown: {"go.mod": "module x\nrequire github.com/gin-gonic/gin v1.10.0 // indirect\n"},
 	} {
 		rep := detect(t, project(t, files))
 		require.Len(t, rep.Components, 1)

@@ -19,6 +19,8 @@ import (
 const (
 	// StageName is the stage that introspects the running system, after seed and before explore.
 	StageName = "introspect"
+	// BootStageName is the part of the introspection that starts the program of a component again, before seed.
+	BootStageName = "introspect-boot"
 	// FactsFileName holds the facts of the introspection, in the format of analysis/facts.json.
 	FactsFileName = "facts.json"
 	// ReportFileName says, per component, where its routes come from.
@@ -48,27 +50,52 @@ type StageOptions struct {
 	Adapters []adapter.Adapter
 	// Exec overrides the running system of the execution stage; for tests.
 	Exec Exec
+	// AfterBoot adds what the boot stage of the same run found; the commands that start the application are its own.
+	AfterBoot bool
 }
 
 // Stage introspects the running system (HU-ANA-02).
-type Stage struct{ opts StageOptions }
+type Stage struct {
+	opts StageOptions
+	// boot makes it the stage that runs only the commands that start the application.
+	boot bool
+}
 
 var _ pipeline.Stage = (*Stage)(nil)
 
 // NewStage returns the introspection stage.
 func NewStage(opts StageOptions) *Stage { return &Stage{opts: opts} }
 
-// Name returns StageName.
-func (s *Stage) Name() string { return StageName }
+// NewBootStage returns the stage that lists the routes of the frameworks whose command starts the application again. An
+// application may create or empty its tables when it starts, so it runs before the test data exists.
+func NewBootStage(opts StageOptions) *Stage { return &Stage{opts: opts, boot: true} }
+
+// Name returns StageName, or BootStageName for the boot stage.
+func (s *Stage) Name() string {
+	if s.boot {
+		return BootStageName
+	}
+	return StageName
+}
+
+// own returns the reference to an artifact of this stage.
+func (s *Stage) own(ref pipeline.ArtifactRef) pipeline.ArtifactRef {
+	ref.Stage = s.Name()
+	return ref
+}
 
 // Inputs are the running system and the recipe of the execution stage.
 func (s *Stage) Inputs() []pipeline.ArtifactRef {
-	return []pipeline.ArtifactRef{execution.SystemArtifact(), execution.RecipeArtifact()}
+	in := []pipeline.ArtifactRef{execution.SystemArtifact(), execution.RecipeArtifact()}
+	if s.opts.AfterBoot {
+		in = append(in, bootArtifacts()...)
+	}
+	return in
 }
 
 // Outputs are facts.json, report.json and the evidence folder.
 func (s *Stage) Outputs() []pipeline.ArtifactRef {
-	return []pipeline.ArtifactRef{FactsArtifact(), ReportArtifact(), EvidenceArtifact()}
+	return []pipeline.ArtifactRef{s.own(FactsArtifact()), s.own(ReportArtifact()), s.own(EvidenceArtifact())}
 }
 
 // Run introspects each component of the recipe. A failed introspection is logged and reported; the stage still
@@ -90,9 +117,14 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	for _, c := range rc.Components {
 		comps = append(comps, Component{Name: c.Name, Framework: c.Framework})
 	}
-	res, err := New(s.opts.Adapters, exec, env.Logger).Run(ctx, comps)
+	res, err := New(s.adapters(), exec, env.Logger).Run(ctx, comps)
 	if err != nil {
 		return err
+	}
+	if s.opts.AfterBoot {
+		if err := addBoot(env, &res); err != nil {
+			return err
+		}
 	}
 	return errors.Join(writeOutputs(env.OutputPath(EvidenceDirName), res.Outputs),
 		writeJSON(env.OutputPath(FactsFileName), map[string]any{"formatVersion": analysis.FormatVersion,

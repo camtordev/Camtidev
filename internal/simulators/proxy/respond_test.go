@@ -2,6 +2,7 @@ package proxy
 
 import (
 	"net/http"
+	"net/http/httptest"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -26,4 +27,28 @@ func TestSIM02_3_LoginReturnsToTheAddressOfTheBrowser(t *testing.T) {
 		returnToOrigin(resp, c.referer)
 		assert.Equal(t, c.want, resp.Header.Get("Location"))
 	}
+}
+
+// CA-SIM-02.2: every request to the login simulator names the same host, so a token of one host of the provider is
+// valid at the others, and a token in the query, as passport sends it to Google, goes in the header. The storage is
+// untouched.
+func TestSIM02_2_RequestsAreAdaptedToTheLoginSimulator(t *testing.T) {
+	adapt := func(path, address, authorization string) *http.Request {
+		in := httptest.NewRequest(http.MethodGet, address, nil)
+		if authorization != "" {
+			in.Header.Set("Authorization", authorization)
+		}
+		out := in.Clone(t.Context())
+		toLogin(out, path, in)
+		return out
+	}
+
+	user := adapt("/default/userinfo", "https://www.googleapis.com/oauth2/v3/userinfo?access_token=abc", "")
+	assert.Equal(t, "Bearer abc", user.Header.Get("Authorization"))
+	assert.Equal(t, loginIssuer, user.Host)
+	kept := adapt("/default/userinfo", "https://www.googleapis.com/oauth2/v3/userinfo?access_token=abc", "Bearer own")
+	assert.Equal(t, "Bearer own", kept.Header.Get("Authorization"))
+	storage := adapt("/app/file.txt", "https://app.s3.amazonaws.com/file.txt?access_token=abc", "")
+	assert.Equal(t, "app.s3.amazonaws.com", storage.Host)
+	assert.Empty(t, storage.Header.Get("Authorization"))
 }

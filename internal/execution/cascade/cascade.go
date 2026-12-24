@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"log/slog"
 	"maps"
+	"path"
+	"slices"
 
 	"github.com/camtordev/bunji/internal/analysis"
 	"github.com/camtordev/bunji/internal/execution/recipe"
@@ -132,6 +134,7 @@ func (c Cascade) Run(ctx context.Context, in Input) (*Result, error) {
 // goes on (CA-EJE-05.3).
 func (c Cascade) fromPrevious(ctx context.Context, in Input, res *Result) (bool, error) {
 	rc := in.Previous.Clone()
+	c.nameFrameworks(ctx, in, &rc)
 	stale := recipe.Check(rc, in.LockHash) != nil
 	method := "recipe"
 	if stale {
@@ -149,6 +152,26 @@ func (c Cascade) fromPrevious(ctx context.Context, in Input, res *Result) (bool,
 		return true, fmt.Errorf("%w: saved recipe: %w", ErrNotStarted, err)
 	}
 	return false, nil
+}
+
+// nameFrameworks completes the components of a saved recipe that name no framework, as one written by hand may do: the
+// seed and the introspection of the routes depend on it. What the recipe says is never changed.
+func (c Cascade) nameFrameworks(ctx context.Context, in Input, rc *recipe.Recipe) {
+	if !slices.ContainsFunc(rc.Components, func(x recipe.Component) bool { return x.Framework == "" }) {
+		return
+	}
+	rep, err := c.report(ctx, in)
+	if err != nil {
+		c.logger().WarnContext(ctx, "frameworks of the recipe not detected", "error", err)
+		return
+	}
+	for i := range rc.Components {
+		for _, found := range rep.Components {
+			if rc.Components[i].Framework == "" && path.Clean(rc.Components[i].Path) == path.Clean(found.Path) {
+				rc.Components[i].Framework = found.Framework
+			}
+		}
+	}
 }
 
 // tryCompose starts the compose file of the project; a failure is recorded and the cascade goes on

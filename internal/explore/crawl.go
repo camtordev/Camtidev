@@ -45,6 +45,9 @@ func (c *Crawler) Explore(ctx context.Context, in Input) (*Result, error) {
 			return nil, err
 		}
 	}
+	if err := r.reenter(ctx); err != nil {
+		return nil, err
+	}
 	if err := r.visitPatterns(ctx); err != nil {
 		return nil, err
 	}
@@ -118,6 +121,8 @@ type run struct {
 	later []string
 	// provider is the page where a visitor can sign in with a provider (provider_login.go).
 	provider string
+	// providerAt is, by role, the page where it signed in with a provider.
+	providerAt map[string]string
 }
 
 // knownRoute is a route found by a link or declared by the analysis.
@@ -135,7 +140,8 @@ type item struct {
 func newRun(c *Crawler, in Input, base *url.URL) *run {
 	r := &run{c: c, in: in, base: base, rec: newRecorder(base), tabs: map[string]Tab{},
 		known: map[string]*knownRoute{}, visited: map[string]map[string]bool{}, expanded: map[string]bool{},
-		formSeen: map[string]bool{}, guests: map[string]bool{}, destructSeen: map[string]bool{}}
+		formSeen: map[string]bool{}, guests: map[string]bool{}, destructSeen: map[string]bool{},
+		providerAt: map[string]string{}}
 	r.roles = slices.Clone(in.Roles)
 	if len(r.roles) == 0 {
 		r.roles = []Role{{Name: AnonymousRole}}

@@ -80,6 +80,9 @@ func pathOf(raw string) string {
 	return u.EscapedPath()
 }
 
+// Excluded reports whether route matches one of the exclude_paths of config.yml.
+func Excluded(rules []string, route string) bool { return excluded(rules, route) }
+
 // excluded reports whether p matches one of the exclude_paths: an exact path, a path.Match
 // pattern or a prefix ending in "*".
 func excluded(rules []string, p string) bool {

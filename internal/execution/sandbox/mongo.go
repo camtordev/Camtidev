@@ -3,9 +3,11 @@ package sandbox
 import (
 	_ "embed"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 
 	"github.com/camtordev/bunji/internal/execution/recipe"
 )
@@ -16,6 +18,8 @@ const (
 	mongoHookPath = "/etc/bunji/" + mongoHookName
 	// mongoEnv gives the hook the address of the MongoDB of the sandbox.
 	mongoEnv = "BUNJI_MONGO_URI"
+	// mongoOption loads the hook.
+	mongoOption = "--require " + mongoHookPath
 )
 
 // mongoHook sends every MongoDB connection of a Node application to the one of the sandbox. Many projects write the
@@ -41,7 +45,7 @@ func redirectMongo(rc recipe.Recipe, workDir string, env map[string]map[string]s
 		i := slices.IndexFunc(rc.Services, func(s recipe.Service) bool { return s.Engine == EngineMongo })
 		vars := env[c.Name]
 		vars[mongoEnv] = MongoURI(rc.Services[i].Name)
-		option := "--require " + mongoHookPath
+		option := mongoOption
 		if given := vars["NODE_OPTIONS"]; given != "" {
 			option = given + " " + option
 		}
@@ -65,4 +69,19 @@ func mongoVolumes(env map[string]string) []string {
 		return nil
 	}
 	return []string{"./" + mongoHookName + ":" + mongoHookPath + ":ro"}
+}
+
+// WithoutMongoHook returns env without the hook, for a container that does not mount it: Node stops when it cannot find
+// a file that NODE_OPTIONS loads.
+func WithoutMongoHook(env map[string]string) map[string]string {
+	if _, ok := env[mongoEnv]; !ok {
+		return env
+	}
+	out := maps.Clone(env)
+	delete(out, mongoEnv)
+	out["NODE_OPTIONS"] = strings.TrimSpace(strings.Replace(env["NODE_OPTIONS"], mongoOption, "", 1))
+	if out["NODE_OPTIONS"] == "" {
+		delete(out, "NODE_OPTIONS")
+	}
+	return out
 }

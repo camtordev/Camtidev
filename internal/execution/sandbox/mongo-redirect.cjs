@@ -1,30 +1,40 @@
 // Loaded by Bunji in the sandbox, never in the project: sends the MongoDB connections to the database of the sandbox.
+// It changes the exports of the driver when Node loads its file, so require() and import see the same.
 const Module = require('module');
 
 const target = process.env.BUNJI_MONGO_URI;
-const load = Module._load;
-const wrapped = new WeakMap();
 const redirect = (uri) => (typeof uri === 'string' && /^mongodb(\+srv)?:/.test(uri) ? target : uri);
+const first = (args) => [redirect(args[0]), ...args.slice(1)];
+
+// a function that takes the address first, called with or without new, and its static connect()
+const redirected = (fn) => new Proxy(fn, {
+  construct: (f, args, self) => Reflect.construct(f, first(args), self),
+  apply: (f, self, args) => Reflect.apply(f, self, first(args)),
+  get: (f, key) => (key === 'connect' && typeof f.connect === 'function'
+    ? (...args) => f.connect(...first(args)) : Reflect.get(f, key)),
+});
+
+// MongoClient, and the parser that mongoose 5 calls by itself with the original address
+const NAMES = ['MongoClient', 'parseConnectionString'];
 
 function wrap(driver) {
-  const Client = driver.MongoClient;
-  if (typeof Client !== 'function') return driver;
-  class SandboxClient extends Client {
-    constructor(uri, ...rest) { super(redirect(uri), ...rest); }
-    static connect(uri, ...rest) { return super.connect(redirect(uri), ...rest); }
-  }
+  const changed = {};
+  for (const name of NAMES) if (typeof driver[name] === 'function') changed[name] = redirected(driver[name]);
+  if (!Object.keys(changed).length) return driver;
+  const own = (key) => typeof key === 'string' && Object.hasOwn(changed, key);
   return new Proxy(driver, {
-    get: (d, key) => (key === 'MongoClient' ? SandboxClient : Reflect.get(d, key)),
+    get: (d, key) => (own(key) ? changed[key] : Reflect.get(d, key)),
     // versions before 4 export a connect function
-    apply: (d, self, args) => Reflect.apply(d, self, [redirect(args[0]), ...args.slice(1)]),
+    apply: (d, self, args) => Reflect.apply(d, self, first(args)),
   });
 }
 
+const DRIVER = /[\\/]node_modules[\\/](mongodb[\\/](index|lib[\\/]index|lib[\\/]core[\\/]index)|mongodb-core[\\/]index)\.js$/;
+
 if (target) {
-  Module._load = function (request) {
-    const driver = load.apply(this, arguments);
-    if (request !== 'mongodb' || !driver) return driver;
-    if (!wrapped.has(driver)) wrapped.set(driver, wrap(driver));
-    return wrapped.get(driver);
+  const load = Module._extensions['.js'];
+  Module._extensions['.js'] = function (module, filename) {
+    load.apply(this, arguments);
+    if (DRIVER.test(filename) && module.exports) module.exports = wrap(module.exports);
   };
 }

@@ -81,7 +81,8 @@ func TestBrainKnowsTheRoutesOfTheCode(t *testing.T) {
 			Facts: []string{"fct_" + id}}
 	}
 	full := &model.Model{Screens: []model.Screen{code("reset", "GET", "/reset/{id}"), code("secret", "GET", "/secret"),
-		code("send", "POST", "/send"), code("drop", "POST", "/drop")},
+		code("send", "POST", "/send"), code("drop", "POST", "/drop"), code("save", "POST", "/secret"),
+		code("danger", "GET", "/admin/danger")},
 		Facts: []model.Fact{{ID: "fct_reset", Evidence: []string{"evd_1"}},
 			{ID: "fct_secret", Evidence: []string{"evd_2"}}},
 		Evidence: []model.Evidence{{ID: "evd_1"}, {ID: "evd_2"}}}
@@ -94,8 +95,8 @@ func TestBrainKnowsTheRoutesOfTheCode(t *testing.T) {
 		return out
 	}
 
-	web := withCodeRoutes(&model.Model{Elements: []model.Element{{ID: "elm"}}}, full, withheld)
-	api := withCodeRoutes(&model.Model{}, full, withheld)
+	web := withCodeRoutes(&model.Model{Elements: []model.Element{{ID: "elm"}}}, full, withheld, []string{"/admin/*"})
+	api := withCodeRoutes(&model.Model{}, full, withheld, []string{"/admin/*"})
 
 	assert.Equal(t, []string{"GET /reset/{id}"}, routes(web))
 	assert.Equal(t, []model.Fact{full.Facts[0]}, web.Facts)

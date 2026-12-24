@@ -3,6 +3,7 @@
 # named middleware of a route, or of a router above it, that check the session or the role.
 introspections:
   - frameworks: [express]
+    starts_application: true
     parser: json-routes
     command:
       - sh
@@ -50,19 +51,29 @@ introspections:
           !(isPassport(fn) && (uri === undefined || /auth|log-?in|sign-?in|callback/i.test(uri)));
         const under = (p, at) => at.some((a) => a === '/' || p === a || p.startsWith(a.replace(/\/$/, '') + '/'));
         const stackOf = (r) => (r && r.stack) || [];
+        // The paths of Express as the model names them: without the pattern of a parameter, and a segment that mixes text and
+        // parameters is one parameter. A path that catches everything is not a page.
+        const clean = (p) => p.replace(/\\./g, '').replace(/\([^()]*\)/g, '').replace(/[{}]/g, '').split('/')
+          .map((s) => { const m = /:(\w+)/.exec(s); return m ? ':' + m[1] : s; }).join('/');
+        const isPage = (p) => typeof p === 'string' && !p.includes('*');
+        const EVERY = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
+        // a layer without a method is a middleware of the route, unless all of them are: then it answers to any method
+        const methodsOf = (route) => {
+          const own = route.stack.filter((l) => l.method).map((l) => l.method.toUpperCase());
+          return own.length ? Array.from(new Set(own)).filter((m) => EVERY.includes(m)) : EVERY;
+        };
         function walk(stack, prefix, above, out, seen) {
           const local = [];
           for (const layer of stack) {
             const at = mounts.get(layer) || ['/'];
             const held = (p) => above.concat(local.filter((g) => under(p, g.at)).map((g) => g.name));
             if (layer.route) {
-              for (const p of [].concat(layer.route.path).filter((p) => typeof p === 'string')) {
+              for (const p of [].concat(layer.route.path).filter(isPage)) {
                 const own = layer.route.stack.slice(0, -1).map((l) => l.handle)
                   .filter((f) => isGuard(f, join(prefix, p))).map((f) => f.name);
                 const last = layer.route.stack[layer.route.stack.length - 1];
-                const methods = new Set(layer.route.stack.map((l) => (l.method || 'get').toUpperCase()));
-                for (const method of methods) {
-                  out.push({ method, uri: join(prefix, p) || '/', name: '', action: (last && last.name) || '',
+                for (const method of methodsOf(layer.route)) {
+                  out.push({ method, uri: clean(join(prefix, p)) || '/', name: '', action: (last && last.name) || '',
                     guards: Array.from(new Set(held(p).concat(own))) });
                 }
               }

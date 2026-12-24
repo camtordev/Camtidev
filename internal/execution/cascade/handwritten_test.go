@@ -30,3 +30,19 @@ func TestEJE05_4_HandwrittenRecipeIsRespected(t *testing.T) {
 	assert.True(t, res.Reused)
 	assert.Equal(t, lock, res.Recipe.LockHash, "once it works it is saved with the lock hash")
 }
+
+// HU-ANA-02: a recipe written by hand that names no framework gets the detected one, since the seed and the list of
+// routes depend on it (sample_app showed no guard); one that it names is kept.
+func TestANA02_RecipeWithoutFrameworkGetsTheDetectedOne(t *testing.T) {
+	for given, want := range map[string]string{"": "express", "custom": "custom"} {
+		in := input(project(t, map[string]string{"package.json": `{"scripts":{"start":"node a.js"},` +
+			`"dependencies":{"express":"4"}}`}))
+		in.Previous = &recipe.Recipe{Version: 1, Method: recipe.MethodRailpack,
+			Components: []recipe.Component{{Name: "app", Path: ".", Port: 3000, Framework: given}}}
+
+		res, err := cascade.Cascade{Launcher: &executiontest.Launcher{}}.Run(context.Background(), in)
+
+		require.NoError(t, err)
+		assert.Equal(t, want, res.Recipe.Components[0].Framework)
+	}
+}

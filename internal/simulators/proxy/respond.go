@@ -90,9 +90,7 @@ func (p *Proxy) forward(w http.ResponseWriter, r *http.Request, f *catalog.Forwa
 			out := pr.Out
 			out.URL.Scheme, out.URL.Host, out.URL.Path, out.URL.RawPath = target.Scheme, target.Host, path, ""
 			out.Host = r.Host
-			if strings.HasSuffix(path, "/authorize") {
-				out.URL.RawQuery = openIDRequest(r.URL.Query()).Encode()
-			}
+			toLogin(out, path, r)
 			out.Body = io.NopCloser(bytes.NewReader(body))
 			out.ContentLength = int64(len(body))
 			if f.Banner != "" {
@@ -108,6 +106,27 @@ func (p *Proxy) forward(w http.ResponseWriter, r *http.Request, f *catalog.Forwa
 		},
 	}
 	rp.ServeHTTP(w, r)
+}
+
+// loginIssuer is the host that the login simulator sees in every request: it signs a token for the host that asks for
+// it and rejects it at another one, but a provider has several (oauth2.googleapis.com and www.googleapis.com).
+const loginIssuer = "accounts.google.com"
+
+// toLogin adapts a request to the login simulator. Google also takes the token of the user in the query, as passport
+// sends it; the simulator, only in the header.
+func toLogin(out *http.Request, path string, in *http.Request) {
+	if !strings.HasPrefix(path, "/default/") {
+		return
+	}
+	out.Host = loginIssuer
+	out.Header.Set("X-Forwarded-Proto", "https")
+	q := in.URL.Query()
+	switch {
+	case strings.HasSuffix(path, "/authorize"):
+		out.URL.RawQuery = openIDRequest(q).Encode()
+	case strings.HasSuffix(path, "/userinfo") && in.Header.Get("Authorization") == "" && q.Get("access_token") != "":
+		out.Header.Set("Authorization", "Bearer "+q.Get("access_token"))
+	}
 }
 
 // openIDRequest completes the query of a login: the simulator only speaks OpenID Connect, while an application may ask

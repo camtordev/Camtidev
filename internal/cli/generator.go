@@ -254,16 +254,17 @@ func (g *LocalGenerator) stages(req GenerateRequest, src ingest.Source, id inges
 	if g.deps.Seeder == nil {
 		return stages, exec
 	}
+	static := g.deps.Detector != nil
+	if static {
+		stages = append(stages, introspect.NewBootStage(introspect.StageOptions{Adapters: g.adapters}))
+	}
 	stages = append(stages, seed.NewStage(g.deps.Seeder, seed.StageOptions{
 		Commands: req.Config.Seed.Commands, Roles: seedRoles(req.Config.Roles), Asker: req.Asker,
 		Synthetic: g.synthetic(req.Config),
 	}))
-	static := g.deps.Detector != nil
-	if static {
-		stages = append(stages, introspect.NewStage(introspect.StageOptions{Adapters: g.adapters}))
-	}
 	var routeFacts []pipeline.ArtifactRef
 	if static {
+		stages = append(stages, introspect.NewStage(introspect.StageOptions{Adapters: g.adapters, AfterBoot: true}))
 		routeFacts = []pipeline.ArtifactRef{analysis.FactsArtifact(), introspect.FactsArtifact()}
 	}
 	if g.deps.Launcher != nil {
@@ -275,7 +276,7 @@ func (g *LocalGenerator) stages(req GenerateRequest, src ingest.Source, id inges
 			modelStage{static: static, introspect: static, regen: true},
 			reviewStage{decisions: decisionsPath(req), lang: req.Config.Language, standalone: !req.KeepRunning,
 				regen: true},
-			brainStage{html: req.HTML, lang: req.Config.Language})
+			brainStage{html: req.HTML, lang: req.Config.Language, exclude: req.Config.ExcludePaths})
 	}
 	return stages, exec
 }
