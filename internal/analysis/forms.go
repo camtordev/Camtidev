@@ -129,8 +129,8 @@ func (c *catalog) shown(route string, form *declaredForm) bool {
 		slices.Contains(c.byRoute["POST "+route], form.scope))
 }
 
-// resembling returns the form that a page without a link shows, by the names of its fields: among the ones that fit, the
-// one with more fields on the page. Two that fit equally give none, since one of them would be wrong.
+// resembling returns the form that a page without a link shows, by the names of its fields: among the ones that fit,
+// the one with more fields on the page. Two that fit equally give none, since one of them would be wrong.
 func (c *catalog) resembling(names []string) *declaredForm {
 	var best *declaredForm
 	most, tie := 1, false // a single field, such as an email, tells nothing
