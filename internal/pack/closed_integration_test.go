@@ -97,6 +97,7 @@ func TestEMP01_1_ClosedRunWithDocker(t *testing.T) {
 				src.Sessions = nil
 			}
 			d, root := deployHookApp(t, src)
+			t.Cleanup(func() { removeClosedSessions(t, root) })
 			v := closedVisitor(t, d, root, sessions)
 
 			v.post("/", url.Values{"text": {"mia"}})
@@ -142,4 +143,13 @@ func closedVisitor(t *testing.T, d pack.Deployment, root string, sessions bool) 
 		time.Sleep(time.Second)
 	}
 	return v
+}
+
+// removeClosedSessions removes the session containers of a closed deployment, which are on its internal network.
+func removeClosedSessions(t *testing.T, root string) {
+	t.Helper()
+	for _, id := range strings.Fields(docker(t, "ps", "-aq", "--filter", "label=bunji.session",
+		"--filter", "network="+pack.ProjectNameOf(root)+"_"+sandbox.NetworkSandbox)) {
+		_ = exec.Command("docker", "rm", "-f", "-v", id).Run()
+	}
 }
