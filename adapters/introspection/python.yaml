@@ -4,6 +4,10 @@
 #
 # Each script prints "BUNJI_ROUTES " and one line of JSON, read by the json-routes parser. "guards" are the login and
 # permission checks around a view.
+#
+# Before it goes "BUNJI_FIELDS " and what each form class of the code asks: its inputs, with the rules that the class
+# and its model declare. "forms" are the classes that a route names in its code. A form that cannot be read is left out;
+# the routes always print.
 introspections:
   - frameworks: [django]
     parser: json-routes
@@ -13,8 +17,8 @@ introspections:
       - |
         m=$(find . -maxdepth 3 -name manage.py -not -path '*/.venv/*' | sort | head -n 1)
         cd "$(dirname "${m:-./manage.py}")" && PATH="/app/.venv/bin:$PATH"
-        BUNJI_CODE=$(cat <<'PY'
-        import json, re, sys
+        BUNJI_CODE=$(printf '%s\n' "$1"; cat <<'PY'
+        import re, sys
         from django.urls import get_resolver
         GUARD = re.compile('login|auth|permission|required|staff|superuser|role|passes_test', re.I)
         SKIP_NS = {'djdt', 'debug_toolbar'}
@@ -80,6 +84,137 @@ introspections:
                 f = getattr(f, '__wrapped__', None)
             return out
 
+        PAIRS = {'password2': 'password1', 'new_password2': 'new_password1'}
+
+        def rules(v):
+            names, limit = kin(v), getattr(v, 'limit_value', None)
+            if 'EmailValidator' in names:
+                return [rule('email')]
+            if 'URLValidator' in names:
+                return [rule('custom', 'url')]
+            if 'RegexValidator' in names:
+                return [] if v.inverse_match else [rule('pattern', re.sub(r'\\Z$', '$', v.regex.pattern))]
+            if 'FileExtensionValidator' in names:
+                return [rule('custom', 'accept:' + ','.join(v.allowed_extensions))] if v.allowed_extensions else []
+            # A 64 bit limit is the one of the column, not one that the code asks for
+            if limit is None or callable(limit) or isinstance(limit, int) and abs(limit) >= 2 ** 63 - 1:
+                return []
+            return [rule(k, limit) for n, k in (('MinValueValidator', 'min'), ('MaxValueValidator', 'max'),
+                                                ('MinLengthValidator', 'minLength'), ('MaxLengthValidator', 'maxLength'))
+                    if n in names]
+
+        def choices(f):
+            """The values of a fixed list of choices; the ones of a model or a function are data."""
+            if not hasattr(f, 'choices') or hasattr(f, 'queryset') or 'FilePathField' in kin(f):
+                return []
+            if 'CallableChoiceIterator' in kin(f.choices):
+                return []
+            out = []
+            for value, label in f.choices:
+                out += [v for v, _ in label] if isinstance(label, (list, tuple)) else [value]
+            out = [str(getattr(v, 'value', v)) for v in out if v not in (None, '')]
+            return out if len(out) <= 20 else []
+
+        def password_length():
+            try:
+                from django.contrib.auth.password_validation import get_default_password_validators
+                checks = get_default_password_validators()
+                return max([v.min_length for v in checks if 'MinimumLengthValidator' in kin(v)] or [0])
+            except Exception:
+                return 0
+
+        def field(form, name, f, base):
+            widget, out, kind = f.widget, [], input_type(f.widget, f)
+            if not kind or widget.is_hidden or 'MultiWidget' in kin(widget) or 'SelectDateWidget' in kin(widget):
+                return None
+            auth = any(c.__module__ == 'django.contrib.auth.forms' for c in form.__mro__)
+            cleans = [m for c in form.__mro__ for k, m in vars(c).items() if k.startswith('clean')]
+            checks = {n for m in cleans if hasattr(m, '__code__') for n in m.__code__.co_names + m.__code__.co_consts}
+            first = PAIRS.get(name) if PAIRS.get(name) in form.base_fields else None
+            # Since 5.1 the form of a new password checks by itself that both are there
+            both = name in PAIRS or name in PAIRS.values()
+            if not f.disabled and (f.required or both and 'SetPasswordMixin' in kin(form) and 'usable_password' not in
+                                   form.base_fields):
+                out.append(rule('required'))
+            validators, meta = list(f.validators), getattr(form, '_meta', None)
+            if getattr(meta, 'model', None) and name in {m.name for m in meta.model._meta.get_fields()}:
+                column = meta.model._meta.get_field(name)
+                validators += list(getattr(column, '_validators', ())) + list(getattr(column, 'default_validators', ()))
+                if getattr(column, 'unique', False):
+                    out.append(rule('unique'))
+            lengths = [('minLength', getattr(f, 'min_length', None)), ('maxLength', getattr(f, 'max_length', None))]
+            out += [rule(k, limit) for k, limit in lengths if limit and kind != 'file']
+            out += [r for r in each(rules, validators) if r not in out]
+            if name in PAIRS.values() and (auth or 'validate_password' in checks) and password_length():
+                out = [r for r in out if r['kind'] != 'minLength'] + [rule('minLength', password_length())]
+            if first and (auth or 'clean_' + name in dir(form) or {name, first} <= checks):
+                out.append(rule('custom', 'equalTo:' + first))
+            fixed = choices(base) if base is not None else []
+            out += [rule('enum', *fixed)] if fixed else []
+            label = str(f.label) if f.label else name.replace('_', ' ').capitalize()
+            return dict(name=name, type=kind, label=label, rules=out)
+
+        def fields(form):
+            try:
+                # Many forms finish their fields when they are built. The first argument is the data, or a user or a
+                # request in the forms that ask for one
+                asked = form(None).fields
+            except Exception:
+                asked = form.base_fields
+            return each(lambda i: [field(form, i[0], i[1], form.base_fields.get(i[0]))], asked.items())
+
+        asked = {}
+
+        def forms(objects, owner, follow):
+            from django.forms.forms import BaseForm
+
+            def read(o):
+                if not isinstance(o, type) or not issubclass(o, BaseForm):
+                    named = follow and isinstance(o, type) and hasattr(o, 'as_view')
+                    return forms(of_class(o, {}), owner, False) if named else []
+                made, key = o.__module__.startswith('django.forms.'), next((k for k in asked if k[0] is o), None)
+                if not key:
+                    listed = fields(o)
+                    # The class that a generic view makes for its model is another one each time
+                    same = [k for k in asked if made and k[1:3] == (o.__name__, owner[0]) and asked[k] == listed]
+                    key = same[0] if same else (o, o.__name__, owner[0] if made else o.__module__, owner[1])
+                    asked[key] = listed
+                return [key] if asked[key] else []
+            return each(read, objects)
+
+        def of_class(cls, kwargs):
+            out, done = [], False
+            if hasattr(cls, 'get_form_class'):
+                try:
+                    from django.contrib.auth.models import AnonymousUser
+                    from django.test import RequestFactory
+                    v = cls(**kwargs)
+                    v.request, v.args, v.kwargs = RequestFactory().get('/'), (), {}
+                    v.request.user, v.request.session = AnonymousUser(), {}
+                    out, done = [v.get_form_class()], True
+                except Exception:
+                    pass
+            skip = ('form_class', 'authentication_form') if done else ()
+            out += [kwargs.get(n, getattr(cls, n, None)) for n in dir(cls) if n not in skip]
+            for c in cls.__mro__:
+                if not c.__module__.startswith(('django.', 'builtins')):
+                    out += [o for n, f in vars(c).items() if n != 'get_form_class' or not done for o in used(f, set())]
+            return out
+
+        def shown(view, cls):
+            owner = (getattr(cls or view, '__module__', '') or '', getattr(cls or view, '__name__', ''))
+            try:
+                objects = of_class(cls, getattr(view, 'view_initkwargs', {})) if cls else used(view, set())
+                return forms(objects, owner, not cls)
+            except Exception:
+                return []
+
+        def scope(key):
+            """The shortest name of a form that no other form has."""
+            names = [lambda k: k[1], lambda k: k[2] + '.' + k[1], lambda k: '.'.join((k[2], k[3], k[1]))]
+            others = [k for k in asked if asked[k]]
+            return next((n(key) for n in names if [n(k) for k in others].count(n(key)) == 1), names[-1](key))
+
         def walk(patterns, prefix, out):
             for p in patterns:
                 uri = prefix + text(p)
@@ -105,31 +240,125 @@ introspections:
                     methods = [m for m in METHODS if hasattr(cls, m) and
                                not getattr(getattr(cls, m), '__qualname__', '').startswith('ProcessFormView.put')] or methods
                 name = getattr(cls or view, '__name__', type(view).__name__)
+                asks = shown(view, cls)
+                asks = {'forms': asks} if asks else {}
                 for m in methods:
                     out.append(dict(method=m.upper(), uri='/' + uri, name=str(p.name or ''),
-                                    action=mod + '.' + name, guards=sorted(set(g))))
+                                    action=mod + '.' + name, guards=sorted(set(g)), **asks))
 
         routes = []
         walk(get_resolver().url_patterns, '', routes)
-        print('BUNJI_ROUTES ' + json.dumps(routes))
+        show(routes, asked, scope)
         PY
         ) python manage.py shell -c "import os; exec(os.environ['BUNJI_CODE'], {})"
+      - sh
+      - &shared |
+        # What both scripts start with, as the first argument of the shell
+        import dis, importlib, json, sys
+
+        def codes(c):
+            yield c
+            for k in c.co_consts:
+                if hasattr(k, 'co_names'):
+                    for n in codes(k):
+                        yield n
+
+        def used(f, seen):
+            """What the code of a view names: globals, closures, members of modules and its own late imports."""
+            f = getattr(f, 'func', getattr(f, '__func__', f))
+            if id(f) in seen or not hasattr(f, '__code__'):
+                return
+            seen.add(id(f))
+            scope, held, mods, names = dict(f.__globals__), [], [], []
+            for n, cell in zip(f.__code__.co_freevars, f.__closure__ or ()):
+                try:
+                    scope[n] = cell.cell_contents
+                except ValueError:
+                    continue
+                v = scope[n]
+                held += v.values() if isinstance(v, dict) else v if isinstance(v, (list, tuple)) else [v]
+            for c in codes(f.__code__):
+                names += c.co_names + c.co_freevars
+                ins = list(dis.get_instructions(c))
+                for i, op in enumerate(ins):
+                    if op.opname == 'IMPORT_NAME':
+                        try:
+                            level = ins[i - 2].argval or 0
+                            mods.append(importlib.import_module('.' * level + op.argval, scope.get('__package__')))
+                        except Exception:
+                            pass
+            mods += [scope[n] for n in names if isinstance(scope.get(n), type(sys))]
+            mods += [getattr(m, n) for m in mods for n in names if isinstance(getattr(m, n, None), type(sys))]
+            for n in names:
+                for v in [scope.get(n)] + [getattr(m, n, None) for m in mods]:
+                    yield v
+            for v in held + list(f.__defaults__ or ()) + [getattr(f, '__wrapped__', None)]:
+                yield v
+                if not isinstance(v, type):
+                    for n in used(v, seen):
+                        yield n
+
+        def rule(kind, *params):
+            params = [v.isoformat() if hasattr(v, 'isoformat') else str(v) for v in params]
+            return dict(kind=kind, params=params) if params else dict(kind=kind)
+
+        TYPES = {'datetime-local': 'datetime', 'range': 'number'}
+        KNOWN = {'text', 'email', 'password', 'number', 'date', 'datetime', 'time', 'checkbox', 'select', 'radio', 'textarea',
+                 'file', 'url'}
+        WIDGETS = [('TextArea', 'textarea'), ('Textarea', 'textarea'), ('Select', 'select'), ('FileInput', 'file'),
+                   ('HiddenInput', 'hidden')]
+        VALUES = [('IntegerField', 'number'), ('DecimalField', 'number'), ('FloatField', 'number'), ('TimeField', 'time'),
+                  ('DateField', 'date'), ('DateTimeField', 'datetime')]
+
+        def kin(o):
+            return [c.__name__ for c in (o if isinstance(o, type) else type(o)).__mro__]
+
+        def input_type(widget, field, given=None):
+            """The type of the input, None when nobody fills it. A plain text box takes the type of its value."""
+            kind = given or getattr(widget, 'input_type', None)
+            kind = kind or next((t for n, t in WIDGETS if n in kin(widget)), 'text')
+            if kind in ('hidden', 'submit', 'button', 'image', 'reset'):
+                return None
+            if kind == 'text':
+                kind = next((t for n, t in VALUES if n in kin(field)), kind)
+            kind = TYPES.get(kind, kind)
+            return kind if kind in KNOWN else 'text'
+
+        def each(make, items):
+            """What make gives for each item, flat and once; an item that cannot be read is left out."""
+            out = []
+            for i in items:
+                try:
+                    out += [v for v in make(i) if v and v not in out]
+                except Exception:
+                    pass
+            return out
+
+        def show(routes, asked, scope):
+            for r in routes:
+                if 'forms' in r:
+                    r['forms'] = [scope(k) for k in r['forms']]
+            listed = [dict(scope=scope(k), kind='form', **f) for k in asked for f in asked[k]]
+            if listed:
+                print('BUNJI_FIELDS ' + json.dumps(listed))
+            print('BUNJI_ROUTES ' + json.dumps(routes))
   - frameworks: [flask]
     parser: json-routes
     command:
       - sh
       - -c
       - |
-        PATH="/app/.venv/bin:$PATH" python - <<'PY'
-        import json, os, re, sys
+        PATH="/app/.venv/bin:$PATH" python -c "$1
+        $(cat <<'PY'
+        import os, re, sys
         sys.path.insert(0, os.getcwd())
-        from flask.cli import ScriptInfo
+        from flask import cli
         try:
-            from flask.cli import load_dotenv
-            load_dotenv()
+            cli.load_dotenv()
         except Exception:
             pass
-        app = ScriptInfo(os.environ.get('FLASK_APP')).load_app()
+        # Flask before 1.0 reads FLASK_APP by itself and only then takes the name of a file
+        app = cli.ScriptInfo(None if hasattr(cli, 'find_default_import_path') else os.environ.get('FLASK_APP')).load_app()
         GUARD = re.compile('login|auth|permission|required|admin|role', re.I)
 
         def guards(f):
@@ -143,15 +372,125 @@ introspections:
                 f = f.__wrapped__
             return out
 
+        try:
+            from wtforms.form import BaseForm
+        except Exception:
+            BaseForm = None
+
+        def rules(v):
+            v = v() if isinstance(v, type) else v
+            names, out = kin(v), []
+            if {'DataRequired', 'InputRequired', 'FileRequired'} & set(names):
+                out.append(rule('required'))
+            elif 'Length' in names:
+                out += [rule('minLength', v.min)] if v.min > 0 else []
+                out += [rule('maxLength', v.max)] if v.max >= 0 else []
+            elif 'Email' in names or 'Unique' in names:
+                out.append(rule('email' if 'Email' in names else 'unique'))
+            elif 'EqualTo' in names:
+                out.append(rule('custom', 'equalTo:' + v.fieldname))
+            elif 'URL' in names:
+                out.append(rule('custom', 'url'))
+            elif 'Regexp' in names:
+                out.append(rule('pattern', re.sub(r'\\Z$', '$', v.regex.pattern)))
+            elif 'NumberRange' in names or 'DateRange' in names:
+                out += [rule(k, getattr(v, k)) for k in ('min', 'max')
+                        if getattr(v, k) is not None and not callable(getattr(v, k))]
+            elif 'AnyOf' in names:
+                out.append(rule('enum', *v.values))
+            elif 'FileAllowed' in names:
+                allowed = getattr(v.upload_set, 'extensions', v.upload_set)
+                out.append(rule('custom', 'accept:' + ','.join(str(e).lstrip('.') for e in allowed)))
+            elif 'FileSize' in names:
+                out.append(rule('custom', 'maxSize:%d' % v.max_size))
+            return out
+
+        def field(name, u):
+            names, args, kw = kin(u.field_class), list(u.args) + [None, None], u.kwargs
+            if 'FieldList' in names or 'FormField' in names:
+                return None
+            widget = kw.get('widget') or u.field_class.widget
+            if 'ListWidget' in kin(widget):
+                widget = kw.get('option_widget') or u.field_class.option_widget
+            kind = input_type(widget, u.field_class, (kw.get('render_kw') or {}).get('type'))
+            if not kind or 'SubmitField' in names:
+                return None
+            label = kw.get('label', args[0])
+            try:
+                label = name.replace('_', ' ').title() if label is None else str(label)
+            except Exception:
+                label = name.replace('_', ' ').title()
+            out = each(rules, kw.get('validators', args[1]) or getattr(u.field_class, 'validators', None) or ())
+            choices = kw.get('choices', (args + [None] * 2)[3] if 'SelectFieldBase' in names else None)
+            if isinstance(choices, (list, tuple)) and 0 < len(choices) <= 20 and kw.get('validate_choice', True):
+                values = [str(c[0] if isinstance(c, (list, tuple)) else c) for c in choices]
+                out += [rule('enum', *[v for v in values if v])]
+            return dict(name=kw.get('name') or name, type=kind, label=label, rules=out)
+
+        def fields(form):
+            found = []
+            for n in dir(form):
+                u = None if n.startswith('_') else getattr(form, n, None)
+                if hasattr(u, '_formfield') and hasattr(u, 'field_class'):
+                    found.append((u.creation_counter, n, u))
+            return each(lambda f: [field(*f[1:])], sorted(found, key=lambda f: f[:2]))
+
+        asked = {}
+
+        def forms(objects):
+            def read(o):
+                if not BaseForm or not isinstance(o, type) or not issubclass(o, BaseForm):
+                    return []
+                if o not in asked:
+                    asked[o] = fields(o)
+                return [o] if asked[o] else []
+            return each(read, objects)
+
+        def shared(f):
+            """The forms that a before_request function leaves in g, by the attribute that holds them."""
+            out, last, known = {}, None, {o.__name__: o for o in forms(used(f, set()))}
+            for op in dis.get_instructions(getattr(f, '__wrapped__', f)):
+                last = known.get(op.argval, last) if isinstance(op.argval, str) else last
+                if op.opname == 'STORE_ATTR' and last:
+                    out[op.argval], last = last, None
+            return out
+
+        def shown(view, endpoint):
+            cls, objects = getattr(view, 'view_class', None), list(used(view, set()))
+            if cls:
+                objects += [getattr(cls, n, None) for n in dir(cls)]
+                for c in cls.__mro__:
+                    if not c.__module__.startswith(('flask.', 'builtins')):
+                        objects += [o for f in vars(c).values() for o in used(f, set())]
+            out = forms(objects)
+            bp = endpoint.rpartition('.')[0]
+            names = []
+            while view:
+                names += [n for c in codes(view.__code__) for n in c.co_names] if hasattr(view, '__code__') else []
+                view = getattr(view, '__wrapped__', None)
+            before = list(app.before_request_funcs.get(None, ())) + list(app.before_request_funcs.get(bp, ()))
+            out += each(lambda f: [o for n, o in shared(f).items() if 'g' in names and n in names], before)
+            return each(lambda o: [o], out)
+
         routes = []
+        # Translated labels need a request
+        each(lambda a: a.test_request_context('/').push() or (), [app])
         for r in sorted(app.url_map.iter_rules(), key=lambda r: (r.rule, r.endpoint)):
             if r.endpoint.split('.')[-1] == 'static' or r.rule.startswith('/_debug_toolbar'):
                 continue
             view = app.view_functions.get(r.endpoint)
             cls = getattr(view, 'view_class', None)
             uri = re.sub(r'<(?:[^<>:]+:)?([^<>]+)>', r'{\1}', r.rule)
+            asks = each(lambda v: shown(v, r.endpoint), [view])
+            asks = {'forms': asks} if asks else {}
             for m in sorted(r.methods - {'HEAD', 'OPTIONS'}):
                 routes.append(dict(method=m, uri=uri, name=r.endpoint, action=(getattr(cls or view, '__module__', '') or '')
-                                   + '.' + getattr(cls or view, '__name__', r.endpoint), guards=sorted(set(guards(view)))))
-        print('BUNJI_ROUTES ' + json.dumps(routes))
+                                   + '.' + getattr(cls or view, '__name__', r.endpoint), guards=sorted(set(guards(view))),
+                                   **asks))
+        names = [o.__name__ for o in asked if asked[o]]
+        scope = {o: o.__name__ if names.count(o.__name__) == 1 else o.__module__ + '.' + o.__name__ for o in asked}
+        show(routes, asked, scope.get)
         PY
+        )"
+      - sh
+      - *shared
