@@ -97,37 +97,49 @@ func TestEMP01_1_ClosedRunWithDocker(t *testing.T) {
 				src.Sessions = nil
 			}
 			d, root := deployHookApp(t, src)
-			v := newVisitor(t, d.Token)
-			v.logs = func() string {
-				out, _ := exec.Command("docker", "logs", "--tail", "30",
-					containerOf(t, root, pack.ReplicaService)).CombinedOutput()
-				return string(out)
-			}
-			if sessions {
-				v.ready()
-			} else { // the application may still be starting when the replica answers
-				for i := 0; i < 30 && !strings.Contains(v.get("/"), "de la plantilla"); i++ {
-					time.Sleep(time.Second)
-				}
-			}
+			v := closedVisitor(t, d, root, sessions)
 
 			v.post("/", url.Values{"text": {"mia"}})
 
-			if page := v.get("/"); !strings.Contains(page, "de la plantilla") || !strings.Contains(page, "mia") {
-				t.Errorf("notes = %.300s", page)
-			}
-			if page := v.get("/pay"); !strings.Contains(page, "paid ") {
-				t.Errorf("simulated service = %.300s", page)
-			}
-			if !sessions {
-				return
-			}
-			other := newVisitor(t, d.Token)
-			other.logs = v.logs
-			other.ready()
-			if page := other.get("/"); !strings.Contains(page, "de la plantilla") || strings.Contains(page, "mia") {
-				t.Errorf("notes of another session = %.300s", page)
+			assertPage(t, v, "/", "de la plantilla", "mia")
+			assertPage(t, v, "/pay", "paid ")
+			if sessions {
+				other := closedVisitor(t, d, root, sessions)
+				assertPage(t, other, "/", "de la plantilla")
+				if strings.Contains(other.get("/"), "mia") {
+					t.Error("a session sees the note of another one")
+				}
 			}
 		})
 	}
+}
+
+func assertPage(t *testing.T, v *visitor, path string, want ...string) {
+	t.Helper()
+	page := v.get(path)
+	for _, text := range want {
+		if !strings.Contains(page, text) {
+			t.Errorf("%s without %q: %.300s", path, text, page)
+		}
+	}
+}
+
+// closedVisitor opens the replica and waits for the application to answer.
+func closedVisitor(t *testing.T, d pack.Deployment, root string, sessions bool) *visitor {
+	t.Helper()
+	v := newVisitor(t, d.Token)
+	v.logs = func() string {
+		out, _ := exec.Command("docker", "logs", "--tail", "30",
+			containerOf(t, root, pack.ReplicaService)).CombinedOutput()
+		return string(out)
+	}
+	if sessions {
+		v.ready()
+		return v
+	}
+	// Without sessions, the application may still be starting when the replica answers.
+	for i := 0; i < 30 && !strings.Contains(v.get("/"), "de la plantilla"); i++ {
+		time.Sleep(time.Second)
+	}
+	return v
 }

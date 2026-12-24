@@ -171,8 +171,8 @@ func runGuard(ctx context.Context, opts guardOptions, e env, logger *slog.Logger
 	if spec.Database != nil {
 		prefix += spec.Database.Service + "-"
 	}
-	cfg := replica.GuardConfig{Upstream: up, Images: []string{spec.Image}, Capabilities: spec.Capabilities, DNS: spec.DNS,
-		ExecPrefix: prefix}
+	cfg := replica.GuardConfig{Upstream: up, Images: []string{spec.Image}, Capabilities: spec.Capabilities,
+		DNS: spec.DNS, ExecPrefix: prefix}
 	if network, ok := e.lookup(envSessionNetwork); ok {
 		cfg.Network = network
 	}
