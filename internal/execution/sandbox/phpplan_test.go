@@ -17,7 +17,7 @@ func TestEJE02_PHPComesFromItsImage(t *testing.T) {
 	plan := filepath.Join(t.TempDir(), "plan.json")
 	read := func(env map[string]string) string {
 		require.NoError(t, os.WriteFile(plan, []byte(before), 0o600))
-		require.NoError(t, adaptPHP(plan, env))
+		require.NoError(t, adaptPHP(plan, t.TempDir(), env))
 		data, err := os.ReadFile(plan)
 		require.NoError(t, err)
 		return string(data)
@@ -33,7 +33,7 @@ func TestEJE02_ComposerUpdate(t *testing.T) {
 	plan := filepath.Join(t.TempDir(), "plan.json")
 	require.NoError(t, os.WriteFile(plan, []byte(`{"cmd":"composer install --no-scripts"}`), 0o600))
 
-	require.NoError(t, adaptPHP(plan, map[string]string{ComposerUpdate: "1"}))
+	require.NoError(t, adaptPHP(plan, t.TempDir(), map[string]string{ComposerUpdate: "1"}))
 
 	data, err := os.ReadFile(plan)
 	require.NoError(t, err)
@@ -47,10 +47,32 @@ func TestEJE02_PHPWithoutOtherTools(t *testing.T) {
 	const before = `{"cmd":"mise install","mise":"[tools]\n  php = \"8.4.29\"\n"}`
 	require.NoError(t, os.WriteFile(plan, []byte(before), 0o600))
 
-	require.NoError(t, adaptPHP(plan, map[string]string{"RAILPACK_PACKAGES": "php@8.4"}))
+	require.NoError(t, adaptPHP(plan, t.TempDir(), map[string]string{"RAILPACK_PACKAGES": "php@8.4"}))
 
 	data, err := os.ReadFile(plan)
 	require.NoError(t, err)
 	assert.Contains(t, string(data), "mkdir -p /mise/shims /mise/installs")
 	assert.NotContains(t, string(data), "php =")
+}
+
+// HU-EJE-02: Composer sees the whole project when its composer.json has patches or packages in folders (urlhub).
+func TestEJE02_ComposerWithFilesOfTheProject(t *testing.T) {
+	const before = `{"commands":[{"dest":"composer.json","src":"composer.json"},{"cmd":"composer install "}]}`
+	const whole = `{"commands":[{"dest":".","src":"."},{"cmd":"composer install "}]}`
+	for manifest, want := range map[string]string{
+		`{"require":{"cweagans/composer-patches":"^2.0"}}`:         whole,
+		`{"repositories":[{"type": "path","url":"./packages/*"}]}`: whole,
+		`{"require":{"laravel/framework":"^12"}}`:                  before,
+	} {
+		dir := t.TempDir()
+		plan := filepath.Join(dir, "plan.json")
+		require.NoError(t, os.WriteFile(plan, []byte(before), 0o600))
+		require.NoError(t, os.WriteFile(filepath.Join(dir, "composer.json"), []byte(manifest), 0o600))
+
+		require.NoError(t, adaptPHP(plan, dir, nil))
+
+		data, err := os.ReadFile(plan)
+		require.NoError(t, err)
+		assert.JSONEq(t, want, string(data), manifest)
+	}
 }

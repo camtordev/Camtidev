@@ -60,7 +60,8 @@ func (c Cascade) railpack(ctx context.Context, in Input, rc recipe.Recipe, res *
 
 // adjust corrects by itself, each thing once, what the failure says without a doubt.
 func (c Cascade) adjust(ctx context.Context, rc *recipe.Recipe, f *sandbox.Failure) bool {
-	return c.usePort(ctx, rc, f) || c.leaveMigrations(ctx, rc, f.Log)
+	return c.usePort(ctx, rc, f) || c.leaveMigrations(ctx, rc, f.Log) ||
+		c.completePHP(ctx, rc, f.Component, f.Log)
 }
 
 // usePort gives a component the port where it was found listening, once: the next start uses it, without the agent.

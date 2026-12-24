@@ -3,6 +3,7 @@ package sandbox
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 )
@@ -25,10 +26,21 @@ var misePHP = regexp.MustCompile(`\\n\s*php = \\"[^"\\]*\\"`)
 // once PHP is out, and the plan copies the folders that only an installation makes.
 const miseInstall = `"sh -c 'mkdir -p /mise/shims /mise/installs /root/.local/state/mise && mise install'"`
 
-// adaptPHP changes in a plan what Railpack has no option for: where PHP comes from and which packages it installs.
-func adaptPHP(plan string, env map[string]string) error {
+// composerLocal matches what in a composer.json needs files of the project during the installation: patches of its
+// packages, and packages that are folders of the project.
+var composerLocal = regexp.MustCompile(`"(?:cweagans/composer-patches|symplify/vendor-patches)"|"type"\s*:\s*"path"`)
+
+// composerCopy is the order that copies composer.json, the only file of the project that Railpack gives to Composer.
+var composerCopy = regexp.MustCompile(`\{\s*(?:"dest"\s*:\s*"composer\.json",\s*"src"\s*:\s*"composer\.json"|` +
+	`"src"\s*:\s*"composer\.json",\s*"dest"\s*:\s*"composer\.json")\s*\}`)
+
+// adaptPHP changes in a plan what Railpack has no option for: where PHP comes from, which packages it installs and
+// which files of the project at dir Composer sees.
+func adaptPHP(plan, dir string, env map[string]string) error {
 	fromImage := strings.Contains(env["RAILPACK_PACKAGES"], phpPackage)
-	if !fromImage && env[ComposerUpdate] == "" {
+	manifest, _ := os.ReadFile(filepath.Join(dir, "composer.json")) // a project of another language has none
+	local := composerLocal.Match(manifest)
+	if !fromImage && env[ComposerUpdate] == "" && !local {
 		return nil
 	}
 	data, err := os.ReadFile(plan)
@@ -38,6 +50,9 @@ func adaptPHP(plan string, env map[string]string) error {
 	text := string(data)
 	if fromImage {
 		text = strings.ReplaceAll(phpFromImage(text), `"mise install"`, miseInstall)
+	}
+	if local {
+		text = composerCopy.ReplaceAllString(text, `{"dest":".","src":"."}`)
 	}
 	if env[ComposerUpdate] != "" {
 		text = strings.ReplaceAll(text, "composer install ", composerUpdate)
