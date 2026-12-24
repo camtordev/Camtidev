@@ -364,3 +364,8 @@ por nombre ni por dirección pública. Pruebas U `TestEJE09_TargetOfJoinsTheNetw
   así): en `My-Blog-layui`, con un control deslizante, solo queda la página de login.
 - **Ningún rol puede entrar (HU-EXP-01):** se exploran las páginas públicas sin sesión y el login fallido queda en el informe. Antes la
   exploración terminaba vacía.
+
+**La exploración no deja rastro (HU-EXP-04, 2026-12-24):** al desplegar proyectos reales, la portada del cliente mostraba «Valor de prueba» y «aaaa…»: lo que
+las sondas escribieron en los formularios. Ahora los datos se guardan antes de explorar y se devuelven siempre al terminar. Además, MongoDB y SQLite
+(con `sqlite3`, Python, PHP o Node 22.16+) tienen copia, así que también ahí se ejecutan las acciones destructivas. `seed.SnapshotterOf` elige la forma.
+Los archivos que la aplicación haya guardado al recibir un formulario (subidas) no se deshacen.

@@ -156,7 +156,7 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	in.AnalysisKey, in.BaseURL, in.Roles, in.Only = env.Workspace.AnalysisKey(), session.BaseURL(), roles, only
 	in.Exclude, in.Limits, in.Granularity = s.opts.Exclude, s.opts.Limits, s.opts.Granularity
 	in.Language, in.ProviderLogin = s.opts.Language, len(target.Hosts) > 0
-	res, runErr := New(deps).Explore(ctx, in)
+	res, runErr := exploreAndRestore(ctx, deps, in)
 	closeErr := session.Close(ctx)
 	if runErr != nil {
 		return errors.Join(runErr, closeErr)
@@ -261,19 +261,14 @@ func writeJSON(path string, v any) error {
 	return nil
 }
 
-// resetter saves the sandbox database as it is after the seed, the template data, and returns the
-// reset that restores it around each destructive action (HU-EXP-04). Without a database, or with an
-// engine that has no snapshot, it returns nil and the destructive actions are reported, not run.
+// resetter saves the data of the sandbox as it is after the seed, the template data, and returns the reset that
+// restores it around each destructive action and at the end (HU-EXP-04). Without data that can be saved it returns nil
+// and the destructive actions are reported, not run.
 func (s *Stage) resetter(ctx context.Context, sys seed.System, rc recipe.Recipe, log *slog.Logger) Resetter {
 	if s.opts.Resetter != nil {
 		return s.opts.Resetter
 	}
-	db := seed.DatabaseOf(rc)
-	if db == nil {
-		log.InfoContext(ctx, "no database: destructive actions are not executed")
-		return nil
-	}
-	snap, err := seed.Snapshotter(sys, *db)
+	snap, err := seed.SnapshotterOf(ctx, sys, rc)
 	if err == nil {
 		err = snap.Snapshot(ctx)
 	}
@@ -282,6 +277,20 @@ func (s *Stage) resetter(ctx context.Context, sys seed.System, rc recipe.Recipe,
 		return nil
 	}
 	return snapshotReset{snap}
+}
+
+// exploreAndRestore explores and puts the template data back, however the exploration ends: what its probes wrote in
+// the forms is no data of the project, and the package would carry it to the client.
+func exploreAndRestore(ctx context.Context, deps Deps, in Input) (*Result, error) {
+	res, err := New(deps).Explore(ctx, in)
+	if deps.Resetter == nil {
+		deps.Logger.WarnContext(ctx, "the data written by the exploration stays in the system")
+		return res, err
+	}
+	if rerr := deps.Resetter.Reset(context.WithoutCancel(ctx)); rerr != nil {
+		deps.Logger.WarnContext(ctx, "the data written by the exploration was not removed", "error", rerr)
+	}
+	return res, err
 }
 
 // snapshotReset restores the snapshot taken when the stage started.

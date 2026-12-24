@@ -11,7 +11,11 @@ import (
 const probeScript = `for v in DATABASE_URL SQLALCHEMY_DATABASE_URI DATABASE_URI DB_CONNECTION DB_DATABASE; do ` +
 	`x=$(printenv "$v"); [ -n "$x" ] && printf '%s=%s\n' "$v" "$x"; done; printf 'PWD=%s\n' "$(pwd)"; ` +
 	`if command -v sqlite3 >/dev/null 2>&1; then echo TOOL=sqlite3; ` +
-	`elif command -v python3 >/dev/null 2>&1; then echo TOOL=python3; fi`
+	`elif command -v python3 >/dev/null 2>&1; then echo TOOL=python3; ` +
+	`elif command -v php >/dev/null 2>&1 && php -r 'exit(class_exists("SQLite3") ? 0 : 1);'; ` +
+	`then echo TOOL=php; ` +
+	`elif command -v node >/dev/null 2>&1 && node -e 'require("node:sqlite").backup.name' >/dev/null 2>&1; ` +
+	`then echo TOOL=node; fi`
 
 // existingScript prints the arguments that are regular files.
 const existingScript = `for f in "$@"; do [ -f "$f" ] && printf '%s\n' "$f"; done; true`
@@ -40,7 +44,7 @@ func locateSQLite(ctx context.Context, sys System) (sqliteTarget, error) {
 	probe := keyValues(out)
 	r := sqliteRunner{sys: sys, component: comp, tool: probe["TOOL"]}
 	if r.tool == "" {
-		return sqliteTarget{}, fmt.Errorf("no sqlite3 or python3 in %s to open a SQLite file", comp)
+		return sqliteTarget{}, fmt.Errorf("no sqlite3 or python3 in %s, nor PHP or a recent Node, to open a SQLite file", comp)
 	}
 	if paths, why := configuredSQLite(probe); len(paths) > 0 {
 		found, err := r.withTables(ctx, existing(ctx, sys, comp, paths))
