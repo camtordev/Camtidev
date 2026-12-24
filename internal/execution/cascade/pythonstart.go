@@ -50,6 +50,7 @@ func configurePython(rc *recipe.Recipe, in Input) (unknown []string) {
 		case "django":
 			startDjango(c, dir)
 			collectStatic(c, dir)
+			linkFolders(c, dir)
 		case "flask":
 			if in.Target.Config["FLASK_APP"] == "" {
 				startFlask(c, dir)

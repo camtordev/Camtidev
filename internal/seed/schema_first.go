@@ -13,7 +13,8 @@ const inManageDir = inVenv + `m=$(find . -maxdepth 3 -name manage.py -not -path 
 	`cd "$(dirname "${m:-./manage.py}")"; `
 
 // djangoUser creates the test user with the user model of the project and its own password hash; one that the commands
-// of the project created stays as it is. A role named like an administrator can enter the panel.
+// of the project created stays as it is. A role named like an administrator can enter the panel, and one
+// named like a group of the project is in it: the code often takes the first group of the user.
 const djangoUser = inManageDir + `python manage.py shell -c "
 import os, re
 from django.contrib.auth import get_user_model
@@ -34,6 +35,11 @@ if not U.objects.filter(**{key: login}).exists():
             setattr(u, flag, True)
     u.set_password(os.environ['BUNJI_PASSWORD'])
     u.save()
+    if 'groups' in names:
+        from django.contrib.auth.models import Group
+        for group in Group.objects.all():
+            if group.name.lower() in {os.environ['BUNJI_ROLE'].lower(), login.lower().split('@')[0]}:
+                u.groups.add(group)
 print('bunji-user-ok')
 "`
 

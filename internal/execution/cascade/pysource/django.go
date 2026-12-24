@@ -3,6 +3,8 @@ package pysource
 import (
 	"path"
 	"regexp"
+	"slices"
+	"strings"
 	"time"
 )
 
@@ -72,4 +74,26 @@ func (s *Source) DjangoSeries() (series string, until time.Time) {
 		return m[1], until
 	}
 	return "", time.Time{}
+}
+
+// quotedText matches a text of the settings that may be a folder.
+var quotedText = regexp.MustCompile(`['"]([\w-]+)['"]`)
+
+// AskedFolders returns the names of the settings that are the one of a folder except for its case, by folder. The
+// computers of many authors do not tell "Templates" from "templates", and Linux does.
+func (s *Source) AskedFolders(folders []string) map[string]string {
+	out := map[string]string{}
+	for _, f := range s.files {
+		if !strings.Contains(f.path, "settings") {
+			continue
+		}
+		for _, m := range quotedText.FindAllStringSubmatch(f.code, -1) {
+			for _, folder := range folders {
+				if folder != m[1] && strings.EqualFold(folder, m[1]) && !slices.Contains(folders, m[1]) {
+					out[folder] = m[1]
+				}
+			}
+		}
+	}
+	return out
 }

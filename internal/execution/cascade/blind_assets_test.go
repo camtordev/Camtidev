@@ -92,3 +92,11 @@ func TestEJE02_RubyBesideItsPrograms(t *testing.T) {
 	assert.Equal(t, gemRuby+" && bundle install", x.BuildEnv[railpackInstallCmd])
 	assert.Empty(t, fixRuby(&x, log), "only once")
 }
+
+// HU-EJE-02: a folder that the settings write with another case is found (hotel-django).
+func TestEJE02_FolderWithAnotherCase(t *testing.T) {
+	c := python(t, "django", day(t, "2021-03-07"), map[string]string{"HMS/manage.py": managePy,
+		"HMS/HMS/settings.py":  "TEMPLATES = [{'DIRS': [BASE_DIR, \"templates\"]}]\nSTATICFILES_DIRS = ['static']\n",
+		"HMS/Templates/a.html": "", "HMS/static/a.css": ""})
+	assert.Equal(t, "cd HMS && ln -sfn Templates templates; "+runDjango, c.BuildEnv[railpackStartCmd])
+}
