@@ -87,6 +87,8 @@ type RouteReport struct {
 	// External are the public hosts whose requests failed on the route: resources of the Internet, unreachable
 	// from the sandbox, that do not make the route "with errors" (D-17).
 	External []string `json:"external,omitempty"`
+	// LoginRequired says that some role reached the route and a visitor without a session was sent away.
+	LoginRequired bool `json:"loginRequired,omitempty"`
 }
 
 // Coverage is the share of known routes a role visited (CA-EXP-01.3).

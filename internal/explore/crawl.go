@@ -45,21 +45,30 @@ func (c *Crawler) Explore(ctx context.Context, in Input) (*Result, error) {
 			return nil, err
 		}
 	}
-	if err := r.reenter(ctx); err != nil {
-		return nil, err
-	}
-	if err := r.visitPatterns(ctx); err != nil {
-		return nil, err
-	}
-	// What those pages lead to comes first; the routes left for later get what remains of the limits.
-	if err := r.phases(ctx); err != nil {
-		return nil, err
-	}
-	r.later = nil
-	if err := r.phases(ctx); err != nil {
+	if err := r.exploreRest(ctx); err != nil {
 		return nil, err
 	}
 	return r.result(), nil
+}
+
+// exploreRest visits what no link led to: the declared routes with a parameter and the ones left for later. Then it
+// checks which pages ask for a login.
+func (r *run) exploreRest(ctx context.Context) error {
+	if err := r.reenter(ctx); err != nil {
+		return err
+	}
+	if err := r.visitPatterns(ctx); err != nil {
+		return err
+	}
+	// What those pages lead to comes first; the routes left for later get what remains of the limits.
+	if err := r.phases(ctx); err != nil {
+		return err
+	}
+	r.later = nil
+	if err := r.phases(ctx); err != nil {
+		return err
+	}
+	return r.checkGuests(ctx)
 }
 
 // phases visits the known routes, probes the forms found and runs the destructive actions found,

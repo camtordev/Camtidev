@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path"
+	"slices"
 	"strings"
 
 	"github.com/camtordev/bunji/internal/brain"
@@ -63,7 +64,7 @@ func (s brainStage) Outputs() []pipeline.ArtifactRef {
 
 // Run builds the brain and writes brain/brain.bto, and brain/brain.html when asked.
 func (s brainStage) Run(ctx context.Context, env pipeline.StageEnv) error {
-	m, err := brainModel(ctx, env, s.exclude)
+	m, private, err := brainModel(ctx, env, s.exclude)
 	if err != nil {
 		return err
 	}
@@ -75,6 +76,10 @@ func (s brainStage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	if err := readJSONFile(env.InputPath(explore.ReportArtifact()), &rep); err != nil {
 		return err
 	}
+	// The report of the exploration names every route that it knew, the private ones too.
+	rep.Routes = slices.DeleteFunc(rep.Routes, func(r explore.RouteReport) bool {
+		return private[brain.NormalizeRoute(r.Route)]
+	})
 	g := brain.Build(brainInput(m, id, rep))
 	data, err := brain.Encode(g)
 	if err != nil {
@@ -109,7 +114,7 @@ func brainInput(m *model.Model, id ingest.Identity, rep explore.Report) brain.In
 			access[role] = string(a)
 		}
 		in.Routes = append(in.Routes, brain.RouteAccess{Route: r.Route, Status: string(r.Status), Linked: r.Linked,
-			Access: access, External: r.External})
+			Access: access, External: r.External, LoginRequired: r.LoginRequired})
 	}
 	for _, c := range rep.Coverage {
 		in.Coverage = append(in.Coverage, brain.Coverage{Role: c.Role, Known: c.Known, Reached: c.Reached,

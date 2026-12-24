@@ -88,3 +88,20 @@ func TestEXP03_1_SignUpIsProbedWithoutSession(t *testing.T) {
 	}
 	assert.Empty(t, probesOf(res.Report, "/login"), "the login is never probed")
 }
+
+// HU-EXP-01: a page that sends a visitor away and lets a role in asks for a login, whatever the code says; a public one
+// does not. Nothing is recorded as the access of a role.
+func TestEXP01_PagesThatAskForALogin(t *testing.T) {
+	site := exploretest.DemoSite()
+	site.Pages["/ayuda"] = exploretest.SitePage{Public: true, Page: explore.Page{Title: "Ayuda", Fingerprint: "fp:ay"}}
+	in := demoInput()
+	in.CheckGuests = true
+	in.Routes = append(in.Routes, "/ayuda")
+
+	res := explored(t, site, in)
+
+	panel := route(t, res.Report, "/panel")
+	assert.True(t, panel.LoginRequired)
+	assert.NotContains(t, panel.Access, explore.AnonymousRole)
+	assert.False(t, route(t, res.Report, "/ayuda").LoginRequired)
+}

@@ -114,8 +114,14 @@ func (b *builder) access(routes []RouteAccess) {
 		for _, role := range roles {
 			b.edge(b.role(role), RelAccess, id, map[string]any{"result": r.Access[role]})
 		}
+		if r.LoginRequired && !b.guarded[id] {
+			b.guard(id, observedGuard)
+		}
 	}
 }
+
+// observedGuard names the guard of a page that no code explains: the exploration saw it.
+const observedGuard = "login (observed)"
 
 // flagUntrusted attaches to each screen the text that tried to instruct an AI, so a chatbot treats it as data.
 func (b *builder) flagUntrusted(list []Untrusted) {

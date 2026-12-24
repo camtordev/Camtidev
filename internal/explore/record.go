@@ -51,6 +51,8 @@ type screenAcc struct {
 	// external are the public hosts whose requests failed on the screen (D-17).
 	external []string
 	content  []string
+	// asksLogin says that a visitor without a session was sent away.
+	asksLogin bool
 }
 
 // edge is a link followed by a role, resolved to a transition when its target was recorded.

@@ -94,6 +94,8 @@ type RouteAccess struct {
 	Linked bool
 	// Access maps a role name to "allowed" or "denied".
 	Access map[string]string
+	// LoginRequired says that the exploration saw a visitor sent away from a page that some role reaches.
+	LoginRequired bool
 	// External are the public hosts whose resources were not available from the sandbox (D-17).
 	External []string
 }

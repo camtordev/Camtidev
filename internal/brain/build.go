@@ -22,6 +22,8 @@ type builder struct {
 	// screenOf maps a model screen ID to the ID of its node.
 	screenOf map[string]string
 	screens  map[string]*screenAcc
+	// guarded are the screens with a guard.
+	guarded map[string]bool
 }
 
 // screenAcc gathers the screens of the model that share one node.
@@ -52,7 +54,7 @@ func newBuilder(m *model.Model) *builder {
 	}
 	b := &builder{m: m, nodes: map[string]Node{}, edges: map[string]Edge{}, facts: map[string]model.Fact{},
 		evidence: map[string]model.Evidence{}, roleName: map[string]string{}, screenOf: map[string]string{},
-		screens: map[string]*screenAcc{}}
+		screens: map[string]*screenAcc{}, guarded: map[string]bool{}}
 	for _, f := range m.Facts {
 		b.facts[f.ID] = f
 	}
@@ -182,6 +184,7 @@ func (b *builder) guard(screen, name string) {
 	}
 	b.node("guard:"+name, KindGuard, map[string]any{"name": name})
 	b.edge(screen, RelProtectedBy, "guard:"+name, nil)
+	b.guarded[screen] = true
 }
 
 // codeRef returns the "path:line" of an evidence that points to code.

@@ -12,10 +12,11 @@ var idSegment = regexp.MustCompile(`^(\d+|` +
 	`[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[0-9a-fA-F]{24,})$`)
 
 // logoutPath matches links that end the session; following them would log the role out.
-var logoutPath = regexp.MustCompile(`(?i)(^|/)(logout|log-out|signout|sign-out|salir|cerrar-sesion)(/|$)`)
+var logoutPath = regexp.MustCompile(`(?i)(^|/)(log[-_]?out|sign[-_]?out|salir|cerrar[-_]sesion)([-_]\w+)?(/|$)`)
 
 // endsSession matches a declared route that is itself the logout; a page after it, such as its confirmation, is not.
-var endsSession = regexp.MustCompile(`(?i)(^|/)(logout|log-out|signout|sign-out|salir|cerrar-sesion)/?$`)
+var endsSession = regexp.MustCompile(`(?i)(^|/)(\w+[-_])?` +
+	`(log[-_]?out|sign[-_]?out|salir|cerrar[-_]sesion)([-_]\w+)?/?$`)
 
 // devTool matches the pages that a development tool of the framework adds to the application (Flask and Django debug
 // toolbars, Laravel Debugbar and Ignition, Symfony profiler, Rack Mini Profiler, Rails info). They are not part of the

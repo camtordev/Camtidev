@@ -33,6 +33,7 @@ func (r *run) routeReports() []RouteReport {
 				rr.Access[role] = a
 			}
 			rr.Problems = scr.problems
+			rr.LoginRequired = scr.asksLogin || scr.access[AnonymousRole] == AccessDenied && scr.allowed()
 			rr.External = slices.Sorted(slices.Values(scr.external))
 		}
 		switch {

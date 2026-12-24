@@ -3,6 +3,7 @@ package explore
 import (
 	"context"
 	"fmt"
+	"slices"
 
 	"github.com/camtordev/bunji/internal/model"
 )
@@ -70,6 +71,52 @@ func (r *run) visitGuest(ctx context.Context, it item) error {
 		return err
 	}
 	return r.probeForms(ctx)
+}
+
+// checkGuests opens without a session the pages that some role saw and marks the ones that send the visitor away: they
+// ask for a login, which the code may say nowhere near the page, as when a middleware of the whole application decides
+// it, or the language is one whose checks are not read. It records no state: nothing new is explored.
+func (r *run) checkGuests(ctx context.Context) error {
+	if !r.in.CheckGuests || r.only != nil || !slices.ContainsFunc(r.report.Logins, func(l Login) bool {
+		return l.OK && l.Role != AnonymousRole
+	}) {
+		return nil
+	}
+	tab, err := r.c.deps.Browser.Open(ctx)
+	if err != nil {
+		return fmt.Errorf("%w: open tab: %w", ErrBrowser, err)
+	}
+	defer func() { _ = tab.Close(context.WithoutCancel(ctx)) }()
+	for _, route := range sortedKeys(r.known) {
+		scr := r.rec.screens[route]
+		if scr == nil || scr.public || !scr.seen() || r.skip(route) || !r.c.deps.Clock.Now().Before(r.deadline) {
+			continue
+		}
+		page, err := r.open(ctx, tab, r.base.String()+r.known[route].sample)
+		if err != nil {
+			return fmt.Errorf("%w: visit %s: %w", ErrBrowser, route, err)
+		}
+		scr.asksLogin = !page.TimedOut && accessOf(r.data, route, page) == AccessDenied
+	}
+	return nil
+}
+
+// seen reports whether some role with a session saw the screen and nobody tried it without one.
+func (s *screenAcc) seen() bool {
+	if _, tried := s.access[AnonymousRole]; tried {
+		return false
+	}
+	return s.allowed()
+}
+
+// allowed reports whether some role reached the screen.
+func (s *screenAcc) allowed() bool {
+	for _, a := range s.access {
+		if a == AccessAllowed {
+			return true
+		}
+	}
+	return false
 }
 
 // sawGuestPage reports whether a page showed itself to the visitor without a session.
