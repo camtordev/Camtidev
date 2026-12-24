@@ -30,7 +30,7 @@ func (c Cascade) railpack(ctx context.Context, in Input, rc recipe.Recipe, res *
 		if python2.MatchString(f.Log) {
 			return fmt.Errorf("%w: %w: %w", ErrNotStarted, ErrPython2, f)
 		}
-		if c.usePort(ctx, &rc, err) {
+		if c.adjust(ctx, &rc, f) {
 			continue
 		}
 		if c.Repairer != nil && !repairOff && res.RepairIterations < c.MaxRepairs {
@@ -56,6 +56,11 @@ func (c Cascade) railpack(ctx context.Context, in Input, rc recipe.Recipe, res *
 			return errors.Join(err, fmt.Errorf("%w: %w", ErrNotStarted, f))
 		}
 	}
+}
+
+// adjust corrects by itself, each thing once, what the failure says without a doubt.
+func (c Cascade) adjust(ctx context.Context, rc *recipe.Recipe, f *sandbox.Failure) bool {
+	return c.usePort(ctx, rc, f) || c.leaveMigrations(ctx, rc, f.Log)
 }
 
 // usePort gives a component the port where it was found listening, once: the next start uses it, without the agent.

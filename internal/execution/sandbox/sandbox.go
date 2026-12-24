@@ -187,7 +187,7 @@ func (s *Sandbox) Up(ctx context.Context, t Target, rc recipe.Recipe) (*Running,
 	if err := WaitReady(ctx, compose, rc.Components, web, timeout, s.checker.Clock); err != nil {
 		return nil, s.startFailure(ctx, t, compose, rc, err)
 	}
-	if err := compose.KeepAlive(ctx); err != nil {
+	if err := compose.KeepAlive(ctx, processNames(rc)...); err != nil {
 		s.log.WarnContext(ctx, "containers will not restart if they fail", "error", err)
 	}
 	return run, nil
@@ -240,7 +240,8 @@ func (s *Sandbox) SaveLogs(ctx context.Context, c *Compose, dir string, componen
 			s.log.WarnContext(ctx, "cannot save container log", "service", svc, "error", werr)
 		}
 		if isComponent(svc) {
-			fmt.Fprintf(&app, "--- %s ---\n%s\n", svc, tail(out, componentLog/len(components)))
+			fmt.Fprintf(&app, "--- %s ---\n%s\n", svc,
+				tail(shortTraces(out), componentLog/len(components)))
 			continue
 		}
 		fmt.Fprintf(&around, "--- %s ---\n%s\n", svc, tail(out, serviceLog))

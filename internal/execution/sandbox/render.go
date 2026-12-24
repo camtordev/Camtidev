@@ -40,6 +40,7 @@ type serviceNetwork struct {
 
 type composeService struct {
 	Image       string                     `yaml:"image,omitempty"`
+	Entrypoint  []string                   `yaml:"entrypoint,omitempty"`
 	Command     any                        `yaml:"command,omitempty"`
 	Environment map[string]string          `yaml:"environment,omitempty"`
 	Ports       any                        `yaml:"ports,omitempty"`
@@ -53,6 +54,14 @@ type composeService struct {
 	MemLimit    string                     `yaml:"mem_limit,omitempty"`
 	CPUs        float64                    `yaml:"cpus,omitempty"`
 	PidsLimit   int                        `yaml:"pids_limit,omitempty"`
+}
+
+// run gives the service its own command. The images of Railpack have "bash -c" as entrypoint, which took only the first
+// word of the command: an empty shell that ended at once, without an error. No background process ever ran. env runs
+// the command as it is; an empty entrypoint would be lost in the sessions of the replica, which copy this service.
+func (s *composeService) run(command string) {
+	s.Entrypoint = []string{"/usr/bin/env"}
+	s.Command = []string{"sh", "-c", command}
 }
 
 type dependency struct {
@@ -101,7 +110,7 @@ func RenderIsolated(project, runID string, rc recipe.Recipe, env map[string]map[
 		}
 		svc.Volumes = mongoVolumes(env[c.Name])
 		if c.Command != "" {
-			svc.Command = []string{"sh", "-c", c.Command}
+			svc.run(c.Command)
 		}
 		cf.Services[c.Name] = svc
 	}
@@ -250,6 +259,15 @@ func RenderOverride(pc ProjectCompose, web string, port int, runID string) ([]by
 	return []byte(b.String()), nil
 }
 
+// processNames are the services of the background processes of the recipe.
+func processNames(rc recipe.Recipe) []string {
+	out := make([]string, 0, len(rc.Processes))
+	for _, p := range rc.Processes {
+		out = append(out, p.Name)
+	}
+	return out
+}
+
 // addProcesses adds the background processes of the recipe: each one starts from the image of its component, with
 // the same environment and its own command, and restarts if it stops (HU-EJE-07).
 func addProcesses(services map[string]composeService, rc recipe.Recipe, env map[string]map[string]string,
@@ -260,7 +278,8 @@ func addProcesses(services map[string]composeService, rc recipe.Recipe, env map[
 			continue
 		}
 		svc := composeService{Image: c.Image, Environment: escape(env[c.Name]), Labels: labels,
-			Command: []string{"sh", "-c", p.Command}, Restart: "unless-stopped", Volumes: mongoVolumes(env[c.Name])}
+			Restart: "unless-stopped", Volumes: mongoVolumes(env[c.Name])}
+		svc.run(p.Command)
 		if len(deps) > 0 {
 			svc.DependsOn = deps
 		}

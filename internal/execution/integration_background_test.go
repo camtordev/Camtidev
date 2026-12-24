@@ -35,6 +35,18 @@ func TestEJE07_1_QueuedJobIsProcessed(t *testing.T) {
 		2*time.Minute, 2*time.Second, "the worker did not process the job")
 }
 
+// TestEJE07_1_QueuedJobOfAnExistingCustomer is T-EJE-07.1 with the customer of the job in the database, whose foreign
+// key rejects any other (BL-011).
+func TestEJE07_1_QueuedJobOfAnExistingCustomer(t *testing.T) {
+	_, _, _, sys := startLar(t, "eje0701cust")
+	execOut(t, sys, "php", "artisan", "migrate", "--force")
+	execOut(t, sys, "php", "artisan", "db:seed", "--force")
+	execOut(t, sys, "php", "artisan", "tinker", "--execute=App\\Jobs\\RecordCustomerActivity::dispatch(1, 'created');")
+
+	require.Eventually(t, func() bool { return strings.Contains(countRows(t, sys, "activity_log"), "n=1") },
+		2*time.Minute, 2*time.Second, "the worker did not process the job")
+}
+
 // TestEJE07_2_SchedulerRunsOnTheTick covers T-EJE-07.2: advancing the controllable clock one minute makes Bunji run
 // schedule:run, and the every-minute task leaves its row.
 func TestEJE07_2_SchedulerRunsOnTheTick(t *testing.T) {

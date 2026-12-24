@@ -115,9 +115,18 @@ func (c *Compose) Exited(ctx context.Context) error {
 const restartPolicy = "on-failure:20"
 
 // KeepAlive makes Docker restart the containers of the project that fail from now on. It is for a system that is
-// already healthy: during the start, a container that stops must be seen as a failure (Exited).
-func (c *Compose) KeepAlive(ctx context.Context) error {
-	out, err := c.run(ctx, nil, "ps", "-q")
+// already healthy: during the start, a container that stops must be seen as a failure (Exited). The services of except
+// keep their own policy: a background process also restarts when it ends well, as the queue worker of Laravel does.
+func (c *Compose) KeepAlive(ctx context.Context, except ...string) error {
+	args := []string{"ps", "-q"}
+	if len(except) > 0 {
+		services, err := c.Services(ctx)
+		if err != nil {
+			return err
+		}
+		args = append(args, slices.DeleteFunc(services, func(s string) bool { return slices.Contains(except, s) })...)
+	}
+	out, err := c.run(ctx, nil, args...)
 	if err != nil {
 		return err
 	}
@@ -130,8 +139,8 @@ func (c *Compose) KeepAlive(ctx context.Context) error {
 	if len(ids) == 0 {
 		return nil
 	}
-	args := append([]string{"update", "--restart", restartPolicy}, ids...)
-	if _, err := c.cmd.Run(ctx, Cmd{Name: "docker", Args: args}); err != nil {
+	update := append([]string{"update", "--restart", restartPolicy}, ids...)
+	if _, err := c.cmd.Run(ctx, Cmd{Name: "docker", Args: update}); err != nil {
 		return fmt.Errorf("%w: update --restart: %w", ErrCompose, err)
 	}
 	return nil

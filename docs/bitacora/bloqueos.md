@@ -146,3 +146,13 @@ hizo mientras tanto.
 - **Opciones:** (1) que la prueba de HU-EJE-02 espere `gateway` (recomendada); (2) que `Web` nombre al frontend, y entonces falla la de
   HU-EJE-08.
 - **Resuelto (2026-12-24):** el dueño autorizó la opción 1. T-EJE-02.3 espera `gateway` y las dos pruebas pasan con Docker real.
+
+## BL-011 — T-EJE-07.1 encola un trabajo de un cliente que no existe
+
+- **Abierto:** 2026-12-24. **Historia afectada:** HU-EJE-07.
+- **Descripción:** `TestEJE07_1_QueuedJobIsProcessed` encola `RecordCustomerActivity(1)` sin crear antes el cliente 1, y la clave foránea de
+  `activity_log` en F-LAR rechaza la fila. No había corrido hasta hoy (BL-001).
+- **Análisis:** descubrió dos fallos reales del producto, ya corregidos: ningún proceso de fondo llegaba a ejecutarse y, al terminar bien, no
+  volvía. Con ellos arreglados el trabajador procesa el trabajo, y solo falla por la clave foránea.
+- **Opciones:** (1) que la prueba ejecute `db:seed` antes de encolar (recomendada); (2) quitar la clave foránea del fixture.
+- **Mientras tanto:** no se tocó. `TestEJE07_1_QueuedJobOfAnExistingCustomer` comprueba el criterio con el cliente creado, y pasa.

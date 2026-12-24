@@ -42,7 +42,7 @@ func trustSimulators(cf *composeFile, rc recipe.Recipe, iso *Isolation) {
 			svc.Volumes = append(svc.Volumes, mount(filepath.Join(iso.TrustDir, filepath.Base(target)), target))
 		}
 		if t.PreStart != "" && c.Command != "" {
-			svc.Command = []string{"sh", "-c", t.PreStart + " && " + c.Command}
+			svc.run(t.PreStart + " && " + c.Command)
 		}
 		cf.Services[c.Name] = svc
 	}

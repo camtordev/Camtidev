@@ -322,3 +322,13 @@ porque ahí un contenedor que termina es un fallo que la cascada debe ver.
   sistema está arriba y se cargan los datos. El criterio de CA-EJE-06.2 no cambia. Una ruta elegida por el dev se respeta.
 - **Python 2 (HU-EJE-03):** Railpack no lo construye. Se dice así, sin gastar reparaciones.
 - **Proyecto con su propio compose:** la receta guarda el framework del único servidor, y así hay usuarios de prueba e introspección.
+
+## Lo que descubrieron las pruebas con Docker que no habían corrido (2026-12-24)
+
+- **Procesos de fondo (HU-EJE-07):** las imágenes de Railpack tienen `bash -c` como entrada y la orden `sh -c "…"` arrancaba un intérprete
+  vacío. Ningún trabajador de colas se ejecutó nunca, sin ningún error. Tampoco un componente con `command` en su receta.
+- **Reinicio de los procesos de fondo:** conservan `unless-stopped`. La política de los demás (`on-failure`) no los traía de vuelta cuando
+  terminaban bien, como hace el de Laravel.
+- **Migración rota en Laravel (HU-DAT-01):** la imagen migra al arrancar y se detenía. Ahora arranca una vez sin migrar y la etapa de datos
+  dice cuál falla.
+- **Trazas en el registro de un fallo (CA-EJE-06.3):** quedan sus 3 primeras líneas; las demás tapaban la causa.
