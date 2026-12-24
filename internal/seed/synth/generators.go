@@ -19,6 +19,7 @@ var nameRules = []struct {
 	re  *regexp.Regexp
 	gen string
 }{
+	{regexp.MustCompile(`(^|_)json$`), "json"},
 	{regexp.MustCompile(`email|correo`), "email"},
 	{regexp.MustCompile(`password|passwd|hash|clave`), "password_hash"},
 	{regexp.MustCompile(`first_?name|given_?name|^nombres?$`), "first_name"},

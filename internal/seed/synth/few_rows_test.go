@@ -2,6 +2,7 @@ package synth_test
 
 import (
 	"context"
+	"encoding/json"
 	"strings"
 	"testing"
 
@@ -46,5 +47,20 @@ func TestDAT03_2_FixedLengthTextIsAUUID(t *testing.T) {
 	require.NoError(t, err)
 	for _, line := range strings.Split(strings.TrimSpace(out), "\n") {
 		assert.Regexp(t, `^[0-9a-f]{32}\t[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\t.{1,2}$`, line)
+	}
+}
+
+// T-DAT-03.2: a text column named as JSON holds JSON, since the application parses it (payload_json of microblog).
+func TestDAT03_2_JSONTextIsJSON(t *testing.T) {
+	db := openLiteWith(t, `CREATE TABLE notice (id integer PRIMARY KEY, payload_json text NOT NULL);`, "")
+	ctx := context.Background()
+
+	_, err := synth.Run(ctx, synth.Config{Engine: synth.EngineSQLite, Runner: db, Seed: 2, Rows: 3})
+
+	require.NoError(t, err)
+	out, err := db.Query(ctx, "SELECT payload_json FROM notice")
+	require.NoError(t, err)
+	for _, line := range strings.Split(strings.TrimSpace(out), "\n") {
+		assert.True(t, json.Valid([]byte(line)), line)
 	}
 }
