@@ -56,7 +56,10 @@ func schemaCommand(framework, src string) string {
 // createSchema applies the migrations of the frameworks that do not do it when they start. A failure is a warning: the
 // project may create its tables in another way, and the commands that need them say so when they fail.
 func (p *Preparer) createSchema(ctx context.Context, in Input, rep *Report) {
-	command := schemaCommand(in.System.WebFramework(), in.SrcDir)
+	if in.System.WebFramework() == "flask" {
+		p.createFlaskTables(ctx, in, rep)
+	}
+	command := schemaCommand(in.System.WebFramework(), webDir(in))
 	if command == "" {
 		return
 	}
