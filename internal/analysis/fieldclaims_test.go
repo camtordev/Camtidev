@@ -160,3 +160,20 @@ func TestFieldClaims_DataModelWithOtherFieldsOnThePage(t *testing.T) {
 	assert.Equal(t, []string{"/articles/new#title rule:required=", "/articles/new#title rule:maxLength=400",
 		"/articles/new#body rule:required=", "/signup#user[title] rule:email="}, joined(m, claims))
 }
+
+// A page that stopped with an error, or that sent every role away, has the fields of its form; one that was seen
+// without them does not.
+func TestFieldClaims_PagesThatFailed(t *testing.T) {
+	facts := []analysis.Fact{fact("route:GET /pay", "route.form", "Pay"), fact("route:GET /set", "route.form", "Pay"),
+		fact("route:GET /seen", "route.form", "Pay"), fact("field:Pay.card", "rule:required", "")}
+	var m model.Model
+	page(&m, "/pay")
+	page(&m, "/set")
+	page(&m, "/seen")
+	m.States = []model.State{{ID: "a", Screen: m.Screens[0].ID}, {ID: "b", Screen: m.Screens[2].ID}}
+	seen := []model.Claim{{Subject: m.Screens[0].ID, Predicate: "tech_status", Value: "error"}}
+
+	claims := analysis.FieldClaims(facts, &m, seen)
+
+	assert.Equal(t, []string{"/pay#card rule:required=", "/set#card rule:required="}, joined(m, claims))
+}

@@ -15,6 +15,7 @@ func TestRoutePattern(t *testing.T) {
 	assert.Equal(t, "/customers", analysis.RoutePattern("customers"))
 	assert.Equal(t, "/customers/{id}/edit", analysis.RoutePattern("/customers/{customer}/edit"))
 	assert.Equal(t, "/posts/{id}", analysis.RoutePattern("posts/{slug?}"))
+	assert.Equal(t, "/reset/{id}/done", analysis.RoutePattern("/reset/{uid}-{token}/done"))
 }
 
 // T-ANA-02.2: the routes of the static analysis reach the model with their origin; an explored screen is

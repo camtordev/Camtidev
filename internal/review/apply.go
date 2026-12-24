@@ -22,9 +22,10 @@ type Applier struct {
 type Report struct {
 	// Hidden are the screens left out of the published model.
 	Hidden []string `json:"hidden"`
-	// Withheld are the hidden screens that the dev hid or that were hidden for their errors, whatever their method. The
-	// rest of Hidden are routes that only the code declares.
+	// Withheld are the screens that the dev hid, whatever their method, and Failed the ones hidden by default for their
+	// errors. The rest of Hidden are routes that only the code declares.
 	Withheld []string `json:"withheld"`
+	Failed   []string `json:"failed"`
 	// Blocked are the GET screens the dev hid or that were hidden by default for their errors; the
 	// replica answers "not available" for their routes (CA-REV-01.3).
 	Blocked []model.BlockedRoute `json:"blocked"`
@@ -44,7 +45,8 @@ func (a Applier) Apply(m model.Model, d Decisions) (model.Model, Report, error) 
 	if err != nil {
 		return model.Model{}, Report{}, err
 	}
-	rep := Report{Hidden: []string{}, Withheld: []string{}, Blocked: []model.BlockedRoute{}, NeedsReview: []string{}}
+	rep := Report{Hidden: []string{}, Withheld: []string{}, Failed: []string{},
+		Blocked: []model.BlockedRoute{}, NeedsReview: []string{}}
 	a.applyScreens(out, d, &rep)
 	a.applyTexts(out, d, &rep)
 	a.applyActions(out, d)
@@ -91,8 +93,11 @@ func (a Applier) applyScreens(m *model.Model, d Decisions, rep *Report) {
 			continue
 		}
 		rep.Hidden = append(rep.Hidden, s.ID)
-		if blocked {
+		switch {
+		case decided && dec.Visibility != "":
 			rep.Withheld = append(rep.Withheld, s.ID)
+		case blocked:
+			rep.Failed = append(rep.Failed, s.ID)
 		}
 		if blocked && s.Method == "GET" {
 			rep.Blocked = append(rep.Blocked, model.BlockedRoute{Route: s.Route, Method: s.Method, Title: s.Title})

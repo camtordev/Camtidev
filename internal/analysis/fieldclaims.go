@@ -10,15 +10,20 @@ import (
 // rulePrefix starts the predicate of a rule: "rule:<kind>".
 const rulePrefix = "rule:"
 
-// FieldClaims joins the rules that the code declares to the fields that the exploration saw, as claims on those fields;
-// before, they were lost. A page gets the form that the code links to its route or, without a link, the only one that
-// its fields match. A page that only the code declares gets the fields of its form too, for who asks about it. seen are
-// the claims of the exploration, which say the type of each input.
+// FieldClaims joins the rules that the code declares to the fields that the exploration saw, as claims on those
+// fields; before, they were lost. A page gets the form that the code links to its route or, without a link, the only
+// one that its fields match. A page that nobody saw work, for lack of access, of a link or for an error, gets the
+// fields of its form too, for who asks about it. seen are the claims of the exploration, which say the type of each
+// input.
 func FieldClaims(facts []Fact, entities *model.Model, seen []model.Claim) []model.Claim {
 	c := newCatalog(facts)
+	broken := map[string]bool{}
 	for _, s := range seen {
-		if s.Predicate == "type" {
+		switch {
+		case s.Predicate == "type":
 			c.types[s.Subject] = s.Value
+		case s.Predicate == "tech_status" && s.Value == string(model.TechError):
+			broken[s.Subject] = true
 		}
 	}
 	if len(c.forms) == 0 {
@@ -30,13 +35,17 @@ func FieldClaims(facts []Fact, entities *model.Model, seen []model.Claim) []mode
 			continue
 		}
 		fields := screenFields(entities, s.ID)
-		if len(fields) == 0 && s.Visibility == model.VisibilityHidden {
+		if len(fields) == 0 && (broken[s.ID] || !hasStates(entities, s.ID)) {
 			claims = append(claims, c.declareFields(s, entities)...)
 			continue
 		}
 		claims = append(claims, c.claimsOf(s.Route, fields)...)
 	}
 	return claims
+}
+
+func hasStates(m *model.Model, screen string) bool {
+	return slices.ContainsFunc(m.States, func(s model.State) bool { return s.Screen == screen })
 }
 
 // claimsOf returns the rules of the code for the fields of a page.

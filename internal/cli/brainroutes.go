@@ -33,16 +33,17 @@ func brainModel(ctx context.Context, env pipeline.StageEnv, exclude []string) (*
 	if err := readJSONFile(env.InputPath(reviewReportArtifact()), &rep); err != nil {
 		return nil, err
 	}
-	return withCodeRoutes(pub, full, rep.Withheld, exclude), nil
+	return withCodeRoutes(pub, full, rep, exclude), nil
 }
 
 // withCodeRoutes adds to pub the hidden screens of full that only the code declares, with their facts and evidence.
 // They are the ones a browser opens (GET); a system without any element on its pages is an API, and all its endpoints
-// count. What the dev hid or excluded is left out by route, whatever the method that the code declares.
-func withCodeRoutes(pub, full *model.Model, withheld, exclude []string) *model.Model {
+// count. A page that failed is there too, with its status. What the dev hid or excluded is left out by route,
+// whatever the method that the code declares.
+func withCodeRoutes(pub, full *model.Model, rep review.Report, exclude []string) *model.Model {
 	private := map[string]bool{}
 	for _, s := range full.Screens {
-		if slices.Contains(withheld, s.ID) || explore.Excluded(exclude, s.Route) {
+		if slices.Contains(rep.Withheld, s.ID) || explore.Excluded(exclude, s.Route) {
 			private[brain.NormalizeRoute(s.Route)] = true
 		}
 	}
@@ -50,7 +51,8 @@ func withCodeRoutes(pub, full *model.Model, withheld, exclude []string) *model.M
 	added, facts := map[string]bool{}, map[string]bool{}
 	for _, s := range full.Screens {
 		page := s.Method == "GET" || len(pub.Elements) == 0
-		if s.Visibility == model.VisibilityHidden && page && !private[brain.NormalizeRoute(s.Route)] {
+		unseen := s.Visibility == model.VisibilityHidden || slices.Contains(rep.Failed, s.ID)
+		if unseen && page && !private[brain.NormalizeRoute(s.Route)] {
 			out.Screens = append(slices.Clip(out.Screens), s)
 			added[s.ID] = true
 			mark(facts, s.Facts)

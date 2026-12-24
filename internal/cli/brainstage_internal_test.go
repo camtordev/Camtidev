@@ -82,13 +82,14 @@ func TestBrainKnowsTheRoutesOfTheCode(t *testing.T) {
 	}
 	full := &model.Model{Screens: []model.Screen{code("reset", "GET", "/reset/{id}"), code("secret", "GET", "/secret"),
 		code("send", "POST", "/send"), code("drop", "POST", "/drop"), code("save", "POST", "/secret"),
-		code("danger", "GET", "/admin/danger")},
+		code("danger", "GET", "/admin/danger"),
+		{ID: "checkout", Method: "GET", Route: "/checkout", Visibility: model.VisibilityVisible}},
 		Facts: []model.Fact{{ID: "fct_reset", Evidence: []string{"evd_1"}},
 			{ID: "fct_secret", Evidence: []string{"evd_2"}}},
 		Fields:   []model.Field{{ID: "fld_new", Screen: "reset", Name: "password"}, {ID: "fld_pay", Screen: "secret"}},
 		Rules:    []model.Rule{{ID: "rul_new", Field: "fld_new"}, {ID: "rul_pay", Field: "fld_pay"}},
 		Evidence: []model.Evidence{{ID: "evd_1"}, {ID: "evd_2"}}}
-	withheld := []string{"secret", "drop"}
+	withheld := review.Report{Withheld: []string{"secret", "drop"}, Failed: []string{"checkout"}}
 	routes := func(m *model.Model) []string {
 		var out []string
 		for _, s := range m.Screens {
@@ -100,10 +101,10 @@ func TestBrainKnowsTheRoutesOfTheCode(t *testing.T) {
 	web := withCodeRoutes(&model.Model{Elements: []model.Element{{ID: "elm"}}}, full, withheld, []string{"/admin/*"})
 	api := withCodeRoutes(&model.Model{}, full, withheld, []string{"/admin/*"})
 
-	assert.Equal(t, []string{"GET /reset/{id}"}, routes(web))
+	assert.Equal(t, []string{"GET /reset/{id}", "GET /checkout"}, routes(web))
 	assert.Equal(t, []model.Fact{full.Facts[0]}, web.Facts)
 	assert.Equal(t, []model.Field{full.Fields[0]}, web.Fields)
 	assert.Equal(t, []model.Rule{full.Rules[0]}, web.Rules)
 	assert.Equal(t, []model.Evidence{{ID: "evd_1"}}, web.Evidence)
-	assert.Equal(t, []string{"GET /reset/{id}", "POST /send"}, routes(api))
+	assert.Equal(t, []string{"GET /reset/{id}", "POST /send", "GET /checkout"}, routes(api))
 }

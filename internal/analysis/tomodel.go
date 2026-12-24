@@ -17,7 +17,7 @@ const RoutePrefix = "route:"
 // /clientes/:id stayed literal: the model kept it as a second screen beside /clientes/{id}, and the exploration
 // visited /clientes/:id itself, got a 404 and reported a reachable screen as unreachable.
 var routeParam = regexp.MustCompile(`^(` +
-	`\{[^/{}]+\}|` + // {customer}, {id?}
+	`[^/{}]*(\{[^/{}]+\}[^/{}]*)+|` + // {customer}, {id?}, {uid}-{token}
 	`:[A-Za-z_]\w*\??|` + // :id, :slug?
 	`<([A-Za-z_]\w*:)?[A-Za-z_]\w*>|` + // <username>, <int:pk>
 	`\[(\.\.\.)?[A-Za-z_]\w*\]|` + // [id], [...parts]

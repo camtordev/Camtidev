@@ -6,7 +6,7 @@ def norm(route):
     r = '/' + route.strip().strip('/')
     parts = []
     for p in r.split('/'):
-        if re.fullmatch(r'\{[^}]+\}|:[A-Za-z_]\w*\??|<([A-Za-z_]\w*:)?[A-Za-z_]\w*>|\[(\.\.\.)?\w+\]', p): p = ':id'
+        if re.fullmatch(r'[^{}]*(\{[^}]+\}[^{}]*)+|:[A-Za-z_]\w*\??|<([A-Za-z_]\w*:)?[A-Za-z_]\w*>|\[(\.\.\.)?\w+\]', p): p = ':id'
         parts.append(p)
     return '/'.join(parts) or '/'
 
