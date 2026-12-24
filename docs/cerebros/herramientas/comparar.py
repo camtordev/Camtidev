@@ -10,9 +10,22 @@ def norm(route):
         parts.append(p)
     return '/'.join(parts) or '/'
 
+UNITS = {'KB': 1024, 'K': 1024, 'MB': 1024 ** 2, 'M': 1024 ** 2, 'GB': 1024 ** 3}
+
 def rulekey(r):
-    m = re.match(r'(\w+)(?:\((.*)\))?', r.replace(' ', ''))
-    return (m.group(1).lower(), m.group(2) or '') if m else (r, '')
+    """The kind and the value of a rule, written the same way for the inventory and the brain: custom(equalTo:x) of the
+    brain is equalTo(x), its enum is in, and a size is in bytes."""
+    r = r.replace(' ', '')
+    c = re.fullmatch(r'custom\((\w+)(?::(.*))?\)', r, re.S)
+    m = re.match(r'(\w+)(?:\((.*)\))?', r, re.S)
+    if not m: return (r, '')
+    kind, value = (c.group(1), c.group(2) or '') if c else (m.group(1), m.group(2) or '')
+    kind = {'enum': 'in', 'confirmed': 'equalto'}.get(kind.lower(), kind.lower())
+    size = re.fullmatch(r'(\d+)([KMG]B?)', value.upper())
+    if kind == 'maxsize' and size: value = str(int(size.group(1)) * UNITS[size.group(2)])
+    if kind == 'unique': value = ''
+    if kind == 'exists': value = value.replace('.', ',')
+    return (kind, value)
 
 KINDS = {'maxlength', 'minlength', 'min', 'max', 'email', 'unique', 'pattern', 'equalto', 'in', 'exists', 'accept', 'maxsize', 'maxfiles', 'boolean', 'image'}
 

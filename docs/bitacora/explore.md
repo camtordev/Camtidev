@@ -299,3 +299,13 @@ por nombre ni por dirección pública. Pruebas U `TestEJE09_TargetOfJoinsTheNetw
   Chrome les da roles propios (`Date`, `DateTime`, `InputTime`, `ColorWell`).
 - **Controles que la página oculta (HU-EXP-02):** el área de texto detrás de un editor enriquecido, el archivo detrás de un
   botón o una sección plegada de un formulario visible son campos de la pantalla (`hidden`). Los sondeos no los rellenan.
+- **Login con proveedor (HU-EXP-01, HU-SIM-02):** si la página no tiene contraseña y ofrece entrar con Google, GitHub o
+  Microsoft, la exploración pulsa ese control. El navegador abre el proveedor en los simuladores y acepta solo certificados de la
+  autoridad del proyecto. Sin roles en `config.yml` aparece el rol `user`. Con varios roles no entra: el proveedor tiene un solo
+  usuario y se atribuiría a todos lo que ve uno.
+- **El visitante no abre `/auth/google`:** iniciaría sesión y todo parecería público.
+- **Rutas con parámetro sin enlace (HU-EXP-01):** se prueban con valores que otras rutas mostraron (`/category/3`), y si no, con
+  los primeros números. Una que no responde no deja rastro. No se prueban las de un solo uso ni las que borran.
+- **Panel del framework al final (HU-EXP-08):** el `/admin` de Django gastaba el tope de estados.
+- **Respuestas JSON:** los controles del visor de Chrome ya no son campos.
+- **La misma visita con dos respuestas (HU-EXP-06):** una evidencia pisaba a la otra y la etapa `model` se detenía.

@@ -91,3 +91,7 @@ Las páginas de las seis corridas están junto a sus cerebros en `docs/cerebros/
 
 **Permisos de Laravel (`internal/brain/guards.go`):** el cerebro reconoce, dentro de la lista completa de middleware de una
 ruta, los que protegen (`Authenticate`, `auth:*`, `role:*`, `can:*`). Antes ninguna pantalla de pingcrm salía protegida.
+
+**Rutas que solo conoce el código:** el cerebro las incluye con `explored: false`, con sus permisos, campos y reglas. En un sistema
+sin páginas (una API) entran todos los métodos. Lo que el dev oculta en `review.yml` o excluye en `exclude_paths` no aparece, por
+ruta y con cualquier método. La réplica sigue sin mostrarlas.

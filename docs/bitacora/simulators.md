@@ -145,3 +145,17 @@ mapa con Google Maps y `/clima` hacia un host sin simulador). Comprobado: `node 
 TOTP contra el vector de prueba de RFC 6238 (`287082`) y `f-ext` en local (`/pagar` 200, `/clima` 503 sin red). La prueba
 U `TestSIM_FixturesDeclareTheirIntegrations` confirma que `stack` detecta el login en las dos variantes de F-OAU y
 que F-2FA y F-EXT son proyectos `javascript`. Los flujos completos (login, SMS, TOTP y pagos) no se probaron aquí.
+
+## Correcciones del login simulado (2026-12-24)
+
+Ninguna prueba completaba un login, y al hacerlo con storybooks y F-OAU aparecieron cinco fallos:
+
+- **Usuario vacío:** la regla de `mock-oauth2-server` miraba `scope`, que la petición del token no lleva. Ahora mira
+  `grant_type` (prueba I `TestSIM02_3_TheLoginReturnsTheKnownUser`).
+- **OAuth sin OpenID:** se completan `scope=openid` y `response_type`, en los simuladores y en la réplica.
+- **Token en la URL:** Passport lo manda así a Google; se pasa a la cabecera.
+- **Varios hosts del proveedor:** el simulador ve siempre el mismo, o rechazaría el token de otro.
+- **`localhost:3000` en el código:** la vuelta va a la dirección por la que entró el navegador, con sus cookies.
+
+El proveedor también se detecta por la librería (Passport, Socialite, OmniAuth), no solo por `.env.example`. El `iss` es
+`https://accounts.google.com/default`: una aplicación que exija el emisor exacto de Google lo rechazará.

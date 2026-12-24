@@ -295,3 +295,10 @@ Además, cada intento fallido deja en el log la etapa, el componente y la línea
 
 Cuando el sistema ya está sano, `Compose.KeepAlive` les pone la política `on-failure:20`. Durante el arranque no se pone,
 porque ahí un contenedor que termina es un fallo que la cascada debe ver.
+
+## Bases y dependencias que el código fija (2026-12-24)
+
+- **MongoDB (HU-DAT-01):** en Node, `mongo-redirect.cjs` manda toda conexión a la base del sandbox, aunque la dirección esté en
+  el código. Probado con mongodb 3, 4 y 6 y mongoose 5 y 8, con `require` e `import` (el driver 3 no admite `import` con nombre).
+- **Prisma (HU-EJE-02):** el cliente se genera en la construcción. Antes hacía falta el agente de reparación.
+- **Receta escrita a mano:** si no nombra el framework, se detecta. Sin él no había lista de rutas.

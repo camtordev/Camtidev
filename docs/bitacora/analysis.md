@@ -245,3 +245,18 @@ como «inalcanzable»: pendientes falsos y pantallas repetidas.
   la aplicación imprima al cargar. `Route.Guards` lleva los controles de acceso y sale como `route.middleware`.
 - Del administrador de Django solo se lista la portada, no sus páginas por modelo.
 - Rails y Express no tienen introspección todavía.
+
+## Rutas y reglas pedidas al propio framework (2026-12-24)
+
+- **Rails, Express y Gin (HU-ANA-02):** tienen introspección (`adapters/introspection/{rails,node,go}.yaml`), y Rails y Gin
+  una regla de stack. Rails pregunta por sus rutas y por los `before_action` de cada acción. Express y Gin no tienen un
+  comando que las liste: se arranca el programa otra vez, sin que escuche.
+- **Etapa `introspect-boot`:** lo que arranca otra vez el programa corre antes de `seed`. Una aplicación puede vaciar o crear
+  sus tablas al arrancar, y borraría los datos de prueba. La etapa `introspect` junta los hechos de las dos.
+- **Django 1.x:** los permisos de las vistas de clase estaban una clausura más adentro.
+- **Reglas del código (HU-ANA-03, HU-ANA-04):** antes se extraían y se perdían. `analysis.FieldClaims` las une a los campos
+  que vio el navegador: por la ruta, por la acción del controlador, por el objeto del campo (`user[email]`) o, sin nada de eso,
+  por los nombres de los campos cuando solo un formulario encaja. Si encajan dos, no elige.
+- **Páginas que nadie abrió:** tienen los campos del formulario que el código dice que muestran. Siguen ocultas en la réplica.
+- **Laravel:** se leen las reglas escritas en los controladores (`validate`, `Validator::make`), no solo los `FormRequest`.
+- **Límites:** en Express no se sabe qué hace una función anónima; en Gin no se listan los permisos.
