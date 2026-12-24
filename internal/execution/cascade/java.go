@@ -17,8 +17,9 @@ var (
 )
 
 // withoutCompiler builds with the compiler of the image. No option of Maven wins over the path written in pom.xml, so
-// the line is removed from the copy inside the image: the project is never touched.
-const withoutCompiler = `sed -i '/<executable>.*javac/d' pom.xml && `
+// the line is removed from the copy inside the image: the project is never touched. Railpack drops the quotes of a
+// command, so it has none.
+const withoutCompiler = `sed -i /executable.*javac/d pom.xml && `
 
 // configureJava builds the Maven components with the Java that their pom.xml declares: Railpack uses its own, and the
 // annotation processors of an older project stop with it.

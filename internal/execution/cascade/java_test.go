@@ -22,7 +22,7 @@ func TestEJE02_JavaOfThePom(t *testing.T) {
 	configureJava(&rc, src)
 
 	assert.Equal(t, map[string]string{"RAILPACK_JDK_VERSION": "8",
-		"RAILPACK_BUILD_CMD": "sed -i '/<executable>.*javac/d' pom.xml && mvn -B -DskipTests clean install"},
+		"RAILPACK_BUILD_CMD": "sed -i /executable.*javac/d pom.xml && mvn -B -DskipTests clean install"},
 		rc.Components[0].BuildEnv)
 	assert.Equal(t, map[string]string{"RAILPACK_JDK_VERSION": "17"}, rc.Components[1].BuildEnv)
 	assert.Empty(t, rc.Components[2].BuildEnv)
