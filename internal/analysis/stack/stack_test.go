@@ -259,3 +259,14 @@ func TestSIM02_LoginLibraryAsksForTheProvider(t *testing.T) {
 		`"passport-local":"1"}}`}))
 	assert.False(t, without.Login)
 }
+
+// CA-ANA-01.1: a server that also depends on react is a server; an application of create-react-app that also lists
+// express is still a frontend.
+func TestANA01_1_ServerWithReactAmongItsDependencies(t *testing.T) {
+	const deps = `"dependencies":{"express":"4","react":"16"}}`
+	server := detect(t, project(t, map[string]string{"package.json": `{"scripts":{"start":"node app.js"},` + deps}))
+	assert.Equal(t, "express", server.Components[0].Framework)
+	client := detect(t, project(t, map[string]string{
+		"package.json": `{"scripts":{"start":"react-scripts start"},` + deps}))
+	assert.Equal(t, "react", client.Components[0].Framework)
+}

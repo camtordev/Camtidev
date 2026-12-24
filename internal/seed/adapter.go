@@ -16,6 +16,8 @@ type adapter struct {
 	migrationName func(out string) string
 	// userCommand creates or updates one user; the values arrive as BUNJI_* variables.
 	userCommand []string
+	// optionalUser makes a failure of userCommand a warning: the user model of the project may ask for more data.
+	optionalUser bool
 }
 
 // laravelUser creates the user with Eloquent and the Hash facade, so the password gets the hash of
@@ -32,6 +34,11 @@ const laravelUser = `$u = \App\Models\User::query()->firstOrNew(['email' => gete
 
 // adapters by framework.
 var adapters = map[string]adapter{
+	"django": {
+		commands:     func(string) []string { return nil },
+		userCommand:  []string{"sh", "-c", djangoUser},
+		optionalUser: true,
+	},
 	"laravel": {
 		migrate:       "php artisan migrate --force",
 		migrationName: laravelMigration,

@@ -108,6 +108,10 @@ func TestANA05_FileContentIsDataAndSelectionIsDeterministic(t *testing.T) {
 		"test/app_test.rb":  "x\n",
 		"node_modules/a.js": "x\n",
 		"lib/util.rb":       "x\n",
+		// what the browser receives is not the code of the application, even under a folder with a relevant name
+		"main_app/static/plugins/moment/ar.js": "x\n",
+		"main_app/static/demo/index.html":      "x\n",
+		"js/router.min.js":                     "x\n",
 	})
 	got, err := candidates(dir, unknownStack.Components, func(string) bool { return false })
 	require.NoError(t, err)

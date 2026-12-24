@@ -122,6 +122,8 @@ func (c Cascade) Run(ctx context.Context, in Input) (*Result, error) {
 		return res, err
 	}
 	generatePrismaClient(&rc, in.Target.SrcDir)
+	configurePHP(&rc, in.Target.SrcDir)
+	installIncludedRequirements(&rc, in.Target.SrcDir)
 	res.Undeclared = rep.Background.Undeclared
 	rc.Answers = answers
 	if err := c.reapply(ctx, &rc, rep, in, res); err != nil {
@@ -214,6 +216,9 @@ func (c Cascade) start(ctx context.Context, in Input, rc recipe.Recipe, method s
 		return err
 	}
 	res.Attempts = append(res.Attempts, attempt)
+	if run.HealthPath != "" {
+		rc.Health.Path = run.HealthPath
+	}
 	rc.Key, rc.LockHash = in.Key, in.LockHash
 	rc.Normalize()
 	res.Recipe, res.Running = rc, run

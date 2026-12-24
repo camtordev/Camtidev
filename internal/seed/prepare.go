@@ -41,6 +41,7 @@ func (p *Preparer) Prepare(ctx context.Context, in Input) (*Report, error) {
 			return rep, err
 		}
 	}
+	p.createSchema(ctx, in, rep)
 	if err := p.runCommands(ctx, in, commands, rep); err != nil {
 		return rep, err
 	}
@@ -114,7 +115,10 @@ func (p *Preparer) createUsers(ctx context.Context, in Input, ad adapter, known 
 				continue
 			}
 			if err := p.createUser(ctx, in.System, ad, rec); err != nil {
-				return err
+				if !ad.optionalUser {
+					return err
+				}
+				rep.Warnings = append(rep.Warnings, err.Error())
 			}
 			rep.Users = append(rep.Users, rec)
 		}

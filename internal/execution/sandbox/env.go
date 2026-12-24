@@ -73,6 +73,8 @@ func GenerateEnv(in EnvInput, random io.Reader) (Env, error) {
 		mailVars(vars, in.Language)
 	}
 	simulatedVars(vars, in.Recipe)
+	// Laravel writes its errors to a file of the container; in the log of the container they explain a failure.
+	setIfPresent(vars, "stderr", "LOG_CHANNEL")
 	if in.Port > 0 {
 		vars["PORT"] = strconv.Itoa(in.Port)
 	}

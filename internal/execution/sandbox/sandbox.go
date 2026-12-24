@@ -1,6 +1,7 @@
 package sandbox
 
 import (
+	"cmp"
 	"context"
 	"crypto/rand"
 	"errors"
@@ -9,6 +10,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -68,6 +70,8 @@ type Running struct {
 	URL string
 	// Env is the generated environment of each component.
 	Env map[string]Env
+	// HealthPath is the path that answered when the one of the recipe did not (see homeWatch), or "".
+	HealthPath string
 }
 
 // Options configures New.
@@ -160,25 +164,28 @@ func (s *Sandbox) Up(ctx context.Context, t Target, rc recipe.Recipe) (*Running,
 	timeout := time.Duration(rc.Health.TimeoutSeconds) * time.Second
 	web := rc.WebName()
 	if err := compose.Up(ctx, rc.Health.TimeoutSeconds); err != nil {
-		return nil, s.startFailure(ctx, t, compose, web, err)
+		return nil, s.startFailure(ctx, t, compose, rc, err)
 	}
 	addr, err := compose.Port(ctx, web, rc.WebPort())
 	if err != nil {
-		return nil, s.startFailure(ctx, t, compose, web, err)
+		return nil, s.startFailure(ctx, t, compose, rc, err)
 	}
 	run.URL = "http://" + addr
 	ports := newPortWatch(compose, rc.Components)
+	home := newHomeWatch(s.checker, run.URL, rc.Health.Path)
 	alive := func(ctx context.Context) error {
-		if err := compose.Exited(ctx); err != nil {
-			return err
-		}
-		return ports.check(ctx)
+		return cmp.Or(compose.Exited(ctx), ports.check(ctx), home.check(ctx))
 	}
-	if err := s.checker.Wait(ctx, run.URL+rc.Health.Path, timeout, alive); err != nil {
-		return nil, s.startFailure(ctx, t, compose, web, err)
+	var fails *homeFails
+	switch err := s.checker.Wait(ctx, run.URL+rc.Health.Path, timeout, alive); {
+	case errors.As(err, &fails):
+		run.HealthPath = fails.Answers
+		s.log.WarnContext(ctx, "the home page fails, but the application answers", "health", fails.Answers)
+	case err != nil:
+		return nil, s.startFailure(ctx, t, compose, rc, err)
 	}
 	if err := WaitReady(ctx, compose, rc.Components, web, timeout, s.checker.Clock); err != nil {
-		return nil, s.startFailure(ctx, t, compose, web, err)
+		return nil, s.startFailure(ctx, t, compose, rc, err)
 	}
 	if err := compose.KeepAlive(ctx); err != nil {
 		s.log.WarnContext(ctx, "containers will not restart if they fail", "error", err)
@@ -198,13 +205,21 @@ func (s *Sandbox) Down(ctx context.Context, t Target, rc recipe.Recipe) error {
 	return c.Down(ctx)
 }
 
-func (s *Sandbox) startFailure(ctx context.Context, t Target, c *Compose, web string, cause error) error {
-	logs := s.SaveLogs(ctx, c, filepath.Join(t.WorkDir, "logs"))
-	return &Failure{Stage: StageStart, Component: web, Log: tail(cause.Error()+"\n"+logs, 6000), Err: cause}
+func (s *Sandbox) startFailure(ctx context.Context, t Target, c *Compose, rc recipe.Recipe, cause error) error {
+	logs := s.SaveLogs(ctx, c, filepath.Join(t.WorkDir, "logs"), rc.Components)
+	return &Failure{Stage: StageStart, Component: rc.WebName(), Log: tail(cause.Error()+"\n"+logs, 6000), Err: cause}
 }
 
-// SaveLogs writes the logs of every service of c to dir/<service>.log and returns them joined.
-func (s *Sandbox) SaveLogs(ctx context.Context, c *Compose, dir string) string {
+// Sizes of the logs that explain a failed start: the components of the application say why, the services around them
+// hardly ever.
+const (
+	componentLog = 4500
+	serviceLog   = 400
+)
+
+// SaveLogs writes the logs of every service of c to dir/<service>.log and returns the end of them joined, the ones of
+// components last and longer: who reads only the end, as the repair agent, gets the log of the application.
+func (s *Sandbox) SaveLogs(ctx context.Context, c *Compose, dir string, components []recipe.Component) string {
 	services, err := c.Services(ctx)
 	if err != nil {
 		return err.Error()
@@ -212,7 +227,10 @@ func (s *Sandbox) SaveLogs(ctx context.Context, c *Compose, dir string) string {
 	if err := os.MkdirAll(dir, 0o750); err != nil {
 		return err.Error()
 	}
-	var all strings.Builder
+	isComponent := func(name string) bool {
+		return slices.ContainsFunc(components, func(x recipe.Component) bool { return x.Name == name })
+	}
+	var around, app strings.Builder
 	for _, svc := range services {
 		out, err := c.Logs(ctx, svc)
 		if err != nil {
@@ -221,7 +239,11 @@ func (s *Sandbox) SaveLogs(ctx context.Context, c *Compose, dir string) string {
 		if werr := os.WriteFile(filepath.Join(dir, svc+".log"), []byte(out), 0o600); werr != nil {
 			s.log.WarnContext(ctx, "cannot save container log", "service", svc, "error", werr)
 		}
-		fmt.Fprintf(&all, "--- %s ---\n%s\n", svc, tail(out, 3000))
+		if isComponent(svc) {
+			fmt.Fprintf(&app, "--- %s ---\n%s\n", svc, tail(out, componentLog/len(components)))
+			continue
+		}
+		fmt.Fprintf(&around, "--- %s ---\n%s\n", svc, tail(out, serviceLog))
 	}
-	return all.String()
+	return around.String() + app.String()
 }

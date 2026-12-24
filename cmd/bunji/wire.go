@@ -48,7 +48,7 @@ func newWire(logger *slog.Logger) cli.WireFunc {
 
 // repairIterations is how many times the repair agent may correct a failed build before the assisted flow takes over
 // (CA-EJE-03.2). Without a limit the agent would never run.
-const repairIterations = 3
+const repairIterations = 5
 
 // executionDeps returns the dependencies of the execution engine: the closed sandbox and, when there is an LLM, the
 // repair agent with its limit of iterations.

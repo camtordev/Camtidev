@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"slices"
+	"strings"
 
 	"github.com/camtordev/bunji/internal/execution/sandbox"
 )
@@ -94,6 +96,9 @@ func (p ProxyPatcher) patchStep(step map[string]any, ca string) {
 		}
 	}
 	step["variables"] = vars
+	if ca != "" {
+		trustInJava(step)
+	}
 	if ca == "" || !fromImage(step) {
 		return
 	}
@@ -117,4 +122,36 @@ func fromImage(step map[string]any) bool {
 		}
 	}
 	return false
+}
+
+// importCA adds the certificates of the bundle to the trust store of the JDK: Java reads neither the system store nor
+// the variables of the other tools.
+const importCA = "cd /tmp && csplit -s -z -f ca- " + caPath + ` '/BEGIN CERTIFICATE/' '{*}'
+store=$(find -L /mise/installs /usr/lib/jvm -path '*security/cacerts' 2>/dev/null | head -n 1)
+for f in ca-*; do
+  keytool -importcert -noprompt -keystore "$store" -storepass changeit -alias "$f" -file "$f" 2>/dev/null || true
+done
+`
+
+// trustInJava runs importCA before the first command of a step that uses Maven or Gradle.
+func trustInJava(step map[string]any) {
+	cmds, _ := step["commands"].([]any)
+	i := slices.IndexFunc(cmds, func(c any) bool {
+		m, _ := c.(map[string]any)
+		cmd, _ := m["cmd"].(string)
+		return strings.Contains(cmd, "mvn") || strings.Contains(cmd, "gradle")
+	})
+	if i < 0 {
+		return
+	}
+	assets, _ := step["assets"].(map[string]any)
+	if assets == nil {
+		assets = map[string]any{}
+		step["assets"] = assets
+	}
+	assets["bunji-java-ca"] = importCA
+	const script = "/tmp/bunji-java-ca.sh"
+	step["commands"] = slices.Insert(slices.Clone(cmds), i,
+		any(map[string]any{"name": "bunji-java-ca", "path": script, "customName": "write the Java CA script"}),
+		any(map[string]any{"cmd": "sh " + script, "customName": "trust the test build CA in Java"}))
 }

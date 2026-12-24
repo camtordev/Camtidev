@@ -28,6 +28,17 @@ rules:
     contains: '"@angular/core"'
     version: {file: package.json, json: [dependencies.@angular/core]}
     port: 8080
+  # A server that also depends on react (an administration panel, server rendering) starts with node, not with a bundler.
+  - id: express-server
+    language: javascript
+    framework: express
+    kind: backend
+    priority: 92
+    manifest: package.json
+    contains: '"express"'
+    contains_regex: '"start"\s*:\s*"([^"]*[\s;&])?(node|nodemon|ts-node|tsx|pm2-runtime|pm2)\s'
+    version: {file: package.json, json: [dependencies.express]}
+    port: 3000
   - id: react
     language: javascript
     framework: react

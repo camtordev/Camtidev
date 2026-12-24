@@ -66,9 +66,15 @@ func walkRelevant(dir, comp string) ([]string, error) {
 	return out, err
 }
 
+// served matches the files that the application only sends to the browser: libraries, their demos and their languages.
+// In a project whose folder is called main_app every one of them had a relevant name, and the analysis of a small
+// application made 1,800 calls.
+var served = regexp.MustCompile(`(?i)(^|/)(static|staticfiles|public|wwwroot|bower_components|` +
+	`assets/(plugins|vendors?|libs?))/.*\.(m?js|html?|ts)$|\.min\.m?js$`)
+
 func isRelevant(rel string) bool {
 	ext := strings.ToLower(path.Ext(rel))
-	if testPattern.MatchString(rel) {
+	if testPattern.MatchString(rel) || served.MatchString(rel) {
 		return false
 	}
 	if slices.Contains(viewExts, ext) {

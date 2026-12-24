@@ -1,0 +1,57 @@
+package sandbox
+
+import (
+	"context"
+	"net/http"
+	"time"
+)
+
+// homeFails is an application that runs but whose home page answers with an error of the server.
+type homeFails struct {
+	// Answers is another path of the application that answers without one.
+	Answers string
+}
+
+func (e *homeFails) Error() string { return "the home page fails, but " + e.Answers + " answers" }
+
+// failedChecks is how many failed checks of the home page pass before trying other paths: a slow start is not an error.
+const failedChecks = 12
+
+// otherPaths are tried when the home page fails: the usual login and a page that no application has, whose 404 proves
+// that the application answers.
+var otherPaths = []string{"/login", "/bunji-health-check"}
+
+// homeWatch looks for another path that answers while the home page fails. A shop whose home page reads its categories
+// fails while its database is empty, and the data is loaded only after the system starts: waiting for the home page, it
+// never would be. The criterion is the same, an answer below 500 (CA-EJE-06.2); a path that the dev chose is kept.
+type homeWatch struct {
+	client *http.Client
+	url    string
+	off    bool
+	times  int
+}
+
+func newHomeWatch(c Checker, url, path string) *homeWatch {
+	client := c.Client
+	if client == nil {
+		client = &http.Client{Timeout: 5 * time.Second}
+	}
+	return &homeWatch{client: client, url: url, off: path != "/"}
+}
+
+// check returns a *homeFails when the home page has failed for a while and another path answers.
+func (w *homeWatch) check(ctx context.Context) error {
+	if w.times++; w.off || w.times < failedChecks {
+		return nil
+	}
+	if status, err := probe(ctx, w.client, w.url+"/"); err != nil || status == http.StatusBadGateway ||
+		status == http.StatusServiceUnavailable || status == http.StatusGatewayTimeout {
+		return nil // it is the gateway that answers: the application is not up yet
+	}
+	for _, p := range otherPaths {
+		if status, err := probe(ctx, w.client, w.url+p); err == nil && status < http.StatusInternalServerError {
+			return &homeFails{Answers: p}
+		}
+	}
+	return nil
+}

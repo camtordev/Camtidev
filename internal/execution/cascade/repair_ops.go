@@ -38,7 +38,7 @@ var (
 	aptVars = []string{"RAILPACK_BUILD_APT_PACKAGES", "RAILPACK_DEPLOY_APT_PACKAGES"}
 	// runtimeVars are the Railpack variables that fix the version of a tool.
 	runtimeVars = map[string]string{
-		"php": "RAILPACK_PHP_VERSION", "node": "RAILPACK_NODE_VERSION", "java": "RAILPACK_JDK_VERSION",
+		"php": railpackPackages, "node": "RAILPACK_NODE_VERSION", "java": "RAILPACK_JDK_VERSION",
 		"python": "RAILPACK_PYTHON_VERSION", "ruby": "RAILPACK_RUBY_VERSION",
 	}
 )
@@ -142,7 +142,11 @@ func setRuntime(c *recipe.Component, op RepairOp) error {
 	if !versionText.MatchString(op.Version) {
 		return reject("%q is not a version", op.Version)
 	}
-	setVar(&c.BuildEnv, name, op.Version)
+	version := op.Version
+	if name == railpackPackages {
+		version = op.Tool + "@" + version
+	}
+	setVar(&c.BuildEnv, name, version)
 	return nil
 }
 

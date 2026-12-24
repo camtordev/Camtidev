@@ -1,0 +1,113 @@
+package cascade
+
+import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+
+	"github.com/camtordev/bunji/internal/execution/recipe"
+	"github.com/camtordev/bunji/internal/execution/sandbox"
+)
+
+const (
+	// railpackPackages fixes the version of a tool; Railpack ignores RAILPACK_PHP_VERSION when composer.json names one.
+	railpackPackages = "RAILPACK_PACKAGES"
+	// railpackPHPExtensions are the extensions added to the ones that Railpack finds in composer.json.
+	railpackPHPExtensions = "RAILPACK_PHP_EXTENSIONS"
+)
+
+// phpVersions are the versions with an image, the oldest first.
+var phpVersions = []version{{8, 2}, {8, 3}, {8, 4}, {8, 5}}
+
+// builtInPHP are the extensions that every image has.
+var builtInPHP = []string{"ctype", "date", "fileinfo", "filter", "hash", "iconv", "json", "libxml", "openssl", "pcre",
+	"phar", "reflection", "session", "simplexml", "spl", "standard", "tokenizer", "xmlreader", "xmlwriter"}
+
+// composerPackage is what composer.json and each package of composer.lock require.
+type composerPackage struct {
+	Require map[string]string `json:"require"`
+}
+
+// configurePHP sets, for the build of the PHP components, the version and the extensions that the locked packages
+// need. Railpack reads only composer.json: a package that asked for PHP 8.3 or for zip stopped the build, and without
+// the driver of the sandbox database every page failed.
+func configurePHP(rc *recipe.Recipe, src string) {
+	for i := range rc.Components {
+		c := &rc.Components[i]
+		if c.Language != "php" {
+			continue
+		}
+		constraints, extensions := phpNeeds(filepath.Join(src, filepath.FromSlash(c.Path)))
+		if driver := databaseDriver(*rc); driver != "" && !slices.Contains(extensions, driver) {
+			extensions = append(extensions, driver)
+		}
+		if len(extensions) > 0 {
+			slices.Sort(extensions)
+			setVar(&c.BuildEnv, railpackPHPExtensions, strings.Join(extensions, ","))
+		}
+		if v, ok := phpVersionFor(constraints); ok {
+			setVar(&c.BuildEnv, railpackPackages, "php@"+v.String())
+		}
+	}
+}
+
+// phpNeeds returns the constraints on the version of PHP of the project at dir and of its packages, and the extensions
+// that they need and the image does not have.
+func phpNeeds(dir string) (constraints, extensions []string) {
+	for _, p := range composerPackages(dir) {
+		for name, constraint := range p.Require {
+			ext, ok := strings.CutPrefix(name, "ext-")
+			switch {
+			case name == "php":
+				constraints = append(constraints, constraint)
+			case ok && !slices.Contains(builtInPHP, ext) && !slices.Contains(extensions, ext):
+				extensions = append(extensions, ext)
+			}
+		}
+	}
+	return constraints, extensions
+}
+
+// composerPackages reads what composer.json and the packages of composer.lock require; a missing file requires nothing.
+func composerPackages(dir string) []composerPackage {
+	var own composerPackage
+	var lock struct {
+		Packages    []composerPackage `json:"packages"`
+		PackagesDev []composerPackage `json:"packages-dev"`
+	}
+	for name, into := range map[string]any{"composer.json": &own, "composer.lock": &lock} {
+		data, err := os.ReadFile(filepath.Join(dir, name))
+		if err != nil || json.Unmarshal(data, into) != nil {
+			continue
+		}
+	}
+	return append(append([]composerPackage{own}, lock.Packages...), lock.PackagesDev...)
+}
+
+func databaseDriver(rc recipe.Recipe) string {
+	for _, s := range rc.Services {
+		switch s.Engine {
+		case sandbox.EnginePostgres:
+			return "pdo_pgsql"
+		case sandbox.EngineMySQL:
+			return "pdo_mysql"
+		}
+	}
+	return ""
+}
+
+// phpVersionFor returns the oldest version with an image that every constraint allows; false when there is none, and
+// then Railpack chooses.
+func phpVersionFor(constraints []string) (version, bool) {
+	if len(constraints) == 0 {
+		return version{}, false
+	}
+	for _, v := range phpVersions {
+		if !slices.ContainsFunc(constraints, func(c string) bool { return !v.satisfies(c) }) {
+			return v, true
+		}
+	}
+	return version{}, false
+}
