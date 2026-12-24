@@ -55,7 +55,9 @@ func TestFieldsOfPickersAndHiddenControls(t *testing.T) {
 		`<input type="time" name="at"><input type="datetime-local" name="when"><input type="color" name="tint">` +
 		`<textarea name="body" style="display:none" required></textarea><div>editor</div>` +
 		`<input type="file" name="photo" style="display:none"><input type="hidden" name="csrf" value="x">` +
-		`<input name="title"><button>Save</button></form>` +
+		`<input name="title"><select name="country"><option value="">Choose</option>` +
+		`<option value="ca">Canada</option>` +
+		`<option value="us">United  States</option></select><button>Save</button></form>` +
 		`<div style="display:none"><form method="post"><input name="closed"></form></div>`
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -72,12 +74,15 @@ func TestFieldsOfPickersAndHiddenControls(t *testing.T) {
 
 	hidden := map[string]bool{}
 	for _, e := range page.Elements {
+		if e.Field == "country" {
+			assert.Equal(t, []string{"Canada", "United States"}, e.Options)
+		}
 		if e.Field != "" {
 			hidden[e.Field] = e.Hidden
 		}
 	}
 	assert.Equal(t, map[string]bool{"since": false, "at": false, "when": false, "tint": false, "title": false,
-		"body": true, "photo": true}, hidden)
+		"country": false, "body": true, "photo": true}, hidden)
 }
 
 // CA-EXP-02 in a real browser: the viewer that Chrome puts around a JSON answer has controls of its own; they are not

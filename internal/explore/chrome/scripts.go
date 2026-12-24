@@ -79,6 +79,9 @@ const describeScript = `function () {
     href: (tag === 'a' && typeof el.href === 'string') ? el.href : '',
     field: field, form: form ? path(form) : '', label: labels.replace(/\s+/g, ' '),
     required: !!el.required, maxLength: el.maxLength > 0 ? el.maxLength : 0, selector: selector, popup: popup,
+    // A long list is data of the system (every customer), not something to say about the field.
+    options: tag === 'select' && el.options.length <= 30 ? Array.from(el.options).filter((o) => o.value && !o.disabled)
+      .map((o) => o.textContent.trim().replace(/\s+/g, ' ').slice(0, 80)).filter(Boolean) : [],
   };
 }`
 

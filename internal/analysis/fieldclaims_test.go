@@ -141,3 +141,22 @@ func TestFieldClaims_LimitsByTheTypeOfTheInput(t *testing.T) {
 	assert.Equal(t, []string{"/users/create#name rule:maxLength=50", "/users/create#age rule:max=50"},
 		joined(m, claims))
 }
+
+// A schema lists only the attributes with rules, so a page with other fields is still its form when it asks for
+// everything that is required; a link to the data model of another object does not reach the inputs of this one.
+func TestFieldClaims_DataModelWithOtherFieldsOnThePage(t *testing.T) {
+	facts := []analysis.Fact{
+		fact("entity:Article.title", "rule:required", ""), fact("entity:Article.title", "rule:maxLength", "400"),
+		fact("entity:Article.body", "rule:required", ""), fact("entity:Article.slug", "rule:unique", ""),
+		fact("route:GET /signup", "route.form", "Article"), fact("entity:User.title", "rule:email", ""),
+	}
+	var m model.Model
+	page(&m, "/articles/new", "title", "body", "tags", "image")
+	page(&m, "/filter", "title", "tags", "slug")
+	page(&m, "/signup", "user[title]")
+
+	claims := analysis.FieldClaims(facts, &m, nil)
+
+	assert.Equal(t, []string{"/articles/new#title rule:required=", "/articles/new#title rule:maxLength=400",
+		"/articles/new#body rule:required=", "/signup#user[title] rule:email="}, joined(m, claims))
+}

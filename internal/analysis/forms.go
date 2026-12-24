@@ -129,21 +129,20 @@ func (c *catalog) shown(route string, form *declaredForm) bool {
 		slices.Contains(c.byRoute["POST "+route], form.scope))
 }
 
-// resembling returns the form that a page without a link shows, by the names of its fields: the largest one whose
-// fields are all on the page. Two that fit equally give none, since one of them would be wrong.
+// resembling returns the form that a page without a link shows, by the names of its fields: among the ones that fit, the
+// one with more fields on the page. Two that fit equally give none, since one of them would be wrong.
 func (c *catalog) resembling(names []string) *declaredForm {
 	var best *declaredForm
-	tie := false
+	most, tie := 1, false // a single field, such as an email, tells nothing
 	for _, scope := range sortedScopes(c.forms) {
 		f := c.forms[scope]
-		if len(f.names) < 2 || !f.fits(names) {
+		shared := len(f.names) - missing(f.names, names)
+		if shared < most || !f.fits(names) {
 			continue
 		}
-		switch {
-		case best == nil || len(f.names) > len(best.names):
-			best, tie = f, false
-		case len(f.names) == len(best.names):
-			tie = true
+		tie = shared == most && best != nil
+		if shared > most {
+			best, most = f, shared
 		}
 	}
 	if tie {
@@ -152,14 +151,31 @@ func (c *catalog) resembling(names []string) *declaredForm {
 	return best
 }
 
-// fits reports whether names can be a page with the form: every field of a form is on it. A data model has more
-// attributes than its page asks for, so there it is every field of the page that must be an attribute.
+// fits reports whether names can be a page with the form: every field of a form is on it. A data model has attributes
+// that no page asks for, and lists only the ones with rules, so there it is enough that the page has every attribute
+// that is required, or no field that is not an attribute.
 func (f *declaredForm) fits(names []string) bool {
-	part, whole := f.names, names
-	if f.entity {
-		part, whole = names, f.names
+	if !f.entity {
+		return missing(f.names, names) == 0
 	}
-	return len(part) >= 2 && !slices.ContainsFunc(part, func(n string) bool { return !slices.Contains(whole, n) })
+	var required []string
+	for _, n := range f.names {
+		if slices.ContainsFunc(f.facts[n], func(x Fact) bool { return x.Predicate == "rule:required" }) {
+			required = append(required, n)
+		}
+	}
+	return missing(names, f.names) == 0 || (len(required) > 0 && missing(required, names) == 0)
+}
+
+// missing counts the names of part that whole does not have.
+func missing(part, whole []string) int {
+	n := 0
+	for _, x := range part {
+		if !slices.Contains(whole, x) {
+			n++
+		}
+	}
+	return n
 }
 
 func sortedScopes(m map[string]*declaredForm) []string {

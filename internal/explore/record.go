@@ -171,10 +171,17 @@ func (r *recorder) action(element string, e Element) string {
 // field records a form control as a field of the screen, with the rules its attributes declare.
 func (r *recorder) field(scr *screenAcc, state, element string, e Element) {
 	id := model.FieldID(scr.id, e.Field)
+	shot := screenshotEvidence(state)
 	if _, ok := r.fields[id]; !ok {
 		r.fields[id] = model.Field{ID: id, Screen: scr.id, Name: e.Field, Element: element}
+		if len(e.Options) > 0 {
+			var texts []string
+			for _, o := range e.Options {
+				texts = append(texts, strings.ReplaceAll(o, ",", ";")) // the claim separates them by commas
+			}
+			r.claim(id, "options", strings.Join(texts, ","), shot)
+		}
 	}
-	shot := screenshotEvidence(state)
 	dataType := e.Type
 	if dataType == "" {
 		dataType = e.Tag

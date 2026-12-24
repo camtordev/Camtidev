@@ -57,8 +57,9 @@ func (c *catalog) claimsOf(route string, fields []model.Field) []model.Claim {
 	for _, f := range fields {
 		object, name := inputName(f.Name)
 		forms := linked
-		if object != "" {
-			forms = append(slices.Clone(linked), c.entityOf(object)...)
+		if object != "" { // the data model of another object says nothing about this one
+			forms = append(slices.DeleteFunc(slices.Clone(linked), func(l *declaredForm) bool { return l.entity }),
+				c.entityOf(object)...)
 		}
 		for _, form := range forms {
 			claims = append(claims, c.ruleClaims(f.ID, form.facts[name])...)
