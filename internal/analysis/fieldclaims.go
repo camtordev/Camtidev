@@ -119,7 +119,7 @@ func (c *catalog) ruleClaims(field string, facts []Fact) []model.Claim {
 		if !ok || (kind == string(model.RuleCustom) && f.Value == "") {
 			continue
 		}
-		if isText(c.types[field]) && f.Origin == model.OriginStatic {
+		if isText(c.types[field]) && f.Origin == model.OriginStatic && !fromJava(f) {
 			f.Predicate = rulePrefix + string(ofText(model.RuleKind(kind)))
 		}
 		out = append(out, claimOn(field, f))
@@ -130,6 +130,13 @@ func (c *catalog) ruleClaims(field string, facts []Fact) []model.Claim {
 // isText reports whether an input of that type takes a text; an unknown type does not count.
 func isText(inputType string) bool {
 	return slices.Contains([]string{"text", "email", "password", "textarea", "search", "tel", "url"}, inputType)
+}
+
+// fromJava reports whether the code of f is Java, where @Min is always a value, whatever the input looks like: lengths
+// have annotations of their own.
+func fromJava(f Fact) bool {
+	file, _, ok := codeRef(f.Evidence)
+	return ok && strings.HasSuffix(file, ".java")
 }
 
 // ofText is the kind of a rule on a text: Laravel writes max:255 for a length and for a number, and the static rules do

@@ -177,3 +177,18 @@ func TestFieldClaims_PagesThatFailed(t *testing.T) {
 
 	assert.Equal(t, []string{"/pay#card rule:required=", "/set#card rule:required="}, joined(m, claims))
 }
+
+// The @Min of Java limits the value of a field also when its input is a text (OnlineShop).
+func TestFieldClaims_JavaLimitsAreValues(t *testing.T) {
+	limit := analysis.Fact{Subject: "field:Perfume.year", Predicate: "rule:min", Value: "4", Origin: model.OriginStatic,
+		Evidence: []model.Evidence{{Kind: model.EvidenceCode, Ref: "src/main/java/Perfume.java:9"}}}
+	facts := []analysis.Fact{limit, fact("field:Perfume.title", "rule:required", "")}
+	var m model.Model
+	page(&m, "/add", "year", "title")
+	seen := make([]model.Claim, 0, len(m.Fields))
+	for _, f := range m.Fields {
+		seen = append(seen, model.Claim{Subject: f.ID, Predicate: "type", Value: "text"})
+	}
+
+	assert.Contains(t, joined(m, analysis.FieldClaims(facts, &m, seen)), "/add#year rule:min=4")
+}
