@@ -95,3 +95,68 @@ rules:
     manifest: requirements.txt
     package_manager: pip
     port: 8000
+  # Many projects have no manifest. The code then says what they are, and only when nothing else in the project is a
+  # server (internal/analysis/stack/code.go): the folder of the component is the first one that is not a package.
+  - id: django-code
+    language: python
+    framework: django
+    kind: backend
+    priority: 5
+    manifest: manage.py
+    contains_regex: '(?m)^\s*(from|import)\s+django\b'
+    package_manager: pip
+    port: 8000
+  - id: flask-code-app
+    language: python
+    framework: flask
+    kind: backend
+    priority: 4
+    manifest: app.py
+    contains_regex: '\bFlask\(\s*(__name__|["''])'
+    package_manager: pip
+    port: 5000
+  - id: flask-code-main
+    language: python
+    framework: flask
+    kind: backend
+    priority: 4
+    manifest: main.py
+    contains_regex: '\bFlask\(\s*(__name__|["''])'
+    package_manager: pip
+    port: 5000
+  - id: flask-code-run
+    language: python
+    framework: flask
+    kind: backend
+    priority: 4
+    manifest: run.py
+    contains_regex: '\bFlask\(\s*(__name__|["''])'
+    package_manager: pip
+    port: 5000
+  - id: flask-code-server
+    language: python
+    framework: flask
+    kind: backend
+    priority: 4
+    manifest: server.py
+    contains_regex: '\bFlask\(\s*(__name__|["''])'
+    package_manager: pip
+    port: 5000
+  - id: flask-code-wsgi
+    language: python
+    framework: flask
+    kind: backend
+    priority: 4
+    manifest: wsgi.py
+    contains_regex: '\bFlask\(\s*(__name__|["''])'
+    package_manager: pip
+    port: 5000
+  - id: flask-code-init
+    language: python
+    framework: flask
+    kind: backend
+    priority: 4
+    manifest: __init__.py
+    contains_regex: '\bFlask\(\s*(__name__|["''])'
+    package_manager: pip
+    port: 5000

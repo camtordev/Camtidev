@@ -18,7 +18,7 @@ func (d *Detector) components(s *scan) []analysis.Component {
 	for _, rel := range s.files {
 		for _, r := range d.rules.components {
 			c, ok := d.match(s, r, rel)
-			if !ok {
+			if !ok || r.fromCode() {
 				continue
 			}
 			if p, seen := prio[c.Path]; !seen || r.Priority > p {
@@ -26,6 +26,9 @@ func (d *Detector) components(s *scan) []analysis.Component {
 			}
 			break // rules are sorted by priority: the first match of this file is its best
 		}
+	}
+	if c, ok := d.codeComponent(s); ok && !hasServer(best, c) {
+		best[c.Path] = c
 	}
 	out := make([]analysis.Component, 0, len(best))
 	for _, c := range best {
