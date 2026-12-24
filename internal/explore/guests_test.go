@@ -105,3 +105,22 @@ func TestEXP01_PagesThatAskForALogin(t *testing.T) {
 	assert.NotContains(t, panel.Access, explore.AnonymousRole)
 	assert.False(t, route(t, res.Report, "/ayuda").LoginRequired)
 }
+
+// HU-EXP-01: when no role can sign in, the pages that anybody sees are still explored, and the failed login is reported
+// alone.
+func TestEXP01_PublicPagesWhenNoRoleSignsIn(t *testing.T) {
+	site := exploretest.DemoSite()
+	site.Pages["/ayuda"] = exploretest.SitePage{Public: true, Page: explore.Page{Title: "Ayuda", Fingerprint: "fp:ay"}}
+	in := demoInput()
+	in.Routes = append(in.Routes, "/ayuda", "/panel")
+	in.CheckGuests = true
+	for i := range in.Roles {
+		in.Roles[i].Password = "wrong"
+	}
+
+	res := explored(t, site, in)
+
+	assert.Len(t, res.Report.Logins, len(in.Roles))
+	assert.Equal(t, explore.AccessAllowed, route(t, res.Report, "/ayuda").Access[explore.AnonymousRole])
+	assert.Equal(t, explore.AccessDenied, route(t, res.Report, "/panel").Access[explore.AnonymousRole])
+}

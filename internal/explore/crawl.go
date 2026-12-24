@@ -34,6 +34,9 @@ func (c *Crawler) Explore(ctx context.Context, in Input) (*Result, error) {
 	if err := r.exploreWithProvider(ctx); err != nil {
 		return nil, err
 	}
+	if err := r.explorePublic(ctx); err != nil {
+		return nil, err
+	}
 	if err := r.phases(ctx); err != nil {
 		return nil, err
 	}
@@ -131,6 +134,8 @@ type run struct {
 	down bool
 	// hung counts the pages in a row that did not answer.
 	hung int
+	// public says that the visitor without a session explores because no role could sign in (guests.go).
+	public bool
 	// stuck are the addresses of the pages that did not answer.
 	stuck map[string]bool
 	// guests are the routes to see without a session (guests.go).
@@ -312,6 +317,9 @@ func (r *run) visitPending(ctx context.Context, tab Tab, role string) (bool, err
 }
 
 func (r *run) loggedIn(role string) bool {
+	if role == AnonymousRole && r.public {
+		return true
+	}
 	for _, l := range r.report.Logins {
 		if l.Role == role {
 			return l.OK

@@ -20,6 +20,25 @@ func (r *run) signUp(role, route string, page Page) bool {
 	return role != AnonymousRole && page.hasPassword() && !r.isLogin(route) && r.loggedIn(role)
 }
 
+// explorePublic explores as a visitor when no role could sign in: a captcha or a wrong password must not cost the pages
+// that anybody sees (My-Blog-layui). The failed logins stay in the report.
+func (r *run) explorePublic(ctx context.Context) error {
+	if !r.in.CheckGuests || r.only != nil ||
+		slices.ContainsFunc(r.report.Logins, func(l Login) bool { return l.OK }) ||
+		slices.ContainsFunc(r.roles, func(role Role) bool { return role.Name == AnonymousRole }) {
+		return nil
+	}
+	visitor := Role{Name: AnonymousRole}
+	r.roles = append(r.roles, visitor)
+	r.rec.roles[AnonymousRole] = model.RoleID(AnonymousRole)
+	r.visited[AnonymousRole] = map[string]bool{}
+	err := r.exploreRole(ctx, visitor)
+	r.public = true
+	// The logins are the ones of the dev: a visitor has none to report.
+	r.report.Logins = slices.DeleteFunc(r.report.Logins, func(l Login) bool { return l.Role == AnonymousRole })
+	return err
+}
+
 func (r *run) isLogin(route string) bool {
 	return r.loginPath != "" && route == r.data.pattern(r.loginPath)
 }
