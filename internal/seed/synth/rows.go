@@ -139,6 +139,12 @@ func (r *run) plain(t *Table, c Column, i, attempt int) any {
 	if v := r.ofRoles(c, i); v != "" {
 		return v
 	}
+	if strings.EqualFold(c.Type, "array") {
+		return "{}" // of any type
+	}
+	if isTextKey(t, c) {
+		return shorten(fmt.Sprint(r.g.value("uuid", Column{Name: c.Name, Type: "uuid"})), textKeyLen(c))
+	}
 	name, _ := kindOf(c)
 	if m, ok := r.rep.Mapping[t.Name+"."+c.Name]; ok {
 		name = m
