@@ -133,8 +133,9 @@ func (p *Preparer) seedAgain(ctx context.Context, in Input, command, out string,
 	return out, err
 }
 
-// offerContinue reports the failed seeder and offers to continue (CA-DAT-02.3). Without synthetic
-// data in the MVP, continuing keeps whatever the seeder created.
+// offerContinue reports the failed seeder and offers to continue (CA-DAT-02.3). With nobody to answer, it goes on when
+// Bunji can fill the tables itself, and the report says it (D-24): the broken seeder of a project must not cost its
+// whole analysis.
 func (p *Preparer) offerContinue(ctx context.Context, in Input, run CommandRun, rep *Report) error {
 	q := execution.Question{ID: ContinueID, Kind: cascade.KindChoice, Component: in.System.WebComponent(),
 		Subject: run.Command, Error: run.Error, Options: []string{AnswerContinue, AnswerStop}}
@@ -146,7 +147,13 @@ func (p *Preparer) offerContinue(ctx context.Context, in Input, run CommandRun, 
 			asker = cascade.NonInteractive{}
 		}
 		var err error
-		if answer, err = asker.Ask(ctx, q); err != nil {
+		answer, err = asker.Ask(ctx, q)
+		if errors.Is(err, execution.ErrNeedsAnswer) && in.Synthetic != nil {
+			p.deps.Logger.WarnContext(ctx, "a seeder failed, going on with generated data", "command", run.Command,
+				"error", run.Error)
+			answer, err = AnswerContinue, nil
+		}
+		if err != nil {
 			return errors.Join(fmt.Errorf("%w: %s: %s", ErrSeedFailed, run.Command, run.Error), err)
 		}
 	}

@@ -15,6 +15,7 @@ import (
 	"github.com/camtordev/bunji/internal/pipeline"
 	"github.com/camtordev/bunji/internal/regen"
 	"github.com/camtordev/bunji/internal/review"
+	"github.com/camtordev/bunji/internal/seed"
 )
 
 // Names of the review stage and of its artifacts.
@@ -116,6 +117,12 @@ func (s reviewStage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	if err != nil {
 		return err
 	}
+	failed, err := failedSeeder(env.Workspace.ArtifactPath(pipeline.ArtifactRef{Stage: seed.StageName,
+		Name: seed.ReportFile}))
+	if err != nil {
+		return err
+	}
+	doubts = append(failed, doubts...)
 	for _, d := range doubts {
 		env.Logger.WarnContext(ctx, "doubt about the analysis", "kind", d.Kind, "subject", d.Subject,
 			"detail", d.Detail)

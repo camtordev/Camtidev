@@ -144,3 +144,21 @@ func TestUsersWithoutAdapterAreReported(t *testing.T) {
 	assert.Len(t, rep.Warnings, 1)
 	assert.Len(t, rep.Users, 1)
 }
+
+// CA-DAT-02.3, D-24: with nobody to answer, a run that can generate data goes on without the broken seeder of the
+// project and says so; whoever is there still decides.
+func TestDAT02_3_FailingSeederWithNobodyToAnswer(t *testing.T) {
+	sys := &fakeSystem{framework: "laravel", fail: "db:seed"}
+	in := seed.Input{System: sys, SrcDir: laravelSrc(t), Synthetic: &seed.Synthetic{Seed: 1, Lang: "es"}}
+
+	rep, err := seed.New(seed.Deps{}).Prepare(context.Background(), in)
+
+	require.NoError(t, err)
+	assert.True(t, rep.Continued)
+	require.Len(t, rep.Questions, 1)
+	assert.Contains(t, strings.Join(rep.Warnings, "\n"), "seeder failed, continued without its data")
+
+	in.Asker = &executiontest.Asker{Answers: map[string]string{seed.ContinueID: "stop"}}
+	_, err = seed.New(seed.Deps{}).Prepare(context.Background(), in)
+	require.ErrorIs(t, err, seed.ErrSeedFailed)
+}

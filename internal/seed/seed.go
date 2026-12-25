@@ -131,7 +131,8 @@ type Report struct {
 	Commands []CommandRun `json:"commands"`
 	// Source is "config" when the commands come from config.yml, "adapter" when detected.
 	Source string `json:"source"`
-	// Continued is true when the dev chose to continue after a failed seeder.
+	// Continued is true when the data is prepared without a seeder that failed, by the choice of the dev or because
+	// nobody was there to answer.
 	Continued bool                 `json:"continued"`
 	Questions []execution.Question `json:"questions,omitempty"`
 	Users     []UserRecord         `json:"users"`

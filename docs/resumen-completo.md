@@ -371,6 +371,7 @@ despliegues.
 | D-21 | Una pantalla que algún rol ve bien no se oculta por lo que falla a otros |
 | D-22 | Una pantalla que funciona y solo tiene un error de JavaScript o una petición fallida se muestra con advertencia |
 | D-23 | Redis es un servicio más del sandbox cuando el proyecto lo declara |
+| D-24 | Si falla el seeder del proyecto y nadie contesta, se sigue con datos propios y se avisa |
 
 Registro completo, con los archivos de cada una: `docs/bitacora/README.md`.
 
@@ -488,7 +489,7 @@ en `/opt/pw-browsers/chromium` (variable `BUNJI_TEST_CHROMIUM`); el disco se lle
 | Índice de la especificación | `docs/spec/00-indice.md` |
 | Plan paso a paso por módulo | `docs/plan-de-implementacion.md` |
 | Estado por módulo e historia | `docs/estado-del-proyecto.md` (del 2026-11-01: ver sección 9.E) |
-| Decisiones D-01…D-23 y estado por hito | `docs/bitacora/README.md` |
+| Decisiones D-01…D-24 y estado por hito | `docs/bitacora/README.md` |
 | Bloqueos | `docs/bitacora/bloqueos.md` |
 | Detalle por módulo | `docs/bitacora/{llm,telemetry,pipeline,cli,archtest,config,ingest,execution,seed,dbclone,simulators,explore,model,replica,agent,widget,analysis,review,pack,regen,brain}.md` |
 | Corridas con proyectos reales y mediciones a ciegas | `docs/bitacora/corrida-proyectos-reales.md` |

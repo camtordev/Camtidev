@@ -23,6 +23,8 @@ const (
 	KindNoWay      = "screens_without_way"
 	// KindAreaOfRole is an area of the system that no test user could open.
 	KindAreaOfRole = "area_without_role"
+	// KindSeederFailed is a seeder of the project that failed: the system was explored with generated data instead.
+	KindSeederFailed = "seeder_failed"
 )
 
 // Item is one thing the dev should look at before packaging.

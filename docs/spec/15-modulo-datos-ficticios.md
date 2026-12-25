@@ -46,6 +46,8 @@ Como dev, quiero que se usen mis seeders y factories, para que los datos sean lo
 - **CA-DAT-02.1** Dado seeders en el proyecto, cuando se preparan los datos, entonces se ejecutan antes de cualquier generación sintética.
 - **CA-DAT-02.2** Dado comandos de seed declarados en el archivo de configuración, cuando se preparan los datos, entonces se usan en lugar de los detectados.
 - **CA-DAT-02.3** Dado un seeder que falla, cuando ocurre, entonces se reporta y se ofrece continuar con datos sintéticos.
+  > **D-24 (2026-12-25), lectura de CA-DAT-02.3:** en una ejecución sin nadie que conteste, continuar es lo que se hace si
+  > Bunji puede generar datos, y queda avisado en el registro, en `seed/report.json` y en los pendientes de revisión.
 
 | Prueba | CA | Tipo | Preparación | Resultado esperado |
 | --- | --- | --- | --- | --- |
