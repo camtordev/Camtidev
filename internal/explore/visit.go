@@ -32,7 +32,7 @@ func (r *run) visit(ctx context.Context, tab Tab, role string, it item) ([]item,
 		k = &knownRoute{sample: it.path}
 		r.known[it.route] = k
 	}
-	if it.via != "" || it.page != nil {
+	if it.via != "" || it.page != nil && !it.direct {
 		k.linked = true // reached by the login or from the start page
 	}
 	actionKey := it.via

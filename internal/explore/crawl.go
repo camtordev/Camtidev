@@ -73,6 +73,9 @@ func (r *run) exploreRest(ctx context.Context) error {
 	if err := r.phases(ctx); err != nil {
 		return err
 	}
+	if err := r.settle(ctx); err != nil {
+		return err
+	}
 	if err := r.followMail(ctx); err != nil {
 		return err
 	}
@@ -120,6 +123,9 @@ type run struct {
 	known     map[string]*knownRoute
 	visited   map[string]map[string]bool
 	expanded  map[string]bool
+	// held are the routes that failed when opened by themselves, and settled says that they no longer wait (bare.go).
+	held    []heldVisit
+	settled bool
 	// menusOf are the links of the closed menus that each role already has (closedMenus).
 	menusOf   map[string]map[string]bool
 	forms     []form
@@ -176,6 +182,8 @@ type knownRoute struct {
 type item struct {
 	path, route, via string
 	page             *Page
+	// direct says that page was opened by its address, not from the interface.
+	direct bool
 }
 
 func newRun(c *Crawler, in Input, base *url.URL) *run {
@@ -323,7 +331,18 @@ func (r *run) visitPending(ctx context.Context, tab Tab, role string) (bool, err
 			continue
 		}
 		visited = true
-		if _, err := r.visit(ctx, tab, role, item{path: r.known[route].sample, route: route}); err != nil {
+		page, held, err := r.holds(ctx, tab, role, route)
+		if err != nil {
+			return visited, err
+		}
+		if held {
+			continue
+		}
+		it := item{path: r.known[route].sample, route: route}
+		if page.URL != "" {
+			it.page, it.direct = &page, true
+		}
+		if _, err := r.visit(ctx, tab, role, it); err != nil {
 			return visited, err
 		}
 	}

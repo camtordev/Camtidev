@@ -202,6 +202,9 @@ func (r *run) probeState(f form, after Page, msgs []ProbeMessage) string {
 		if _, ok := r.known[route]; !ok && !r.skip(route) {
 			r.known[route] = &knownRoute{sample: pathOf(after.URL), linked: true}
 		}
+		if route != f.route {
+			r.learnUse(route, after)
+		}
 		id, _, _ := r.rec.state(f.role, route, after)
 		return id
 	}
