@@ -162,7 +162,7 @@ func (r *run) submitLogin(ctx context.Context, tab Tab, role Role, form loginFor
 	}
 	loginState := r.rec.firstState[[2]string{role.Name, loginRoute}]
 	submit := submitAction(loginState, form)
-	rec.URL = r.rec.relative(landing.URL)
+	rec.Page, rec.URL = loginRoute, r.rec.relative(landing.URL)
 	// A login succeeds when the landing page answers and asks for no password. Its failed requests are not a
 	// rejected login: a sandbox without Internet makes every CDN asset fail, and those failures mark the screen
 	// "with errors" (CA-EXP-05.1), not the session.

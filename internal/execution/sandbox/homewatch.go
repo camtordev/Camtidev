@@ -44,12 +44,17 @@ func (w *homeWatch) check(ctx context.Context) error {
 	if w.times++; w.off || w.times < failedChecks {
 		return nil
 	}
-	if status, err := probe(ctx, w.client, w.url+"/"); err != nil || status == http.StatusBadGateway ||
-		status == http.StatusServiceUnavailable || status == http.StatusGatewayTimeout {
-		return nil // it is the gateway that answers: the application is not up yet
+	home, err := look(ctx, w.client, w.url+"/")
+	if err != nil {
+		return nil
 	}
+	// The gateway answers this way for an application that is not up, and for one that cut the connection when its home
+	// page failed (flasky). The other paths tell them apart: what the gateway says by itself has no body.
+	byGateway := home.status == http.StatusBadGateway || home.status == http.StatusServiceUnavailable ||
+		home.status == http.StatusGatewayTimeout
 	for _, p := range otherPaths {
-		if status, err := probe(ctx, w.client, w.url+p); err == nil && status < http.StatusInternalServerError {
+		other, err := look(ctx, w.client, w.url+p)
+		if err == nil && other.status < http.StatusInternalServerError && (other.body || !byGateway) {
 			return &homeFails{Answers: p}
 		}
 	}

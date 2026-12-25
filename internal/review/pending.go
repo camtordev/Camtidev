@@ -17,6 +17,10 @@ const (
 	KindOrphan            = "orphan_decision"
 	// KindModelChange is a screen, field, rule or flow that changed since the previous analysis (HU-REG-04).
 	KindModelChange = "model_change"
+	// KindRolesAlike are two roles that saw the same everywhere, and KindNoWay the pages that no chain of actions
+	// reaches: doubts about the analysis itself.
+	KindRolesAlike = "roles_alike"
+	KindNoWay      = "screens_without_way"
 )
 
 // Item is one thing the dev should look at before packaging.

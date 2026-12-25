@@ -112,7 +112,15 @@ func (s reviewStage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	if err != nil {
 		return err
 	}
-	items, err := applier.Pending(*in.model, in.decisions, extra)
+	doubts, err := doubtsOf(env.InputPath(explore.ReportArtifact()), pub)
+	if err != nil {
+		return err
+	}
+	for _, d := range doubts {
+		env.Logger.WarnContext(ctx, "doubt about the analysis", "kind", d.Kind, "subject", d.Subject,
+			"detail", d.Detail)
+	}
+	items, err := applier.Pending(*in.model, in.decisions, append(extra, doubts...))
 	if err != nil {
 		return err
 	}

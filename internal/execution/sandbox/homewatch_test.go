@@ -39,3 +39,29 @@ func TestEJE06_2_HomePageThatFailsWithoutData(t *testing.T) {
 	assert.NoError(t, watch("/", map[string]int{"/": 502, "*": 404}))
 	assert.NoError(t, watch("/status", map[string]int{"/status": 500, "*": 404}))
 }
+
+// CA-EJE-06.2: an old gunicorn cuts the connection when a page fails, and the gateway says 502 for it, as when nobody
+// is there. The page that the application gives for another address tells that it is up (flasky).
+func TestEJE06_2_HomePageThatCutsTheConnection(t *testing.T) {
+	for page, alive := range map[string]bool{"<h1>Not Found</h1>": true, "": false} {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Path == "/" {
+				w.WriteHeader(http.StatusBadGateway)
+				return
+			}
+			w.WriteHeader(http.StatusNotFound)
+			_, _ = w.Write([]byte(page))
+		}))
+		w := newHomeWatch(Checker{}, srv.URL, "/")
+		w.times = failedChecks
+		err := w.check(context.Background())
+		srv.Close()
+		if alive {
+			var fails *homeFails
+			require.ErrorAs(t, err, &fails)
+			assert.Equal(t, "/login", fails.Answers)
+		} else {
+			assert.NoError(t, err)
+		}
+	}
+}

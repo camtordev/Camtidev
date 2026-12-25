@@ -67,7 +67,8 @@ type Login struct {
 	Role  string `json:"role"`
 	Login string `json:"login"`
 	OK    bool   `json:"ok"`
-	// URL is the page the login ended on.
+	// Page is the route with the form, and URL the page the login ended on.
+	Page  string `json:"page,omitempty"`
 	URL   string `json:"url,omitempty"`
 	Error string `json:"error,omitempty"`
 	// SignedUp is true when the user was created with the sign-up of the application.

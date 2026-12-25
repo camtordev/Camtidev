@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"time"
 )
@@ -87,14 +88,26 @@ func (c Checker) Wait(ctx context.Context, url string, timeout time.Duration, al
 }
 
 func probe(ctx context.Context, client *http.Client, url string) (int, error) {
+	a, err := look(ctx, client, url)
+	return a.status, err
+}
+
+// answer is what an address says: its status, and whether it has a body.
+type answer struct {
+	status int
+	body   bool
+}
+
+func look(ctx context.Context, client *http.Client, url string) (answer, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
-		return 0, fmt.Errorf("sandbox: health request: %w", err)
+		return answer{}, fmt.Errorf("sandbox: health request: %w", err)
 	}
 	resp, err := client.Do(req)
 	if err != nil {
-		return 0, fmt.Errorf("sandbox: health request: %w", err)
+		return answer{}, fmt.Errorf("sandbox: health request: %w", err)
 	}
-	_ = resp.Body.Close()
-	return resp.StatusCode, nil
+	defer func() { _ = resp.Body.Close() }()
+	n, _ := io.ReadFull(resp.Body, make([]byte, 1))
+	return answer{status: resp.StatusCode, body: n > 0}, nil
 }
