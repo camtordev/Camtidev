@@ -130,6 +130,9 @@ func (s *space) handlers(e entity, hops int) []entity {
 		return []entity{e}
 	}
 	var out []entity
+	if at := s.authenticated(e.mod, e.node); at.known() {
+		return []entity{at}
+	}
 	switch e.node.Kind() {
 	case "array":
 		for _, h := range named(e.node) {
@@ -157,6 +160,7 @@ func (s *space) claims(at route) []model.Claim {
 	scope := strings.TrimSuffix(at.mod.file.Rel, path.Ext(at.mod.file.Rel)) + ":" + digits(at.line) + ":" + at.method +
 		at.uri
 	scope = strings.NewReplacer(".", "_", " ", "_").Replace(scope)
+	r.rules = r.clear()
 	var out []model.Claim
 	for i, x := range r.rules {
 		same := func(o rule) bool { return o.field == x.field && o.kind == x.kind }

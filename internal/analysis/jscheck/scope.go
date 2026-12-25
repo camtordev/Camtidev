@@ -70,9 +70,7 @@ func (m *module) declare(n *ts.Node) {
 	case "function_declaration", "generator_function_declaration", "class_declaration":
 		m.bind(scope, n.ChildByFieldName("name"), binding{value: n, at: n, from: scope.StartByte()})
 	case "variable_declarator":
-		if value := n.ChildByFieldName("value"); value != nil {
-			m.bind(scope, n.ChildByFieldName("name"), binding{value: value, at: n, from: n.EndByte()})
-		}
+		m.bind(scope, n.ChildByFieldName("name"), binding{value: n.ChildByFieldName("value"), at: n, from: n.EndByte()})
 	case "assignment_expression":
 		m.assign(scope, n)
 	case "augmented_assignment_expression", "for_in_statement":

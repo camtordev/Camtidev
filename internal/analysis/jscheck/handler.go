@@ -1,7 +1,9 @@
 package jscheck
 
 import (
+	"regexp"
 	"slices"
+	"strings"
 
 	ts "github.com/tree-sitter/go-tree-sitter"
 
@@ -29,16 +31,63 @@ type reader struct {
 	uri   string
 	rules []rule
 	steps int
+	// parents are the fields that have others inside, and wanted the values that must be stored already.
+	parents, wanted map[string]bool
 }
 
 // handler reads one function of a route.
 func (r *reader) handler(fn entity) {
+	if !isFunction(fn.node) {
+		r.once(func() { r.strategy(fn) })
+		return
+	}
 	if len(params(fn.node)) > 3 { // the ones for errors: (err, req, res, next)
 		return
 	}
 	given := []value{{kind: request}, {kind: response}, {kind: next}}
-	r.function(&frame{mod: fn.mod, fn: fn.node, given: given}, fn.node)
+	r.once(func() { r.function(&frame{mod: fn.mod, fn: fn.node, given: given}, fn.node) })
 }
+
+// once reads one function that decides about the form. A value that it also needs to find, as a login does, is not one
+// that must be new.
+func (r *reader) once(read func()) {
+	from, before := len(r.rules), r.wanted
+	r.wanted = map[string]bool{}
+	read()
+	added := slices.DeleteFunc(slices.Clone(r.rules[from:]), func(x rule) bool {
+		return x.kind == model.RuleUnique && r.wanted[x.field]
+	})
+	r.rules, r.wanted = append(r.rules[:from:from], added...), before
+}
+
+// clear returns the rules with the name that a page gives to their fields: the one of user.email is email. The ones of
+// an object with fields inside, and of two fields with the same name in different objects, are left out.
+func (r *reader) clear() []rule {
+	paths := map[string]string{}
+	mixed := map[string]bool{}
+	for _, x := range r.rules {
+		name := lastPart(x.field)
+		if other, ok := paths[name]; ok && other != x.field {
+			mixed[name] = true
+		}
+		paths[name] = x.field
+	}
+	var out []rule
+	for _, x := range r.rules {
+		name := lastPart(x.field)
+		if r.parents[x.field] || mixed[name] || name != x.field && vague.MatchString(name) {
+			continue
+		}
+		x.field = name
+		out = append(out, x)
+	}
+	return out
+}
+
+// vague matches the names inside an object that no page gives to a field.
+var vague = regexp.MustCompile(`(?i)^(_?id|data|value|key|type|attributes|length)$`)
+
+func lastPart(path string) string { return path[strings.LastIndexByte(path, '.')+1:] }
 
 // function reads the body of the function of a frame, or of one written inside it.
 func (r *reader) function(f *frame, fn *ts.Node) {
@@ -180,6 +229,7 @@ func (r *reader) follow(f *frame, n *ts.Node) {
 			r.function(f, a)
 		}
 	}
+	r.session(f, n)
 	if in := r.call(f, n); in != nil && caught(n) && slices.ContainsFunc(in.given, func(v value) bool {
 		return v.kind == body || v.kind == field || v.kind == object || v.kind == request
 	}) {

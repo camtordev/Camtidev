@@ -13,7 +13,7 @@ import (
 // library validator.
 func (r *reader) check(f *frame, n *ts.Node, good bool, level refusal) {
 	if in := r.call(f, n); in != nil {
-		r.outcome(in, good, level)
+		r.outcome(in, "", good, level)
 		return
 	}
 	on, name := f.mod.callee(n)
@@ -112,24 +112,25 @@ func (r *reader) pattern(f *frame, at *ts.Node, in string, n *ts.Node, good bool
 }
 
 // outcome reads what must be true for a function of the project to return a true or a false value, as good says: the
-// conditions of its first returns and the value of the last one.
-func (r *reader) outcome(f *frame, good bool, level refusal) {
+// conditions of its first returns and the value of the last one. part is the property to look at when it returns an
+// object, or "".
+func (r *reader) outcome(f *frame, part string, good bool, level refusal) {
 	b := f.fn.ChildByFieldName("body")
 	if b == nil {
 		return
 	}
 	if b.Kind() != "statement_block" {
-		r.test(f, b, good, level)
+		r.test(f, f.mod.part(b, part), good, level)
 		return
 	}
 	list := named(b)
 	for i, s := range list {
 		switch s.Kind() {
 		case "return_statement":
-			r.test(f, first(named(s)), good, level)
+			r.test(f, f.mod.part(first(named(s)), part), good, level)
 			return
 		case "if_statement":
-			if !r.early(f, s, list[i+1:], good, level) {
+			if !r.early(f, s, list[i+1:], part, good, level) {
 				return
 			}
 		case "lexical_declaration", "variable_declaration", "expression_statement", "function_declaration":
@@ -141,13 +142,13 @@ func (r *reader) outcome(f *frame, good bool, level refusal) {
 
 // early reads an if of a function that says yes or no, and reports whether what comes after it matters too. rest are
 // the statements after it.
-func (r *reader) early(f *frame, n *ts.Node, rest []*ts.Node, good bool, level refusal) bool {
+func (r *reader) early(f *frame, n *ts.Node, rest []*ts.Node, part string, good bool, level refusal) bool {
 	test, alternative := n.ChildByFieldName("condition"), n.ChildByFieldName("alternative")
 	if alternative != nil {
 		rest = statements(alternative)
 	}
-	returned, ok := f.mod.returns(statements(n.ChildByFieldName("consequence")))
-	other, otherOK := f.mod.returns(rest)
+	returned, ok := f.mod.returns(statements(n.ChildByFieldName("consequence")), part)
+	other, otherOK := f.mod.returns(rest, part)
 	switch {
 	case ok && returned != good:
 		r.test(f, test, false, level)
@@ -159,11 +160,20 @@ func (r *reader) early(f *frame, n *ts.Node, rest []*ts.Node, good bool, level r
 }
 
 // returns reports whether a branch only returns a value that is always true or always false.
-func (m *module) returns(branch []*ts.Node) (truth, ok bool) {
+func (m *module) returns(branch []*ts.Node, part string) (truth, ok bool) {
 	if len(branch) != 1 || branch[0].Kind() != "return_statement" {
 		return false, false
 	}
 	v := bare(first(named(branch[0])))
+	if part != "" {
+		if v == nil || v.Kind() != "object" {
+			return false, false
+		}
+		if _, whole := m.members(v); !whole {
+			return false, false
+		}
+		v = m.part(v, part)
+	}
 	if m.nothing(v) {
 		return v != nil && v.Kind() == "array", true
 	}
@@ -172,4 +182,21 @@ func (m *module) returns(branch []*ts.Node) (truth, ok bool) {
 		return true, true
 	}
 	return false, false
+}
+
+// part returns a property of an object written in the code, or nil; without a name, the expression itself.
+func (m *module) part(n *ts.Node, name string) *ts.Node {
+	n = bare(n)
+	if name == "" || n == nil {
+		return n
+	}
+	if n.Kind() == "object" {
+		all, _ := m.members(n)
+		for _, p := range all {
+			if p.name == name {
+				return bare(p.value)
+			}
+		}
+	}
+	return nil
 }

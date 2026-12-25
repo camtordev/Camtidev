@@ -17,7 +17,7 @@ var (
 	chained     = regexp.MustCompile(`^(lean|exec|select|populate|limit|collation|toArray)$`)
 	runsSQL     = regexp.MustCompile(`(?i)^(query|execute|get|all|one|oneOrNone|getRow|q)$`)
 	// forbidden matches the lists where a value that is found is refused for other reasons.
-	forbidden = regexp.MustCompile(`(?i)ban|black_?list|block|deny|disposable`)
+	forbidden = regexp.MustCompile(`(?i)ban|black_?list|block|deny|disposable|attempt|lock|token|session|reset|otp`)
 	oneField  = regexp.MustCompile("(?is)^\\s*select\\b.*\\bwhere\\s+[\\w.`\"]+\\s*=\\s*(\\?|\\$1)" +
 		`\s*(limit\s+\d+)?\s*;?\s*$`)
 	identity = regexp.MustCompile(`(?i)(^|\.|_)id\b|Id\b`)
@@ -26,6 +26,11 @@ var (
 // unique reads a value found with a field that must not be there, and reports whether n is one.
 func (r *reader) unique(f *frame, n *ts.Node, good bool, level refusal) bool {
 	found := r.stored(f, n, 0)
+	for _, name := range found {
+		if good && level > answered {
+			r.wanted[name] = true
+		}
+	}
 	if !good && level == refused {
 		for _, name := range found {
 			r.add(f, name, model.RuleUnique, "", n)
