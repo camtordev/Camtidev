@@ -538,3 +538,23 @@ ninguna ayuda. **Terminan 6 de 10 y 4 dan un resultado útil. No se alcanza la m
 
 El fallo de los archivos largos habría detenido cualquier aplicación mediana. Los proyectos usados hasta ahora eran pequeños y no
 lo mostraban: conviene incluir proyectos más grandes en las próximas rondas.
+
+## Los mismos, después de corregir (ya no es a ciegas)
+
+| Proyecto | A ciegas | Ahora | Páginas visitadas | Nombres de campos | Reglas | Con camino |
+| --- | --- | --- | --- | --- | --- | --- |
+| Martoquinz_Bank_web | se detenía | termina | 94 % | 88 % | 82 % | 46/49 |
+| myStay | no se construía | termina, entran sus tres roles | 89 % | 95 % | 84 % | 27/35 |
+| simple-e-commerce | 29 % de páginas | termina con login | 100 % | 100 % | 50 % | 4/7 |
+| The-Story-Vault | un usuario de dos | entran los dos | 94 % | 100 % | 75 % | 15/16 |
+| webauthn-with-devise | no se construía | termina; el usuario de prueba no entra | 62 % | 93 % | 75 % | 6/8 |
+| incubator | no arrancaba | arranca, pero sin Redis casi todo falla | 5 % | 96 % | 86 % | 2/41 |
+| build-an-ecommerce (Laravel 4.0, 2013) | no termina | sin tocar | — | — | — | — |
+
+Dos causas más, que solo se vieron al llegar más lejos:
+
+- **El usuario de prueba no tenía nada suyo.** Sin una cuenta, un pedido o un mensaje, sus páginas salen vacías y sin formularios. Ahora es
+  dueño de algunas filas de cada tabla generada (`synth.Own`).
+- **Los registros estaban en estados imposibles.** Una columna `status` de texto libre se llenaba con palabras al azar, y el código solo
+  muestra `"ACTIVE"`. Ahora toma las palabras del propio código (`statesOf`). En `Martoquinz_Bank_web` los campos pasaron de 61 a 88 %; lo
+  primero, sin lo segundo, no cambió nada.
