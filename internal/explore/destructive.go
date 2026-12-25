@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"regexp"
 	"slices"
+	"strings"
 
 	"github.com/camtordev/bunji/internal/model"
 )
@@ -149,13 +150,30 @@ func (r *run) runDestructive(ctx context.Context) error {
 	for r.destructDone < len(r.destructive) {
 		d := r.destructive[r.destructDone]
 		r.destructDone++
+		if r.destructSeen[d.rowKey()] {
+			rec := r.record(d)
+			rec.Reason = "the same action of another record already ran"
+			r.report.Destructive = append(r.report.Destructive, rec)
+			continue
+		}
 		rec, err := r.destroy(ctx, d)
 		if err != nil {
 			return err
 		}
+		if rec.Executed {
+			r.destructSeen[d.rowKey()] = true
+		}
 		r.report.Destructive = append(r.report.Destructive, rec)
 	}
 	return nil
+}
+
+// rowKey is the same for the button of each record of a list, which differ in their numbers. One of them says what all
+// do, and each costs two resets (crud_application had more than sixty).
+func (d destructive) rowKey() string {
+	return strings.Join([]string{"row", d.role, d.route, d.trigger, d.element.Role,
+		digits.ReplaceAllString(d.element.Name, ""), digits.ReplaceAllString(d.element.Selector, ""),
+		digits.ReplaceAllString(d.opener, "")}, "\x1f")
 }
 
 // destroy resets the database, logs in again, reaches the action and runs it accepting its

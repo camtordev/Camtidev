@@ -210,3 +210,37 @@ func actionOf(t *testing.T, res *explore.Result, id string) model.Action {
 	require.GreaterOrEqual(t, i, 0, "action %s", id)
 	return res.Model.Entities.Actions[i]
 }
+
+// CA-EXP-04.1: the delete button of each row of a list does the same to another record, so only one runs; another
+// button of the page still does, and all of them are destructive in the model (crud_application).
+func TestEXP04_1_OneDeleteOfAList(t *testing.T) {
+	site := exploretest.DemoSite()
+	list := site.Pages["/clientes"]
+	list.Clicks = map[string]exploretest.Click{}
+	button := func(name, selector string) {
+		list.Page.Elements = append(list.Page.Elements, explore.Element{Role: "button", Name: name, Tag: "button",
+			Type: "button", Selector: selector})
+		list.Clicks[selector] = exploretest.Click{Path: "/clientes", Page: explore.Page{}}
+	}
+	for _, row := range []string{"1", "2", "3"} {
+		button("Eliminar", "tr:nth-of-type("+row+") button")
+	}
+	button("Eliminar todos", "#all")
+	site.Pages["/clientes"] = list
+
+	res, _ := exploredReset(t, site)
+
+	ran := map[string]int{}
+	for _, d := range res.Report.Destructive {
+		if d.Route != "/clientes" {
+			continue // the customer has a button of its own
+		}
+		if d.Executed {
+			ran[d.Name]++
+		} else {
+			assert.Contains(t, d.Reason, "another record")
+		}
+		assert.True(t, actionOf(t, res, d.Action).Destructive)
+	}
+	assert.Equal(t, map[string]int{"Eliminar": 1, "Eliminar todos": 1}, ran)
+}
