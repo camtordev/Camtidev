@@ -15,7 +15,7 @@ function bson(v) {
   if (typeof v.$decimal === 'string') return mongoose.Types.Decimal128.fromString(v.$decimal);
   if (typeof v.$long === 'string') return Long.fromString(v.$long);
   if (typeof v.$binary === 'string') return new Binary(Buffer.from(v.$binary, 'base64'), v.type);
-  return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, bson(x)]));
+  return Object.entries(v).reduce((all, [k, x]) => { all[k] = bson(x); return all; }, {});
 }
 
 const portableId = (id) => (typeof id === 'number' ? id : String(id));

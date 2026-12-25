@@ -69,8 +69,13 @@ func installApp(t *testing.T, version string) string {
 
 func startNodeApp(t *testing.T, src, db string) nodeApp {
 	t.Helper()
+	return startNodeAppWith(t, src, db, imgNode)
+}
+
+func startNodeAppWith(t *testing.T, src, db, image string) nodeApp {
+	t.Helper()
 	id := docker(t, "run", "-d", "--rm", "--label", "bunji.run=test-seed-mongo", "--network", "container:"+db,
-		"-v", src+":/app:ro", "-w", "/app", "-e", "BUNJI_MONGO_URI=mongodb://127.0.0.1:27017/app", imgNode,
+		"-v", src+":/app:ro", "-w", "/app", "-e", "BUNJI_MONGO_URI=mongodb://127.0.0.1:27017/app", image,
 		"sleep", "600")
 	t.Cleanup(func() { _ = exec.Command("docker", "rm", "-f", id).Run() })
 	return nodeApp{dockerApp{id: id}}
@@ -135,6 +140,35 @@ func TestDAT03_RealMongoGetsTheDocumentsOfTheModels(t *testing.T) {
 			mongo(t, db, `['users', 'posts', 'teams', 'memberships', 'events', 'cities']
 				.forEach((c) => db[c].deleteMany({}))`)
 			assert.Equal(t, first, dump(), "the same seed gives the same documents")
+		})
+	}
+}
+
+// HU-DAT-03: the applications of years ago run with the Node of their time, where the data is made too (Mybrary).
+func TestDAT03_DocumentsWithAnOldNode(t *testing.T) {
+	for _, image := range []string{
+		"node:10-slim@sha256:88932859e3d022d79161b99628c4c2c50e836437455e2d1b1a008d98367b10d6",
+		"node:8-slim@sha256:6f47d69e8deac79b425d3f5d49ee0f804dbfb07bfc0f8ee8688c1bff0fb50448"} {
+		t.Run(image[:len("node:10")], func(t *testing.T) {
+			src, db := t.TempDir(), startMongo(t)
+			require.NoError(t, os.WriteFile(filepath.Join(src, "package.json"), []byte("{}"), 0o600))
+			require.NoError(t, os.Mkdir(filepath.Join(src, "models"), 0o755))
+			require.NoError(t, os.WriteFile(filepath.Join(src, "models", "author.js"), []byte(
+				"const mongoose = require('mongoose')\nmodule.exports = mongoose.model('Author', "+
+					"new mongoose.Schema({ name: { type: String, required: true } }))\n"), 0o644))
+			cmd := exec.Command("npm", "install", "--no-audit", "--no-fund", "mongoose@5.4.18")
+			cmd.Dir = src
+			out, err := cmd.CombinedOutput()
+			require.NoError(t, err, string(out))
+			app := startNodeAppWith(t, src, db, image)
+
+			rep, err := seed.New(seed.Deps{}).Prepare(context.Background(), seed.Input{System: app, SrcDir: src,
+				Synthetic: &seed.Synthetic{Seed: 11, Lang: "es", Rows: 5}})
+
+			require.NoError(t, err)
+			require.NotNil(t, rep.Synthetic, "%v", rep.Warnings)
+			assert.Equal(t, []synth.TableReport{{Name: "authors", Rows: 5}}, rep.Synthetic.Tables)
+			assert.Equal(t, "5", mongo(t, db, "print(db.authors.countDocuments())"))
 		})
 	}
 }

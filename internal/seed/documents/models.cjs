@@ -6,9 +6,21 @@
 // listens. Only its child (client.cjs), which runs no code of the application, talks to the MongoDB of the sandbox.
 const fs = require('fs');
 const path = require('path');
-const { createRequire } = require('module');
+const Module = require('module');
 const { pathToFileURL } = require('url');
 const { spawnSync } = require('child_process');
+
+// The applications run with the Node of their time, from 8 on: createRequire and Object.fromEntries came with 12, and
+// import() with 10, which reads it only when it is used.
+const createRequire = Module.createRequire || ((file) => {
+  const from = new Module(file);
+  from.filename = file;
+  from.paths = Module._nodeModulePaths(path.dirname(file));
+  const load = (name) => from.require(name);
+  load.resolve = (name) => Module._resolveFilename(name, from);
+  return load;
+});
+const fromEntries = (entries) => entries.reduce((all, [k, v]) => { all[k] = v; return all; }, {});
 
 const quit = process.exit.bind(process);
 // the variables before any code of the application runs, so it cannot give the client another address
@@ -41,6 +53,9 @@ const DEFINES = /\bmodel\s*(<[^(]*>)?\s*\(\s*[^,()]+,/;
 function walk(dir, depth, found) {
   let entries = [];
   try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return found; }
+  if (typeof entries[0] === 'string') { // Node 8 gives only the names
+    entries = entries.map((name) => Object.assign(fs.lstatSync(path.join(dir, name)), { name }));
+  }
   for (const e of entries.sort((a, b) => (a.name < b.name ? -1 : 1))) {
     const full = path.join(dir, e.name);
     if (e.isDirectory() && depth < LIMITS.depth && !SKIP_DIR.test(e.name)) walk(full, depth + 1, found);
@@ -79,7 +94,7 @@ async function load(file) {
     if (e.code !== 'ERR_REQUIRE_ESM' && e.code !== 'ERR_REQUIRE_ASYNC_MODULE' && !(e instanceof SyntaxError)) throw e;
     let timer;
     const late = new Promise((_, no) => { timer = setTimeout(() => no(new Error('it does not end')), LIMITS.load); });
-    mod = await Promise.race([import(pathToFileURL(file).href), late]);
+    mod = await Promise.race([eval('(url) => import(url)')(pathToFileURL(file).href), late]);
     clearTimeout(timer);
   }
   return mod;
@@ -249,7 +264,7 @@ function revive(v) {
   if (Array.isArray(v)) return v.map(revive);
   if (!v || typeof v !== 'object') return v;
   if (typeof v.$buffer === 'string') return Buffer.from(v.$buffer, 'base64');
-  return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, revive(x)]));
+  return fromEntries(Object.entries(v).map(([k, x]) => [k, revive(x)]));
 }
 
 // portable writes the BSON values with a tag that client.cjs reads.
@@ -267,7 +282,7 @@ function portable(v) {
   if (v._bsontype) return portable(v.valueOf());
   if (Array.isArray(v)) return Array.from(v, portable);
   const entries = v instanceof Map ? [...v.entries()] : Object.entries(v);
-  return Object.fromEntries(entries.filter(([, x]) => x !== undefined).map(([k, x]) => [k, portable(x)]));
+  return fromEntries(entries.filter(([, x]) => x !== undefined).map(([k, x]) => [k, portable(x)]));
 }
 
 // build returns what the model would save. An optional value its own validators reject is taken out; when they reject
