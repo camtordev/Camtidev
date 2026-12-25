@@ -17,11 +17,14 @@ type userDB struct {
 	columns string
 	exists  bool
 	updates []string
+	// asked is the query of the columns.
+	asked string
 }
 
 func (d *userDB) Query(_ context.Context, sql string) (string, error) {
 	switch {
 	case strings.Contains(sql, "information_schema.columns"):
+		d.asked = sql
 		return d.columns, nil
 	case strings.Contains(sql, "COUNT(*)"):
 		if d.exists {

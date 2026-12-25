@@ -21,12 +21,13 @@ func queriesFor(engine, db string) (queries, error) {
 	}
 }
 
-// Every query returns the same columns for every engine, so one parser serves them.
+// Every query returns the same columns for every engine, so one parser serves them; the last ones may be missing.
 func mysqlQueries(db string) queries {
 	return queries{
 		columns: "SELECT table_name, column_name, data_type, is_nullable, IF(column_key='PRI','PRI',''), " +
 			"IF(extra LIKE '%auto_increment%','auto',''), IFNULL(character_maximum_length,0), " +
-			"IF(data_type='decimal', numeric_precision-numeric_scale, '') " +
+			"IF(data_type='decimal', numeric_precision-numeric_scale, ''), " +
+			"IF(data_type IN ('enum','set'), column_type, '') " +
 			"FROM information_schema.columns WHERE table_schema='" + db + "' ORDER BY table_name, ordinal_position",
 		fks: "SELECT table_name, column_name, referenced_table_name, referenced_column_name " +
 			"FROM information_schema.key_column_usage WHERE table_schema='" + db + "' " +
@@ -47,7 +48,10 @@ func postgresQueries() queries {
 			"CASE WHEN pk.column_name IS NULL THEN '' ELSE 'PRI' END, " +
 			"CASE WHEN c.column_default LIKE 'nextval%' OR c.is_identity='YES' THEN 'auto' ELSE '' END, " +
 			"COALESCE(c.character_maximum_length,0), CASE WHEN c.data_type='numeric' " +
-			"THEN COALESCE((c.numeric_precision-c.numeric_scale)::text, '') ELSE '' END " +
+			"THEN COALESCE((c.numeric_precision-c.numeric_scale)::text, '') ELSE '' END, " +
+			"COALESCE((SELECT string_agg(quote_literal(e.enumlabel), ',' ORDER BY e.enumsortorder) FROM pg_enum e " +
+			"JOIN pg_type y ON y.oid=e.enumtypid JOIN pg_namespace s ON s.oid=y.typnamespace " +
+			"WHERE c.data_type='USER-DEFINED' AND y.typname=c.udt_name AND s.nspname=c.udt_schema), '') " +
 			"FROM information_schema.columns c LEFT JOIN (" +
 			"SELECT k.table_name, k.column_name FROM information_schema.table_constraints t " +
 			"JOIN information_schema.key_column_usage k ON k.constraint_name=t.constraint_name " +

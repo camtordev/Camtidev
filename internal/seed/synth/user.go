@@ -11,6 +11,8 @@ import (
 // User is a test user to put in the table of the users of an application.
 type User struct {
 	Login, Password, Role string
+	// Words are the texts that the code of the application compares a role with, the most used first.
+	Words []string
 }
 
 var (
@@ -21,7 +23,6 @@ var (
 	passwordColumn = regexp.MustCompile(`(?i)^(user_?)?(password|passwd|pass|pwd|hash|password_?hash|` +
 		`hashed_?password|clave|contrase(ñ|n)a)$`)
 	adminColumn  = regexp.MustCompile(`(?i)^(is_?)?(admin|administrator|staff|superuser)$`)
-	roleColumn   = regexp.MustCompile(`(?i)^(user_?)?(role|rol|type|tipo|level)$`)
 	activeColumn = regexp.MustCompile(`(?i)^(is_?|email_?)?(active|activated|verified|confirmed|enabled|activo)$`)
 	customers    = regexp.MustCompile(`customer|cliente`)
 	adminRole    = regexp.MustCompile(`(?i)admin|staff|super|root`)
@@ -46,7 +47,7 @@ func TakeUser(ctx context.Context, cfg Config, filled []TableReport, u User, at 
 		if password.Len > 0 && len(u.Password) > password.Len {
 			continue // the application keeps it in another way
 		}
-		if err := takeRow(ctx, cfg, t, login.Name, password.Name, u, at); err != nil {
+		if err := takeRow(ctx, cfg, schema, t, login.Name, password.Name, u, at); err != nil {
 			return "", fmt.Errorf("synth: user %s: %w", u.Login, err)
 		}
 		return t.Name, nil
@@ -72,7 +73,8 @@ func byRole(tables []Table, role string) []Table {
 	return slices.SortedStableFunc(slices.Values(tables), func(a, b Table) int { return place(a) - place(b) })
 }
 
-func takeRow(ctx context.Context, cfg Config, t Table, login, password string, u User, at int) error {
+func takeRow(ctx context.Context, cfg Config, s Schema, t Table, login, password string, u User,
+	at int) error {
 	d := dialect{cfg.Engine}
 	there := fmt.Sprintf("SELECT COUNT(*) FROM %s WHERE %s=%s", d.ident(t.Name), d.ident(login), d.literal(u.Login))
 	if out, err := cfg.Runner.Query(ctx, there); err != nil || strings.TrimSpace(out) != "0" {
@@ -92,12 +94,17 @@ func takeRow(ctx context.Context, cfg Config, t Table, login, password string, u
 			sets = append(sets, d.ident(c.Name)+"="+d.boolean(admin))
 		case activeColumn.MatchString(c.Name) && isFlag(c):
 			sets = append(sets, d.ident(c.Name)+"="+d.boolean(true))
-		case roleColumn.MatchString(c.Name) && roleValue(c, u.Role) != "":
-			sets = append(sets, d.ident(c.Name)+"="+d.literal(roleValue(c, u.Role)))
 		}
 	}
-	_, err = cfg.Runner.Query(ctx, fmt.Sprintf("UPDATE %s SET %s WHERE %s=%s", d.ident(t.Name),
-		strings.Join(sets, ", "), key, d.literal(strings.TrimSpace(id))))
+	update := func(sets []string) error {
+		_, err := cfg.Runner.Query(ctx, fmt.Sprintf("UPDATE %s SET %s WHERE %s=%s", d.ident(t.Name),
+			strings.Join(sets, ", "), key, d.literal(strings.TrimSpace(id))))
+		return err
+	}
+	role := roleSets(ctx, cfg, s, t, u)
+	if err = update(slices.Concat(sets, role)); err != nil && len(role) > 0 {
+		return update(sets) // a user with another role is better than none
+	}
 	return err
 }
 
@@ -124,23 +131,4 @@ func column(t Table, name *regexp.Regexp) *Column {
 // isFlag reports whether a column says yes or no. MySQL keeps a boolean as a tinyint.
 func isFlag(c Column) bool {
 	return slices.Contains([]string{"tinyint", "bool", "boolean", "bit"}, strings.ToLower(c.Type))
-}
-
-// roleValue returns what a column of text keeps for a role: the value of its list that is called the same, or the name
-// of the role when there is no list; "" when it has another type or no value fits.
-func roleValue(c Column, role string) string {
-	if len(c.Enum) > 0 {
-		for _, v := range c.Enum {
-			if strings.EqualFold(v, role) {
-				return v
-			}
-		}
-		return ""
-	}
-	if strings.Contains(strings.ToLower(c.Type), "char") || strings.EqualFold(c.Type, "text") {
-		if c.Len == 0 || len(role) <= c.Len {
-			return role
-		}
-	}
-	return ""
 }

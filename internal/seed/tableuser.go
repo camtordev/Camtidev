@@ -1,8 +1,10 @@
 package seed
 
 import (
+	"cmp"
 	"context"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -60,9 +62,25 @@ var hashers = []hasher{
 // hasherOf returns how the code at dir keeps the passwords, or nil when it does not show it.
 func hasherOf(dir string) []string {
 	best := len(hashers)
+	eachSource(dir, func(ext string, read func() []byte) {
+		for i, h := range hashers[:best] {
+			if ext == h.ext && h.shows.Match(read()) {
+				best = i
+				break
+			}
+		}
+	})
+	if best == len(hashers) {
+		return nil
+	}
+	return hashers[best].command
+}
+
+// eachSource visits the files of the code at dir, without its packages. A file that cannot be read says nothing.
+func eachSource(dir string, visit func(ext string, read func() []byte)) {
 	_ = filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
 		if d == nil || err != nil {
-			return filepath.SkipDir // a folder that cannot be read says nothing
+			return filepath.SkipDir
 		}
 		if d.IsDir() {
 			if slices.Contains([]string{"node_modules", "vendor", ".git", "venv", ".venv"}, d.Name()) {
@@ -70,21 +88,33 @@ func hasherOf(dir string) []string {
 			}
 			return nil
 		}
-		for i, h := range hashers[:best] {
-			if filepath.Ext(p) != h.ext {
-				continue
-			}
-			if src, rerr := os.ReadFile(p); rerr == nil && h.shows.Match(src) {
-				best = i
-				break
-			}
-		}
+		visit(filepath.Ext(p), func() []byte {
+			src, _ := os.ReadFile(p)
+			return src
+		})
 		return nil
 	})
-	if best == len(hashers) {
-		return nil
-	}
-	return hashers[best].command
+}
+
+// roleWord matches a text that the code gives to a role or compares it with: user.role === 'ADMIN', 'role' => "admin".
+// A type is of many other things, so it only counts in a comparison.
+var roleWord = regexp.MustCompile(`(?i)(?:(?:role|rol|user_?type)s?['"\])]*\s*(?:[!=]={1,2}|=>?|:|,)|` +
+	`(?:type|tipo|level)['"\])]*\s*[!=]={1,2})\s*['"]([a-z][a-z _-]{1,30})['"]`)
+
+// roleWords returns the texts of roleWord in the code at dir, the most used first.
+func roleWords(dir string) []string {
+	times := map[string]int{}
+	eachSource(dir, func(ext string, read func() []byte) {
+		if !slices.Contains([]string{".js", ".ts", ".php", ".py", ".rb", ".java", ".ejs", ".html"}, ext) {
+			return
+		}
+		for _, m := range roleWord.FindAllSubmatch(read(), -1) {
+			times[string(m[1])]++
+		}
+	})
+	return slices.SortedFunc(maps.Keys(times), func(a, b string) int {
+		return cmp.Or(times[b]-times[a], strings.Compare(a, b))
+	})
 }
 
 // takeUser puts a test user in a generated row of the table of the users, for the applications that have no command to
@@ -110,7 +140,7 @@ func (p *Preparer) takeUser(ctx context.Context, in Input, rep *Report, u UserRe
 		return false
 	}
 	table, err := synth.TakeUser(ctx, cfg, rep.Synthetic.Tables,
-		synth.User{Login: u.Login, Password: strings.TrimSpace(hash), Role: u.Role}, at)
+		synth.User{Login: u.Login, Password: strings.TrimSpace(hash), Role: u.Role, Words: roleWords(in.SrcDir)}, at)
 	if err != nil {
 		p.deps.Logger.WarnContext(ctx, "test user not written", "login", u.Login, "error", err)
 	}

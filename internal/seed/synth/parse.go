@@ -27,7 +27,7 @@ func parseSchema(columns, fks, uniques, checks string) Schema {
 		n, _ := strconv.Atoi(f[6])
 		t.Columns = append(t.Columns, Column{Name: f[1], Type: strings.ToLower(f[2]),
 			Nullable: strings.EqualFold(f[3], "YES"), Auto: f[5] == "auto", Len: n,
-			Under: boundOf(f)})
+			Under: boundOf(f), Enum: listOf(f)})
 		if f[4] == "PRI" {
 			t.PK = append(t.PK, f[1])
 		}
@@ -46,6 +46,14 @@ func parseSchema(columns, fks, uniques, checks string) Schema {
 	}
 	resolveRefs(&s)
 	return s
+}
+
+// listOf reads the values of a column whose type is a list of them.
+func listOf(f []string) []string {
+	if len(f) < 9 || f[8] == "" {
+		return nil
+	}
+	return checkValues(strings.Join(f[8:], " "))
 }
 
 // boundOf reads how many digits a decimal column has before its point.
