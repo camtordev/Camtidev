@@ -25,6 +25,17 @@ func (r *run) loginRoutes() []string {
 	if r.loginPath != "" {
 		return []string{r.loginPath}
 	}
+	out := r.declaredLogins()
+	for _, p := range r.in.Routes {
+		if panelRoute.MatchString(p) && !excluded(r.in.Exclude, p) {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+// declaredLogins returns the first declared routes that name a login, the shortest first.
+func (r *run) declaredLogins() []string {
 	var out []string
 	for _, p := range r.in.Routes {
 		if loginRoute.MatchString(p) && !logoutPath.MatchString(p) && !providerWords.MatchString(p) &&
@@ -33,11 +44,5 @@ func (r *run) loginRoutes() []string {
 		}
 	}
 	slices.SortFunc(out, func(a, b string) int { return cmp.Or(cmp.Compare(len(a), len(b)), cmp.Compare(a, b)) })
-	out = out[:min(len(out), maxLoginRoutes)]
-	for _, p := range r.in.Routes {
-		if panelRoute.MatchString(p) && !excluded(r.in.Exclude, p) {
-			out = append(out, p)
-		}
-	}
-	return out
+	return out[:min(len(out), maxLoginRoutes)]
 }

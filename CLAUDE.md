@@ -9,6 +9,8 @@ La especificación completa está en `docs/spec/` y es la **fuente de verdad**. 
 resume cómo trabajar; ante cualquier duda, manda la especificación.
 
 **Para continuar el trabajo, lee primero `docs/estado-del-proyecto.md`** (qué está hecho, qué falló y qué falta).
+Los errores vistos al evaluar proyectos reales se anotan al momento en `docs/bitacora/registro-de-errores.md`, con su causa y
+una solución para toda la clase de problema; léelo antes de seguir corrigiendo.
 El plan detallado por módulo, con diseño, conexiones y pruebas, está en `docs/plan-de-implementacion.md`.
 Los objetivos posteriores al MVP (mapa del sistema, pruebas generadas, LLM propio y pequeño, formato
 portable, reportes) están en `docs/vision.md`; no forman parte del alcance actual.

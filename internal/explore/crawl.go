@@ -146,6 +146,8 @@ type run struct {
 	data dataValues
 	// loginPath is where the login form was found, for the relogin after a destructive action.
 	loginPath string
+	// entrances are the logins of the roles that the first one did not take (entrances.go).
+	entrances map[string]string
 	// loginOpener is the control that opens the menu or dialog with the login form, or "".
 	loginOpener string
 	// down is true after a page kept failing at the gateway, so that the next one does not wait again.
@@ -196,7 +198,7 @@ type item struct {
 func newRun(c *Crawler, in Input, base *url.URL) *run {
 	r := &run{c: c, in: in, base: base, rec: newRecorder(base), tabs: map[string]Tab{},
 		known: map[string]*knownRoute{}, visited: map[string]map[string]bool{}, expanded: map[string]bool{},
-		menusOf:  map[string]map[string]bool{},
+		menusOf: map[string]map[string]bool{}, entrances: map[string]string{},
 		formSeen: map[string]bool{}, probed: map[string]probedForm{}, guests: map[string]bool{},
 		destructSeen: map[string]bool{},
 		providerAt:   map[string]string{}, session: newSessions(), stuck: map[string]bool{},

@@ -43,10 +43,6 @@ func (r *run) explorePublic(ctx context.Context) error {
 	return err
 }
 
-func (r *run) isLogin(route string) bool {
-	return r.loginPath != "" && route == r.data.pattern(r.loginPath)
-}
-
 // guestForm reports whether the forms of a page with a password can be probed: the ones a visitor without a session
 // sees, other than the login.
 func (r *run) guestForm(role, route string) bool {

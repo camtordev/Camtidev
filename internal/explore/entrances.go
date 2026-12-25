@@ -1,0 +1,58 @@
+package explore
+
+import (
+	"context"
+	"fmt"
+	"slices"
+)
+
+// An application may have one door for its customers and another one for its staff, each with its own form: who is
+// refused at one is not a wrong user until the others have refused too (Fleure-Flower).
+
+// otherEntrance tries the credentials of a role in the other logins that the code declares, and returns where they led,
+// or nil when none takes them. It comes before any sign-up, which would give the role to a customer.
+func (r *run) otherEntrance(ctx context.Context, tab Tab, role Role, refused string, rec Login) (*item, error) {
+	for _, path := range r.declaredLogins() {
+		route := r.data.pattern(path)
+		if route == refused || r.startsLogin(path) || r.skip(route) {
+			continue
+		}
+		page, err := r.open(ctx, tab, r.base.String()+path)
+		if err != nil {
+			return nil, fmt.Errorf("%w: visit login page: %w", ErrBrowser, err)
+		}
+		form, ok := findLoginForm(page.Elements)
+		if !ok || onlySignsUp(page.Elements) || r.data.pattern(pathOf(page.URL)) == refused {
+			continue
+		}
+		if _, err := r.visitLogin(ctx, tab, role, page); err != nil {
+			return nil, err
+		}
+		landing, err := tab.Submit(ctx, credentials(form, role), form.submit.Selector)
+		if err != nil {
+			return nil, fmt.Errorf("%w: submit login: %w", ErrBrowser, err)
+		}
+		if r.entered(landing, route) {
+			r.entrances[role.Name] = pathOf(page.URL)
+			return r.enter(role, form, page, landing, rec), nil
+		}
+	}
+	return nil, nil
+}
+
+// entranceOf returns the address of the login that takes a role, or "" when none was found.
+func (r *run) entranceOf(role string) string {
+	if path := r.entrances[role]; path != "" {
+		return path
+	}
+	return r.loginPath
+}
+
+func (r *run) isLogin(route string) bool {
+	if r.loginPath != "" && route == r.data.pattern(r.loginPath) {
+		return true
+	}
+	return slices.ContainsFunc(sortedKeys(r.entrances), func(role string) bool {
+		return route == r.data.pattern(r.entrances[role])
+	})
+}

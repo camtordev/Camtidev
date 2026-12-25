@@ -51,13 +51,23 @@ func (r *run) login(ctx context.Context, tab Tab, role Role) (*item, error) {
 		return r.signInWithProvider(ctx, tab, role, page, rec)
 	}
 	r.loginPath = pathOf(page.URL)
-	loginRoute := r.data.pattern(pathOf(page.URL))
-	r.rec.screen(loginRoute).public = true
-	loginItem := item{path: pathOf(page.URL), route: loginRoute, page: &page}
-	if _, err := r.visit(ctx, tab, role.Name, loginItem); err != nil {
+	if _, err := r.visitLogin(ctx, tab, role, page); err != nil {
 		return nil, err
 	}
 	return r.submitLogin(ctx, tab, role, form, page, rec)
+}
+
+// visitLogin records the page of a login, that everybody sees.
+func (r *run) visitLogin(ctx context.Context, tab Tab, role Role, page Page) ([]item, error) {
+	route := r.data.pattern(pathOf(page.URL))
+	r.rec.screen(route).public = true
+	return r.visit(ctx, tab, role.Name, item{path: pathOf(page.URL), route: route, page: &page})
+}
+
+// credentials fills a login form for a role.
+func credentials(form loginForm, role Role) []Fill {
+	return []Fill{{Selector: form.user.Selector, Value: role.Login},
+		{Selector: form.password.Selector, Value: role.Password}}
 }
 
 // loginPage finds the login form when the start page has none: the configured login path, then the login links
@@ -163,17 +173,18 @@ func (r *run) loginLinks(elements []Element) []string {
 func (r *run) submitLogin(ctx context.Context, tab Tab, role Role, form loginForm, page Page,
 	rec Login) (*item, error) {
 	loginRoute := r.data.pattern(pathOf(page.URL))
-	fills := []Fill{{Selector: form.user.Selector, Value: role.Login}, {Selector: form.password.Selector,
-		Value: role.Password}}
-	landing, err := tab.Submit(ctx, fills, form.submit.Selector)
+	landing, err := tab.Submit(ctx, credentials(form, role), form.submit.Selector)
 	if err != nil {
 		return nil, fmt.Errorf("%w: submit login: %w", ErrBrowser, err)
 	}
-	loginState := r.rec.firstState[[2]string{role.Name, loginRoute}]
-	submit := submitAction(loginState, form)
+	if r.entered(landing, loginRoute) {
+		return r.enter(role, form, page, landing, rec), nil
+	}
 	rec.Page, rec.URL = loginRoute, r.rec.relative(landing.URL)
-	rec.OK = r.entered(landing, loginRoute)
-	if !rec.OK && !rec.SignedUp && captcha(page, form) == "" {
+	if !rec.SignedUp && captcha(page, form) == "" {
+		if in, err := r.otherEntrance(ctx, tab, role, loginRoute, rec); err != nil || in != nil {
+			return in, err
+		}
 		again, err := r.signUpRole(ctx, tab, role, page)
 		if err != nil {
 			return nil, err
@@ -183,21 +194,28 @@ func (r *run) submitLogin(ctx context.Context, tab Tab, role Role, form loginFor
 			return r.submitLogin(ctx, tab, role, form, again, rec)
 		}
 	}
-	if !rec.OK {
-		rec.Error = fmt.Sprintf("login rejected: %s at %s", statusText(landing.Status), rec.URL)
-		if what := captcha(page, form); what != "" {
-			rec.Error = fmt.Sprintf("the login at %s asks for a captcha (%s) that cannot be solved automatically: "+
-				"turn it off to explore this role", loginRoute, what)
-		}
-		r.report.Logins = append(r.report.Logins, rec)
-		reqs := r.rec.requests(role.Name, submit, landing.Requests)
-		r.rec.claim(submit, "login:"+role.Name, "rejected", reqs...)
-		return nil, nil
+	rec.Error = fmt.Sprintf("login rejected: %s at %s", statusText(landing.Status), rec.URL)
+	if what := captcha(page, form); what != "" {
+		rec.Error = fmt.Sprintf("the login at %s asks for a captcha (%s) that cannot be solved automatically: "+
+			"turn it off to explore this role", loginRoute, what)
 	}
+	r.report.Logins = append(r.report.Logins, rec)
+	submit := submitAction(r.rec.firstState[[2]string{role.Name, loginRoute}], form)
+	reqs := r.rec.requests(role.Name, submit, landing.Requests)
+	r.rec.claim(submit, "login:"+role.Name, "rejected", reqs...)
+	return nil, nil
+}
+
+// enter records a login that opened the session and returns the page where it led.
+func (r *run) enter(role Role, form loginForm, page, landing Page, rec Login) *item {
+	loginRoute := r.data.pattern(pathOf(page.URL))
+	loginState := r.rec.firstState[[2]string{role.Name, loginRoute}]
+	submit := submitAction(loginState, form)
+	rec.OK, rec.Page, rec.URL = true, loginRoute, r.rec.relative(landing.URL)
 	r.report.Logins = append(r.report.Logins, rec)
 	route := r.data.pattern(pathOf(landing.URL))
 	r.rec.edges = append(r.rec.edges, edge{role: role.Name, from: loginState, action: submit, route: route})
-	return &item{path: pathOf(landing.URL), route: route, via: submit, page: &landing}, nil
+	return &item{path: pathOf(landing.URL), route: route, via: submit, page: &landing}
 }
 
 // entered reports whether a login opened the session: the landing page answers and asks for no password. Its failed

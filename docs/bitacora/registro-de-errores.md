@@ -1,0 +1,51 @@
+# Registro de errores
+
+Cada error encontrado al evaluar Bunji se anota aquí **en cuanto se ve**, antes de corregirlo. Sirve para no perderlo
+entre sesiones y para resolver la clase de problema, no el caso.
+
+**Cómo se usa**
+
+1. Al ver un error: añade una fila en «Abiertos» con el proyecto, lo que se vio y su evidencia.
+2. Antes de tocar código, completa **qué suponía Bunji** y **a qué otros proyectos afecta**. Si la solución solo sirve para
+   ese proyecto, todavía no se ha entendido la causa.
+3. La solución lleva una prueba que falla sin ella y un caso contrario que debe seguir igual.
+4. Al subirla, pasa la fila a «Resueltos» con su commit. «Confirmado» significa visto en una corrida real, no solo en pruebas.
+
+Las lecciones generales están en `metodo-de-evaluacion.md`, las cifras en `corrida-proyectos-reales.md` y lo que decide el
+dueño en `bloqueos.md`.
+
+## Abiertos
+
+| ID | Visto en | Qué pasa | Clase de problema | Solución prevista |
+| --- | --- | --- | --- | --- |
+| E-01 | `mini-digi` (6.ª ronda) | no se instala: pide `pywin32`, que solo existe para Windows | listas de dependencias copiadas de la máquina del autor (`pip freeze`) | tras un fallo «no hay ninguna versión», quitar ese paquete si solo existe para otro sistema, y avisar |
+| E-02 | `cbt-flask` (6.ª ronda) | ninguno de sus tres roles entra | por analizar | por analizar |
+| E-03 | `inventory-management-system`, `ordering` | se agotan los 20 minutos de exploración | el tiempo se va en probar formularios parecidos | parte hecha (E-13); falta medir en qué se gasta |
+| E-04 | proyectos con su propio compose | el paquete para el cliente no lleva sus datos | el empaquetado solo conoce la base del sandbox | usar la misma base que ya reconoce `internal/seed/database.go` |
+| E-05 | `rails-base-app`, `webauthn-with-devise` | el usuario de prueba no entra | cuentas que además deben estar confirmadas o desbloqueadas | por analizar |
+| E-06 | `incubator` | cada imagen inventada (`/media/luz`) cuenta como una página | un dato generado se toma por una ruta | no contar como ruta lo que solo se pide como imagen |
+| E-07 | `Django-WebApp` | `/search` sigue con error | por analizar | por analizar |
+
+## Resueltos
+
+| ID | Visto en | Qué suponía Bunji | Solución general | Commit | Confirmado |
+| --- | --- | --- | --- | --- | --- |
+| E-10 | `Fleure-Flower` | hay una sola página de entrada | probar las demás entradas del código antes de dar por malo a un usuario | ver «HU-EXP-01: a user refused…» | no |
+| E-11 | `online-voting-system` | el cargador de datos del proyecto funciona | seguir con datos propios y avisar (D-24) | ver «HU-DAT-02: a broken seeder…» | no |
+| E-12 | `incubator` | todos los servicios externos se pueden simular | Redis como servicio (D-23) | `2026-12-25` | sí: 5 → 80 % |
+| E-13 | `ordering` | da igual el orden en que se gasta el tiempo | ver todas las páginas antes de enviar formularios | ver «HU-EXP-07: the pages of a visitor…» | no |
+| E-14 | `inventory-management-system` | con el compose del proyecto ya está todo | llenar y restaurar la base que esté en marcha | ver «HU-DAT-03, HU-EXP-04, HU-EJE-01…» | sí: reglas 48 → 96 % |
+| E-15 | `inventory-management-system` | las palabras cercanas son los valores de un campo | leer el tipo que el código declara, en cualquier columna | ver «HU-DAT-03, HU-ANA-03: a declared type…» | en parte: compras y ventas |
+| E-16 | `hackathon-starter` | «menos de» habla siempre de un mínimo | distinguir una queja de una exigencia | ver «HU-EXP-03: a message that demands…» | no |
+| E-17 | `incubator` | un nombre de campo por página es un solo campo | afirmar solo lo que vale en los dos formularios | ver «HU-ANA-03: a field that a page has…» | no |
+| E-18 | `E-Shop-Using-PHP` | una redirección es un rechazo | juzgar una ruta por cómo se usa | ver «HU-DAT-03, HU-EXP-01…» | sí |
+| E-19 | `voting-app-node` | las reglas de Express se escriben a mano | leer `express-validator` | ver «HU-ANA-03: read the rules…» | sí: reglas 29 → 64 % |
+
+## Errores del propio método
+
+| Visto | Qué pasó | Regla |
+| --- | --- | --- |
+| 2026-12-25 | tres corridas se perdieron por falta de disco y el comparador no lo mostraba | contar cuántos terminan, no solo comparar los que dieron cifra |
+| 2026-12-25 | cinco errores 500 «desaparecieron» porque no había datos | comprobar por qué mejora una cifra antes de atribuirla a un arreglo |
+| 2026-12-25 | una prueba nueva pasaba también sin el arreglo | ver fallar cada prueba sin el arreglo antes de subirla |
+| 2026-12-25 | una tanda entera se detuvo al matar uno de sus procesos | no matar procesos de una tanda en marcha |

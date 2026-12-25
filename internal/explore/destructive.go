@@ -285,7 +285,7 @@ func (r *run) relogin(ctx context.Context, tab Tab, roleName string) (bool, erro
 	if i < 0 || r.roles[i].Login == "" {
 		return true, nil
 	}
-	loginPath := r.loginPath // where the first login found the form
+	loginPath := r.entranceOf(roleName)
 	if loginPath == "" {
 		loginPath = r.in.LoginPath
 	}
@@ -301,9 +301,7 @@ func (r *run) relogin(ctx context.Context, tab Tab, roleName string) (bool, erro
 	if !page.hasPassword() || !ok {
 		return !page.hasPassword(), nil // still logged in, or no form to use
 	}
-	fills := []Fill{{Selector: form.user.Selector, Value: r.roles[i].Login},
-		{Selector: form.password.Selector, Value: r.roles[i].Password}}
-	landing, err := tab.Submit(ctx, fills, form.submit.Selector)
+	landing, err := tab.Submit(ctx, credentials(form, r.roles[i]), form.submit.Selector)
 	if err != nil {
 		return false, fmt.Errorf("%w: submit login: %w", ErrBrowser, err)
 	}
