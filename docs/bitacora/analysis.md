@@ -321,9 +321,13 @@ obligatorio, longitud, email, patrón, campo repetido y valor único. Sigue los 
 - Una regla exige que la rama rechace: un error, un estado 400 o mayor, o volver a la misma página. Un valor único exige siempre un error.
 - No se afirma lo que está dentro de otra condición, lo que viene después de otra forma de usar el formulario, ni dos reglas que se
   contradicen.
-- Límites: no lee las estrategias de Passport, los campos dentro de otro objeto (`req.body.user.email`), los bucles sobre una lista de
-  campos, los límites de un número, los patrones con la opción `i`, ni las funciones que devuelven un objeto o un texto de error.
-  Las cadenas de `express-validator` las lee la introspección.
+- **Passport:** una estrategia de `passport-local` se une por su nombre a las rutas que la usan. Sus dos campos son obligatorios porque la
+  librería los pide antes de llamar a la función. Un valor que la misma función también necesita encontrar, como en un login, no es único.
+- **Funciones que devuelven los errores** (objeto, lista, mensaje o `isValid`): cuentan solo si quien las llama rechaza el formulario por ellos.
+- **Servicios que lanzan un error**, y campos dentro de un objeto: `req.body.user.email` es `email`, salvo que dos objetos tengan el mismo nombre.
+- Límites: no lee los bucles sobre una lista de campos, los límites de un número, los patrones con la opción `i`, `passport.authenticate`
+  guardada en una variable, ni las clases que reciben sus servicios en el constructor. Las cadenas de `express-validator` las lee la
+  introspección.
 
 ## Detección de proyectos nunca vistos (HU-ANA-01, 2026-12-24)
 

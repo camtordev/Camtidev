@@ -95,8 +95,12 @@ func caught(at *ts.Node) bool {
 func (r *reader) refusal(f *frame, e *ts.Node) refusal {
 	switch e.Kind() {
 	case "assignment_expression":
-		left, right := f.mod.text(e.ChildByFieldName("left")), e.ChildByFieldName("right")
-		if failureName.MatchString(left) && !f.mod.nothing(right) && bare(right).Kind() != "object" ||
+		target, right := e.ChildByFieldName("left"), e.ChildByFieldName("right")
+		left := f.mod.text(target)
+		if !r.counts(f, target) {
+			return accepted
+		}
+		if f.keepsErrors(left) && !f.mod.nothing(right) && bare(right).Kind() != "object" ||
 			validName.MatchString(left) && bare(right).Kind() == "false" {
 			return refused
 		}
@@ -106,20 +110,28 @@ func (r *reader) refusal(f *frame, e *ts.Node) refusal {
 	return accepted
 }
 
+// keepsErrors reports whether a variable, or a member of it, is where a function keeps the errors.
+func (f *frame) keepsErrors(target string) bool {
+	return failureName.MatchString(target) || f.notes != "" && memberOf.FindString(target) == f.notes
+}
+
 func (r *reader) refusalCall(f *frame, e *ts.Node) refusal {
 	on, name := f.mod.callee(e)
 	given := args(e)
 	if on == nil {
-		if r.value(f, e.ChildByFieldName("function"), 0).kind == next {
+		switch r.value(f, e.ChildByFieldName("function"), 0).kind {
+		case next:
 			a := first(given)
 			said, _ := f.mod.literal(a)
 			return sure(a != nil && !f.mod.nothing(a) && said != "route")
+		case done:
+			return r.done(f, given)
 		}
 		return r.helped(f, given)
 	}
 	switch {
-	case (name == "push" || name == "unshift") && failureName.MatchString(f.mod.text(on)):
-		return refused
+	case (name == "push" || name == "unshift") && f.keepsErrors(f.mod.text(on)):
+		return sure(r.counts(f, on))
 	case name == "flash" && r.value(f, on, 0).kind == request:
 		return sure(len(given) == 2 && !r.succeeds(f, e) && (failureName.MatchString(f.mod.text(given[0])) ||
 			r.complains(f, given[1], true)))

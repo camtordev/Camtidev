@@ -17,11 +17,16 @@ func (r *reader) test(f *frame, n *ts.Node, good bool, level refusal) {
 	if n == nil {
 		return
 	}
-	switch n.Kind() {
-	case "unary_expression":
+	if n.Kind() == "unary_expression" {
 		if f.mod.text(n.ChildByFieldName("operator")) == "!" {
 			r.test(f, n.ChildByFieldName("argument"), !good, level)
 		}
+		return
+	}
+	if r.judged(f, n, good, level) {
+		return
+	}
+	switch n.Kind() {
 	case "binary_expression":
 		left, right := n.ChildByFieldName("left"), n.ChildByFieldName("right")
 		switch op := f.mod.text(n.ChildByFieldName("operator")); op {

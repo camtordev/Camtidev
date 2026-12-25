@@ -2,7 +2,7 @@ package jscheck
 
 import (
 	"regexp"
-	"slices"
+	"strings"
 
 	ts "github.com/tree-sitter/go-tree-sitter"
 )
@@ -18,6 +18,7 @@ const (
 	body
 	field  // one field of the form
 	object // an object written in the code
+	done   // the last parameter of a strategy of passport
 )
 
 // value is what an expression holds; the zero value is unknown.
@@ -37,6 +38,8 @@ type frame struct {
 	// given are the values of the arguments, and depth how many calls there are from the handler.
 	given []value
 	depth int
+	// notes is the variable where the function keeps the errors that its caller refuses the form for.
+	notes string
 }
 
 // cleaners matches the functions that return the same field, only cleaner.
@@ -111,14 +114,44 @@ func (r *reader) of(v value, name string, hops int) value {
 		if fieldName.MatchString(name) {
 			return value{kind: field, field: name}
 		}
-	case object:
-		all, whole := v.frame.mod.members(v.node)
-		i := slices.IndexFunc(all, func(m member) bool { return m.name == name })
-		if i >= 0 && whole {
-			return r.value(v.frame, all[i].value, hops+1)
+	case field: // req.body.user.email
+		if fieldName.MatchString(name) && name != "length" && !strings.Contains(v.field, ".") {
+			if r.parents == nil {
+				r.parents = map[string]bool{}
+			}
+			r.parents[v.field] = true
+			return value{kind: field, field: v.field + "." + name}
 		}
+	case object:
+		return r.property(v, name, hops)
 	}
 	return value{}
+}
+
+// property returns a member of an object, also when it comes from another one: {...req.body.user, demo: false}.
+func (r *reader) property(v value, name string, hops int) value {
+	if hops > maxHops {
+		return value{}
+	}
+	var out value
+	for _, c := range named(v.node) {
+		if c.Kind() == "spread_element" {
+			out = r.of(r.value(v.frame, first(named(c)), hops+1), name, hops+1)
+			continue
+		}
+		key, given := c.ChildByFieldName("key"), c.ChildByFieldName("value")
+		if c.Kind() == "shorthand_property_identifier" {
+			key, given = c, c
+		}
+		said, quoted := v.frame.mod.literal(key)
+		if !quoted {
+			said = v.frame.mod.text(key)
+		}
+		if said == name {
+			out = r.value(v.frame, given, hops+1)
+		}
+	}
+	return out
 }
 
 var fieldName = regexp.MustCompile(`^[A-Za-z_][\w-]*$`)
@@ -163,7 +196,9 @@ func (r *reader) call(f *frame, n *ts.Node) *frame {
 
 // fields reports whether an expression uses a field of the form.
 func (r *reader) fields(f *frame, n *ts.Node) bool {
-	found := false
+	found, parents := false, r.parents
+	r.parents = nil // email.trim is not a field inside another
+	defer func() { r.parents = parents }()
 	walk(n, func(c *ts.Node) {
 		switch c.Kind() {
 		case "identifier", "member_expression", "subscript_expression":

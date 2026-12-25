@@ -29,17 +29,20 @@ type space struct {
 	// passed are the arguments of the only call to a function, by the id of the function: the application and the
 	// controller of require('./routes')(app, controller). A function called twice has nil.
 	passed map[uintptr][]entity
+	// strategies are the ones of passport-local, by name.
+	strategies map[string]entity
 }
 
-// link finds the arguments of the functions that a module gives to another one.
+// link finds the arguments of the functions that a module gives to another one, and the strategies of passport.
 func (s *space) link() {
-	s.passed = map[uintptr][]entity{}
+	s.passed, s.strategies = map[uintptr][]entity{}, map[string]entity{}
 	for _, rel := range s.order {
 		m := s.modules[rel]
 		walk(m.root, func(n *ts.Node) {
 			if n.Kind() != "call_expression" || scopeOf(n) == nil {
 				return
 			}
+			s.register(m, n)
 			given := args(n)
 			fn := s.eval(entity{m, bare(n.ChildByFieldName("function"))}, 0)
 			if len(given) == 0 || !fn.known() || !isFunction(fn.node) {
@@ -160,6 +163,8 @@ func (s *space) member(e entity, name string, hops int) entity {
 		return s.member(s.named(e.mod, n, hops), name, hops+1)
 	case "new_expression":
 		return s.member(entity{e.mod, n.ChildByFieldName("constructor")}, name, hops+1)
+	case "this":
+		return e.mod.classMember(classOf(n), name)
 	case "class_declaration", "class":
 		return e.mod.classMember(n, name)
 	case "object":
@@ -173,6 +178,14 @@ func (s *space) member(e entity, name string, hops int) entity {
 		return s.member(s.eval(entity{e.mod, n}, hops+1), name, hops+1)
 	}
 	return entity{}
+}
+
+// classOf returns the class that has a node inside, or nil.
+func classOf(n *ts.Node) *ts.Node {
+	for n != nil && n.Kind() != "class_declaration" && n.Kind() != "class" {
+		n = n.Parent()
+	}
+	return n
 }
 
 // export returns what a module gives with a name.
@@ -195,6 +208,9 @@ func (s *space) export(m *module, name string, hops int) entity {
 
 // classMember returns the method of a class, written as one or as a function that it keeps.
 func (m *module) classMember(class *ts.Node, name string) entity {
+	if class == nil {
+		return entity{}
+	}
 	for _, c := range named(class.ChildByFieldName("body")) {
 		key := c.ChildByFieldName("name")
 		if key == nil {

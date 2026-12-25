@@ -60,7 +60,8 @@ func TestANA03_ChecksOfAHandler(t *testing.T) {
 			[]string{"name required", "email required"}},
 		"answer to several": {"if (!req.body.a || req.body.b === '') { return res.send('Fill it'); }",
 			[]string{"a required", "b required"}},
-		"list of errors": {"const errors = [];\nconst name = req.body.name.trim();\nif (!name) errors.push('Name');\n" +
+		"list of errors": {"const errors = [];\nconst name = req.body.name.trim();\n" +
+			"if (!name) errors.push('Name');\n" +
 			"if (name.length > 20) { errors.push('Long'); }", []string{"name required", "name maxLength 20"}},
 		"length": {"const b = req.body;\nif (b.pass.length < 8)" + bad, []string{"pass minLength 8"}},
 		"length, the other way": {"const MIN = 8;\nif (MIN > req.body.pass.length)" + bad,
@@ -70,7 +71,8 @@ func TestANA03_ChecksOfAHandler(t *testing.T) {
 			"req.flash('error', 'x'); res.redirect('/y') }",
 			[]string{"confirm-email custom equalTo:email"}},
 		"signs of an email": {"const { a, b, c } = req.body;\nif (!a.includes('@'))" + bad +
-			"\nif (b.indexOf('@') === -1)" + bad + "\nif (!/^\\S+@\\S+\\.\\S+$/i.test(c)) return next(new Error('c'));",
+			"\nif (b.indexOf('@') === -1)" + bad + "\n" +
+			"if (!/^\\S+@\\S+\\.\\S+$/i.test(c)) return next(new Error('c'));",
 			[]string{"a email", "b email", "c email"}},
 		"pattern": {"const code = /^[A-Z]+$/;\nif (!code.test(req.body.a) || !req.body.b.match(/^\\d{4}$/))" + bad,
 			[]string{"a pattern ^[A-Z]+$", "b pattern ^\\d{4}$"}},
@@ -92,6 +94,8 @@ func TestANA03_ChecksOfAHandler(t *testing.T) {
 			[]string{"email required"}},
 		"a condition with a name": {"const { a, b } = req.body;\nconst ready = a && b;\nif (!ready)" + bad,
 			[]string{"a required", "b required"}},
+		"inside an object": {"const { user } = req.body;\nif (!user)" + bad + "\nif (!user.a || !user.id)" + bad,
+			[]string{"a required"}},
 		"thrown and caught": {"try { if (!req.body.a) { throw new Error('a'); } } catch (e) { next(e); }",
 			[]string{"a required"}},
 	} {
@@ -148,7 +152,8 @@ func TestANA03_DoubtfulChecks(t *testing.T) {
 			"if (!req.body.a)" + bad,
 		"two forms":            "if (req.body.a.length < 3)" + bad + "\nif (req.body.a.length < 8)" + bad,
 		"not a field":          "const { a } = req.query;\nif (!a)" + bad,
-		"a part of a field":    "const { a } = req.body.user;\nif (!a)" + bad,
+		"two objects":          "const { user, shop } = req.body;\nif (!user.a || !shop.a)" + bad,
+		"an object":            "if (!req.body.user)" + bad + "\nif (!req.body.user.id)" + bad,
 		"other fields":         "if (req.body.from !== req.body.to)" + bad,
 		"must be different":    "if (req.body.password === req.body.password2)" + bad,
 		"options of a pattern": "if (!/^[a-z]+$/i.test(req.body.a))" + bad,
