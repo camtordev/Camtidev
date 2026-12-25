@@ -88,6 +88,9 @@ var recordKey = regexp.MustCompile(`(?i)^(\w*[-_])?id$|^[a-z]+Id$|^(code|slug|sk
 // destructivePath matches the addresses that delete a record when they are opened, as delete_product.php?id=5.
 var destructivePath = regexp.MustCompile(`(?i)(^|[/_=-])(` + destructiveWords + `)`)
 
+// deletingAddress matches the ones that say it with a whole word, so that opening a list of deleted records is not one.
+var deletingAddress = regexp.MustCompile(`(?i:(?:^|[/_=-])(?:` + destructiveWords + `))(?:[^a-z]|$)`)
+
 // maxQuery bounds the query that is kept.
 const maxQuery = 200
 
