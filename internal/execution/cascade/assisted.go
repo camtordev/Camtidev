@@ -74,7 +74,7 @@ func (c Cascade) correct(ctx context.Context, in Input, rc *recipe.Recipe, f *sa
 
 // adjust corrects by itself, each thing once, what the failure says without a doubt.
 func (c Cascade) adjust(ctx context.Context, rc *recipe.Recipe, f *sandbox.Failure) bool {
-	return c.usePort(ctx, rc, f) || c.leaveMigrations(ctx, rc, f.Log) ||
+	return c.usePort(ctx, rc, f) || c.leaveMigrations(ctx, rc, f.Log) || c.useOldMySQL(ctx, rc, f.Log) ||
 		c.completePHP(ctx, rc, f.Component, f.Log) || c.adjustJava(ctx, rc, f)
 }
 
@@ -101,6 +101,24 @@ func (c Cascade) loadTables(ctx context.Context, in Input, rc *recipe.Recipe, f 
 	}
 	c.logger().InfoContext(ctx, "loading the SQL files of the project before it starts")
 	return true
+}
+
+// lostMode is what MySQL 8 says to an application that sets the mode that it took out.
+var lostMode = regexp.MustCompile(`'sql_mode' can't be set to the value of 'NO_AUTO_CREATE_USER'`)
+
+// useOldMySQL gives the version of MySQL of its time to an application that only runs with it.
+func (c Cascade) useOldMySQL(ctx context.Context, rc *recipe.Recipe, log string) bool {
+	if !lostMode.MatchString(log) {
+		return false
+	}
+	for i, s := range rc.Services {
+		if old, ok := sandbox.OldMySQL(s); ok {
+			rc.Services[i] = old
+			c.logger().InfoContext(ctx, "the application needs a MySQL before 8", "service", s.Name)
+			return true
+		}
+	}
+	return false
 }
 
 // usePort gives a component the port where it was found listening, once: the next start uses it, without the agent.

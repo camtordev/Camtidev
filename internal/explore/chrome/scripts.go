@@ -95,7 +95,7 @@ const describeScript = `function () {
   } catch (e) { query = ''; } // an address that is not one
   // Where a field goes when its form is sent, with the method that Laravel, Rails and Express read from a hidden field.
   let sends = '';
-  if (form && typed && el.name) try {
+  if (form && (typed || control) && el.name) try {
     const spoofed = form.querySelector('input[type=hidden][name=_method]');
     const method = (spoofed && spoofed.value) || form.getAttribute('method') || '';
     if (method) sends = method.toUpperCase() + ' ' + new URL(form.getAttribute('action') || '', document.baseURI).href;

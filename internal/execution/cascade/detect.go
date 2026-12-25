@@ -85,7 +85,7 @@ func fromStack(root string, sr analysis.StackReport) Report {
 	for _, c := range withoutModules(root, sr.Components) {
 		rep.Components = append(rep.Components, component(root, c))
 		manifest := readFile(filepath.Join(root, filepath.FromSlash(c.Path)), "package.json")
-		rep.OldMySQL = rep.OldMySQL || oldMySQL.MatchString(manifest)
+		rep.OldMySQL = rep.OldMySQL || oldMySQL.MatchString(manifest) || bringsOldMySQL(root, c.Path)
 	}
 	for _, db := range sr.Databases {
 		rep.Databases = append(rep.Databases, db.Engine)
@@ -100,6 +100,17 @@ func fromStack(root string, sr analysis.StackReport) Report {
 
 // oldMySQL matches the package mysql in the dependencies of a package.json.
 var oldMySQL = regexp.MustCompile(`"mysql"\s*:\s*"`)
+
+// lockedMySQL matches the same package installed for another one, as the store of the sessions of wde-online-shop does,
+// in the lock files of npm and of Yarn.
+var lockedMySQL = regexp.MustCompile(`"(?:[^"\n]*node_modules/)?mysql":\s*\{|(?m)^"?mysql@[^\n]*:$`)
+
+func bringsOldMySQL(root, component string) bool {
+	dir := filepath.Join(root, filepath.FromSlash(component))
+	return slices.ContainsFunc([]string{npmLock, "yarn.lock"}, func(name string) bool {
+		return lockedMySQL.MatchString(readFile(dir, name))
+	})
+}
 
 // component translates one component: the build tool of a frontend (vite, create-react-app) is its framework
 // for the cascade, and an unknown or static framework is "".

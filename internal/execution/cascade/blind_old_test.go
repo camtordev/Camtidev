@@ -51,3 +51,47 @@ func TestEJE02_BundlerOfAnOldRuby(t *testing.T) {
 	assert.Empty(t, bundlerOf(version{2, 7}, "", rails5))
 	assert.Equal(t, "1.15.4", bundlerOf(version{2, 5}, "", rails4+"\nBUNDLED WITH\n   1.15.4\n"))
 }
+
+// HU-EJE-02: the old client of MySQL counts also when only another package brings it (wde-online-shop).
+func TestEJE02_OldClientOfAnotherPackage(t *testing.T) {
+	for lock, want := range map[string]bool{
+		`"dependencies": {"mysql": {"version": "2.18.1"}}`:                      true,
+		`"packages": {"node_modules/mysql": {"version": "2.18.1"}}`:             true,
+		`"packages": {"node_modules/knex": {"peerDependencies":{"mysql":"*"}}}`: false,
+		`"packages": {"node_modules/mysql2": {"version": "2.3.3"}}`:             false,
+	} {
+		dir := write(t, t.TempDir(), map[string]string{"api/package-lock.json": lock})
+		assert.Equal(t, want, bringsOldMySQL(dir, "api"), lock)
+	}
+	assert.True(t, bringsOldMySQL(write(t, t.TempDir(), map[string]string{"yarn.lock": "mysql@^2.18.1:\n"}), "."))
+}
+
+// HU-EJE-02: an application that sets the mode that MySQL 8 took out gets the version before, once (crud_application).
+func TestEJE02_MySQLOfItsTime(t *testing.T) {
+	db, _ := sandbox.DatabaseService("mysql")
+	rc := recipe.Recipe{Services: []recipe.Service{{Name: "mail"}, sandbox.WithOldClients(db)}}
+	const log = "1231 Variable 'sql_mode' can't be set to the value of 'NO_AUTO_CREATE_USER'"
+
+	assert.False(t, Cascade{}.useOldMySQL(context.Background(), &rc, "another failure"))
+	assert.True(t, Cascade{}.useOldMySQL(context.Background(), &rc, log))
+	assert.Contains(t, rc.Services[1].Image, "mysql:5.7@sha256:")
+	assert.Equal(t, db.Command, rc.Services[1].Command, "it does not know the options of the passwords")
+	assert.False(t, Cascade{}.useOldMySQL(context.Background(), &rc, log))
+}
+
+// HU-EJE-02: a package that the manifest forgot is chosen together with the ones that it fixes, and Bundler cuts its
+// message in lines (tech-blog, todo-rails-angular).
+func TestEJE02_AddsWithTheOthers(t *testing.T) {
+	const install = "env CFLAGS=-fpermissive /app/.venv/bin/uv pip install --python p --exclude-newer 2022-07-26"
+	c := recipe.Component{BuildEnv: map[string]string{railpackInstallCmd: "x && " + install + " -r requirements.txt"}}
+	assert.True(t, installToo(&c, "", "django-extensions"))
+	assert.True(t, installToo(&c, "", "requests"))
+	assert.False(t, installToo(&c, "", "requests"))
+	assert.Equal(t, "x && "+install+" -r requirements.txt && "+install+" django-extensions -r requirements.txt && "+
+		install+" requests -r requirements.txt", c.BuildEnv[railpackInstallCmd])
+
+	m := lostGem.FindStringSubmatch("#27 24.27 Make sure that `gem install json -v '1.8.1' --source 'https://x/'`\n" +
+		"#27 24.27 succeeds before bundling.")
+	assert.NotNil(t, m)
+	assert.Contains(t, m, "json")
+}

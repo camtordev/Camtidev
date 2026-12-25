@@ -15,7 +15,7 @@ var (
 	lostGem = regexp.MustCompile(
 		`Could not find ([a-z0-9][\w-]*)-\d[\w.]* in any of the sources|` +
 			`Your bundle is locked to ([a-z0-9][\w-]*) \([\d.]+\)[^\n]*, but that version|` +
-			"`gem install ([a-z0-9][\\w-]*) -v '[^']+'[^`]*` succeeds before bundling")
+			"`gem install ([a-z0-9][\\w-]*) -v '[^']+'")
 	// lostLogger is what the versions of Rails before 7.1 say with a newer concurrent-ruby, which does not load it.
 	lostLogger = regexp.MustCompile(`uninitialized constant ActiveSupport::LoggerThreadSafeLevel::Logger`)
 	// oldCode matches the errors of C that the compiler only warned about before.

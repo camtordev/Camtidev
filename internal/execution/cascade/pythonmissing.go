@@ -15,9 +15,9 @@ var (
 	// missingModule matches a module that is not installed, by its whole name: a missing part of a package means
 	// another version, not another package. WTForms has its own message.
 	missingModule = regexp.MustCompile(`No module named '?(\w+)'?\s|Install '(\w+)' for email validation support`)
-	// limitedTo matches the date of the packages in an installation of pipInstall.
+	// limitedTo matches the first installation of pipInstall, with the date of the packages and then what it installs.
 	limitedTo = regexp.MustCompile(`&& (env \S+ \S+/uv pip install \S+ \S+ --exclude-newer \S+` +
-		`(?: --exclude-newer-package \S+)*) `)
+		`(?: --exclude-newer-package \S+)*) ([^&]*[^& ])`)
 )
 
 // addMissing installs the package of a module that a Python component does not find when it starts, once for each: the
@@ -53,11 +53,11 @@ func installToo(c *recipe.Component, dir, name string) bool {
 		}
 		command = newVenv + " && " + venvBin + "/pip install -r " + requirementsFile
 	}
-	install := venvBin + "/pip install"
+	add := " && " + venvBin + "/pip install " + name
 	if m := limitedTo.FindStringSubmatch(command); m != nil {
-		install = m[1]
+		// Again with the others: alone, it changes the version of Django for the one that its last version asks for.
+		add = " && " + m[1] + " " + name + " " + m[2]
 	}
-	add := " && " + install + " " + name
 	if !strings.Contains(command, venvBin) || strings.Contains(command+" ", add+" ") {
 		return false
 	}
