@@ -44,9 +44,29 @@ func attributeRules(e Element) []ruleProbe {
 			out = append(out, ruleProbe{kind: kind, param: v})
 		}
 	}
+	if closedSet(e.Values) {
+		out = append(out, ruleProbe{kind: model.RuleEnum, param: strings.Join(e.Values, ",")})
+	}
+	if e.Accept != "" {
+		out = append(out, ruleProbe{kind: model.RuleCustom, param: "accept:" + strings.ReplaceAll(e.Accept, " ", "")})
+	}
 	slices.SortFunc(out, func(a, b ruleProbe) int { return strings.Compare(string(a.kind), string(b.kind)) })
 	return out
 }
+
+// optionCode matches a value that the code of the system chose, as "low" or "ROLE_ADMIN". A number or a text with
+// spaces may be the key or the name of a record, and the list of the records changes.
+var optionCode = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9]*(?:[._-][A-Za-z0-9]+)*$`)
+
+// closedSet reports whether the options of a control are a closed set of codes.
+func closedSet(values []string) bool {
+	return len(values) > 1 && !slices.ContainsFunc(values, func(v string) bool {
+		return !optionCode.MatchString(v) || recordCode.MatchString(v)
+	})
+}
+
+// recordCode matches the keys that a database makes: long hexadecimal ones.
+var recordCode = regexp.MustCompile(`^[0-9a-fA-F-]{16,}$`)
 
 // rulesIn returns the rules an error message names, with their limits: "between 1 and 60 characters" is a minimum and
 // a maximum length. A message that names none gives nothing.

@@ -56,6 +56,7 @@ func newCatalog(facts []Fact) *catalog {
 		}
 		c.add(f)
 	}
+	c.confirm()
 	for _, f := range facts {
 		method, uri, ok := strings.Cut(strings.TrimPrefix(f.Subject, RoutePrefix), " ")
 		if !ok || !strings.HasPrefix(f.Subject, RoutePrefix) {
@@ -93,6 +94,26 @@ func (c *catalog) add(f Fact) {
 		form.names = append(form.names, name)
 	}
 	form.facts[name] = append(form.facts[name], f)
+}
+
+// confirmation ends the name of the field that repeats another one in Laravel.
+const confirmation = "_confirmation"
+
+// confirm gives to the field that repeats another one the rule that Laravel declares on the first: the user reads it
+// where the second value is written.
+func (c *catalog) confirm() {
+	for _, scope := range sortedScopes(c.forms) {
+		form := c.forms[scope]
+		for _, name := range slices.Clone(form.names) {
+			for _, f := range form.facts[name] {
+				if f.Predicate != rulePrefix+string(model.RuleCustom) || f.Value != "equalTo:"+name+confirmation {
+					continue
+				}
+				f.Subject, f.Value = f.Subject+confirmation, "equalTo:"+name
+				c.add(f)
+			}
+		}
+	}
 }
 
 // link joins the scopes that are forms to a route.

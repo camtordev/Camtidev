@@ -103,3 +103,16 @@ func TestEXP03_3_RangesInAnyLanguage(t *testing.T) {
 		assert.Equal(t, want, provenRules(text, tested, true), text)
 	}
 }
+
+// CA-EXP-03.1: a closed set of codes and the kinds of file that an input takes are rules; the keys and the names of
+// records are not, since they change (SafeZone).
+func TestEXP03_RulesOfTheOptions(t *testing.T) {
+	assert.Equal(t, []ruleProbe{{kind: model.RuleEnum, param: "low,ROLE_ADMIN"}},
+		attributeRules(Element{Values: []string{"low", "ROLE_ADMIN"}}))
+	assert.Equal(t, []ruleProbe{{kind: model.RuleCustom, param: "accept:.svg,image/png"}},
+		attributeRules(Element{Type: "file", Accept: ".svg, image/png"}))
+	for _, records := range [][]string{{"1", "2"}, {"Ana Paz", "Luis"}, {"only"}, {"a,b", "c"},
+		{"deadbeefdeadbeefdeadbeef", "feedbeefdeadbeefdeadbeef"}} {
+		assert.Empty(t, attributeRules(Element{Values: records}), records)
+	}
+}

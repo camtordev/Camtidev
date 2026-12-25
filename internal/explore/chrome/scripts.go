@@ -113,6 +113,8 @@ const describeScript = `function () {
     // A long list is data of the system (every customer), not something to say about the field.
     options: choices.length <= 30 ? choices.filter((o) => o.value && !o.disabled)
       .map((o) => choiceText(o).trim().replace(/\s+/g, ' ').slice(0, 80)).filter(Boolean) : [],
+    values: choices.length <= 30 ? choices.filter((o) => o.value && !o.disabled).map((o) => o.value) : [],
+    accept: control ? (el.getAttribute('accept') || '') : '',
   };
 }`
 

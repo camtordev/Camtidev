@@ -2,6 +2,8 @@ package analysis
 
 import (
 	"context"
+	"path"
+	"regexp"
 	"strings"
 
 	"github.com/camtordev/bunji/internal/analysis/ginguard"
@@ -30,6 +32,11 @@ func codeFacts(ctx context.Context, dir string, stack StackReport, known []Fact)
 		case c.Framework == frameworkGin:
 			found, err = ginguard.Scan(ctx, dir, c.Path)
 		case c.Framework == frameworkSpring:
+			constants, cerr := springcode.Constants(ctx, dir, c.Path)
+			if cerr != nil {
+				return nil, cerr
+			}
+			withConstants(known, constants)
 			found, err = springcode.Scan(ctx, dir, c.Path, routesUnder(c.Path, known))
 		}
 		if err != nil {
@@ -58,4 +65,27 @@ func routesUnder(component string, facts []Fact) []springcode.Route {
 		out = append(out, springcode.Route{Method: method, URI: uri, File: file, Line: line})
 	}
 	return out
+}
+
+// constantName matches the name of a constant where a rule has its limit: "FredbetConstants.USERNAME_MAX_LENGTH".
+var constantName = regexp.MustCompile(`^(?:\w+\.)*([A-Z]\w*\.)?[A-Z][A-Z0-9_]+$`)
+
+// withConstants writes in the rules of facts the value of the constants that they name.
+func withConstants(facts []Fact, constants map[string]string) {
+	for i, f := range facts {
+		if !strings.HasPrefix(f.Predicate, rulePrefix) || !constantName.MatchString(f.Value) {
+			continue
+		}
+		parts := strings.Split(f.Value, ".")
+		name := parts[len(parts)-1]
+		class := ""
+		if len(parts) > 1 {
+			class = parts[len(parts)-2]
+		} else if file, _, ok := codeRef(f.Evidence); ok {
+			class = strings.TrimSuffix(path.Base(file), path.Ext(file))
+		}
+		if value, ok := constants[class+"."+name]; ok {
+			facts[i].Value = value
+		}
+	}
 }

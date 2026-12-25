@@ -35,3 +35,15 @@ func TestFieldClaims_DataModelOfTheAddress(t *testing.T) {
 	claims = analysis.FieldClaims(facts, &m, []model.Claim{sent("/search", "msg", "POST /blog-entries")})
 	assert.Equal(t, []string{"/search#msg rule:maxLength=9"}, joined(m, claims))
 }
+
+// CA-ANA-03.1: the rule "confirmed" of Laravel, on the password, is also one of the field that repeats it.
+func TestFieldClaims_RepeatedField(t *testing.T) {
+	var m model.Model
+	page(&m, "/register", "password", "password_confirmation")
+	facts := []analysis.Fact{fact("route:POST /register", "route", "R@store"),
+		fact("field:R@store.password", "rule:custom", "equalTo:password_confirmation")}
+
+	assert.ElementsMatch(t, []string{"/register#password rule:custom=equalTo:password_confirmation",
+		"/register#password_confirmation rule:custom=equalTo:password"},
+		joined(m, analysis.FieldClaims(facts, &m, nil)))
+}

@@ -89,6 +89,10 @@ type Element struct {
 	// Options are the texts of the options of a select, or the labels of the radio buttons or checkboxes that share
 	// the name of this one, when they are few.
 	Options []string `json:"options,omitempty"`
+	// Values are what each of the options sends.
+	Values []string `json:"-"`
+	// Accept is the accept attribute of a file input.
+	Accept string `json:"-"`
 	// Hidden marks a control that the page does not render, such as the text area behind a rich text editor.
 	Hidden bool `json:"hidden,omitempty"`
 	// Box is the position in CSS pixels; nil for an element without layout.
