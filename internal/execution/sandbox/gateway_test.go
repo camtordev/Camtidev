@@ -75,3 +75,15 @@ func TestEJE08_RenderRecipeAddsGatewayService(t *testing.T) {
 	assert.Contains(t, gw.DependsOn, "frontend")
 	assert.Contains(t, gw.DependsOn, "backend")
 }
+
+// D-18, HU-EJE-08: the gateway itself refuses the tunnels to the sites outside, before any route to a component.
+func TestEJE08_GatewayRefusesTunnels(t *testing.T) {
+	rc := gatewayRecipe()
+
+	got, err := sandbox.Caddyfile(*rc.Gateway, rc.Components)
+
+	require.NoError(t, err)
+	text := string(got)
+	assert.Contains(t, text, "@tunnel method CONNECT\n\thandle @tunnel {\n\t\trespond 502\n\t}")
+	assert.Less(t, strings.Index(text, "@tunnel"), strings.Index(text, "reverse_proxy"))
+}

@@ -16,7 +16,8 @@ var ErrGateway = errors.New("sandbox: invalid gateway")
 
 // Caddyfile returns the configuration of the gateway: each route sends its prefix to the component, and
 // everything else goes to the default component. The browser sees one origin, so the frontend needs no CORS
-// (RP-03, HU-EJE-08).
+// (RP-03, HU-EJE-08). It is also the proxy of the browser of the exploration (D-18), which asks it for a tunnel to each
+// site outside. There is none, and the gateway says so: the application would spend its time in refusing them.
 func Caddyfile(g recipe.Gateway, components []recipe.Component) ([]byte, error) {
 	upstream := func(name string) (string, error) {
 		for _, c := range components {
@@ -28,6 +29,7 @@ func Caddyfile(g recipe.Gateway, components []recipe.Component) ([]byte, error) 
 	}
 	var b strings.Builder
 	fmt.Fprintf(&b, "{\n\tadmin off\n\tauto_https off\n}\n\n:%d {\n", g.Port)
+	b.WriteString("\t@tunnel method CONNECT\n\thandle @tunnel {\n\t\trespond 502\n\t}\n")
 	for i, r := range g.Routes {
 		to, err := upstream(r.Component)
 		if err != nil {
