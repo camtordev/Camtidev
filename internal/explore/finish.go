@@ -18,10 +18,14 @@ func (r *recorder) access(role, route string, a Access, ev model.Evidence) {
 	scr.accessEvidence[role] = ev
 }
 
-// finishTransitions turns each followed link into a transition when the role reached its target.
-func (r *recorder) finishTransitions() {
+// finishTransitions turns each followed link into a transition when the role reached its target. login is the route of
+// the login.
+func (r *recorder) finishTransitions(login string) {
 	for _, e := range r.edges {
 		to, ok := r.firstState[[2]string{e.role, e.route}]
+		if !ok {
+			e.role, to, ok = r.visitorStep(e, login)
+		}
 		if !ok {
 			continue
 		}
@@ -30,6 +34,24 @@ func (r *recorder) finishTransitions() {
 		t.ID = model.TransitionID(t.From, t.Action, t.To, t.Role)
 		r.transitions[t.ID] = t
 	}
+}
+
+// visitorStep returns the role and the target of a link between the login and the pages for who has no session. Whoever
+// reads the login has none yet, although a role of the system opened it: the way to sign up, or to recover the
+// password, is of the visitor, and so is the way back.
+func (r *recorder) visitorStep(e edge, login string) (role, to string, ok bool) {
+	scr := r.screens[login]
+	if scr == nil {
+		return e.role, "", false
+	}
+	if slices.Contains(scr.states, e.from) {
+		to, ok = r.firstState[[2]string{AnonymousRole, e.route}]
+		return AnonymousRole, to, ok
+	}
+	if e.role == AnonymousRole && e.route == login {
+		return AnonymousRole, scr.states[0], len(scr.states) > 0
+	}
+	return e.role, "", false
 }
 
 // finishScreens adds the claims of every screen: roles with access, technical status, route

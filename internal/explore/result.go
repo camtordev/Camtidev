@@ -9,7 +9,11 @@ func (r *run) result() *Result {
 	r.report.Routes = r.routeReports()
 	r.report.Coverage = r.coverage()
 	r.report.States = len(r.rec.states)
-	r.rec.finishTransitions()
+	login := ""
+	if r.loginPath != "" {
+		login = r.data.pattern(r.loginPath)
+	}
+	r.rec.finishTransitions(login)
 	r.rec.finishScreens(r.report.Routes)
 	names := make([]string, len(r.roles))
 	for i, role := range r.roles {

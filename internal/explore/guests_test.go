@@ -68,6 +68,37 @@ func TestEXP01_2_PagesForGuestsAreSeenWithoutSession(t *testing.T) {
 	assert.Equal(t, explore.AnonymousRole, res.Model.Entities.Roles[1].Name)
 }
 
+// HU-EXP-02: the login links to the sign-up, which no user of the system can open once inside. The way there is of the
+// visitor, and so is the way back to the login.
+func TestEXP02_WayFromTheLoginToTheSignUp(t *testing.T) {
+	site := exploretest.DemoSite()
+	login := site.Pages["/login"]
+	login.Page.Elements = append(login.Page.Elements, exploretest.Link("Regístrate", site.Base+"/registro"))
+	site.Pages["/login"] = login
+	site.Pages["/registro"] = exploretest.SitePage{Public: true, Page: explore.Page{Title: "Registro",
+		Fingerprint: "fp:registro", Elements: []explore.Element{
+			exploretest.Link("Ya tengo cuenta", site.Base+"/login")}}}
+
+	res, err := explore.New(explore.Deps{Browser: guestSite{site}}).Explore(context.Background(), adminInput())
+
+	require.NoError(t, err)
+	m := res.Model.Entities
+	screen := map[string]string{}
+	for _, s := range m.States {
+		screen[s.ID] = s.Screen
+	}
+	visitor := model.RoleID(explore.AnonymousRole)
+	in, up := model.ScreenID("/login", "GET"), model.ScreenID("/registro", "GET")
+	var ways [][2]string
+	for _, tr := range m.Transitions {
+		if from, to := screen[tr.From], screen[tr.To]; from != to && (to == up || to == in) {
+			assert.Equal(t, visitor, tr.Role)
+			ways = append(ways, [2]string{from, to})
+		}
+	}
+	assert.ElementsMatch(t, [][2]string{{in, up}, {up, in}}, ways)
+}
+
 // CA-EXP-03.1: a sign-up open to everybody is probed by a visitor, not by the role, whose session it could replace.
 func TestEXP03_1_SignUpIsProbedWithoutSession(t *testing.T) {
 	site := exploretest.DemoSite()
