@@ -18,6 +18,8 @@ dueño en `bloqueos.md`.
 
 | ID | Visto en | Qué pasa | Clase de problema | Solución prevista |
 | --- | --- | --- | --- | --- |
+| E-82 | `tech-blog` | al instalar aparte un paquete que falta (`django-extensions`), `pip` sube el Django que el proyecto fija | una instalación añadida no afecta a las demás | instalar lo que falta junto con las dependencias del proyecto, respetando sus versiones |
+| E-83 | todos los que piden reparación | el modelo recibe las últimas 80 líneas del error, y en Rails la causa está al principio | la causa de un error está al final | enviar la primera excepción y sus causas, además del final, y lo ya intentado |
 | E-76 | `DigiTechHealth` | no arranca: `cannot import name 'url_decode' from 'werkzeug.urls'` | una librería fijada (`Flask-Login` 0.6.2) no admite la versión nueva de otra que nadie fijó | elegir las versiones no fijadas según las que admite la librería fijada |
 | E-77 | `AmmaPickles-Ecommerce` | el administrador entra, pero las páginas de `/admin` le son negadas; dos ni se encuentran | por analizar (posible: el nombre del rol, `ROLE_ADMIN`, en su tabla) | por analizar |
 | E-78 | `Unify_Store` | `/admin` negada al administrador | por analizar | por analizar |

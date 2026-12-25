@@ -80,3 +80,54 @@ Cuesta horas, no días.
   los repositorios de Python de su prueba (Graph2Env). Con el dev respondiendo sí se puede acercar.
 - Algunas aplicaciones dependen de servicios que no se pueden simular bien (videollamadas, pagos poco comunes).
 - Sin un cliente real, el supuesto S1 (que esta ayuda vale la pena) sigue sin validarse.
+
+# Resultado del experimento (2026-12-25)
+
+14 proyectos detenidos en las rondas 4 a 7, con la versión de Bunji que falló en cada ronda, desde cero, hasta 5 reparaciones.
+Las contestó un modelo aparte, que solo vio lo que Bunji envía.
+
+| Medida | Resultado |
+| --- | --- |
+| Arrancan | 13 de 14, con 1 a 5 reparaciones |
+| No arranca | `DigiTechHealth`: la red de la sesión no deja verificar la firma de Python 3.11.9 |
+| De los 13, completan el recorrido | 10 |
+| De los 13, entra algún usuario de prueba | 4 |
+| De los 13, resultado bueno | 2 (`mood_opus`, `myStay`), y `flask-blog` con pocas reglas |
+
+| Proyecto | Visitadas | Campos | Reglas | Qué lo frena después de arrancar |
+| --- | --- | --- | --- | --- |
+| mood_opus | 83 % | 90 % | 82 % | — |
+| myStay | 89 % | 95 % | 84 % | — |
+| flask-blog | 100 % | 100 % | 17 % | reglas |
+| todo-rails-angular | 67 % | 82 % | 29 % | migraciones que abortan; sin datos |
+| webauthn-with-devise | 62 % | 93 % | 75 % | nadie entra |
+| tech-blog | 62 % | 0 % | — | nadie entra |
+| wde-online-shop | 71 % | 0 % | — | nadie entra |
+| AmmaPickles-Ecommerce | 24 % | 59 % | 50 % | nadie entra |
+| PhoneCareHub | 19 % | 28 % | 25 % | nadie entra |
+| incubator | 2 % | 97 % | 85 % | sin Redis; nadie entra |
+| FitPlan, crud_application | — | — | — | falla la carga de datos |
+| mini-digi | — | — | — | la exploración pierde el navegador (corregido después) |
+
+**Lectura.** Encender la reparación resuelve la construcción. El freno pasa a ser dejar la aplicación **lista para usarse**: con
+datos y con sus usuarios dentro. Es la misma clase de problema, resuelta hasta hoy también con reglas fijas, y también tiene
+una comprobación objetiva: o el usuario entra, o no.
+
+**Límites del experimento.** Un solo modelo contestó todo y recordó algún dato entre proyectos; varias reparaciones fueron a
+tientas; las versiones antiguas no llevan los arreglos posteriores de usuarios, sesiones y exploración.
+
+## Qué le faltó al modelo
+
+El principio del error (Bunji envía el final), lo ya intentado, las variables que lee el código, la configuración de la base de
+datos y los valores que Bunji pone por su cuenta. Además, un error de Bunji: añadir un paquete de Python que falta puede
+subir otros que el proyecto fija.
+
+## Plan propuesto
+
+1. **Mejor contexto para reparar.** Lo de la lista anterior, y no llamar al modelo cuando el fallo es de la red.
+2. **Agente «lista para usarse».** Un solo agente, desde construir hasta que cada rol entra y las listas tienen datos. Lee el
+   proyecto, propone, Bunji ejecuta dentro del sandbox y comprueba. Requiere decisión del dueño: hoy el agente solo cambia la
+   receta, y aquí propondría también órdenes que se ejecutan en el contenedor, sin Internet.
+3. **Tres preguntas al dev** cuando el agente no llega, guardadas en la receta.
+4. **Octava ronda a ciegas** con todo encendido, 10 proyectos nuevos. Meta: 8 de 10 con todos los roles dentro.
+5. **Beta** con un LLM real y proyectos del dueño.
