@@ -25,7 +25,9 @@ func FieldClaims(facts []Fact, entities *model.Model, seen []model.Claim) []mode
 			c.types[s.Subject] = s.Value
 		case s.Predicate == PredicateSends:
 			method, route, _ := strings.Cut(s.Value, " ")
-			c.sends[s.Subject] = method + " " + RoutePattern(route)
+			if to := method + " " + RoutePattern(route); !slices.Contains(c.sends[s.Subject], to) {
+				c.sends[s.Subject] = append(c.sends[s.Subject], to)
+			}
 		case s.Predicate == PredicateComponent:
 			if !slices.Contains(c.components[s.Subject], s.Value) {
 				c.components[s.Subject] = append(c.components[s.Subject], s.Value)
@@ -79,7 +81,7 @@ func (c *catalog) claimsOf(route string, fields []model.Field) []model.Claim {
 				c.entityOf(object)...)
 		}
 		for _, form := range forms {
-			facts := form.facts[name]
+			facts := c.shared(f.ID, name, form)
 			if form.entity && onlyReads.MatchString(route) {
 				facts = slices.DeleteFunc(slices.Clone(facts), ofSaving)
 			}
@@ -102,13 +104,40 @@ func ofSaving(f Fact) bool {
 		model.RuleMax}, kind)
 }
 
-// sentTo returns the forms of the route that gets a field.
+// sentTo returns the forms of the routes that get a field. When a page has it in two forms, to sign in and to sign up,
+// and the code has no form for one of them, the other says nothing sure about the field.
 func (c *catalog) sentTo(field string) []*declaredForm {
 	var out []*declaredForm
-	for _, scope := range c.byRoute[c.sends[field]] {
-		out = append(out, c.forms[scope])
+	for _, route := range c.sends[field] {
+		if len(c.byRoute[route]) == 0 {
+			return nil
+		}
+		for _, scope := range c.byRoute[route] {
+			if !slices.Contains(out, c.forms[scope]) {
+				out = append(out, c.forms[scope])
+			}
+		}
 	}
 	return out
+}
+
+// shared returns the facts of a form about a field that also hold in the other forms of the page with it.
+func (c *catalog) shared(field, name string, form *declaredForm) []Fact {
+	if len(c.components[field]) > 0 || len(c.sentTo(field)) == 0 {
+		return form.facts[name]
+	}
+	return slices.DeleteFunc(slices.Clone(form.facts[name]), func(f Fact) bool {
+		return slices.ContainsFunc(c.sends[field], func(route string) bool { return !c.says(route, name, f) })
+	})
+}
+
+// says reports whether a form that gets a route says a fact about a field.
+func (c *catalog) says(route, name string, f Fact) bool {
+	return slices.ContainsFunc(c.byRoute[route], func(scope string) bool {
+		return slices.ContainsFunc(c.forms[scope].facts[name], func(o Fact) bool {
+			return o.Predicate == f.Predicate && o.Value == f.Value
+		})
+	})
 }
 
 // formsOf returns the forms with the rules of a field, from the surest sign to the least: its component, the route
@@ -123,7 +152,10 @@ func (c *catalog) formsOf(field, route string, linked []*declaredForm) []*declar
 	if len(linked) > 0 {
 		return linked
 	}
-	return c.storedBy(c.sends[field])
+	if len(c.sends[field]) != 1 {
+		return nil
+	}
+	return c.storedBy(c.sends[field][0])
 }
 
 // heldBy returns the form of the component that has a field or, when the code of the component has none, the ones that

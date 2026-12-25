@@ -1,6 +1,7 @@
 package analysis_test
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -247,4 +248,25 @@ func TestFieldClaims_ComponentsOfThePage(t *testing.T) {
 	got := joined(m, analysis.FieldClaims(facts, &m, seen))
 
 	assert.Equal(t, []string{"/products#name rule:maxLength=150", "/products#sku rule:maxLength=50"}, got)
+}
+
+// CA-ANA-03.1: a field that a page has in two forms, to sign in and to sign up, only gets what holds in both; without a
+// form of the code for one of them, it gets the ones of the page (incubator).
+func TestFieldClaims_FieldOfTwoForms(t *testing.T) {
+	facts := []analysis.Fact{fact("route:POST /register", "route.form", "SignUp"),
+		fact("field:SignUp.username", "rule:unique", ""), fact("field:SignUp.username", "rule:required", ""),
+		fact("route:GET /enter", "route.form", "Enter"), fact("field:Enter.username", "rule:maxLength", "30")}
+	claims := func(facts []analysis.Fact) []string {
+		var m model.Model
+		page(&m, "/enter", "username")
+		sent := func(to string) model.Claim {
+			return model.Claim{Subject: m.Fields[0].ID, Predicate: analysis.PredicateSends, Value: to}
+		}
+		return joined(m, analysis.FieldClaims(facts, &m, []model.Claim{sent("POST /enter"), sent("POST /register")}))
+	}
+
+	assert.Equal(t, []string{"/enter#username rule:maxLength=30"}, claims(facts))
+	both := claims(append(facts, fact("route:POST /enter", "route.form", "SignIn"),
+		fact("field:SignIn.username", "rule:required", "")))
+	assert.Equal(t, []string{"/enter#username rule:required="}, slices.Compact(both), "one claim for each form")
 }

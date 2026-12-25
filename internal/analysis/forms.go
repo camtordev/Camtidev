@@ -41,8 +41,9 @@ type catalog struct {
 	forms map[string]*declaredForm
 	// byRoute are the scopes linked to "<METHOD> <pattern>".
 	byRoute map[string][]string
-	// sends is the route that gets each field when its form is sent.
-	sends map[string]string
+	// sends are the routes that get each field when its form is sent: more than one when several forms of a page have
+	// it.
+	sends map[string][]string
 	// components are the names of the components that have each field.
 	components map[string][]string
 	// types are the types of the inputs that the exploration saw, by field.
@@ -52,7 +53,7 @@ type catalog struct {
 // newCatalog reads the forms of facts. A scope never has a dot: the name of the field starts after the first one.
 func newCatalog(facts []Fact) *catalog {
 	c := &catalog{forms: map[string]*declaredForm{}, byRoute: map[string][]string{}, types: map[string]string{},
-		sends: map[string]string{}, components: map[string][]string{}}
+		sends: map[string][]string{}, components: map[string][]string{}}
 	actions := map[string][]string{} // controller action -> scopes
 	for _, f := range facts {
 		if action, ok := strings.CutPrefix(f.Subject, ActionPrefix); ok && f.Predicate == PredicateForm {
