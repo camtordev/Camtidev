@@ -79,6 +79,8 @@ Cada fila sale de un fallo real; lo que se conserva es el principio, que se apli
 | Las palabras cercanas a un campo son sus valores | el código declara el tipo (`PurchaseStatus::class`), y otro valor rompe la página | la declaración vale más que el indicio | `inventory-management-system`: cinco páginas con error 500 (corregido, sin medir aún) |
 | El formulario de una página se reconoce por el parecido de sus campos | la página dice qué componente contiene cada campo | leer la identidad antes que deducirla | «nombre» llevaba el máximo de otro formulario, 100 en vez de 150 (corregido, sin medir aún) |
 | Las reglas de Express se comprueban a mano | muchos proyectos las declaran con `express-validator` | leer las bibliotecas de uso común, no solo el código propio | sus reglas se leen bien en tres proyectos (sin medir aún en una corrida) |
+| Un sistema que arranca con su propio compose ya está listo para explorar | arranca vacío: sin datos ni restauración, sus páginas no enseñan nada | la base de datos es la que está en marcha, sea de quien sea | `inventory-management-system`: sin errores, pero sin registros (corregido, sin medir aún) |
+| Una página sin errores está bien | una lista vacía tampoco falla | comprobar por qué mejora una cifra antes de atribuirla a un arreglo | los cinco errores 500 «desaparecieron» porque no había datos |
 
 ## Pendiente
 
