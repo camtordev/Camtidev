@@ -498,10 +498,43 @@ las versiones de Bunji cambiaron entre ellas. No es una medición a ciegas: son 
 | --- | --- | --- | --- |
 | pingcrm | no arrancó | su `Procfile` usa un servidor que solo pone Heroku; antes se le daba la respuesta a mano | termina, 100 % de páginas |
 | placement-cell | se detuvo | la restauración de MongoDB falló una vez | termina, 100 % de páginas y campos |
-| urlhub | se detuvo | el navegador murió; además, cada dato de la raíz era una pantalla | repitiéndose |
-| hotel-django | 97 → 78 % de páginas | un formulario por fila agotó el tiempo | repitiéndose |
+| urlhub | se detuvo | el navegador murió; además, cada dato de la raíz era una pantalla | termina en 18 min, 88 % de páginas y 84 % de reglas |
+| hotel-django | 97 → 78 % de páginas | un formulario por fila agotó el tiempo | termina en 13 min, 92 % de páginas y 98 % de reglas |
 | super-blog | 86 → 59 % de reglas | no es una bajada: ahora se ven campos que antes no contaban | — |
 
 **De qué está hecho lo que falta para guiar.** De 641 páginas de los 35 proyectos con interfaz y corrida completa, 456 (71 %) tienen un camino publicado.
 De las 185 restantes, 96 no se visitaron, 54 se abrieron sin que ningún enlace llevara a ellas (muchas son el final de un trámite, como
 «contraseña cambiada»), 27 están ocultas por un error y 8 dependen de otra sin camino.
+
+# Decimotercera corrida: quinta medición a ciegas (2026-12-25)
+
+Diez proyectos que Bunji no había visto, elegidos e inventariados por un agente aparte, con la versión congelada `6f7edf7` y sin
+ninguna ayuda. **Terminan 6 de 10 y 4 dan un resultado útil. No se alcanza la meta (9 de 10) ni se mejora la ronda anterior (5 de
+10).** Los grupos son pequeños y distintos, así que cuatro frente a cinco tampoco demuestra un empeoramiento.
+
+| Proyecto | Tecnología | A ciegas | Páginas visitadas | Campos | Reglas | Con camino |
+| --- | --- | --- | --- | --- | --- | --- |
+| The-Story-Vault | Django | útil; solo entra el administrador | 94 % | 100 % | 75 % | 11/16 |
+| voting-app-node | Express, MongoDB | útil | 86 % | 100 % | 29 % | 12/14 |
+| crud-springboot-thymeleaf | Spring Boot | útil | 92 % | 74 % | 67 % | 8/13 |
+| Family-Vault | Express, MySQL | útil; el login del proyecto no funciona: su página no tiene campo de contraseña | 80 % | 100 % | 17 % | 2/5 |
+| simple-e-commerce | PHP, MySQL | termina, pobre: no encuentra el login | 29 % | 100 % | 50 % | 2/7 |
+| build-an-ecommerce (Laravel 4.0) | Laravel, 2013 | no termina: pide la extensión Mcrypt | — | — | — | — |
+| myStay | Laravel 8 | no se construye | — | — | — | — |
+| incubator | Django 6 | no arranca | — | — | — | — |
+| webauthn-with-devise | Rails 6.1 | no se construye | — | — | — | — |
+| Martoquinz_Bank_web | Flask | se detiene al armar el modelo | — | — | — | — |
+
+## Causas y arreglos generales
+
+| Causa | Principio | Arreglo |
+| --- | --- | --- |
+| Un archivo de más de 32 KB se enviaba recortado al modelo, y su evidencia se comprobaba entera: la corrida se detenía | lo que se afirma y lo que se comprueba deben ser lo mismo | se lee entero, por partes (HU-ANA-05) |
+| Un paquete de Node hacía una pregunta al instalarse | en una construcción nadie contesta | se instala sin los guiones de los paquetes, en un sistema que solo usa Node para sus estilos |
+| `gunicorn` estaba en un grupo de paquetes opcional | declarado no es instalado | los grupos opcionales no cuentan |
+| Rails sin `config/database.yml`, que toma la dirección de `DATABASE_URL` | la construcción necesita el mismo entorno que el arranque | se le da una dirección que nadie usa |
+| El login estaba en un menú cerrado | un menú cerrado es parte de la página | se abren los menús de la portada para buscarlo |
+| Un proyecto de Django con su propio modelo de usuarios | manda cómo entra el proyecto, no su framework | el usuario se crea también en ese modelo |
+
+El fallo de los archivos largos habría detenido cualquier aplicación mediana. Los proyectos usados hasta ahora eran pequeños y no
+lo mostraban: conviene incluir proyectos más grandes en las próximas rondas.
