@@ -78,6 +78,9 @@ func RequiredVars(src, dir string) ([]Var, error) {
 	if _, ok := all[databaseURLName]; found.readsURL && !ok {
 		vars = append(vars, Var{Key: databaseURLName, Optional: true})
 	}
+	if usesNextAuth(root) {
+		vars = append(vars, nextAuthVar(found.joined))
+	}
 	if _, err := os.Stat(filepath.Join(root, "artisan")); err == nil {
 		// Every Laravel needs its key, and a project without .env.example names it nowhere: all its pages fail with 500
 		// (online-voting-system).
@@ -97,6 +100,8 @@ type required struct {
 	usesDecouple bool
 	// readsURL is set when the code reads the address of its database from DATABASE_URL.
 	readsURL bool
+	// joined is set when the code writes a path right after the address of the application (nextauth.go).
+	joined bool
 }
 
 // all returns the variables with their values.
@@ -113,7 +118,7 @@ func (r *required) all() map[string]string {
 // read adds the variables of one file, when it is code of the application or a Prisma schema.
 func (r *required) read(p string, d fs.DirEntry) error {
 	ext := filepath.Ext(p)
-	code := slices.Contains([]string{".py", ".rb", ".prisma", ".js", ".cjs", ".mjs", ".ts"}, ext)
+	code := slices.Contains([]string{".py", ".rb", ".prisma", ".js", ".cjs", ".mjs", ".ts", ".tsx"}, ext)
 	if !d.Type().IsRegular() || !code || strings.HasPrefix(d.Name(), "test") {
 		return nil
 	}
@@ -148,7 +153,7 @@ func (r *required) scan(ext, code string) {
 		case ".prisma":
 			addUnset(r.unset, prismaEnv.FindAllStringSubmatch(line, -1))
 			continue
-		case ".js", ".cjs", ".mjs", ".ts":
+		case ".js", ".cjs", ".mjs", ".ts", ".tsx":
 			r.scanScript(line)
 			continue
 		}
@@ -165,6 +170,7 @@ func (r *required) scan(ext, code string) {
 
 // scanScript adds the variables that a line of JavaScript needs, and notes the ones that only turn a service on.
 func (r *required) scanScript(line string) {
+	r.joined = r.joined || joinedURL.MatchString(line)
 	addUnset(r.unset, jsNeeded.FindAllStringSubmatch(line, -1))
 	for _, m := range jsSwitch.FindAllStringSubmatch(line, -1) {
 		if name := m[1] + m[2]; !providerVar.MatchString(name) {

@@ -85,6 +85,7 @@ func GenerateEnv(in EnvInput, random io.Reader) (Env, error) {
 	if in.Port > 0 {
 		vars["PORT"] = strconv.Itoa(in.Port)
 	}
+	nextAuthVars(vars, in.Port)
 	maps.Copy(vars, in.Config)
 	maps.Copy(vars, in.Component)
 	// The connection to the database is forced last: nothing in the project, in config.yml or in the recipe may

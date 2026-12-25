@@ -134,3 +134,23 @@ func TestEJE06_1_KeyOfLaravelWithoutAnExample(t *testing.T) {
 	assert.Contains(t, env.Vars["APP_KEY"], "base64:")
 	assert.Equal(t, "stderr", env.Vars["LOG_CHANNEL"])
 }
+
+// CA-EJE-06.1: an application with NextAuth knows its own address, as its code joins it, and takes the one of each
+// request for the browser (PhoneCareHub).
+func TestEJE06_1_AddressForNextAuth(t *testing.T) {
+	for page, want := range map[string]string{
+		"fetch(`${process.env.NEXTAUTH_URL}api/faqs`)\n":  "http://localhost:8080/",
+		"fetch(`${process.env.NEXTAUTH_URL}/api/faqs`)\n": "http://localhost:8080"} {
+		dir := sourceTree(t, map[string]string{"package.json": `{"dependencies": {"next-auth": "^4.24.0"}}`,
+			"src/app/page.tsx": page})
+		required, err := sandbox.RequiredVars(dir, ".")
+		require.NoError(t, err)
+
+		env, err := sandbox.GenerateEnv(sandbox.EnvInput{Required: required, Language: "typescript", Port: 8080},
+			rand.Reader)
+
+		require.NoError(t, err)
+		assert.Equal(t, want, env.Vars["NEXTAUTH_URL"])
+		assert.Equal(t, "true", env.Vars["AUTH_TRUST_HOST"])
+	}
+}
