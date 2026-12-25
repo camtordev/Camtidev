@@ -436,3 +436,37 @@ Con el binario de ese día arrancaban 6 de 20 y mostraban su página 4. Causas c
 **Bases de datos (HU-DAT-01, HU-ANA-01, 2026-12-24):** Rails usa la base del entorno `development` de `config/database.yml` y recibe `DATABASE_URL`. En Node, las
 aplicaciones que hacen `USE otra` o escriben `otra.tabla` van a la base del sandbox, y Mongoose 4 también. Comprobado con `mysql` 2.18, `mysql2` 3 y
 Mongoose 4.13 contra MySQL 8.4 y MongoDB 5.
+
+## Cuarta medición a ciegas (2026-12-25)
+
+Resultados y causas en `corrida-proyectos-reales.md` (undécima corrida); pruebas en `pruebas/HU-EJE-02.json` y `HU-EJE-06.json`. Son todas U: miran la
+receta y el plan, no una construcción con Docker.
+
+**Archivos nuevos**
+
+| Archivo | Para qué | Exporta |
+| --- | --- | --- |
+| `cascade/olddatabase.go` | servidor de base de datos de la época del proyecto | — |
+| `cascade/pythonoverrides.go` | primera versión compilada de un paquete de Python que ya no se puede construir | — |
+| `cascade/rubyold.go` | Ruby 2.3 para Rails anterior a 4.2.8 | — |
+| `sandbox/rubyimage.go` | plan de Railpack sobre la imagen oficial de Ruby | `RubyImage` |
+
+`sandbox.OlderDatabase` (`images.go`) cambia un servicio de base por su versión anterior, y dice si había cambio.
+
+**Decisiones**
+
+- **Base antigua:** MySQL 8.4 pasa a 5.7 y PostgreSQL 17 a 11, solo si el registro muestra uno de los errores conocidos y una sola vez. Con Ruby antiguo se
+  cambia desde el principio. Las imágenes van fijadas por digest.
+- **Ruby 2.3:** se elige al detectar un Ruby 2.3 o anterior, o un Rails anterior a 4.2. Rails 4.2 llega a él tras el fallo de los enteros, que
+  aparece como una recursión sin fin. Una recursión igual con otro Rails o con un Ruby posterior a 2.6 no cuenta.
+- **PHP 7.1:** para Laravel anterior a 5.5, si `composer.json` lo admite.
+- **Bundler:** la versión del archivo de bloqueo; si no la dice y Ruby es anterior a 2.6, 1.17.3 con Rails 4 o anterior y 2.3.27 con los demás.
+- **Estilos:** `--ignore-scripts` es lo último que se prueba, y solo si Node se usa nada más que para compilar los estilos.
+- **Secretos de Node (CA-EJE-06.1):** se genera el secreto de las sesiones que el código lee. Uno que solo activa un servicio (`if (process.env.X)`) queda
+  sin valor, porque uno inventado mandaría la aplicación a ese servicio.
+
+**Límites**
+
+- La tabla de versiones compiladas de Python es fija y corta (11 paquetes) y vale para el Python más antiguo de la construcción.
+- La versión anterior de la base solo existe para MySQL y PostgreSQL, y es una por motor.
+- Ruby antiguo tiene una sola imagen: 2.3.

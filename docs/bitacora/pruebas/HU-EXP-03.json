@@ -38,5 +38,29 @@
     "resultado": "pasa",
     "duracion_ms": 0,
     "evidencia": "TestEXP03_3_MessagesNameTheirRules y TestEXP03_3_MessageProvesOnlyWhatItSays. Duración no medida."
+  },
+  {
+    "id": "T-EXP-03.1",
+    "ca": "CA-EXP-03.1",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "internal/explore TestEXP03_RulesOfTheOptions: un conjunto cerrado de códigos y los tipos de archivo admitidos son reglas. 2026-12-25; menos de 10 ms."
+  },
+  {
+    "id": "T-EXP-03.1",
+    "ca": "CA-EXP-03.1",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "internal/explore TestEXP03_OptionsThatAreNoRule: las claves de registros y las opciones sin valor propio no son una regla. 2026-12-25; menos de 10 ms."
+  },
+  {
+    "id": "EXTRA-EXP-03 TestEXP03_ValuesOfTheOptions",
+    "ca": "HU-EXP-03",
+    "tipo": "I",
+    "resultado": "pasa",
+    "duracion_ms": 3130,
+    "evidencia": "internal/explore/chrome TestEXP03_ValuesOfTheOptions: en Chromium real, una lista y un grupo de radio dicen qué envía cada opción (-tags integration, Chromium local y sin Docker). 2026-12-25."
   }
 ]

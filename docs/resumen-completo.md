@@ -1,20 +1,17 @@
 # Bunji — resumen completo del proyecto
 
-Fecha de corte: 2026-12-17. Rama de trabajo: `claude/beautiful-wozniak-5stryr` (88 commits con este; incluye H0 a H9 en código).
-Este documento junta en un solo lugar qué es Bunji, cómo está organizado el repositorio, qué está hecho, qué falta y qué se
-planificó. No sustituye a la especificación (`docs/spec/`, fuente de verdad) ni al plan detallado
-(`docs/plan-de-implementacion.md`); los resume y los pone al día hasta el cierre de H9 en código.
+Fecha de corte: 2026-12-25. Rama de trabajo: `claude/beautiful-wozniak-5stryr`.
+Este documento junta en un solo lugar qué es Bunji, cómo está organizado el repositorio, qué está hecho y qué falta. No sustituye a la
+especificación (`docs/spec/`, fuente de verdad) ni a la bitácora (`docs/bitacora/`); las resume.
 
-> **Novedades del 2026-12-23.** `bunji generate` escribe el cerebro del sistema en `<workspace>/brain/brain.bto`
-> (`internal/brain`, ver `docs/bitacora/brain.md`). Se probó con cinco proyectos de código abierto y se arreglaron cinco
-> bugs del producto (login por formulario, login con recursos de CDN, login enlazado desde una portada pública, únicos
-> de PostgreSQL en los datos sintéticos y avisos de Compose); detalle en `docs/bitacora/corrida-proyectos-reales.md`.
-> BL-007 y BL-008, abiertos ese día, quedaron resueltos con D-17 y D-18.
+**Estado en pocas líneas**
 
-> **Novedades del 2026-12-24.** Con 19 proyectos conocidos, Bunji encuentra el 100 % de las páginas, el 97 % de los campos y el 93 % de las
-> reglas. Con cinco proyectos no vistos y sin tocar Bunji terminó 1; con los fallos corregidos terminan 4, y el quinto es de Python 2.
-> F-LAR y F-RS completan el recorrido en la sesión. Detalle en `docs/bitacora/corrida-proyectos-reales.md` (octava corrida).
-> BL-009 y BL-010 resueltos.
+- H0 a H9 están en código: 96 de 96 historias. H10, la validación con proyectos reales y un LLM real, espera la API key (BL-006).
+- Bunji ya recorre proyectos ajenos de Laravel, PHP, Flask, Django, Rails, Express, Spring y Go. El LLM de esas corridas es simulado.
+- En la cuarta medición a ciegas (2026-12-25) terminaron 5 de 10 proyectos que nunca había visto; en la tercera, 1 de 10. Los fallos se
+  corrigieron después, y todavía no hay otra medición a ciegas.
+- Cinco proyectos se generaron, empaquetaron y desplegaron, con dos visitantes a la vez.
+- Bloqueos abiertos: BL-003, BL-004 y BL-006.
 
 ---
 
@@ -35,10 +32,14 @@ Son dos programas en Go:
 Cadena de etapas de `bunji generate`:
 
 ```
-ingest → analysis → execution → seed → explore → model → (review → package → deploy)
+ingest → analysis → simulators → execution → introspect-boot → seed → introspect → regen → explore → model → review → brain
 ```
 
-La visión posterior al MVP (mapa del sistema como formato estándar, pruebas generadas, LLM propio y pequeño, formato portable,
+Después, por comando: `bunji review` (decisiones del dev), `bunji package` y `bunji deploy`. La etapa `brain` escribe el cerebro del
+sistema en `brain/brain.bto`: un mapa portable de pantallas, campos, reglas y permisos (`docs/bitacora/brain.md`). Es un objetivo de
+`docs/vision.md` que el dueño pidió adelantar.
+
+El resto de la visión posterior al MVP (mapa del sistema como formato estándar, pruebas generadas, LLM propio y pequeño,
 reportes con datos reales) está en `docs/vision.md` y **no** forma parte del alcance actual.
 
 ---
@@ -54,8 +55,8 @@ reportes con datos reales) está en `docs/vision.md` y **no** forma parte del al
 - **Tipos de prueba:** U (unitaria, `go test ./...`), I (integración, `-tags integration`, requiere Docker), A (aceptación,
   `-tags integration,acceptance`, Docker + navegador), E (evaluación con LLM real, `-tags eval`, nunca en CI).
 - **Alcance vigente (D-14):** el MVP es el plan completo H1–H10.
-- **CI suspendido (D-15):** la suite se corre en local; lo que la nube no puede construir (BL-001, BL-002, BL-005) se corre en
-  una máquina con red normal.
+- **CI suspendido (D-15):** la suite se corre en local. Desde el 2026-12-24 la sesión en la nube construye proyectos de Laravel, Spring y
+  los demás; lo que su red impida se corre en una máquina con red normal.
 
 ### Tabla de hitos
 
@@ -63,36 +64,36 @@ reportes con datos reales) está en `docs/vision.md` y **no** forma parte del al
 | --- | --- | --- | --- |
 | H0 | Prototipo P1 | — | **Cerrado** (D-13): peliculas y realworld 2/2 |
 | H1 | Fundaciones y transversales | ORQ-01..04, LLM-01..05, OBS-01..03, CLI-05, CLI-06 | **Hecho** |
-| H2 | Entrada del proyecto | CLI-01..04, ING-01..04 | **Hecho** (en código; el cableado del LLM en `main` falta, ver sección 9) |
+| H2 | Entrada del proyecto | CLI-01..04, ING-01..04 | **Hecho** |
 | H3 | Modelo del sistema | MOD-01..05 | **Hecho** (T-MOD-05.2 solo en U) |
 | H4 | Análisis estático | ANA-01, 03..06 | **Casi**: T-ANA-06.1 parcial (BL-004) |
-| H5 | Ejecución, datos, simuladores | EJE-01..09, DAT-01..05, SIM-01..05 | **Código completo**; I/A con Docker sin correr |
-| H6 | Exploración y análisis en ejecución | ANA-02, EXP-01..09 | **Código completo**; I con Chromium en verde, A sin correr (BL-005) |
-| H7 | Revisión y empaquetado | REV-01..05, EMP-01..05 | **Código completo**; I de EMP con sistema sintético en verde; con F-LAR sin correr |
-| H8 | Réplica y agente | REP-01..11, AGE-01..10 | **Código completo**; sesiones con Docker real en U/I, A sin correr; E sin correr |
+| H5 | Ejecución, datos, simuladores | EJE-01..09, DAT-01..05, SIM-01..05 | **Código completo**; quedan I de F-LAR sin registrar |
+| H6 | Exploración y análisis en ejecución | ANA-02, EXP-01..09 | **Código completo**; quedan A sin registrar |
+| H7 | Revisión y empaquetado | REV-01..05, EMP-01..05 | **Código completo**; cinco proyectos desplegados; A con F-LAR sin registrar |
+| H8 | Réplica y agente | REP-01..11, AGE-01..10 | **Código completo**; varias A sin correr; las E necesitan la API key |
 | H9 | Regeneración | REG-01..04 | **Código completo**; U en verde, A con F-LAR sin correr |
-| H10 | Validación con proyectos reales | — | **Bloqueado** (API key, BL-006; BL-001/002) |
+| H10 | Validación con proyectos reales | — | **Bloqueado** por la API key (BL-006) |
 
 Posteriores al MVP: HU-EMP-06 (servicio hospedado) y HU-LLM-06 (caché de prompts).
 
 ### Avance en cifras
 
-- **Historias MVP en código: 96 de 96** (HU-CLI-01 y HU-ANA-06 con detalles abiertos, ver sección 9).
-- **Pruebas registradas** en `docs/bitacora/pruebas/*.json`: 97 archivos, 299 pruebas. 199 pasan, unas 27 pasan en U con
-  la parte de Docker o navegador sin correr, ~29 «sin correr» (A con Railpack/F-LAR), 18 «no ejecutables en la sesión» (F-LAR/F-RS),
-  12 «no ejecutadas» (I/A de revisión y empaquetado), 9 diferidas por D-04, 3 parciales, 1 bloqueada (E), 1 pendiente.
-- **Docker en la sesión:** el demonio arranca con `nohup dockerd &`; sirven las I que no construyen con Railpack (BL-005).
-- **Código:** ~38 400 líneas de Go de producción y 196 archivos de prueba. Suite `go test ./...` sin fallos (también con `-race`
-  en `internal/replica`); `golangci-lint` con 0 incidencias con los tags `integration`, `acceptance` y `eval`.
+- **Historias MVP en código: 96 de 96** (HU-ANA-06 con un detalle abierto, BL-004).
+- **Pruebas registradas** en `docs/bitacora/pruebas/`: 98 archivos, 378 entradas; 281 dicen «pasa». Entre las demás hay 29 «sin correr»,
+  15 «no ejecutable en la sesión», 12 «no ejecutada», 12 que solo corrieron en U y 9 diferidas por D-04.
+- **Ese registro va por detrás:** varias entradas de F-LAR y F-RS citan BL-001, BL-002 o BL-005, que ya no impiden construir. Hay que correrlas y
+  actualizarlas. `explore.md` ya anota una pasada de aceptación en verde con F-LAR y F-DEMO (2026-12-24).
+- **Código:** unas 65 000 líneas de Go fuera de las pruebas y 410 archivos de prueba. El 2026-12-25 `go test ./...` pasa y `golangci-lint` da 0
+  incidencias.
 
 | Módulo | Estado |
 | --- | --- |
 | ORQ, LLM, OBS, ING, MOD | completos |
 | CLI | `generate`, `status`, `cost`, `adapters`, `review`, `package`, `deploy` hechos; **`init` es stub** |
 | ANA | completo salvo T-ANA-06.1 (rutas de F-UNK, BL-004) |
-| EJE, DAT, SIM | completos en motor; I/A con Docker sin correr; falta el contenedor/etapa de simuladores |
-| EXP | EXP-01..09 hechas; A sin correr |
-| REV, EMP | hechos; I/A con F-LAR sin correr; imágenes solo por `.tar` (sin registro) |
+| EJE, DAT, SIM | completos |
+| EXP | EXP-01..09 hechas |
+| REV, EMP | hechos; imágenes solo por `.tar` (sin registro) |
 | REP, AGE | hechos (11 y 10); E sin correr; REP-11.3/11.4 y REP-04.2 parciales |
 | REG | hecho; A con F-LAR sin correr |
 
@@ -122,14 +123,19 @@ Camtidev/  (módulo Go: github.com/camtordev/bunji)
 │   │   ├── openapi/              lectura de OpenAPI
 │   │   ├── treesitter/           consultas tree-sitter (php, java, js, ts, tsx)
 │   │   ├── adapter/              adaptadores por framework, carpeta del usuario
+│   │   ├── introspect/           rutas y reglas pedidas a la aplicación en marcha (ANA-02)
+│   │   ├── mount/                prefijos de rutas montadas en otro archivo
+│   │   ├── ginguard/ springcode/ controles de Gin y de Spring; reglas a mano y constantes de Java
+│   │   ├── phpcheck/ jscheck/    reglas a mano de PHP sin framework y de Express
+│   │   ├── codefile/             lectura de archivos y evidencia por línea
 │   │   └── llmextract/           extractor LLM de lo que las reglas no cubren
 │   ├── execution/
 │   │   ├── cascade/              compose → Railpack → agente de reparación → flujo asistido
 │   │   ├── recipe/               receta reproducible (recipe.yml)
 │   │   ├── sandbox/              render de compose, gateway Caddy, aislamiento, barrido, Scheduler
 │   │   └── executiontest/        ajustes solo para pruebas (proxy de build en la nube)
-│   ├── seed/ (+synth)            seeders del proyecto, usuarios por rol, datos sintéticos
-│   ├── dbclone/                  plantilla y clonación de BD (PostgreSQL, MySQL, SQLite)
+│   ├── seed/ (+synth, documents, sqldump)  seeders, usuarios por rol, datos sintéticos SQL y MongoDB, archivos `.sql`
+│   ├── dbclone/                  plantilla y clonación de BD (PostgreSQL, MySQL, SQLite, MongoDB)
 │   ├── simulators/
 │   │   ├── ca/ catalog/ dns/ proxy/   autoridad propia, catálogo YAML, DNS, proxy HTTP/HTTPS por SNI
 │   │   └── mail/ otp/ sms/            cliente Mailpit, TOTP RFC 6238, SMS capturados
@@ -138,6 +144,7 @@ Camtidev/  (módulo Go: github.com/camtordev/bunji)
 │   │   ├── exploretest/              sitio falso para pruebas U
 │   │   └── (states, probe, fill, destructive, routes, report…)  estados, sondeo de validaciones, LLM acotado, destructivas
 │   ├── model/ (+modeltest)       modelo del sistema: hechos con evidencia, reconciliación, consultas, JSON canónico
+│   ├── brain/                    cerebro del sistema en `.bto` (visión, adelantado)
 │   ├── review/                   decisiones de revisión, modelo publicado, comando review (REV)
 │   ├── pack/                     paquete versionado, compose del despliegue, sesiones con Docker restringido, deploy (EMP, REP-11)
 │   ├── manifest/                 manifiesto del paquete (compartido, D-01)
@@ -150,15 +157,16 @@ Camtidev/  (módulo Go: github.com/camtordev/bunji)
 │   └── i18n/                     cargador de traducciones
 │
 ├── i18n/                         traducciones es/en de la CLI
-├── adapters/                     reglas declarativas: laravel, react, spring, stack (+embed.go)
+├── adapters/                     reglas declarativas: laravel, react, spring, stack, introspection (+embed.go)
 ├── simulators/                   catálogo YAML: payments, paypal, maps, qr-bank, twilio, s3, google, microsoft, github
-├── schemas/                      config, recipe, status, cost, replica, simulator, adapters, model/
+├── schemas/                      config, recipe, status, cost, generate, review, replica, simulator, adapters, model/
 ├── web/widget/                   widget Preact (go generate con esbuild)
-├── testdata/fixtures/            f-demo, f-cmp, f-inc, f-inj, f-lar, f-rs, f-split, f-unk
+├── testdata/fixtures/            f-2fa, f-cmp, f-demo, f-ext, f-inc, f-inj, f-lar, f-oau, f-rs, f-split, f-unk
 └── docs/
     ├── spec/                     especificación (24 archivos, fuente de verdad)
     ├── plan-de-implementacion.md plan paso a paso H2–H10 (1283 líneas)
-    ├── estado-del-proyecto.md    estado por módulo e historia
+    ├── estado-del-proyecto.md    estado del 2026-11-01 y preparación del entorno
+    ├── cerebros/                 formato `.bto`, cerebros de las corridas, inventarios y comparador
     ├── vision.md                 objetivos posteriores al MVP
     ├── resumen-completo.md       este archivo
     ├── codigo-completo.md        volcado de todos los archivos versionados
@@ -166,8 +174,6 @@ Camtidev/  (módulo Go: github.com/camtordev/bunji)
 ```
 
 Todavía **no existe** `ee/` (código de la versión empresarial, ADR-002; no es del MVP).
-
-Tamaño aproximado: ~38 400 líneas de Go de producción y 196 archivos de prueba.
 
 ### Reglas de dependencia (las verifica `internal/archtest`)
 
@@ -195,24 +201,27 @@ markdown-it, dompurify. Railpack CLI 0.43.0.
 ## 4. Qué hay construido, por módulo
 
 ### Transversales (H1)
-- **Orquestador (`pipeline`):** etapas con artefactos, manifiestos, orden, reanudación y `run.json`. Defecto conocido: si
-  `execution` se reutiliza al reanudar, el sistema no está corriendo y `explore` falla.
+- **Orquestador (`pipeline`):** etapas con artefactos, manifiestos, orden, reanudación y `run.json`. Una etapa que no necesita el sistema en
+  marcha se declara `pipeline.Standalone` (REG-01).
 - **Pasarela LLM (`llm`):** adaptadores Anthropic y compatible OpenAI, salida validada contra esquema, presupuesto por etapa
   (`ErrBudgetExceeded` → código de salida 3), errores del proveedor, proveedor simulado `llmtest`. `llm.model` (potente) y
   `llm.fast_model` (barato, D-03).
-- **Telemetría (`telemetry`):** logs sin secretos, registro y consulta de consumo, alertas. Falta el almacén SQLite del servidor.
+- **Telemetría (`telemetry`):** logs sin secretos, registro y consulta de consumo, alertas.
 
 ### CLI, ingesta, configuración (H1–H2)
-- Comandos `generate`, `status`, `cost`, `adapters`; códigos de salida; idioma es/en de los mensajes.
+- Comandos `generate`, `status`, `cost`, `adapters`, `review`, `package`, `deploy`; códigos de salida; idioma es/en de los mensajes.
 - Repo remoto y proyecto local, `config.yml` con esquema, copia aislada con `git archive`, submódulos y LFS, identidad,
   limpieza y límites.
-- **Falta:** HU-CLI-01 completa (validar key y modelo antes de las etapas; cablear reparador, extractor LLM, datos sintéticos,
-  aislamiento y barrido en `generate`), y los comandos `init`, `review`, `package`.
+- La copia incluye los archivos de ejemplo del entorno: `.env.example`, `.env.sample`, `.env.dist` y `.env.template` (D-20).
+- **Falta:** el comando `init`.
 
 ### Análisis (H4)
 - Detección de stack, OpenAPI, tree-sitter con adaptadores para Laravel, Spring y React, extractor LLM, reglas extensibles
   (`bunji adapters`, carpeta del usuario).
-- **Falta:** HU-ANA-02 (introspección del sistema en ejecución, va en H6) y la extracción de rutas de F-UNK (BL-004: Ruby).
+- **Introspección (ANA-02):** la aplicación en marcha dice sus rutas, permisos y reglas en Laravel, Rails, Django, Flask y Express, y sus rutas en Gin.
+- **Lectura del código como un todo:** prefijos de rutas montadas en otro archivo, controles de Gin y Spring Security, y reglas que el código comprueba a mano en
+  Java, PHP sin framework, Express, Flask y Django.
+- **Falta:** la extracción de rutas de F-UNK (BL-004: Ruby).
 
 ### Ejecución (H5)
 - Cascada compose → Railpack → agente de reparación → flujo asistido con preguntas tipadas; receta reproducible con hash de
@@ -220,13 +229,17 @@ markdown-it, dompurify. Railpack CLI 0.43.0.
   gateway Caddy de mismo origen.
 - **Aislamiento (EJE-09):** red `sandbox` con `internal: true`, solo el gateway publica puerto en `127.0.0.1`, límites por
   contenedor (1024 MB, 2 CPU, 512 procesos por defecto), etiquetas `bunji.run` y `Sweep` de ejecuciones huérfanas.
+- **Proyectos de otra época (EJE-02):** la cascada elige las versiones de Node, Ruby, Python, Java y PHP según el proyecto y su fecha, y
+  MySQL 5.7 o PostgreSQL 11 si la aplicación no funciona con los actuales. PHP sin framework y Laravel anterior a 8 van sobre Apache.
 - Docker se usa por CLI (`docker compose`, `docker buildx`), no con el cliente Go.
 
 ### Datos ficticios (H5)
 - Esquema real (migración tipada, `schema.json`), seeders y factories, usuarios por rol.
 - **Sintéticos (`seed/synth`):** rellena solo las tablas que los seeders dejaron vacías, con semilla fija por proyecto; valida
   llaves foráneas, únicos y checks, rompe ciclos; el LLM solo mapea columnas no reconocidas (`column-mapping.json`).
-- **`dbclone`:** PostgreSQL (template DB), MySQL (dump/restore), SQLite (copia de archivo); lo usará la réplica en H8.
+- **Otros orígenes:** archivos `.sql` del proyecto, tablas de Flask-SQLAlchemy, modelos de Mongoose, y usuarios de prueba en filas generadas si no hay
+  un comando que los cree.
+- **`dbclone`:** PostgreSQL (template DB), MySQL (dump/restore), SQLite (copia de archivo) y MongoDB (un servidor por sesión); lo usa la réplica.
 
 ### Simuladores (H5)
 - **Autoridad propia por proyecto** (`<workspace>/ca`, 0600, nunca se instala en la máquina del dev) y `TrustFor(lenguaje)`.
@@ -246,14 +259,18 @@ markdown-it, dompurify. Railpack CLI 0.43.0.
   formularios con el modelo rápido bajo presupuesto.
 - **Destructivas (EXP-04):** ejecuta acciones destructivas entre reinicios de la base. **Límites (EXP-08):** reporte de
   pendientes en `explore/pending.json`. **Rutas declaradas (EXP-05):** desde el análisis.
-- **ANA-02:** introspección de las rutas del framework en ejecución.
-- Pendientes menores: controles sueltos sin `<form>` no se sondean; un mensaje sin campo no se registra.
+- **Login (EXP-01):** por formulario, por script, con un proveedor simulado, en una dirección que nadie enlaza o tras la entrada de un panel. Un captcha
+  se nombra en el error. Si nadie puede entrar, se exploran las páginas públicas.
+- **Fallos (EXP-05):** no ocultan una pantalla los recursos externos inalcanzables (D-17), un error de JavaScript común a toda la aplicación (D-19) ni lo que
+  falla solo a algunos roles (D-21).
+- **Sin rastro (EXP-04):** los datos se guardan antes de explorar y se devuelven al terminar, también en MongoDB y SQLite.
 
 ### Revisión y empaquetado (H7)
 - **`internal/review` (REV-01..05):** decisiones del dev en `review.yml`, pendientes, **modelo publicado** (sin pantallas
   ocultas ni código fuente), comando `bunji review`, esquema `schemas/review.schema.json`.
 - **`internal/pack` + `internal/manifest` (EMP-01..05):** paquete versionado, manifiesto, compose de despliegue, imagen de la
-  réplica, comandos `bunji package` y `bunji deploy`. Imágenes solo por `.tar`, sin registro.
+  réplica, comandos `bunji package` y `bunji deploy`. Imágenes solo por `.tar`, sin registro. Incluye los simuladores, los datos de MongoDB y los
+  archivos que la aplicación escribió. Hay que empaquetar con la ejecución encendida (`--keep-running`).
 
 ### Modelo del sistema (H3)
 - Esquema versionado, hechos con evidencia, reconciliación, consultas para el agente, JSON canónico determinista; mezcla de
@@ -287,6 +304,23 @@ go build -o bunji ./cmd/bunji && go build -o bunji-replica ./cmd/bunji-replica
 modelo y la réplica sirve el banner, el widget y un agente que responde "¿cómo creo un cliente?" con pasos y resaltado real
 (prueba A `TestReplicaFDemo`).
 
+**Con proyectos ajenos** (detalle, cifras y salvedades en `docs/bitacora/corrida-proyectos-reales.md`). El LLM es simulado: miden a Bunji, no a
+un modelo.
+
+| Medición | Resultado |
+| --- | --- |
+| 19 proyectos conocidos, ya corregidos (octava corrida; medias de los 17 con interfaz) | páginas 100 %, campos 97 %, reglas 93 %, permisos 97 % |
+| Primera a ciegas, 5 proyectos | termina 1 |
+| Segunda a ciegas, 5 proyectos | resultado útil en 1 |
+| Tercera a ciegas, 10 proyectos | termina 1 |
+| Cuarta a ciegas, 10 proyectos | terminan 5 |
+| Sondeo de arranque, 20 proyectos | arrancan 6; tras corregir con ellos, 19 |
+
+En las dos primeras a ciegas hubo hasta 3 y 5 reparaciones respondidas; en las dos últimas, ninguna ayuda. Por eso no se comparan todas entre sí.
+
+**Generar, empaquetar, desplegar y entrar** funcionó con F-LAR, Mybrary, job-web-demo, Django-WebApp y CMMS. El asistente no se probó en esos
+despliegues.
+
 ---
 
 ## 6. Fixtures
@@ -297,13 +331,13 @@ modelo y la réplica sirve el banner, el widget y un agente que responde "¿cóm
 | f-cmp | existe | proyecto con compose propio |
 | f-inc | existe | proyecto incompleto: flujo asistido |
 | f-inj | existe | contenido con inyecciones (EXP-09, AGE-08) |
-| f-lar | existe | Laravel (esqueleto v13.11.0 + app; `model.json` hecho a mano, D-04) |
-| f-rs | existe | Vite React + Spring Boot |
+| f-lar | existe | Laravel (esqueleto v13.11.0 + app; `model.json` hecho a mano, D-04); se construye y completa el recorrido |
+| f-rs | existe | Vite React + Spring Boot; se construye y completa el recorrido |
 | f-split | existe | frontend y backend separados |
 | f-unk | existe | Sinatra (Ruby), stack desconocido |
-| F-OAU | existe (`f-oau/configurable`, `f-oau/fixed`) | login OAuth en sus dos variantes (A de SIM-02, REP-09); sus A necesitan Docker y Railpack |
-| F-2FA | existe | correo, SMS (Twilio) y TOTP (A de SIM-04); sus A necesitan Docker y Railpack |
-| F-EXT | existe | pago (Stripe), mapa (Google Maps) y un host sin simulador (SIM-05, REP-07.2); sus A necesitan Docker y Railpack |
+| F-OAU | existe (`f-oau/configurable`, `f-oau/fixed`) | login OAuth en sus dos variantes (A de SIM-02, REP-09) |
+| F-2FA | existe | correo, SMS (Twilio) y TOTP (A de SIM-04) |
+| F-EXT | existe | pago (Stripe), mapa (Google Maps) y un host sin simulador (SIM-05, REP-07.2) |
 | F-NOS | en pruebas | esquema sin seeders, con FK, `unique` y `check` (T-DAT-03.x), definido en `internal/seed/synth` |
 | F-SUB | en pruebas | repo con submódulo (T-ING-02.1), armado por `ingest/submodules_integration_test.go` |
 | F-PRV | en pruebas | repo privado en un servidor git local con credenciales (T-CLI-02.3/02.5), `ingesttest.NewGitServer` |
@@ -330,97 +364,92 @@ modelo y la réplica sirve el banner, el widget y un agente que responde "¿cóm
 | D-14 | MVP = plan completo H1–H10 |
 | D-15 | CI (GitHub Actions) retirado; suite en local |
 | D-16 | El producto se llama Bunji (módulo, binarios, `.bunji/`, `BUNJI_*`) |
+| D-17 | Los recursos de Internet que fallan en el sandbox se registran aparte y no dejan la pantalla «con errores» |
+| D-18 | El navegador de la exploración entra por el gateway y abre la dirección del host |
+| D-19 | Un error de JavaScript idéntico en más de la mitad de las páginas (mínimo 5) se informa una vez y no marca cada pantalla |
+| D-20 | También se copian `.env.sample`, `.env.dist` y `.env.template` |
+| D-21 | Una pantalla que algún rol ve bien no se oculta por lo que falla a otros |
+
+Registro completo, con los archivos de cada una: `docs/bitacora/README.md`.
 
 ---
 
 ## 8. Bloqueos y problemas abiertos
 
+**Abiertos**
+
 | ID | Descripción | Salida sugerida |
 | --- | --- | --- |
-| BL-001 | En la nube, Composer no descarga de GitHub (403); F-LAR no construye | correr en máquina con red normal |
-| BL-002 | En la nube, Maven/Java no confía en el proxy TLS; F-RS no construye | igual |
 | BL-003 | `bunji-replica` no puede usar el paquete raíz `i18n/` (textos duplicados en `internal/replica/locales`) | el dueño decide: ampliar D-01, mover el embed a `internal/i18n`, o mantener |
 | BL-004 | F-UNK es Ruby y falta `tree-sitter-ruby` (dependencia fuera del stack) | autorizar la dependencia, crear otro fixture, o dejar T-ANA-06.1 parcial |
-| BL-005 | La sesión no construye con Railpack: el proxy bloquea `pkg-containers.githubusercontent.com` y `mise.jdx.dev` | permitir esos hosts o correr I/A en máquina con red normal |
-| BL-006 | Pruebas E y H10 necesitan la API key del dueño | exportar la key y correr `go test -tags eval ./...` y H10 |
-| BL-007 | Los recursos de CDN fallan en el sandbox y la revisión oculta casi toda la app | **resuelto por D-17**: los hosts externos se registran aparte |
-| BL-008 | Django con `ALLOWED_HOSTS` fijo responde 400 al navegador de la exploración | **resuelto por D-18**: el navegador entra por el gateway como proxy |
-| RP-09 | Umbrales de fidelidad, cobertura, costo y tiempo | medir en H10 |
-| RP-15…21 | Hallazgos de P1 | diseñar en sus historias |
-| RP-22 | Laravel y Spring sin validar de verdad | validar en H10 |
-| RP-23 | Railpack exige el almacén de imágenes de containerd | detectarlo y explicarlo |
+| BL-006 | Las pruebas E y H10 necesitan la API key del dueño | exportar la key y correr `go test -tags eval ./...` y H10 |
+
+**Ya no impiden trabajar**
+
+| ID | Qué pasó |
+| --- | --- |
+| BL-001, BL-002 | la sesión actual construye Laravel y Spring; faltan por correr pruebas I y A de F-LAR |
+| BL-005 | desde el 2026-12-23 se construyen proyectos con Railpack en la sesión; `bloqueos.md` no tiene la nota de cierre |
+| BL-007, BL-008 | resueltos con D-17 y D-18 |
+| BL-009 | resuelto: `laragigs` se construye con PHP 8.2 |
+| BL-010, BL-011, BL-012 | resueltos: el dueño autorizó corregir esas pruebas |
+| BL-013, BL-014, BL-015 | resueltos con D-19, D-20 y D-21 |
+
+**Problemas del registro de la especificación** (`docs/spec/07-registro-de-problemas.md`): siguen como abiertos RP-09 (umbrales, se miden en H10), RP-15 a
+RP-21 (hallazgos de P1), RP-22 (Laravel y Spring sin validar en P1) y RP-23 (Railpack exige el almacén de containerd). El trabajo del 23 al 25 de
+diciembre tocó varios de ellos, pero el registro no se ha revisado.
 
 ---
 
 ## 9. Lista de lo que falta
 
-### A. Correr pruebas que ya están escritas (necesitan Docker y red normal)
-1. **I/A de H5:** corridas con Docker real el 2026-12-17 (el demonio sí arranca en la sesión): **pasan** DAT-05 (PostgreSQL y
-   MySQL), la restauración de EXP-04, DAT-03 con PostgreSQL y SIM-03 con Mailpit. **Siguen sin correr** las de EJE-09
-   (aislamiento real: conexión directa bloqueada, tope de memoria, barrido) porque construyen con Railpack (BL-005).
-2. **I/A que levantan fixtures con Railpack** (F-DEMO, F-CMP, F-INC): EJE, DAT, EXP (T-EXP-02.1, 02.2, 02.4 y las de sondeo,
-   LLM acotado, destructivas y límites), ANA-02 (BL-005).
-3. **Las de F-LAR y F-RS** (BL-001/BL-002): EJE-02, 05, 06, 07; DAT-02, 04; REG-01..04; REV-02.2/02.3; EMP-02, 03, 05; MOD-05.2.
-4. **I/A de sesiones y despliegue:** REP-01..06 con navegador, REP-09, REP-11.3/11.4, EMP-02..05, REV-01.2/01.3/03/04.
-5. **Pruebas E** (LLM real): T-AGE-04.3, 06.1, 08.1–08.3 (BL-006).
-6. **Diferidas por D-04** (9): T-ORQ-01.1, 01.2, 02.1, 03.1, 03.2; T-OBS-01.1; T-CLI-04.1; T-CLI-05.2; T-REP-07.2.
-   Se ejecutan al cerrar su hito dependiente.
-7. **Prueba extra de cierre de H6:** comparar `testdata/fixtures/f-lar/model.json` (hecho a mano) con el modelo producido por la
-   exploración real y registrar las diferencias.
+### A. Medir y validar
+1. **H10** con un LLM real: F-LAR y F-RS de punta a punta, los tres proyectos del dev y uno de código abierto. Fija los umbrales de RP-09.
+2. **Pruebas E:** T-AGE-04.3, 06.1 y 08.1 a 08.3 (BL-006).
+3. **Los diez de la cuarta medición, otra vez:** la bitácora describe los arreglos, pero no registra la repetición.
+4. **Otra medición a ciegas** con proyectos nuevos, para saber cuánto mejoró.
+5. **El asistente en un proyecto ajeno desplegado:** no se ha probado.
 
-### B. Código que falta
-1. ~~**Cableado de `bunji generate`**~~ **Hecho (2026-12-17):** `cmd/bunji/wire.go` arma por corrida la pasarela LLM (solo si hay
-   proveedor), el agente de reparación, el aislamiento con límites, los datos sintéticos y `Sweep`. Pendiente de validar de
-   punta a punta con una app real (BL-005): la red del navegador pasó a `<proyecto>_sandbox` en un sandbox aislado.
-2. ~~**Etapa `simulators` y contenedor del proxy**~~ **Hecho (2026-12-17):** `cmd/bunji-sim` (tercer ejecutable), imagen
-   `bunji-sim:<versión>` construida con `EnsureSimulatorsImage`, etapa `simulators` antes de `execution` y CA montada en cada
-   componente. La I con Docker real pasa. La cascada ya declara `oidc` y `s3` (se leen del `.env.example`) y su I con Docker real pasa.
-   **Falta** una corrida con una app real (los fixtures F-OAU, F-2FA y F-EXT ya existen). Detalle en `docs/bitacora/simulators.md`.
-3. **Comando `bunji init`** (único stub que queda): la spec no define su comportamiento y implementarlo exige cambiar `TestNotImplementedCommands`; espera decisión del dueño.
-4. ~~**`schemas/generate.schema.json`**~~ **Hecho (2026-12-17)**, con prueba de las cinco formas de salida.
-5. **Emisor de tokens del login simulado:** el `iss` es `http://<host>/default`; una app que lo valide contra
-   `https://accounts.google.com` lo rechaza (HU-SIM-02, límite documentado).
-6. **Proyectos con compose propio:** solo reciben etiquetas y límites; su red no se cierra.
-7. **HU-SIM-02 T-SIM-02.3** (pendiente) y **T-SIM-03.1** (parcial).
-8. **Imágenes por registro** (hoy solo `.tar`) en `pack`; `bunji review` no comprueba que la corrida sea del repositorio indicado.
-9. **Exploración:** sondear controles sueltos sin `<form>` y registrar mensajes sin campo.
-10. **Extracción de rutas de Ruby** (BL-004: gramática fuera del stack).
+### B. Pruebas escritas que faltan por correr o registrar
+1. Las I y A de F-LAR y F-RS que siguen como «sin correr» o «no ejecutable»: EJE-05 y 06, DAT-02 y 04, ANA-02, EXP-02 a 04, 07 y 08, REG-01 a 04,
+   REV-01 a 04, EMP-02, 03 y 05, y MOD-05.2.
+2. Las de sesiones, OAuth y agente con navegador: REP-09, AGE-02, 05, 06.2, 07 y 09, y OBS-01.2.
+3. Las 9 diferidas por D-04: T-ORQ-01.1, 01.2, 02.1, 03.1 y 03.2; T-OBS-01.1; T-CLI-04.1; T-CLI-05.2; T-REP-07.2.
+4. Comparar `testdata/fixtures/f-lar/model.json`, hecho a mano, con el modelo de la exploración real.
 
-### C. Fixtures que faltan
-ninguno: F-NOS, F-SUB y F-PRV no son carpetas, las construyen sus pruebas (esquema en `internal/seed/synth`, repos git temporales con `ingesttest.NewGitServer`).
+### C. Código y límites conocidos
+1. **`bunji init`:** único stub. La especificación no define su comportamiento, e implementarlo exige cambiar `TestNotImplementedCommands`.
+2. **Rutas de Ruby por análisis estático** (BL-004). Las de Rails se piden a la aplicación en marcha.
+3. **Imágenes por registro:** hoy solo `.tar`.
+4. **`bunji review`** no comprueba que la última corrida sea del repositorio indicado.
+5. **Login simulado:** el `iss` es `https://accounts.google.com/default`; lo rechaza una aplicación que exija el emisor exacto.
+6. **Python 2** no se admite: el error lo explica. Un **captcha** detiene el login.
+7. **MongoDB junto a una base SQL:** las sesiones de la réplica comparten el MongoDB.
+8. Los límites de cada lector de reglas y de cada versión antigua están en `docs/bitacora/{analysis,execution,seed,explore}.md`.
 
 ### D. Decisiones del dueño
-- **BL-003:** ¿ampliar D-01, mover el `go:embed` de `i18n` a `internal/i18n`, o mantener los textos duplicados?
-- **BL-004:** ¿autorizar `tree-sitter-ruby`, crear otro fixture o dejar T-ANA-06.1 parcial?
-- **API key del LLM** (BL-006) y elegir el proyecto open source en Python o Node para H10.
-- Renombrar el repositorio remoto `camtordev/camtidev` a `bunji` en GitHub.
-- Permitir en la red de la sesión `pkg-containers.githubusercontent.com` y `mise.jdx.dev` (BL-005), si se quiere correr I/A aquí.
+- **BL-003** y **BL-004** (opciones en la sección 8).
+- **API key** (BL-006) y los proyectos de H10.
+- Qué debe hacer `bunji init`.
 
-### E. H10 — validación con proyectos reales
-- Prueba de punta a punta sobre **F-LAR** y **F-RS**.
-- Los tres proyectos reales del dev más uno open source.
-- Mediciones que fijan los umbrales de RP-09; validar Laravel y Spring (RP-22).
-- Cerrar todas las pruebas diferidas de D-04.
+### E. Documentación atrasada
+- `docs/estado-del-proyecto.md`: las secciones 4 a 9 describen el 2026-11-01.
+- `docs/bitacora/README.md`: la tabla por hito todavía cita BL-001, BL-002 y BL-005 como motivo de pruebas sin correr.
+- Entradas antiguas de `docs/bitacora/pruebas/` (ver «Avance en cifras»).
 
-### F. Documentación atrasada
-- `docs/estado-del-proyecto.md` (fecha 2026-11-01) y la sección A.1 de `docs/plan-de-implementacion.md` siguen describiendo un
-  proyecto con 42 de 96 historias; hay que actualizarlos con este estado.
-- El defecto de reanudación (execution reutilizada sin sistema corriendo) quedó resuelto por `pipeline.Standalone` (REG-01);
-  confirmar con la A de F-LAR.
-
-### G. Posterior al MVP (`docs/vision.md`)
-HU-EMP-06 (servicio hospedado), HU-LLM-06 (caché de prompts), mapa del sistema como formato estándar y servidor MCP, pruebas
-generadas y regresión, LLM propio y pequeño, formato portable `.camti`, reportes con datos reales, chatbot en producción, `ee/`.
+### F. Posterior al MVP (`docs/vision.md`)
+HU-EMP-06 (servicio hospedado), HU-LLM-06 (caché de prompts), pruebas generadas y regresión, LLM propio y pequeño, reportes con datos reales,
+chatbot en producción y `ee/`. El formato portable ya tiene una primera versión: el cerebro `.bto`.
 
 ---
 
 ## 10. Orden recomendado para terminar
 
-1. Cablear `generate` en `main` (LLM, reparador, aislamiento, sintéticos, barrido) y la etapa/contenedor de simuladores; `init`.
-2. En una máquina con Docker y red normal: correr todas las I/A (lista A.1–A.4) y arreglar lo que salga.
-3. Escribir y correr las pruebas A de F-OAU, F-2FA y F-EXT (F-NOS, F-SUB y F-PRV ya los arman sus pruebas).
-4. Con la API key: pruebas E y H10 (A.5, A.7, E).
-5. Actualizar `estado-del-proyecto.md` y `plan-de-implementacion.md`; cerrar bitácora de H10.
+1. Repetir los diez proyectos de la cuarta medición, corregir lo que quede y registrar las cifras.
+2. Correr las I y A pendientes de F-LAR y F-RS, y actualizar `pruebas/` y la tabla por hito.
+3. Hacer otra medición a ciegas con proyectos nuevos.
+4. Con la API key: pruebas E y H10.
+5. Decidir BL-003, BL-004 e `init`.
 
 Reglas que no cambian: nunca modificar una prueba, un criterio ni un ADR para que algo pase (registrar un bloqueo); no agregar
 dependencias fuera del stack; respetar archtest; API key solo por variable de entorno; pruebas U/I/A deterministas; el
@@ -439,8 +468,8 @@ go test -tags eval ./internal/agent/...         # E (API key real; nunca en CI)
 go generate ./web/widget/...                    # widget (npm ci antes en web/widget)
 ```
 
-Estado de la suite al cierre de H9 en código: `go test ./...` sin fallos (y `-race` en `internal/replica`), `golangci-lint` con y sin el tag `integration` sin incidencias,
-`gofmt -l .` vacío, `internal/archtest` en verde.
+Estado al 2026-12-25: `go test ./...` sin fallos, `golangci-lint run ./...` sin incidencias y `gofmt -l` vacío. Las suites completas I y A no se
+corrieron para este documento.
 
 Entorno de la nube: `dockerd` no arranca solo; el proxy de salida inspecciona TLS (los contenedores no lo ven); Chromium local
 en `/opt/pw-browsers/chromium` (variable `BUNJI_TEST_CHROMIUM`); el disco se llena con la caché de BuildKit
@@ -455,10 +484,11 @@ en `/opt/pw-browsers/chromium` (variable `BUNJI_TEST_CHROMIUM`); el disco se lle
 | Reglas y comandos | `CLAUDE.md` |
 | Índice de la especificación | `docs/spec/00-indice.md` |
 | Plan paso a paso por módulo | `docs/plan-de-implementacion.md` |
-| Estado por módulo e historia | `docs/estado-del-proyecto.md` (desactualizado: ver sección 9.F) |
-| Decisiones D-01…D-16 y estado por hito | `docs/bitacora/README.md` |
+| Estado por módulo e historia | `docs/estado-del-proyecto.md` (del 2026-11-01: ver sección 9.E) |
+| Decisiones D-01…D-21 y estado por hito | `docs/bitacora/README.md` |
 | Bloqueos | `docs/bitacora/bloqueos.md` |
-| Detalle por módulo | `docs/bitacora/{llm,telemetry,pipeline,cli,archtest,config,ingest,execution,seed,dbclone,simulators,explore,model,replica,agent,widget,analysis,review,pack,regen}.md` |
+| Detalle por módulo | `docs/bitacora/{llm,telemetry,pipeline,cli,archtest,config,ingest,execution,seed,dbclone,simulators,explore,model,replica,agent,widget,analysis,review,pack,regen,brain}.md` |
+| Corridas con proyectos reales y mediciones a ciegas | `docs/bitacora/corrida-proyectos-reales.md` |
 | Resultado por prueba | `docs/bitacora/pruebas/<HU>.json` |
 | P1 | `docs/bitacora/h0-p1.md` |
 | Visión posterior al MVP | `docs/vision.md` |

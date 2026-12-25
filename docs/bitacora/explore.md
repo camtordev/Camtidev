@@ -369,3 +369,27 @@ por nombre ni por dirección pública. Pruebas U `TestEJE09_TargetOfJoinsTheNetw
 las sondas escribieron en los formularios. Ahora los datos se guardan antes de explorar y se devuelven siempre al terminar. Además, MongoDB y SQLite
 (con `sqlite3`, Python, PHP o Node 22.16+) tienen copia, así que también ahí se ejecutan las acciones destructivas. `seed.SnapshotterOf` elige la forma.
 Los archivos que la aplicación haya guardado al recibir un formulario (subidas) no se deshacen.
+
+## Cuarta medición a ciegas (2026-12-25)
+
+Resultados y causas en `corrida-proyectos-reales.md` (undécima corrida); pruebas en `pruebas/HU-EXP-01.json` y `HU-EXP-03.json`.
+
+**Archivos nuevos:** `loginform.go` (el formulario de login, separado de `login.go`) y `buttonlinks.go` (botones que hacen de enlace). `Element` tiene dos
+campos nuevos: `Values`, lo que envía cada opción, y `Accept`, los tipos de archivo.
+
+**Decisiones**
+
+- **Registro o login (CA-EXP-01.1):** un formulario con contraseña es de registro si la repite, si pide más textos que un login o si todos sus botones lo
+  dicen. Solo se toma por login si no aparece otro. La página que el dev declara en la configuración es el login sin más preguntas.
+- **Enlaces:** se abren hasta 3 enlaces de la portada que nombran un login, en vez de uno.
+- **Paneles:** `/admin`, `/panel`, `/dashboard` y similares se prueban al final, por si envían a su login.
+- **Botones (CA-EXP-01.2):** uno que envía con `GET` un formulario sin nada que llenar se sigue como enlace, salvo que por su nombre o su dirección borre algo
+  o cierre la sesión.
+- **Páginas de visitantes:** si envían al usuario a un inicio que ya no existe (404 en otra dirección), siguen siendo de visitantes.
+- **Opciones (CA-EXP-03.1):** una lista es una regla `enum` solo si sus valores parecen códigos del sistema (`low`, `ROLE_ADMIN`). Los números, los textos con
+  espacios y las claves de registros no cuentan, porque la lista cambia con los datos. El `accept` de un archivo sale como `accept:<tipos>`.
+
+**Límites**
+
+- De una lista con más de 30 opciones no se guardan los valores.
+- El tipo de formulario se decide por sus campos y sus botones: un registro sin contraseña repetida, corto y con un botón genérico pasa por login.
