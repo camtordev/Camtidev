@@ -59,6 +59,8 @@ const describeScript = `function () {
   const shown = (n) => n && n.getClientRects().length > 0;
   const textOf = (ids) => (ids || '').split(/\s+/).filter(Boolean).map((id) => document.getElementById(id))
     .filter(shown).map((n) => n.textContent.trim().replace(/\s+/g, ' ')).filter(Boolean).join(' ');
+  // A button with the role of a switch or a checkbox holds a yes or no, as the ones of Filament and Radix.
+  const switches = tag === 'button' && ['switch', 'checkbox'].includes(el.getAttribute('role'));
   const control = ['input', 'select', 'textarea'].includes(tag);
   const slug = (s) => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
     .replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60);
@@ -74,7 +76,9 @@ const describeScript = `function () {
     const data = JSON.parse(owner.getAttribute('wire:snapshot') || owner.getAttribute('wire:initial-data'));
     component = String((data.memo || data.fingerprint).name || '');
   } catch (e) { component = ''; }
-  const field = name || bound || (control ? slug(labels) || slug(el.getAttribute('aria-label')) ||
+  // The libraries of components that keep the form in the server write the path of a field as its id: data.supplier_id.
+  const dotted = (control || switches) && /^[\w$-]+(\.[\w$-]+)+$/.test(el.id) ? el.id.split('.').pop() : '';
+  const field = name || bound || dotted || (control ? slug(labels) || slug(el.getAttribute('aria-label')) ||
     slug(el.getAttribute('placeholder')) : '');
   let message = '';
   if (control) {
@@ -127,7 +131,8 @@ const describeScript = `function () {
     min: control ? (el.getAttribute('min') || '') : '', max: control ? (el.getAttribute('max') || '') : '',
     minLength: (control && el.minLength > 0) ? el.minLength : 0,
     pattern: control ? (el.getAttribute('pattern') || '') : '',
-    tag: tag, type: typed ? String(el.type || '').toLowerCase() : '',
+    tag: switches && field ? 'input' : tag,
+    type: switches && field ? 'checkbox' : typed ? String(el.type || '').toLowerCase() : '',
     href: (tag === 'a' && !inert && typeof el.href === 'string') ? el.href : '',
     field: field, form: form ? path(form) : '', label: labels.replace(/\s+/g, ' '),
     required: !!el.required, maxLength: el.maxLength > 0 ? el.maxLength : 0, selector: selector, popup: popup,

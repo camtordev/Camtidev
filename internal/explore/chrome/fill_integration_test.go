@@ -118,3 +118,28 @@ func TestEXP03_1_FieldOfTheEditorOfRails(t *testing.T) {
 	}
 	assert.ElementsMatch(t, []string{"input diet[name]", "textarea diet[description]"}, fields)
 }
+
+// CA-EXP-03.1: a control without a name has the one at the end of its id when that is a path, and a button that works
+// as a switch is a control too, as in the panels made with Filament (invento).
+func TestEXP03_1_ControlsNamedByTheirID(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_, _ = fmt.Fprint(w, `<!doctype html><html lang="en"><body><form method="post" action="/orders">`+
+			`<select id="data.supplier_id"><option value="1">A</option></select>`+
+			`<label for="data.delivered">Delivered *</label><button type="button" role="switch" id="data.delivered" `+
+			`aria-checked="false">x</button><button type="button" role="switch" id="dark">Dark</button>`+
+			`<button>Create</button></form></body></html>`)
+	}))
+	t.Cleanup(srv.Close)
+	l := launch(t, srv, chrome.Options{})
+
+	p, err := tabOf(t, l).Visit(context.Background(), l.BaseURL()+"/")
+
+	require.NoError(t, err)
+	var fields []string
+	for _, e := range p.Elements {
+		fields = append(fields, e.Tag+" "+e.Type+" "+e.Field)
+	}
+	assert.Equal(t, []string{"select  supplier_id", "input checkbox delivered", "button button ", "button submit "},
+		fields)
+}
