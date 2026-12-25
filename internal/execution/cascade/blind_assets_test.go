@@ -114,3 +114,11 @@ func TestEJE02_ModulesAreNotComponents(t *testing.T) {
 	assert.Equal(t, []analysis.Component{all[0], all[2]}, withoutModules(src, all))
 	assert.Equal(t, all, withoutModules(t.TempDir(), all))
 }
+
+// HU-EJE-02: Rails with Vite has its scripts compiled before it starts (rails-base-app).
+func TestEJE02_RailsWithVite(t *testing.T) {
+	dir := write(t, t.TempDir(), map[string]string{"yarn.lock": ""})
+	assert.Contains(t, buildRails(dir, "gem 'vite_rails'"),
+		"--production=false && bundle exec vite build --mode=development")
+	assert.NotContains(t, buildRails(dir, "gem 'rails'"), "vite")
+}

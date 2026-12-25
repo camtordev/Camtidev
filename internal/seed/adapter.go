@@ -27,11 +27,14 @@ type adapter struct {
 // (pingcrm has no name column, and writing one failed the seed); the role goes to a role column when there is one. A
 // login that is not an address is the username of a table with that column, which needs an address as well.
 //
-// The model is the one of the configuration, since it is App\User before Laravel 8 and any project may move it.
-const laravelUser = `$login = getenv('BUNJI_LOGIN'); $m = config('auth.providers.users.model');` +
+// The model is the one of the configuration, since it is App\User before Laravel 8 and any project may move it. It is
+// written for PHP 7.1, the oldest one of a Laravel that the sandbox runs.
+const laravelUser = `if (! function_exists('str_contains')) {` +
+	` function str_contains($text, $part) { return strpos($text, $part) !== false; } }` +
+	`$login = getenv('BUNJI_LOGIN'); $m = config('auth.providers.users.model');` +
 	`if (! $m || ! class_exists($m)) { $m = class_exists('App\Models\User') ? 'App\Models\User' : 'App\User'; }` +
 	`$t = (new $m)->getTable();` +
-	`$has = fn ($c) => \Illuminate\Support\Facades\Schema::hasColumn($t, $c);` +
+	`$has = function ($c) use ($t) { return \Illuminate\Support\Facades\Schema::hasColumn($t, $c); };` +
 	`$key = $has('username') && ! str_contains($login, '@') ? 'username' : 'email';` +
 	`$u = $m::query()->firstOrNew([$key => $login]);` +
 	`if (! $u->exists && $key === 'username' && $has('email')) {` +

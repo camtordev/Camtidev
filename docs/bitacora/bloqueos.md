@@ -192,3 +192,13 @@ hizo mientras tanto.
 - **Mientras tanto:** todo el que leía `.env.example` acepta ya esos nombres y los que no empiezan por `.env.` (`env.example`, `example.env`…), que sí se
   copian. Requiere decisión del dueño.
 - **Resuelto (2026-12-24):** el dueño eligió la opción 1 (D-20).
+
+## BL-015 — Una pantalla que falla solo para un rol se oculta a todos
+
+- **Abierto:** 2026-12-25. **Historias afectadas:** HU-EXP-05 (CA-EXP-05.1) y HU-REV-01 (CA-REV-01.2).
+- **Descripción:** en `hotel-django` el administrador ve bien 23 de sus páginas, pero el huésped recibe un error 500 en ellas, porque al autor le
+  faltan plantillas de ese rol o no comprobó el permiso. La pantalla queda «con errores» y la revisión la oculta: de 137 estados se publican 5.
+- **Análisis:** el producto cumple la especificación. El fallo es del autor y es real, pero solo para ese rol; para los demás la pantalla sirve.
+- **Opciones:** (1) si algún rol ve la pantalla sin errores, el fallo de los otros se informa en su acceso y no la oculta (recomendada); queda «con
+  errores» solo si falla para todos los que llegan a ella; (2) dejarlo así, y que el dev muestre las pantallas a mano en `review.yml`.
+- **Mientras tanto:** sin cambios. Requiere decisión del dueño.

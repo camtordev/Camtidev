@@ -66,6 +66,9 @@ func (p *Preparer) runCommands(ctx context.Context, in Input, commands []string,
 	for _, c := range commands {
 		p.deps.Logger.InfoContext(ctx, "seed command", "command", c)
 		out, err := in.System.Exec(ctx, in.System.WebComponent(), nil, "sh", "-c", fromFolder(in.System, c))
+		if err != nil {
+			out, err = p.seedAgain(ctx, in, c, out, err)
+		}
 		run := CommandRun{Command: c, OK: err == nil, seeds: true}
 		if err == nil {
 			rep.Commands = append(rep.Commands, run)
@@ -79,6 +82,29 @@ func (p *Preparer) runCommands(ctx context.Context, in Input, commands []string,
 		break
 	}
 	return nil
+}
+
+// takenValue matches the error of a value that must be unique and is there already.
+var takenValue = regexp.MustCompile(`(?i)unique constraint|duplicate entry|SQLSTATE\[23505\]`)
+
+// maxSeedRetries is how many times a seeder with random data is tried again.
+const maxSeedRetries = 2
+
+// seedAgain repeats a command of Laravel that stopped at a repeated value, on empty tables: the factories invent their
+// data, and two rows get the same name now and then (ordering). It returns the result of the last one.
+func (p *Preparer) seedAgain(ctx context.Context, in Input, command, out string, err error) (string, error) {
+	for try := 0; try < maxSeedRetries && err != nil; try++ {
+		if in.System.WebFramework() != "laravel" || !takenValue.MatchString(out) {
+			return out, err
+		}
+		p.deps.Logger.InfoContext(ctx, "the seeder repeated a value, trying again on empty tables", "command", command)
+		if _, ferr := in.System.Exec(ctx, in.System.WebComponent(), nil, "sh", "-c",
+			fromFolder(in.System, "php artisan migrate:fresh --force")); ferr != nil {
+			return out, err
+		}
+		out, err = in.System.Exec(ctx, in.System.WebComponent(), nil, "sh", "-c", fromFolder(in.System, command))
+	}
+	return out, err
 }
 
 // offerContinue reports the failed seeder and offers to continue (CA-DAT-02.3). Without synthetic

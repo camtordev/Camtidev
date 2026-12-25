@@ -203,7 +203,24 @@ func buildRails(dir, gems string) string {
 		}
 		command += " && bundle exec rake assets:precompile"
 	}
+	if install := viteInstall(dir, gems); install != "" {
+		command += " && " + install + " && bundle exec vite build --mode=development"
+	}
 	return command
+}
+
+// viteInstall returns the command that installs the packages, also the ones for development, of a Rails project that
+// compiles its scripts with Vite, or "". Its server compiles them when a page asks, and there the packages are missing.
+func viteInstall(dir, gems string) string {
+	switch {
+	case !strings.Contains(gems, "vite_rails") && !strings.Contains(gems, "vite_ruby"):
+		return ""
+	case fileExists(filepath.Join(dir, "yarn.lock")):
+		return "yarn install --frozen-lockfile --ignore-engines --production=false"
+	case fileExists(filepath.Join(dir, npmLock)):
+		return "npm ci --include=dev"
+	}
+	return ""
 }
 
 // noYarnCheck turns off the check of Webpacker that stops Rails when the packages of Node are not in the folder where

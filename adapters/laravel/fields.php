@@ -14,21 +14,21 @@ function flat($value) {
     $out = [];
     foreach (is_array($value) ? $value : [$value] as $r) {
         if (is_string($r)) {
-            $out = array_merge($out, is_array($value) || str_contains($r, 'regex:') ? [$r] : explode('|', $r));
+            $out = array_merge($out, is_array($value) || strpos($r, 'regex:') !== false ? [$r] : explode('|', $r));
         } elseif ($r instanceof Closure) {
             continue;
         } elseif (is_array($r)) {
             $out[] = implode(':', [array_shift($r), implode(',', $r)]);
         } elseif (is_object($r)) {
             $text = method_exists($r, '__toString') ? (string) $r : null;
-            $out = array_merge($out, $text === null ? [$r] : (str_contains($text, 'regex:') ? [$text] : explode('|', $text)));
+            $out = array_merge($out, $text === null ? [$r] : (strpos($text, 'regex:') !== false ? [$text] : explode('|', $text)));
         }
     }
-    return array_values(array_filter($out, fn ($r) => $r !== ''));
+    return array_values(array_filter($out, function ($r) { return $r !== ''; }));
 }
 
 function fieldOf($o, $name) {
-    try { $p = new ReflectionProperty($o, $name); return $p->getValue($o); } catch (Throwable) { return null; }
+    try { $p = new ReflectionProperty($o, $name); return $p->getValue($o); } catch (Throwable $e) { return null; }
 }
 
 function ofObject($o) {
@@ -39,7 +39,7 @@ function ofObject($o) {
         return array_values($out);
     }
     if ($name === 'Enum' && enum_exists((string) fieldOf($o, 'type'))) {
-        return [rule('enum', ...array_map(fn ($c) => $c->value ?? $c->name, fieldOf($o, 'type')::cases()))];
+        return [rule('enum', ...array_map(function ($c) { return $c->value ?? $c->name; }, fieldOf($o, 'type')::cases()))];
     }
     return [rule('custom', lcfirst($name))];
 }
@@ -68,7 +68,7 @@ function ofText($text, $kind, $field) {
 
 function rulesOf($value, $field) {
     $flat = flat($value);
-    $names = array_map(fn ($r) => is_string($r) ? strtolower(explode(':', $r)[0]) : '', $flat);
+    $names = array_map(function ($r) { return is_string($r) ? strtolower(explode(':', $r)[0]) : ''; }, $flat);
     $kind = 'text';
     foreach (['number' => ['numeric', 'integer', 'decimal', 'digits'], 'file' => ['file', 'image', 'mimes', 'mimetypes'],
         'list' => ['array', 'list']] as $k => $of) { if (array_intersect($of, $names)) $kind = $k; }
@@ -113,7 +113,7 @@ function evaluate($tokens, $from, $to, $head, $class, &$ok) {
         $code .= in_array(strtolower($t->text), ['self', 'static']) && $class ? '\\' . $class : $t->text;
     }
     $ok = trim($code) !== '';
-    try { return $ok ? eval($head . 'return [' . $code . '];') : null; } catch (Throwable) { $ok = false; return null; }
+    try { return $ok ? eval($head . 'return [' . $code . '];') : null; } catch (Throwable $e) { $ok = false; return null; }
 }
 
 function listOf($tokens, $open, $head, $class) {
@@ -125,7 +125,7 @@ function listOf($tokens, $open, $head, $class) {
         $name = trim($tokens[$a]->text, '\'"');
         $v = $arrow + 1;
         while ($v < $b && $tokens[$v]->is(T_WHITESPACE)) $v++;
-        if ($v >= $b || str_contains($name, '*')) continue;
+        if ($v >= $b || strpos($name, '*') !== false) continue;
         $rules = [];
         $whole = $tokens[$v]->text !== '[';
         foreach ($whole ? [[$v, $b]] : parts($tokens, $v + 1, closing($tokens, $v)) as [$x, $y]) {
@@ -178,10 +178,10 @@ function read($path) {
 $out = [];
 foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(getcwd() . '/app', FilesystemIterator::SKIP_DOTS)) as $file) {
     if ($file->getExtension() !== 'php' || $file->getSize() > 500000) continue;
-    try { $found = read($file->getPathname()); } catch (Throwable) { continue; }
+    try { $found = read($file->getPathname()); } catch (Throwable $e) { continue; }
     foreach ($found as $scope => $fields) {
         foreach ($fields as $name => $rules) $out[] = ['scope' => $scope, 'kind' => 'form', 'name' => $name, 'rules' => $rules];
     }
 }
-usort($out, fn ($a, $b) => [$a['scope']] <=> [$b['scope']]);
+usort($out, function ($a, $b) { return [$a['scope']] <=> [$b['scope']]; });
 echo "\nBUNJI_FIELDS ", json_encode($out, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE), "\n";
