@@ -143,7 +143,7 @@ ol.steps li { margin: 6px 0; }
     const roles = Object.keys(s.access || {}).sort();
     if (roles.length) {
       box.append(el("h3", T.access));
-      roles.forEach(r => box.append(chip(r + ": " + (s.access[r] === "allowed" ? T.allowed : T.denied), s.access[r] === "allowed" ? "ok" : "bad")));
+      roles.forEach(r => box.append(chip(r + ": " + (T[s.access[r]] || T.denied), s.access[r] === "allowed" ? "ok" : "bad")));
     }
     if ((s.fields || []).length) { box.append(el("h3", T.fields), fieldsTable(s.fields)); }
     if ((s.links || []).length) {

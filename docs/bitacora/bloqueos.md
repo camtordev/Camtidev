@@ -201,4 +201,5 @@ hizo mientras tanto.
 - **Análisis:** el producto cumple la especificación. El fallo es del autor y es real, pero solo para ese rol; para los demás la pantalla sirve.
 - **Opciones:** (1) si algún rol ve la pantalla sin errores, el fallo de los otros se informa en su acceso y no la oculta (recomendada); queda «con
   errores» solo si falla para todos los que llegan a ella; (2) dejarlo así, y que el dev muestre las pantallas a mano en `review.yml`.
-- **Mientras tanto:** sin cambios. Requiere decisión del dueño.
+- **Mientras tanto:** sin cambios.
+- **Resuelto (2026-12-25):** el dueño eligió la opción 1 (D-21).

@@ -92,7 +92,7 @@ type RouteAccess struct {
 	Route  string
 	Status string
 	Linked bool
-	// Access maps a role name to "allowed" or "denied".
+	// Access maps a role name to "allowed", "denied" or "error".
 	Access map[string]string
 	// LoginRequired says that the exploration saw a visitor sent away from a page that some role reaches.
 	LoginRequired bool

@@ -92,6 +92,9 @@ Como dev, quiero que se detecten las pantallas y acciones con fallos técnicos, 
   > **D-19 (2026-12-24), lectura de CA-EXP-05.1:** un error de JavaScript que sale igual en más de la mitad de las páginas
   > mostradas, con al menos 5 páginas, es de la plantilla común. Se informa una vez, en `common_errors` del informe de
   > exploración, y no deja «con errores» cada pantalla ni las acciones que llevan a ellas.
+  > **D-21 (2026-12-25), lectura de CA-EXP-05.1:** si algún rol ve la pantalla sin errores, los fallos de los demás no la dejan
+  > «con errores». Se informan aparte, en `roleProblems` de la ruta, y el acceso de cada rol afectado queda como `error`, así
+  > que no hay camino para él hasta esa pantalla. Si falla para todos los roles que llegan a ella, sí queda «con errores».
 - **CA-EXP-05.2** Dado una ruta declarada pero no alcanzable desde la interfaz, cuando termina la exploración, entonces queda "inaccesible".
 - **CA-EXP-05.3** Dado el resto, cuando termina, entonces queda "funcional".
 

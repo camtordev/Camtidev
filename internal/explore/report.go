@@ -42,6 +42,8 @@ const (
 	AccessAllowed Access = "allowed"
 	// AccessDenied means 401, 403, 404 or a redirect to the login form.
 	AccessDenied Access = "denied"
+	// AccessError means the page failed for the role and works for another one (D-21).
+	AccessError Access = "error"
 )
 
 // Stop reasons of an exploration that did not finish its work.
@@ -87,6 +89,9 @@ type RouteReport struct {
 	// Status is the classification of CA-EXP-05.
 	Status   RouteStatus `json:"status"`
 	Problems []Problem   `json:"problems,omitempty"`
+	// RoleProblems are the failures that only some roles saw of a route that works for another one, which do not make
+	// it "with errors" (D-21).
+	RoleProblems []Problem `json:"roleProblems,omitempty"`
 	// External are the public hosts whose requests failed on the route: resources of the Internet, unreachable
 	// from the sandbox, that do not make the route "with errors" (D-17).
 	External []string `json:"external,omitempty"`

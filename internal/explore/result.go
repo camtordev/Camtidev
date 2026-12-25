@@ -5,6 +5,7 @@ import "slices"
 // result classifies the routes, computes the coverage and builds the model input.
 func (r *run) result() *Result {
 	r.settleCommonErrors()
+	r.settleRoleFailures()
 	r.report.Routes = r.routeReports()
 	r.report.Coverage = r.coverage()
 	r.report.States = len(r.rec.states)
@@ -33,7 +34,7 @@ func (r *run) routeReports() []RouteReport {
 			for role, a := range scr.access {
 				rr.Access[role] = a
 			}
-			rr.Problems = scr.problems
+			rr.Problems, rr.RoleProblems = scr.problems, scr.roleProblems
 			rr.LoginRequired = scr.asksLogin || scr.access[AnonymousRole] == AccessDenied && scr.allowed()
 			rr.External = slices.Sorted(slices.Values(scr.external))
 		}

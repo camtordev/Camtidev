@@ -138,6 +138,8 @@ type run struct {
 	public bool
 	// failed are the technical failures of the pages that each action led to (commonerrors.go).
 	failed map[string][]Problem
+	// worked are the actions that led some role to a page without failures (rolefailures.go).
+	worked map[string]bool
 	// stuck are the addresses of the pages that did not answer.
 	stuck map[string]bool
 	// guests are the routes to see without a session (guests.go).
@@ -177,7 +179,8 @@ func newRun(c *Crawler, in Input, base *url.URL) *run {
 		formSeen: map[string]bool{}, probed: map[string]probedForm{}, guests: map[string]bool{},
 		destructSeen: map[string]bool{},
 		providerAt:   map[string]string{}, session: newSessions(), stuck: map[string]bool{},
-		emails: map[string]string{}, sent: map[string]bool{}, failed: map[string][]Problem{}}
+		emails: map[string]string{}, sent: map[string]bool{}, failed: map[string][]Problem{},
+		worked: map[string]bool{}}
 	r.roles = slices.Clone(in.Roles)
 	if len(r.roles) == 0 {
 		r.roles = []Role{{Name: AnonymousRole}}

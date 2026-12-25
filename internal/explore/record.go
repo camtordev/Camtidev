@@ -63,6 +63,8 @@ type screenAcc struct {
 	unsettled bool
 	states    []string
 	problems  []Problem
+	// roleProblems are the ones of a screen that works for some role (rolefailures.go).
+	roleProblems []Problem
 	// external are the public hosts whose requests failed on the screen (D-17).
 	external []string
 	content  []string
