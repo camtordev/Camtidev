@@ -34,6 +34,7 @@ func Own(ctx context.Context, cfg Config, filled []TableReport, logins []string)
 		if len(owners) == 0 {
 			continue
 		}
+		letIn(ctx, cfg, users, users.PK[0], owners)
 		for _, t := range schema.Tables {
 			column := ownerOf(t, users.Name)
 			generated := slices.ContainsFunc(filled, func(r TableReport) bool {
@@ -45,6 +46,7 @@ func Own(ctx context.Context, cfg Config, filled []TableReport, logins []string)
 			if giveRows(ctx, cfg, t, column, ownersOf(t, owners)) {
 				owned++
 			}
+			letIn(ctx, cfg, t, column, owners)
 		}
 	}
 	return owned, nil

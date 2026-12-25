@@ -23,11 +23,12 @@ var (
 	mailColumn     = regexp.MustCompile(`(?i)^(user_?)?(e?-?mail|correo)(_?address)?$`)
 	nameColumn     = regexp.MustCompile(`(?i)^(user_?name|user|login|usuario|nick(name)?)$`)
 	passwordColumn = regexp.MustCompile(`(?i)^(user_?)?(password|passwd|pass|pwd|hash|password_?hash|` +
-		`hashed_?password|clave|contrase(ñ|n)a)$`)
+		`hashed_?password|encrypted_?password|clave|contrase(ñ|n)a)$`)
 	adminColumn  = regexp.MustCompile(`(?i)^(is_?)?(admin|administrator|staff|superuser)$`)
-	activeColumn = regexp.MustCompile(`(?i)^(is_?|email_?)?(active|activated|verified|confirmed|enabled|activo)$`)
-	customers    = regexp.MustCompile(`customer|cliente`)
-	adminRole    = regexp.MustCompile(`(?i)admin|staff|super|root`)
+	activeColumn = regexp.MustCompile(`(?i)^(?:is_?|has_?)?(?:e?_?mail_?|account_?|user_?)?(?:active|activated|` +
+		`verified|confirmed|enabled|approved|activo|verificado|confirmado|aprobado)$`)
+	customers = regexp.MustCompile(`customer|cliente`)
+	adminRole = regexp.MustCompile(`(?i)admin|staff|super|root`)
 )
 
 // TakeUser gives one of the generated rows of the table of the users to a test user, the one at position at, and

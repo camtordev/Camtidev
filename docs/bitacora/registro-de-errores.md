@@ -19,7 +19,6 @@ dueño en `bloqueos.md`.
 | ID | Visto en | Qué pasa | Clase de problema | Solución prevista |
 | --- | --- | --- | --- | --- |
 | E-04 | proyectos con su propio compose | el paquete para el cliente no lleva sus datos | el empaquetado solo conoce la base del sandbox | usar la misma base que ya reconoce `internal/seed/database.go` |
-| E-05 | `rails-base-app`, `webauthn-with-devise` | el usuario de prueba no entra | cuentas que además deben estar confirmadas o desbloqueadas | por analizar |
 | E-06 | `incubator` | cada imagen inventada (`/media/luz`) cuenta como una página | un dato generado se toma por una ruta | no contar como ruta lo que solo se pide como imagen |
 | E-07 | `Django-WebApp` | `/search` sigue con error | por analizar | por analizar |
 
@@ -28,6 +27,8 @@ dueño en `bloqueos.md`.
 | ID | Visto en | Qué suponía Bunji | Solución general | Commit | Confirmado |
 | --- | --- | --- | --- | --- | --- |
 | E-26 | `FitPlan` | los programas del proyecto están en el PATH | si no se encuentra, probar con las carpetas de programas del proyecto (`bin`, `node_modules/.bin`, `vendor/bin`) | ver «HU-DAT-02: a seed command may name…» | no |
+| E-39 | `Django-eCommerce-Website` (login con error 500) | lo que el autor crea a mano en su base tras instalar no hace falta | con `django-allauth`, crear la aplicación de cada proveedor que no la tenga, con credenciales ficticias | ver «HU-DAT-04: accounts that can sign in…» | no |
+| E-38 | `Django-eCommerce-Website`, `rails-base-app`, `webauthn-with-devise` (era E-05) | un usuario con contraseña ya puede entrar | dejar las cuentas de prueba confirmadas, activas y desbloqueadas, en su fila y en las tablas que la acompañan (perfil, correos) | ver «HU-DAT-04: accounts that can sign in…» | no |
 | E-37 | `Django-eCommerce-Website` (`django-allauth`) | las reglas de las contraseñas solo están en los formularios de Django | los de `allauth`, la biblioteca de registro más usada, siguen los mismos validadores y también repiten la contraseña | ver «HU-ANA-02: the passwords of django-allauth…» | no |
 | E-36 | `online-voting-system` (administrador rechazado con 403) | el rol de un usuario está en un solo sitio | al administrador creado con la orden del framework se le pone también la columna que lo dice (`is_admin`) | ver «HU-EXP-01, HU-EXP-04: read the elements…» | no |
 | E-35 | todos; visto en `invento`, `inventory-management-system` y `ordering` (era E-03) | leer cada elemento de la página por separado cuesta poco | leer 16 a la vez: con el navegador en su contenedor, una página de 150 elementos pasa de 7,7 a 0,75 s. Era la causa de agotar los 20 minutos | ver «HU-EXP-01, HU-EXP-04: read the elements…» | medido; falta en una corrida |

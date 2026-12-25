@@ -575,3 +575,24 @@ cambian:
 
 `inventory-management-system` ya no agota el tiempo de exploración. Revisar las bajadas descubrió dos afirmaciones
 falsas y cuatro supuestos, que están en `metodo-de-evaluacion.md`.
+
+# Decimoquinta corrida: sexta medición a ciegas (2026-12-25)
+
+10 proyectos de 2025 y 2026 que Bunji no había visto, con 280 páginas en total, y la versión congelada `87eb6d0`. Se
+eligieron y se inventariaron aparte, antes de medir. **Terminan 5 de 10, y solo uno da un resultado útil.** La quinta
+ronda dio 4 de 10; estos son más grandes.
+
+| Proyecto | Encontradas | Visitadas | Nombres de campos | Reglas | Permisos |
+| --- | --- | --- | --- | --- | --- |
+| Anime-WebSite | 95 % | 75 % | 99 % | 83 % | 89 % |
+| java-springboot-courier | 80 % | 67 % | 12 % | — | 0 % |
+| Fleure-Flower | 100 % | 44 % | 84 % | 94 % | 100 % |
+| invento | 100 % | 21 % | 30 % | 100 % | 100 % |
+| cbt-flask | 100 % | 17 % | 10 % | — | 100 % |
+| online-voting-system, mini-digi, PhoneCareHub, FitPlan | no terminan: piden una respuesta | | | | |
+| Django-eCommerce-Website | no termina: el navegador murió dos veces | | | | |
+
+Las causas, con el supuesto falso de cada una y su solución general, están en `registro-de-errores.md` (de E-13 en
+adelante). Dos de las que aparecieron al repetirlos no eran de los proyectos y afectaban a cualquiera: leer cada
+elemento de una página por separado (E-35, diez veces más lento) y esperar sin límite a una tabla que la aplicación
+retiene (E-34).

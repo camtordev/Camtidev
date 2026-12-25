@@ -60,6 +60,7 @@ func (p *Preparer) Prepare(ctx context.Context, in Input) (*Report, error) {
 	if err := p.synthesize(ctx, in, rep); err != nil {
 		return rep, err
 	}
+	p.loginProviders(ctx, in)
 	if err := p.createUsers(ctx, in, ad, known, rep); err != nil {
 		return rep, err
 	}
