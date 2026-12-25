@@ -172,11 +172,16 @@ func isNumber(s string) bool {
 	return s != "" && err == nil
 }
 
+// shortPasswords are the invalid values of a password and of its confirmation: too short for any system with a minimum,
+// and not the same, so the server names both rules.
+var shortPasswords = []string{"a", "b"}
+
 // probeFills returns the values of one submission of f and the rule each field puts to the test.
 // Fields that do not take part in the probe get their valid value, so only the probed rule fails.
 func probeFills(kind probeKind, f form, valid map[string]string, seenEmail string) ([]Fill, map[string]ruleProbe) {
 	fills := make([]Fill, 0, len(f.fields))
 	expect := map[string]ruleProbe{}
+	passwords := 0
 	for _, e := range f.fields {
 		value := valid[e.Field]
 		var rp ruleProbe
@@ -187,6 +192,9 @@ func probeFills(kind probeKind, f form, valid map[string]string, seenEmail strin
 		case probeInvalid:
 			if v, p, found := invalidValue(e); found {
 				value, rp, ok = v, p, true
+			} else if e.isPassword() && passwords < len(shortPasswords) {
+				value = shortPasswords[passwords] // the message says which rule it breaks
+				passwords++
 			}
 		case probeBoundary:
 			if v, p, found := boundaryValue(e, seenEmail); found {

@@ -24,11 +24,14 @@ func TestEXP03_3_MessagesNameTheirRules(t *testing.T) {
 		"Email has already been taken":                                       "unique ",
 		"El correo ya está registrado.":                                      "unique ",
 		"A user with that username already exists.":                          "unique ",
-		"Invalid URL.":                         "custom url",
-		"Enter a valid email address.":         "email ",
-		"El correo no es válido.":              "email ",
-		"This field is required.":              "",
-		"You already voted between 1 and 2 pm": "",
+		"Invalid URL.":                                   "custom url",
+		"Enter a valid email address.":                   "email ",
+		"El correo no es válido.":                        "email ",
+		"We can't find a user with that e-mail address.": "exists ",
+		"No existe una cuenta con ese correo.":           "exists ",
+		"No user name was given":                         "",
+		"This field is required.":                        "",
+		"You already voted between 1 and 2 pm":           "",
 	} {
 		var got []string
 		for _, r := range rulesIn(text) {

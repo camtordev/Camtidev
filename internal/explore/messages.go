@@ -87,6 +87,13 @@ func (r *run) probeClaims(f form, kind probeKind, msgs []ProbeMessage, expect ma
 	accepted bool, lang string, ev ...model.Evidence) {
 	screen := r.rec.screen(f.route).id
 	for _, m := range msgs {
+		if first, second, ok := passwordPair(f); ok && matchMessage.MatchString(m.Text) &&
+			(m.Field == first || m.Field == second) {
+			id := model.FieldID(screen, second) // where the second value is written, whatever field has the message
+			r.rec.claim(id, "rule:"+string(model.RuleCustom), "equalTo:"+first, ev...)
+			r.rec.claim(id, "message:"+string(model.RuleCustom)+":"+lang, m.Text, ev...)
+			continue
+		}
 		tested, ok := expect[m.Field]
 		id := model.FieldID(screen, m.Field)
 		for _, rp := range provenRules(m.Text, tested, ok) {
@@ -99,4 +106,19 @@ func (r *run) probeClaims(f form, kind probeKind, msgs []ProbeMessage, expect ma
 			r.rec.claim(model.FieldID(screen, e.Field), "required", "false", ev...)
 		}
 	}
+}
+
+// passwordPair returns the fields of a password and of its confirmation; ok is false for a form with another number of
+// passwords, where nobody says which one is repeated.
+func passwordPair(f form) (first, second string, ok bool) {
+	var names []string
+	for _, e := range f.fields {
+		if e.isPassword() {
+			names = append(names, e.Field)
+		}
+	}
+	if len(names) != 2 {
+		return "", "", false
+	}
+	return names[0], names[1], true
 }

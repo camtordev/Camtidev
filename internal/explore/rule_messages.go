@@ -24,6 +24,15 @@ var (
 	urlMessage   = regexp.MustCompile(`(?i)\b(?:invalid|valid)\s+url\b|\burl\b.*\b(?:invalid|inv[aá]lida|v[aá]lida)\b`)
 	emailMessage = regexp.MustCompile(`(?i)\b(?:invalid|valid)\s+e-?mail\b|\be-?mail\b.*\binvalid\b|` +
 		`\bcorreo\b.*\b(?:inv[aá]lido|v[aá]lid[oa])(?:\W|$)`)
+	// existsMessage is about an account that is not there, as when a password is recovered.
+	existsMessage = regexp.MustCompile(`(?i)(?:can't|cannot|can not|could not|couldn't|unable to) find\b.*` +
+		`\b(?:user|account)\b|\bno (?:user|account)\b.*\b(?:found|exists?|registered)\b|` +
+		`\bno (?:existe|encontramos|se encontr[oó])\b.*\b(?:usuario|cuenta)\b|` +
+		`\b(?:user|account|usuario|cuenta)\b.*(?:not found|(?:does not|doesn't) exist|no existe|` +
+		`no encontrad[oa])`)
+	// matchMessage is about two values that must be the same.
+	matchMessage = regexp.MustCompile(`(?i)(?:does not|doesn't|do not|don't|didn't|must|should|not)\s+(?:be\s+)?` +
+		`(?:match|equal|the same)|\bno coinciden?\b|\bdeben? (?:coincidir|ser iguales)\b`)
 	// errorCue is a text that complains about a value, not one that only shows it.
 	errorCue = regexp.MustCompile(`(?i)can't|cannot|can not|\bmust\b|invalid|is too|required|already|should|doesn't|` +
 		`does not|is not|obligatori|\bdebe\b|no puede|inv[aá]lid|no es v[aá]lid|\bya\b|demasiado|requerid`)
@@ -128,6 +137,8 @@ func rulesIn(text string) []ruleProbe {
 		return []ruleProbe{{kind: model.RuleCustom, param: "url"}}
 	case emailMessage.MatchString(text):
 		return []ruleProbe{{kind: model.RuleEmail}}
+	case existsMessage.MatchString(text):
+		return []ruleProbe{{kind: model.RuleExists}}
 	}
 	return nil
 }
