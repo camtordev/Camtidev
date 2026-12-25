@@ -26,6 +26,8 @@ dueño en `bloqueos.md`.
 
 | ID | Visto en | Qué suponía Bunji | Solución general | Commit | Confirmado |
 | --- | --- | --- | --- | --- | --- |
+| E-74 | `AmmaPickles-Ecommerce`; Spring con BCrypt | la clave solo se puede cifrar con un programa que el contenedor ya tenga | usar la librería que lleva dentro el propio archivo de la aplicación | ver «HU-DAT-04: users of Spring…» | en un Java 21 real |
+| E-75 | `srmXhealthsync` | se entra con un correo o un usuario, por una página que se llama «login» | probar también `/…-auth`, una por tipo de usuario; sin correo ni usuario, se entra con el único texto que no se repite (documento, código); y cifrar con Argon2 | ver «HU-DAT-04: users of Spring…» | no |
 | E-73 | `AmmaPickles-Ecommerce`; Spring que lee sus claves de variables | solo Python, Ruby y JavaScript nombran sus variables en el código; Spring lo hace en `application.properties` | dar valor a cada `${CLAVE}` sin él, y, si nada en el proyecto crea las tablas, dejar que Hibernate las cree de sus entidades | ver «HU-EJE-06: the variables and the tables of Spring…» | no |
 | E-72 | `fixflow-app`; Laravel que arma sus reglas con métodos o *traits* | las reglas de un formulario están escritas en su `rules()` | crear cada formulario dentro de la aplicación y pedirle sus reglas, como hace Laravel; las que dependen de otro valor no se afirman | ver «HU-ANA-02: the rules that a form gives…» | en un contenedor de Laravel 12 |
 | E-71 | `ECommerceShopingWebsite` | un proyecto de Django trae su `manage.py`; sin él ni `requirements.txt` no se reconocía | escribir en la copia el `manage.py` estándar, con los ajustes que nombra `wsgi.py`; los paquetes ya se deducen del código | ver «HU-ING-01: Django without its manage.py…» | no |

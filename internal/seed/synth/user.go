@@ -145,17 +145,53 @@ func writeUser(ctx context.Context, cfg Config, s Schema, t Table, login, passwo
 	return err
 }
 
-// loginColumn returns the column that a login is compared with: the address of mail when it is one.
+// loginColumn returns the column that a login is compared with: the address of mail when it is one, else the name or
+// the code of the user.
 func loginColumn(t Table, login string) *Column {
-	first, second := nameColumn, mailColumn
-	if strings.Contains(login, "@") {
-		first, second = second, first
+	mail := strings.Contains(login, "@")
+	if mail {
+		if c := column(t, mailColumn); c != nil {
+			return c
+		}
 	}
-	if c := column(t, first); c != nil {
+	if c := column(t, nameColumn); c != nil {
 		return c
 	}
-	return column(t, second)
+	if c := codeColumn(t); c != nil && !mail {
+		return c
+	}
+	return column(t, mailColumn)
 }
+
+// codeColumn returns the only text, besides the address of mail and the telephone, that no two rows share: where
+// people sign in with a document or a code, it is the one (srmXhealthsync). With several, it is the only one called
+// as a login.
+func codeColumn(t Table) *Column {
+	var found, named []*Column
+	for i, c := range t.Columns {
+		kind, _ := kindOf(c)
+		single := slices.ContainsFunc(t.Uniques, func(cols []string) bool {
+			return slices.Equal(cols, []string{c.Name})
+		})
+		other := slices.Contains([]string{"email", "phone", "slug", "url", "uuid"}, kind)
+		if !single || other || !isText(c) || slices.Contains(t.PK, c.Name) {
+			continue
+		}
+		found = append(found, &t.Columns[i])
+		if codeName.MatchString(c.Name) {
+			named = append(named, &t.Columns[i])
+		}
+	}
+	for _, some := range [][]*Column{found, named} {
+		if len(some) == 1 {
+			return some[0]
+		}
+	}
+	return nil
+}
+
+// codeName matches the names of a code to sign in: userId, idToLogin, login_code.
+var codeName = regexp.MustCompile(`(?i)user|login|usuario`)
 
 func column(t Table, name *regexp.Regexp) *Column {
 	i := slices.IndexFunc(t.Columns, func(c Column) bool { return name.MatchString(c.Name) })

@@ -58,10 +58,20 @@ var railsHash = []string{"sh", "-c", `bundle exec rails runner "$0"`, `p = ENV["
 // asItIs is for the applications that keep the password as the user writes it.
 var asItIs = []string{"sh", "-c", `echo "` + hashMark + `$BUNJI_PASSWORD"`}
 
+// argonHash asks each of the libraries of Node for the hash of Argon2, until one is there.
+const argonHash = `(async () => { const p = process.env.BUNJI_PASSWORD; const say = (h) => { console.log('` + hashMark +
+	`' + h); process.exit(0); }; for (const n of ['argon2', '@node-rs/argon2']) { try { const m = await import(n); ` +
+	`const a = m.default && m.default.hash ? m.default : m; say(await a.hash(p)); } catch (e) {} } ` +
+	`try { const o = await import('oslo/password'); say(await new o.Argon2id().hash(p)); } catch (e) {} })()`
+
+var nodeArgon = regexp.MustCompile(`(?:\bfrom|\brequire\()\s*['"](?:argon2|@node-rs/argon2|oslo/password)['"]`)
+
 // hashers are tried in order: the strongest way of a language first, since an old one is also used for other things.
 var hashers = []hasher{
-	// The encoder of Spring has no program that the container can run alone, so nothing is guessed.
+	// The encoders of Spring are not in a program that the container runs alone (springhash.go).
 	{".java", regexp.MustCompile(`\b(?:BCrypt|Argon2|Pbkdf2|SCrypt)PasswordEncoder\b|\bBCrypt\.checkpw\b`), nil},
+	{".ts", nodeArgon, []string{"node", "-e", argonHash}},
+	{".js", nodeArgon, []string{"node", "-e", argonHash}},
 	{".ts", regexp.MustCompile(`(?:\bfrom|\brequire\()\s*['"]bcrypt(?:js)?['"]`), []string{"node", "-e", nodeHash}},
 	{".js", regexp.MustCompile(`\bfrom\s*['"]bcrypt(?:js)?['"]`), []string{"node", "-e", nodeHash}},
 	{".js", regexp.MustCompile(`require\(\s*['"]bcrypt(?:js)?['"]`), []string{"node", "-e", nodeHash}},
@@ -149,6 +159,9 @@ func (p *Preparer) takeUser(ctx context.Context, in Input, rep *Report, u UserRe
 // hashOf returns the password of a test user as the application keeps it, or "" when its code does not show how.
 func (p *Preparer) hashOf(ctx context.Context, in Input, u UserRecord) string {
 	command := hasherOf(in.SrcDir)
+	if command == nil {
+		command = springHasher(in.SrcDir)
+	}
 	if command == nil {
 		return ""
 	}

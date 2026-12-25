@@ -12,7 +12,8 @@ const maxLoginRoutes = 5
 // loginRoute matches a declared route that names a login in one of its segments: /admin/login, /user/toLogin,
 // /signin.html, /loginPage. The word ends there, so that /blog-info is not one.
 var loginRoute = regexp.MustCompile(
-	`(?i)(log[-_]?in|sign[-_]?in|iniciar[-_]?sesion|acceder)([-_]?(page|form|view|index))?([-_./]|$)`)
+	`(?i)(log[-_]?in|sign[-_]?in|iniciar[-_]?sesion|acceder)([-_]?(page|form|view|index))?([-_./]|$)|` +
+		`(?:^|[-_/])auth/?$`) // one for each kind of user, as /patient-auth and /doctor-auth (srmXhealthsync)
 
 // panelRoute matches the entry of a private panel, which sends to its login who has no session: the one of Django in a
 // blog whose pages never name it (tech-blog).
