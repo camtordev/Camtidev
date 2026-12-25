@@ -37,6 +37,9 @@ func (c *Crawler) Explore(ctx context.Context, in Input) (*Result, error) {
 	if err := r.explorePublic(ctx); err != nil {
 		return nil, err
 	}
+	if err := r.glanceGuests(ctx); err != nil {
+		return nil, err
+	}
 	if err := r.phases(ctx); err != nil {
 		return nil, err
 	}

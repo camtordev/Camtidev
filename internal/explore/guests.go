@@ -3,6 +3,7 @@ package explore
 import (
 	"context"
 	"fmt"
+	"maps"
 	"net/http"
 	"slices"
 
@@ -50,6 +51,32 @@ func (r *run) isLogin(route string) bool {
 // sees, other than the login.
 func (r *run) guestForm(role, route string) bool {
 	return role == AnonymousRole && r.guests[route] && !r.isLogin(route)
+}
+
+// glanceGuests opens every known route, and then the ones for a visitor, before any form is sent. The forms of a large
+// application can use all the time, and then the sign-up and the recovery of the password, the easiest pages, were
+// never seen (ordering). visitGuests comes back to them for their forms while there is time.
+func (r *run) glanceGuests(ctx context.Context) error {
+	if err := r.visitKnown(ctx); err != nil {
+		return err
+	}
+	for _, route := range sortedKeys(r.guests) {
+		k := r.known[route]
+		if k == nil || r.isLogin(route) || r.skip(route) || r.limit() != "" {
+			continue
+		}
+		tab, err := r.visitorTab(ctx)
+		if err != nil {
+			return err
+		}
+		forms, seen := len(r.forms), maps.Clone(r.formSeen)
+		if _, err := r.visit(ctx, tab, AnonymousRole, item{path: k.sample, route: route}); err != nil {
+			return err
+		}
+		r.forms, r.formSeen = r.forms[:forms], seen
+		delete(r.visited[AnonymousRole], route)
+	}
+	return nil
 }
 
 // visitGuests visits without a session the pages that every role was sent away from. No role shows them, so their
