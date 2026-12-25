@@ -612,3 +612,26 @@ retiene (E-34).
 | cbt-flask | 17 % | 83 % | 95 % | 70 % | 100 % |
 | Fleure-Flower | 44 % | 83 % | 98 % | 97 % | 100 % |
 | Django-eCommerce-Website | no terminaba | 79 % | 94 % | 95 % | 100 % |
+
+# Decimosexta corrida: repetición de los conocidos (2026-12-25)
+
+Los 42 conocidos con la versión posterior a la sexta ronda (`b59c31d`). Terminan 41, y `rails-base-app` se cortó por
+falta de disco en la máquina de pruebas. 37 quedan igual o suben (suben `inventory-management-system`, `warehouse`,
+`django-ecommerce` y las reglas de `SafeZone`) y dos perdían una página cada uno: `/verify-email`, que solo ve una cuenta
+sin confirmar. Era un efecto de E-37, que confirma las cuentas de prueba.
+
+Al buscar esas dos páginas aparecieron siete errores más, de E-53 a E-60 en `registro-de-errores.md`. Repeticiones
+después de corregir:
+
+| Proyecto | Visitadas | Nombres de campos | Reglas | Permisos |
+| --- | --- | --- | --- | --- |
+| SafeZone | 100 % (96) | 100 % | 92 % (90) | 100 % |
+| rails-base-app | 83 % (67) | 100 % (0) | 100 % (—) | 100 % (0) |
+| pingcrm | 100 % | 90 % (82) | 100 % | 100 % |
+| PhoneCareHub | 90 % | 86 % (80) | 88 % (93) | 100 % |
+| super-blog | 100 % | 71 % | 55 % | 100 % |
+| ordering | 92 % (96) | 45 % (40) | 57 % (55) | 100 % |
+
+Entre paréntesis, el valor anterior cuando cambia. Las reglas de `PhoneCareHub` bajan porque ahora hay más campos
+reconocidos y a los nuevos aún les faltan reglas. Una corrida de `SafeZone` dio 58 %: el servidor falló una vez al
+entrar el administrador y Bunji lo tomó por una contraseña rechazada (E-55).
