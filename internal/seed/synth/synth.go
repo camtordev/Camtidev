@@ -36,6 +36,8 @@ type Config struct {
 	// Roles are the names of the roles of config.yml, and RoleWords the ones that the code of the application uses, for
 	// the table with the roles of the users.
 	Roles, RoleWords []string
+	// States are the words that the code uses for the states of its records, the most used first.
+	States []State
 }
 
 // TableReport is what was generated for a table.
@@ -95,6 +97,7 @@ func Run(ctx context.Context, cfg Config) (*Report, error) {
 	if err != nil {
 		return nil, err
 	}
+	withStates(&schema, cfg.States)
 	order, deferred, err := Order(schema)
 	if err != nil {
 		return nil, err

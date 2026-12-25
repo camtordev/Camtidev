@@ -86,7 +86,7 @@ func (p *Preparer) fillTables(ctx context.Context, in Input, rep *Report) error 
 func (p *Preparer) fill(ctx context.Context, in Input, rep *Report, engine string, runner synth.Runner) error {
 	cfg := synth.Config{Engine: engine, Database: sandbox.DBName, Runner: runner, Seed: in.Synthetic.Seed,
 		Lang: in.Synthetic.Lang, Rows: in.Synthetic.Rows, RowsByTable: in.Synthetic.RowsByTable,
-		Mapping: in.Synthetic.Mapping, Mapper: in.Synthetic.Mapper}
+		Mapping: in.Synthetic.Mapping, Mapper: in.Synthetic.Mapper, States: statesOf(in.SrcDir)}
 	for _, role := range in.Roles {
 		if len(role.Users) > 0 {
 			cfg.Roles = append(cfg.Roles, role.Name)
