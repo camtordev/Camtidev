@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"regexp"
 	"slices"
-	"strings"
 
 	"github.com/camtordev/bunji/internal/model"
 )
@@ -41,7 +40,7 @@ func (r *run) login(ctx context.Context, tab Tab, role Role) (*item, error) {
 		}
 		return r.signInWithProvider(ctx, tab, role, page, rec)
 	}
-	if !page.hasPassword() {
+	if !page.hasPassword() || onlySignsUp(page.Elements) {
 		if page, err = r.loginPage(ctx, tab, page); err != nil {
 			return nil, err
 		}
@@ -60,61 +59,86 @@ func (r *run) login(ctx context.Context, tab Tab, role Role) (*item, error) {
 	return r.submitLogin(ctx, tab, role, form, page, rec)
 }
 
-// loginPage finds the login form when the start page has none: the configured login path, then the login link
+// loginPage finds the login form when the start page has none: the configured login path, then the login links
 // of the start page (a public home page such as flasky's "Hello, Stranger!" links to /auth/login), then the
 // default login path, then the declared routes that name a login. Without any, it returns
-// the first of those pages that signs in with a provider, or the start page.
+// the first of those pages that signs in with a provider, or the start page. A form that creates users is only
+// taken for the login when nothing else is: the login of some systems asks for more than usual.
 func (r *run) loginPage(ctx context.Context, tab Tab, start Page) (Page, error) {
-	var tries []string
+	tries, declared := r.loginTries(start)
+	var provider, signUp *Page
+	keep := func(page Page) {
+		if signUp == nil && page.hasPassword() {
+			signUp = &page
+		}
+		if provider == nil && r.in.ProviderLogin && r.providerControl(page.Elements) >= 0 {
+			provider = &page
+		}
+	}
+	keep(start)
+	for i, u := range tries {
+		if provider != nil && i >= declared {
+			break // the start page or its links already lead to a login
+		}
+		page, err := r.open(ctx, tab, u)
+		if err != nil {
+			return page, fmt.Errorf("%w: visit login page: %w", ErrBrowser, err)
+		}
+		if page.hasPassword() && !onlySignsUp(page.Elements) {
+			return page, nil
+		}
+		keep(page)
+	}
+	switch {
+	case provider != nil:
+		return *provider, nil
+	case signUp != nil:
+		page, err := r.open(ctx, tab, signUp.URL) // the tab went on to the others
+		if err != nil {
+			return page, fmt.Errorf("%w: visit login page: %w", ErrBrowser, err)
+		}
+		return page, nil
+	}
+	return start, nil
+}
+
+// loginTries returns the addresses that may be the login, and how many of them come before the declared routes.
+func (r *run) loginTries(start Page) (tries []string, linked int) {
 	if r.in.LoginPath != "" {
 		tries = append(tries, r.base.String()+r.in.LoginPath)
 	}
-	if link := r.loginLink(start.Elements); link != "" {
-		tries = append(tries, link)
-	}
+	tries = append(tries, r.loginLinks(start.Elements)...)
 	tries = append(tries, r.base.String()+DefaultLoginPath)
-	declared := len(tries)
+	linked = len(tries)
 	for _, p := range r.loginRoutes() {
 		if u := r.base.String() + p; !slices.Contains(tries, u) {
 			tries = append(tries, u)
 		}
 	}
-	page, provider := start, start
-	found := r.in.ProviderLogin && r.providerControl(start.Elements) >= 0
-	for i, u := range tries {
-		if found && i >= declared {
-			break // the start page or its links already lead to a login
-		}
-		var err error
-		if page, err = r.open(ctx, tab, u); err != nil {
-			return page, fmt.Errorf("%w: visit login page: %w", ErrBrowser, err)
-		}
-		if page.hasPassword() {
-			return page, nil
-		}
-		if !found && r.in.ProviderLogin && r.providerControl(page.Elements) >= 0 {
-			provider, found = page, true
-		}
-	}
-	return provider, nil
+	return tries, linked
 }
 
 // loginWords name a link to the login page, in its text or its address.
 var loginWords = regexp.MustCompile(
 	`(?i)\b(log ?in|sign ?in|iniciar sesi[oó]n|entrar|ingresar|acceder)\b|login|signin|sign_in|sign-in`)
 
-// loginLink returns the address of the first link of the system whose text or address names the login page.
-func (r *run) loginLink(elements []Element) string {
+// maxLoginLinks is how many links of the start page are opened to find the login.
+const maxLoginLinks = 3
+
+// loginLinks returns the addresses of the first links of the system whose text or address names the login page. There
+// may be several: the "SIGN IN" of E-Shop is its sign-up, next to its "LOG IN".
+func (r *run) loginLinks(elements []Element) []string {
+	var out []string
 	for _, e := range elements {
 		if e.Role != "link" || e.Href == "" || !loginWords.MatchString(e.Name+" "+e.Href) {
 			continue
 		}
 		u, err := r.base.Parse(e.Href)
-		if err == nil && u.Host == r.base.Host {
-			return u.String()
+		if err == nil && u.Host == r.base.Host && !slices.Contains(out, u.String()) && len(out) < maxLoginLinks {
+			out = append(out, u.String())
 		}
 	}
-	return ""
+	return out
 }
 
 // submitLogin fills the form of page with the credentials, submits it and records the transition from the
@@ -169,80 +193,4 @@ func (r *run) submitLogin(ctx context.Context, tab Tab, role Role, form loginFor
 func submitAction(state string, form loginForm) string {
 	elm := model.ElementID(state, form.submit.Role, form.submit.Name, form.submitOrdinal)
 	return model.ActionID(elm, model.ActionSubmit)
-}
-
-// findLoginForm finds the password field, the user field of the same form (an email or text input) and the
-// submit button of that form. It looks only at the elements of the page. The elements come in the order of the
-// accessibility tree, which is not always the order of the document: microblog lists its "Sign In" button
-// before the inputs, so the fields are matched by form, never by position.
-func findLoginForm(elements []Element) (loginForm, bool) {
-	pw := slices.IndexFunc(elements, func(e Element) bool {
-		return e.Tag == "input" && strings.EqualFold(e.Type, "password")
-	})
-	if pw < 0 {
-		return loginForm{}, false
-	}
-	form := loginForm{password: elements[pw]}
-	user := userField(elements, pw)
-	// The submit after the password wins, as in the document; any other submit of the form is the fallback.
-	isSubmit := func(e Element) bool { return e.Form == form.password.Form && e.isSubmit() }
-	submit := slices.IndexFunc(elements[pw+1:], isSubmit)
-	if submit >= 0 {
-		submit += pw + 1
-	} else {
-		submit = slices.IndexFunc(elements[:pw], isSubmit)
-	}
-	if user < 0 || submit < 0 {
-		return loginForm{}, false
-	}
-	form.user, form.submit = elements[user], elements[submit]
-	for _, e := range elements[:submit] {
-		if e.Role == form.submit.Role && e.Name == form.submit.Name {
-			form.submitOrdinal++
-		}
-	}
-	return form, true
-}
-
-// userField returns the user input of the form of the password at pw: the nearest one before it, as in the
-// document, unless another input of the form is named like a user; -1 when the form has none.
-func userField(elements []Element, pw int) int {
-	inForm := func(i int) bool {
-		e := elements[i]
-		return i != pw && e.Form == elements[pw].Form && e.Tag == "input" && isUserType(e.Type) && !isCaptcha(e)
-	}
-	user := -1
-	for i := pw - 1; i >= 0 && user < 0; i-- {
-		if inForm(i) {
-			user = i
-		}
-	}
-	for i := range elements {
-		if inForm(i) && (user < 0 || looksLikeUser(elements[i]) && !looksLikeUser(elements[user])) {
-			user = i
-		}
-	}
-	return user
-}
-
-// looksLikeUser reports whether an input is likely the user name or email of a login form.
-func looksLikeUser(e Element) bool {
-	if strings.EqualFold(e.Type, "email") {
-		return true
-	}
-	text := strings.ToLower(e.Name + " " + e.Selector)
-	for _, w := range []string{"user", "email", "login", "correo", "usuario", "mail"} {
-		if strings.Contains(text, w) {
-			return true
-		}
-	}
-	return false
-}
-
-func isUserType(t string) bool {
-	switch strings.ToLower(t) {
-	case "", "text", "email", "tel":
-		return true
-	}
-	return false
 }

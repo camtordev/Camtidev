@@ -53,7 +53,7 @@ func (r *run) sendSignUp(ctx context.Context, tab Tab, role Role, login Page) (b
 		if err != nil {
 			return false, fmt.Errorf("%w: visit sign-up page: %w", ErrBrowser, err)
 		}
-		found, ok := findLoginForm(page.Elements)
+		found, ok := passwordForm(page.Elements, true)
 		if !ok || page.Status >= 400 {
 			continue
 		}
