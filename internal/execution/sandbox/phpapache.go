@@ -26,6 +26,7 @@ const phpSQLEnv = "BUNJI_PHP_SQL_URL"
 // phpApacheImages are the official images, pinned by digest.
 var phpApacheImages = map[string]string{
 	"5.6": "php:5.6-apache@sha256:0a40fd273961b99d8afe69a61a68c73c04bc0caa9de384d3b2dd9e7986eec86d",
+	"7.1": "php:7.1-apache@sha256:70eefcf4372b279101259e905996b7733a87688d0b48625af01b55947836bb1f",
 	"7.3": "php:7.3-apache@sha256:b9872cd287ef72bc17d45d713aa2742f3d3bcf2503fea2506fd93aa94995219f",
 	"7.4": "php:7.4-apache@sha256:c9d7e608f73832673479770d66aacc8100011ec751d1905ff63fae3fe2e0ca6d",
 	"8.2": "php:8.2-apache@sha256:39b6852f8389719dabcfc4651ee09e952e8050ff219d7c4ee27b945235a98494",
@@ -49,6 +50,8 @@ const bullseye = "deb https://archive.debian.org/debian bullseye main\n" +
 var archivedDebian = map[string]string{
 	"5.6": "deb http://archive.debian.org/debian stretch main\n" +
 		"deb http://archive.debian.org/debian-security stretch/updates main\n",
+	"7.1": "deb http://archive.debian.org/debian buster main\n" +
+		"deb http://archive.debian.org/debian-security buster/updates main\n",
 	"7.3": bullseye,
 	"7.4": bullseye,
 }
@@ -147,7 +150,7 @@ func phpOnApache(plan string, env map[string]string) (string, error) {
 		case "extensions":
 			installExtensions(step, version, env[phpExtensions])
 		case "install:composer":
-			if version == oldestPHP {
+			if version == oldestPHP || version == "7.1" {
 				useImage(step, "composer:latest", imageOldComposer)
 			}
 		case "build":

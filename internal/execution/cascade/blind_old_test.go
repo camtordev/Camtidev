@@ -72,11 +72,11 @@ func TestEJE02_MySQLOfItsTime(t *testing.T) {
 	rc := recipe.Recipe{Services: []recipe.Service{{Name: "mail"}, sandbox.WithOldClients(db)}}
 	const log = "1231 Variable 'sql_mode' can't be set to the value of 'NO_AUTO_CREATE_USER'"
 
-	assert.False(t, Cascade{}.useOldMySQL(context.Background(), &rc, "another failure"))
-	assert.True(t, Cascade{}.useOldMySQL(context.Background(), &rc, log))
+	assert.False(t, Cascade{}.useOlderDatabase(context.Background(), &rc, "another failure"))
+	assert.True(t, Cascade{}.useOlderDatabase(context.Background(), &rc, log))
 	assert.Contains(t, rc.Services[1].Image, "mysql:5.7@sha256:")
 	assert.Equal(t, db.Command, rc.Services[1].Command, "it does not know the options of the passwords")
-	assert.False(t, Cascade{}.useOldMySQL(context.Background(), &rc, log))
+	assert.False(t, Cascade{}.useOlderDatabase(context.Background(), &rc, log))
 }
 
 // HU-EJE-02: a package that the manifest forgot is chosen together with the ones that it fixes, and Bundler cuts its
@@ -114,4 +114,28 @@ func TestEJE02_RubyBeforeTheIntegers(t *testing.T) {
 	assert.Equal(t, "the Ruby of its time", fixRuby(&c, log))
 	assert.Equal(t, "2.3", c.BuildEnv[sandbox.RubyImage])
 	assert.Empty(t, fixRuby(&c, log), "once")
+}
+
+// HU-EJE-02: a Laravel before 5.5 runs on PHP 7.1, since the ones after count nothing with an error in every query
+// (crud_application).
+func TestEJE02_PHPOfTheFirstLaravel(t *testing.T) {
+	for asked, want := range map[string]version{"5.3.*": php71, "5.4.*": php71, "5.5.*": php74, "^6.0": php74} {
+		dir := write(t, t.TempDir(), map[string]string{
+			"composer.json": `{"require":{"laravel/framework":"` + asked + `"}}`})
+		v, ok := laravelPHP(dir, []string{">=5.6.4"})
+		assert.True(t, ok)
+		assert.Equal(t, want, v, asked)
+	}
+	assert.Equal(t, firstLaravel8, laravelMajor(t.TempDir()))
+}
+
+// HU-EJE-02: the same for the clients of PostgreSQL before its version 10 (todo-rails-angular).
+func TestEJE02_PostgresOfItsTime(t *testing.T) {
+	db, _ := sandbox.DatabaseService("postgresql")
+	rc := recipe.Recipe{Services: []recipe.Service{db}}
+	const log = "PG::ConnectionBad: SCRAM authentication requires libpq version 10 or above"
+
+	assert.True(t, Cascade{}.useOlderDatabase(context.Background(), &rc, log))
+	assert.Contains(t, rc.Services[0].Image, "postgres:11-alpine@sha256:")
+	assert.False(t, Cascade{}.useOlderDatabase(context.Background(), &rc, log), "once")
 }

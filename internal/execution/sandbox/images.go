@@ -25,9 +25,12 @@ const (
 	imageMySQL = "mysql:8.4@sha256:a0225d1ea6631c8bc2385dc4c2faba17bbf1834ecf369e1659a9a382bd8d5dd7"
 	// imageOldMySQL is for the applications that set a mode that MySQL 8 does not have, as Laravel before 5.6.
 	imageOldMySQL = "mysql:5.7@sha256:4bc6bc963e6d8443453676cae56536f4b8156d78bae03c0145cbe47c2aad73bb"
-	imagePostgres = "postgres:17-alpine@sha256:266d3c257594e195b309ae9d1805e54c788f1d7b375f56bf6c367aac6c917e7b"
-	imageCaddy    = "caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d"
-	imageMailpit  = "axllent/mailpit:v1.27@sha256:e22dce5b36f93c77082e204a3942fb6b283b7896e057458400a4c88344c3df68"
+	// imageOldPostgres is for the clients before its version 10, which do not know how the new ones ask for a password,
+	// and for the first versions of Rails, which read columns that the version 12 took out.
+	imageOldPostgres = "postgres:11-alpine@sha256:ea50b9fd617b66c9135816a4536cf6e0697d4eea7014a7194479c95f6edd5ef9"
+	imagePostgres    = "postgres:17-alpine@sha256:266d3c257594e195b309ae9d1805e54c788f1d7b375f56bf6c367aac6c917e7b"
+	imageCaddy       = "caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d"
+	imageMailpit     = "axllent/mailpit:v1.27@sha256:e22dce5b36f93c77082e204a3942fb6b283b7896e057458400a4c88344c3df68"
 	// imageMongo is 5.0, the widest compatibility: Mongoose 5 (driver 3.x) uses an opcode MongoDB 6 removed, so with
 	// 7.0 Mybrary connected but every query failed, and the 7.x driver of hackathon-starter needs 4.2 or later.
 	imageMongo = "mongo:5.0@sha256:41108d183e972dcbf98d09ed83f6cfc89a471a3f15d06f9d64a95e45d9db8dd2"
@@ -86,13 +89,17 @@ func WithOldClients(db recipe.Service) recipe.Service {
 	return db
 }
 
-// OldMySQL returns a MySQL service with the version before 8, and whether it was not that one yet. That version does
-// not know the options about the methods of the passwords.
-func OldMySQL(db recipe.Service) (recipe.Service, bool) {
-	if db.Engine != EngineMySQL || db.Image != imageMySQL {
+// OlderDatabase returns the database service with the version before the changes that stop the clients of years ago,
+// and whether it was not that one yet. The old MySQL does not know the options about the methods of the passwords.
+func OlderDatabase(db recipe.Service) (recipe.Service, bool) {
+	switch db.Image {
+	case imageMySQL:
+		db.Image, db.Command = imageOldMySQL, []string{mysqlMode}
+	case imagePostgres:
+		db.Image = imageOldPostgres
+	default:
 		return db, false
 	}
-	db.Image, db.Command = imageOldMySQL, []string{mysqlMode}
 	return db, true
 }
 

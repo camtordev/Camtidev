@@ -80,6 +80,7 @@ func configureRuby(rc *recipe.Recipe, in Input) {
 		}
 		if old := gemVersion("rails", gems, lock); needsOldRuby(v, old) {
 			useOldRuby(c)
+			olderDatabase(rc)
 		}
 	}
 }

@@ -8,7 +8,6 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
-	"strconv"
 	"strings"
 
 	"github.com/camtordev/bunji/internal/analysis/stack"
@@ -19,6 +18,7 @@ import (
 // Versions of PHP with an official image (sandbox.PHPApache).
 var (
 	php56 = version{5, 6}
+	php71 = version{7, 1}
 	php73 = version{7, 3}
 	php74 = version{7, 4}
 	php82 = version{8, 2}
@@ -92,6 +92,10 @@ func serveOldPHP(rc *recipe.Recipe, v version) {
 	}
 }
 
+// firstLaravel72 is the first Laravel that runs on PHP 7.2, which stops the count of nothing in every query of the ones
+// before (crud_application).
+var firstLaravel72 = version{5, 5}
+
 // fixedFaker is the first Faker that runs on PHP 7.4. Laravel turns into an error what 7.4 warns about in the ones
 // before, and nothing can fill the database (super-blog).
 var fixedFaker = version{1, 9}
@@ -100,6 +104,9 @@ var fixedFaker = version{1, 9}
 func laravelPHP(dir string, constraints []string) (version, bool) {
 	if laravelMajor(dir) >= firstLaravel8 {
 		return version{}, false
+	}
+	if v := laravelVersion(dir); v.major > 0 && v.compare(firstLaravel72) < 0 && fits(php71, constraints) {
+		return php71, true
 	}
 	if m := minorVersion.FindStringSubmatch(lockedPHP(dir, "fzaninotto/faker")); m != nil &&
 		(version{number(m[1]), number(m[2])}).compare(fixedFaker) < 0 && fits(php73, constraints) {
@@ -190,19 +197,26 @@ func addPageExtensions(c *recipe.Component, pages *stack.PHPPages, rc recipe.Rec
 // firstNumber matches the major version of a constraint or of a release: "^5.8", "v7.30.4".
 var firstNumber = regexp.MustCompile(`\d+`)
 
-// laravelMajor returns the major version of the Laravel at dir: the locked one, or the one of composer.json. It is a
-// new one when neither says it.
+// laravelMajor returns the major version of the Laravel at dir. It is a new one when nothing says it.
 func laravelMajor(dir string) int {
+	if v := laravelVersion(dir); v.major > 0 {
+		return v.major
+	}
+	return firstLaravel8
+}
+
+// laravelVersion returns the version of the Laravel at dir: the locked one, or the one of composer.json; the zero one
+// when neither says it.
+func laravelVersion(dir string) version {
 	const name = "laravel/framework"
 	var own composerPackage
-	found := ""
+	asked := ""
 	if json.Unmarshal([]byte(readFile(dir, "composer.json")), &own) == nil {
-		found = own.Require[name]
+		asked = own.Require[name]
 	}
-	found = cmp.Or(lockedPHP(dir, name), found)
-	major, err := strconv.Atoi(firstNumber.FindString(found))
-	if err != nil {
-		return firstLaravel8
+	found := cmp.Or(lockedPHP(dir, name), asked)
+	if m := minorVersion.FindStringSubmatch(found); m != nil {
+		return version{number(m[1]), number(m[2])}
 	}
-	return major
+	return version{major: number(firstNumber.FindString(found))}
 }
