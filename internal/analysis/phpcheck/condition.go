@@ -1,7 +1,6 @@
 package phpcheck
 
 import (
-	"regexp"
 	"strconv"
 	"strings"
 
@@ -10,53 +9,26 @@ import (
 	"github.com/camtordev/bunji/internal/model"
 )
 
-// failureName matches the variables where a script keeps why it refuses a form.
-var failureName = regexp.MustCompile(`(?i)err|invalid|warn|fail`)
-
 // condition reads an if: the one whose block refuses the form says what is wrong, and the one whose else does it says
 // what is right.
 func (p *page) condition(n *ts.Node) {
+	defer p.withoutDoubt(n, len(p.rules))
 	test := n.ChildByFieldName("condition")
-	if p.refuses(n.ChildByFieldName("body")) {
-		p.test(test, false)
-		return
-	}
-	other := n.ChildByFieldName("alternative")
+	body, other := p.refuses(n.ChildByFieldName("body")), n.ChildByFieldName("alternative")
 	if other == nil || other.Kind() != "else_clause" {
+		if body != accepts {
+			p.test(test, false)
+		}
 		return
 	}
-	if p.refuses(other.ChildByFieldName("body")) {
+	switch otherwise := p.refuses(other.ChildByFieldName("body")); {
+	case body > otherwise || body == refused:
+		p.test(test, false)
+	case otherwise > body:
 		p.test(test, true)
-		return
+	default:
+		p.repeated(test, true) // a repeated field has no other use, whatever its messages are called
 	}
-	p.repeated(test, true) // a repeated field has no other use, whatever its messages are called
-}
-
-// refuses reports whether a block, without the ones inside it, ends the script or notes an error.
-func (p *page) refuses(block *ts.Node) bool {
-	for _, s := range named(block) {
-		if s.Kind() == "exit_statement" {
-			return true
-		}
-		if s.Kind() != "expression_statement" {
-			continue
-		}
-		for _, e := range named(s) {
-			switch e.Kind() {
-			case "throw_expression":
-				return true
-			case "function_call_expression":
-				if f := p.called(e); f == "die" || f == "exit" {
-					return true
-				}
-			case "assignment_expression", "augmented_assignment_expression":
-				if failureName.MatchString(p.text(e.ChildByFieldName("left"))) {
-					return true
-				}
-			}
-		}
-	}
-	return false
 }
 
 // test reads the parts of a condition that decide alone: the ones of an "or" that refuses, the ones of an "and" that
@@ -166,12 +138,12 @@ func (p *page) call(n *ts.Node, good bool) {
 	case name == "empty" && !good && in != "":
 		p.add(in, model.RuleRequired, "", n)
 	case good:
-		p.accepts(n, name, in, given)
+		p.approves(n, name, in, given)
 	}
 }
 
-// accepts reads a function that says that a field has the form that it needs.
-func (p *page) accepts(n *ts.Node, name, in string, given []*ts.Node) {
+// approves reads a function that says that a field has the form that it needs.
+func (p *page) approves(n *ts.Node, name, in string, given []*ts.Node) {
 	switch {
 	case name == "filter_var" && in != "" && len(given) > 1 && p.text(given[1]) == "FILTER_VALIDATE_EMAIL":
 		p.add(in, model.RuleEmail, "", n)
@@ -186,6 +158,7 @@ func (p *page) accepts(n *ts.Node, name, in string, given []*ts.Node) {
 
 // undelimited returns a regular expression of PHP without its delimiters, or "" when it has options that change it.
 func undelimited(pattern string) string {
+	pattern = strings.ReplaceAll(pattern, `\\`, `\`) // PHP reads both in a text as one
 	if len(pattern) < 3 || !strings.ContainsRune("/#~@%", rune(pattern[0])) {
 		return ""
 	}
