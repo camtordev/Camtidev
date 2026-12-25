@@ -141,6 +141,8 @@ type run struct {
 	data dataValues
 	// loginPath is where the login form was found, for the relogin after a destructive action.
 	loginPath string
+	// loginOpener is the control that opens the menu or dialog with the login form, or "".
+	loginOpener string
 	// down is true after a page kept failing at the gateway, so that the next one does not wait again.
 	down bool
 	// hung counts the pages in a row that did not answer.

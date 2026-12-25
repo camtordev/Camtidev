@@ -71,7 +71,7 @@ func (r *run) askRecovery(ctx context.Context) error {
 	}
 	login, sent := r.roles[i].Login, map[string]bool{}
 	for _, f := range r.forms {
-		if sent[f.route] || len(f.fields) != 1 || !recovers.MatchString(f.route) || !takesLogin(f.fields[0], login) {
+		if sent[f.route] || len(f.fields) != 1 || !recovers.MatchString(f.route) || !holdsLogin(f.fields[0], login) {
 			continue
 		}
 		sent[f.route] = true
@@ -90,8 +90,8 @@ func (r *run) askRecovery(ctx context.Context) error {
 	return nil
 }
 
-// takesLogin reports whether a field can hold the login of a user.
-func takesLogin(e Element, login string) bool {
+// holdsLogin reports whether a field can hold the login of a user.
+func holdsLogin(e Element, login string) bool {
 	return e.Tag == "input" && isUserType(e.Type) && (e.Type != "email" || strings.Contains(login, "@"))
 }
 

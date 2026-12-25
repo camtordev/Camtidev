@@ -172,6 +172,9 @@ func installedText(dir string) string {
 		}
 		seen[name] = true
 		text := readFile(dir, filepath.FromSlash(name))
+		if strings.HasSuffix(name, ".toml") {
+			text = optionalTables.ReplaceAllString(text, "")
+		}
 		for line := range strings.Lines(text) {
 			line, _, _ = strings.Cut(line, "#")
 			b.WriteString(strings.ToLower(strings.TrimSpace(line)) + "\n")
@@ -182,6 +185,12 @@ func installedText(dir string) string {
 	}
 	return b.String()
 }
+
+// optionalTables matches the tables of a pyproject.toml with packages that are only installed when somebody asks for
+// their group: incubator has gunicorn in the one of its production.
+var optionalTables = regexp.MustCompile(`(?m)^\[(?:dependency-groups|project\.optional-dependencies|` +
+	`tool\.poetry\.(?:group\.|dev-)[^\]\n]*|tool\.pdm\.dev-dependencies|tool\.uv[^\]\n]*)\]` +
+	`[^\n]*\n(?:[^\[\n][^\n]*\n?|\n)*`)
 
 // includedFile matches the file that a requirements file includes.
 var includedFile = regexp.MustCompile(`(?m)^\s*(?:-r|--requirement)[ =]\s*(\S+)`)

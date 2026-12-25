@@ -296,6 +296,7 @@ func (r *run) relogin(ctx context.Context, tab Tab, roleName string) (bool, erro
 	if err != nil {
 		return false, fmt.Errorf("%w: visit login page: %w", ErrBrowser, err)
 	}
+	page = r.openedLogin(ctx, tab, page)
 	form, ok := findLoginForm(page.Elements)
 	if !page.hasPassword() || !ok {
 		return !page.hasPassword(), nil // still logged in, or no form to use

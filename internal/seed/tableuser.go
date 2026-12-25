@@ -45,6 +45,14 @@ func plainHash(function string) string {
 	return `(?i)\b` + function + `\s*\(\s*\$(?:\w*pass\w*|_(?:POST|REQUEST)\[['"][\w-]*pass[\w-]*['"]\])\s*\)`
 }
 
+// djangoHash asks Django itself, which reads in its settings how to do it.
+var djangoHash = []string{"sh", "-c", inManageDir + `python manage.py shell -c "$0"`, `import os; ` +
+	`from django.contrib.auth.hashers import make_password as g; ` +
+	`print("` + hashMark + `" + g(os.environ["BUNJI_PASSWORD"]))`}
+
+// asItIs is for the applications that keep the password as the user writes it.
+var asItIs = []string{"sh", "-c", `echo "` + hashMark + `$BUNJI_PASSWORD"`}
+
 // hashers are tried in order: the strongest way of a language first, since an old one is also used for other things.
 var hashers = []hasher{
 	{".js", regexp.MustCompile(`require\(\s*['"]bcrypt(?:js)?['"]`), []string{"node", "-e", nodeHash}},
@@ -55,6 +63,11 @@ var hashers = []hasher{
 		phpHash(`sha1($p)`)},
 	{".py", regexp.MustCompile(`from werkzeug\.security import[^\n]*check_password_hash`), pythonHash(werkzeugHash)},
 	{".py", regexp.MustCompile(`flask_bcrypt|\bbcrypt\.checkpw\b`), pythonHash(bcryptHash)},
+	{".py", regexp.MustCompile(`from django\.contrib\.auth\.hashers import[^\n]*check_password`), djangoHash},
+	{".py", regexp.MustCompile(`\.password\s*[!=]=\s*\w*pass|\w*pass\w*\s*[!=]=\s*\w+\.password\b|` +
+		`\.(?:get|filter)\([^)\n]*\bpassword\s*=\s*\w*pass`), asItIs},
+	{".js", regexp.MustCompile(`\.password\s*[!=]==?\s*(?:req\.body\.)?\w*[pP]ass`), asItIs},
+	{".php", regexp.MustCompile(`(?i)\bpass(?:word|wd)?\s*=\s*'\s*(?:["']\s*\.\s*)?\{?\$\w*pass`), asItIs},
 }
 
 // hasherOf returns how the code at dir keeps the passwords, or nil when it does not show it.
@@ -140,4 +153,18 @@ func filledDatabase(ctx context.Context, in Input, rep *Report) (synth.Config, b
 	}
 	return synth.Config{Engine: in.Database.Engine, Database: sandbox.DBName,
 		Runner: dbRunner{sys: in.System, db: *in.Database}}, true
+}
+
+// ownUsers matches a model of Django that keeps users apart from the ones of the framework.
+var ownUsers = regexp.MustCompile(`(?m)^class \w*(?:User|Customer|Account|Member|Client|Student|Regist(?:er|ration))` +
+	`\w*\((?:models\.)?Model\):(?:\n+[ \t]+[^\n]*)*?\n+[ \t]+password\s*=`)
+
+// hasOwnUsers reports whether a Django project signs in with a model of its own, so the user of the framework that its
+// command creates is not enough (The Story Vault).
+func hasOwnUsers(dir string) bool {
+	found := false
+	eachSource(dir, func(ext string, read func() []byte) {
+		found = found || ext == ".py" && ownUsers.Match(read())
+	})
+	return found
 }

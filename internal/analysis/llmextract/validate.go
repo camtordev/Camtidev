@@ -1,8 +1,6 @@
 package llmextract
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"regexp"
@@ -26,12 +24,11 @@ type rawFact struct {
 	Line      *int    `json:"line"`
 }
 
-// accept validates every fact of the answer and keeps only those that fit the schema (CA-ANA-05.2): a known
-// subject and predicate, a text value and a line that exists in the file. It returns how many it dropped.
-func accept(rel string, src []byte, raws []json.RawMessage) (facts []analysis.Fact, dropped int) {
-	lines := strings.Split(string(src), "\n")
-	sum := sha256.Sum256(src)
-	hash := "sha256:" + hex.EncodeToString(sum[:])
+// accept validates every fact of the answer and keeps only those that fit the schema (CA-ANA-05.2): a known subject
+// and predicate, a text value and a line that exists in the piece, which becomes the one of the file. It returns how
+// many it dropped.
+func accept(rel, hash string, p piece, raws []json.RawMessage) (facts []analysis.Fact, dropped int) {
+	lines := strings.Split(string(p.src), "\n")
 	for _, raw := range raws {
 		var rf rawFact
 		if err := json.Unmarshal(raw, &rf); err != nil || !valid(rf, len(lines)) {
@@ -45,7 +42,8 @@ func accept(rel string, src []byte, raws []json.RawMessage) (facts []analysis.Fa
 		facts = append(facts, analysis.Fact{
 			Subject: *rf.Subject, Predicate: *rf.Predicate, Value: *rf.Value, Origin: model.OriginLLM,
 			Evidence: []model.Evidence{{
-				Kind: model.EvidenceLLM, Ref: fmt.Sprintf("%s:%d", rel, *rf.Line), Hash: hash, Excerpt: excerpt,
+				Kind: model.EvidenceLLM, Ref: fmt.Sprintf("%s:%d", rel, p.before+*rf.Line), Hash: hash,
+				Excerpt: excerpt,
 			}},
 		})
 	}

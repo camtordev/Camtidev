@@ -70,7 +70,7 @@ func configureRuby(rc *recipe.Recipe, in Input) {
 			setVar(&c.BuildEnv, runtimeVars["ruby"], v.String())
 		}
 		addGemLibraries(c, gems+lock)
-		if v.major > 0 && v.compare(lastOldC) <= 0 || changesLock(lock) {
+		if v.major > 0 && v.compare(lastOldC) <= 0 || changesLock(lock) || buildDatabase(dir, gems) != "" {
 			setVar(&c.BuildEnv, railpackInstallCmd, installGems(lock, bundlerOf(v, gems, lock)))
 			setVar(&c.BuildEnv, railpackBuildCmd, buildRails(dir, gems+lock))
 			setVar(&c.Env, "PATH", gemPrograms+":"+imagePath)
@@ -229,12 +229,27 @@ func buildRails(dir, gems string) string {
 		if usesWebpacker(dir) {
 			command += " && " + noYarnCheck + " && yarn install --frozen-lockfile --ignore-engines"
 		}
-		command += " && bundle exec rake assets:precompile"
+		command += " && " + buildDatabase(dir, gems) + "bundle exec rake assets:precompile"
 	}
 	if install := viteInstall(dir, gems); install != "" {
-		command += " && " + install + " && bundle exec vite build --mode=development"
+		command += " && " + install + " && " + buildDatabase(dir, gems) + "bundle exec vite build --mode=development"
 	}
 	return command
+}
+
+// buildDatabase returns the variable that lets Rails load its environment in the build of a project without
+// config/database.yml, which takes its address from DATABASE_URL alone, or "". Nothing connects to it: the real address
+// is only there when the system starts.
+func buildDatabase(dir, gems string) string {
+	if fileExists(filepath.Join(dir, "config", "database.yml")) {
+		return ""
+	}
+	for gem, scheme := range map[string]string{"pg": "postgresql", "mysql2": "mysql2"} {
+		if regexp.MustCompile(`(?m)^\s*gem ['"]` + gem + `['"]`).MatchString(gems) {
+			return "DATABASE_URL=" + scheme + "://localhost/build "
+		}
+	}
+	return ""
 }
 
 // viteInstall returns the command that installs the packages, also the ones for development, of a Rails project that

@@ -27,4 +27,25 @@ func TestDAT04_1_HashOfTheProject(t *testing.T) {
 	assert.Contains(t, hash("login.php", "$q = sha1($password);"), "sha1($p)")
 	assert.Equal(t, werkzeugHash, hash("a.py", "from werkzeug.security import check_password_hash\n"))
 	assert.Empty(t, hash("login.php", "$x = md5($file);"))
+	assert.Contains(t, hash("views.py", "from django.contrib.auth.hashers import check_password\n"), "make_password")
+	for name, code := range map[string]string{"views.py": "if u.password == password:",
+		"a.js":  "if (user.password !== password) {",
+		"l.php": "$q = \"SELECT * FROM users WHERE email='$e' AND password = '$password'\";"} {
+		assert.Contains(t, hash(name, code), "$BUNJI_PASSWORD", name)
+	}
+	assert.Empty(t, hash("forms.py", "if password == password2:"))
+}
+
+// CA-DAT-04.1: a project of Django with a model of users of its own signs in with it (The Story Vault).
+func TestDAT04_1_OwnModelOfUsers(t *testing.T) {
+	for code, want := range map[string]bool{
+		"class User(models.Model):\n    name = models.CharField()\n\n    password = models.CharField()\n": true,
+		"class User(AbstractUser):\n    password = models.CharField()\n":                                  false,
+		"class Order(models.Model):\n    x = 1\nclass Y:\n    password = 1\n":                             false,
+		"class Customer(models.Model):\n    name = 1\n\nclass Z(models.Model):\n    password = 1\n":       false,
+	} {
+		dir := t.TempDir()
+		require.NoError(t, os.WriteFile(filepath.Join(dir, "models.py"), []byte(code), 0o600))
+		assert.Equal(t, want, hasOwnUsers(dir), code)
+	}
 }

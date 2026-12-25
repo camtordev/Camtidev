@@ -146,17 +146,29 @@ func (p *Preparer) createUsers(ctx context.Context, in Input, ad adapter, known 
 				rep.Users = append(rep.Users, rec)
 				continue
 			}
-			if err := p.createUser(ctx, in.System, ad, rec); err != nil {
-				// The commands of the dev may have created the user in their own way.
-				if !ad.optionalUser && len(in.Commands) == 0 {
-					return err
-				}
-				rep.Warnings = append(rep.Warnings, err.Error())
-			} else {
-				p.giveRole(ctx, in, rep, rec)
+			if err := p.knownUser(ctx, in, ad, rec, rep); err != nil {
+				return err
 			}
 			rep.Users = append(rep.Users, rec)
 		}
+	}
+	return nil
+}
+
+// knownUser creates a user with the command of its framework. A project that keeps its users in a model of its own gets
+// it there too.
+func (p *Preparer) knownUser(ctx context.Context, in Input, ad adapter, u UserRecord, rep *Report) error {
+	if err := p.createUser(ctx, in.System, ad, u); err != nil {
+		// The commands of the dev may have created the user in their own way.
+		if !ad.optionalUser && len(in.Commands) == 0 {
+			return err
+		}
+		rep.Warnings = append(rep.Warnings, err.Error())
+		return nil
+	}
+	p.giveRole(ctx, in, rep, u)
+	if in.System.WebFramework() == "django" && hasOwnUsers(in.SrcDir) {
+		p.takeUser(ctx, in, rep, u, len(rep.Users))
 	}
 	return nil
 }

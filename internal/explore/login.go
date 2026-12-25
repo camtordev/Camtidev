@@ -85,13 +85,22 @@ func (r *run) loginPage(ctx context.Context, tab Tab, start Page) (Page, error) 
 		if err != nil {
 			return page, fmt.Errorf("%w: visit login page: %w", ErrBrowser, err)
 		}
-		declaredByDev := r.in.LoginPath != "" && i == 0
-		if page.hasPassword() && (declaredByDev || !onlySignsUp(page.Elements)) {
+		if r.takesLogin(page, i) {
 			return page, nil
 		}
 		keep(page)
 	}
-	return r.openAgain(ctx, tab, *cmp.Or(provider, signUp, &start))
+	if found := cmp.Or(provider, signUp); found != nil {
+		return r.openAgain(ctx, tab, *found)
+	}
+	return r.closedLogin(ctx, tab, start)
+}
+
+// takesLogin reports whether a page that was tried has the login. The first address, when the dev declares it, is
+// believed; in the others a form that only creates users is not one.
+func (r *run) takesLogin(page Page, try int) bool {
+	declaredByDev := r.in.LoginPath != "" && try == 0
+	return page.hasPassword() && (declaredByDev || !onlySignsUp(page.Elements))
 }
 
 // openAgain goes back to the page of a form that was found, since the tab went on to the others.

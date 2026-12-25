@@ -43,7 +43,7 @@ func TakeUser(ctx context.Context, cfg Config, filled []TableReport, u User, at 
 		generated := slices.ContainsFunc(filled, func(r TableReport) bool {
 			return r.Name == t.Name && !r.Skipped && r.Rows > at
 		})
-		if !userTable.MatchString(t.Name) || login == nil || password == nil || !generated || len(t.PK) != 1 {
+		if !namesUsers(t.Name) || login == nil || password == nil || !generated || len(t.PK) != 1 {
 			continue
 		}
 		if password.Len > 0 && len(u.Password) > password.Len {
@@ -55,6 +55,16 @@ func TakeUser(ctx context.Context, cfg Config, filled []TableReport, u User, at 
 		return t.Name, nil
 	}
 	return "", nil
+}
+
+// namesUsers reports whether a table is called as one of users, also with the name of its application before, as Django
+// does (main_user). The one of the framework itself has its own command.
+func namesUsers(table string) bool {
+	if userTable.MatchString(table) {
+		return true
+	}
+	i := strings.IndexByte(table, '_')
+	return i > 0 && !strings.HasPrefix(table, "auth_") && userTable.MatchString(table[i+1:])
 }
 
 // byRole puts first the tables that are called as a role: with one for the administrators and another for the

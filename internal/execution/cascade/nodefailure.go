@@ -29,7 +29,8 @@ var (
 	gypPython     = regexp.MustCompile(
 		`No module named 'distutils'|invalid mode: 'rU'|open\(build_file_path, 'rU'\)|has no attribute 'MutableSet'`)
 	// installScript matches a package whose own script failed while npm installed it.
-	installScript = regexp.MustCompile(`npm (?:ERR!|error) Failed at the \S+ (?:pre|post)?install script`)
+	installScript = regexp.MustCompile(`npm (?:ERR!|error) (?:Failed at the \S+ (?:pre|post)?install script|` +
+		`command (?:failed|sh -c))`)
 	// needsNewerNode matches the errors of code that is newer than its Node.
 	needsNewerNode = regexp.MustCompile(`SyntaxError: Unexpected (?:token|identifier|reserved word)|` +
 		`ERR_REQUIRE_ESM|ERR_UNKNOWN_BUILTIN_MODULE|Cannot find module '(?:node:|fs/promises|util/types)|` +
@@ -139,9 +140,10 @@ func fixNpm(c *recipe.Component, log string, locked bool) string {
 // ignoreScripts installs the packages without running anything of them.
 const ignoreScripts = " --ignore-scripts"
 
-// withoutScripts leaves out the native modules of a system that only compiles its styles with Node: no version of Node
-// that can be installed may build them (node-sass 3 in crud_application), and the system runs without them. It is the
-// last thing to try, and reports whether it was not there yet.
+// withoutScripts installs the packages of a system that only compiles its styles with Node without running their own
+// scripts: no version of Node that can be installed may
+// build some of them (node-sass 3 in crud_application), and others ask a question that nobody answers in a build
+// (semantic-ui in myStay). It is the last thing to try, and reports whether it was not there yet.
 func withoutScripts(c *recipe.Component) bool {
 	command := c.BuildEnv[railpackNpmInstall]
 	if command == "" {
