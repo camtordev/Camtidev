@@ -322,10 +322,6 @@ func packageManifest(src Source, in RenderInput, hasFiles bool) manifest.Manifes
 		replica = append(replica, manifest.Image{Service: SocketProxyService, Ref: in.SocketProxyImage})
 		config = append(config, SessionFile)
 	}
-	dataNote := ""
-	if in.SharedMongo {
-		dataNote = MongoNote
-	}
 	return manifest.Manifest{
 		Version:     manifest.Version(src.ProjectSHA, src.ToolVersion),
 		ToolVersion: src.ToolVersion,
@@ -336,7 +332,7 @@ func packageManifest(src Source, in RenderInput, hasFiles bool) manifest.Manifes
 			{Name: manifest.ComponentAgent, Paths: []string{ReplicaImagesFile}, Images: replica[:1],
 				Note: "The agent runs inside the replica server (" + ReplicaService + ")."},
 			{Name: manifest.ComponentModel, Paths: []string{ModelDir}},
-			{Name: manifest.ComponentData, Paths: []string{DataDir}, Note: dataNote},
+			{Name: manifest.ComponentData, Paths: []string{DataDir}, Note: in.dataNote()},
 			{Name: manifest.ComponentConfig, Paths: config},
 		},
 	}

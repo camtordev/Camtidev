@@ -33,6 +33,8 @@ const (
 	imagePostgres    = "postgres:17-alpine@sha256:266d3c257594e195b309ae9d1805e54c788f1d7b375f56bf6c367aac6c917e7b"
 	imageCaddy       = "caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d"
 	imageMailpit     = "axllent/mailpit:v1.27@sha256:e22dce5b36f93c77082e204a3942fb6b283b7896e057458400a4c88344c3df68"
+	// imageRedis is 7.2, the last version with an open source license, since the package takes it to the customer.
+	imageRedis = "redis:7.2-alpine@sha256:2f66de68111e64c3927859f158f8e666066dae2b97d9f82770a6f37a5aa1c335"
 	// imageMongo is 5.0, the widest compatibility: Mongoose 5 (driver 3.x) uses an opcode MongoDB 6 removed, so with
 	// 7.0 Mybrary connected but every query failed, and the 7.x driver of hackathon-starter needs 4.2 or later.
 	imageMongo = "mongo:5.0@sha256:41108d183e972dcbf98d09ed83f6cfc89a471a3f15d06f9d64a95e45d9db8dd2"

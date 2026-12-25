@@ -30,6 +30,9 @@ var ErrUnsupportedMethod = errors.New("cli: only systems built with Railpack can
 // keyPackageSharedMongo is the warning of a package whose sessions share MongoDB.
 const keyPackageSharedMongo = "cli.package.shared_mongo"
 
+// keyPackageSharedRedis is the warning of a package whose sessions share Redis.
+const keyPackageSharedRedis = "cli.package.shared_redis"
+
 // PackageRequest says where the package goes and how its configuration starts.
 type PackageRequest struct {
 	// Root is the repository, for .bunji/review.yml and config.yml.
@@ -277,8 +280,15 @@ func (a *App) runPackage(ctx context.Context, w io.Writer, lang string, req Pack
 			return fmt.Errorf("cli: write: %w", err)
 		}
 	}
+	var warnings []string
 	if pack.SharesMongo(res.Manifest) {
-		if _, err := fmt.Fprintln(a.deps.Err, a.tr.T(lang, keyPackageSharedMongo)); err != nil {
+		warnings = append(warnings, keyPackageSharedMongo)
+	}
+	if pack.SharesRedis(res.Manifest) {
+		warnings = append(warnings, keyPackageSharedRedis)
+	}
+	for _, key := range warnings {
+		if _, err := fmt.Fprintln(a.deps.Err, a.tr.T(lang, key)); err != nil {
 			return fmt.Errorf("cli: write: %w", err)
 		}
 	}

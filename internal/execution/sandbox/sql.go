@@ -89,20 +89,23 @@ func redirectSQL(rc recipe.Recipe, workDir string, env map[string]map[string]str
 	return nil
 }
 
-// sqlVolumes mounts the hook in a container whose environment loads it.
+// sqlVolumes mounts the hooks of SQL and Redis in a container whose environment loads them.
 func sqlVolumes(env map[string]string) []string {
-	switch {
-	case env[sqlEnv] == "":
-		return nil
-	case strings.Contains(env[nodeOptions], sqlNodeOption):
-		return []string{"./" + sqlNodeName + ":" + sqlNodePath + ":ro"}
-	default:
-		return []string{"./" + sqlPythonName + ":" + sqlPythonPath + ":ro"}
+	var out []string
+	if env[sqlEnv] != "" && strings.Contains(env[nodeOptions], sqlNodeOption) {
+		out = append(out, "./"+sqlNodeName+":"+sqlNodePath+":ro")
 	}
+	if env[redisEnv] != "" && strings.Contains(env[nodeOptions], redisNodeOption) {
+		out = append(out, "./"+redisNodeName+":"+redisNodePath+":ro")
+	}
+	if env[sqlEnv]+env[redisEnv] != "" && strings.Contains(env[pythonPath], sqlPythonDir) {
+		out = append(out, "./"+sqlPythonName+":"+sqlPythonPath+":ro")
+	}
+	return out
 }
 
-// SQLHookVolumes returns the mounts of the SQL hooks that env loads, as "./file:/path:ro", for whoever needs the files
-// inside an image instead: the session containers of the replica mount nothing.
+// SQLHookVolumes returns the mounts of the SQL and Redis hooks that env loads, as "./file:/path:ro", for whoever
+// needs the files inside an image instead: the session containers of the replica mount nothing.
 func SQLHookVolumes(env map[string]string) []string {
 	return sqlVolumes(env)
 }
@@ -115,12 +118,14 @@ func hookVolumes(env map[string]string) []string {
 // WithoutHooks returns env without the hooks of the databases, for a container that does not mount them.
 func WithoutHooks(env map[string]string) map[string]string {
 	env = WithoutMongoHook(env)
-	if _, ok := env[sqlEnv]; !ok {
+	if env[sqlEnv]+env[redisEnv] == "" {
 		return env
 	}
 	out := maps.Clone(env)
 	delete(out, sqlEnv)
+	delete(out, redisEnv)
 	without(out, nodeOptions, sqlNodeOption)
+	without(out, nodeOptions, redisNodeOption)
 	without(out, pythonPath, sqlPythonDir)
 	return out
 }

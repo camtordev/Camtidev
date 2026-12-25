@@ -39,6 +39,8 @@ type StackReport struct {
 	Login bool `json:"login"`
 	// Storage is true when .env.example configures an S3 compatible storage.
 	Storage bool `json:"storage"`
+	// Redis is true when the project declares a client of Redis or keeps something in it.
+	Redis bool `json:"redis,omitempty"`
 	// Unknown lists the technologies without a rule, each with how to declare it.
 	Unknown []Unknown `json:"unknown"`
 }

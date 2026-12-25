@@ -1,6 +1,6 @@
 """Loaded by Bunji in the sandbox, never in the project, as the sitecustomize module of Python.
 
-It sends the connections of the SQL drivers to the database of the sandbox. Each driver is changed when the application
+It sends the connections of the SQL drivers to the database of the sandbox, and the ones to a local Redis to its Redis. Each driver is changed when the application
 imports it, where all its ways to connect meet; the options that are not the address stay. A failure here leaves the
 driver as it was: the application must never stop because of this file.
 """
@@ -9,6 +9,7 @@ import sys
 
 
 URL = os.environ.get("BUNJI_SQL_URL", "")
+REDIS = os.environ.get("BUNJI_REDIS_HOST", "")
 
 # The address of the sandbox by field, read when the application loads the first driver: this file runs in every start
 # of Python.
@@ -163,6 +164,38 @@ DRIVERS = {
 }
 
 
+def _redis_host(host, port):
+    """Return the host of the sandbox for the local address of Redis, whatever client opens it."""
+    if isinstance(host, bytes):
+        host = host.decode("ascii", "replace")
+    local = host in (None, "", "localhost", "127.0.0.1", "::1", "0.0.0.0")
+    return REDIS if local and str(port) == "6379" else host
+
+
+def _socket(module):
+    original = module.getaddrinfo
+
+    def getaddrinfo(host, port, *args, **kwargs):
+        return original(_redis_host(host, port), port, *args, **kwargs)
+
+    module.getaddrinfo = getaddrinfo
+
+
+def _asyncio(module):
+    """asyncio does not ask for the address of a host that is already a number."""
+    original = module.BaseEventLoop.create_connection
+
+    def create_connection(self, protocol_factory, host=None, port=None, **kwargs):
+        if port is not None:
+            host = _redis_host(host, port)
+        return original(self, protocol_factory, host, port, **kwargs)
+
+    module.BaseEventLoop.create_connection = create_connection
+
+
+LOCAL_REDIS = {"socket": _socket, "asyncio.base_events": _asyncio}
+
+
 class _Finder:
     """Finds the drivers with the other finders and changes them once loaded; it does nothing for any other module."""
 
@@ -212,6 +245,9 @@ def _next_sitecustomize():
     spec.loader.exec_module(module)
 
 
-if URL.split(":")[0] in DRIVERS:
-    sys.meta_path.insert(0, _Finder(DRIVERS[URL.split(":")[0]]))
+_changes = dict(DRIVERS.get(URL.split(":")[0], {}), **(LOCAL_REDIS if REDIS else {}))
+if _changes:
+    if "socket" in _changes and "socket" in sys.modules:
+        _socket(sys.modules["socket"])
+    sys.meta_path.insert(0, _Finder(_changes))
 _next_sitecustomize()

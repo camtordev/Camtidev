@@ -75,6 +75,8 @@ type RenderInput struct {
 	HooksInImage bool
 	// SharedMongo reports sessions whose application uses MongoDB, which they do not clone.
 	SharedMongo bool
+	// SharedRedis reports sessions whose application uses the Redis of the deployment.
+	SharedRedis bool
 	// OAuth is the base URL of the login simulator of the system; the replica serves it under its own
 	// domain (HU-REP-09). Empty when the system runs none.
 	OAuth string

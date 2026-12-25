@@ -104,6 +104,7 @@ func (d *Detector) DetectStack(ctx context.Context, dir string) (analysis.StackR
 	rep.Mail = mailConfigured(s)
 	rep.Login = loginConfigured(s)
 	rep.Storage = storageConfigured(s)
+	rep.Redis = redisDeclared(s)
 	rep.ServiceHints = serviceHints(s)
 	assignPorts(s, rep.Components)
 	for _, c := range rep.Components {

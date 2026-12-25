@@ -238,4 +238,5 @@ hizo mientras tanto.
      publicados y vacío al empezar. No añade ninguna dependencia de Go. **Recomendada.**
   2. Dejarlo fuera del MVP y decirlo con claridad cuando el proyecto lo declare.
 - **Mientras tanto:** no se añadió. Es un servicio que la especificación no contempla, así que lo decide el dueño.
-- **Estado:** abierto.
+- **Estado:** resuelto con D-23 (2026-12-25): el dueño aceptó la opción 1. Se usa Redis 7.2, la última versión con licencia abierta,
+  porque la imagen va en el paquete del cliente.

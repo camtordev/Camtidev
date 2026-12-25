@@ -78,6 +78,9 @@ func draftRailpack(rep Report, project string) (recipe.Recipe, error) {
 	if rep.Storage {
 		rc.Services = append(rc.Services, sandbox.S3Storage())
 	}
+	if rep.Redis {
+		rc.Services = append(rc.Services, sandbox.Redis())
+	}
 	addGateway(&rc, rep)
 	rep.Background.apply(&rc)
 	rc.Normalize()

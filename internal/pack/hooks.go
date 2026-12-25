@@ -19,9 +19,36 @@ const MongoNote = "Warning: sessions do not clone the data of MongoDB. All the l
 	"the deployment, so what a visitor changes there the others see, and an application with the address of MongoDB " +
 	"written in its code cannot reach it."
 
+// RedisNote warns about a deployment whose sessions share Redis.
+const RedisNote = "Warning: all the links use the Redis service of the deployment. The sessions and the queues of " +
+	"each visitor are apart by their own keys, but what the application keeps there for everybody, such as a cache, " +
+	"is shared."
+
+// SharesRedis reports whether the sessions of the package share one Redis, as its manifest warns.
+func SharesRedis(m manifest.Manifest) bool {
+	return noted(m, RedisNote)
+}
+
+// dataNote is the note of the data of the package.
+func (in RenderInput) dataNote() string {
+	var notes []string
+	if in.SharedMongo {
+		notes = append(notes, MongoNote)
+	}
+	if in.SharedRedis {
+		notes = append(notes, RedisNote)
+	}
+	return strings.Join(notes, " ")
+}
+
+// noted reports whether a component of the manifest has a note.
+func noted(m manifest.Manifest, note string) bool {
+	return slices.ContainsFunc(m.Components, func(c manifest.Component) bool { return strings.Contains(c.Note, note) })
+}
+
 // SharesMongo reports whether the sessions of the package share one MongoDB, as its manifest warns.
 func SharesMongo(m manifest.Manifest) bool {
-	return slices.ContainsFunc(m.Components, func(c manifest.Component) bool { return c.Note == MongoNote })
+	return noted(m, MongoNote)
 }
 
 // ImageFile is a file to add to an image: Source on this machine, Path inside the image. An Archive is a tar whose
@@ -78,6 +105,7 @@ func sessionMounts(in *RenderInput, out string) ([]ImageFile, error) {
 	}
 	env := environment(web.Environment)
 	in.SharedMongo = !in.clonesMongo() && (in.Mongo != "" || usesMongo(env))
+	in.SharedRedis = env["REDIS_URL"] != "" && serviceNamed(in.System, sandbox.RedisService)
 	hooks := sandbox.SQLHookVolumes(env)
 	if in.clonesMongo() {
 		hooks = append(hooks, sandbox.MongoHookVolumes(env)...)
@@ -94,6 +122,12 @@ func sessionMounts(in *RenderInput, out string) ([]ImageFile, error) {
 			Path: strings.TrimSuffix(rest, ":ro")})
 	}
 	return files, nil
+}
+
+// serviceNamed reports whether the compose file of the run has a service.
+func serviceNamed(system []byte, name string) bool {
+	_, err := readWebService(system, name)
+	return err == nil
 }
 
 // trustMounts are the mounts with which a service trusts the authority of the simulators.

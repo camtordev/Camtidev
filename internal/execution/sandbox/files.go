@@ -87,7 +87,7 @@ func (s *Sandbox) renderGenerated(t Target, rc recipe.Recipe, envs map[string]En
 		vars[c.Name] = env.Vars
 	}
 	if err := errors.Join(redirectMongo(rc, t.WorkDir, vars), redirectSQL(rc, t.WorkDir, vars),
-		writeProjectSQL(rc, t)); err != nil {
+		redirectRedis(rc, t.WorkDir, vars), writeProjectSQL(rc, t)); err != nil {
 		return nil, err
 	}
 	redirectPHP(rc, vars)

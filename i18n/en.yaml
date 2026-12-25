@@ -110,6 +110,7 @@ cli.error.package_method: "only systems built with Railpack can be packaged; thi
 cli.error.package_not_running: "the system of the last run is no longer up, so its database cannot be dumped: run bunji generate --keep-running, then bunji package (%s)"
 cli.package.undecided: "Warning: %d pending review items are undecided (bunji review)."
 cli.package.shared_mongo: "Warning: all the links of this package share one MongoDB: what a visitor changes there the others see, and an application with the address of MongoDB written in its code cannot reach it."
+cli.package.shared_redis: "Warning: all the links of this package share one Redis: sessions are apart, but what the application keeps there for everybody, such as a cache, is shared."
 cli.package.done: "Package %s ready in %s"
 cli.flag.package_out: package folder (default bunji-<version>)
 cli.flag.replica_image: local image of bunji-replica

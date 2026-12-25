@@ -370,6 +370,7 @@ despliegues.
 | D-20 | También se copian `.env.sample`, `.env.dist` y `.env.template` |
 | D-21 | Una pantalla que algún rol ve bien no se oculta por lo que falla a otros |
 | D-22 | Una pantalla que funciona y solo tiene un error de JavaScript o una petición fallida se muestra con advertencia |
+| D-23 | Redis es un servicio más del sandbox cuando el proyecto lo declara |
 
 Registro completo, con los archivos de cada una: `docs/bitacora/README.md`.
 
@@ -395,6 +396,7 @@ Registro completo, con los archivos de cada una: `docs/bitacora/README.md`.
 | BL-009 | resuelto: `laragigs` se construye con PHP 8.2 |
 | BL-010, BL-011, BL-012 | resueltos: el dueño autorizó corregir esas pruebas |
 | BL-013, BL-014, BL-015, BL-016 | resueltos con D-19, D-20, D-21 y D-22 |
+| BL-017 | resuelto con D-23 |
 
 **Problemas del registro de la especificación** (`docs/spec/07-registro-de-problemas.md`): siguen como abiertos RP-09 (umbrales, se miden en H10), RP-15 a
 RP-21 (hallazgos de P1), RP-22 (Laravel y Spring sin validar en P1) y RP-23 (Railpack exige el almacén de containerd). El trabajo del 23 al 25 de
@@ -486,7 +488,7 @@ en `/opt/pw-browsers/chromium` (variable `BUNJI_TEST_CHROMIUM`); el disco se lle
 | Índice de la especificación | `docs/spec/00-indice.md` |
 | Plan paso a paso por módulo | `docs/plan-de-implementacion.md` |
 | Estado por módulo e historia | `docs/estado-del-proyecto.md` (del 2026-11-01: ver sección 9.E) |
-| Decisiones D-01…D-22 y estado por hito | `docs/bitacora/README.md` |
+| Decisiones D-01…D-23 y estado por hito | `docs/bitacora/README.md` |
 | Bloqueos | `docs/bitacora/bloqueos.md` |
 | Detalle por módulo | `docs/bitacora/{llm,telemetry,pipeline,cli,archtest,config,ingest,execution,seed,dbclone,simulators,explore,model,replica,agent,widget,analysis,review,pack,regen,brain}.md` |
 | Corridas con proyectos reales y mediciones a ciegas | `docs/bitacora/corrida-proyectos-reales.md` |

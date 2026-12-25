@@ -93,7 +93,10 @@ func GenerateEnv(in EnvInput, random io.Reader) (Env, error) {
 		databaseVars(vars, db, in.Language)
 	}
 	mongoVars(vars, in.Recipe)
+	redisVars(vars, in.Recipe, in.Language)
+	names := slices.Sorted(maps.Keys(vars))
 	env.finish(in.Required, unset, fresh)
+	env.withoutRedisPassword(in.Recipe, in.Language, names)
 	return env, nil
 }
 

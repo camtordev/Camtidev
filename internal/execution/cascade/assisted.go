@@ -157,6 +157,9 @@ func (c Cascade) reapply(ctx context.Context, rc *recipe.Recipe, rep Report, in 
 		if _, answered := rc.Answers[id]; answered {
 			continue
 		}
+		if strings.HasPrefix(h.Default, "redis://") && sandbox.HasRedis(*rc) {
+			continue // the sandbox already has it
+		}
 		q := Question{ID: id, Kind: KindService, Subject: h.Variable, Error: h.Default + " (" + h.File + ")"}
 		// A declined service question starts the system without the service.
 		if err := c.ask(ctx, rc, q, res); err != nil && !errors.Is(err, errDeclined) {

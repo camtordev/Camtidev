@@ -101,6 +101,9 @@ Como dev, quiero que lo resuelto se guarde como receta, para que la siguiente ve
 Como dev, quiero que el entorno se configure con valores seguros y que se confirme que el sistema realmente arrancó, para no explorar un sistema caído.
 
 - **CA-EJE-06.1** Dado `.env.example`, cuando se prepara el entorno, entonces se genera un entorno con credenciales del sandbox, claves de aplicación nuevas y el correo apuntando al capturador.
+  > **D-23 (2026-12-25), servicio añadido:** si el proyecto declara que usa Redis (una dependencia, lo que guarda en él su
+  > `.env.example` o su compose), el sandbox levanta uno vacío, sin puertos publicados ni contraseña, y el entorno apunta a él. En
+  > Node y Python, también lo que el código abre en `localhost:6379`.
 - **CA-EJE-06.2** Dado el sistema levantado, cuando se verifica, entonces se considera activo solo si la ruta de salud (por defecto `/`, configurable) responde sin error 5xx dentro del tiempo límite.
 - **CA-EJE-06.3** Dado que no arranca, cuando se agota el tiempo, entonces se guardan los logs de todos los contenedores y se reporta.
 

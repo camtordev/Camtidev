@@ -94,3 +94,16 @@ func TestPackageCommandWarnsAboutASharedMongoDB(t *testing.T) {
 	require.Equal(t, cli.ExitOK, h.run("package"), h.stderr.String())
 	assert.NotContains(t, h.stderr.String(), "MongoDB")
 }
+
+// HU-EMP-01, D-23: the package whose sessions share Redis says it too, in the language of the command.
+func TestPackageCommandWarnsAboutASharedRedis(t *testing.T) {
+	shared := manifest.Manifest{Version: "abc", Components: []manifest.Component{{Name: manifest.ComponentData,
+		Note: pack.MongoNote + " " + pack.RedisNote}}}
+	for lang, want := range map[string]string{"es": "comparten un Redis", "en": "share one Redis"} {
+		h := newHarness(t)
+		h.deps.Packager = &fakePackager{res: cli.PackageResult{Manifest: shared}}
+		require.Equal(t, cli.ExitOK, h.run("package", "--lang", lang), h.stderr.String())
+		assert.Contains(t, h.stderr.String(), want)
+		assert.Contains(t, h.stderr.String(), "MongoDB")
+	}
+}
