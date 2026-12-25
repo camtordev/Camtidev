@@ -38,5 +38,69 @@
   "resultado": "pasa",
   "duracion_ms": 0,
   "evidencia": "prefijos montados en otro archivo (Django include, Flask blueprints, Express use): internal/analysis/mount y mounts_test.go; etapa completa con route:GET /auth/login (2026-12-23)"
+ },
+ {
+  "id": "T-ANA-04.1",
+  "ca": "04.1",
+  "tipo": "U",
+  "resultado": "pasa",
+  "duracion_ms": 10,
+  "evidencia": "internal/analysis/phpcheck TestANA03_DoubtfulChecks: PHP: lo que el código deja en duda no se afirma. 2026-12-25."
+ },
+ {
+  "id": "T-ANA-04.1",
+  "ca": "04.1",
+  "tipo": "U",
+  "resultado": "pasa",
+  "duracion_ms": 20,
+  "evidencia": "internal/analysis/phpcheck TestANA03_BlocksThatAccept: PHP: un bloque que borra el error o hace el trabajo de la página no rechaza nada. 2026-12-25."
+ },
+ {
+  "id": "T-ANA-04.1",
+  "ca": "04.1",
+  "tipo": "U",
+  "resultado": "pasa",
+  "duracion_ms": 190,
+  "evidencia": "internal/analysis/jscheck TestANA03_DoubtfulChecks: Express: lo que el código deja en duda no se afirma. 2026-12-25."
+ },
+ {
+  "id": "T-ANA-04.1",
+  "ca": "04.1",
+  "tipo": "U",
+  "resultado": "pasa",
+  "duracion_ms": 360,
+  "evidencia": "internal/analysis/jscheck TestANA03_BoundsOfTheFollowing: las funciones que se llaman entre sí terminan, y las demasiado lejanas no se siguen. 2026-12-25."
+ },
+ {
+  "id": "T-ANA-04.3",
+  "ca": "04.3",
+  "tipo": "U",
+  "resultado": "pasa",
+  "duracion_ms": 50,
+  "evidencia": "internal/analysis/jscheck TestANA03_FilesThatAreNotOfTheServer: un archivo con errores no detiene a los demás; el código del navegador y de las pruebas no se lee. 2026-12-25."
+ },
+ {
+  "id": "T-ANA-04.1",
+  "ca": "04.1",
+  "tipo": "U",
+  "resultado": "pasa",
+  "duracion_ms": 150,
+  "evidencia": "internal/analysis/jscheck TestANA03_ErrorsWithoutRefusal: los errores por los que nadie rechaza el formulario no dicen nada. 2026-12-25."
+ },
+ {
+  "id": "T-ANA-04.1",
+  "ca": "04.1",
+  "tipo": "U",
+  "resultado": "pasa",
+  "duracion_ms": 380,
+  "evidencia": "internal/analysis TestANA03_ExpressChecksAreFacts: etapa completa: las reglas de Express se unen a la ruta con el prefijo de app.use. 2026-12-25."
+ },
+ {
+  "id": "T-ANA-04.1",
+  "ca": "04.1",
+  "tipo": "I",
+  "resultado": "pasa",
+  "duracion_ms": 290,
+  "evidencia": "internal/analysis/introspect TestANA04_1_PythonBlocksThatAccept: un bloque de Python que entra, guarda o sigue adelante no rechaza nada (-tags integration, con python3 y sin Docker). 2026-12-25."
  }
 ]

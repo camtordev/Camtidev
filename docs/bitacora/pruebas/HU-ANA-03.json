@@ -22,5 +22,149 @@
     "resultado": "pasa",
     "duracion_ms": 0,
     "evidencia": "TestANA03_3_BrokenDocumentIsDiscarded: sintaxis rota, sin paths y sin versión: advertencia, estado invalido y 0 hechos"
+  },
+  {
+    "id": "T-ANA-03.1",
+    "ca": "03.1",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "internal/analysis TestFieldClaims_DataModelOfTheAddress: un formulario enviado a la dirección de una colección recibe las reglas de su modelo de datos. 2026-12-25; menos de 10 ms."
+  },
+  {
+    "id": "T-ANA-03.1",
+    "ca": "03.1",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "internal/analysis TestFieldClaims_RepeatedField: la regla confirmed de Laravel llega también al campo que repite la contraseña. 2026-12-25; menos de 10 ms."
+  },
+  {
+    "id": "EXTRA-ANA-03 TestANA03_LimitsInConstants",
+    "ca": "HU-ANA-03",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "internal/analysis TestANA03_LimitsInConstants: el límite de una regla es el valor de la constante que nombra la anotación. 2026-12-25; menos de 10 ms."
+  },
+  {
+    "id": "EXTRA-ANA-03 TestANA03_Constants",
+    "ca": "HU-ANA-03",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 10,
+    "evidencia": "internal/analysis/springcode TestANA03_Constants: se leen las constantes de las clases y de las interfaces de Java. 2026-12-25."
+  },
+  {
+    "id": "EXTRA-ANA-03 TestANA03_ChecksOfAPage",
+    "ca": "HU-ANA-03",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 10,
+    "evidencia": "internal/analysis/phpcheck TestANA03_ChecksOfAPage: obligatorio, longitud, email, patrón y campo repetido de una página PHP, escritos como error o como acierto. 2026-12-25."
+  },
+  {
+    "id": "EXTRA-ANA-03 TestANA03_ListOfRequiredFields",
+    "ca": "HU-ANA-03",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "internal/analysis/phpcheck TestANA03_ListOfRequiredFields: los campos que una página lista para su validador son obligatorios. 2026-12-25; menos de 10 ms."
+  },
+  {
+    "id": "EXTRA-ANA-03 TestANA03_AddressOfAPage",
+    "ca": "HU-ANA-03",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "internal/analysis/phpcheck TestANA03_AddressOfAPage: la carpeta pública del servidor no forma parte de la dirección de la página. 2026-12-25; menos de 10 ms."
+  },
+  {
+    "id": "EXTRA-ANA-03 TestANA03_BlocksThatRefuse",
+    "ca": "HU-ANA-03",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 10,
+    "evidencia": "internal/analysis/phpcheck TestANA03_BlocksThatRefuse: PHP: las formas usuales de rechazar conservan sus reglas. 2026-12-25."
+  },
+  {
+    "id": "EXTRA-ANA-03 TestANA03_ChecksOfAHandler",
+    "ca": "HU-ANA-03",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 80,
+    "evidencia": "internal/analysis/jscheck TestANA03_ChecksOfAHandler: Express: lo que un manejador comprueba a mano es una regla del formulario de su ruta. 2026-12-25."
+  },
+  {
+    "id": "EXTRA-ANA-03 TestANA03_UniqueValues",
+    "ca": "HU-ANA-03",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 100,
+    "evidencia": "internal/analysis/jscheck TestANA03_UniqueValues: Express: un valor encontrado y rechazado con un error debe ser nuevo. 2026-12-25."
+  },
+  {
+    "id": "EXTRA-ANA-03 TestANA03_FunctionsOfOtherFiles",
+    "ca": "HU-ANA-03",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 40,
+    "evidencia": "internal/analysis/jscheck TestANA03_FunctionsOfOtherFiles: de la ruta al controlador y a las funciones de otros archivos, cada argumento con su parámetro. 2026-12-25."
+  },
+  {
+    "id": "EXTRA-ANA-03 TestANA03_ClassesAndMiddleware",
+    "ca": "HU-ANA-03",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 10,
+    "evidencia": "internal/analysis/jscheck TestANA03_ClassesAndMiddleware: clase de TypeScript, función que captura errores, control previo y servicio que lanza. 2026-12-25."
+  },
+  {
+    "id": "EXTRA-ANA-03 TestANA03_RoutesOfAFunction",
+    "ca": "HU-ANA-03",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 10,
+    "evidencia": "internal/analysis/jscheck TestANA03_RoutesOfAFunction: rutas de una función que recibe la aplicación y su controlador. 2026-12-25."
+  },
+  {
+    "id": "EXTRA-ANA-03 TestANA03_StrategyOfPassport",
+    "ca": "HU-ANA-03",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 30,
+    "evidencia": "internal/analysis/jscheck TestANA03_StrategyOfPassport: la estrategia de passport-local que usa una ruta comprueba su formulario. 2026-12-25."
+  },
+  {
+    "id": "EXTRA-ANA-03 TestANA03_StrategyWithoutName",
+    "ca": "HU-ANA-03",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 40,
+    "evidencia": "internal/analysis/jscheck TestANA03_StrategyWithoutName: una estrategia sin nombre es la local, con username y password. 2026-12-25."
+  },
+  {
+    "id": "EXTRA-ANA-03 TestANA03_FunctionsThatReturnErrors",
+    "ca": "HU-ANA-03",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 110,
+    "evidencia": "internal/analysis/jscheck TestANA03_FunctionsThatReturnErrors: una función que devuelve errores da sus reglas si quien la llama rechaza por ellos. 2026-12-25."
+  },
+  {
+    "id": "EXTRA-ANA-03 TestANA03_ServicesThatThrow",
+    "ca": "HU-ANA-03",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 30,
+    "evidencia": "internal/analysis/jscheck TestANA03_ServicesThatThrow: un servicio que lanza, con el objeto del formulario dentro de otro. 2026-12-25."
+  },
+  {
+    "id": "EXTRA-ANA-03 TestANA03_ChecksOfAPythonView",
+    "ca": "HU-ANA-03",
+    "tipo": "I",
+    "resultado": "pasa",
+    "duracion_ms": 190,
+    "evidencia": "internal/analysis/introspect TestANA03_ChecksOfAPythonView: reglas a mano de vistas de Flask, leídas por el script de introspección (-tags integration, con python3 y sin Docker). 2026-12-25."
   }
 ]

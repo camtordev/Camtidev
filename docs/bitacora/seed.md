@@ -265,3 +265,33 @@ que lo necesitara.
 **Datos que caben (HU-DAT-03, 2026-12-24):** al repetir el sondeo, un solo valor rechazado por la base detenía toda la corrida. Los decimales respetan las cifras
 de su columna, los valores forzados a ser distintos respetan su longitud, y las claves únicas se comparan sin mayúsculas ni acentos, como hace MySQL. Si
 la base rechaza una tabla por una regla que no se ve en su esquema, queda vacía con un aviso y las demás se llenan.
+
+## Cuarta medición a ciegas (2026-12-25)
+
+Resultados y causas en `corrida-proyectos-reales.md` (undécima corrida); pruebas en `pruebas/HU-DAT-01.json`, `HU-DAT-03.json` y `HU-DAT-04.json`.
+
+**Archivos nuevos**
+
+| Archivo | Para qué | Exporta |
+| --- | --- | --- |
+| `tableuser.go` | contraseña cifrada como lo hace el proyecto, y usuario de prueba en una fila generada | — |
+| `synth/user.go` | elige la tabla y la fila del usuario | `User`, `TakeUser` |
+| `synth/flags.go` | valores de las columnas de sí o no | — |
+
+**Decisiones**
+
+- **Usuarios sin mecanismo (HU-DAT-04):** si no hay comando para crear usuarios y Bunji llenó la tabla, el usuario de prueba toma una de las filas generadas.
+  El resto de la fila ya cumple las reglas de la base. Nunca se toca una fila del proyecto.
+- **Contraseña:** la cifra la aplicación, en su contenedor y con su librería: `bcrypt` en Node; `password_hash`, `md5` o `sha1` en PHP; Werkzeug o `bcrypt` en
+  Python. `md5` y `sha1` solo valen si el código cifra la contraseña sola: con otro dato mezclado, el usuario no podría entrar.
+- **Tabla del rol:** con una tabla de administradores y otra de clientes, cada usuario va a la suya. Se activa la cuenta y se marca el administrador si
+  hay columnas para eso.
+- **Indicadores (HU-DAT-03):** lo que esconde el sistema (mantenimiento, bloqueado, borrado) es siempre falso, y lo que lo muestra es cierto en la mayoría de
+  las filas. Las fechas como `deleted_at` quedan vacías si admiten nulo.
+- **Tabla de sesiones (HU-DAT-01):** una base que solo tiene la tabla del almacén de sesiones cuenta como vacía, y se carga el `.sql`.
+
+**Límites**
+
+- La tabla de usuarios se reconoce por su nombre y el de sus columnas, en inglés o español, y necesita una clave primaria de una columna.
+- Sin una forma de cifrar reconocida, o si el texto cifrado no cabe en la columna, queda el aviso de crear el usuario a mano.
+- Los indicadores se reconocen por el nombre: uno con otro nombre recibe sí o no al azar.

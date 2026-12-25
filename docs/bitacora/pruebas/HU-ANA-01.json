@@ -30,5 +30,13 @@
     "resultado": "pasa",
     "duracion_ms": 0,
     "evidencia": "TestANA01_4_UnknownTechnologyIsNotGuessed: F-UNK desconocido, sugerencia con .bunji/config.yml"
+  },
+  {
+    "id": "EXTRA-ANA-01 TestANA01_TextOfPowerShell",
+    "ca": "HU-ANA-01",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "internal/analysis TestANA01_TextOfPowerShell: un manifiesto en UTF-16, como lo escribe PowerShell, se lee como los demás; uno en UTF-8 solo pierde su marca. 2026-12-25; menos de 10 ms."
   }
 ]

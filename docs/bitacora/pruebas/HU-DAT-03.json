@@ -78,5 +78,37 @@
     "resultado": "pasa",
     "duracion_ms": 0,
     "evidencia": "TestDAT03_2_FixedLengthTextIsAUUID y TestDAT03_2_JSONTextIsJSON. Duración no medida."
+  },
+  {
+    "id": "T-DAT-03.1",
+    "ca": "03.1",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 30,
+    "evidencia": "internal/seed/synth TestDAT03_1_FlagsThatHide: nada queda cerrado, bloqueado ni borrado, y casi todo queda publicado. 2026-12-25."
+  },
+  {
+    "id": "T-DAT-03.1",
+    "ca": "03.1",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "internal/seed/synth TestDAT03_1_NothingIsBornDeleted: ningún registro generado nace borrado (deleted_at y similares). 2026-12-25; menos de 10 ms."
+  },
+  {
+    "id": "T-DAT-03.1",
+    "ca": "03.1",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "internal/seed/synth TestDAT03_1_WordsOfAFlagInOtherNames: un número cuyo nombre solo contiene la palabra de un indicador sigue siendo un número. 2026-12-25; menos de 10 ms."
+  },
+  {
+    "id": "T-DAT-03.1",
+    "ca": "03.1",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 0,
+    "evidencia": "internal/seed/synth TestDAT03_1_MySQLWithoutChecks: un MySQL sin restricciones check cuenta como uno sin ellas. 2026-12-25; menos de 10 ms."
   }
 ]

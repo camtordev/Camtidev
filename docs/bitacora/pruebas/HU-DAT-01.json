@@ -30,5 +30,13 @@
     "resultado": "pasa",
     "duracion_ms": 0,
     "evidencia": "TestDAT01_1_PrismaMigrationsOnAnEmptyDatabase. Duración no medida."
+  },
+  {
+    "id": "T-DAT-01.1",
+    "ca": "01.1",
+    "tipo": "U",
+    "resultado": "pasa",
+    "duracion_ms": 10,
+    "evidencia": "internal/seed TestDAT01_1_LoadedBesideTheTableOfTheSessions: la tabla del almacén de sesiones no impide cargar el .sql del proyecto. 2026-12-25."
   }
 ]

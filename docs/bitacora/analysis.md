@@ -346,3 +346,39 @@ Sale del estudio de 20 proyectos. Pruebas en `evidence_test.go` y `phpcode_test.
 
 La detección de los 34 proyectos ya conocidos no cambió. Límites: se leen tres niveles de carpetas; un proyecto de PHP sin ninguna de esas páginas no se
 detecta; una expresión regular de JavaScript con comillas puede dejar un comentario sin quitar en esa línea.
+
+## Cuarta medición a ciegas (2026-12-25)
+
+Resultados y causas en `corrida-proyectos-reales.md` (undécima corrida); pruebas en `pruebas/HU-ANA-01.json` a `HU-ANA-04.json`. Las reglas de Express
+están más arriba, en «Reglas a mano en Express».
+
+**Archivos nuevos**
+
+| Archivo | Para qué | Exporta |
+| --- | --- | --- |
+| `phpcheck/` | reglas que las páginas PHP sin framework comprueban a mano | `Scan` |
+| `jscheck/` | lo mismo en los manejadores de Express | `Scan` |
+| `springcode/constants.go` | constantes de Java por `Clase.NOMBRE` | `Constants` |
+| `text.go` | texto de un manifiesto en UTF-8 o UTF-16 | `DecodeText` |
+| `resource.go` | modelo de datos que guarda una dirección (`POST /chats`, un `Chat`) | — |
+| `adapters/introspection/python_checks.py` | reglas a mano de las vistas de Flask y Django | — |
+
+`adapter.Introspection` tiene dos campos nuevos: `OldCommand`, que corre si `Command` falla, y `CommandFile`, un script en su propio archivo.
+
+**Decisiones**
+
+- **La duda no se afirma (CA-ANA-04.1).** Una comprobación es una regla solo si su bloque rechaza el formulario. Un bloque que además guarda, borra el
+  error o da la bienvenida no rechaza. Dos reglas del mismo campo que se contradicen se descartan las dos.
+- **PHP:** una página es un solo script, así que sus reglas son del formulario que recibe. La carpeta pública (`public`, `htdocs`, `www`…) no entra en la
+  dirección. Se omite un obligatorio que la página solo pide cuando otro campo está lleno.
+- **Python:** el script corre dentro de la aplicación, después de la parte común de `python.yaml`, y lee cada vista con `ast`.
+- **Laravel:** sin salida JSON en `route:list`, un script da las mismas rutas. La regla `confirmed` llega también al campo `_confirmation`.
+- **Rails:** el script funciona con Ruby 2.3, y entiende cómo Rails anterior a 5 guarda `only` y `except`.
+- **Modelo por la dirección:** si dos modelos encajan con la misma dirección no se elige ninguno.
+
+**Límites**
+
+- PHP: no se siguen las funciones de otros archivos, salvo la lista de campos obligatorios que recibe un validador. Se descartan los patrones con
+  opciones distintas de `u`.
+- Python: solo cuenta lo que la vista lee de `request`; las funciones que ella llama no se siguen.
+- `CommandFile` se lee de la carpeta del adaptador. Los límites de Express están en su sección.
