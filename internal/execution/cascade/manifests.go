@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/camtordev/bunji/internal/analysis"
 	"github.com/camtordev/bunji/internal/execution/recipe"
 )
 
@@ -38,6 +39,7 @@ func manifests(src string, rc recipe.Recipe) string {
 				continue
 			}
 			seen = append(seen, rel)
+			data = analysis.DecodeText(data)
 			text := strings.ToValidUTF8(string(data[:min(len(data), maxManifest)]), "")
 			fmt.Fprintf(&b, "BEGIN MANIFEST %s\n%s\nEND MANIFEST\n", filepath.ToSlash(rel), text)
 		}

@@ -65,6 +65,7 @@ func (s *scan) read(rel string) []byte {
 	}
 	defer func() { _ = f.Close() }()
 	data, _ := io.ReadAll(io.LimitReader(f, maxRead))
+	data = analysis.DecodeText(data)
 	s.cache[rel] = data // before the includes, so that a file that includes itself ends
 	if path.Base(rel) == "requirements.txt" || strings.HasPrefix(path.Base(folder(rel)), "requirements") {
 		s.cache[rel] = s.withIncludes(rel, data)

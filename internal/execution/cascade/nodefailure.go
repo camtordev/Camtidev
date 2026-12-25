@@ -28,6 +28,8 @@ var (
 	nativeFailure = regexp.MustCompile(`gyp ERR!|Node Sass does not yet support your current environment`)
 	gypPython     = regexp.MustCompile(
 		`No module named 'distutils'|invalid mode: 'rU'|open\(build_file_path, 'rU'\)|has no attribute 'MutableSet'`)
+	// installScript matches a package whose own script failed while npm installed it.
+	installScript = regexp.MustCompile(`npm (?:ERR!|error) Failed at the \S+ (?:pre|post)?install script`)
 	// needsNewerNode matches the errors of code that is newer than its Node.
 	needsNewerNode = regexp.MustCompile(`SyntaxError: Unexpected (?:token|identifier|reserved word)|` +
 		`ERR_REQUIRE_ESM|ERR_UNKNOWN_BUILTIN_MODULE|Cannot find module '(?:node:|fs/promises|util/types)|` +
@@ -81,6 +83,8 @@ func fixNode(c *recipe.Component, dir string, pkg nodePackage, f *sandbox.Failur
 		return "a Python for the native modules"
 	case nativeFailure.MatchString(log) && olderNode(c):
 		return "an older Node for the native modules"
+	case compilesAssets(*c) && (nativeFailure.MatchString(log) || installScript.MatchString(log)) && withoutScripts(c):
+		return "packages without their scripts"
 	}
 	return fixPackages(c, packageManager(dir, pkg), log, hasNpmLock(dir))
 }
@@ -130,6 +134,24 @@ func fixNpm(c *recipe.Component, log string, locked bool) string {
 	}
 	setVar(&c.BuildEnv, railpackNpmInstall, command)
 	return done
+}
+
+// ignoreScripts installs the packages without running anything of them.
+const ignoreScripts = " --ignore-scripts"
+
+// withoutScripts leaves out the native modules of a system that only compiles its styles with Node: no version of Node
+// that can be installed may build them (node-sass 3 in crud_application), and the system runs without them. It is the
+// last thing to try, and reports whether it was not there yet.
+func withoutScripts(c *recipe.Component) bool {
+	command := c.BuildEnv[railpackNpmInstall]
+	if command == "" {
+		command = npmInstall
+	}
+	if strings.Contains(command, ignoreScripts) {
+		return false
+	}
+	setVar(&c.BuildEnv, railpackNpmInstall, strings.ReplaceAll(command, npmInstall, npmInstall+ignoreScripts))
+	return true
 }
 
 // olderNode goes back to the previous version with long support, and reports whether there is one.

@@ -1,7 +1,6 @@
 package cascade
 
 import (
-	"os"
 	"path/filepath"
 	"regexp"
 
@@ -28,8 +27,8 @@ func installIncludedRequirements(rc *recipe.Recipe, src string) {
 		if c.Language != "python" {
 			continue
 		}
-		data, err := os.ReadFile(filepath.Join(src, filepath.FromSlash(c.Path), "requirements.txt"))
-		if err != nil || !requirementsInclude.Match(data) {
+		dir := filepath.Join(src, filepath.FromSlash(c.Path))
+		if !requirementsInclude.MatchString(readFile(dir, requirementsFile)) {
 			continue
 		}
 		setVar(&c.BuildEnv, railpackInstallCmd,

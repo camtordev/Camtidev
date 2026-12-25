@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/camtordev/bunji/internal/analysis"
 	"github.com/camtordev/bunji/internal/execution/recipe"
 	"github.com/camtordev/bunji/internal/execution/sandbox"
 )
@@ -210,7 +211,8 @@ func installEra(c *recipe.Component, dir string, date time.Time) bool {
 		return false
 	}
 	install := pipInstall(date)
-	setInstall(c, newVenv+install.prepare+overrides(packages)+" && "+install.command+" "+args)
+	oldest := version == pythonReleases[0].version && !choosesPython(dir)
+	setInstall(c, newVenv+install.prepare+overrides(packages, oldest)+" && "+install.command+" "+args)
 	addLibraries(c, packages+args)
 	if fileExists(filepath.Join(dir, "Pipfile")) {
 		setVar(&c.BuildEnv, railpackPackages, oldPipenv)
@@ -332,5 +334,5 @@ func readFile(dir, name string) string {
 	if err != nil {
 		return ""
 	}
-	return string(data)
+	return string(analysis.DecodeText(data))
 }

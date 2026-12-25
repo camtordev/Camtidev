@@ -3,7 +3,6 @@ package cascade
 import (
 	"regexp"
 	"strconv"
-	"strings"
 	"time"
 )
 
@@ -25,7 +24,9 @@ var pinReleases = map[string]map[string]string{
 }
 
 var (
-	pinLine = regexp.MustCompile(`(?m)^\s*([a-z0-9._-]+)(?:\[[^\]\n]*\])?\s*==\s*(\d+)\.(\d+)`)
+	// exactPin matches a fixed version up to its third number.
+	exactPin = regexp.MustCompile(`(?m)^\s*([a-z0-9._-]+)(?:\[[^\]\n]*\])?\s*==\s*(\d+)\.(\d+)(?:\.(\d+))?`)
+	pinLine  = regexp.MustCompile(`(?m)^\s*([a-z0-9._-]+)(?:\[[^\]\n]*\])?\s*==\s*(\d+)\.(\d+)`)
 	// oldPsycopg matches the versions of psycopg2 that do not compile with the PostgreSQL of the image.
 	oldPsycopg = regexp.MustCompile(`(?m)^\s*psycopg2(?:-binary)?\s*==\s*2\.[0-7]\b`)
 )
@@ -63,15 +64,4 @@ func releaseOf(name, major, minor string) time.Time {
 		return time.Time{}
 	}
 	return released
-}
-
-// overrides returns the commands that prepare the installer to change the version of a package that cannot be built any
-// more by the next one with the same interface. The file is of the build, never of the project.
-func overrides(packages string) string {
-	if !oldPsycopg.MatchString(packages) {
-		return ""
-	}
-	return strings.Join([]string{" && echo psycopg2==2.8.6 > /tmp/bunji-overrides.txt",
-		"echo psycopg2-binary==2.8.6 >> /tmp/bunji-overrides.txt",
-		"export UV_OVERRIDE=/tmp/bunji-overrides.txt"}, " && ")
 }
