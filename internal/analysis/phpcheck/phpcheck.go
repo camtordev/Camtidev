@@ -32,14 +32,21 @@ func Scan(ctx context.Context, dir, component string) ([]model.Claim, error) {
 	if err := p.SetLanguage(ts.NewLanguage(php.LanguagePHP())); err != nil {
 		return nil, fmt.Errorf("phpcheck: set language: %w", err)
 	}
-	var claims []model.Claim
-	for _, f := range files {
+	l, roots := newLibrary(), make([]*ts.Node, len(files))
+	for i, f := range files {
 		tree := p.Parse(f.Src, nil)
 		if tree == nil {
 			continue
 		}
-		claims = append(claims, read(f, tree.RootNode()).claims(routeOf(f.Rel, component))...)
-		tree.Close()
+		defer tree.Close() // a page uses the functions of the others
+		roots[i] = tree.RootNode()
+		l.add(f, roots[i])
+	}
+	var claims []model.Claim
+	for i, f := range files {
+		if roots[i] != nil {
+			claims = append(claims, read(f, roots[i], l).claims(routeOf(f.Rel, component))...)
+		}
 	}
 	return claims, nil
 }
@@ -61,6 +68,8 @@ type rule struct {
 	kind  model.RuleKind
 	value string
 	line  int
+	// file is where the check is: the page or a file with its functions.
+	file *codefile.File
 }
 
 // page is what one script says about the fields that it gets.
@@ -69,11 +78,16 @@ type page struct {
 	// vars are the fields that each variable holds, by its scope and its name; "" for one that holds several.
 	vars   map[variable]string
 	scopes []scope
-	rules  []rule
+	// library are the functions of the project, for a page, and inFunction says that this is the code of one of them.
+	// shared are its parameters by reference.
+	library    *library
+	inFunction bool
+	shared     []string
+	rules      []rule
 }
 
-func read(f *codefile.File, root *ts.Node) *page {
-	p := &page{file: f, vars: map[variable]string{}, scopes: scopesOf(f, root)}
+func read(f *codefile.File, root *ts.Node, l *library) *page {
+	p := &page{file: f, library: l, vars: map[variable]string{}, scopes: scopesOf(f, root)}
 	walk(root, func(n *ts.Node) {
 		if n.Kind() == "assignment_expression" {
 			p.assign(n.ChildByFieldName("left"), n.ChildByFieldName("right"))
@@ -83,6 +97,8 @@ func read(f *codefile.File, root *ts.Node) *page {
 		switch n.Kind() {
 		case "if_statement", "else_if_clause":
 			p.condition(n)
+		case "function_call_expression":
+			p.helped(n)
 		}
 	})
 	p.listed(root)
@@ -100,15 +116,15 @@ func (p *page) claims(route string) []model.Claim {
 			slices.ContainsFunc(p.rules[:i], same) {
 			continue
 		}
-		out = append(out, p.claim("field:"+scope+"."+r.field, "rule:"+string(r.kind), r.value, r.line))
+		out = append(out, claim("field:"+scope+"."+r.field, "rule:"+string(r.kind), r.value, r))
 	}
 	if len(out) > 0 {
-		out = append(out, p.claim("route:POST "+route, "route.form", scope, p.rules[0].line))
+		out = append(out, claim("route:POST "+route, "route.form", scope, p.rules[0]))
 	}
 	return out
 }
 
-func (p *page) claim(subject, predicate, value string, line int) model.Claim {
+func claim(subject, predicate, value string, at rule) model.Claim {
 	return model.Claim{Subject: subject, Predicate: predicate, Value: value, Origin: model.OriginStatic,
-		Evidence: []model.Evidence{p.file.Evidence(line)}}
+		Evidence: []model.Evidence{at.file.Evidence(at.line)}}
 }

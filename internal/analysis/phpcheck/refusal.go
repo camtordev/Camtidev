@@ -76,11 +76,22 @@ func (p *page) notes(e *ts.Node) bool {
 	case "throw_expression":
 		return true
 	case "assignment_expression", "augmented_assignment_expression":
-		return failureName.MatchString(p.text(e.ChildByFieldName("left"))) &&
+		left := p.text(e.ChildByFieldName("left"))
+		return failureName.MatchString(left) && p.seen(left) &&
 			!nothing.MatchString(p.text(e.ChildByFieldName("right")))
 	}
 	return false
 }
+
+// seen reports whether who calls a function sees what it writes in a variable: a global one, a parameter by reference
+// or the session. In a page all are seen.
+func (p *page) seen(target string) bool {
+	name := variableName.FindString(target)
+	return !p.inFunction || strings.HasPrefix(name, "$_") || slices.Contains(p.shared, name) ||
+		len(p.scopes) > 0 && slices.Contains(p.scopes[0].shared, name)
+}
+
+var variableName = regexp.MustCompile(`^\$\w+`)
 
 func (p *page) ends(e *ts.Node) bool {
 	return e.Kind() == "function_call_expression" && slices.Contains([]string{"die", "exit"}, p.called(e))

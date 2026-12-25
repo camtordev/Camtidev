@@ -48,7 +48,9 @@ func (p *page) test(n *ts.Node, good bool) {
 			p.test(parts[0], !good)
 		}
 	case "function_call_expression":
-		p.call(n, good)
+		if !p.outcome(n, good) {
+			p.call(n, good)
+		}
 	case "binary_expression":
 		left, right := n.ChildByFieldName("left"), n.ChildByFieldName("right")
 		switch op := strings.ToLower(p.text(n.ChildByFieldName("operator"))); op {
@@ -65,7 +67,7 @@ func (p *page) test(n *ts.Node, good bool) {
 
 // compare reads a comparison of the length of a field, of a field with nothing, or of two fields.
 func (p *page) compare(n, left *ts.Node, op string, right *ts.Node, good bool) {
-	if p.repeated(n, good) {
+	if p.repeated(n, good) || p.answered(left, op, right, good) {
 		return
 	}
 	if limit, err := strconv.Atoi(p.text(right)); err == nil {
@@ -78,6 +80,17 @@ func (p *page) compare(n, left *ts.Node, op string, right *ts.Node, good bool) {
 	if equal := strings.HasPrefix(op, "=="); in != "" && empty && equal != good && (equal || op[0] == '!') {
 		p.add(in, model.RuleRequired, "", n)
 	}
+}
+
+// answered reads a call compared with true or false, as valid($name) === false, and reports whether it is one.
+func (p *page) answered(left *ts.Node, op string, right *ts.Node, good bool) bool {
+	answer, equal := strings.ToLower(p.text(right)), strings.HasPrefix(op, "==")
+	if left.Kind() != "function_call_expression" || answer != "true" && answer != "false" ||
+		!equal && !strings.HasPrefix(op, "!=") {
+		return false
+	}
+	p.test(left, (answer == "true") == (equal == good))
+	return true
 }
 
 // length returns the field that a call measures.
@@ -114,12 +127,12 @@ func (p *page) bound(in, op string, limit int, good bool, at int) {
 		lowest, highest = limit, limit
 	}
 	if lowest == 1 {
-		p.rules = append(p.rules, rule{in, model.RuleRequired, "", at})
+		p.addAt(in, model.RuleRequired, "", at)
 	} else if lowest > 1 {
-		p.rules = append(p.rules, rule{in, model.RuleMinLength, strconv.Itoa(lowest), at})
+		p.addAt(in, model.RuleMinLength, strconv.Itoa(lowest), at)
 	}
 	if highest > 0 {
-		p.rules = append(p.rules, rule{in, model.RuleMaxLength, strconv.Itoa(highest), at})
+		p.addAt(in, model.RuleMaxLength, strconv.Itoa(highest), at)
 	}
 }
 
@@ -170,5 +183,9 @@ func undelimited(pattern string) string {
 }
 
 func (p *page) add(in string, kind model.RuleKind, value string, at *ts.Node) {
-	p.rules = append(p.rules, rule{in, kind, value, line(at)})
+	p.addAt(in, kind, value, line(at))
+}
+
+func (p *page) addAt(in string, kind model.RuleKind, value string, line int) {
+	p.rules = append(p.rules, rule{in, kind, value, line, p.file})
 }
