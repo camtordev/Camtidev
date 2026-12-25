@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/http"
 	"regexp"
 	"slices"
 
@@ -178,7 +179,10 @@ func (r *run) submitLogin(ctx context.Context, tab Tab, role Role, form loginFor
 		return nil, err
 	}
 	r.learnNames(loginRoute, []Element{form.user, form.password}, credentials(form, role), landing.Requests)
-	if r.entered(landing, loginRoute) {
+	if in, err := r.opened(ctx, tab, landing, page); err != nil || in {
+		if err != nil {
+			return nil, err
+		}
 		return r.enter(role, form, page, landing, rec), nil
 	}
 	rec.Page, rec.URL = loginRoute, r.rec.relative(landing.URL)
@@ -250,6 +254,25 @@ func (r *run) enter(role Role, form loginForm, page, landing Page, rec Login) *i
 func (r *run) entered(landing Page, loginRoute string) bool {
 	broken := landing.Status >= 500 && r.data.pattern(pathOf(landing.URL)) != loginRoute
 	return (landing.Status < 400 || broken) && !landing.hasPassword()
+}
+
+// opened reports whether a login sent from page opened the session. An application may send its users to a home that
+// it does not have, or that this one cannot see: that refuses the home, not the login. The page of the login tells
+// it, since it asks again for the password only to who has no session (valoria-parfume-ecommerce).
+func (r *run) opened(ctx context.Context, tab Tab, landing, page Page) (bool, error) {
+	route := r.data.pattern(pathOf(page.URL))
+	if r.entered(landing, route) {
+		return true, nil
+	}
+	refused := landing.Status == http.StatusNotFound || landing.Status == http.StatusForbidden
+	if !refused || landing.hasPassword() || r.data.pattern(pathOf(landing.URL)) == route {
+		return false, nil
+	}
+	again, err := r.open(ctx, tab, page.URL)
+	if err != nil {
+		return false, fmt.Errorf("%w: visit login page: %w", ErrBrowser, err)
+	}
+	return !again.hasPassword() && !again.TimedOut && again.Status < http.StatusInternalServerError, nil
 }
 
 // submitAction returns the ID of the submit action of the login state.

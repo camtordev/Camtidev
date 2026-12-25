@@ -305,7 +305,7 @@ func (r *run) relogin(ctx context.Context, tab Tab, roleName string) (bool, erro
 	if err != nil {
 		return false, fmt.Errorf("%w: submit login: %w", ErrBrowser, err)
 	}
-	return r.entered(landing, r.data.pattern(pathOf(page.URL))), nil
+	return r.opened(ctx, tab, landing, page)
 }
 
 // confirm runs the action accepting its JavaScript dialog, confirms the dialog of the page it opens

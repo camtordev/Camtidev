@@ -32,7 +32,11 @@ func (r *run) otherEntrance(ctx context.Context, tab Tab, role Role, refused str
 		if err != nil {
 			return nil, fmt.Errorf("%w: submit login: %w", ErrBrowser, err)
 		}
-		if r.entered(landing, route) {
+		in, err := r.opened(ctx, tab, landing, page)
+		if err != nil {
+			return nil, err
+		}
+		if in {
 			r.entrances[role.Name] = pathOf(page.URL)
 			return r.enter(role, form, page, landing, rec), nil
 		}

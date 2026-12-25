@@ -27,6 +27,7 @@ dueño en `bloqueos.md`.
 
 | ID | Visto en | Qué suponía Bunji | Solución general | Commit | Confirmado |
 | --- | --- | --- | --- | --- | --- |
+| E-65 | `valoria-parfume-ecommerce`; Laravel sin su `/home` | entrar bien es llegar a una página que funciona; un 404 después de entrar contaba como clave incorrecta | la prueba es volver a la página de entrada: si no pide la clave, la sesión está abierta | ver «HU-EXP-01: a login is judged by its own page…» | no |
 | E-64 | `cptyres-system` | la respuesta que se ve es la de la dirección pedida; un 403 de otra página, a la que el servidor mandó al usuario, contaba como rechazo de la primera | si la dirección cambió, la respuesta es de la otra página | ver «HU-EXP-01: the answer of another page…» | no |
 | E-63 | `cptyres-system` (MySQL con `YEAR`) | todo tipo de columna que no es número, fecha o texto admite una palabra; la base rechazaba la tabla entera y se perdían sus páginas | un generador para cada tipo con forma propia: año, hora, intervalo, dirección de red, punto, rango, dinero | ver «HU-DAT-03: columns whose type has a form of its own» | no |
 | E-62 | `ordering`; paneles que crean y editan en una ventana | los formularios están en su propia página | probar también los que aparecen al pulsar un botón, abriendo la ventana antes de cada envío; se salta el que pueda cambiar la contraseña de quien lo usa | ver «HU-EXP-03: the forms that open in a window…» | no |
