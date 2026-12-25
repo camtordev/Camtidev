@@ -18,8 +18,6 @@ dueño en `bloqueos.md`.
 
 | ID | Visto en | Qué pasa | Clase de problema | Solución prevista |
 | --- | --- | --- | --- | --- |
-| E-22 | `PhoneCareHub` (Next.js 15) | no compila: genera sus páginas leyendo la base de datos durante la compilación | compilaciones que necesitan el sistema en marcha | compilar sin generar páginas, o servir en modo de desarrollo; por decidir |
-| E-24 | `java-springboot-courier-management-system` | el login responde 500 y no se exploran sus páginas | por analizar | por analizar |
 | E-03 | `inventory-management-system`, `ordering` | se agotan los 20 minutos de exploración | el tiempo se va en probar formularios parecidos | E-13 y E-21; falta medir cuánto tarda cada visita (12 s en `invento`) |
 | E-04 | proyectos con su propio compose | el paquete para el cliente no lleva sus datos | el empaquetado solo conoce la base del sandbox | usar la misma base que ya reconoce `internal/seed/database.go` |
 | E-05 | `rails-base-app`, `webauthn-with-devise` | el usuario de prueba no entra | cuentas que además deben estar confirmadas o desbloqueadas | por analizar |
@@ -30,6 +28,8 @@ dueño en `bloqueos.md`.
 
 | ID | Visto en | Qué suponía Bunji | Solución general | Commit | Confirmado |
 | --- | --- | --- | --- | --- | --- |
+| E-22 | `PhoneCareHub` (Next.js 15) | compilar no necesita nada del sistema | si falla al generar páginas, compilar sin ellas y generarlas al pedirlas. Pendiente: en ese modo las variables `NEXT_PUBLIC_` pueden quedar vacías en el navegador | ver «HU-ING-01, HU-EJE-02: configurations…» | no |
+| E-24 | `java-springboot-courier-management-system` | la configuración está en el repositorio con su nombre | copiar en la copia aislada la que solo trae como ejemplo (`application-example.properties`, `config.sample.php`…) | ver «HU-ING-01, HU-EJE-02: configurations…» | no |
 | E-23 | `Django-eCommerce-Website` (perdió toda la exploración) | si muere el navegador hay que empezar de nuevo | otro navegador sigue donde iba, y solo se pierde la página que lo mató. Falta saber por qué muere | ver «HU-EXP-01: a page that ends the browser…» | no |
 | E-21 | `invento` (21 de 42 páginas sin abrir) | conviene pulsar los botones de una página en cuanto se ve | gastar el tiempo de lo que más dice a lo que menos: páginas, después botones, después formularios | ver «HU-EXP-07: every page is seen before…» | no |
 | E-20 | `Anime-WebSite` | las reglas están en el código o en la página | leer también lo que solo impide la base de datos (`UNIQUE`), con su evidencia | ver «HU-ANA-02, HU-ANA-03: the values that only the database…» | no |

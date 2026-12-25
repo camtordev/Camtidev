@@ -80,6 +80,17 @@ func fixNode(c *recipe.Component, dir string, pkg nodePackage, f *sandbox.Failur
 	if f.Stage != sandbox.StageBuild {
 		return ""
 	}
+	if prerenderFailure.MatchString(log) && compileNext(c, pkg) {
+		return "the pages of Next.js are written when they are asked for"
+	}
+	if done := fixNative(c, log); done != "" {
+		return done
+	}
+	return fixPackages(c, packageManager(dir, pkg), log, hasNpmLock(dir))
+}
+
+// fixNative corrects what fails when something is compiled or run while the packages are installed.
+func fixNative(c *recipe.Component, log string) string {
 	switch {
 	case hashFailure.MatchString(log) && c.BuildEnv[nodeOptionsVar] == "":
 		setVar(&c.BuildEnv, nodeOptionsVar, legacyOpenSSL)
@@ -92,7 +103,7 @@ func fixNode(c *recipe.Component, dir string, pkg nodePackage, f *sandbox.Failur
 	case compilesAssets(*c) && (nativeFailure.MatchString(log) || installScript.MatchString(log)) && withoutScripts(c):
 		return "packages without their scripts"
 	}
-	return fixPackages(c, packageManager(dir, pkg), log, hasNpmLock(dir))
+	return ""
 }
 
 // fixPackages changes how a package manager installs, and returns what it did.

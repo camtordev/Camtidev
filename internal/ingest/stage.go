@@ -65,6 +65,13 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	if id.Key != s.want.Key {
 		return fmt.Errorf("%w: analysis key %s, expected %s", ErrChanged, id.Key, s.want.Key)
 	}
+	made, err := completeConfigs(env.OutputPath(SourceDirName))
+	if err != nil {
+		return err
+	}
+	if len(made) > 0 {
+		env.Logger.InfoContext(ctx, "configuration completed from its examples", "files", made)
+	}
 	data, err := json.MarshalIndent(id, "", "  ")
 	if err != nil {
 		return fmt.Errorf("ingest: encode identity: %w", err)
