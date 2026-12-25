@@ -58,7 +58,7 @@ func kindOf(c Column) (gen string, recognized bool) {
 	switch {
 	case c.Type == "uuid" || isUUIDText(c):
 		return "uuid", true
-	case strings.Contains(c.Type, "bool") || c.Type == "tinyint" && c.Len == 0 && strings.HasPrefix(n, "is_"):
+	case isYesNo(c, n):
 		return "bool", true
 	case isInt(c.Type):
 		return "int", true
@@ -206,7 +206,7 @@ var makers = map[string]valueFunc{
 	"datetime": func(g *gen, _ Column) any {
 		return epoch.Add(-time.Duration(g.f.IntN(720*24*60)) * time.Minute).Format("2006-01-02 15:04:05")
 	},
-	"bool":  func(g *gen, _ Column) any { return g.f.IntN(2) == 1 },
+	"bool":  flag,
 	"int":   func(g *gen, c Column) any { return g.f.IntN(intMax(c)) },
 	"float": func(g *gen, _ Column) any { return float64(g.f.IntN(100000)) / 100 },
 	"json":  func(*gen, Column) any { return "{}" },

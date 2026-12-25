@@ -1,0 +1,35 @@
+package synth
+
+import (
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+)
+
+// CA-DAT-03.1: the generated data does not hide the system: nothing is closed, blocked or deleted, and most of it is
+// published (tech-blog was under maintenance).
+func TestDAT03_1_FlagsThatHide(t *testing.T) {
+	g := newGen(1, "es")
+	count := func(name string) int {
+		n := 0
+		for range 200 {
+			if g.byName("bool", Column{Name: name, Type: "boolean"}).(bool) {
+				n++
+			}
+		}
+		return n
+	}
+	for _, name := range []string{"under_maintenance", "is_blocked", "Deleted", "inactive"} {
+		assert.Zero(t, count(name), name)
+	}
+	for _, name := range []string{"is_published", "active", "habilitado"} {
+		assert.Greater(t, count(name), 120, name)
+		assert.Less(t, count(name), 200, name)
+	}
+	assert.InDelta(t, 100, count("gift"), 40)
+	gen, ok := kindOf(Column{Name: "blocked", Type: "tinyint"})
+	assert.True(t, ok)
+	assert.Equal(t, "bool", gen)
+	gen, _ = kindOf(Column{Name: "age", Type: "tinyint"})
+	assert.Equal(t, "int", gen)
+}

@@ -14,9 +14,13 @@ const maxLoginRoutes = 5
 var loginRoute = regexp.MustCompile(
 	`(?i)(log[-_]?in|sign[-_]?in|iniciar[-_]?sesion|acceder)([-_]?(page|form|view|index))?([-_./]|$)`)
 
+// panelRoute matches the entry of a private panel, which sends to its login who has no session: the one of Django in a
+// blog whose pages never name it (tech-blog).
+var panelRoute = regexp.MustCompile(`(?i)^/(wp-)?(admin|administrator|administracion|panel|dashboard|backend)/?$`)
+
 // loginRoutes returns the declared routes to try when neither the start page nor its links lead to a login form, such
 // as the panel at /admin/v1/login that no page names: a few, the shortest first. Once a role found the form, the others
-// go straight to it. The start of a provider login is not a form.
+// go straight to it. The start of a provider login is not a form. The entries of a panel come last.
 func (r *run) loginRoutes() []string {
 	if r.loginPath != "" {
 		return []string{r.loginPath}
@@ -29,5 +33,11 @@ func (r *run) loginRoutes() []string {
 		}
 	}
 	slices.SortFunc(out, func(a, b string) int { return cmp.Or(cmp.Compare(len(a), len(b)), cmp.Compare(a, b)) })
-	return out[:min(len(out), maxLoginRoutes)]
+	out = out[:min(len(out), maxLoginRoutes)]
+	for _, p := range r.in.Routes {
+		if panelRoute.MatchString(p) && !excluded(r.in.Exclude, p) {
+			out = append(out, p)
+		}
+	}
+	return out
 }

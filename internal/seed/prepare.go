@@ -142,7 +142,7 @@ func (p *Preparer) createUsers(ctx context.Context, in Input, ad adapter, known 
 				return err
 			}
 			if !known {
-				p.unknownUser(ctx, in.System.WebFramework(), rec, rep)
+				p.unknownUser(ctx, in, rec, rep)
 				rep.Users = append(rep.Users, rec)
 				continue
 			}
@@ -161,10 +161,12 @@ func (p *Preparer) createUsers(ctx context.Context, in Input, ad adapter, known 
 
 // unknownUser reports a user of a framework without a mechanism to create it. When the project brought its data, its
 // users came with it: there is nothing to create, and only a password that nobody declared is missing.
-func (p *Preparer) unknownUser(ctx context.Context, framework string, u UserRecord, rep *Report) {
+func (p *Preparer) unknownUser(ctx context.Context, in Input, u UserRecord, rep *Report) {
 	switch {
+	case p.takeUser(ctx, in, rep, u, len(rep.Users)):
 	case !rep.hasProjectData():
-		rep.Warnings = append(rep.Warnings, fmt.Sprintf("no user mechanism for framework %q: create %s (%s)", framework,
+		rep.Warnings = append(rep.Warnings, fmt.Sprintf("no user mechanism for framework %q: create %s (%s)",
+			in.System.WebFramework(),
 			u.Login, u.Role))
 	case u.Generated:
 		rep.Warnings = append(rep.Warnings, fmt.Sprintf("%s (%s) must be a user of the data of the project: declare "+

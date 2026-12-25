@@ -1,0 +1,130 @@
+package seed
+
+import (
+	"context"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strings"
+
+	"github.com/camtordev/bunji/internal/execution/sandbox"
+	"github.com/camtordev/bunji/internal/seed/synth"
+)
+
+// hashMark starts the line with the password as the application keeps it.
+const hashMark = "bunji-hash "
+
+// hasher is how the code of a project keeps a password: a program that its own container runs with its own library.
+type hasher struct {
+	ext     string
+	shows   *regexp.Regexp
+	command []string
+}
+
+const (
+	nodeHash = `for (const n of ['bcryptjs', 'bcrypt']) { try { const b = require(n); ` +
+		`console.log('` + hashMark + `' + b.hashSync(process.env.BUNJI_PASSWORD, 10)); break } catch (e) {} }`
+	werkzeugHash = `import os; from werkzeug.security import generate_password_hash as g; ` +
+		`print("` + hashMark + `" + g(os.environ["BUNJI_PASSWORD"]))`
+	bcryptHash = `import os, bcrypt; ` +
+		`print("` + hashMark + `" + bcrypt.hashpw(os.environ["BUNJI_PASSWORD"].encode(), bcrypt.gensalt(10)).decode())`
+)
+
+func phpHash(expression string) []string {
+	return []string{"php", "-r", `$p = getenv("BUNJI_PASSWORD"); echo "` + hashMark + `", ` + expression + `, "\n";`}
+}
+
+func pythonHash(script string) []string {
+	return []string{"sh", "-c", inVenv + `python -c "$0"`, script}
+}
+
+// hashers are tried in order: the strongest way of a language first, since an old one is also used for other things.
+var hashers = []hasher{
+	{".js", regexp.MustCompile(`require\(\s*['"]bcrypt(?:js)?['"]`), []string{"node", "-e", nodeHash}},
+	{".php", regexp.MustCompile(`\bpassword_verify\s*\(`), phpHash(`password_hash($p, PASSWORD_BCRYPT)`)},
+	{".php", regexp.MustCompile(`(?i)\bmd5\s*\(\s*\$\w*pass|\bmd5\s*\(\s*\$_(?:POST|REQUEST)\[['"]\w*pass`),
+		phpHash(`md5($p)`)},
+	{".php", regexp.MustCompile(`(?i)\bsha1\s*\(\s*\$\w*pass|\bsha1\s*\(\s*\$_(?:POST|REQUEST)\[['"]\w*pass`),
+		phpHash(`sha1($p)`)},
+	{".py", regexp.MustCompile(`from werkzeug\.security import[^\n]*check_password_hash`), pythonHash(werkzeugHash)},
+	{".py", regexp.MustCompile(`flask_bcrypt|\bbcrypt\.checkpw\b`), pythonHash(bcryptHash)},
+}
+
+// hasherOf returns how the code at dir keeps the passwords, or nil when it does not show it.
+func hasherOf(dir string) []string {
+	best := len(hashers)
+	_ = filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if d == nil || err != nil {
+			return filepath.SkipDir // a folder that cannot be read says nothing
+		}
+		if d.IsDir() {
+			if slices.Contains([]string{"node_modules", "vendor", ".git", "venv", ".venv"}, d.Name()) {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		for i, h := range hashers[:best] {
+			if filepath.Ext(p) != h.ext {
+				continue
+			}
+			if src, rerr := os.ReadFile(p); rerr == nil && h.shows.Match(src) {
+				best = i
+				break
+			}
+		}
+		return nil
+	})
+	if best == len(hashers) {
+		return nil
+	}
+	return hashers[best].command
+}
+
+// takeUser puts a test user in a generated row of the table of the users, for the applications that have no command to
+// create one, and reports whether it could (wde-online-shop).
+func (p *Preparer) takeUser(ctx context.Context, in Input, rep *Report, u UserRecord, at int) bool {
+	if rep.Synthetic == nil || len(rep.Synthetic.Tables) == 0 {
+		return false
+	}
+	command := hasherOf(in.SrcDir)
+	if command == nil {
+		return false
+	}
+	env := map[string]string{"BUNJI_PASSWORD": u.Password}
+	out, err := in.System.Exec(ctx, in.System.WebComponent(), env, command...)
+	_, hash, found := strings.Cut(out, hashMark)
+	if err != nil || !found {
+		p.deps.Logger.WarnContext(ctx, "the application did not give the hash of a password", "login", u.Login)
+		return false
+	}
+	hash, _, _ = strings.Cut(hash, "\n")
+	cfg, ok := filledDatabase(ctx, in, rep)
+	if !ok {
+		return false
+	}
+	table, err := synth.TakeUser(ctx, cfg, rep.Synthetic.Tables,
+		synth.User{Login: u.Login, Password: strings.TrimSpace(hash), Role: u.Role}, at)
+	if err != nil {
+		p.deps.Logger.WarnContext(ctx, "test user not written", "login", u.Login, "error", err)
+	}
+	if err != nil || table == "" {
+		return false
+	}
+	p.deps.Logger.InfoContext(ctx, "test user in a generated row", "table", table, "role", u.Role, "login", u.Login)
+	return true
+}
+
+// filledDatabase returns the database that fillTables filled.
+func filledDatabase(ctx context.Context, in Input, rep *Report) (synth.Config, bool) {
+	if rep.SQLite != nil {
+		target, err := locateSQLite(ctx, in.System)
+		return synth.Config{Engine: synth.EngineSQLite, Database: sandbox.DBName, Runner: target.runner}, err == nil
+	}
+	if in.Database == nil {
+		return synth.Config{}, false
+	}
+	return synth.Config{Engine: in.Database.Engine, Database: sandbox.DBName,
+		Runner: dbRunner{sys: in.System, db: *in.Database}}, true
+}

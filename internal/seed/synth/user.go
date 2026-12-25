@@ -1,0 +1,127 @@
+package synth
+
+import (
+	"context"
+	"fmt"
+	"regexp"
+	"slices"
+	"strings"
+)
+
+// User is a test user to put in the table of the users of an application.
+type User struct {
+	Login, Password, Role string
+}
+
+var (
+	userTable = regexp.MustCompile(`(?i)^(tbl_?|app_?)?(users?|accounts?|members?|usuarios?|cuentas?|admins?|` +
+		`customers?|clientes?|login)$`)
+	mailColumn     = regexp.MustCompile(`(?i)^(user_?)?(e?-?mail|correo)(_?address)?$`)
+	nameColumn     = regexp.MustCompile(`(?i)^(user_?name|user|login|usuario|nick(name)?)$`)
+	passwordColumn = regexp.MustCompile(`(?i)^(user_?)?(password|passwd|pass|pwd|hash|password_?hash|` +
+		`hashed_?password|clave|contrase(ñ|n)a)$`)
+	adminColumn  = regexp.MustCompile(`(?i)^(is_?)?(admin|administrator|staff|superuser)$`)
+	roleColumn   = regexp.MustCompile(`(?i)^(user_?)?(role|rol|type|tipo|level)$`)
+	activeColumn = regexp.MustCompile(`(?i)^(is_?|email_?)?(active|activated|verified|confirmed|enabled|activo)$`)
+	adminRole    = regexp.MustCompile(`(?i)admin|staff|super|root`)
+)
+
+// TakeUser gives one of the generated rows of the table of the users to a test user, the one at position at, and
+// returns the name of that table: the rest of the row already follows the rules of the database. The password goes as
+// the application keeps it. It returns "" when no table that Run filled looks like the one of the users.
+func TakeUser(ctx context.Context, cfg Config, filled []TableReport, u User, at int) (string, error) {
+	schema, err := Introspect(ctx, cfg.Runner, cfg.Engine, cfg.Database)
+	if err != nil {
+		return "", err
+	}
+	for _, t := range schema.Tables {
+		login, password := loginColumn(t, u.Login), column(t, passwordColumn)
+		generated := slices.ContainsFunc(filled, func(r TableReport) bool {
+			return r.Name == t.Name && !r.Skipped && r.Rows > at
+		})
+		if !userTable.MatchString(t.Name) || login == nil || password == nil || !generated || len(t.PK) != 1 {
+			continue
+		}
+		if password.Len > 0 && len(u.Password) > password.Len {
+			continue // the application keeps it in another way
+		}
+		if err := takeRow(ctx, cfg, t, login.Name, password.Name, u, at); err != nil {
+			return "", fmt.Errorf("synth: user %s: %w", u.Login, err)
+		}
+		return t.Name, nil
+	}
+	return "", nil
+}
+
+func takeRow(ctx context.Context, cfg Config, t Table, login, password string, u User, at int) error {
+	d := dialect{cfg.Engine}
+	there := fmt.Sprintf("SELECT COUNT(*) FROM %s WHERE %s=%s", d.ident(t.Name), d.ident(login), d.literal(u.Login))
+	if out, err := cfg.Runner.Query(ctx, there); err != nil || strings.TrimSpace(out) != "0" {
+		return err // somebody created it before
+	}
+	key := d.ident(t.PK[0])
+	id, err := cfg.Runner.Query(ctx, fmt.Sprintf("SELECT %s FROM %s ORDER BY %s LIMIT 1 OFFSET %d", key,
+		d.ident(t.Name), key, at))
+	if err != nil {
+		return err
+	}
+	sets := []string{d.ident(login) + "=" + d.literal(u.Login), d.ident(password) + "=" + d.literal(u.Password)}
+	admin := adminRole.MatchString(u.Role)
+	for _, c := range t.Columns {
+		switch {
+		case adminColumn.MatchString(c.Name) && isFlag(c):
+			sets = append(sets, d.ident(c.Name)+"="+d.boolean(admin))
+		case activeColumn.MatchString(c.Name) && isFlag(c):
+			sets = append(sets, d.ident(c.Name)+"="+d.boolean(true))
+		case roleColumn.MatchString(c.Name) && roleValue(c, u.Role) != "":
+			sets = append(sets, d.ident(c.Name)+"="+d.literal(roleValue(c, u.Role)))
+		}
+	}
+	_, err = cfg.Runner.Query(ctx, fmt.Sprintf("UPDATE %s SET %s WHERE %s=%s", d.ident(t.Name),
+		strings.Join(sets, ", "), key, d.literal(strings.TrimSpace(id))))
+	return err
+}
+
+// loginColumn returns the column that a login is compared with: the address of mail when it is one.
+func loginColumn(t Table, login string) *Column {
+	first, second := nameColumn, mailColumn
+	if strings.Contains(login, "@") {
+		first, second = second, first
+	}
+	if c := column(t, first); c != nil {
+		return c
+	}
+	return column(t, second)
+}
+
+func column(t Table, name *regexp.Regexp) *Column {
+	i := slices.IndexFunc(t.Columns, func(c Column) bool { return name.MatchString(c.Name) })
+	if i < 0 {
+		return nil
+	}
+	return &t.Columns[i]
+}
+
+// isFlag reports whether a column says yes or no. MySQL keeps a boolean as a tinyint.
+func isFlag(c Column) bool {
+	return slices.Contains([]string{"tinyint", "bool", "boolean", "bit"}, strings.ToLower(c.Type))
+}
+
+// roleValue returns what a column of text keeps for a role: the value of its list that is called the same, or the name
+// of the role when there is no list; "" when it has another type or no value fits.
+func roleValue(c Column, role string) string {
+	if len(c.Enum) > 0 {
+		for _, v := range c.Enum {
+			if strings.EqualFold(v, role) {
+				return v
+			}
+		}
+		return ""
+	}
+	if strings.Contains(strings.ToLower(c.Type), "char") || strings.EqualFold(c.Type, "text") {
+		if c.Len == 0 || len(role) <= c.Len {
+			return role
+		}
+	}
+	return ""
+}

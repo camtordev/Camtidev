@@ -76,6 +76,9 @@ func (t *Table) Column(name string) (*Column, bool) {
 	return nil, false
 }
 
+// noChecks is what a MySQL without check constraints says about their table.
+const noChecks = "Unknown table 'check_constraints'"
+
 // Introspect reads the schema of the sandbox database (database name db, used only by MySQL; SQLite reads the file
 // the Runner opens).
 func Introspect(ctx context.Context, r Runner, engine, db string) (Schema, error) {
@@ -85,7 +88,9 @@ func Introspect(ctx context.Context, r Runner, engine, db string) (Schema, error
 	}
 	var out [4]string
 	for i, sql := range []string{q.columns, q.fks, q.uniques, q.checks} {
-		if out[i], err = r.Query(ctx, sql); err != nil {
+		if out[i], err = r.Query(ctx, sql); err != nil && sql == q.checks && strings.Contains(err.Error(), noChecks) {
+			out[i] = "" // MySQL before 8.0.16 reads the checks and drops them
+		} else if err != nil {
 			return Schema{}, fmt.Errorf("synth: introspect: %w", err)
 		}
 	}

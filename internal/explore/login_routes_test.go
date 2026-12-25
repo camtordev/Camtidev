@@ -101,3 +101,17 @@ func TestEXP01_1_RejectedLoginWithoutCaptcha(t *testing.T) {
 
 	assert.Contains(t, res.Report.Logins[0].Error, "login rejected")
 }
+
+// HU-EXP-01 (CA-EXP-01.1): the panel of a public blog sends to its login who opens it, and no page names either
+// (tech-blog).
+func TestEXP01_1_LoginBehindTheEntryOfAPanel(t *testing.T) {
+	site := hiddenLoginSite("/admin/entrar")
+	site.Pages["/admin/"] = exploretest.SitePage{Page: site.Pages["/admin/usuarios"].Page}
+	in := adminInput()
+	in.Routes = []string{"/blog", "/admin/", "/administradores"}
+
+	res := explored(t, site, in)
+
+	require.Len(t, res.Report.Logins, 1)
+	assert.True(t, res.Report.Logins[0].OK, res.Report.Logins[0].Error)
+}
