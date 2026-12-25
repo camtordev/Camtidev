@@ -51,6 +51,13 @@ var phpFunctions = map[string]*regexp.Regexp{
 	"pgsql":   regexp.MustCompile(`(?i)\bpg_p?connect\s*\(`),
 }
 
+// herokuPHP matches the server that Heroku puts in the project when it builds it: nowhere else is there one.
+var herokuPHP = regexp.MustCompile(`^(?:\./)?vendor/bin/heroku-(?:hhvm|php)-`)
+
+// railpackPHP is the command that starts the server of the PHP image of Railpack, which uses the one of the Procfile
+// when there is one.
+const railpackPHP = "/start-container.sh"
+
 // servePHP chooses the official image of PHP with Apache for the components that the images of Railpack do not serve:
 // the projects of pages, written for XAMPP, and the ones for a PHP before 8.
 func servePHP(ctx context.Context, rc *recipe.Recipe, src string) {
@@ -60,6 +67,9 @@ func servePHP(ctx context.Context, rc *recipe.Recipe, src string) {
 			continue
 		}
 		dir := filepath.Join(src, filepath.FromSlash(c.Path))
+		if c.Command == "" && herokuPHP.MatchString(procfileWeb(dir)) {
+			c.Command = railpackPHP
+		}
 		pages, err := stack.ReadPHPPages(ctx, dir)
 		if err != nil || pages.First == "" {
 			continue

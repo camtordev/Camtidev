@@ -241,7 +241,13 @@ func missingVariable(log string, comp recipe.Component, rc recipe.Recipe, t sand
 	return "", "", false
 }
 
-// errorLine returns the last line that mentions an error, or the last non-empty line.
+// failureWord matches a line that says why something stopped, also when it does not call it an error: the shell only
+// says "No such file or directory". The log of the application is the last one, so its reason comes before the noise of
+// the services around it.
+var failureWord = regexp.MustCompile(`(?i)error|exception|fatal|no such file|not found|cannot|can't|could not|denied|` +
+	`failed`)
+
+// errorLine returns the last line that says what failed, or the last non-empty line.
 func errorLine(log string) string {
 	if msg := LaravelMessage(log); msg != "" {
 		return msg
@@ -256,7 +262,7 @@ func errorLine(log string) string {
 		if last == "" {
 			last = l
 		}
-		if strings.Contains(strings.ToLower(l), "error") {
+		if failureWord.MatchString(l) {
 			return l
 		}
 	}

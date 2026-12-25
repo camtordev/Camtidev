@@ -71,3 +71,23 @@ func TestEJE02_LaravelBefore8(t *testing.T) {
 	assert.Empty(t, servedBy(t, "", map[string]string{"public/index.php": "<?php require 'x';",
 		"composer.json": `{"require":{"php":"^8.1"}}`})[sandbox.PHPApache])
 }
+
+// HU-EJE-02: the server that Heroku adds to a project is in no other image, so the one of the image starts it
+// (pingcrm); any other command of the Procfile is kept for Railpack to read.
+func TestEJE02_ServerOfHeroku(t *testing.T) {
+	for web, want := range map[string]string{"vendor/bin/heroku-php-apache2 public/": "/start-container.sh",
+		"php artisan serve --port=$PORT": ""} {
+		src := write(t, t.TempDir(), map[string]string{"Procfile": "web: " + web + "\n"})
+		rc := recipe.Recipe{Components: []recipe.Component{{Name: "app", Path: ".", Language: "php"}}}
+		servePHP(context.Background(), &rc, src)
+		assert.Equal(t, want, rc.Components[0].Command, web)
+	}
+}
+
+// CA-EJE-04.1: the reason that the dev reads is the one of the application, whose log is the last, although it does not
+// call it an error, and not the options of the service beside it.
+func TestEJE04_1_ReasonOfTheApplication(t *testing.T) {
+	assert.Equal(t, "/bin/bash: line 1: vendor/bin/x: No such file or directory", errorLine(
+		"--- s3 ---\nJAVA_TOOL_OPTIONS: -XX:+ExitOnOutOfMemoryError\n--- app ---\n"+
+			"/bin/bash: line 1: vendor/bin/x: No such file or directory\nbye\n"))
+}
