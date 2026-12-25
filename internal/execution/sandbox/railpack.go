@@ -96,6 +96,9 @@ func (b Builder) Build(ctx context.Context, req BuildRequest) (string, error) {
 	if err == nil {
 		err = adaptPHP(plan, req.Dir, req.Env)
 	}
+	if err == nil {
+		err = adaptRuby(plan, req.Env)
+	}
 	if err == nil && b.Patcher != nil {
 		err = b.Patcher.PatchPlan(ctx, plan)
 	}

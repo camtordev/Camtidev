@@ -95,3 +95,23 @@ func TestEJE02_AddsWithTheOthers(t *testing.T) {
 	assert.NotNil(t, m)
 	assert.Contains(t, m, "json")
 }
+
+// HU-EJE-02: a Rails that runs with no Ruby since 2.4 gets the image of the one before, at once when its version says
+// it and after the failure when only its last number would (todo-rails-angular).
+func TestEJE02_RubyBeforeTheIntegers(t *testing.T) {
+	files := map[string]string{"Gemfile": "ruby '2.1.2'\ngem 'rails', '4.1.4'\n",
+		"Gemfile.lock": "    rails (4.1.4)" + lockEnd}
+	c := ruby(t, day(t, "2016-02-19"), files)
+	assert.Equal(t, "2.3", c.BuildEnv[sandbox.RubyImage])
+	assert.Equal(t, "2.5", c.BuildEnv["RAILPACK_RUBY_VERSION"])
+	assert.Contains(t, c.BuildEnv[railpackInstallCmd], withoutRubyLine+" && export PATH=")
+	assert.Contains(t, c.BuildEnv[railpackBuildCmd], withoutRubyLine+" && export PATH=")
+
+	files = map[string]string{"Gemfile": "gem 'rails', '4.2.1'\n", "Gemfile.lock": "    rails (4.2.1)" + lockEnd}
+	c = ruby(t, day(t, "2016-02-19"), files)
+	assert.Empty(t, c.BuildEnv[sandbox.RubyImage])
+	const log = "SystemStackError: stack level too deep"
+	assert.Equal(t, "the Ruby of its time", fixRuby(&c, log))
+	assert.Equal(t, "2.3", c.BuildEnv[sandbox.RubyImage])
+	assert.Empty(t, fixRuby(&c, log), "once")
+}

@@ -78,6 +78,9 @@ func configureRuby(rc *recipe.Recipe, in Input) {
 		if v := gemVersion("rails", gems, lock); v.major > 0 {
 			startRails(c, dir, v)
 		}
+		if old := gemVersion("rails", gems, lock); needsOldRuby(v, old) {
+			useOldRuby(c)
+		}
 	}
 }
 

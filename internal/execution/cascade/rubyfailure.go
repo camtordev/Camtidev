@@ -58,14 +58,11 @@ func (c Cascade) adjustRuby(ctx context.Context, rc *recipe.Recipe, f *sandbox.F
 // fixRuby applies the first correction that the log asks for and is not there yet, and returns what it did.
 func fixRuby(c *recipe.Component, log string) string {
 	install := c.BuildEnv[railpackInstallCmd]
-	if m := lostGem.FindStringSubmatch(log); m != nil && strings.Count(install, updateGem) < maxGemUpdates {
-		name := m[1] + m[2] + m[3]
-		update := updateGem + name
-		if strings.Contains(install, "bundle install") && !strings.Contains(install, update+" ") {
-			install = strings.Replace(install, "bundle install", update+" && bundle install", 1)
-			setVar(&c.BuildEnv, railpackInstallCmd, install)
-			return "another version of " + name
-		}
+	if name := updateLostGem(c, log); name != "" {
+		return "another version of " + name
+	}
+	if lostIntegers.MatchString(log) && install != "" && useOldRuby(c) {
+		return "the Ruby of its time"
 	}
 	if lostRuby.MatchString(log) && install != "" && !strings.Contains(install, gemRuby) {
 		setVar(&c.BuildEnv, railpackInstallCmd, gemRuby+" && "+install)
@@ -86,6 +83,22 @@ func fixRuby(c *recipe.Component, log string) string {
 		return "the logger that Rails expects loaded"
 	}
 	return ""
+}
+
+// updateLostGem changes the version of the gem that the log says that cannot be installed, once each, and returns it.
+func updateLostGem(c *recipe.Component, log string) string {
+	install := c.BuildEnv[railpackInstallCmd]
+	m := lostGem.FindStringSubmatch(log)
+	if m == nil || strings.Count(install, updateGem) >= maxGemUpdates {
+		return ""
+	}
+	name := m[1] + m[2] + m[3]
+	update := updateGem + name
+	if !strings.Contains(install, "bundle install") || strings.Contains(install, update+" ") {
+		return ""
+	}
+	setVar(&c.BuildEnv, railpackInstallCmd, strings.Replace(install, "bundle install", update+" && bundle install", 1))
+	return name
 }
 
 // addProgram installs the first known program that the log misses and is not there yet, and returns it.
