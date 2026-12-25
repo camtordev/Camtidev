@@ -33,6 +33,10 @@ func TestDAT04_1_HashOfTheProject(t *testing.T) {
 		"l.php": "$q = \"SELECT * FROM users WHERE email='$e' AND password = '$password'\";"} {
 		assert.Contains(t, hash(name, code), "$BUNJI_PASSWORD", name)
 	}
+	const plain = "@Query(\"from Registation where email=:username and password=:password\")"
+	assert.Contains(t, hash("Repository.java", plain), "$BUNJI_PASSWORD")
+	assert.Empty(t, hash("Repository.java", plain+"\nnew BCryptPasswordEncoder()"))
+	assert.Equal(t, nodeHash, hash("options.ts", `import { compare } from "bcrypt";`))
 	assert.Empty(t, hash("forms.py", "if password == password2:"))
 }
 

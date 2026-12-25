@@ -97,7 +97,11 @@ func elements(ctx context.Context, nodes []axNode, p *explore.Page) error {
 			p.Elements = append(p.Elements, e)
 		}
 	}
-	return hiddenControls(ctx, p)
+	if err := hiddenControls(ctx, p); err != nil {
+		return err
+	}
+	explore.MarkScripted(p.Elements)
+	return nil
 }
 
 func axNodes(raw []*accessibility.Node) []axNode {

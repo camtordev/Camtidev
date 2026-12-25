@@ -65,7 +65,7 @@ func (c Cascade) railpack(ctx context.Context, in Input, rc recipe.Recipe, res *
 func (c Cascade) correct(ctx context.Context, in Input, rc *recipe.Recipe, f *sandbox.Failure, retry *era) (
 	*sandbox.Failure, bool) {
 	f = blame(*rc, f)
-	if c.allowNewer(ctx, rc, f) || c.plainPip(ctx, rc, f) {
+	if c.allowNewer(ctx, rc, f) || c.plainPip(ctx, rc, f) || c.asFrozen(ctx, in.Target.SrcDir, rc, f) {
 		return f, true
 	}
 	f = retry.undo(rc, f)

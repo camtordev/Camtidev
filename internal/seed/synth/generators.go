@@ -73,7 +73,7 @@ func kindOf(c Column) (gen string, recognized bool) {
 // accepts reports whether a column can hold what a generator chosen by its name gives: password_client, a number, is
 // not a password.
 func accepts(c Column, gen string) bool {
-	number := isInt(c.Type) || isFloat(c.Type) || strings.Contains(c.Type, "bool")
+	number := isInt(c.Type) || isFloat(c.Type) || strings.Contains(c.Type, "bool") || c.Type == "bit"
 	return !number || gen == "amount" || gen == "quantity" || gen == "zip"
 }
 

@@ -67,6 +67,8 @@ type Element struct {
 	Query string `json:"-"`
 	// Sends is, on a field of a form that says how it is sent, the method and the address, as "POST http://host/x".
 	Sends string `json:"-"`
+	// Scripted marks the button that sends its form with a script, since the form has no submit button.
+	Scripted bool `json:"-"`
 	// Component is, on a field, the name of the component of the server that has it, as "products.product-form".
 	Component string `json:"-"`
 	// Label is the text of the label of a form control.
@@ -135,6 +137,9 @@ func (e Element) isLink() bool { return e.Href != "" && (e.Tag == "a" || e.Role 
 
 // isSubmit reports a button that submits its form.
 func (e Element) isSubmit() bool {
+	if e.Scripted {
+		return true
+	}
 	if e.Tag == "button" {
 		return e.Type == "" || e.Type == "submit"
 	}

@@ -12,9 +12,10 @@ import (
 // when the login is already there, which is a user of the author, or when its rules do not let a copy in.
 func addUser(ctx context.Context, cfg Config, s Schema, u User) (string, error) {
 	d := dialect{cfg.Engine}
+	users := usersIn(s)
 	for _, t := range byRole(s.Tables, u.Role) {
 		login, password := loginColumn(t, u.Login), column(t, passwordColumn)
-		if !namesUsers(t.Name) || login == nil || password == nil || len(t.PK) != 1 ||
+		if !users(t.Name) || login == nil || password == nil || len(t.PK) != 1 ||
 			password.Len > 0 && len(u.Password) > password.Len {
 			continue
 		}

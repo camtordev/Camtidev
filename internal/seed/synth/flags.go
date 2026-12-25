@@ -39,7 +39,7 @@ func flag(g *gen, c Column) any {
 // isYesNo reports whether a column says yes or no, by its type or, for the number where MySQL keeps it, by its name in
 // lower case.
 func isYesNo(c Column, name string) bool {
-	return strings.Contains(c.Type, "bool") || c.Type == "tinyint" && c.Len == 0 &&
+	return strings.Contains(c.Type, "bool") || c.Type == "bit" || c.Type == "tinyint" && c.Len == 0 &&
 		(strings.HasPrefix(name, "is_") || flagEnd.MatchString(name) &&
 			(flagOff.MatchString(name) || flagOn.MatchString(name)))
 }

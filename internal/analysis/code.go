@@ -8,6 +8,7 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/camtordev/bunji/internal/analysis/filepages"
 	"github.com/camtordev/bunji/internal/analysis/ginguard"
 	"github.com/camtordev/bunji/internal/analysis/jscheck"
 	"github.com/camtordev/bunji/internal/analysis/phpcheck"
@@ -20,11 +21,13 @@ const (
 	frameworkGin     = "gin"
 	frameworkSpring  = "spring"
 	frameworkExpress = "express"
+	frameworkNext    = "next"
 )
 
-// codeFacts returns what no single file says, so that the declarative adapters cannot: which checks each route of a Gin
-// or Spring application passes, and the rules that a Spring or Express one or a page of plain PHP checks by hand. known
-// are the facts found so far, whose routes already have their full path; mounts gives it to the routes read here.
+// codeFacts returns what no single file says, so that the declarative adapters cannot: which checks each route of a
+// Gin or Spring application passes, the pages of a Next.js one, and the rules that a Spring or Express one or a page
+// of plain PHP checks by hand. known are the facts found so far, whose routes already have their full path; mounts
+// gives it to the routes read here.
 func codeFacts(ctx context.Context, dir string, stack StackReport, known []Fact, mounts Prefixer) ([]Fact, error) {
 	var facts []Fact
 	for _, c := range stack.Components {
@@ -39,6 +42,8 @@ func codeFacts(ctx context.Context, dir string, stack StackReport, known []Fact,
 			}
 			mounted, _ := WithMounts(factsOf(found), mounts)
 			facts, found = append(facts, mounted...), nil
+		case c.Framework == frameworkNext:
+			found, err = filepages.Next(ctx, dir, c.Path)
 		case c.Framework == frameworkGin:
 			found, err = ginguard.Scan(ctx, dir, c.Path)
 		case c.Framework == frameworkSpring:

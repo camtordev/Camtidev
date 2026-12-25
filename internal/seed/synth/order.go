@@ -25,7 +25,7 @@ func Order(s Schema) ([]string, []Deferred, error) {
 		if cyc == nil {
 			return order, out, nil
 		}
-		fk, ok := breakable(s, cyc)
+		fk, ok := breakable(s, cyc, deferred)
 		if !ok {
 			return nil, nil, fmt.Errorf("%w: %v", ErrCycle, cyc)
 		}
@@ -83,17 +83,38 @@ func dependencies(s Schema, deferred map[string]bool) (map[string]int, map[strin
 	return indeg, children
 }
 
-func breakable(s Schema, cyc map[string]bool) (Deferred, bool) {
+// breakable returns a foreign key that can wait and is really in a cycle. The tables that only depend on one are left
+// too, and to put off their keys breaks nothing: the same one was chosen for ever, until the memory ended (FitPlan).
+func breakable(s Schema, left, deferred map[string]bool) (Deferred, bool) {
 	for _, t := range s.Tables {
-		if !cyc[t.Name] {
+		if !left[t.Name] {
 			continue
 		}
 		for _, fk := range t.FKs {
 			c, _ := t.Column(fk.Column)
-			if cyc[fk.RefTable] && fk.RefTable != t.Name && c != nil && c.Nullable {
+			if c != nil && c.Nullable && left[fk.RefTable] && fk.RefTable != t.Name &&
+				!deferred[t.Name+"."+fk.Column] && reaches(s, fk.RefTable, t.Name, deferred, map[string]bool{}) {
 				return Deferred{Table: t.Name, FK: fk}, true
 			}
 		}
 	}
 	return Deferred{}, false
+}
+
+// reaches reports whether the foreign keys lead from a table to another one.
+func reaches(s Schema, from, to string, deferred, seen map[string]bool) bool {
+	if from == to {
+		return true
+	}
+	t, ok := s.Table(from)
+	if !ok || seen[from] {
+		return false
+	}
+	seen[from] = true
+	for _, fk := range t.FKs {
+		if !deferred[from+"."+fk.Column] && reaches(s, fk.RefTable, to, deferred, seen) {
+			return true
+		}
+	}
+	return false
 }

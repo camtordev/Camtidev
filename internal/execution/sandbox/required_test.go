@@ -121,3 +121,16 @@ func TestEJE06_1_RequiredSecretsInJavaScript(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, []sandbox.Var{{Key: "SESSION_SECRET"}}, vars)
 }
+
+// CA-EJE-06.1: a Laravel application always gets its key, also when no file names it (online-voting-system).
+func TestEJE06_1_KeyOfLaravelWithoutAnExample(t *testing.T) {
+	dir := sourceTree(t, map[string]string{"artisan": "<?php\n"})
+	required, err := sandbox.RequiredVars(dir, ".")
+	require.NoError(t, err)
+
+	env, err := sandbox.GenerateEnv(sandbox.EnvInput{Required: required, Language: "php"}, rand.Reader)
+
+	require.NoError(t, err)
+	assert.Contains(t, env.Vars["APP_KEY"], "base64:")
+	assert.Equal(t, "stderr", env.Vars["LOG_CHANNEL"])
+}

@@ -78,6 +78,11 @@ func RequiredVars(src, dir string) ([]Var, error) {
 	if _, ok := all[databaseURLName]; found.readsURL && !ok {
 		vars = append(vars, Var{Key: databaseURLName, Optional: true})
 	}
+	if _, err := os.Stat(filepath.Join(root, "artisan")); err == nil {
+		// Every Laravel needs its key, and a project without .env.example names it nowhere: all its pages fail with 500
+		// (online-voting-system).
+		vars = append(vars, Var{Key: "APP_KEY"}, Var{Key: "LOG_CHANNEL", Value: "stderr"})
+	}
 	slices.SortFunc(vars, func(a, b Var) int { return strings.Compare(a.Key, b.Key) })
 	return vars, nil
 }

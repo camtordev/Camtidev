@@ -55,6 +55,10 @@ var asItIs = []string{"sh", "-c", `echo "` + hashMark + `$BUNJI_PASSWORD"`}
 
 // hashers are tried in order: the strongest way of a language first, since an old one is also used for other things.
 var hashers = []hasher{
+	// The encoder of Spring has no program that the container can run alone, so nothing is guessed.
+	{".java", regexp.MustCompile(`\b(?:BCrypt|Argon2|Pbkdf2|SCrypt)PasswordEncoder\b|\bBCrypt\.checkpw\b`), nil},
+	{".ts", regexp.MustCompile(`(?:\bfrom|\brequire\()\s*['"]bcrypt(?:js)?['"]`), []string{"node", "-e", nodeHash}},
+	{".js", regexp.MustCompile(`\bfrom\s*['"]bcrypt(?:js)?['"]`), []string{"node", "-e", nodeHash}},
 	{".js", regexp.MustCompile(`require\(\s*['"]bcrypt(?:js)?['"]`), []string{"node", "-e", nodeHash}},
 	{".php", regexp.MustCompile(`\bpassword_verify\s*\(`), phpHash(`password_hash($p, PASSWORD_BCRYPT)`)},
 	{".php", regexp.MustCompile(plainHash("md5")),
@@ -67,6 +71,8 @@ var hashers = []hasher{
 	{".py", regexp.MustCompile(`\.password\s*[!=]=\s*\w*pass|\w*pass\w*\s*[!=]=\s*\w+\.password\b|` +
 		`\.(?:get|filter)\([^)\n]*\bpassword\s*=\s*\w*pass`), asItIs},
 	{".js", regexp.MustCompile(`\.password\s*[!=]==?\s*(?:req\.body\.)?\w*[pP]ass`), asItIs},
+	{".java", regexp.MustCompile(`(?i)\bpassword\s*=\s*(?::\w*pass|\?)|\bfindBy\w+AndPassword\s*\(|` +
+		`\bgetPassword\(\)\s*\.equals\(`), asItIs},
 	{".php", regexp.MustCompile(`(?i)\bpass(?:word|wd)?\s*=\s*'\s*(?:["']\s*\.\s*)?\{?\$\w*pass`), asItIs},
 }
 

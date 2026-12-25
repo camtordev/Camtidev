@@ -29,3 +29,20 @@ func TestDAT04_1_TableOfTheRole(t *testing.T) {
 		assert.Equal(t, want, got, role)
 	}
 }
+
+// CA-DAT-04.1: without any table called as the users, the one with an address and a password is theirs (courier).
+func TestDAT04_1_UsersInATableWithAnotherName(t *testing.T) {
+	columns := ""
+	for _, table := range []string{"employee", "registation"} {
+		columns += tsv(table, "id", "bigint", "NO", "PRI", "auto", "0") + "\n" +
+			tsv(table, "email", "varchar", "NO", "", "", "200") + "\n"
+	}
+	columns += tsv("registation", "password", "varchar", "NO", "", "", "60") + "\n"
+	cfg := synth.Config{Engine: synth.EngineMySQL, Database: "app", Runner: &userDB{columns: columns}}
+
+	got, err := synth.TakeUser(context.Background(), cfg, []synth.TableReport{{Name: "employee", Rows: 5},
+		{Name: "registation", Rows: 5}}, synth.User{Login: "a@b.c", Role: "user"}, 0)
+
+	require.NoError(t, err)
+	assert.Equal(t, "registation", got)
+}

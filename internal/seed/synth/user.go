@@ -38,12 +38,13 @@ func TakeUser(ctx context.Context, cfg Config, filled []TableReport, u User, at 
 	if err != nil {
 		return "", err
 	}
+	users := usersIn(schema)
 	for _, t := range byRole(schema.Tables, u.Role) {
 		login, password := loginColumn(t, u.Login), column(t, passwordColumn)
 		generated := slices.ContainsFunc(filled, func(r TableReport) bool {
 			return r.Name == t.Name && !r.Skipped && r.Rows > at
 		})
-		if !namesUsers(t.Name) || login == nil || password == nil || !generated || len(t.PK) != 1 {
+		if !users(t.Name) || login == nil || password == nil || !generated || len(t.PK) != 1 {
 			continue
 		}
 		if password.Len > 0 && len(u.Password) > password.Len {
@@ -55,6 +56,22 @@ func TakeUser(ctx context.Context, cfg Config, filled []TableReport, u User, at 
 		return t.Name, nil
 	}
 	return addUser(ctx, cfg, schema, u)
+}
+
+// usersIn returns which tables are the ones of the users: the ones called so or, when none of them has an address and a
+// password, any other that has both (courier keeps them in "registation").
+func usersIn(s Schema) func(table string) bool {
+	signsIn := func(t Table) bool { return column(t, mailColumn) != nil && column(t, passwordColumn) != nil }
+	for _, t := range s.Tables {
+		if named := namesUsers(t.Name); named && (signsIn(t) || column(t, nameColumn) != nil &&
+			column(t, passwordColumn) != nil) {
+			return namesUsers
+		}
+	}
+	return func(table string) bool {
+		t, ok := s.Table(table)
+		return ok && !strings.HasPrefix(table, "auth_") && signsIn(*t)
+	}
 }
 
 // namesUsers reports whether a table is called as one of users, also with the name of its application before, as Django
