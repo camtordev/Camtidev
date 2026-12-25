@@ -605,13 +605,10 @@ retiene (E-34).
 | --- | --- | --- | --- | --- | --- |
 | online-voting-system | no terminaba | 97 % | 100 % | 100 % | 100 % |
 | FitPlan | no terminaba | 97 % | 85 % | 83 % | 100 % |
-| invento | 21 % | 95 % | 69 % | 90 % | 100 % |
+| invento | 21 % | 95 % | 86 % | 90 % | 100 % |
 | java-springboot-courier | 67 % | 93 % | 91 % | una sola, dicha de otra forma | 100 % |
 | mini-digi | no terminaba | 90 % | 98 % | 89 % | 94 % |
-| PhoneCareHub | no terminaba | 84 % | 77 % | 31 % | 8 % |
+| PhoneCareHub | no terminaba | 90 % | 80 % | 93 % | 100 % |
 | cbt-flask | 17 % | 83 % | 95 % | 70 % | 100 % |
 | Fleure-Flower | 44 % | 83 % | 98 % | 97 % | 100 % |
 | Django-eCommerce-Website | no terminaba | 79 % | 94 % | 95 % | 100 % |
-
-Las cifras de `PhoneCareHub` son anteriores al lector de esquemas (E-50) y de `next-auth` (E-51), y las de `invento`,
-al último arreglo de E-47.

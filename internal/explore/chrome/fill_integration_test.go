@@ -144,3 +144,29 @@ func TestEXP03_1_ControlsNamedByTheirID(t *testing.T) {
 	assert.Equal(t, []string{"select  supplier_id", "input text date", "input checkbox delivered", "button button ",
 		"button submit ", "select  order_id"}, fields)
 }
+
+// CA-EXP-03.1: a list made by a library keeps its value in a control that is only hidden from the readers of the screen
+// (PhoneCareHub, with Material UI).
+func TestEXP03_1_ControlBehindAList(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_, _ = fmt.Fprint(w, `<!doctype html><html lang="en"><body><form method="post" action="/x">`+
+			`<div role="combobox" tabindex="0" aria-expanded="false">Pending</div>`+
+			`<input aria-hidden="true" tabindex="-1" name="status" value="pending" `+
+			`style="opacity:0;position:absolute">`+
+			`<input name="note"><button>Save</button></form></body></html>`)
+	}))
+	t.Cleanup(srv.Close)
+	l := launch(t, srv, chrome.Options{})
+
+	p, err := tabOf(t, l).Visit(context.Background(), l.BaseURL()+"/")
+
+	require.NoError(t, err)
+	var fields []string
+	for _, e := range p.Elements {
+		if e.Field != "" {
+			fields = append(fields, e.Field)
+		}
+	}
+	assert.Equal(t, []string{"note", "status"}, fields)
+}
