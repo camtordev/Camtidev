@@ -42,6 +42,9 @@ func (r *run) login(ctx context.Context, tab Tab, role Role) (*item, error) {
 		}
 		return r.signInWithProvider(ctx, tab, role, page, rec)
 	}
+	if page, err = r.ownEntrance(ctx, tab, role, page); err != nil {
+		return nil, err
+	}
 	if !page.hasPassword() || onlySignsUp(page.Elements) {
 		if page, err = r.loginPage(ctx, tab, page); err != nil {
 			return nil, err
@@ -51,7 +54,9 @@ func (r *run) login(ctx context.Context, tab Tab, role Role) (*item, error) {
 	if !ok {
 		return r.signInWithProvider(ctx, tab, role, page, rec)
 	}
-	r.loginPath = pathOf(page.URL)
+	if r.loginPath == "" || role.Page == "" {
+		r.loginPath = pathOf(page.URL)
+	}
 	if _, err := r.visitLogin(ctx, tab, role, page); err != nil {
 		return nil, err
 	}

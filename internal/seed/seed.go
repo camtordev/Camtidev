@@ -124,6 +124,8 @@ type UserRecord struct {
 	Login     string `json:"login"`
 	Password  string `json:"password"`
 	Generated bool   `json:"generated"`
+	// Page is the address of the login of this user when it is not the usual one.
+	Page string `json:"page,omitempty"`
 }
 
 // Report is the result of Prepare.

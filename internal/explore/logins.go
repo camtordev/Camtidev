@@ -58,12 +58,12 @@ func (c *LoginCheck) Check(ctx context.Context, env pipeline.StageEnv, users []s
 	return logins, errors.Join(err, browser.session.Close(ctx))
 }
 
-// maxPanels is how many pages of its own are opened with each role.
+// maxPanels is how many pages of the panel are opened with an administrator.
 const maxPanels = 3
 
-// SignIn signs in with every role and opens, with each one, the first declared pages that are called as it: a user who
-// enters without the permissions of its role sees none of its pages (AmmaPickles-Ecommerce, whose administrator got 403
-// in all /admin), and that login is not a good one.
+// SignIn signs in with every role and opens, with an administrator, the first declared pages of the panel: one who
+// enters without its permissions sees none of them (AmmaPickles-Ecommerce, with 403 in all /admin), and that login is
+// not a good one.
 func (c *Crawler) SignIn(ctx context.Context, in Input) ([]Login, error) {
 	base, err := url.Parse(strings.TrimSuffix(in.BaseURL, "/"))
 	if err != nil || base.Host == "" || c.deps.Browser == nil {
@@ -95,25 +95,23 @@ func (c *Crawler) SignIn(ctx context.Context, in Input) ([]Login, error) {
 	return r.report.Logins, nil
 }
 
-// OwnPage reports whether an address is called as a role: /doctor or /doctor-dash for a doctor, and any panel of an
-// administrator. A plural, as /customers, is the list that others keep of them.
-func OwnPage(role, address string) bool {
-	name := strings.ToLower(role)
+// adminPage reports whether an address is of the panel of the administrators.
+func adminPage(address string) bool {
 	first, _, _ := strings.Cut(strings.TrimPrefix(strings.ToLower(address), "/"), "/")
-	rest, called := strings.CutPrefix(first, name)
-	return name != "" && called && (rest == "" || strings.ContainsAny(rest[:1], "-_.")) ||
-		strings.Contains(name, "admin") && strings.Contains(first, "admin")
+	return strings.Contains(first, "admin")
 }
 
-// refusedPanels returns the pages called as a role when all of the ones that were opened refuse it.
+// refusedPanels returns the pages of the panel when all of the ones that were opened refuse an administrator. The other
+// roles are not judged by the name of an address: /doctor/add adds a doctor, and is of the administrator
+// (DigiTechHealth).
 func (r *run) refusedPanels(ctx context.Context, role string) ([]string, error) {
 	tab := r.tabs[role]
 	var refused []string
-	if tab == nil {
+	if tab == nil || !strings.Contains(strings.ToLower(role), "admin") {
 		return nil, nil
 	}
 	for _, p := range r.in.Routes {
-		if !OwnPage(role, p) || loginRoute.MatchString(p) || logoutPath.MatchString(p) || excluded(r.in.Exclude, p) {
+		if !adminPage(p) || loginRoute.MatchString(p) || logoutPath.MatchString(p) || excluded(r.in.Exclude, p) {
 			continue
 		}
 		page, err := r.open(ctx, tab, r.base.String()+p)

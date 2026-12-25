@@ -83,6 +83,8 @@ type Role struct {
 	Login string
 	// Password is the password; it never reaches the model, the report or the logs.
 	Password string
+	// Page is the address of the login of this user, when it is known; empty means the one that is found.
+	Page string
 }
 
 // Limits bound the exploration; 0 means the default.

@@ -114,6 +114,17 @@ func TestDAT04_1_AgentUsesTheUserOfTheProject(t *testing.T) {
 	assert.Empty(t, out.Commands)
 }
 
+// A user who enters by another door keeps its credentials; the door is an address of the application.
+func TestDAT04_1_AgentSaysWhereAUserEnters(t *testing.T) {
+	out, m, _ := leave(t, `{"use_login":{"role":"admin","page":"//evil.test/login"}}`,
+		`{"use_login":{"role":"admin","page":"/staff/login"}}`, `{"stop":"no more"}`)
+
+	assert.Equal(t, "ana@shop.test", out.Users[0].Login)
+	assert.Equal(t, secret, out.Users[0].Password)
+	assert.Equal(t, "/staff/login", out.Users[0].Page)
+	assert.Contains(t, m.told(), "a path of the application")
+}
+
 // D-25: what the model asks for has limits: only the containers of the application, no check of security turned off,
 // and a number of steps. An application that is not left ready is no error.
 func TestDAT04_LimitsOfTheAgent(t *testing.T) {

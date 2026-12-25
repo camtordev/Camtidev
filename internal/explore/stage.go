@@ -231,7 +231,7 @@ func rolesOf(users []seed.UserRecord) []Role {
 	for _, u := range users {
 		if !seen[u.Role] {
 			seen[u.Role] = true
-			roles = append(roles, Role{Name: u.Role, Login: u.Login, Password: u.Password})
+			roles = append(roles, Role{Name: u.Role, Login: u.Login, Password: u.Password, Page: u.Page})
 		}
 	}
 	return roles
