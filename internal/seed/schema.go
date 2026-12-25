@@ -34,7 +34,7 @@ type Column struct {
 	Name     string `json:"name"`
 	Type     string `json:"type"`
 	Nullable bool   `json:"nullable"`
-	// Key is "primary" for a primary key column.
+	// Key is "primary" for a primary key column, and "unique" for one that no other row can repeat.
 	Key string `json:"key,omitempty"`
 }
 
@@ -42,13 +42,24 @@ type Column struct {
 const columnsQueryMySQL = "SELECT table_name, column_name, column_type, is_nullable, column_key " +
 	"FROM information_schema.columns WHERE table_schema = DATABASE() ORDER BY table_name, ordinal_position"
 
-// columnsQueryPostgres lists the columns of the public schema; the key column says whether it is a primary key.
+// Keys of a column.
+const (
+	keyPrimary = "primary"
+	keyUnique  = "unique"
+)
+
+// columnsQueryPostgres lists the columns of the public schema; the key column says whether it is a primary key or the
+// only column of a unique index, as MySQL does.
 const columnsQueryPostgres = "SELECT c.table_name, c.column_name, c.data_type, c.is_nullable, " +
 	"CASE WHEN EXISTS (SELECT 1 FROM information_schema.table_constraints t " +
 	"JOIN information_schema.key_column_usage k ON k.constraint_name = t.constraint_name " +
 	"AND k.table_schema = t.table_schema AND k.table_name = t.table_name " +
 	"WHERE t.constraint_type = 'PRIMARY KEY' AND k.table_schema = c.table_schema " +
-	"AND k.table_name = c.table_name AND k.column_name = c.column_name) THEN 'PRI' ELSE '' END " +
+	"AND k.table_name = c.table_name AND k.column_name = c.column_name) THEN 'PRI' " +
+	"WHEN EXISTS (SELECT 1 FROM pg_index i JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = i.indkey[0] " +
+	"WHERE i.indrelid = (quote_ident(c.table_schema) || '.' || quote_ident(c.table_name))::regclass " +
+	"AND i.indisunique AND i.indnatts = 1 AND i.indpred IS NULL " +
+	"AND a.attname = c.column_name) THEN 'UNI' ELSE '' END " +
 	"FROM information_schema.columns c WHERE c.table_schema = 'public' ORDER BY c.table_name, c.ordinal_position"
 
 // introspect reads the tables and columns of the sandbox database from its own container.
@@ -78,8 +89,11 @@ func parseSchema(out string) Schema {
 			continue
 		}
 		col := Column{Name: f[1], Type: f[2], Nullable: strings.EqualFold(f[3], "YES")}
-		if f[4] == "PRI" {
-			col.Key = "primary"
+		switch f[4] {
+		case "PRI":
+			col.Key = keyPrimary
+		case "UNI":
+			col.Key = keyUnique
 		}
 		if n := len(s.Tables); n > 0 && s.Tables[n-1].Name == f[0] {
 			s.Tables[n-1].Columns = append(s.Tables[n-1].Columns, col)

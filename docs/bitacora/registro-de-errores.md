@@ -18,7 +18,7 @@ dueño en `bloqueos.md`.
 
 | ID | Visto en | Qué pasa | Clase de problema | Solución prevista |
 | --- | --- | --- | --- | --- |
-| E-03 | `inventory-management-system`, `ordering` | se agotan los 20 minutos de exploración | el tiempo se va en probar formularios parecidos | parte hecha (E-13); falta medir en qué se gasta |
+| E-03 | `inventory-management-system`, `ordering` | se agotan los 20 minutos de exploración | el tiempo se va en probar formularios parecidos | E-13 y E-21; falta medir cuánto tarda cada visita (12 s en `invento`) |
 | E-04 | proyectos con su propio compose | el paquete para el cliente no lleva sus datos | el empaquetado solo conoce la base del sandbox | usar la misma base que ya reconoce `internal/seed/database.go` |
 | E-05 | `rails-base-app`, `webauthn-with-devise` | el usuario de prueba no entra | cuentas que además deben estar confirmadas o desbloqueadas | por analizar |
 | E-06 | `incubator` | cada imagen inventada (`/media/luz`) cuenta como una página | un dato generado se toma por una ruta | no contar como ruta lo que solo se pide como imagen |
@@ -28,6 +28,8 @@ dueño en `bloqueos.md`.
 
 | ID | Visto en | Qué suponía Bunji | Solución general | Commit | Confirmado |
 | --- | --- | --- | --- | --- | --- |
+| E-21 | `invento` (21 de 42 páginas sin abrir) | conviene pulsar los botones de una página en cuanto se ve | gastar el tiempo de lo que más dice a lo que menos: páginas, después botones, después formularios | ver «HU-EXP-07: every page is seen before…» | no |
+| E-20 | `Anime-WebSite` | las reglas están en el código o en la página | leer también lo que solo impide la base de datos (`UNIQUE`), con su evidencia | ver «HU-ANA-02, HU-ANA-03: the values that only the database…» | no |
 | E-01 | `mini-digi` | la lista de dependencias sirve para cualquier sistema | dejar fuera los paquetes que solo existen para Windows o macOS, en Python y en Node | ver «HU-EJE-02: the packages of another system…» | no |
 | E-02 | `cbt-flask` | un usuario es una sola fila | el perfil en otra tabla va al usuario de ese rol, y se crea si falta; sus otros dos roles, por E-10 | ver «HU-DAT-04: the record of a role…» | no |
 | E-10 | `Fleure-Flower` | hay una sola página de entrada | probar las demás entradas del código antes de dar por malo a un usuario | ver «HU-EXP-01: a user refused…» | no |
@@ -55,4 +57,5 @@ dueño en `bloqueos.md`.
 | 2026-12-25 | tres corridas se perdieron por falta de disco y el comparador no lo mostraba | contar cuántos terminan, no solo comparar los que dieron cifra |
 | 2026-12-25 | cinco errores 500 «desaparecieron» porque no había datos | comprobar por qué mejora una cifra antes de atribuirla a un arreglo |
 | 2026-12-25 | una prueba nueva pasaba también sin el arreglo | ver fallar cada prueba sin el arreglo antes de subirla |
+| 2026-12-25 | se editó código mientras corrían las comprobaciones previas a subir, y fallaron por eso | no tocar el árbol hasta que terminen |
 | 2026-12-25 | una tanda entera se detuvo al matar uno de sus procesos | no matar procesos de una tanda en marcha |

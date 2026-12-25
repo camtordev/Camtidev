@@ -90,7 +90,7 @@ func (r *run) exploreRest(ctx context.Context) error {
 	return nil
 }
 
-// phases visits the known routes, probes the forms found and runs the destructive actions found,
+// phases visits the known routes, clicks their buttons, probes the forms found and runs the destructive actions found,
 // until a pass finds nothing new: a probe or a destructive action can lead to new routes.
 func (r *run) phases(ctx context.Context) error {
 	for {
@@ -98,6 +98,10 @@ func (r *run) phases(ctx context.Context) error {
 			return err
 		}
 		switch {
+		case len(r.left) > 0:
+			if err := r.expandNext(ctx); err != nil {
+				return err
+			}
 		case r.formsDone < len(r.forms):
 			if err := r.probeForms(ctx); err != nil {
 				return err
@@ -126,6 +130,8 @@ type run struct {
 	known     map[string]*knownRoute
 	visited   map[string]map[string]bool
 	expanded  map[string]bool
+	// left are the clicks that wait until the known pages have been seen (putoff.go).
+	left []clicksLeft
 	// held are the routes that failed when opened by themselves, and settled says that they no longer wait (bare.go).
 	held    []heldVisit
 	settled bool

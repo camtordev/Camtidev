@@ -65,7 +65,7 @@ func (r *run) visit(ctx context.Context, tab Tab, role string, it item) ([]item,
 	if page.hasPassword() {
 		return out, nil // a login form is not expanded: a click could end or change the session
 	}
-	more, err := r.expand(ctx, tab, role, it, state, page, clicks)
+	more, err := r.buttons(ctx, tab, role, it, state, page, clicks)
 	return append(out, more...), err
 }
 

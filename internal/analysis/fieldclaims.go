@@ -36,7 +36,7 @@ func FieldClaims(facts []Fact, entities *model.Model, seen []model.Claim) []mode
 			broken[s.Subject] = true
 		}
 	}
-	if len(c.forms) == 0 {
+	if len(c.forms)+len(c.tables) == 0 {
 		return nil
 	}
 	var claims []model.Claim
@@ -49,7 +49,8 @@ func FieldClaims(facts []Fact, entities *model.Model, seen []model.Claim) []mode
 			claims = append(claims, c.declareFields(s, entities)...)
 			continue
 		}
-		claims = append(claims, c.claimsOf(s.Route, fields)...)
+		own := c.claimsOf(s.Route, fields)
+		claims = append(append(claims, own...), c.tableClaims(s.Route, fields, own)...)
 	}
 	return claims
 }

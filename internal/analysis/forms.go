@@ -14,6 +14,8 @@ const (
 	FieldPrefix = "field:"
 	// EntityPrefix starts the subject of an attribute of a data model: "entity:<scope>.<name>".
 	EntityPrefix = "entity:"
+	// TablePrefix starts the subject of a column of the database: "table:<table>.<column>".
+	TablePrefix = "table:"
 	// ActionPrefix starts the subject of a controller action: "form:<Controller>@<method>".
 	ActionPrefix = "form:"
 	// PredicateField says that a field exists; its value is the type.
@@ -39,6 +41,8 @@ type declaredForm struct {
 // catalog is what the facts say about forms and which routes use them.
 type catalog struct {
 	forms map[string]*declaredForm
+	// tables are the ones of the database, with their columns as fields (tableclaims.go).
+	tables map[string]*declaredForm
 	// byRoute are the scopes linked to "<METHOD> <pattern>".
 	byRoute map[string][]string
 	// sends are the routes that get each field when its form is sent: more than one when several forms of a page have
@@ -52,7 +56,8 @@ type catalog struct {
 
 // newCatalog reads the forms of facts. A scope never has a dot: the name of the field starts after the first one.
 func newCatalog(facts []Fact) *catalog {
-	c := &catalog{forms: map[string]*declaredForm{}, byRoute: map[string][]string{}, types: map[string]string{},
+	c := &catalog{forms: map[string]*declaredForm{}, tables: map[string]*declaredForm{},
+		byRoute: map[string][]string{}, types: map[string]string{},
 		sends: map[string][]string{}, components: map[string][]string{}}
 	actions := map[string][]string{} // controller action -> scopes
 	for _, f := range facts {
@@ -79,8 +84,11 @@ func newCatalog(facts []Fact) *catalog {
 }
 
 func (c *catalog) add(f Fact) {
+	forms := c.forms
 	rest, entity := strings.CutPrefix(f.Subject, EntityPrefix)
-	if !entity {
+	if table, ok := strings.CutPrefix(f.Subject, TablePrefix); ok {
+		forms, rest = c.tables, table
+	} else if !entity {
 		var ok bool
 		if rest, ok = strings.CutPrefix(f.Subject, FieldPrefix); !ok {
 			return
@@ -90,10 +98,10 @@ func (c *catalog) add(f Fact) {
 	if !ok || name == "" {
 		return
 	}
-	form := c.forms[scope]
+	form := forms[scope]
 	if form == nil {
 		form = &declaredForm{scope: scope, entity: entity, facts: map[string][]Fact{}}
-		c.forms[scope] = form
+		forms[scope] = form
 	}
 	if !slices.Contains(form.names, name) {
 		form.names = append(form.names, name)

@@ -64,6 +64,7 @@ func (p *Preparer) Prepare(ctx context.Context, in Input) (*Report, error) {
 		return rep, err
 	}
 	p.ownRows(ctx, in, rep)
+	p.readSQLiteSchema(ctx, in, rep)
 	return rep, nil
 }
 
@@ -296,6 +297,43 @@ func (p *Preparer) readSchema(ctx context.Context, in Input, rep *Report) {
 		return
 	}
 	rep.Schema = &s
+}
+
+// readSQLiteSchema keeps the schema of the SQLite file that was filled, which no service can be asked for.
+func (p *Preparer) readSQLiteSchema(ctx context.Context, in Input, rep *Report) {
+	if rep.Schema != nil || rep.SQLite == nil {
+		return
+	}
+	cfg, ok := filledDatabase(ctx, in, rep)
+	if !ok {
+		return
+	}
+	read, err := synth.Introspect(ctx, cfg.Runner, cfg.Engine, cfg.Database)
+	if err != nil {
+		p.deps.Logger.WarnContext(ctx, "schema not read", "error", err)
+		return
+	}
+	rep.Schema = schemaOf(read)
+}
+
+// schemaOf turns the schema of the generator into the one of the report.
+func schemaOf(read synth.Schema) *Schema {
+	s := &Schema{Tables: []Table{}}
+	for _, t := range read.Tables {
+		out := Table{Name: t.Name}
+		for _, c := range t.Columns {
+			col := Column{Name: c.Name, Type: c.Type, Nullable: c.Nullable}
+			switch only := []string{c.Name}; {
+			case slices.Contains(t.PK, c.Name):
+				col.Key = keyPrimary
+			case slices.ContainsFunc(t.Uniques, func(group []string) bool { return slices.Equal(group, only) }):
+				col.Key = keyUnique
+			}
+			out.Columns = append(out.Columns, col)
+		}
+		s.Tables = append(s.Tables, out)
+	}
+	return s
 }
 
 // located is a system that knows which folder of the project its web component is.

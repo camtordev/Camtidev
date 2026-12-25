@@ -94,8 +94,11 @@ func fieldFacts(fields []Field, out Output) []analysis.Fact {
 		ev := []model.Evidence{{Kind: model.EvidenceIntrospection, Ref: out.Name + ":" + strconv.Itoa(i+2),
 			Hash: hash, Excerpt: excerpt(strings.TrimSpace(lines[i+1]))}}
 		prefix := analysis.FieldPrefix
-		if f.Kind == kindEntity {
+		switch f.Kind {
+		case kindEntity:
 			prefix = analysis.EntityPrefix
+		case kindTable:
+			prefix = analysis.TablePrefix
 		}
 		add := func(predicate, value string) {
 			facts = append(facts, analysis.Fact{Subject: prefix + scopeName(f.Scope) + "." + f.Name,

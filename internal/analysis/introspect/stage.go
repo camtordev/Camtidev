@@ -132,6 +132,9 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 		if err := addBoot(env, &res); err != nil {
 			return err
 		}
+		if err := addTables(env.Workspace.ArtifactPath(schemaArtifact), &res); err != nil {
+			return err
+		}
 	}
 	return errors.Join(writeOutputs(env.OutputPath(EvidenceDirName), res.Outputs),
 		writeJSON(env.OutputPath(FactsFileName), map[string]any{"formatVersion": analysis.FormatVersion,

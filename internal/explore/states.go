@@ -21,15 +21,15 @@ type Frontier struct {
 // same page: a dialog, a menu, a dropdown or a tab (HU-EXP-02). Each click starts from the page as
 // loaded; a click that changes the structure is a new state with a transition from the page state,
 // and a click that leads to another route is followed like a link. States opened by a click are not
-// expanded again, which bounds the depth to one click. It returns the routes to follow.
+// expanded again, which bounds the depth to one click. fresh says that the tab has the page. It returns the routes to
+// follow.
 func (r *run) expand(ctx context.Context, tab Tab, role string, it item, state string, page Page,
-	clicks []clickAction) ([]item, error) {
+	clicks []clickAction, fresh bool) ([]item, error) {
 	if r.expanded[role+"\x1f"+state] {
 		return nil, nil
 	}
 	r.expanded[role+"\x1f"+state] = true
 	var out []item
-	fresh := true
 	for i, c := range clicks {
 		if r.changesSession(c.element) || r.openedElsewhere(role, page, c.element) {
 			continue
