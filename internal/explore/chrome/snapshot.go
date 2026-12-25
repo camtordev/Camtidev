@@ -85,17 +85,14 @@ func snapshot(ctx context.Context, p *explore.Page) error {
 
 // elements describes the interactive nodes of the page and its hidden controls.
 func elements(ctx context.Context, nodes []axNode, p *explore.Page) error {
+	var shown []axNode
 	for _, n := range nodes {
-		if !interactiveRoles[n.role] || n.backend == 0 {
-			continue
+		if interactiveRoles[n.role] && n.backend != 0 {
+			shown = append(shown, n)
 		}
-		e, ok, err := describe(ctx, n)
-		if err != nil {
-			return err
-		}
-		if ok {
-			p.Elements = append(p.Elements, e)
-		}
+	}
+	if err := describeAll(ctx, shown, p); err != nil {
+		return err
 	}
 	if err := hiddenControls(ctx, p); err != nil {
 		return err

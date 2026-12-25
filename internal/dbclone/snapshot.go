@@ -52,8 +52,12 @@ func (p *pgSnapshot) Snapshot(ctx context.Context) error {
 // Restore drops every object of the snapshot and creates it again with its rows, in one
 // transaction; the sequences go back to their saved values.
 func (p *pgSnapshot) Restore(ctx context.Context) error {
-	if _, err := p.cfg.Runner.Run(ctx, "pg_restore", "-U", p.cfg.User, "-d", p.cfg.Database, "--clean",
-		"--if-exists", "--single-transaction", "--no-owner", p.file); err != nil {
+	err := releasing(ctx, patience, func() error {
+		_, err := p.cfg.Runner.Run(ctx, "pg_restore", "-U", p.cfg.User, "-d", p.cfg.Database, "--clean",
+			"--if-exists", "--single-transaction", "--no-owner", p.file)
+		return err
+	}, p.release)
+	if err != nil {
 		return fmt.Errorf("dbclone: postgres restore: %w", err)
 	}
 	return nil
@@ -80,7 +84,11 @@ func (m *mysqlSnapshot) Snapshot(ctx context.Context) error {
 // Restore loads the dump, which drops and creates each table again with its rows.
 func (m *mysqlSnapshot) Restore(ctx context.Context) error {
 	script := fmt.Sprintf("mysql -uroot -p%s %s < %s", m.cfg.Password, m.cfg.Database, m.file)
-	if _, err := m.cfg.Runner.Run(ctx, "sh", "-c", script); err != nil {
+	err := releasing(ctx, patience, func() error {
+		_, err := m.cfg.Runner.Run(ctx, "sh", "-c", script)
+		return err
+	}, m.release)
+	if err != nil {
 		return fmt.Errorf("dbclone: mysql restore: %w", err)
 	}
 	return nil

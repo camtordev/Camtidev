@@ -117,3 +117,17 @@ func TestDAT03_1_RowsOfATableOfRoles(t *testing.T) {
 	assert.Equal(t, []string{"admin", "usuario"}, names("admin"))
 	assert.Greater(t, len(names()), 4)
 }
+
+// CA-DAT-04.1: an administrator that the command of the framework created is also one in the column that says it
+// (online-voting-system); any other user is left as it is.
+func TestDAT04_1_ColumnOfTheAdministrators(t *testing.T) {
+	db, cfg, rep := filled(t, strings.Replace(people, "password varchar(60) NOT NULL",
+		"password varchar(60) NOT NULL, is_admin tinyint(1) NOT NULL DEFAULT 0", 1))
+	ctx := context.Background()
+	for i, role := range []string{"admin", "voter"} {
+		_, err := db.Query(ctx, "UPDATE users SET is_admin=0, email='"+role+"@b.c' WHERE id="+string(rune('1'+i)))
+		require.NoError(t, err)
+		require.NoError(t, synth.GiveRole(ctx, cfg, rep.Tables, synth.User{Login: role + "@b.c", Role: role}))
+	}
+	assert.Equal(t, []string{"1", "0"}, column(t, db, "SELECT is_admin FROM users WHERE id<3 ORDER BY id"))
+}

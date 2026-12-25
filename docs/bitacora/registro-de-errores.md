@@ -18,7 +18,6 @@ dueño en `bloqueos.md`.
 
 | ID | Visto en | Qué pasa | Clase de problema | Solución prevista |
 | --- | --- | --- | --- | --- |
-| E-03 | `inventory-management-system`, `ordering` | se agotan los 20 minutos de exploración | el tiempo se va en probar formularios parecidos | E-13 y E-21; falta medir cuánto tarda cada visita (12 s en `invento`) |
 | E-04 | proyectos con su propio compose | el paquete para el cliente no lleva sus datos | el empaquetado solo conoce la base del sandbox | usar la misma base que ya reconoce `internal/seed/database.go` |
 | E-05 | `rails-base-app`, `webauthn-with-devise` | el usuario de prueba no entra | cuentas que además deben estar confirmadas o desbloqueadas | por analizar |
 | E-06 | `incubator` | cada imagen inventada (`/media/luz`) cuenta como una página | un dato generado se toma por una ruta | no contar como ruta lo que solo se pide como imagen |
@@ -29,6 +28,9 @@ dueño en `bloqueos.md`.
 | ID | Visto en | Qué suponía Bunji | Solución general | Commit | Confirmado |
 | --- | --- | --- | --- | --- | --- |
 | E-26 | `FitPlan` | los programas del proyecto están en el PATH | si no se encuentra, probar con las carpetas de programas del proyecto (`bin`, `node_modules/.bin`, `vendor/bin`) | ver «HU-DAT-02: a seed command may name…» | no |
+| E-36 | `online-voting-system` (administrador rechazado con 403) | el rol de un usuario está en un solo sitio | al administrador creado con la orden del framework se le pone también la columna que lo dice (`is_admin`) | ver «HU-EXP-01, HU-EXP-04: read the elements…» | no |
+| E-35 | todos; visto en `invento`, `inventory-management-system` y `ordering` (era E-03) | leer cada elemento de la página por separado cuesta poco | leer 16 a la vez: con el navegador en su contenedor, una página de 150 elementos pasa de 7,7 a 0,75 s. Era la causa de agotar los 20 minutos | ver «HU-EXP-01, HU-EXP-04: read the elements…» | medido; falta en una corrida |
+| E-34 | `cbt-flask`: Bunji colgado 16 minutos | nada retiene las tablas al devolver los datos; la aplicación deja transacciones abiertas | si la restauración espera 3 s, cerrar solo las conexiones inactivas que la bloquean (MySQL y PostgreSQL) | ver «HU-EXP-01, HU-EXP-04: read the elements…» | sí, en la base bloqueada real y con pruebas de integración |
 | E-27 | `FitPlan`: Bunji usó 13 GB y el sistema lo mató | toda tabla que espera a un ciclo de claves está dentro del ciclo; se elegía la misma sin fin | aplazar solo claves que de verdad cierran un ciclo, y cada una una sola vez. Afectaba a cualquier base con un ciclo y tablas que dependen de él | ver «HU-EXP-01, HU-DAT-03…: what the repetition of the sixth round showed» | no |
 | E-28 | `PhoneCareHub` (Material UI + Formik) | un formulario tiene un botón de envío de HTML | en un formulario sin él, el último botón que no sea cancelar, mostrar, etc. es el que envía | ver «HU-EXP-01, HU-DAT-03…: what the repetition of the sixth round showed» | no |
 | E-29 | `PhoneCareHub` (Next.js) | las páginas se declaran en alguna línea del código | leer las páginas de la ruta de sus archivos (`app/` y `pages/`) | ver «HU-EXP-01, HU-DAT-03…: what the repetition of the sixth round showed» | no |

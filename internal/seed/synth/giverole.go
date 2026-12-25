@@ -22,20 +22,24 @@ type link struct {
 
 // GiveRole gives its role to a test user that is in the database already, where the role is a row of another table:
 // the key in its own row and the rows of the tables between users and roles that Run filled. It does nothing when the
-// role is not there.
+// role is not there. An administrator also gets the column that says so.
 func GiveRole(ctx context.Context, cfg Config, filled []TableReport, u User) error {
 	s, err := Introspect(ctx, cfg.Runner, cfg.Engine, cfg.Database)
 	if err != nil {
 		return err
 	}
-	if !slices.ContainsFunc(s.Tables, func(t Table) bool { return isRoleTable(s, t) }) {
+	roles := slices.ContainsFunc(s.Tables, func(t Table) bool { return isRoleTable(s, t) })
+	if !roles && !adminRole.MatchString(u.Role) {
 		return nil
 	}
 	users, id, err := rowOfUser(ctx, cfg, s, u)
 	if err != nil || id == "" {
 		return err
 	}
-	problems := []error{ownKey(ctx, cfg, s, users, id, u)}
+	problems := []error{adminFlag(ctx, cfg, users, id, u), ownKey(ctx, cfg, s, users, id, u)}
+	if !roles {
+		return errors.Join(problems...)
+	}
 	for _, t := range s.Tables {
 		generated := slices.ContainsFunc(filled, func(r TableReport) bool { return r.Name == t.Name && !r.Skipped })
 		l, ok := linkOf(s, t, users)
@@ -67,6 +71,21 @@ func rowOfUser(ctx context.Context, cfg Config, s Schema, u User) (Table, string
 		}
 	}
 	return Table{}, "", nil
+}
+
+// adminFlag marks an administrator in the column that says who is one, which may be there besides its role
+// (online-voting-system lets nobody in without its is_admin).
+func adminFlag(ctx context.Context, cfg Config, users Table, id string, u User) error {
+	d := dialect{cfg.Engine}
+	c := column(users, adminColumn)
+	if !adminRole.MatchString(u.Role) || c == nil || !isFlag(*c) {
+		return nil
+	}
+	if _, err := cfg.Runner.Query(ctx, fmt.Sprintf("UPDATE %s SET %s=%s WHERE %s=%s", d.ident(users.Name),
+		d.ident(c.Name), d.boolean(true), d.ident(users.PK[0]), d.literal(id))); err != nil {
+		return fmt.Errorf("synth: administrator %s: %w", u.Login, err)
+	}
+	return nil
 }
 
 // ownKey writes the key of the role in the row of the user.
