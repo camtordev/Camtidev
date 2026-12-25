@@ -53,9 +53,12 @@ func ReportArtifact() pipeline.ArtifactRef {
 	return pipeline.ArtifactRef{Stage: StageName, Name: ReportFile, FormatVersion: 1}
 }
 
-// usersArtifact is users.json of the seed stage, with the credentials of the test users.
-func usersArtifact() pipeline.ArtifactRef {
-	return pipeline.ArtifactRef{Stage: seed.StageName, Name: seed.UsersFile, FormatVersion: 1}
+// users is the artifact with the credentials of the test users.
+func (s *Stage) users() pipeline.ArtifactRef {
+	if s.opts.Users.Name != "" {
+		return s.opts.Users
+	}
+	return seed.UsersArtifact()
 }
 
 // StageOptions configure NewStage.
@@ -85,6 +88,8 @@ type StageOptions struct {
 	// Authority is the folder with the certificate of the authority of the simulators, when the run has them: the
 	// browser then opens the simulated login providers. The zero value means no simulators.
 	Authority pipeline.ArtifactRef
+	// Users is the artifact with the test users; the zero value is the one of the seed stage.
+	Users pipeline.ArtifactRef
 }
 
 // Stage is the pipeline stage that explores the running system.
@@ -102,7 +107,7 @@ func (s *Stage) Name() string { return StageName }
 
 // Inputs returns the running system, its recipe and the test users.
 func (s *Stage) Inputs() []pipeline.ArtifactRef {
-	in := []pipeline.ArtifactRef{execution.SystemArtifact(), execution.RecipeArtifact(), usersArtifact()}
+	in := []pipeline.ArtifactRef{execution.SystemArtifact(), execution.RecipeArtifact(), s.users()}
 	if s.opts.Regen {
 		in = append(in, regen.PlanArtifact())
 	}
@@ -131,7 +136,7 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	if err != nil {
 		return fmt.Errorf("explore: %w", err)
 	}
-	roles, err := loadRoles(env.InputPath(usersArtifact()))
+	roles, err := loadRoles(env.InputPath(s.users()))
 	if err != nil {
 		return err
 	}
@@ -216,6 +221,11 @@ func loadRoles(path string) ([]Role, error) {
 	if err := json.Unmarshal(data, &users); err != nil {
 		return nil, fmt.Errorf("explore: decode users: %w", err)
 	}
+	return rolesOf(users), nil
+}
+
+// rolesOf keeps the first user of each role.
+func rolesOf(users []seed.UserRecord) []Role {
 	var roles []Role
 	seen := map[string]bool{}
 	for _, u := range users {
@@ -224,7 +234,7 @@ func loadRoles(path string) ([]Role, error) {
 			roles = append(roles, Role{Name: u.Role, Login: u.Login, Password: u.Password})
 		}
 	}
-	return roles, nil
+	return roles
 }
 
 // Write saves a result in dir: model-input.json, report.json, the evidence folder and

@@ -28,6 +28,16 @@ const (
 	MappingFile = "column-mapping.json"
 )
 
+// UsersArtifact is users.json, with the credentials of the test users.
+func UsersArtifact() pipeline.ArtifactRef {
+	return pipeline.ArtifactRef{Stage: StageName, Name: UsersFile, FormatVersion: 1}
+}
+
+// ReportArtifact is report.json, with what could not be prepared.
+func ReportArtifact() pipeline.ArtifactRef {
+	return pipeline.ArtifactRef{Stage: StageName, Name: ReportFile, FormatVersion: 1}
+}
+
 // StageOptions configure NewStage.
 type StageOptions struct {
 	// Commands are the seed commands of config.yml.
@@ -38,6 +48,9 @@ type StageOptions struct {
 	Asker execution.Asker
 	// Synthetic, when set, generates data for the tables the seeders left empty; Mapping is filled from the recipe.
 	Synthetic *Synthetic
+	// Tolerant lets the run go on when the data could not be prepared: the report says why, and the next stage has an
+	// agent that may solve it (D-25).
+	Tolerant bool
 }
 
 // Stage is the pipeline stage that prepares the data of the running system.
@@ -79,11 +92,41 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 		return err
 	}
 	rep, runErr := s.seeder.Prepare(ctx, in)
+	if rep != nil && runErr != nil && s.opts.Tolerant && ctx.Err() == nil {
+		env.Logger.WarnContext(ctx, "the data was not prepared, going on without it", "error", runErr)
+		rep.Warnings = append(rep.Warnings, "data not prepared: "+runErr.Error())
+		rep.Users, runErr = withDeclared(rep.Users, in.Roles), nil
+	}
 	if rep != nil {
 		err = errors.Join(writeJSON(env.OutputPath(ReportFile), rep), writeJSON(env.OutputPath(UsersFile), rep.Users),
 			writeSchema(env.OutputPath(SchemaFile), rep.Schema), writeJSON(env.OutputPath(MappingFile), mappingOf(rep)))
 	}
 	return errors.Join(runErr, err)
+}
+
+// withDeclared adds the users of config.yml that were not reached before the failure; one without a password cannot be
+// one, since nobody would know it.
+func withDeclared(users []UserRecord, roles []Role) []UserRecord {
+	for _, r := range roles {
+		for _, u := range r.Users {
+			if u.Password != "" && !slices.ContainsFunc(users, func(x UserRecord) bool {
+				return x.Role == r.Name && x.Login == u.Login
+			}) {
+				users = append(users, UserRecord{Role: r.Name, Login: u.Login, Password: u.Password})
+			}
+		}
+	}
+	return users
+}
+
+// Again prepares the data once more for the same users, after something that stopped it was solved.
+func (s *Stage) Again(ctx context.Context, env pipeline.StageEnv, users []UserRecord) (*Report, error) {
+	in, err := s.input(ctx, env)
+	if err != nil {
+		return nil, err
+	}
+	in.Roles = withPasswords(in.Roles, users)
+	return s.seeder.Prepare(ctx, in)
 }
 
 // Revive prepares the data again in a revived system, whose database starts empty: without it a resumed run explored
@@ -104,7 +147,9 @@ func (s *Stage) Revive(ctx context.Context, env pipeline.StageEnv) error {
 	if in.Synthetic != nil {
 		in.Synthetic.Mapping = mapping
 	}
-	_, err = s.seeder.Prepare(ctx, in)
+	if _, err = s.seeder.Prepare(ctx, in); err != nil && s.opts.Tolerant {
+		return ctx.Err() // it failed the first time too, and the next stage solves it again
+	}
 	return err
 }
 

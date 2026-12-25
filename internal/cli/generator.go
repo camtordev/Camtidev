@@ -26,6 +26,7 @@ import (
 	"github.com/camtordev/bunji/internal/ingest"
 	"github.com/camtordev/bunji/internal/llm"
 	"github.com/camtordev/bunji/internal/pipeline"
+	"github.com/camtordev/bunji/internal/ready"
 	"github.com/camtordev/bunji/internal/regen"
 	"github.com/camtordev/bunji/internal/review"
 	"github.com/camtordev/bunji/internal/seed"
@@ -258,21 +259,27 @@ func (g *LocalGenerator) stages(req GenerateRequest, src ingest.Source, id inges
 	if static {
 		stages = append(stages, introspect.NewBootStage(introspect.StageOptions{Adapters: g.adapters}))
 	}
-	stages = append(stages, seed.NewStage(g.deps.Seeder, seed.StageOptions{
+	agent := g.deps.LLM != nil && g.deps.Launcher != nil && len(req.Config.Roles) > 0 // D-25
+	data := seed.NewStage(g.deps.Seeder, seed.StageOptions{
 		Commands: req.Config.Seed.Commands, Roles: seedRoles(req.Config.Roles), Asker: req.Asker,
-		Synthetic: g.synthetic(req.Config),
-	}))
+		Synthetic: g.synthetic(req.Config), Tolerant: agent,
+	})
+	stages = append(stages, data)
 	var routeFacts []pipeline.ArtifactRef
 	if static {
 		stages = append(stages, introspect.NewStage(introspect.StageOptions{Adapters: g.adapters, AfterBoot: true}))
 		routeFacts = []pipeline.ArtifactRef{analysis.FactsArtifact(), introspect.FactsArtifact()}
 	}
 	if g.deps.Launcher != nil {
-		stages = append(stages, g.regenStage(req, id),
-			explore.NewStage(explore.StageOptions{Launcher: g.deps.Launcher, Language: req.Config.Language,
-				Exclude: req.Config.ExcludePaths, Limits: exploreLimits(req.Config.Explore),
-				Granularity: explore.Granularity(req.Config.Explore.Granularity), LLM: g.deps.LLM,
-				RouteFacts: routeFacts, Regen: true, Authority: authorityOf(g.deps.Prepare)}),
+		opts := explore.StageOptions{Launcher: g.deps.Launcher, Language: req.Config.Language,
+			Exclude: req.Config.ExcludePaths, Limits: exploreLimits(req.Config.Explore),
+			Granularity: explore.Granularity(req.Config.Explore.Granularity), LLM: g.deps.LLM,
+			RouteFacts: routeFacts, Regen: true, Authority: authorityOf(g.deps.Prepare)}
+		if agent {
+			stages = append(stages, ready.NewStage(g.deps.LLM, explore.NewLoginCheck(opts), data))
+			opts.Users = ready.UsersArtifact()
+		}
+		stages = append(stages, g.regenStage(req, id), explore.NewStage(opts),
 			modelStage{static: static, introspect: static, regen: true},
 			reviewStage{decisions: decisionsPath(req), lang: req.Config.Language, standalone: !req.KeepRunning,
 				regen: true},

@@ -58,6 +58,7 @@ Como dev, quiero que un agente corrija los fallos de construcción leyendo los e
 - **CA-EJE-03.2** Dado los límites de iteraciones y de tokens, cuando se alcanzan, entonces se detiene y pasa al flujo asistido.
 - **CA-EJE-03.3** Dado cualquier corrección, cuando se aplica, entonces solo modifica archivos de la receta, nunca el código fuente del proyecto.
 - **CA-EJE-03.4** Dado cada iteración, cuando ocurre, entonces queda registrada con el error y el cambio aplicado.
+- Nota (D-25): el agente también lee la copia del proyecto, y con la aplicación en marcha propone órdenes que se ejecutan dentro de su contenedor, sin Internet. CA-EJE-03.3 sigue igual: el código fuente no se modifica.
 
 | Prueba | CA | Tipo | Preparación | Resultado esperado |
 | --- | --- | --- | --- | --- |

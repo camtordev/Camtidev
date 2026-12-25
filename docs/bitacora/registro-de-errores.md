@@ -19,7 +19,6 @@ dueño en `bloqueos.md`.
 | ID | Visto en | Qué pasa | Clase de problema | Solución prevista |
 | --- | --- | --- | --- | --- |
 | E-82 | `tech-blog` | al instalar aparte un paquete que falta (`django-extensions`), `pip` sube el Django que el proyecto fija | una instalación añadida no afecta a las demás | instalar lo que falta junto con las dependencias del proyecto, respetando sus versiones |
-| E-83 | todos los que piden reparación | el modelo recibe las últimas 80 líneas del error, y en Rails la causa está al principio | la causa de un error está al final | enviar la primera excepción y sus causas, además del final, y lo ya intentado |
 | E-76 | `DigiTechHealth` | no arranca: `cannot import name 'url_decode' from 'werkzeug.urls'` | una librería fijada (`Flask-Login` 0.6.2) no admite la versión nueva de otra que nadie fijó | elegir las versiones no fijadas según las que admite la librería fijada |
 | E-77 | `AmmaPickles-Ecommerce` | el administrador entra, pero las páginas de `/admin` le son negadas; dos ni se encuentran | por analizar (posible: el nombre del rol, `ROLE_ADMIN`, en su tabla) | por analizar |
 | E-78 | `Unify_Store` | `/admin` negada al administrador | por analizar | por analizar |
@@ -34,6 +33,7 @@ dueño en `bloqueos.md`.
 
 | ID | Visto en | Qué suponía Bunji | Solución general | Commit | Confirmado |
 | --- | --- | --- | --- | --- | --- |
+| E-83 | todos los que piden reparación | la causa de un error está al final del registro | enviar las primeras causas además del final, sin los mapas de memoria; también las variables que lee el código y lo ya intentado; y dejar que el modelo lea, liste y busque en el proyecto | ver «HU-EJE-03: the repair agent looks at the project…» | no |
 | E-74 | `AmmaPickles-Ecommerce`; Spring con BCrypt | la clave solo se puede cifrar con un programa que el contenedor ya tenga | usar la librería que lleva dentro el propio archivo de la aplicación | ver «HU-DAT-04: users of Spring…» | sí: `AmmaPickles-Ecommerce` (entran) |
 | E-75 | `srmXhealthsync` | se entra con un correo o un usuario, por una página que se llama «login» | probar también `/…-auth`, una por tipo de usuario; sin correo ni usuario, se entra con el único texto que no se repite (documento, código); y cifrar con Argon2 | ver «HU-DAT-04: users of Spring…» | sí: `srmXhealthsync` (entran) |
 | E-73 | `AmmaPickles-Ecommerce`; Spring que lee sus claves de variables | solo Python, Ruby y JavaScript nombran sus variables en el código; Spring lo hace en `application.properties` | dar valor a cada `${CLAVE}` sin él, y, si nada en el proyecto crea las tablas, dejar que Hibernate las cree de sus entidades | ver «HU-EJE-06: the variables and the tables of Spring…» | sí: `AmmaPickles-Ecommerce` (arranca) |

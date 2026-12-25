@@ -1,0 +1,95 @@
+package ready
+
+import (
+	"context"
+	"log/slog"
+
+	"github.com/camtordev/bunji/internal/explore"
+	"github.com/camtordev/bunji/internal/llm"
+	"github.com/camtordev/bunji/internal/seed"
+)
+
+// Checker says with a browser whether the test users sign in.
+type Checker interface {
+	// Check signs in with the first user of each role and returns one result for each.
+	Check(ctx context.Context, users []seed.UserRecord) ([]explore.Login, error)
+}
+
+// Containers runs commands in the containers of the application.
+type Containers interface {
+	// Exec runs a command in a container with the extra variables env and returns what it prints.
+	Exec(ctx context.Context, component string, env map[string]string, command ...string) (string, error)
+}
+
+// Preparer prepares the data of the application again, as the seed stage does: tables, generated rows and test users.
+type Preparer interface {
+	// Prepare returns what could not be prepared.
+	Prepare(ctx context.Context, users []seed.UserRecord) ([]string, error)
+}
+
+// Task is an application to leave ready.
+type Task struct {
+	// SrcDir is the copy of the project, that the model may read.
+	SrcDir string
+	// Framework of the application, if known.
+	Framework string
+	// App is the container of the application, and Components are all the ones where a command may run.
+	App        string
+	Components []string
+	// Users are the test users.
+	Users []seed.UserRecord
+	// Data prepares the data again; nil when it cannot be.
+	Data Preparer
+	// Notes are what the preparation of the data could not do.
+	Notes []string
+}
+
+// Command is an order that the model proposed and changed the application.
+type Command struct {
+	Component string `json:"component,omitempty"`
+	Command   string `json:"command,omitempty"`
+	// Prepare marks the step that prepares all the data again, instead of a command.
+	Prepare bool `json:"prepare,omitempty"`
+	// Why is the reason that the model gave.
+	Why string `json:"why,omitempty"`
+}
+
+// Outcome is how the application was left.
+type Outcome struct {
+	// Users are the test users that the exploration signs in with: the model may have found that the data of the
+	// project already has one.
+	Users []seed.UserRecord `json:"-"`
+	// Logins is the last check.
+	Logins []explore.Login `json:"logins"`
+	// Commands are the ones that changed the application, in order.
+	Commands []Command `json:"commands,omitempty"`
+	// Turns is how many times the model answered.
+	Turns int `json:"turns"`
+	// Stopped says why the model stopped before every user signed in.
+	Stopped string `json:"stopped,omitempty"`
+}
+
+// Agent leaves applications ready.
+type Agent struct {
+	gw     llm.Gateway
+	logger *slog.Logger
+}
+
+// New returns an agent that asks gw. Without a gateway it only checks.
+func New(gw llm.Gateway, logger *slog.Logger) *Agent {
+	if logger == nil {
+		logger = slog.New(slog.DiscardHandler)
+	}
+	return &Agent{gw: gw, logger: logger}
+}
+
+// failed returns the logins that did not work.
+func failed(logins []explore.Login) []explore.Login {
+	var out []explore.Login
+	for _, l := range logins {
+		if !l.OK {
+			out = append(out, l)
+		}
+	}
+	return out
+}

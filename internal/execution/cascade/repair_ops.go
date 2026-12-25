@@ -11,6 +11,8 @@ import (
 	"go.yaml.in/yaml/v3"
 
 	"github.com/camtordev/bunji/internal/execution/recipe"
+	"github.com/camtordev/bunji/internal/execution/sandbox"
+	"github.com/camtordev/bunji/internal/workbench"
 )
 
 // Operations the repair agent may ask for: a closed set (HU-EJE-03). Nothing outside the recipe can change.
@@ -21,6 +23,7 @@ const (
 	opSetRuntime       = "set_runtime_version"
 	opSetEnv           = "set_env"
 	opAddService       = "add_service"
+	opSetDatabaseImage = "set_database_image"
 	opWriteRecipeFile  = "write_recipe_file"
 )
 
@@ -67,6 +70,9 @@ func reject(format string, args ...any) error {
 // applyOp applies op to a copy of rc and returns it; the recipe is left as it was when the operation is
 // rejected. write_recipe_file is not handled here: it touches the disk (see repairFiles).
 func applyOp(rc recipe.Recipe, op RepairOp) (recipe.Recipe, error) {
+	if workbench.DisablesChecks(op.Name+"="+op.Value, op.Command, op.Content) {
+		return rc, reject("it turns off a check of security")
+	}
 	next := rc.Clone()
 	var err error
 	switch op.Op {
@@ -100,6 +106,8 @@ func applyOp(rc recipe.Recipe, op RepairOp) (recipe.Recipe, error) {
 		})
 	case opAddService:
 		err = addService(&next, op)
+	case opSetDatabaseImage:
+		err = setDatabaseImage(&next, op)
 	default:
 		err = reject("unknown operation %q", op.Op)
 	}
@@ -110,6 +118,28 @@ func applyOp(rc recipe.Recipe, op RepairOp) (recipe.Recipe, error) {
 		return rc, reject("%s leaves an invalid recipe: %v", op.Op, err)
 	}
 	return next, nil
+}
+
+// databaseImage matches the official images of the databases that the sandbox knows how to start.
+var databaseImage = regexp.MustCompile(`^(mysql|postgres|mongo):[\w.-]+$`)
+
+// setDatabaseImage changes the version of a database of the recipe: an old project may use what the one of the
+// sandbox no longer has (crud_application).
+func setDatabaseImage(rc *recipe.Recipe, op RepairOp) error {
+	m := databaseImage.FindStringSubmatch(op.Image)
+	if m == nil {
+		return reject("%q is not the image of a known database", op.Image)
+	}
+	engine := map[string]string{"mysql": sandbox.EngineMySQL,
+		"postgres": sandbox.EnginePostgres, "mongo": sandbox.EngineMongo}[m[1]]
+	for i := range rc.Services {
+		s := &rc.Services[i]
+		if (op.Name == "" || s.Name == op.Name) && s.Engine == engine {
+			s.Image = op.Image
+			return nil
+		}
+	}
+	return reject("no %s service called %q", engine, op.Name)
 }
 
 func withComponent(rc *recipe.Recipe, name string, fn func(*recipe.Component) error) error {

@@ -1,0 +1,148 @@
+package ready_test
+
+import (
+	"context"
+	"errors"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/camtordev/bunji/internal/explore"
+	"github.com/camtordev/bunji/internal/llm"
+	"github.com/camtordev/bunji/internal/ready"
+	"github.com/camtordev/bunji/internal/seed"
+)
+
+// model answers in order, the last answer repeating, and keeps what it was told.
+type model struct {
+	answers []string
+	calls   []llm.Call
+}
+
+func (m *model) Name() string { return "model" }
+
+func (m *model) Call(_ context.Context, c llm.Call) (llm.Result, error) {
+	m.calls = append(m.calls, c)
+	return llm.Result{Text: m.answers[min(len(m.calls), len(m.answers))-1], Model: c.Model}, nil
+}
+
+func (m *model) told() string {
+	var b strings.Builder
+	for _, c := range m.calls {
+		for _, x := range c.Messages {
+			b.WriteString(x.Content + "\n")
+		}
+	}
+	return b.String()
+}
+
+// shop is an application whose users exist once a command creates them.
+type shop struct {
+	commands []string
+	env      map[string]string
+	users    map[string]string
+	checks   int
+}
+
+func (s *shop) Exec(_ context.Context, _ string, env map[string]string, command ...string) (string, error) {
+	s.commands, s.env = append(s.commands, command[len(command)-1]), env
+	switch command[len(command)-1] {
+	case "create":
+		s.users[env["BUNJI_LOGIN_ADMIN"]] = env["BUNJI_PASSWORD_ADMIN"]
+	case "broken":
+		return "Traceback\nKeyError: 'x'\n", errors.New("exit status 1")
+	}
+	return "done", nil
+}
+
+func (s *shop) Check(_ context.Context, users []seed.UserRecord) ([]explore.Login, error) {
+	s.checks++
+	var out []explore.Login
+	for _, u := range users {
+		pass, ok := s.users[u.Login]
+		l := explore.Login{Role: u.Role, Login: u.Login, OK: ok && pass == u.Password, Page: "/login"}
+		if !l.OK {
+			l.Error = "login rejected"
+		}
+		out = append(out, l)
+	}
+	return out, nil
+}
+
+const secret = "Demo-pass-2026"
+
+func leave(t *testing.T, answers ...string) (ready.Outcome, *model, *shop) {
+	t.Helper()
+	m, s := &model{answers: answers}, &shop{users: map[string]string{"owner@shop.test": "owner-pass"}}
+	gw, err := llm.New(llm.Config{Model: "m"}, llm.Deps{Provider: m})
+	require.NoError(t, err)
+	dir := t.TempDir()
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "users.py"), []byte("def add(mail): ...\n"), 0o600))
+	task := ready.Task{SrcDir: dir, App: "app", Components: []string{"app", "db"},
+		Users: []seed.UserRecord{{Role: "admin", Login: "ana@shop.test", Password: secret}}}
+	out, err := ready.New(gw, nil).Leave(context.Background(), task, s, s)
+	require.NoError(t, err)
+	return out, m, s
+}
+
+// CA-DAT-04.1 (D-25): the model finds how the users are kept, a command creates the one that is missing and the browser
+// confirms it. The passwords never reach the model, and the command is kept to review it and to run it again.
+func TestDAT04_1_AgentCreatesTheUser(t *testing.T) {
+	out, m, s := leave(t, `{"why":"see the users","look":[{"read":"users.py"}]}`,
+		`{"why":"create it","run":{"component":"app","command":"create","changes":true}}`,
+		`{"why":"ready","check":true}`)
+
+	assert.True(t, out.Logins[0].OK)
+	assert.Equal(t, []ready.Command{{Component: "app", Command: "create", Why: "create it"}}, out.Commands)
+	assert.Equal(t, 2, s.checks)
+	assert.Contains(t, m.told(), "def add(mail)")
+	assert.NotContains(t, m.told(), secret)
+	assert.Empty(t, out.Stopped)
+}
+
+// The user may be in the data of the project already, with a password that the project has.
+func TestDAT04_1_AgentUsesTheUserOfTheProject(t *testing.T) {
+	out, _, _ := leave(t, `{"use_login":{"role":"admin","login":"owner@shop.test","password":"owner-pass"}}`,
+		`{"check":true}`)
+
+	assert.True(t, out.Logins[0].OK)
+	assert.Equal(t, "owner@shop.test", out.Users[0].Login)
+	assert.Empty(t, out.Commands)
+}
+
+// D-25: what the model asks for has limits: only the containers of the application, no check of security turned off,
+// and a number of steps. An application that is not left ready is no error.
+func TestDAT04_LimitsOfTheAgent(t *testing.T) {
+	out, m, s := leave(t, `{"run":{"component":"host","command":"rm","changes":true}}`,
+		`{"run":{"component":"app","command":"pip install --trusted-host x y","changes":true}}`,
+		`{"run":{"component":"app","command":"broken","changes":true}}`, `{"nothing":1}`, `{"stop":"no way in"}`)
+
+	assert.False(t, out.Logins[0].OK)
+	assert.Equal(t, "no way in", out.Stopped)
+	assert.Equal(t, []string{"broken"}, s.commands)
+	assert.Empty(t, out.Commands)
+	assert.Contains(t, m.told(), "KeyError: 'x'")
+	assert.Equal(t, 2, s.checks, "once more after the last change")
+
+	out, m, _ = leave(t, `{"look":[{"list":"."}]}`)
+	assert.Len(t, m.calls, 24)
+	assert.Contains(t, out.Stopped, "limit")
+}
+
+// An application where everybody enters does not need the model.
+func TestDAT04_ReadyWithoutTheModel(t *testing.T) {
+	m, s := &model{}, &shop{users: map[string]string{"ana@shop.test": secret}}
+	gw, err := llm.New(llm.Config{Model: "m"}, llm.Deps{Provider: m})
+	require.NoError(t, err)
+
+	out, err := ready.New(gw, nil).Leave(context.Background(),
+		ready.Task{Users: []seed.UserRecord{{Role: "admin", Login: "ana@shop.test", Password: secret}}}, s, s)
+
+	require.NoError(t, err)
+	assert.True(t, out.Logins[0].OK)
+	assert.Empty(t, m.calls)
+}
