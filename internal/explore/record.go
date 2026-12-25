@@ -157,7 +157,11 @@ func (r *recorder) elementsOf(state string, scr *screenAcc, elements []Element) 
 		if e.isControl() && e.Field != "" {
 			r.field(scr, state, id, e)
 		}
-		if t, ok := r.data.linkTarget(r.base, e.Href); ok && e.isLink() {
+		href := e.Href
+		if to := opens(elements, e); to != "" {
+			href = to
+		}
+		if t, ok := r.data.linkTarget(r.base, href); ok && (e.isLink() || href != e.Href) {
 			if r.actions[act].Destructive {
 				t.query = "" // opening it with its record would delete it
 			}
