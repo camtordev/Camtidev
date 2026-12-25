@@ -20,14 +20,15 @@ dueño en `bloqueos.md`.
 | --- | --- | --- | --- | --- |
 | E-04 | proyectos con su propio compose | el paquete para el cliente no lleva sus datos | el empaquetado solo conoce la base del sandbox | usar la misma base que ya reconoce `internal/seed/database.go` |
 | E-06 | `incubator` | cada imagen inventada (`/media/luz`) cuenta como una página | un dato generado se toma por una ruta | no contar como ruta lo que solo se pide como imagen |
-| E-58 | `super-blog` y cualquier interfaz que envía JSON | los errores 422 traen cada campo con su nombre y su mensaje, y Bunji solo lee lo que la página dibuja | la respuesta del servidor no se mira | leer los errores de validación de la respuesta (Laravel, Rails, Django REST, Nest) y unirlos a los campos |
-| E-61 | `ordering`, `inventory-management-system` | en una página con una contraseña no se prueba ningún formulario, ni los del perfil; tampoco los que se abren en una ventana | la protección de la sesión es de toda la página, no del formulario que la pone en riesgo | probar los formularios sin contraseña que no cambien la cuenta del usuario de prueba, y los de las ventanas |
+| E-61 | `ordering`, `inventory-management-system` | en una página con una contraseña no se prueba ningún formulario, ni los del perfil | la protección de la sesión es de toda la página, no del formulario que la pone en riesgo | probar los formularios sin contraseña que no cambien la cuenta del usuario de prueba |
 | E-07 | `Django-WebApp` | `/search` sigue con error | por analizar | por analizar |
 
 ## Resueltos
 
 | ID | Visto en | Qué suponía Bunji | Solución general | Commit | Confirmado |
 | --- | --- | --- | --- | --- | --- |
+| E-62 | `ordering`; paneles que crean y editan en una ventana | los formularios están en su propia página | probar también los que aparecen al pulsar un botón, abriendo la ventana antes de cada envío; se salta el que pueda cambiar la contraseña de quien lo usa | ver «HU-EXP-03: the forms that open in a window…» | no |
+| E-58 | `super-blog`; cualquier interfaz que envía JSON | los errores de un formulario son los que la página dibuja | leer los errores de validación de la respuesta (Laravel, Rails, Django REST, express-validator, zod, JSON:API) y unirlos a su campo; si el servidor exige uno sin control visible, también es un campo | ver «HU-EXP-03: the errors that the server answers…» | no |
 | E-60 | `ordering`; paneles con tablas que ordenan y filtran | todo botón fuera de un formulario puede ser el que lo envía, y merece cuatro o cinco envíos; así se iban los 20 minutos | si el primer envío no pide nada al servidor ni muestra un mensaje, solo se prueba una vez más, con valores válidos | ver «HU-EXP-07: a button that sends nothing…» | no |
 | E-59 | `super-blog`; formularios que se abren con un enlace del correo | cualquier rechazo al escribir el correo de otro usuario prueba que no puede repetirse; «el token no es válido» creaba una regla falsa | si el mensaje habla del enlace o del código, o nombra otra regla, no prueba esa | ver «HU-EXP-03: a message about something else…» | no |
 | E-57 | `ordering` (Vue); interfaces de React, Vue y Angular sin `name` | el texto de la etiqueta es el nombre del campo: `first_name` cuando el código dice `firstName`, y sus reglas no se unían | leer el nombre real en la petición que envía el formulario, junto al valor que Bunji escribió; si dos campos llevan el mismo valor y sus nombres no los distinguen, no se adivina | ver «HU-EXP-03: the names that the requests give…» | sí: `rails-base-app`, `pingcrm` |

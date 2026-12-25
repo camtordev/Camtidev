@@ -139,6 +139,11 @@ func (r *run) submitProbe(ctx context.Context, tab Tab, f form, kind probeKind, 
 	if before.TimedOut {
 		return ProbeRecord{}, fmt.Errorf("%w: %s did not load", errProbe, f.path)
 	}
+	if f.opener != "" {
+		if before, err = tab.Click(ctx, f.opener); err != nil {
+			return ProbeRecord{}, fmt.Errorf("%w: open the form of %s: %w", errProbe, f.route, err)
+		}
+	}
 	valid = r.unsent(f, valid)
 	fills, expect := probeFills(kind, f, valid, r.takenEmail(f.route))
 	after, err := tab.Probe(ctx, fills, f.submit.Selector)
@@ -164,7 +169,7 @@ func (r *run) recordProbe(f form, kind probeKind, tier llm.Tier, before, after P
 	key := f.action + " probe " + string(kind) + " " + string(tier)
 	reqs := r.rec.requests(f.role, key, after.Requests)
 	main := r.mainEvidence(f.role, key, after, reqs)
-	msgs := newMessages(before, after, f, expect)
+	msgs := r.refusals(f, after, newMessages(before, after, f, expect), expect)
 	rec := ProbeRecord{Role: f.role, Route: f.route, Form: f.submit.Selector, Kind: string(kind),
 		Status: after.Status, Messages: msgs, Tier: tier}
 	rec.Accepted = len(msgs) == 0 && after.Status > 0 && after.Status < 400 && !after.TimedOut

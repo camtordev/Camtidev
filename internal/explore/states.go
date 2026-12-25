@@ -101,6 +101,8 @@ func (r *run) clicked(role, route, state string, page Page, c clickAction, after
 	}
 	links, _ := r.rec.elementsOf(id, scr, after.Elements)
 	if !r.destroying {
+		r.collectWindowForms(form{role: role, route: route, path: pathOf(after.URL), state: id,
+			opener: c.element.Selector}, page, after)
 		r.collectDestructive(role, route, pathOf(after.URL), id, c.element.Selector, after)
 	}
 	return r.follow(role, id, links), true

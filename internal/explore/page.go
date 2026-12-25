@@ -130,6 +130,8 @@ type Request struct {
 	SendsSession bool `json:"-"`
 	// Body is what the request sent, when it can be read; it is never written (sentnames.go).
 	Body *Body `json:"-"`
+	// Refused are the errors with which the server refused what a script sent, by field; never written (refusal.go).
+	Refused *Body `json:"-"`
 }
 
 // Fill writes Value into the field found by Selector.

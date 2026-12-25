@@ -219,6 +219,7 @@ func (t *tab) Confirm(ctx context.Context, selector string) (explore.Page, error
 // process is ended, and the next page gets another one with the same session.
 func (t *tab) finish(ctx context.Context, m mark, p explore.Page) (explore.Page, error) {
 	t.settle(ctx, m)
+	t.readRefusals(ctx, m)
 	out, err := t.readStill(ctx, m, p)
 	if !errors.Is(err, context.DeadlineExceeded) || ctx.Err() != nil {
 		return out, err

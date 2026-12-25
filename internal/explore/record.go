@@ -263,7 +263,7 @@ func (r *recorder) requests(role, actionKey string, reqs []Request) []model.Evid
 	out := make([]model.Evidence, 0, len(reqs))
 	for i, call := range reqs {
 		q := call
-		q.URL, q.SendsSession, q.Body = r.relative(q.URL), false, nil
+		q.URL, q.SendsSession, q.Body, q.Refused = r.relative(q.URL), false, nil, nil
 		key := []string{role, actionKey, strconv.Itoa(i), q.Method, q.URL}
 		rec := NetworkRecord{Role: role, Action: actionKey, Request: q}
 		for {
