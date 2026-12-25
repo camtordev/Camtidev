@@ -47,7 +47,7 @@ func attributeRules(e Element) []ruleProbe {
 	if closedSet(e.Values) {
 		out = append(out, ruleProbe{kind: model.RuleEnum, param: strings.Join(e.Values, ",")})
 	}
-	if e.Accept != "" {
+	if e.Accept != "" && !slices.Contains([]string{"*", "*/*"}, e.Accept) {
 		out = append(out, ruleProbe{kind: model.RuleCustom, param: "accept:" + strings.ReplaceAll(e.Accept, " ", "")})
 	}
 	slices.SortFunc(out, func(a, b ruleProbe) int { return strings.Compare(string(a.kind), string(b.kind)) })
@@ -58,15 +58,31 @@ func attributeRules(e Element) []ruleProbe {
 // spaces may be the key or the name of a record, and the list of the records changes.
 var optionCode = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9]*(?:[._-][A-Za-z0-9]+)*$`)
 
-// closedSet reports whether the options of a control are a closed set of codes.
+// closedSet reports whether the options of a control are a closed set of codes. Two that send the same have no value of
+// their own: the browser sends "on" for each.
 func closedSet(values []string) bool {
-	return len(values) > 1 && !slices.ContainsFunc(values, func(v string) bool {
-		return !optionCode.MatchString(v) || recordCode.MatchString(v)
-	})
+	return len(values) > 1 && len(slices.Compact(slices.Sorted(slices.Values(values)))) == len(values) &&
+		!slices.ContainsFunc(values, func(v string) bool { return !optionCode.MatchString(v) || recordKeyValue(v) })
 }
 
-// recordCode matches the keys that a database makes: long hexadecimal ones.
-var recordCode = regexp.MustCompile(`^[0-9a-fA-F-]{16,}$`)
+// recordCode matches the keys that a database makes: long hexadecimal ones, and the codes with a number of three digits
+// or more, as INV-0001.
+var recordCode = regexp.MustCompile(`^[0-9a-fA-F-]{16,}$|(?:^|[A-Z]|[-_.])\d{3,}$`)
+
+// randomPart is the length from which letters and digits together are a key that a library made: a CUID or a nanoid.
+const randomPart = 9
+
+// recordKeyValue reports whether an option sends the key of a record.
+func recordKeyValue(v string) bool {
+	if recordCode.MatchString(v) {
+		return true
+	}
+	return slices.ContainsFunc(strings.FieldsFunc(v, func(r rune) bool { return strings.ContainsRune("._-", r) }),
+		func(part string) bool { return len(part) >= randomPart && digitInside.MatchString(part) })
+}
+
+// digitInside matches a digit between letters.
+var digitInside = regexp.MustCompile(`[A-Za-z]\d+[A-Za-z]`)
 
 // rulesIn returns the rules an error message names, with their limits: "between 1 and 60 characters" is a minimum and
 // a maximum length. A message that names none gives nothing.

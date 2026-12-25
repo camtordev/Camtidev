@@ -94,10 +94,10 @@ func (e Element) isPassword() bool { return e.Tag == "input" && strings.EqualFol
 // loginTexts is how many texts a login asks for at most, with the password apart: the user and a code or a company.
 const loginTexts = 2
 
-// signsUp reports whether the form of a password creates a user: it repeats the password, or asks for more than a
-// login.
+// signsUp reports whether the form of a password creates a user: it repeats the password, asks for more than a login,
+// or all its buttons say so.
 func signsUp(elements []Element, form string) bool {
-	passwords, texts := 0, 0
+	passwords, texts, creates, enters := 0, 0, false, false
 	for _, e := range elements {
 		switch {
 		case e.Form != form:
@@ -105,9 +105,12 @@ func signsUp(elements []Element, form string) bool {
 			passwords++
 		case e.Tag == "input" && isUserType(e.Type) && !isCaptcha(e):
 			texts++
+		case e.isSubmit():
+			joins := signUpWords.MatchString(e.Name) && !loginWords.MatchString(e.Name)
+			creates, enters = creates || joins, enters || !joins
 		}
 	}
-	return passwords > 1 || texts > loginTexts
+	return passwords > 1 || texts > loginTexts || creates && !enters
 }
 
 // onlySignsUp reports whether every form with a password of a page is a sign-up.

@@ -1,6 +1,7 @@
 package explore
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -84,22 +85,25 @@ func (r *run) loginPage(ctx context.Context, tab Tab, start Page) (Page, error) 
 		if err != nil {
 			return page, fmt.Errorf("%w: visit login page: %w", ErrBrowser, err)
 		}
-		if page.hasPassword() && !onlySignsUp(page.Elements) {
+		declaredByDev := r.in.LoginPath != "" && i == 0
+		if page.hasPassword() && (declaredByDev || !onlySignsUp(page.Elements)) {
 			return page, nil
 		}
 		keep(page)
 	}
-	switch {
-	case provider != nil:
-		return *provider, nil
-	case signUp != nil:
-		page, err := r.open(ctx, tab, signUp.URL) // the tab went on to the others
-		if err != nil {
-			return page, fmt.Errorf("%w: visit login page: %w", ErrBrowser, err)
-		}
-		return page, nil
+	return r.openAgain(ctx, tab, *cmp.Or(provider, signUp, &start))
+}
+
+// openAgain goes back to the page of a form that was found, since the tab went on to the others.
+func (r *run) openAgain(ctx context.Context, tab Tab, found Page) (Page, error) {
+	if !found.hasPassword() {
+		return found, nil
 	}
-	return start, nil
+	page, err := r.open(ctx, tab, found.URL)
+	if err != nil {
+		return page, fmt.Errorf("%w: visit login page: %w", ErrBrowser, err)
+	}
+	return page, nil
 }
 
 // loginTries returns the addresses that may be the login, and how many of them come before the declared routes.
@@ -126,7 +130,8 @@ var loginWords = regexp.MustCompile(
 const maxLoginLinks = 3
 
 // loginLinks returns the addresses of the first links of the system whose text or address names the login page. There
-// may be several: the "SIGN IN" of E-Shop is its sign-up, next to its "LOG IN".
+// may be several: the "SIGN IN" of E-Shop is its sign-up, next to its "LOG IN". The start of a
+// provider login is not one: opening it signs its test user in.
 func (r *run) loginLinks(elements []Element) []string {
 	var out []string
 	for _, e := range elements {
@@ -134,7 +139,10 @@ func (r *run) loginLinks(elements []Element) []string {
 			continue
 		}
 		u, err := r.base.Parse(e.Href)
-		if err == nil && u.Host == r.base.Host && !slices.Contains(out, u.String()) && len(out) < maxLoginLinks {
+		if err != nil || u.Host != r.base.Host || r.startsLogin(u.Path) {
+			continue
+		}
+		if !slices.Contains(out, u.String()) && len(out) < maxLoginLinks {
 			out = append(out, u.String())
 		}
 	}
