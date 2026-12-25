@@ -128,3 +128,24 @@ func TestEXP03_OptionsOfAFilter(t *testing.T) {
 	filter.Field = "author"
 	assert.Empty(t, attributeRules(filter))
 }
+
+// CA-EXP-03.2: a message that demands less than a number is about a maximum, and one that complains of it or denies it
+// is about a minimum; the same with more than a number (hackathon-starter).
+func TestEXP03_2_ComparisonsOfAMessage(t *testing.T) {
+	for text, want := range map[string]ruleProbe{
+		"Search term must be less than 200 characters.":     {kind: model.RuleMaxLength, param: "200"},
+		"Password can't be less than 8 characters":          {kind: model.RuleMinLength, param: "8"},
+		"Password is shorter than 8 characters":             {kind: model.RuleMinLength, param: "8"},
+		"Name must be more than 3 characters":               {kind: model.RuleMinLength, param: "3"},
+		"Name must not be more than 30 characters":          {kind: model.RuleMaxLength, param: "30"},
+		"Name must have no more than 30 characters":         {kind: model.RuleMaxLength, param: "30"},
+		"The title must be at least 5 characters":           {kind: model.RuleMinLength, param: "5"},
+		"El nombre debe tener menos de 40 caracteres":       {kind: model.RuleMaxLength, param: "40"},
+		"El nombre no debe tener más de 40 caracteres":      {kind: model.RuleMaxLength, param: "40"},
+		"La clave no puede tener menos de 6 caracteres":     {kind: model.RuleMinLength, param: "6"},
+		"La clave debe tener como mínimo 6 caracteres":      {kind: model.RuleMinLength, param: "6"},
+		"El texto tiene más de 20 caracteres, acórtalo ya.": {kind: model.RuleMaxLength, param: "20"},
+	} {
+		assert.Equal(t, []ruleProbe{want}, rulesIn(text), text)
+	}
+}

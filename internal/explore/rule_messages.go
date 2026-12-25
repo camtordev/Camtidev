@@ -38,6 +38,15 @@ var (
 		`does not|is not|obligatori|\bdebe\b|no puede|inv[aá]lid|no es v[aá]lid|\bya\b|demasiado|requerid`)
 )
 
+// A comparison means one thing in a complaint and the opposite in a demand: "it has less than 8 characters" and "it
+// can't be less than 8" are about a minimum, and "it must be less than 200" is a maximum.
+var (
+	comparison = regexp.MustCompile(`(?i)\bthan\b|\b(?:m[aá]s|menos) de\b|\bm(?:ay|en)or\b`)
+	demand     = regexp.MustCompile(`(?i)\b(?:must|should|shall|ha(?:s|ve) to|needs? to|debe[n]?|tienen? que|` +
+		`deber[ií]an?)\b|\bplease\b|\bpor favor\b`)
+	denial = regexp.MustCompile(`(?i)\b(?:not|no|never|cannot|nunca)\b|n['’]t\b`)
+)
+
 // attributeRules returns the rules that the page itself declares in the attributes of a control.
 func attributeRules(e Element) []ruleProbe {
 	var out []ruleProbe
@@ -124,11 +133,17 @@ func rulesIn(text string) []ruleProbe {
 	if m := rangeMessage.FindStringSubmatch(text); m != nil {
 		return []ruleProbe{{kind: model.RuleMaxLength, param: m[2]}, {kind: model.RuleMinLength, param: m[1]}}
 	}
-	if m := maxMessage.FindStringSubmatch(text); m != nil {
-		return []ruleProbe{{kind: model.RuleMaxLength, param: m[1]}}
-	}
-	if m := minMessage.FindStringSubmatch(text); m != nil {
-		return []ruleProbe{{kind: model.RuleMinLength, param: m[1]}}
+	for _, limit := range []struct {
+		re             *regexp.Regexp
+		kind, demanded model.RuleKind
+	}{{maxMessage, model.RuleMaxLength, model.RuleMinLength}, {minMessage, model.RuleMinLength, model.RuleMaxLength}} {
+		if m := limit.re.FindStringSubmatchIndex(text); m != nil {
+			kind, compares := limit.kind, comparison.MatchString(text[m[0]:m[1]])
+			if compares && demand.MatchString(text[:m[0]]) && !denial.MatchString(text[:m[1]]) {
+				kind = limit.demanded
+			}
+			return []ruleProbe{{kind: kind, param: text[m[2]:m[3]]}}
+		}
 	}
 	switch {
 	case uniqueMessage.MatchString(text):
