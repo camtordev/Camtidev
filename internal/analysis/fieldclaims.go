@@ -72,6 +72,9 @@ func (c *catalog) claimsOf(route string, fields []model.Field) []model.Claim {
 		if own := c.sentTo(f.ID); len(own) > 0 {
 			forms = own // the form says where it goes, which is surer than the address of its page
 		}
+		if len(forms) == 0 {
+			forms = c.storedBy(c.sends[f.ID])
+		}
 		if object != "" { // the data model of another object says nothing about this one
 			forms = append(slices.DeleteFunc(slices.Clone(forms), func(l *declaredForm) bool { return l.entity }),
 				c.entityOf(object)...)
