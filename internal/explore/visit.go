@@ -188,25 +188,3 @@ func (r *run) content(route string, page Page) {
 		r.report.Content = append(r.report.Content, Content{Route: route, Text: text})
 	}
 }
-
-// hidden records the links of the page that are in the document but not rendered, such as the items of a closed
-// dropdown whose script comes from a CDN the sandbox cannot reach (bluelog's admin menu): their routes are known
-// and visited directly, like the declared ones, without inventing a click. A link named or addressed like a
-// deletion is skipped, as a visible one is.
-func (r *run) hidden(page Page) {
-	for _, h := range page.HiddenLinks {
-		if destructiveName.MatchString(h.Text) || destructiveName.MatchString(h.Href) {
-			continue
-		}
-		t, ok := r.data.linkTarget(r.base, h.Href)
-		if !ok || excluded(r.in.Exclude, t.path) || r.skip(t.pattern) {
-			continue
-		}
-		k, known := r.known[t.pattern]
-		if !known {
-			k = &knownRoute{sample: t.path}
-			r.known[t.pattern] = k
-		}
-		k.linked = true
-	}
-}

@@ -12,7 +12,8 @@ func TestEXP05_ExternalHosts(t *testing.T) {
 		"https://cdn.jsdelivr.net/npm/bootstrap.css": true, "https://fonts.googleapis.com/css": true,
 		"http://8.8.8.8/x": true, "http://api:8000/users": false, "http://app:5000/static/app.js": false,
 		"http://10.77.40.4:5000/x": false, "http://172.18.0.3/x": false, "http://127.0.0.1:3000/": false,
-		"http://localhost:3000/": false, "http://demo.test/x": false, "http://db.internal/x": false, "not a url": false,
+		"http://localhost:3000/": false, "http://demo.test/x": false,
+		"https://norte.example.test/x.png": true, "http://db.internal/x": false, "not a url": false,
 	} {
 		assert.Equal(t, want, isExternal(raw), raw)
 	}

@@ -7,12 +7,9 @@ import "github.com/chromedp/cdproto/cdp"
 // A control without a name attribute (a v-model input) gets its field name from its label, aria-label or
 // placeholder: "First name:" is first_name.
 
-// describeScript runs on an element and returns its tag, type, link, field, form, label, rules and
-// a CSS selector: the id when unique, the name of a form control when unique, else a path of
-// nth-of-type steps from the closest ancestor with an id.
-const describeScript = `function () {
-  const el = this;
-  const esc = (s) => (window.CSS && CSS.escape) ? CSS.escape(s) : s;
+// selectorScript defines path, the CSS selector of an element: the id when it is unique and not a generated one, else a
+// path of nth-of-type steps from the closest ancestor with an id.
+const selectorScript = `  const esc = (s) => (window.CSS && CSS.escape) ? CSS.escape(s) : s;
   const unique = (s) => { try { return document.querySelectorAll(s).length === 1; } catch (e) { return false; } };
   const generated = /[0-9a-f]{8}-[0-9a-f]{4}-|[0-9a-f]{12,}|[0-9]{4,}/i;
   const stableId = (n) => n.id && !generated.test(n.id) && unique('#' + esc(n.id));
@@ -31,7 +28,14 @@ const describeScript = `function () {
     }
     return parts.join(' > ');
   };
-  const tag = el.tagName.toLowerCase();
+`
+
+// describeScript runs on an element and returns its tag, type, link, field, form, label, rules and
+// a CSS selector: the id when unique, the name of a form control when unique, else a path of
+// nth-of-type steps from the closest ancestor with an id.
+const describeScript = `function () {
+  const el = this;
+` + selectorScript + `  const tag = el.tagName.toLowerCase();
   let selector = path(el);
   const name = el.getAttribute('name') || '';
   if (!stableId(el) && name) {
@@ -46,6 +50,11 @@ const describeScript = `function () {
   if (popup === 'false') popup = '';
   if (!popup && toggle === 'modal') popup = 'dialog';
   if (!popup && toggle === 'dropdown') popup = 'menu';
+  if (!popup && ['collapse', 'tab', 'pill', 'offcanvas'].includes(toggle)) popup = 'true';
+  // An <a> that goes nowhere is a button: it opens the list next to it, as the menus of most templates do.
+  const inert = tag === 'a' && /^\s*(#?|javascript:.*)$/i.test(el.getAttribute('href') || '');
+  const list = inert && el.nextElementSibling;
+  if (!popup && list && list.querySelector('a[href]') && !list.getClientRects().length) popup = 'menu';
   if (!popup && el.hasAttribute('aria-controls') && el.hasAttribute('aria-expanded')) popup = 'true';
   const shown = (n) => n && n.getClientRects().length > 0;
   const textOf = (ids) => (ids || '').split(/\s+/).filter(Boolean).map((id) => document.getElementById(id))
@@ -107,7 +116,7 @@ const describeScript = `function () {
     minLength: (control && el.minLength > 0) ? el.minLength : 0,
     pattern: control ? (el.getAttribute('pattern') || '') : '',
     tag: tag, type: typed ? String(el.type || '').toLowerCase() : '',
-    href: (tag === 'a' && typeof el.href === 'string') ? el.href : '',
+    href: (tag === 'a' && !inert && typeof el.href === 'string') ? el.href : '',
     field: field, form: form ? path(form) : '', label: labels.replace(/\s+/g, ' '),
     required: !!el.required, maxLength: el.maxLength > 0 ? el.maxLength : 0, selector: selector, popup: popup,
     // A long list is data of the system (every customer), not something to say about the field.
@@ -138,14 +147,30 @@ const textScript = `(() => {
 const langScript = `document.documentElement.lang || ''`
 
 // hiddenLinksScript lists, at most 200, the links of the document that are not rendered: the items of a dropdown
-// whose script did not load stay display:none and out of the accessibility tree.
+// whose script did not load stay display:none and out of the accessibility tree. Each one says the element that opens
+// its list, when the page declares it: the toggle of Bootstrap, the one that names the list or the one before it.
 const hiddenLinksScript = `(() => {
+` + selectorScript + `
+  const shown = (n) => n.checkVisibility ? n.checkVisibility({visibilityProperty: true}) : n.offsetParent !== null;
+  const opener = (a) => {
+    for (let box = a.parentElement; box && box !== document.body; box = box.parentElement) {
+      if (shown(box)) return '';
+      const id = box.id ? esc(box.id) : '';
+      const by = box.getAttribute('aria-labelledby');
+      const found = [by && document.getElementById(by), id && document.querySelector('[data-bs-target="#' + id +
+        '"], [data-target="#' + id + '"], [aria-controls="' + id + '"], a[href="#' + id + '"]'),
+        box.previousElementSibling].find((n) => n && shown(n) && (n.matches('a, button, [role=button]') ||
+        n.hasAttribute('data-toggle') || n.hasAttribute('data-bs-toggle')));
+      if (found) return path(found);
+    }
+    return '';
+  };
   const out = [], seen = new Set();
   for (const a of document.querySelectorAll('a[href]')) {
-    const shown = a.checkVisibility ? a.checkVisibility({visibilityProperty: true}) : a.offsetParent !== null;
-    if (shown || seen.has(a.href) || out.length >= 200) continue;
+    if (shown(a) || seen.has(a.href) || out.length >= 200) continue;
     seen.add(a.href);
-    out.push({href: a.href, text: (a.textContent || '').trim().slice(0, 120)});
+    out.push({href: a.href, text: (a.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 120), selector: path(a),
+      opener: opener(a)});
   }
   return out;
 })()`

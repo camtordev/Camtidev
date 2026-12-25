@@ -117,6 +117,8 @@ type run struct {
 	known     map[string]*knownRoute
 	visited   map[string]map[string]bool
 	expanded  map[string]bool
+	// menusOf are the links of the closed menus that each role already has (closedMenus).
+	menusOf   map[string]map[string]bool
 	forms     []form
 	formSeen  map[string]bool
 	formsDone int
@@ -176,6 +178,7 @@ type item struct {
 func newRun(c *Crawler, in Input, base *url.URL) *run {
 	r := &run{c: c, in: in, base: base, rec: newRecorder(base), tabs: map[string]Tab{},
 		known: map[string]*knownRoute{}, visited: map[string]map[string]bool{}, expanded: map[string]bool{},
+		menusOf:  map[string]map[string]bool{},
 		formSeen: map[string]bool{}, probed: map[string]probedForm{}, guests: map[string]bool{},
 		destructSeen: map[string]bool{},
 		providerAt:   map[string]string{}, session: newSessions(), stuck: map[string]bool{},

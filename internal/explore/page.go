@@ -266,4 +266,7 @@ func (p Page) failureText() string {
 type HiddenLink struct {
 	Href string `json:"href"`
 	Text string `json:"text,omitempty"`
+	// Selector is the CSS selector of the link, and Opener the one of the element that opens its list, or "".
+	Selector string `json:"selector,omitempty"`
+	Opener   string `json:"opener,omitempty"`
 }

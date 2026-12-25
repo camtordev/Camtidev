@@ -31,7 +31,7 @@ func (r *run) expand(ctx context.Context, tab Tab, role string, it item, state s
 	var out []item
 	fresh := true
 	for i, c := range clicks {
-		if r.changesSession(c.element) {
+		if r.changesSession(c.element) || r.openedElsewhere(role, page, c.element) {
 			continue
 		}
 		if reason := r.limit(); reason != "" {
@@ -64,7 +64,7 @@ func (r *run) expand(ctx context.Context, tab Tab, role string, it item, state s
 		}
 		fresh = fresh && !closed
 	}
-	return out, nil
+	return append(out, r.closedMenus(role, it.route, state, page, clicks)...), nil
 }
 
 // clicked records what a click did and reports whether the page changed. A click that ends on

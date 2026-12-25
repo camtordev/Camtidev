@@ -11,6 +11,10 @@ import (
 // an analytics script. Those failures say nothing about the system, so they are recorded apart, as external
 // resources not available, and do not mark the screen "with errors" (D-17, reading of CA-EXP-05.1).
 
+// generatedHost is the domain of the addresses that the generated data has (HU-DAT-03). Nothing answers there: with its
+// images counted as failures of the system, the home page of tech-blog was hidden.
+const generatedHost = "example.test"
+
 // isExternal reports whether a request goes to the public Internet: a public IP, or a host name with a dot that is
 // not a local name. The services of the sandbox are reached by name without a dot (app, api) or by a private IP,
 // and their failures stay errors of the system.
@@ -22,6 +26,9 @@ func isExternal(raw string) bool {
 	h := strings.ToLower(u.Hostname())
 	if ip := net.ParseIP(h); ip != nil {
 		return !ip.IsPrivate() && !ip.IsLoopback() && !ip.IsLinkLocalUnicast() && !ip.IsUnspecified()
+	}
+	if h == generatedHost || strings.HasSuffix(h, "."+generatedHost) {
+		return true // the images and links of the generated data, which lead nowhere
 	}
 	for _, local := range []string{".local", ".localhost", ".internal", ".test"} {
 		if strings.HasSuffix(h, local) {
