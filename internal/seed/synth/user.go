@@ -54,7 +54,7 @@ func TakeUser(ctx context.Context, cfg Config, filled []TableReport, u User, at 
 		}
 		return t.Name, nil
 	}
-	return "", nil
+	return addUser(ctx, cfg, schema, u)
 }
 
 // namesUsers reports whether a table is called as one of users, also with the name of its application before, as Django
@@ -98,6 +98,12 @@ func takeRow(ctx context.Context, cfg Config, s Schema, t Table, login, password
 	if err != nil {
 		return err
 	}
+	return writeUser(ctx, cfg, s, t, login, password, u, strings.TrimSpace(id))
+}
+
+// writeUser makes the row with a key the one of a test user.
+func writeUser(ctx context.Context, cfg Config, s Schema, t Table, login, password string, u User, id string) error {
+	d := dialect{cfg.Engine}
 	sets := []string{d.ident(login) + "=" + d.literal(u.Login), d.ident(password) + "=" + d.literal(u.Password)}
 	admin := adminRole.MatchString(u.Role)
 	for _, c := range t.Columns {
@@ -110,11 +116,12 @@ func takeRow(ctx context.Context, cfg Config, s Schema, t Table, login, password
 	}
 	update := func(sets []string) error {
 		_, err := cfg.Runner.Query(ctx, fmt.Sprintf("UPDATE %s SET %s WHERE %s=%s", d.ident(t.Name),
-			strings.Join(sets, ", "), key, d.literal(strings.TrimSpace(id))))
+			strings.Join(sets, ", "), d.ident(t.PK[0]), d.literal(id)))
 		return err
 	}
 	role := roleSets(ctx, cfg, s, t, u)
-	if err = update(slices.Concat(sets, role)); err != nil && len(role) > 0 {
+	err := update(slices.Concat(sets, role))
+	if err != nil && len(role) > 0 {
 		return update(sets) // a user with another role is better than none
 	}
 	return err

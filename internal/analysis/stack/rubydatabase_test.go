@@ -26,3 +26,13 @@ func TestANA01_1_DatabaseOfRails(t *testing.T) {
 		}
 	}
 }
+
+// CA-ANA-01.1: without config/database.yml, Rails takes the address from DATABASE_URL and only the driver says the
+// engine (webauthn-with-devise).
+func TestANA01_1_DatabaseOfRailsByItsDriver(t *testing.T) {
+	rep := detect(t, project(t, map[string]string{"Gemfile": "gem 'rails', '~> 6.1'\ngem \"pg\", \"~> 1.1\"\n"}))
+
+	if assert.Len(t, rep.Databases, 1) {
+		assert.Equal(t, "postgresql", rep.Databases[0].Engine)
+	}
+}

@@ -12,6 +12,7 @@ import (
 
 	"github.com/camtordev/bunji/internal/execution"
 	"github.com/camtordev/bunji/internal/execution/cascade"
+	"github.com/camtordev/bunji/internal/seed/synth"
 )
 
 // Preparer is the Seeder that runs commands inside the web component.
@@ -59,7 +60,32 @@ func (p *Preparer) Prepare(ctx context.Context, in Input) (*Report, error) {
 	if err := p.synthesize(ctx, in, rep); err != nil {
 		return rep, err
 	}
-	return rep, p.createUsers(ctx, in, ad, known, rep)
+	if err := p.createUsers(ctx, in, ad, known, rep); err != nil {
+		return rep, err
+	}
+	p.ownRows(ctx, in, rep)
+	return rep, nil
+}
+
+// ownRows gives the test users some of the generated rows, so their pages are not empty.
+func (p *Preparer) ownRows(ctx context.Context, in Input, rep *Report) {
+	if rep.Synthetic == nil || len(rep.Synthetic.Tables) == 0 {
+		return
+	}
+	cfg, ok := filledDatabase(ctx, in, rep)
+	if !ok {
+		return
+	}
+	var logins []string
+	for _, u := range rep.Users {
+		logins = append(logins, u.Login)
+	}
+	tables, err := synth.Own(ctx, cfg, rep.Synthetic.Tables, logins)
+	if err != nil {
+		p.deps.Logger.WarnContext(ctx, "the test users have no rows of their own", "error", err)
+		return
+	}
+	p.deps.Logger.InfoContext(ctx, "rows of the test users", "tables", tables)
 }
 
 func (p *Preparer) runCommands(ctx context.Context, in Input, commands []string, rep *Report) error {

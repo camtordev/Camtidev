@@ -19,7 +19,7 @@ import (
 var webRoots = []string{"public", "public_html", "htdocs", "www", "web", "webroot"}
 
 // Scan returns the rules of the forms that the pages of component get, a path relative to dir, the root of the project,
-// each page joined to its rules. It never writes to dir.
+// each page joined to its rules, and the routes of its pages. It never writes to dir.
 func Scan(ctx context.Context, dir, component string) ([]model.Claim, error) {
 	files, err := codefile.Load(ctx, dir, filepath.Join(dir, filepath.FromSlash(component)), func(name string) bool {
 		return strings.HasSuffix(name, ".php")
@@ -48,7 +48,7 @@ func Scan(ctx context.Context, dir, component string) ([]model.Claim, error) {
 			claims = append(claims, read(f, roots[i], l).claims(routeOf(f.Rel, component))...)
 		}
 	}
-	return claims, nil
+	return append(claims, pages(files, l, component)...), nil
 }
 
 // routeOf returns the address of a page.

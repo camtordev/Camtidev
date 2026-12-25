@@ -4,6 +4,7 @@ import (
 	"path"
 	"regexp"
 	"slices"
+	"strings"
 
 	"github.com/camtordev/bunji/internal/analysis"
 )
@@ -22,11 +23,38 @@ var railsEngines = map[string]string{"postgresql": "postgresql", "postgis": "pos
 // unless something says otherwise. Many projects have there another one for production, whose driver is in the Gemfile
 // too, so the Gemfile says nothing.
 func (s *scan) railsDatabase() (analysis.Database, bool) {
+	declared := false
 	for _, rel := range s.files {
 		if path.Base(rel) != "database.yml" || path.Base(path.Dir(rel)) != "config" {
 			continue
 		}
+		declared = true
 		if engine := railsEngines[developmentAdapter(s.code(rel))]; engine != "" {
+			return analysis.Database{Engine: engine, Evidence: rel}, true
+		}
+	}
+	if !declared {
+		return s.railsDriver()
+	}
+	return analysis.Database{}, false
+}
+
+// databaseGem matches the drivers of a Gemfile.
+var databaseGem = regexp.MustCompile(`(?m)^\s*gem ['"](pg|mysql2|trilogy)['"]`)
+
+// railsDriver returns the database of a Rails project without config/database.yml, which takes the address from
+// DATABASE_URL (webauthn-with-devise): the only thing that names it is the driver of its Gemfile.
+func (s *scan) railsDriver() (analysis.Database, bool) {
+	for _, rel := range s.files {
+		if path.Base(rel) != "Gemfile" {
+			continue
+		}
+		gems := s.code(rel)
+		if m := databaseGem.FindStringSubmatch(gems); m != nil && strings.Contains(gems, "rails") {
+			engine := "mysql"
+			if m[1] == "pg" {
+				engine = "postgresql"
+			}
 			return analysis.Database{Engine: engine, Evidence: rel}, true
 		}
 	}
