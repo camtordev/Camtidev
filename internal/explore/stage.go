@@ -179,13 +179,15 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 
 // browse explores with a browser of its own, and closes it. closeErr is only of the end of the browser.
 func (s *Stage) browse(ctx context.Context, target Target, deps Deps, in Input) (res *Result, closeErr, err error) {
-	session, err := s.opts.Launcher.Launch(ctx, target)
+	browser, err := newSturdy(ctx, func(ctx context.Context) (Session, error) {
+		return s.opts.Launcher.Launch(ctx, target)
+	}, deps.Logger)
 	if err != nil {
 		return nil, nil, err
 	}
-	deps.Browser, in.BaseURL = session, session.BaseURL()
+	deps.Browser, in.BaseURL = browser, browser.session.BaseURL()
 	res, err = exploreAndRestore(ctx, deps, in)
-	return res, session.Close(ctx), err
+	return res, browser.session.Close(ctx), err
 }
 
 // only returns the routes of a partial regeneration: nil explores everything, an empty list only logs in.
