@@ -28,6 +28,7 @@ dueño en `bloqueos.md`.
 
 | ID | Visto en | Qué suponía Bunji | Solución general | Commit | Confirmado |
 | --- | --- | --- | --- | --- | --- |
+| E-25 | `FitPlan` (Rails 8) | una aplicación tiene una sola base de datos | dar su dirección a cada base que nombra `config/database.yml`. Rails 8 usa cuatro por defecto | ver «HU-EJE-06: each database of a Rails…» | no |
 | E-22 | `PhoneCareHub` (Next.js 15) | compilar no necesita nada del sistema | si falla al generar páginas, compilar sin ellas y generarlas al pedirlas. Pendiente: en ese modo las variables `NEXT_PUBLIC_` pueden quedar vacías en el navegador | ver «HU-ING-01, HU-EJE-02: configurations…» | no |
 | E-24 | `java-springboot-courier-management-system` | la configuración está en el repositorio con su nombre | copiar en la copia aislada la que solo trae como ejemplo (`application-example.properties`, `config.sample.php`…) | ver «HU-ING-01, HU-EJE-02: configurations…» | no |
 | E-23 | `Django-eCommerce-Website` (perdió toda la exploración) | si muere el navegador hay que empezar de nuevo | otro navegador sigue donde iba, y solo se pierde la página que lo mató. Falta saber por qué muere | ver «HU-EXP-01: a page that ends the browser…» | no |

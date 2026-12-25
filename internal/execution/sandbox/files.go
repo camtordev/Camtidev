@@ -83,6 +83,9 @@ func (s *Sandbox) renderGenerated(t Target, rc recipe.Recipe, envs map[string]En
 		if err != nil {
 			return nil, err
 		}
+		if c.Language == "ruby" {
+			railsDatabases(env.Vars, rc, filepath.Join(t.SrcDir, filepath.FromSlash(c.Path)))
+		}
 		envs[c.Name] = env
 		vars[c.Name] = env.Vars
 	}
