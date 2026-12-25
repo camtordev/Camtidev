@@ -17,6 +17,8 @@ import (
 type newcomerSite struct {
 	*exploretest.Site
 	opens bool
+	// elsewhere is the status of the page where the others are sent; 0 is the one of the panel.
+	elsewhere int
 }
 
 func (s newcomerSite) Open(ctx context.Context) (explore.Tab, error) {
@@ -34,7 +36,11 @@ func (t *newcomerTab) Visit(ctx context.Context, url string) (explore.Page, erro
 	if !strings.HasSuffix(url, "/confirmar") || t.newcomer {
 		return t.Tab.Visit(ctx, url)
 	}
-	return t.Tab.Visit(ctx, t.site.Base+"/panel")
+	page, err := t.Tab.Visit(ctx, t.site.Base+"/panel")
+	if t.site.elsewhere != 0 {
+		page.Status = t.site.elsewhere
+	}
+	return page, err
 }
 
 func (t *newcomerTab) Probe(ctx context.Context, fills []explore.Fill, submit string) (explore.Page, error) {
@@ -92,4 +98,17 @@ func TestEXP01_2_PageOfANewAccount(t *testing.T) {
 		assert.Equal(t, explore.AccessDenied, rep.Access["admin"])
 		assert.True(t, rep.LoginRequired)
 	}
+}
+
+// CA-EXP-01.2: the page where the others are sent may refuse them; that says nothing of the first one (cptyres-system).
+func TestEXP01_2_NewAccountWhenTheOtherPageRefuses(t *testing.T) {
+	in := adminInput()
+	in.Routes = append(in.Routes, "/alta", "/confirmar")
+	site := newcomer(true)
+	site.elsewhere = 403
+
+	res, err := explore.New(explore.Deps{Browser: site}).Explore(context.Background(), in)
+
+	assert.NoError(t, err)
+	assert.Len(t, newcomerStates(res, "/confirmar"), 1)
 }

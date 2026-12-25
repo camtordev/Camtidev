@@ -71,7 +71,11 @@ func (r *run) visit(ctx context.Context, tab Tab, role string, it item) ([]item,
 
 // refused keeps what the refusal of a page tells of it.
 func (r *run) refused(role string, it item, page Page) {
-	r.rec.screen(it.route).refusal[role] = serverRefusal(page)
+	scr := r.rec.screen(it.route)
+	scr.refusal[role] = serverRefusal(page)
+	if page.URL != "" && r.data.pattern(pathOf(page.URL)) != it.route {
+		scr.sentAway[role] = true // whatever the other page answered
+	}
 	r.noteTurnedAway(role, it, page)
 	if r.guestOnly(role, it.route, page) {
 		r.guests[it.route] = true

@@ -62,7 +62,9 @@ type screenAcc struct {
 	accessEvidence   map[string]model.Evidence
 	// refusal is the status with which the server refused each role at the address; called are the roles whose access
 	// comes from the calls of their pages; unsettled says that some refusal proved nothing (calls.go).
-	refusal   map[string]int
+	refusal map[string]int
+	// sentAway are the roles that the server sent to another page (newaccount.go).
+	sentAway  map[string]bool
 	called    map[string]bool
 	unsettled bool
 	states    []string
@@ -94,7 +96,8 @@ func (r *recorder) screen(route string) *screenAcc {
 	s, ok := r.screens[route]
 	if !ok {
 		s = &screenAcc{id: model.ScreenID(route, "GET"), route: route, access: map[string]Access{},
-			accessEvidence: map[string]model.Evidence{}, refusal: map[string]int{}, called: map[string]bool{}}
+			accessEvidence: map[string]model.Evidence{}, refusal: map[string]int{}, sentAway: map[string]bool{},
+			called: map[string]bool{}}
 		r.screens[route] = s
 	}
 	return s

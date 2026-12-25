@@ -58,10 +58,10 @@ func (r *run) visitNewAccount(ctx context.Context) error {
 	return nil
 }
 
-// sentAllAway reports whether every role that opened the screen was sent to another page, without an error.
+// sentAllAway reports whether every role that opened the screen was sent to another page.
 func (s *screenAcc) sentAllAway() bool {
 	for role, a := range s.access {
-		if a == AccessAllowed || s.refusal[role] >= http.StatusBadRequest {
+		if a == AccessAllowed || !s.sentAway[role] {
 			return false
 		}
 	}
