@@ -244,6 +244,9 @@ func (r *recorder) field(scr *screenAcc, state, element string, e Element) {
 	if method, address, ok := strings.Cut(e.Sends, " "); ok && strings.HasPrefix(r.relative(address), "/") {
 		r.claim(id, analysis.PredicateSends, method+" "+r.data.pattern(pathOf(r.relative(address))), shot)
 	}
+	if e.Component != "" {
+		r.claim(id, analysis.PredicateComponent, e.Component, shot)
+	}
 }
 
 // requests saves the requests of one action of role as network evidence and returns their IDs.

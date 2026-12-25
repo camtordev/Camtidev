@@ -135,3 +135,33 @@ func TestFieldsSayWhereTheyGo(t *testing.T) {
 	}
 	assert.Equal(t, map[string]string{"url": "POST /links", "mail": "PUT /users/7", "q": "", "loose": ""}, got)
 }
+
+// HU-EXP-03 in a real browser: a field without a name is called as the property that its framework binds to it, and
+// says which component of Livewire has it.
+func TestFieldsOfComponents(t *testing.T) {
+	const body = `<div wire:snapshot="{&quot;memo&quot;:{&quot;name&quot;:&quot;products.product-form&quot;}}">` +
+		`<label>Cost <input wire:model.live="form.purchase_price"></label><input name="sku" wire:model="other"></div>` +
+		`<div wire:initial-data='{"fingerprint":{"name":"old-one"}}'><select wire:model.defer="unit"></select></div>` +
+		`<div wire:snapshot="broken"><input x-model="a + b" aria-label="Total sum"></div>`
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_, _ = fmt.Fprintf(w, pageTmpl, "Form", body)
+	}))
+	t.Cleanup(srv.Close)
+	l := launch(t, srv, chrome.Options{})
+	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+	defer cancel()
+	tab, err := l.Open(ctx)
+	require.NoError(t, err)
+	page, err := tab.Visit(ctx, l.BaseURL()+"/")
+	require.NoError(t, err)
+
+	got := map[string]string{}
+	for _, e := range page.Elements {
+		if e.Field != "" {
+			got[e.Field] = e.Component
+		}
+	}
+	assert.Equal(t, map[string]string{"purchase_price": "products.product-form", "sku": "products.product-form",
+		"unit": "old-one", "total_sum": ""}, got)
+}

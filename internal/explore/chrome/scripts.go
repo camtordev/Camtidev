@@ -5,7 +5,7 @@ import "github.com/chromedp/cdproto/cdp"
 // An id that looks generated (a UUID, a long hexadecimal or decimal run, as Vue and React components give their
 // inputs on every render) is never part of a selector: the selector must find the same element on the next visit.
 // A control without a name attribute (a v-model input) gets its field name from its label, aria-label or
-// placeholder: "First name:" is first_name.
+// placeholder: "First name:" is first_name. The property that a framework binds to it, when the page says it, is surer.
 
 // selectorScript defines path, the CSS selector of an element: the id when it is unique and not a generated one, else a
 // path of nth-of-type steps from the closest ancestor with an id.
@@ -62,7 +62,19 @@ const describeScript = `function () {
   const control = ['input', 'select', 'textarea'].includes(tag);
   const slug = (s) => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
     .replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60);
-  const field = name || (control ? slug(labels) || slug(el.getAttribute('aria-label')) ||
+  // The property that a framework binds to a control is its name in the code: wire:model.live="form.email" is email.
+  const binding = control && Array.from(el.attributes)
+    .find((a) => /^(wire:model|x-model|v-model|ng-model|formcontrolname)(\.|$)/i.test(a.name));
+  const property = binding ? binding.value.trim() : '';
+  const bound = /^[\w$]+(\.[\w$]+)*$/.test(property) ? property.split('.').pop() : '';
+  // The component of the server that has the control, as Livewire writes it in the page.
+  let component = '';
+  const owner = control && el.closest('[wire\\:snapshot], [wire\\:initial-data]');
+  if (owner) try {
+    const data = JSON.parse(owner.getAttribute('wire:snapshot') || owner.getAttribute('wire:initial-data'));
+    component = String((data.memo || data.fingerprint).name || '');
+  } catch (e) { component = ''; }
+  const field = name || bound || (control ? slug(labels) || slug(el.getAttribute('aria-label')) ||
     slug(el.getAttribute('placeholder')) : '');
   let message = '';
   if (control) {
@@ -110,7 +122,7 @@ const describeScript = `function () {
     if (method) sends = method.toUpperCase() + ' ' + new URL(form.getAttribute('action') || '', document.baseURI).href;
   } catch (e) { sends = ''; }
   return {
-    sends: sends, query: query, message: message,
+    component: component, sends: sends, query: query, message: message,
     validation: (control && el.validity && !el.validity.valid) ? el.validationMessage : '',
     min: control ? (el.getAttribute('min') || '') : '', max: control ? (el.getAttribute('max') || '') : '',
     minLength: (control && el.minLength > 0) ? el.minLength : 0,

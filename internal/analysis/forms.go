@@ -22,6 +22,8 @@ const (
 	PredicateForm = "form"
 	// PredicateSends says, on a field that the exploration saw, the route that gets it: "POST /links".
 	PredicateSends = "sends_to"
+	// PredicateComponent says, on a field that the exploration saw, the component of the server that has it.
+	PredicateComponent = "component"
 	// PredicateRouteForm links a route to a form that it shows or validates.
 	PredicateRouteForm = "route.form"
 )
@@ -41,6 +43,8 @@ type catalog struct {
 	byRoute map[string][]string
 	// sends is the route that gets each field when its form is sent.
 	sends map[string]string
+	// components are the names of the components that have each field.
+	components map[string][]string
 	// types are the types of the inputs that the exploration saw, by field.
 	types map[string]string
 }
@@ -48,7 +52,7 @@ type catalog struct {
 // newCatalog reads the forms of facts. A scope never has a dot: the name of the field starts after the first one.
 func newCatalog(facts []Fact) *catalog {
 	c := &catalog{forms: map[string]*declaredForm{}, byRoute: map[string][]string{}, types: map[string]string{},
-		sends: map[string]string{}}
+		sends: map[string]string{}, components: map[string][]string{}}
 	actions := map[string][]string{} // controller action -> scopes
 	for _, f := range facts {
 		if action, ok := strings.CutPrefix(f.Subject, ActionPrefix); ok && f.Predicate == PredicateForm {
@@ -222,6 +226,17 @@ func inputName(name string) (object, attribute string) {
 		return "", name
 	}
 	return name[:i], strings.ReplaceAll(name[i+1:len(name)-1], "][", ".")
+}
+
+// classOf is the name of the class of a component: products.product-form is ProductForm.
+func classOf(component string) string {
+	var b strings.Builder
+	for _, word := range strings.FieldsFunc(component[strings.LastIndexAny(component, ".:")+1:], func(r rune) bool {
+		return r == '-' || r == '_'
+	}) {
+		b.WriteString(strings.ToUpper(word[:1]) + word[1:])
+	}
+	return b.String()
 }
 
 // objectOf is the name that Rails gives in a form to the object of a class: BlogPost is blog_post.

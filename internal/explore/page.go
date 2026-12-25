@@ -67,6 +67,8 @@ type Element struct {
 	Query string `json:"-"`
 	// Sends is, on a field of a form that says how it is sent, the method and the address, as "POST http://host/x".
 	Sends string `json:"-"`
+	// Component is, on a field, the name of the component of the server that has it, as "products.product-form".
+	Component string `json:"-"`
 	// Label is the text of the label of a form control.
 	Label string `json:"label,omitempty"`
 	// Required is the required attribute of a form control.

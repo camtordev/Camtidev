@@ -26,6 +26,10 @@ func FieldClaims(facts []Fact, entities *model.Model, seen []model.Claim) []mode
 		case s.Predicate == PredicateSends:
 			method, route, _ := strings.Cut(s.Value, " ")
 			c.sends[s.Subject] = method + " " + RoutePattern(route)
+		case s.Predicate == PredicateComponent:
+			if !slices.Contains(c.components[s.Subject], s.Value) {
+				c.components[s.Subject] = append(c.components[s.Subject], s.Value)
+			}
 		case s.Predicate == "tech_status" && s.Value == string(model.TechError):
 			broken[s.Subject] = true
 		}
@@ -69,13 +73,7 @@ func (c *catalog) claimsOf(route string, fields []model.Field) []model.Claim {
 	var claims []model.Claim
 	for _, f := range fields {
 		object, name := inputName(f.Name)
-		forms := linked
-		if own := c.sentTo(f.ID); len(own) > 0 {
-			forms = own // the form says where it goes, which is surer than the address of its page
-		}
-		if len(forms) == 0 {
-			forms = c.storedBy(c.sends[f.ID])
-		}
+		forms := c.formsOf(f.ID, route, linked)
 		if object != "" { // the data model of another object says nothing about this one
 			forms = append(slices.DeleteFunc(slices.Clone(forms), func(l *declaredForm) bool { return l.entity }),
 				c.entityOf(object)...)
@@ -111,6 +109,34 @@ func (c *catalog) sentTo(field string) []*declaredForm {
 		out = append(out, c.forms[scope])
 	}
 	return out
+}
+
+// formsOf returns the forms with the rules of a field, from the surest sign to the least: its component, the route
+// where it is sent, the page and what that route stores.
+func (c *catalog) formsOf(field, route string, linked []*declaredForm) []*declaredForm {
+	if len(c.components[field]) > 0 {
+		return c.heldBy(field, route)
+	}
+	if own := c.sentTo(field); len(own) > 0 {
+		return own
+	}
+	if len(linked) > 0 {
+		return linked
+	}
+	return c.storedBy(c.sends[field])
+}
+
+// heldBy returns the form of the component that has a field or, when the code of the component has none, the ones that
+// the code joins to the page. Two components with a field of the same name in a page leave no rule to be sure of.
+func (c *catalog) heldBy(field, route string) []*declaredForm {
+	names := c.components[field]
+	if len(names) > 1 {
+		return nil
+	}
+	if f := c.forms[classOf(names[0])]; f != nil && !f.entity {
+		return []*declaredForm{f}
+	}
+	return c.linked(route)
 }
 
 // entityOf returns the data model of the object of a form, if any.

@@ -228,3 +228,23 @@ func TestFieldClaims_PagesThatSaveNothing(t *testing.T) {
 		"/users/password/edit#user[password] rule:minLength=8", "/users/sign_up#user[email] rule:unique=",
 		"/users/sign_up#user[email] rule:email=", "/users/sign_up#user[password] rule:minLength=8"}, joined(m, claims))
 }
+
+// CA-ANA-03.1: a page that says which component has a field gets the rules of that component, not the ones of the form
+// that its fields resemble; two components with the same field leave none (inventory-management-system).
+func TestFieldClaims_ComponentsOfThePage(t *testing.T) {
+	var m model.Model
+	page(&m, "/products", "name", "sku", "search", "note")
+	facts := []analysis.Fact{fact("field:CategoryForm.name", "rule:maxLength", "100"),
+		fact("field:CategoryForm.sku", "rule:maxLength", "9"), fact("field:CategoryForm.note", "rule:maxLength", "7"),
+		fact("field:ProductForm.name", "rule:maxLength", "150"), fact("field:ProductForm.sku", "rule:maxLength", "50"),
+		fact("field:ProductForm.quantity", "rule:min", "0"), fact("field:ProductForm.note", "rule:maxLength", "8")}
+	held := func(i int, component string) model.Claim {
+		return model.Claim{Subject: m.Fields[i].ID, Predicate: analysis.PredicateComponent, Value: component}
+	}
+	seen := []model.Claim{held(0, "products.product-form"), held(1, "products.product-form"), held(2, "product-table"),
+		held(3, "products.product-form"), held(3, "categories.category_form")}
+
+	got := joined(m, analysis.FieldClaims(facts, &m, seen))
+
+	assert.Equal(t, []string{"/products#name rule:maxLength=150", "/products#sku rule:maxLength=50"}, got)
+}
