@@ -45,7 +45,8 @@ if ($_POST['password'] == $_POST['cpassword']) { save(); } else { $message = 'No
 `)
 	assert.Equal(t, []string{"email rule:required", "email rule:email", "name rule:minLength 3",
 		"name rule:maxLength 15", "city rule:required", "zip rule:minLength 5", "zip rule:maxLength 5",
-		"code rule:pattern ^[A-Z]+$", "cpassword rule:custom equalTo:password", "route:POST /signin.php route.form signin_php"}, got)
+		"code rule:pattern ^[A-Z]+$", "cpassword rule:custom equalTo:password",
+		"route:POST /signin.php route.form signin_php"}, got)
 }
 
 // HU-ANA-03: the fields that a page names in a list for its validator are required (warehouse).
