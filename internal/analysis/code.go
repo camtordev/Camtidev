@@ -12,6 +12,7 @@ import (
 	"github.com/camtordev/bunji/internal/analysis/ginguard"
 	"github.com/camtordev/bunji/internal/analysis/jscheck"
 	"github.com/camtordev/bunji/internal/analysis/phpcheck"
+	"github.com/camtordev/bunji/internal/analysis/schemacheck"
 	"github.com/camtordev/bunji/internal/analysis/springcode"
 	"github.com/camtordev/bunji/internal/model"
 )
@@ -43,7 +44,7 @@ func codeFacts(ctx context.Context, dir string, stack StackReport, known []Fact,
 			mounted, _ := WithMounts(factsOf(found), mounts)
 			facts, found = append(facts, mounted...), nil
 		case c.Framework == frameworkNext:
-			found, err = filepages.Next(ctx, dir, c.Path)
+			found, err = nextFacts(ctx, dir, c.Path)
 		case c.Framework == frameworkGin:
 			found, err = ginguard.Scan(ctx, dir, c.Path)
 		case c.Framework == frameworkSpring:
@@ -60,6 +61,23 @@ func codeFacts(ctx context.Context, dir string, stack StackReport, known []Fact,
 		facts = append(facts, factsOf(found)...)
 	}
 	return facts, nil
+}
+
+// nextFacts returns the pages of a Next.js application and the rules of their forms.
+func nextFacts(ctx context.Context, dir, component string) ([]model.Claim, error) {
+	found, err := filepages.Next(ctx, dir, component)
+	if err != nil {
+		return nil, err
+	}
+	var pages []schemacheck.Page
+	for _, c := range found {
+		if file, _, ok := codeRef(c.Evidence); ok && c.Predicate == "route" {
+			route := strings.TrimPrefix(c.Subject, RoutePrefix+"GET ")
+			pages = append(pages, schemacheck.Page{Route: route, File: file})
+		}
+	}
+	rules, err := schemacheck.Scan(ctx, dir, component, pages)
+	return append(found, rules...), err
 }
 
 func factsOf(claims []model.Claim) []Fact {

@@ -37,3 +37,30 @@ func TestANA03_1_PagesOfNext(t *testing.T) {
 	assert.ElementsMatch(t, []string{"route:GET /", "route:GET /login", "route:GET /blog/{id}",
 		"route:GET /docs/{slug}", "route:GET /", "route:GET /about", "route:GET /shop", "route:GET /shop/{slug}"}, got)
 }
+
+// CA-ANA-04.2: the middleware of NextAuth keeps the pages of its patterns for who signed in (PhoneCareHub); one that
+// decides by itself says nothing.
+func TestANA04_2_PagesOnlyForWhoSignedIn(t *testing.T) {
+	const patterns = "\nexport const config = { matcher: [\"/orders/:path*\", \"/me\"] };\n"
+	for guard, want := range map[string][]string{
+		`export { default } from "next-auth/middleware";` + patterns:     {"/me", "/orders", "/orders/{id}"},
+		`export function middleware(req) { return log(req) }` + patterns: nil,
+	} {
+		dir := t.TempDir()
+		for name, src := range map[string]string{"src/middleware.ts": guard, "src/app/orders/page.tsx": "",
+			"src/app/orders/[id]/page.tsx": "", "src/app/me/page.tsx": "", "src/app/me/help/page.tsx": ""} {
+			p := filepath.Join(dir, filepath.FromSlash(name))
+			require.NoError(t, os.MkdirAll(filepath.Dir(p), 0o750))
+			require.NoError(t, os.WriteFile(p, []byte(src), 0o600))
+		}
+		claims, err := filepages.Next(context.Background(), dir, ".")
+		require.NoError(t, err)
+		var got []string
+		for _, c := range claims {
+			if c.Predicate == "route.middleware" {
+				got = append(got, c.Subject[len("route:GET "):])
+			}
+		}
+		assert.ElementsMatch(t, want, got)
+	}
+}

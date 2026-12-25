@@ -25,7 +25,7 @@ var (
 )
 
 // Next returns the pages of the Next.js application at root, a folder of dir: the page files under app and the files
-// under pages, each one also inside src.
+// under pages, each one also inside src; and which of them are only for who signed in.
 func Next(ctx context.Context, dir, root string) ([]model.Claim, error) {
 	files, err := codefile.Load(ctx, dir, filepath.Join(dir, filepath.FromSlash(root)), func(name string) bool {
 		return slices.Contains(scripts, path.Ext(name))
@@ -34,6 +34,7 @@ func Next(ctx context.Context, dir, root string) ([]model.Claim, error) {
 		return nil, fmt.Errorf("filepages: %w", err)
 	}
 	var out []model.Claim
+	var routes []string
 	for _, f := range files {
 		rel := strings.TrimPrefix(f.Rel, strings.TrimSuffix(root, "/")+"/")
 		route, ok := routeOf(strings.TrimPrefix(rel, "src/"))
@@ -42,8 +43,9 @@ func Next(ctx context.Context, dir, root string) ([]model.Claim, error) {
 		}
 		out = append(out, model.Claim{Subject: "route:GET " + route, Predicate: "route", Value: path.Base(rel),
 			Origin: model.OriginStatic, Evidence: []model.Evidence{f.Evidence(1)}})
+		routes = append(routes, route)
 	}
-	return out, nil
+	return append(out, guards(dir, root, routes)...), nil
 }
 
 // routeOf returns the address of the page at rel, and whether it is one.
