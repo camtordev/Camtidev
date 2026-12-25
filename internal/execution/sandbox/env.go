@@ -74,6 +74,9 @@ func GenerateEnv(in EnvInput, random io.Reader) (Env, error) {
 	}
 	simulatedVars(vars, in.Recipe)
 	allowLocalHost(vars)
+	if in.Language == "python" {
+		setIfPresent(vars, flaskServerName, "SERVER_NAME")
+	}
 	// Laravel writes its errors to a file of the container; in the log of the container they explain a failure.
 	setIfPresent(vars, "stderr", "LOG_CHANNEL")
 	if in.Language == "php" && has(vars, "APP_KEY") {
@@ -115,6 +118,10 @@ func (e *Env) finish(required []Var, unset map[string]bool, fresh map[string]str
 		}
 	}
 }
+
+// flaskServerName is the name of the site for a Flask application that asks for one, such as flasky. Without a dot,
+// Flask gives its session cookie no domain, so the cookie works at whatever address the sandbox is opened.
+const flaskServerName = "localhost"
 
 // allowLocalHost lets the sandbox in where the example only has the domains of the author: the application is opened at
 // 127.0.0.1 (D-18), and Django answers 400 to any host outside its list.

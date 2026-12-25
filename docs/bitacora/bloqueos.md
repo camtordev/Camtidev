@@ -203,3 +203,24 @@ hizo mientras tanto.
   errores» solo si falla para todos los que llegan a ella; (2) dejarlo así, y que el dev muestre las pantallas a mano en `review.yml`.
 - **Mientras tanto:** sin cambios.
 - **Resuelto (2026-12-25):** el dueño eligió la opción 1 (D-21).
+
+## BL-016 — Páginas que funcionan y quedan ocultas por un error de JavaScript
+
+- **Historia afectada:** HU-REV-01 (CA-REV-01.2), HU-EXP-05 (CA-EXP-05.1).
+- **Descripción:** una pantalla «con errores» queda oculta por defecto. Eso incluye las que se muestran bien y solo tienen
+  un error de JavaScript no capturado o una petición fallida. Si esa pantalla es la portada, se pierde con ella el camino a
+  todas las demás.
+- **Análisis:** en los 48 proyectos con análisis guardado hay 85 pantallas ocultas; 32 lo están solo por ese motivo (27 por
+  un error de JavaScript y 5 por una petición fallida). Algunos de esos análisis son anteriores a D-19. En `E-Shop-Using-PHP`
+  la portada tiene `$ is not defined`: el cerebro conoce los enlaces a 14 pantallas y solo puede guiar desde la portada a 1 de 17.
+- **Opciones:**
+  1. Publicarlas «con advertencia» (estado que ya existe) cuando el servidor respondió bien y la página tiene contenido y
+     controles; el error se sigue informando con su evidencia. Las que dan 5xx, salen en blanco o exceden el tiempo siguen
+     ocultas. **Recomendada.**
+  2. Hacerlo solo con la portada.
+  3. Dejarlo como está; el dev las muestra a mano en `review.yml`.
+- **Relación con BL-013:** esta solución era allí la opción 3, y el dueño eligió la 1 (D-19) por recomendación nuestra. D-19 solo
+  cubre el error que se repite en más de la mitad de las páginas, con 5 o más; no cubre el de una sola página, como esta portada.
+- **Mientras tanto:** no se cambió nada. Cambiar el valor por defecto contradice el texto de CA-REV-01.2, así que lo decide el
+  dueño.
+- **Estado:** abierto.

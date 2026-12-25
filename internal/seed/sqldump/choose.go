@@ -10,12 +10,16 @@ import (
 )
 
 // choose returns the files to load, in order: the best file that creates tables, the files that create other tables,
-// and the files that only fill the tables of those. A file that creates a table again is another version of the same
-// database and stays out, so one full dump wins over its parts.
+// the steps that change those, and the files that only fill them. A file that creates a table again is another
+// version of the same database and stays out, so one full dump wins over its parts.
 func choose(files []File, readme string) []File {
-	var creators, fillers []File
+	var creators, changes, fillers []File
 	for _, f := range files {
 		switch {
+		case len(f.alters) > 0 && len(f.creates)+len(f.drops) == 0 && numbered.MatchString(path.Base(f.Path)):
+			changes = append(changes, f)
+		case named(path.Base(f.Path), changeWords):
+			continue
 		case len(f.creates) > 0:
 			creators = append(creators, f)
 		case len(f.inserts) > 0 && len(f.drops) == 0:
@@ -35,6 +39,7 @@ func choose(files []File, readme string) []File {
 			maps.Copy(filled, f.inserts)
 		}
 	}
+	data = stepsOf(schema, changes, made)
 	rank(fillers, func(f File) int { return len(f.inserts) + mentioned(readme, f) })
 	for _, f := range fillers {
 		if within(f.inserts, made) && !overlaps(f.inserts, filled) {
@@ -43,6 +48,21 @@ func choose(files []File, readme string) []File {
 		}
 	}
 	return append(inOrder(schema), inOrder(data)...)
+}
+
+// stepsOf returns the changes that are steps of the same sequence as the files that create the tables. Without the one
+// that adds is_admin to the users, everybody was an administrator in wde-online-shop.
+func stepsOf(schema, changes []File, made map[string]bool) []File {
+	var steps []File
+	for _, f := range changes {
+		sequence := slices.ContainsFunc(schema, func(s File) bool {
+			return path.Dir(s.Path) == path.Dir(f.Path) && numbered.MatchString(path.Base(s.Path))
+		})
+		if sequence && within(f.alters, made) {
+			steps = append(steps, f)
+		}
+	}
+	return steps
 }
 
 // rankCreators sorts the files that create tables, the best first: the one with more tables, counting twice those that

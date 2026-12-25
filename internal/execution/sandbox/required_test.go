@@ -62,6 +62,21 @@ func TestEJE06_1_RequiredVarsInTheEnvironment(t *testing.T) {
 	assert.Equal(t, []string{"SITE_HOST"}, env.Missing)
 }
 
+// CA-EJE-06.1: flasky stops without the name of its site, although it only uses it in production. It has no dot, so the
+// session cookie of Flask gets no domain.
+func TestEJE06_1_NameOfAFlaskSite(t *testing.T) {
+	in := sandbox.EnvInput{Language: "python", Required: []sandbox.Var{{Key: "SERVER_NAME"}}}
+	env, err := sandbox.GenerateEnv(in, rand.Reader)
+	require.NoError(t, err)
+	assert.Equal(t, "localhost", env.Vars["SERVER_NAME"])
+	assert.Empty(t, env.Missing)
+
+	in.Component = map[string]string{"SERVER_NAME": "tienda.test"}
+	env, err = sandbox.GenerateEnv(in, rand.Reader)
+	require.NoError(t, err)
+	assert.Equal(t, "tienda.test", env.Vars["SERVER_NAME"], "what the dev answers wins")
+}
+
 // CA-EJE-06.1: config is only the function of python-decouple when the project imports it.
 func TestEJE06_1_OtherConfigFunctionsAreNotVariables(t *testing.T) {
 	vars, err := sandbox.RequiredVars(sourceTree(t, map[string]string{"app.py": "x = config('MODE')\n"}), ".")

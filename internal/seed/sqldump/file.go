@@ -9,11 +9,11 @@ import (
 type File struct {
 	// Path is relative to the project, with slashes.
 	Path string
-	// creates, inserts, drops and refs are the tables that it creates, fills, removes and points to.
-	creates, inserts, drops, refs map[string]bool
-	dialect                       string
-	statements                    []statement
-	latin                         bool
+	// creates, alters, inserts, drops and refs are the tables that it creates, changes, fills, removes and points to.
+	creates, alters, inserts, drops, refs map[string]bool
+	dialect                               string
+	statements                            []statement
+	latin                                 bool
 }
 
 // name matches an identifier with the database or schema before it, if any; the last group is the table.
@@ -24,6 +24,7 @@ const ident = "`[^`]+`" + `|"[^"]+"|\[[^\]]+\]|[\p{L}_][\p{L}\p{N}_$]*`
 
 var (
 	createTable = regexp.MustCompile(`(?i)^\s*CREATE\s+(?:UNLOGGED\s+)?TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?` + name)
+	alterTable  = regexp.MustCompile(`(?i)^\s*ALTER\s+TABLE\s+(?:IF\s+EXISTS\s+)?(?:ONLY\s+)?` + name)
 	insertInto  = regexp.MustCompile(`(?i)^\s*(?:(?:INSERT|REPLACE)\s+(?:\w+\s+)*?INTO|COPY)\s+` + name)
 	dropTable   = regexp.MustCompile(`(?i)^\s*DROP\s+TABLE\s+(?:IF\s+EXISTS\s+)?` + name)
 	references  = regexp.MustCompile(`(?i)\bREFERENCES\s+` + name)
@@ -32,13 +33,14 @@ var (
 // parse reads a file in the dialect of engine.
 func parse(path, src, engine string) File {
 	f := File{Path: path, creates: map[string]bool{}, inserts: map[string]bool{}, drops: map[string]bool{},
-		refs: map[string]bool{}, statements: scan(src, engine)}
+		alters: map[string]bool{}, refs: map[string]bool{}, statements: scan(src, engine)}
 	marks := map[string]int{}
 	for _, st := range f.statements {
 		// The rows of an INSERT say nothing that its start does not, and can be megabytes.
 		code := st.code[:min(len(st.code), 1<<16)]
 		collect(f.inserts, insertInto, code)
 		collect(f.creates, createTable, code)
+		collect(f.alters, alterTable, code)
 		collect(f.drops, dropTable, code)
 		collect(f.refs, references, code)
 		countMarks(marks, st, code)

@@ -30,9 +30,14 @@ var skippedDirs = []string{"node_modules", "vendor", "target", "build", "dist", 
 	"tests", "spec", "testdata", "fixtures", "migration", "migrations", "migrate", "changelog", "changelogs",
 	"liquibase", "flyway", "alembic", "prisma", "drizzle", "versions", "upgrade", "upgrades", "updates", "patches"}
 
-// skippedWords name a file that undoes or changes a database that already exists.
-var skippedWords = []string{"down", "rollback", "undo", "revert", "uninstall", "upgrade", "update", "patch", "alter",
-	"migration", "migrate"}
+// undoWords name a file that undoes the database, and changeWords one that changes a database that already exists.
+var (
+	undoWords   = []string{"down", "rollback", "undo", "revert", "uninstall"}
+	changeWords = []string{"upgrade", "update", "patch", "alter", "migration", "migrate"}
+)
+
+// numbered matches the name of a file that is a step of a sequence: 05-update-users-table.sql.
+var numbered = regexp.MustCompile(`^\d+[-_. ]`)
 
 // flywayName matches the names of the migrations of Flyway, wherever they are.
 var flywayName = regexp.MustCompile(`^([VUB]\d[\w.]*|R)__`)
@@ -94,24 +99,29 @@ func sqlFiles(src string) []string {
 	return out[:min(len(out), maxFiles)]
 }
 
-// mayCreate reports whether the name of a file is not that of a migration or of a script that undoes one.
+// mayCreate reports whether the name of a file is not that of a migration or of a script that undoes one. A step of a
+// sequence may change what the ones before it created.
 func mayCreate(name string) bool {
-	return !flywayName.MatchString(name) && !slices.ContainsFunc(words(name), func(w string) bool {
-		return slices.Contains(skippedWords, w)
-	})
+	return !flywayName.MatchString(name) && !named(name, undoWords) &&
+		(numbered.MatchString(name) || !named(name, changeWords))
+}
+
+// named reports whether the name of a file has one of the words.
+func named(name string, list []string) bool {
+	return slices.ContainsFunc(words(name), func(w string) bool { return slices.Contains(list, w) })
 }
 
 // forEngine reports whether the path of a file does not name another engine only.
 func forEngine(path, engine string) bool {
-	named := false
+	other := false
 	for _, w := range words(path) {
 		if e := engineWords[w]; e == engine {
 			return true
 		} else if e != "" {
-			named = true
+			other = true
 		}
 	}
-	return !named
+	return !other
 }
 
 var wordBreak = regexp.MustCompile(`([a-z])([A-Z])`)
