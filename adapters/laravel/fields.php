@@ -9,13 +9,16 @@ $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 
 function rule($kind, ...$params) { return ['kind' => $kind, 'params' => array_map('strval', $params)]; }
 
+/** The rules that depend on the values of the form: they hold for some submissions only, so they are not said. */
+const CONDITIONAL = ['RequiredIf', 'RequiredUnless', 'ProhibitedIf', 'ExcludeIf', 'ConditionalRules'];
+
 /** The rules of one entry as Laravel would read them: strings "name:params" and objects. */
 function flat($value) {
     $out = [];
     foreach (is_array($value) ? $value : [$value] as $r) {
         if (is_string($r)) {
             $out = array_merge($out, is_array($value) || strpos($r, 'regex:') !== false ? [$r] : explode('|', $r));
-        } elseif ($r instanceof Closure) {
+        } elseif ($r instanceof Closure || (is_object($r) && in_array(class_basename($r), CONDITIONAL))) {
             continue;
         } elseif (is_array($r)) {
             $out[] = implode(':', [array_shift($r), implode(',', $r)]);
@@ -53,7 +56,7 @@ function ofText($text, $kind, $field) {
     switch ($name) {
         case 'nullable': case 'string': case 'sometimes': case 'bail': case 'filled': case 'present': return [];
         case 'required': case 'email': return [rule($name)];
-        case 'unique': case 'exists': return [rule($name, ...array_slice($p, 0, 2))];
+        case 'unique': case 'exists': return [rule($name, ...array_filter(array_slice($p, 0, 2), function ($x) { return $x !== 'NULL'; }))];
         case 'in': return [rule('enum', ...$p)];
         case 'regex': return [rule('pattern', preg_replace('/^(.)(.*)\1[a-zA-Z]*$/s', '$2', $list))];
         case 'min': return [$low ? rule($low, $p[0]) : rule('custom', $text)];
@@ -175,10 +178,43 @@ function read($path) {
     return $found;
 }
 
+/** The rules that a FormRequest gives when the framework asks for them: many build them with methods, of their own or of
+ *  a trait, and those are in no array of rules(). */
+function asked($path) {
+    global $app;
+    $code = file_get_contents($path);
+    if (!preg_match('/^\s*(?:final\s+|readonly\s+)*class\s+(\w+)\s+extends/m', $code, $c)) return [];
+    $space = preg_match('/^\s*namespace\s+([\w\\\\]+)/m', $code, $n) ? $n[1] . '\\' : '';
+    $class = $space . $c[1];
+    if (!is_subclass_of($class, Illuminate\Foundation\Http\FormRequest::class) || !method_exists($class, 'rules')) return [];
+    $request = $class::create('/', 'POST');
+    $request->setContainer($app);
+    $request->setUserResolver(function () {
+        $model = config('auth.providers.users.model');
+        return $model && class_exists($model) ? new $model : null;
+    });
+    $route = (new Illuminate\Routing\Route(['POST'], '/', function () {}))->bind($request);
+    $request->setRouteResolver(function () use ($route) { return $route; });
+    $rules = $app->call([$request, 'rules']);
+    $fields = [];
+    foreach (is_array($rules) ? $rules : [] as $name => $value) {
+        if (is_string($name) && strpos($name, '*') === false) $fields[$name] = rulesOf($value, $name);
+    }
+    return [$c[1] => $fields];
+}
+
 $out = [];
 foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(getcwd() . '/app', FilesystemIterator::SKIP_DOTS)) as $file) {
     if ($file->getExtension() !== 'php' || $file->getSize() > 500000) continue;
-    try { $found = read($file->getPathname()); } catch (Throwable $e) { continue; }
+    try { $found = read($file->getPathname()); } catch (Throwable $e) { $found = []; }
+    try {
+        foreach (asked($file->getPathname()) as $scope => $fields) {
+            foreach ($fields as $name => $rules) {
+                foreach ($rules as $x) { if (!in_array($x, $found[$scope][$name] ?? [])) $found[$scope][$name][] = $x; }
+                $found[$scope][$name] = $found[$scope][$name] ?? [];
+            }
+        }
+    } catch (Throwable $e) { /* it needs more than a request: what its text says stays */ }
     foreach ($found as $scope => $fields) {
         foreach ($fields as $name => $rules) $out[] = ['scope' => $scope, 'kind' => 'form', 'name' => $name, 'rules' => $rules];
     }

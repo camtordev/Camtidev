@@ -72,6 +72,13 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	if len(made) > 0 {
 		env.Logger.InfoContext(ctx, "configuration completed from its examples", "files", made)
 	}
+	manage, err := completeDjango(env.OutputPath(SourceDirName))
+	if err != nil {
+		return err
+	}
+	if manage != "" {
+		env.Logger.InfoContext(ctx, "the project has no manage.py, using the one of Django", "file", manage)
+	}
 	data, err := json.MarshalIndent(id, "", "  ")
 	if err != nil {
 		return fmt.Errorf("ingest: encode identity: %w", err)

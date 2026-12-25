@@ -78,6 +78,7 @@ func RequiredVars(src, dir string) ([]Var, error) {
 	if _, ok := all[databaseURLName]; found.readsURL && !ok {
 		vars = append(vars, Var{Key: databaseURLName, Optional: true})
 	}
+	vars = append(vars, springVars(root)...)
 	if usesNextAuth(root) {
 		vars = append(vars, nextAuthVar(found.joined))
 	}
