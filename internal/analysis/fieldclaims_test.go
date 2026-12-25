@@ -209,3 +209,22 @@ func TestFieldClaims_RouteThatGetsTheForm(t *testing.T) {
 
 	assert.Equal(t, []string{"/#long_url rule:maxLength=7000"}, joined(m, analysis.FieldClaims(facts, &m, seen)))
 }
+
+// The pages of Devise to sign in and to recover the password have the inputs of a User, but they save none.
+func TestFieldClaims_PagesThatSaveNothing(t *testing.T) {
+	facts := []analysis.Fact{
+		fact("entity:User.email", "rule:unique", ""), fact("entity:User.email", "rule:email", ""),
+		fact("entity:User.password", "rule:minLength", "8"),
+	}
+	var m model.Model
+	page(&m, "/users/sign_in", "user[email]", "user[password]")
+	page(&m, "/users/password/new", "user[email]")
+	page(&m, "/users/password/edit", "user[password]")
+	page(&m, "/users/sign_up", "user[email]", "user[password]")
+
+	claims := analysis.FieldClaims(facts, &m, nil)
+
+	assert.Equal(t, []string{"/users/sign_in#user[email] rule:email=", "/users/password/new#user[email] rule:email=",
+		"/users/password/edit#user[password] rule:minLength=8", "/users/sign_up#user[email] rule:unique=",
+		"/users/sign_up#user[email] rule:email=", "/users/sign_up#user[password] rule:minLength=8"}, joined(m, claims))
+}

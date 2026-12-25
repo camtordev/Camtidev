@@ -1,6 +1,7 @@
 package analysis
 
 import (
+	"regexp"
 	"slices"
 	"strings"
 
@@ -80,10 +81,27 @@ func (c *catalog) claimsOf(route string, fields []model.Field) []model.Claim {
 				c.entityOf(object)...)
 		}
 		for _, form := range forms {
-			claims = append(claims, c.ruleClaims(f.ID, form.facts[name])...)
+			facts := form.facts[name]
+			if form.entity && onlyReads.MatchString(route) {
+				facts = slices.DeleteFunc(slices.Clone(facts), ofSaving)
+			}
+			claims = append(claims, c.ruleClaims(f.ID, facts)...)
 		}
 	}
 	return claims
+}
+
+// onlyReads matches the pages that ask for the data of a user that already exists: to sign in, or to recover the
+// password.
+var onlyReads = regexp.MustCompile(`(?i)(^|/)(sign[-_]?in|log[-_]?in|sessions?(/new)?|passwords?/(new|reset|email)|` +
+	`(forgot|lost|recover)[-_]?\w*)(\.\w+)?$`)
+
+// ofSaving reports whether a rule of a data model is only checked when a record is saved. The page to sign in of Devise
+// has the inputs of a User too, and it said that the email must not be taken.
+func ofSaving(f Fact) bool {
+	kind := model.RuleKind(strings.TrimPrefix(f.Predicate, rulePrefix))
+	return slices.Contains([]model.RuleKind{model.RuleUnique, model.RuleMinLength, model.RuleMaxLength, model.RuleMin,
+		model.RuleMax}, kind)
 }
 
 // sentTo returns the forms of the route that gets a field.
