@@ -1,10 +1,8 @@
 package seed
 
 import (
-	"cmp"
 	"context"
 	"io/fs"
-	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -96,27 +94,6 @@ func eachSource(dir string, visit func(ext string, read func() []byte)) {
 	})
 }
 
-// roleWord matches a text that the code gives to a role or compares it with: user.role === 'ADMIN', 'role' => "admin".
-// A type is of many other things, so it only counts in a comparison.
-var roleWord = regexp.MustCompile(`(?i)(?:(?:role|rol|user_?type)s?['"\])]*\s*(?:[!=]={1,2}|=>?|:|,)|` +
-	`(?:type|tipo|level)['"\])]*\s*[!=]={1,2})\s*['"]([a-z][a-z _-]{1,30})['"]`)
-
-// roleWords returns the texts of roleWord in the code at dir, the most used first.
-func roleWords(dir string) []string {
-	times := map[string]int{}
-	eachSource(dir, func(ext string, read func() []byte) {
-		if !slices.Contains([]string{".js", ".ts", ".php", ".py", ".rb", ".java", ".ejs", ".html"}, ext) {
-			return
-		}
-		for _, m := range roleWord.FindAllSubmatch(read(), -1) {
-			times[string(m[1])]++
-		}
-	})
-	return slices.SortedFunc(maps.Keys(times), func(a, b string) int {
-		return cmp.Or(times[b]-times[a], strings.Compare(a, b))
-	})
-}
-
 // takeUser puts a test user in a generated row of the table of the users, for the applications that have no command to
 // create one, and reports whether it could (wde-online-shop).
 func (p *Preparer) takeUser(ctx context.Context, in Input, rep *Report, u UserRecord, at int) bool {
@@ -148,6 +125,7 @@ func (p *Preparer) takeUser(ctx context.Context, in Input, rep *Report, u UserRe
 		return false
 	}
 	p.deps.Logger.InfoContext(ctx, "test user in a generated row", "table", table, "role", u.Role, "login", u.Login)
+	p.giveRole(ctx, in, rep, u)
 	return true
 }
 

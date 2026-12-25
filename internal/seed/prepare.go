@@ -152,6 +152,8 @@ func (p *Preparer) createUsers(ctx context.Context, in Input, ad adapter, known 
 					return err
 				}
 				rep.Warnings = append(rep.Warnings, err.Error())
+			} else {
+				p.giveRole(ctx, in, rep, rec)
 			}
 			rep.Users = append(rep.Users, rec)
 		}
