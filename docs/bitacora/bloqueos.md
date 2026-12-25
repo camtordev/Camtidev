@@ -224,3 +224,18 @@ hizo mientras tanto.
 - **Mientras tanto:** no se cambió nada. Cambiar el valor por defecto contradice el texto de CA-REV-01.2, así que lo decide el
   dueño.
 - **Resuelto (2026-12-25):** el dueño eligió la opción 1 (D-22).
+
+## BL-017 — Los proyectos que usan Redis no tienen dónde conectarse
+
+- **Abierto:** 2026-12-25. **Historias afectadas:** HU-ANA-01, HU-EJE-02 y HU-EJE-06.
+- **Descripción:** Bunji pone en el sandbox la base de datos, el correo, el login y el almacenamiento simulados, pero no Redis. La
+  especificación no lo menciona. `incubator` (Django 6) arranca y casi todas sus páginas fallan: de 41 se visitan 2.
+- **Análisis:** 6 de los 64 proyectos probados lo declaran en sus dependencias (`incubator`, `job-web-demo`, `microblog`, `PlayChess`,
+  `rails-base-app` y `webauthn-with-devise`); varios funcionan sin él porque solo lo usan para tareas de fondo. En aplicaciones
+  actuales es habitual para sesiones, caché y colas.
+- **Opciones:**
+  1. Añadir Redis como un servicio más del sandbox, con imagen fijada por su hash, cuando el proyecto lo declare; sin puertos
+     publicados y vacío al empezar. No añade ninguna dependencia de Go. **Recomendada.**
+  2. Dejarlo fuera del MVP y decirlo con claridad cuando el proyecto lo declare.
+- **Mientras tanto:** no se añadió. Es un servicio que la especificación no contempla, así que lo decide el dueño.
+- **Estado:** abierto.
