@@ -83,3 +83,18 @@ func TestEXP04_1_PageThatAsksBeforeItDeletes(t *testing.T) {
 
 	assert.Equal(t, explore.AccessAllowed, route(t, res.Report, "/clientes/{id}/delete").Access["admin"])
 }
+
+// CA-EXP-04.1: a link that deletes in another language, by its address or because it asks whether one is sure, is not
+// followed: following it took the users of cbt-flask away before they signed in.
+func TestEXP04_1_LinkThatDeletesInAnotherLanguage(t *testing.T) {
+	site := iconSite("/clientes/hapus/1", "/clientes/xoa/2")
+	list := site.Pages["/clientes"]
+	list.Page.Elements[len(list.Page.Elements)-1].Confirms = true
+	site.Pages["/clientes"] = list
+
+	_, err := explore.New(explore.Deps{Browser: site}).Explore(context.Background(), adminInput())
+
+	require.NoError(t, err)
+	assert.Zero(t, site.Visits("/clientes/hapus/1"))
+	assert.Zero(t, site.Visits("/clientes/xoa/2"))
+}

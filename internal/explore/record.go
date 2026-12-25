@@ -14,8 +14,10 @@ import (
 	"github.com/camtordev/bunji/internal/model"
 )
 
-// destructiveWords are the names of actions that delete or void data (HU-EXP-04).
-const destructiveWords = `eliminar|borrar|anular|quitar|delete|remove|destroy`
+// destructiveWords are the names of actions that delete or void data (HU-EXP-04), also in Portuguese, French, German,
+// Italian, Indonesian, Dutch, Polish and Russian.
+const destructiveWords = `eliminar|borrar|anular|quitar|delete|remove|destroy|excluir|apagar|deletar|supprimer|` +
+	`löschen|loeschen|elimina|cancella|hapus|verwijder|usu[nń]|удалить`
 
 // destructiveName matches the accessible name of an action that deletes or voids data.
 var destructiveName = regexp.MustCompile(`(?i)` + destructiveWords)
@@ -178,12 +180,13 @@ func (r *recorder) elementsOf(state string, scr *screenAcc, elements []Element) 
 }
 
 // deletingLink returns where a link of the system goes when opening its address deletes a record, whatever the link is
-// called, such as an icon to /items/5/delete.
+// called, such as an icon to /items/5/delete. A link that asks whether one is sure is one too, in any language
+// (cbt-flask deletes with "hapus").
 func (r *recorder) deletingLink(e Element) (target, bool) {
 	t, ok := r.data.linkTarget(r.base, e.Href)
 	u, err := r.base.Parse(e.Href)
-	if !ok || err != nil || !e.isLink() ||
-		!deletingAddress.MatchString(t.path) && !deletingAddress.MatchString(u.RawQuery) {
+	if !ok || err != nil || !e.isLink() || logoutName.MatchString(e.Name) ||
+		!e.Confirms && !deletingAddress.MatchString(t.path) && !deletingAddress.MatchString(u.RawQuery) {
 		return target{}, false
 	}
 	t.query = u.RawQuery

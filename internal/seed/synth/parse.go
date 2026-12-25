@@ -126,9 +126,13 @@ func checkValues(list string) []string {
 	return out
 }
 
+// mysqlQuote matches the quotes of a check as MySQL gives them, (_utf8mb4\'A\'), once or twice escaped.
+var mysqlQuote = regexp.MustCompile(`\\+'`)
+
 // applyCheck understands the two checks that decide which values are valid: a list of allowed values and a lower
 // bound. Any other check is left to the database, which rejects a row that breaks it.
 func applyCheck(t *Table, clause string) {
+	clause = mysqlQuote.ReplaceAllString(clause, "'")
 	if m := enumRe.FindStringSubmatch(clause); m != nil {
 		if c, ok := t.Column(m[1]); ok {
 			c.Enum = append(c.Enum, checkValues(m[2])...)

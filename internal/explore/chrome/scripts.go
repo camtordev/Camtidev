@@ -136,6 +136,8 @@ const describeScript = `function () {
       .map((o) => choiceText(o).trim().replace(/\s+/g, ' ').slice(0, 80)).filter(Boolean) : [],
     values: choices.length <= 30 ? choices.filter((o) => o.value && !o.disabled).map((o) => o.value) : [],
     accept: control ? (el.getAttribute('accept') || '') : '',
+    confirms: tag === 'a' && (['data-confirm', 'data-turbo-confirm', 'wire:confirm', 'hx-confirm']
+      .some((n) => el.hasAttribute(n)) || /\bconfirm\s*\(/.test(el.getAttribute('onclick') || '')),
   };
 }`
 

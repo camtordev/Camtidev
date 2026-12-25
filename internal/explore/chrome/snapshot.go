@@ -200,6 +200,8 @@ type description struct {
 	Options []string `json:"options"`
 	Values  []string `json:"values"`
 	Accept  string   `json:"accept"`
+	// Confirms is set on a link that asks before it goes on.
+	Confirms bool `json:"confirms"`
 }
 
 // describe completes an accessibility node with its DOM attributes, CSS selector and box.
@@ -238,7 +240,7 @@ func (d description) element(role, name string) explore.Element {
 		Field: d.Field, Form: d.Form, Label: d.Label, Required: d.Required, MaxLength: d.MaxLength,
 		Popup: d.Popup, Message: d.Message, Validation: d.Valid, Min: d.Min, Max: d.Max, MinLength: d.MinLength,
 		Pattern: d.Pattern, Options: d.Options, Values: d.Values, Accept: d.Accept, Query: d.Query, Sends: d.Sends,
-		Component: d.Component}
+		Component: d.Component, Confirms: d.Confirms}
 }
 
 // hiddenControls adds the controls that a visible form keeps out of sight and out of the accessibility tree: the text

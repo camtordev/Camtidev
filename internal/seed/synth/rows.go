@@ -38,6 +38,9 @@ func (r *run) generate(t *Table, n int) ([]map[string]any, error) {
 	return rows, nil
 }
 
+// distinctFrom is the attempt from which the values of a row are made distinct on purpose.
+const distinctFrom = 10
+
 func uniqueGroups(t *Table) [][]string {
 	var g [][]string
 	if len(t.PK) > 0 {
@@ -70,16 +73,23 @@ func (r *run) validRow(t *Table, i int, prev []map[string]any, groups [][]string
 			continue
 		}
 		for gi, cols := range groups {
-			seen[gi][groupKey(row, cols)] = true
+			if !hasNull(row, cols) {
+				seen[gi][groupKey(row, cols)] = true
+			}
 		}
 		return row, nil
 	}
 	return nil, fmt.Errorf("%w: table %s, row %d", ErrConstraint, t.Name, i+1)
 }
 
+// hasNull reports whether a row has no value in one of the columns: the databases take any number of those as distinct.
+func hasNull(row map[string]any, cols []string) bool {
+	return slices.ContainsFunc(cols, func(c string) bool { return row[c] == nil })
+}
+
 func fits(row map[string]any, groups [][]string, seen []map[string]bool) bool {
 	for gi, cols := range groups {
-		if seen[gi][groupKey(row, cols)] {
+		if !hasNull(row, cols) && seen[gi][groupKey(row, cols)] {
 			return false
 		}
 	}
@@ -100,6 +110,10 @@ func (r *run) build(t *Table, i, attempt int, prev []map[string]any) (map[string
 	// Foreign keys come last so a table that refers to itself can use the key of its own row.
 	for _, c := range t.Columns {
 		if fk, isFK := fks[c.Name]; isFK {
+			if c.Nullable && attempt >= distinctFrom && mustDiffer(t, c) {
+				row[c.Name] = nil // every parent has its row already: one user, one teacher (cbt-flask)
+				continue
+			}
 			v, err := r.fkValue(t, c, fk, row, prev)
 			if err != nil {
 				return nil, err
@@ -130,11 +144,11 @@ func (r *run) plain(t *Table, c Column, i, attempt int) any {
 		name = m
 	}
 	v := r.g.value(name, c)
-	if attempt < 10 || !mustDiffer(t, c) {
+	if attempt < distinctFrom || !mustDiffer(t, c) {
 		return v
 	}
 	const step = 61 // each attempt tries another number, since a short one may be the text of a row before
-	mark := strconv.Itoa(i + 1 + (attempt-10)*step)
+	mark := strconv.Itoa(i + 1 + (attempt-distinctFrom)*step)
 	switch x := v.(type) {
 	case string:
 		if at := strings.IndexByte(x, '@'); at > 0 {
