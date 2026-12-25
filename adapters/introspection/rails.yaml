@@ -63,6 +63,13 @@ introspections:
             end.compact.uniq
           end
 
+          # Ruby before 2.5 has no rescue inside a block
+          def safely(other = nil)
+            yield
+          rescue StandardError
+            other
+          end
+
           def model_of(name)
             return if name.start_with?('concerns/')
 
@@ -77,25 +84,20 @@ introspections:
           end
 
           def all
-            models.flat_map do |klass|
-              fields = fields_of(klass)
-              fields.reject { |_, f| f.rules.empty? }.map do |name, f|
-                { scope: klass.name, kind: 'entity', name: name, type: type_of(klass, name, f), label: '', rules: f.rules }
-              end
-            rescue StandardError
-              []
+            models.flat_map { |klass| safely([]) { entity(klass) } }
+          end
+
+          def entity(klass)
+            fields_of(klass).reject { |_, f| f.rules.empty? }.map do |name, f|
+              { scope: klass.name, kind: 'entity', name: name, type: type_of(klass, name, f), label: '', rules: f.rules }
             end
           end
 
           def fields_of(klass)
             fields = Hash.new { |all, name| all[name] = Field.new }
             owners = references(klass)
-            klass.validators.each do |v|
-              next unless v.respond_to?(:attributes)
-
-              v.attributes.map(&:to_s).each { |name| read(fields, name, v) unless owners.include?(name) }
-            rescue StandardError
-              next
+            klass.validators.select { |v| v.respond_to?(:attributes) }.each do |v|
+              v.attributes.map(&:to_s).each { |name| safely { read(fields, name, v) } unless owners.include?(name) }
             end
             secure_password(klass, fields)
             enums(klass).each { |name, values| fields[name].add('enum', *values) if values.size <= 20 }
@@ -201,9 +203,8 @@ introspections:
 
           def column(klass, name)
             @columns ||= Hash.new do |all, model|
-              all[model] = model.respond_to?(:columns_hash) ? model.columns_hash : {}
-            rescue StandardError
-              all[model] = {} # the table does not exist yet
+              # without its table there are none
+              all[model] = safely({}) { model.respond_to?(:columns_hash) ? model.columns_hash : {} }
             end
             @columns[klass][name]
           end
