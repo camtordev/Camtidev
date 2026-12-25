@@ -43,7 +43,21 @@ const describeScript = `function () {
     if (unique(byName)) selector = byName;
   }
   const form = el.form || el.closest('form');
-  const labels = el.labels ? Array.from(el.labels).map((l) => l.textContent.trim()).join(' ') : '';
+  // A label next to a control that nothing joins to it, such as one for an id that is not there, is of the only control
+  // around it: that is how a person reads it, and its "for" is how the author calls the field.
+  const strayLabel = () => {
+    const holds = 'input:not([type=hidden]):not([type=submit]):not([type=button]), select, textarea';
+    for (let box = el.parentElement, up = 0; box && up < 3 && box.tagName !== 'FORM'; box = box.parentElement, up++) {
+      if (box.querySelectorAll(holds).length !== 1) return null;
+      const near = box.querySelectorAll('label');
+      if (near.length) return near.length === 1 && !near[0].control ? near[0] : null;
+    }
+    return null;
+  };
+  const stray = el.labels && !el.labels.length && el.matches('input, select, textarea') ? strayLabel() : null;
+  const called = stray && /^[A-Za-z][\w-]*$/.test(stray.htmlFor) &&
+    unique('label[for="' + stray.htmlFor + '"]') ? stray.htmlFor : ''; // the same one twice names no field
+  const labels = Array.from(stray ? [stray] : el.labels || []).map((l) => l.textContent.trim()).join(' ');
   const typed = tag === 'input' || tag === 'button';
   const toggle = (el.getAttribute('data-bs-toggle') || el.getAttribute('data-toggle') || '').toLowerCase();
   let popup = (el.getAttribute('aria-haspopup') || '').toLowerCase();
@@ -78,7 +92,7 @@ const describeScript = `function () {
   } catch (e) { component = ''; }
   // The libraries of components that keep the form in the server write the path of a field as its id: data.supplier_id.
   const dotted = (control || switches) && /^[\w$-]+(\.[\w$-]+)+$/.test(el.id) ? el.id.split('.').pop() : '';
-  const field = name || dotted || bound || (control ? slug(labels) || slug(el.getAttribute('aria-label')) ||
+  const field = name || dotted || bound || called || (control ? slug(labels) || slug(el.getAttribute('aria-label')) ||
     slug(el.getAttribute('placeholder')) : '');
   let message = '';
   if (control) {

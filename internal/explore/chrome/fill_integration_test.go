@@ -170,3 +170,31 @@ func TestEXP03_1_ControlBehindAList(t *testing.T) {
 	}
 	assert.Equal(t, []string{"note", "status"}, fields)
 }
+
+// CA-EXP-03.1: a label written next to a control and joined to nothing names it, as a person reads it (rails-base-app).
+// A label among several controls names none of them.
+func TestEXP03_1_LabelThatNothingJoins(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_, _ = fmt.Fprint(w, `<!doctype html><html lang="en"><body><form method="post" action="/x">`+
+			`<div><label for="email">Your mail</label><input type="email"></div>`+
+			`<div><label>Full name</label><span><input type="text"></span></div>`+
+			`<div><label for="key">Key</label><input></div><div><label for="key">Repeat key</label><input></div>`+
+			`<div><label>Dates</label><input type="date"><input type="date"></div>`+
+			`<button>Save</button></form></body></html>`)
+	}))
+	t.Cleanup(srv.Close)
+	l := launch(t, srv, chrome.Options{})
+
+	p, err := tabOf(t, l).Visit(context.Background(), l.BaseURL()+"/")
+
+	require.NoError(t, err)
+	labels := map[string]string{}
+	for _, e := range p.Elements {
+		if e.Field != "" {
+			labels[e.Field] = e.Label
+		}
+	}
+	assert.Equal(t, map[string]string{"email": "Your mail", "full_name": "Full name",
+		"key": "Key", "repeat_key": "Repeat key"}, labels)
+}
