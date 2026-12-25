@@ -32,6 +32,8 @@ type ProbeRecord struct {
 	State string `json:"state"`
 	// Tier is the model that filled the valid values; empty for the defaults.
 	Tier llm.Tier `json:"tier,omitempty"`
+	// mute says that the submission sent nothing and showed nothing.
+	mute bool
 }
 
 // PendingForm is a form left without probes because a limit cut the run.
@@ -97,9 +99,12 @@ func (r *run) probeForm(ctx context.Context, tab Tab, f form) error {
 			if p, same := r.sameAnswer(f, rec); same {
 				kinds, whole = []probeKind{probeValid}, false
 				r.reuse(f, p, []probeKind{probeInvalid, probeBoundary})
+			} else if rec.mute {
+				// The button does not send the form, as one that sorts a list.
+				kinds, whole = []probeKind{probeValid}, false
 			}
 		}
-		if kind == probeValid && !rec.Accepted && tier == llm.TierFast {
+		if kind == probeValid && !rec.Accepted && !rec.mute && tier == llm.TierFast {
 			if err := r.probeStrong(ctx, tab, f); err != nil {
 				return err
 			}
@@ -164,6 +169,7 @@ func (r *run) recordProbe(f form, kind probeKind, tier llm.Tier, before, after P
 		Status: after.Status, Messages: msgs, Tier: tier}
 	rec.Accepted = len(msgs) == 0 && after.Status > 0 && after.Status < 400 && !after.TimedOut
 	rec.State = r.probeState(f, after, msgs)
+	rec.mute = len(msgs) == 0 && !after.TimedOut && !after.answered() && r.data.pattern(pathOf(after.URL)) == f.route
 	result := model.ResultSuccess
 	switch {
 	case after.Status >= 500:
@@ -225,6 +231,13 @@ func (r *run) probeState(f form, after Page, msgs []ProbeMessage) string {
 		r.rec.elementsOf(id, scr, after.Elements)
 	}
 	return id
+}
+
+// answered reports whether an action asked the server for something of the system: a page, or a call of its scripts.
+func (p Page) answered() bool {
+	return slices.ContainsFunc(p.Requests, func(q Request) bool {
+		return slices.Contains([]string{"Document", "XHR", "Fetch"}, q.Type) && !isExternal(q.URL)
+	})
 }
 
 // answersPost reports whether the page is the answer to a POST, without a redirect to another one.

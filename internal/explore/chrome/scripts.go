@@ -92,7 +92,13 @@ const describeScript = `function () {
   } catch (e) { component = ''; }
   // The libraries of components that keep the form in the server write the path of a field as its id: data.supplier_id.
   const dotted = (control || switches) && /^[\w$-]+(\.[\w$-]+)+$/.test(el.id) ? el.id.split('.').pop() : '';
-  const field = name || dotted || bound || called || (control ? slug(labels) || slug(el.getAttribute('aria-label')) ||
+  // The id that says the same as the label is how the author writes the field: firstName for "First name".
+  const same = (a, b) => a.length > 1 && b.length > 1 && (a.startsWith(b) || b.startsWith(a));
+  const plain = (s) => slug(s).replace(/_/g, '');
+  const own = control && /^[A-Za-z][\w-]*$/.test(el.id) && !generated.test(el.id) && same(plain(el.id), plain(labels))
+    ? el.id : '';
+  const field = name || dotted || bound || own || called || (control ? slug(labels) ||
+    slug(el.getAttribute('aria-label')) ||
     slug(el.getAttribute('placeholder')) : '');
   let message = '';
   if (control) {

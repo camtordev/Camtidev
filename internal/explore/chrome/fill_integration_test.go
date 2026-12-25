@@ -180,6 +180,8 @@ func TestEXP03_1_LabelThatNothingJoins(t *testing.T) {
 			`<div><label for="email">Your mail</label><input type="email"></div>`+
 			`<div><label>Full name</label><span><input type="text"></span></div>`+
 			`<div><label for="key">Key</label><input></div><div><label for="key">Repeat key</label><input></div>`+
+			`<label for="lastName">Last name</label><input id="lastName">`+
+			`<label for="input-7">Address<input id="input-7" name="mail"></label>`+
 			`<div><label>Dates</label><input type="date"><input type="date"></div>`+
 			`<button>Save</button></form></body></html>`)
 	}))
@@ -196,6 +198,7 @@ func TestEXP03_1_LabelThatNothingJoins(t *testing.T) {
 		}
 	}
 	assert.Equal(t, map[string]string{"email": "Your mail", "full_name": "Full name",
+		"lastName": "Last name", "mail": "Address",
 		"key": "Key", "repeat_key": "Repeat key"}, labels)
 }
 

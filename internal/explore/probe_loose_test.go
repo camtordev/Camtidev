@@ -1,11 +1,13 @@
 package explore_test
 
 import (
+	"context"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/camtordev/bunji/internal/explore"
 	"github.com/camtordev/bunji/internal/explore/exploretest"
 )
 
@@ -72,5 +74,48 @@ func TestEXP03_ButtonOfTheBarIsNotOfTheContent(t *testing.T) {
 			require.Len(t, p.Fills, 1)
 			assert.Equal(t, field.Selector, p.Fills[0].Selector)
 		}
+	}
+}
+
+// muteSite answers the submissions of the buttons in mute with nothing: neither a request nor a message.
+type muteSite struct {
+	*exploretest.Site
+	mute string
+}
+
+func (s muteSite) Open(ctx context.Context) (explore.Tab, error) {
+	tab, err := s.Site.Open(ctx)
+	return muteTab{Tab: tab, site: s}, err
+}
+
+type muteTab struct {
+	explore.Tab
+	site muteSite
+}
+
+func (t muteTab) Probe(ctx context.Context, fills []explore.Fill, submit string) (explore.Page, error) {
+	if submit != t.site.mute {
+		return t.Tab.Probe(ctx, fills, submit)
+	}
+	page, err := t.Visit(ctx, t.site.Base+"/clientes/nuevo")
+	page.Requests, page.Status = nil, 0
+	return page, err
+}
+
+// CA-EXP-07.1: a button that sends nothing and says nothing, as the one that sorts a list, is not sent with wrong
+// values too: ordering spent its whole time in them.
+func TestEXP07_1_ButtonThatSendsNothing(t *testing.T) {
+	route := "/clientes/nuevo"
+	for mute, want := range map[string][]string{saveSel: {"empty", "valid"},
+		"other": {"empty", "invalid", "boundary", "valid"}} {
+		res, err := explore.New(explore.Deps{Browser: muteSite{formSite(), mute}}).
+			Explore(context.Background(), adminInput())
+
+		require.NoError(t, err)
+		var kinds []string
+		for _, p := range probesOf(res.Report, route) {
+			kinds = append(kinds, p.Kind)
+		}
+		assert.Equal(t, want, kinds)
 	}
 }
