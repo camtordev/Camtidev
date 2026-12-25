@@ -20,6 +20,8 @@ type dumpSystem struct {
 	output string
 	loaded bool
 	ready  bool // the database has tables from the start
+	// session is set when the application created only the table of its sessions.
+	session bool
 }
 
 func (d *dumpSystem) Exec(ctx context.Context, comp string, env map[string]string, cmd ...string) (string, error) {
@@ -28,6 +30,9 @@ func (d *dumpSystem) Exec(ctx context.Context, comp string, env map[string]strin
 	case strings.Contains(joined, "information_schema"):
 		if d.loaded || d.ready {
 			return "users\tid\tint\tNO\tPRI\n", nil
+		}
+		if d.session {
+			return "sessions\tsession_id\tvarchar(128)\tNO\tPRI\n", nil
 		}
 		return "", nil
 	case strings.Contains(joined, "gzip -dc"):
@@ -156,4 +161,17 @@ func TestDAT04_UsersOfTheDataOfTheProject(t *testing.T) {
 	rep, err = seed.New(seed.Deps{}).Prepare(context.Background(), in)
 	require.NoError(t, err)
 	assert.Empty(t, rep.Warnings)
+}
+
+// CA-DAT-01.1: the table that the store of the sessions creates by itself does not mean that the application has its
+// own (wde-online-shop).
+func TestDAT01_1_LoadedBesideTheTableOfTheSessions(t *testing.T) {
+	sys := &dumpSystem{fakeSystem: fakeSystem{framework: "express"}, session: true}
+
+	rep, err := seed.New(seed.Deps{}).Prepare(context.Background(), dumpInput(t, sys))
+
+	require.NoError(t, err)
+	assert.True(t, sys.loaded)
+	require.NotNil(t, rep.Dump)
+	assert.Equal(t, []string{"doc/app.sql"}, rep.Dump.Files)
 }

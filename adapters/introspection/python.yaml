@@ -7,17 +7,18 @@
 #
 # Before it goes "BUNJI_FIELDS " and what each form class of the code asks: its inputs, with the rules that the class
 # and its model declare. "forms" are the classes that a route names in its code. A form that cannot be read is left out;
-# the routes always print.
+# the routes always print. python_checks.py goes between the shared part and each script.
 introspections:
   - frameworks: [django]
     parser: json-routes
+    command_file: python_checks.py
     command:
       - sh
       - -c
       - |
         m=$(find . -maxdepth 3 -name manage.py -not -path '*/.venv/*' | sort | head -n 1)
         cd "$(dirname "${m:-./manage.py}")" && PATH="/app/.venv/bin:$PATH"
-        BUNJI_CODE=$(printf '%s\n' "$1"; cat <<'PY'
+        BUNJI_CODE=$(printf '%s\n' "$1" "$2"; cat <<'PY'
         import re, sys
         from django.urls import get_resolver
         GUARD = re.compile('login|auth|permission|required|staff|superuser|role|passes_test', re.I)
@@ -242,6 +243,7 @@ introspections:
                 name = getattr(cls or view, '__name__', type(view).__name__)
                 asks = shown(view, cls)
                 asks = {'forms': asks} if asks else {}
+                asks['checks'] = each(lambda v: checked(v, cls), [view])
                 for m in methods:
                     out.append(dict(method=m.upper(), uri='/' + uri, name=str(p.name or ''),
                                     action=mod + '.' + name, guards=sorted(set(g)), **asks))
@@ -253,7 +255,6 @@ introspections:
         ) python manage.py shell -c "import os; exec(os.environ['BUNJI_CODE'], {})"
       - sh
       - &shared |
-        # What both scripts start with, as the first argument of the shell
         import dis, importlib, json, sys
 
         def codes(c):
@@ -338,17 +339,19 @@ introspections:
             for r in routes:
                 if 'forms' in r:
                     r['forms'] = [scope(k) for k in r['forms']]
-            listed = [dict(scope=scope(k), kind='form', **f) for k in asked for f in asked[k]]
+            listed = by_hand(routes) + [dict(scope=scope(k), kind='form', **f) for k in asked for f in asked[k]]
             if listed:
                 print('BUNJI_FIELDS ' + json.dumps(listed))
             print('BUNJI_ROUTES ' + json.dumps(routes))
   - frameworks: [flask]
     parser: json-routes
+    command_file: python_checks.py
     command:
       - sh
       - -c
       - |
         PATH="/app/.venv/bin:$PATH" python -c "$1
+        $2
         $(cat <<'PY'
         import os, re, sys
         sys.path.insert(0, os.getcwd())
@@ -483,6 +486,7 @@ introspections:
             uri = re.sub(r'<(?:[^<>:]+:)?([^<>]+)>', r'{\1}', r.rule)
             asks = each(lambda v: shown(v, r.endpoint), [view])
             asks = {'forms': asks} if asks else {}
+            asks['checks'] = each(lambda v: checked(v, cls), [view])
             for m in sorted(r.methods - {'HEAD', 'OPTIONS'}):
                 routes.append(dict(method=m, uri=uri, name=r.endpoint, action=(getattr(cls or view, '__module__', '') or '')
                                    + '.' + getattr(cls or view, '__name__', r.endpoint), guards=sorted(set(guards(view))),

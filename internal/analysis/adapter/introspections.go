@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"io/fs"
 	"path"
+	"slices"
 
 	"go.yaml.in/yaml/v3"
 )
@@ -49,6 +50,14 @@ func Introspections(files fs.FS) ([]Adapter, []LoadError) {
 				continue
 			}
 			spec := e.Introspection
+			if spec.CommandFile != "" {
+				script, err := fs.ReadFile(files, path.Join(introspectionDir, spec.CommandFile))
+				if err != nil {
+					problems = append(problems, LoadError{File: name, Reason: err.Error()})
+					continue
+				}
+				spec.Command = append(slices.Clone(spec.Command), string(script))
+			}
 			out = append(out, Adapter{ID: e.Frameworks[0], Frameworks: e.Frameworks, Introspection: &spec})
 		}
 	}

@@ -7,6 +7,7 @@ import (
 	"encoding/base64"
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/camtordev/bunji/internal/execution/sandbox"
@@ -33,6 +34,14 @@ func createTables(commands []string) bool {
 	return buildsTables.MatchString(strings.Join(commands, "\n"))
 }
 
+// sessionTable matches the table that the store of the sessions of an application creates by itself when it starts.
+var sessionTable = regexp.MustCompile(`(?i)^(express_?|user_?|http_?)?sessions?$`)
+
+// awaitsTables reports whether nobody has created the tables of the application yet.
+func awaitsTables(s Schema) bool {
+	return !slices.ContainsFunc(s.Tables, func(t Table) bool { return !sessionTable.MatchString(t.Name) })
+}
+
 // loadDump loads the SQL files with which the project creates its database, when the sandbox database has no tables:
 // many projects have no migrations and name in their README the file to import (CA-DAT-01.1). Nothing here stops the
 // stage: what fails is a warning, and the rest of the file stays loaded.
@@ -45,7 +54,7 @@ func (p *Preparer) loadDump(ctx context.Context, in Input, rep *Report) {
 	if len(files) == 0 {
 		return
 	}
-	if s, err := introspect(ctx, in.System, *in.Database); err != nil || len(s.Tables) > 0 {
+	if s, err := introspect(ctx, in.System, *in.Database); err != nil || !awaitsTables(s) {
 		return
 	}
 	dump := &DumpReport{}

@@ -26,6 +26,8 @@ type Adapter struct {
 type Introspection struct {
 	// Command runs in the container of the component, such as ["php", "artisan", "route:list", "--json"].
 	Command []string `yaml:"command"`
+	// CommandFile is a script next to the file of the introspection, given to Command as one more argument.
+	CommandFile string `yaml:"command_file"`
 	// Endpoint is an HTTP path that lists the routes; no parser reads one yet.
 	Endpoint string `yaml:"endpoint"`
 	// Parser names the reader of the output, such as laravel-routes.
