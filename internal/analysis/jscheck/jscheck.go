@@ -139,15 +139,28 @@ func (s *space) handlers(e entity, hops int) []entity {
 			out = append(out, s.handlers(entity{e.mod, h}, hops+1)...)
 		}
 	case "call_expression":
-		if given := args(e.node); len(given) == 1 {
-			for _, h := range s.handlers(entity{e.mod, given[0]}, hops+1) {
-				if n := len(params(h.node)); n == 2 || n == 3 {
-					out = append(out, h)
-				}
-			}
-		}
+		return s.called(e, hops)
 	}
 	return out
+}
+
+// called returns the handlers that a call leaves in a route: a chain of rules, the ones of a function that returns
+// them, or the ones given to a function that puts something around them.
+func (s *space) called(e entity, hops int) []entity {
+	if s.validated(e.mod, e.node) {
+		return []entity{e}
+	}
+	if out := s.listed(e.mod, e.node, hops); len(out) > 0 {
+		return out
+	}
+	given := args(e.node)
+	if len(given) != 1 {
+		return nil
+	}
+	return slices.DeleteFunc(s.handlers(entity{e.mod, given[0]}, hops+1), func(h entity) bool {
+		n := len(params(h.node))
+		return isFunction(h.node) && n != 2 && n != 3
+	})
 }
 
 // claims returns the rules of a route and what joins them to its address. The rules that contradict each other are left

@@ -19,6 +19,7 @@ const (
 	field  // one field of the form
 	object // an object written in the code
 	done   // the last parameter of a strategy of passport
+	meta   // the second parameter of a check of express-validator, with the request
 )
 
 // value is what an expression holds; the zero value is unknown.
@@ -106,6 +107,10 @@ func first(list []*ts.Node) *ts.Node {
 // of returns a member of a value.
 func (r *reader) of(v value, name string, hops int) value {
 	switch v.kind {
+	case meta:
+		if name == "req" {
+			return value{kind: request}
+		}
 	case request:
 		if name == "body" {
 			return value{kind: body}

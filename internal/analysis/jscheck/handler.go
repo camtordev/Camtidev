@@ -38,6 +38,10 @@ type reader struct {
 // handler reads one function of a route.
 func (r *reader) handler(fn entity) {
 	if !isFunction(fn.node) {
+		if _, links := fn.mod.chain(fn.node); fn.node.Kind() == "call_expression" {
+			r.chain(&frame{mod: fn.mod}, links)
+			return
+		}
 		r.once(func() { r.strategy(fn) })
 		return
 	}
@@ -217,9 +221,13 @@ func (r *reader) follow(f *frame, n *ts.Node) {
 		r.follow(f, n.ChildByFieldName("right"))
 		return
 	}
-	if n.Kind() != "call_expression" {
-		return
+	if n.Kind() == "call_expression" && !r.started(f, n) {
+		r.run(f, n)
 	}
+}
+
+// run reads the functions that a call runs.
+func (r *reader) run(f *frame, n *ts.Node) {
 	on, name := f.mod.callee(n)
 	if on != nil && on.Kind() == "call_expression" {
 		r.follow(f, on)

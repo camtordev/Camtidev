@@ -108,6 +108,9 @@ func (r *reader) refusal(f *frame, e *ts.Node) refusal {
 			return refused
 		}
 	case "call_expression":
+		if on, name := f.mod.callee(e); name == "reject" && on != nil && f.mod.text(on) == "Promise" {
+			return refused
+		}
 		return r.refusalCall(f, e)
 	}
 	return accepted
