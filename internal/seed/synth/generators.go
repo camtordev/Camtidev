@@ -50,6 +50,9 @@ func kindOf(c Column) (gen string, recognized bool) {
 	if g := momentOf(c); g != "" { // email_verified_at is a moment, not an address
 		return g, true
 	}
+	if g := typedOf(c); g != "" {
+		return g, true
+	}
 	for _, r := range nameRules {
 		if r.re.MatchString(n) && accepts(c, r.gen) {
 			return r.gen, true
@@ -100,7 +103,7 @@ func isUUIDText(c Column) bool {
 func isInt(t string) bool { return strings.Contains(t, "int") || t == "serial" }
 func isFloat(t string) bool {
 	return strings.Contains(t, "decimal") || strings.Contains(t, "numeric") || strings.Contains(t, "float") ||
-		strings.Contains(t, "double") || t == "real"
+		strings.Contains(t, "double") || t == "real" || t == "money"
 }
 
 // epoch is the fixed point dates are drawn around, so the same seed gives the same dates on any day.
@@ -224,6 +227,9 @@ var makers = map[string]valueFunc{
 
 func (g *gen) byName(name string, c Column) any {
 	if mk, ok := makers[name]; ok {
+		return mk(g, c)
+	}
+	if mk, ok := typedMakers[name]; ok {
 		return mk(g, c)
 	}
 	return g.lang.word(g.f)
