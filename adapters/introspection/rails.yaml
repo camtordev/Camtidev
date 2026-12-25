@@ -112,7 +112,7 @@ introspections:
           end
 
           def enums(klass)
-            klass.respond_to?(:defined_enums) ? klass.defined_enums.transform_values(&:keys) : {}
+            klass.respond_to?(:defined_enums) ? klass.defined_enums.map { |name, values| [name, values.keys] } : []
           end
 
           # With a condition on the data, or in a context of its own, a value may be missing
