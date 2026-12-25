@@ -228,14 +228,18 @@ const probeScript = `((fills, submit) => {
 func cdpBackend(id int64) cdp.BackendNodeID { return cdp.BackendNodeID(id) }
 
 // hiddenControlsScript describes the named controls of a visible form that are not rendered. The hidden inputs of the
-// application (type=hidden, such as a token) are not controls of the user.
+// application (type=hidden, such as a token) are not controls of the user, except the one where the editor of Rails
+// (Trix) writes its text.
 const hiddenControlsScript = `(() => {
   const describe = ` + describeScript + `;
   const shown = (n) => n.getClientRects().length > 0;
   return Array.from(document.querySelectorAll('form input, form select, form textarea'))
     .filter((el) => el.name && !el.disabled && !shown(el) && el.form && shown(el.form) &&
       !['hidden', 'submit', 'button', 'reset', 'image'].includes(el.type))
-    .slice(0, 100).map((el) => describe.call(el));
+    .slice(0, 100).map((el) => describe.call(el))
+    .concat(Array.from(document.querySelectorAll('trix-editor[input]')).filter(shown)
+      .map((el) => document.getElementById(el.getAttribute('input'))).filter((el) => el && el.name)
+      .map((el) => Object.assign(describe.call(el), {tag: 'textarea', type: ''})));
 })()`
 
 // isHTMLScript tells a page of the system from the viewer that Chrome puts around JSON or plain text, whose controls

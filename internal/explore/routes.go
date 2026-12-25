@@ -11,6 +11,10 @@ import (
 var idSegment = regexp.MustCompile(`^(\d+|` +
 	`[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[0-9a-fA-F]{24,})$`)
 
+// recordSuffix matches the last segment of a page of Rails that has one record for each user: it writes the key of the
+// record as if it was a format, /healthy_metric.3 (FitPlan).
+var recordSuffix = regexp.MustCompile(`^([a-z]+(?:_[a-z]+)*)\.\d+$`)
+
 // logoutPath matches links that end the session; following them would log the role out. The pages of PHP and the like
 // have an extension: logout.php.
 var logoutPath = regexp.MustCompile(
@@ -39,6 +43,8 @@ func pattern(p string) string {
 	for i, s := range parts {
 		if idSegment.MatchString(s) {
 			parts[i] = paramSegment
+		} else if i == len(parts)-1 {
+			parts[i] = recordSuffix.ReplaceAllString(s, "$1")
 		}
 	}
 	out := strings.Join(parts, "/")

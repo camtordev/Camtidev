@@ -27,6 +27,8 @@ dueño en `bloqueos.md`.
 | ID | Visto en | Qué suponía Bunji | Solución general | Commit | Confirmado |
 | --- | --- | --- | --- | --- | --- |
 | E-26 | `FitPlan` | los programas del proyecto están en el PATH | si no se encuentra, probar con las carpetas de programas del proyecto (`bin`, `node_modules/.bin`, `vendor/bin`) | ver «HU-DAT-02: a seed command may name…» | no |
+| E-44 | `FitPlan`; proyectos Rails con editor de texto (Trix) | un campo de texto es un control de HTML | el campo es la entrada oculta donde escribe el editor | ver «HU-EXP-01, HU-EXP-03: a record written as a format…» | con navegador real |
+| E-43 | `FitPlan` | la clave de un registro es un tramo entero de la dirección | en Rails puede ir como formato (`/healthy_metric.3`): es la misma página | ver «HU-EXP-01, HU-EXP-03: a record written as a format…» | no |
 | E-42 | `cbt-flask` | cada fila puede tener su propio usuario | si la columna es única y admite vacío, las filas que sobran van sin él | ver «HU-EXP-04, HU-DAT-03: a link that deletes in any language…» | no |
 | E-41 | `cbt-flask`; cualquier MySQL con `CHECK (x IN (…))` de textos | MySQL escribe las reglas como PostgreSQL | quitar las comillas escapadas antes de leer los valores; la tabla entera quedaba vacía | ver «HU-EXP-04, HU-DAT-03: a link that deletes in any language…» | no |
 | E-40 | `cbt-flask` (en indonesio): Bunji borró al profesor y al alumno antes de que entraran | los enlaces de borrar se reconocen por palabras en español o inglés | un enlace que pide confirmación es de borrado en cualquier idioma, y palabras de ocho idiomas más | ver «HU-EXP-04, HU-DAT-03: a link that deletes in any language…» | no |

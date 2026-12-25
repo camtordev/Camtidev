@@ -94,3 +94,27 @@ func TestEXP06_1_VueInputsGetAFieldNameAndAStableSelector(t *testing.T) {
 	assert.NotContains(t, byField["e_mail_address"].Selector, "9eb383bc")
 	assert.Equal(t, "#phone", byField["telefono_movil"].Selector, "a hand-written id still is")
 }
+
+// CA-EXP-03.1: the field of the text editor of Rails is the hidden input where it writes (FitPlan); a token is not one.
+func TestEXP03_1_FieldOfTheEditorOfRails(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_, _ = fmt.Fprint(w, `<!doctype html><html lang="en"><body><form method="post" action="/diets">`+
+			`<input type="hidden" name="authenticity_token" value="x"><input name="diet[name]">`+
+			`<input type="hidden" name="diet[description]" id="trix_1"><trix-editor input="trix_1" role="textbox" `+
+			`contenteditable style="display:block">a</trix-editor><button>Save</button></form></body></html>`)
+	}))
+	t.Cleanup(srv.Close)
+	l := launch(t, srv, chrome.Options{})
+
+	p, err := tabOf(t, l).Visit(context.Background(), l.BaseURL()+"/")
+
+	require.NoError(t, err)
+	var fields []string
+	for _, e := range p.Elements {
+		if e.Field != "" {
+			fields = append(fields, e.Tag+" "+e.Field)
+		}
+	}
+	assert.ElementsMatch(t, []string{"input diet[name]", "textarea diet[description]"}, fields)
+}
