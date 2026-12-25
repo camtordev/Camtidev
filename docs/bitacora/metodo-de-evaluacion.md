@@ -42,6 +42,19 @@ calcularon siete señales sin mirar el inventario, estas dos entre ellas. De los
 Límites: «sin camino» y la medida de la guía salen del mismo grafo, así que en parte son lo mismo. Son proyectos ya
 usados para corregir Bunji. Falta comprobarlo a ciegas.
 
+## Supuestos que resultaron falsos
+
+Cada fila sale de un fallo real; lo que se conserva es el principio, que se aplica a proyectos que aún no se han visto.
+
+| Bunji suponía | En realidad | Principio | Medido |
+| --- | --- | --- | --- |
+| Un 502 es «todavía no arrancó» | el gateway también lo da cuando la aplicación corta la conexión | mirar quién contesta, no solo el código | `flasky` termina sin ayuda |
+| Lo que no se ve no tiene camino | un menú cerrado declara qué lo abre y adónde lleva | la página dice cómo se usa aunque su script no cargue | `fredbet`: de 11 a 46 de 57 páginas con camino |
+| Un error en una página la inutiliza | muchas funcionan con un error de script | separar «falla» de «tiene un fallo» (D-22) | `E-Shop-Using-PHP`: de 4 a 16 de 17 |
+| Solo los archivos que crean tablas forman la base | una secuencia numerada también las cambia | respetar el orden que el autor dejó escrito | `wde-online-shop`: el cliente ya no «entra» al panel |
+| Un campo tiene siempre las reglas de su modelo | entrar o recuperar la contraseña no guarda nada | una regla vale para una acción, no para un nombre | `todo-rails-angular`: sin reglas de registro en el login |
+| Quien ve el login es el rol que entra después | todavía es un visitante | el camino es de quien lo recorre | `todo-rails-angular`: 7 de 9 páginas con camino |
+
 ## Pendiente
 
 - Reproducir cada camino en una sesión limpia antes de darlo por bueno (idea de Graph2Env, <https://arxiv.org/abs/2609.33429>).
