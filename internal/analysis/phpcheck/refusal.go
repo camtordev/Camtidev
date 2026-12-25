@@ -101,12 +101,17 @@ func (p *page) onlyAnswers(e *ts.Node) bool {
 }
 
 // withoutDoubt drops from the rules added since the first ones the required fields that the page only asks for when
-// another field is filled in: the old password beside a new one.
+// another field is filled in, the old password beside a new one, or when another one has not been accepted yet.
 func (p *page) withoutDoubt(n *ts.Node, first int) {
-	if len(p.rules) == first || !p.onlyWithAnother(n) {
+	if len(p.rules) == first {
 		return
 	}
-	added := slices.DeleteFunc(slices.Clone(p.rules[first:]), func(r rule) bool { return r.kind == model.RuleRequired })
+	nested, before := p.onlyWithAnother(n), p.acceptedBefore(n)
+	added := slices.DeleteFunc(slices.Clone(p.rules[first:]), func(r rule) bool {
+		return r.kind == model.RuleRequired && (nested || slices.ContainsFunc(before, func(fields []string) bool {
+			return !slices.Contains(fields, r.field)
+		}))
+	})
 	p.rules = append(p.rules[:first], added...)
 }
 

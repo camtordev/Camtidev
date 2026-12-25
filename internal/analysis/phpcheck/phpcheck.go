@@ -66,13 +66,14 @@ type rule struct {
 // page is what one script says about the fields that it gets.
 type page struct {
 	file *codefile.File
-	// vars are the fields that each variable holds; "" for one that holds several.
-	vars  map[string]string
-	rules []rule
+	// vars are the fields that each variable holds, by its scope and its name; "" for one that holds several.
+	vars   map[variable]string
+	scopes []scope
+	rules  []rule
 }
 
 func read(f *codefile.File, root *ts.Node) *page {
-	p := &page{file: f, vars: map[string]string{}}
+	p := &page{file: f, vars: map[variable]string{}, scopes: scopesOf(f, root)}
 	walk(root, func(n *ts.Node) {
 		if n.Kind() == "assignment_expression" {
 			p.assign(n.ChildByFieldName("left"), n.ChildByFieldName("right"))

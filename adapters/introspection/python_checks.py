@@ -16,6 +16,8 @@ BAD = re.compile(r'error|invalid|danger|too|long|short|must|least|most|max|requi
                  r'demasiado|debe', re.I)
 ANSWERS = re.compile(r'flash|print|abort|error|exception|http|warning|url_for|redirect|render|reverse|jsonify|response|'
                      r'gettext|format|_$|^(get|all|str|len|dict)$', re.I)
+# The models where a value that is found is refused for other reasons.
+FORBIDDEN = re.compile(r'\bbans?\b|banned|black_?list|block|den(y|ied)|disposable', re.I)
 OPPOSITE = {'Lt': 'GtE', 'LtE': 'Gt', 'Gt': 'LtE', 'GtE': 'Lt', 'Eq': 'NotEq', 'NotEq': 'Eq'}
 
 class Checks(object):
@@ -62,6 +64,8 @@ class Checks(object):
         for c in ast.walk(n):
             if isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute) and c.func.attr in ('filter_by', 'filter', 'get'):
                 asks = asks or any(getattr(o, 'attr', '') in ('query', 'objects') for o in ast.walk(c.func))
+                if any(FORBIDDEN.search(str(getattr(o, 'attr', getattr(o, 'id', '')))) for o in ast.walk(c.func)):
+                    return None
                 for k in c.keywords:
                     found.append(self.sent(k.value))
         return found[0] if asks and len(found) == 1 else None

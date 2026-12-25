@@ -23,7 +23,7 @@ func (p *page) input(n *ts.Node) string {
 	parts := named(n)
 	switch n.Kind() {
 	case "variable_name":
-		return p.vars[p.text(n)]
+		return p.vars[p.variable(n)]
 	case "subscript_expression":
 		if len(parts) == 2 && slices.Contains(sent, p.text(parts[0])) {
 			return literal(p.text(parts[1]))
@@ -72,7 +72,7 @@ func (p *page) assign(left, right *ts.Node) {
 	if in == "" {
 		return
 	}
-	name := p.text(left)
+	name := p.variable(left)
 	if before, ok := p.vars[name]; ok && before != in {
 		in = ""
 	}
