@@ -16,6 +16,8 @@ const (
 	MailService = "mail"
 	// MailSMTPPort is the SMTP port of the mail catcher.
 	MailSMTPPort = 1025
+	// MailUIPort is the port of its REST API.
+	MailUIPort = 8025
 	// DBService is the name of the database service.
 	DBService = "db"
 )

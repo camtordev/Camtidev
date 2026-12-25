@@ -152,7 +152,7 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 		return err
 	}
 	deps := Deps{Browser: session, Clock: s.opts.Clock, Logger: env.Logger, LLM: s.opts.LLM,
-		Resetter: s.resetter(ctx, sys, rc, env.Logger)}
+		Resetter: s.resetter(ctx, sys, rc, env.Logger), Outbox: outboxOf(sys, rc)}
 	in.AnalysisKey, in.BaseURL, in.Roles, in.Only = env.Workspace.AnalysisKey(), session.BaseURL(), roles, only
 	in.Exclude, in.Limits, in.Granularity = s.opts.Exclude, s.opts.Limits, s.opts.Granularity
 	in.Language, in.ProviderLogin = s.opts.Language, len(target.Hosts) > 0

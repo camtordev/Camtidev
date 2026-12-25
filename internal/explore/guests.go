@@ -75,9 +75,21 @@ func (r *run) visitGuests(ctx context.Context) error {
 }
 
 func (r *run) visitGuest(ctx context.Context, it item) error {
+	tab, err := r.visitorTab(ctx)
+	if err != nil {
+		return err
+	}
+	if _, err := r.visit(ctx, tab, AnonymousRole, it); err != nil {
+		return err
+	}
+	return r.probeForms(ctx)
+}
+
+// visitorTab opens a tab without a session, in the place of the last one of the visitor.
+func (r *run) visitorTab(ctx context.Context) (Tab, error) {
 	tab, err := r.c.deps.Browser.Open(ctx)
 	if err != nil {
-		return fmt.Errorf("%w: open tab: %w", ErrBrowser, err)
+		return nil, fmt.Errorf("%w: open tab: %w", ErrBrowser, err)
 	}
 	if old, ok := r.tabs[AnonymousRole]; ok {
 		if err := old.Close(ctx); err != nil {
@@ -89,10 +101,7 @@ func (r *run) visitGuest(ctx context.Context, it item) error {
 		r.visited[AnonymousRole] = map[string]bool{}
 		r.rec.roles[AnonymousRole] = model.RoleID(AnonymousRole)
 	}
-	if _, err := r.visit(ctx, tab, AnonymousRole, it); err != nil {
-		return err
-	}
-	return r.probeForms(ctx)
+	return tab, nil
 }
 
 // checkGuests opens without a session the pages that some role saw and marks the ones that send the visitor away: they

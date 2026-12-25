@@ -73,6 +73,9 @@ func (r *run) exploreRest(ctx context.Context) error {
 	if err := r.phases(ctx); err != nil {
 		return err
 	}
+	if err := r.followMail(ctx); err != nil {
+		return err
+	}
 	r.useCalls()
 	if err := r.checkGuests(ctx); err != nil {
 		return err

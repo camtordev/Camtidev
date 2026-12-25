@@ -4,6 +4,7 @@ import (
 	"maps"
 	"net/url"
 	"slices"
+	"strings"
 
 	"github.com/camtordev/bunji/internal/model"
 )
@@ -50,6 +51,35 @@ func (r Report) alike(a, b string) bool {
 		shared++
 	}
 	return shared >= sharedRoutes
+}
+
+// deniedArea is how many routes under one first segment must be denied to say that the area is of another role.
+const deniedArea = 3
+
+// Areas returns, sorted, the first segments whose routes were denied to every role that tried them: the system has a
+// role, such as the one of the staff, without a test user in config.yml. When nobody signed in, the login is the
+// reason.
+func (r Report) Areas() []string {
+	if !slices.ContainsFunc(r.Logins, func(l Login) bool { return l.OK && l.Role != AnonymousRole }) {
+		return nil
+	}
+	denied, open := map[string]int{}, map[string]bool{}
+	for _, x := range r.Routes {
+		area, _, _ := strings.Cut(strings.TrimPrefix(x.Route, "/"), "/")
+		switch access := slices.Collect(maps.Values(x.Access)); {
+		case slices.Contains(access, AccessAllowed):
+			open[area] = true
+		case slices.Contains(access, AccessDenied):
+			denied[area]++
+		}
+	}
+	var out []string
+	for _, area := range sortedKeys(denied) {
+		if area != "" && denied[area] >= deniedArea && !open[area] {
+			out = append(out, "/"+area)
+		}
+	}
+	return out
 }
 
 // NoWay returns, sorted, the routes of the published screens that some role opened and that no chain of actions reaches

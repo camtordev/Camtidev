@@ -23,6 +23,10 @@ func doubtsOf(exploreReport string, published model.Model) ([]review.Item, error
 		items = append(items, review.NewItem(review.KindRolesAlike, strings.Join(pair[:], ","),
 			"both saw the same on every route: check that their test users have the role"))
 	}
+	for _, area := range rep.Areas() {
+		items = append(items, review.NewItem(review.KindAreaOfRole, area,
+			"no test user could open it: add a user with its role in config.yml"))
+	}
 	if lost := rep.NoWay(published); len(lost) > 0 {
 		subject := fmt.Sprintf("%d of %d", len(lost), len(published.Screens))
 		items = append(items, review.NewItem(review.KindNoWay, subject,

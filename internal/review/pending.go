@@ -21,6 +21,8 @@ const (
 	// reaches: doubts about the analysis itself.
 	KindRolesAlike = "roles_alike"
 	KindNoWay      = "screens_without_way"
+	// KindAreaOfRole is an area of the system that no test user could open.
+	KindAreaOfRole = "area_without_role"
 )
 
 // Item is one thing the dev should look at before packaging.

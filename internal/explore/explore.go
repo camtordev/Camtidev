@@ -161,6 +161,8 @@ type Deps struct {
 	// Resetter puts the database back to the template data around each destructive action
 	// (HU-EXP-04); nil leaves the destructive actions undone.
 	Resetter Resetter
+	// Outbox reads the mail that the system sends; nil when it has no mail catcher.
+	Outbox Outbox
 	// Pause waits before a page is tried again while a component restarts; nil means a real wait.
 	Pause func(ctx context.Context, d time.Duration) error
 }
@@ -169,6 +171,12 @@ type Deps struct {
 type Resetter interface {
 	// Reset restores the template data.
 	Reset(ctx context.Context) error
+}
+
+// Outbox is the mail that the system sent, which the sandbox caught (HU-SIM-03).
+type Outbox interface {
+	// Links returns the addresses in the messages, the newest message first.
+	Links(ctx context.Context) ([]string, error)
 }
 
 // New returns the Explorer.

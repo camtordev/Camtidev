@@ -62,3 +62,20 @@ func TestREV03_1_PagesWithoutAWay(t *testing.T) {
 
 	assert.Equal(t, []string{"/lost", "/lost/{id}"}, rep.NoWay(m))
 }
+
+// CA-REV-03.1: an area whose routes are denied to every role needs a test user of another role.
+func TestREV03_1_AreaOfAnotherRole(t *testing.T) {
+	rep := explore.Report{Logins: signedIn("user")}
+	add := func(access explore.Access, routes ...string) {
+		for _, route := range routes {
+			rep.Routes = append(rep.Routes, explore.RouteReport{Route: route,
+				Access: map[string]explore.Access{"user": access}})
+		}
+	}
+	add(explore.AccessDenied, "/staff/home", "/staff/leave", "/staff/{id}", "/shop/a", "/shop/b", "/shop/c", "/one/x")
+	add(explore.AccessAllowed, "/shop", "/")
+
+	assert.Equal(t, []string{"/staff"}, rep.Areas())
+	rep.Logins = signedIn("failed")
+	assert.Empty(t, rep.Areas(), "nobody signed in")
+}

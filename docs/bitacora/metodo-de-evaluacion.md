@@ -34,6 +34,7 @@ Se avisan en el log y en los pendientes de revisión; nunca cambian el modelo.
 | --- | --- | --- |
 | `roles_alike`: dos roles vieron lo mismo en todas las rutas (5 o más) | los roles existen para hacer cosas distintas | en `wde-online-shop` el usuario «admin» no lo era |
 | `screens_without_way`: páginas que un rol abrió y a las que no lleva ningún camino | alguien llega a ellas de alguna forma | menús cerrados y portadas ocultas |
+| `area_without_role`: 3 o más rutas bajo un mismo inicio negadas a todos los usuarios | si la zona existe, alguien puede entrar | `/admin` de `albumy`, `/staff` y `/student` de `student-management` |
 
 **Prueba de la idea (2026-12-25)**, con un guion y 37 proyectos ya analizados, la mayoría con versiones anteriores de Bunji. Se
 calcularon siete señales sin mirar el inventario, estas dos entre ellas. De los 12 proyectos sin ninguna, 10 estaban bien; de los
@@ -41,6 +42,21 @@ calcularon siete señales sin mirar el inventario, estas dos entre ellas. De los
 
 Límites: «sin camino» y la medida de la guía salen del mismo grafo, así que en parte son lo mismo. Son proyectos ya
 usados para corregir Bunji. Falta comprobarlo a ciegas.
+
+## De qué está hecho lo que falta
+
+Medido el 2026-12-25 sobre 667 páginas de los proyectos con interfaz (553 visitadas, 82 %). Las 114 que faltan tienen pocas causas:
+
+| Causa | Páginas | Solución general |
+| --- | --- | --- |
+| Zona de un rol sin usuario de prueba | unas 28 | avisar de la zona (`area_without_role`) |
+| Rutas con identificador sin un ejemplo válido | unas 25 | datos que las llenen, o más tiempo de exploración |
+| Enlaces de un solo uso (restablecer, confirmar) | unas 15 | pedir el correo y seguir su enlace (`followMail`) |
+| Detrás de un captcha | 13 | ninguna: se avisa |
+| Resto: salidas, páginas de error y casos sueltos | unas 33 | se revisan una a una |
+
+La idea de los enlaces es la de RESTler (<https://www.microsoft.com/en-us/research/publication/restler-stateful-rest-api-fuzzing>): una
+petición *consume* un valor que otra *produce*, así que primero se ejecuta la que lo produce.
 
 ## Supuestos que resultaron falsos
 
