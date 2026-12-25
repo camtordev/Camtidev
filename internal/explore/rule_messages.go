@@ -44,7 +44,7 @@ func attributeRules(e Element) []ruleProbe {
 			out = append(out, ruleProbe{kind: kind, param: v})
 		}
 	}
-	if closedSet(e.Values) {
+	if closedSet(e.Values) && !listsRecords(e) {
 		out = append(out, ruleProbe{kind: model.RuleEnum, param: strings.Join(e.Values, ",")})
 	}
 	if e.Accept != "" && !slices.Contains([]string{"*", "*/*"}, e.Accept) {
@@ -63,6 +63,30 @@ var optionCode = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9]*(?:[._-][A-Za-z0-9]+)*
 func closedSet(values []string) bool {
 	return len(values) > 1 && len(slices.Compact(slices.Sorted(slices.Values(values)))) == len(values) &&
 		!slices.ContainsFunc(values, func(v string) bool { return !optionCode.MatchString(v) || recordKeyValue(v) })
+}
+
+var (
+	// languageCode matches the code of a country, a language or a currency.
+	languageCode = regexp.MustCompile(`^(?:[A-Z]{2,3}|[a-z]{2,3})(?:[-_][A-Za-z]{2})?$`)
+	// properWord matches a word that may be the name of a person, a city or a category.
+	properWord = regexp.MustCompile(`^[A-Z][a-z]+$`)
+	// property matches the fields that choose a quality of the record, whose values the code knows.
+	property = regexp.MustCompile(`(?i)status|state|estado|gender|sex|g[eé]nero|type|tipo|role?$|level|nivel|priorit|` +
+		`prioridad|severity|size|payment|pago|shift|turno|condition|visib|unit|unidad`)
+)
+
+// manyCodes is from how many codes on a list is one of the countries or languages, which are data.
+const manyCodes = 8
+
+// listsRecords reports whether the options of a control are likely what the system keeps, and not what its code
+// accepts: a filter only chooses what to see, and a list of plain names may be one of people. Nobody writes one radio
+// button for each record.
+func listsRecords(e Element) bool {
+	all := func(re *regexp.Regexp) bool {
+		return !slices.ContainsFunc(e.Values, func(v string) bool { return !re.MatchString(v) })
+	}
+	return strings.HasPrefix(e.Sends, "GET ") || len(e.Values) >= manyCodes && all(languageCode) ||
+		e.Tag == "select" && slices.Equal(e.Values, e.Options) && all(properWord) && !property.MatchString(e.Field)
 }
 
 // recordCode matches the keys that a database makes: long hexadecimal ones, and the codes with a number of three digits
