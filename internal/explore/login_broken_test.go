@@ -22,3 +22,18 @@ func TestEXP01_1_LoginSucceedsWhenTheLandingPageFails(t *testing.T) {
 	assert.True(t, res.Report.Logins[0].OK, res.Report.Logins[0].Error)
 	assert.NotZero(t, site.Visits("/clientes"), "the rest of the system is explored")
 }
+
+// CA-EXP-04.1: the login after a reset is judged as the first one, so a page after it that fails does not leave the
+// destructive actions of the role undone (hotel-django).
+func TestEXP04_1_DeletesWhenTheLandingPageFails(t *testing.T) {
+	site := deleteSite()
+	panel := site.Pages["/panel"]
+	panel.Page.Status = 500
+	site.Pages["/panel"] = panel
+
+	res, _ := exploredReset(t, site)
+
+	d, ok := destructiveOf(res.Report, "Eliminar")
+	require.True(t, ok)
+	assert.True(t, d.Executed, d.Reason)
+}

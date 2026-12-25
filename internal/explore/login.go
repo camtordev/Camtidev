@@ -163,13 +163,7 @@ func (r *run) submitLogin(ctx context.Context, tab Tab, role Role, form loginFor
 	loginState := r.rec.firstState[[2]string{role.Name, loginRoute}]
 	submit := submitAction(loginState, form)
 	rec.Page, rec.URL = loginRoute, r.rec.relative(landing.URL)
-	// A login succeeds when the landing page answers and asks for no password. Its failed requests are not a
-	// rejected login: a sandbox without Internet makes every CDN asset fail, and those failures mark the screen
-	// "with errors" (CA-EXP-05.1), not the session.
-	// A page of the system that fails (HTTP 5xx) after the login is a defect of that page, recorded as such: the
-	// session is open and the rest is explored.
-	broken := landing.Status >= 500 && r.data.pattern(pathOf(landing.URL)) != loginRoute
-	rec.OK = (landing.Status < 400 || broken) && !landing.hasPassword()
+	rec.OK = r.entered(landing, loginRoute)
 	if !rec.OK && !rec.SignedUp && captcha(page, form) == "" {
 		again, err := r.signUpRole(ctx, tab, role, page)
 		if err != nil {
@@ -195,6 +189,15 @@ func (r *run) submitLogin(ctx context.Context, tab Tab, role Role, form loginFor
 	route := r.data.pattern(pathOf(landing.URL))
 	r.rec.edges = append(r.rec.edges, edge{role: role.Name, from: loginState, action: submit, route: route})
 	return &item{path: pathOf(landing.URL), route: route, via: submit, page: &landing}, nil
+}
+
+// entered reports whether a login opened the session: the landing page answers and asks for no password. Its failed
+// requests are not a rejected login: a sandbox without Internet makes every CDN asset fail, and those failures mark the
+// screen "with errors" (CA-EXP-05.1), not the session. A page of the system that fails (HTTP 5xx) after the login is a
+// defect of that page, recorded as such: the session is open and the rest is explored.
+func (r *run) entered(landing Page, loginRoute string) bool {
+	broken := landing.Status >= 500 && r.data.pattern(pathOf(landing.URL)) != loginRoute
+	return (landing.Status < 400 || broken) && !landing.hasPassword()
 }
 
 // submitAction returns the ID of the submit action of the login state.
