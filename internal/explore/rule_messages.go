@@ -158,6 +158,11 @@ func rulesIn(text string) []ruleProbe {
 	return nil
 }
 
+// tokenMessage is about the link or the code that opened a form, not about what was written in it: "This password reset
+// token is invalid" (super-blog).
+var tokenMessage = regexp.MustCompile(`(?i)\b(?:token|link|code|enlace|c[oó]digo)\b.*\b(?:invalid|expired|` +
+	`inv[aá]lid[oa]|no v[aá]lido|caducad[oa]|expirad[oa])\b`)
+
 // provenRules are the rules that a message proves: the ones it names and the one the probe put to the test. A
 // message that names a rule is about that one: "Invalid URL." after an overlong value is no length limit.
 func provenRules(text string, tested ruleProbe, wasTested bool) []ruleProbe {
@@ -177,6 +182,10 @@ func provenRules(text string, tested ruleProbe, wasTested bool) []ruleProbe {
 			return nil
 		}
 		return []ruleProbe{{kind: model.RuleMaxLength, param: limit}}
+	}
+	if tested.kind == model.RuleUnique && (tokenMessage.MatchString(text) || len(named) > 0 &&
+		!slices.ContainsFunc(named, func(n ruleProbe) bool { return n.kind == model.RuleUnique })) {
+		return named // the address that another user has was refused for something else
 	}
 	out := []ruleProbe{tested}
 	for _, n := range named {
