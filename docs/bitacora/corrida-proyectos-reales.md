@@ -482,3 +482,26 @@ congelado en `9dfc6a1`, sin ninguna respuesta a las reparaciones. El LLM es simu
 - Se leen las comprobaciones escritas a mano en PHP sin framework (`analysis/phpcheck`) y en las vistas de Flask y Django
   (`adapters/introspection/python_checks.py`).
 - Un formulario que envía a `/chats` recibe las reglas del modelo `Chat`. Las constantes de Java se sustituyen por su valor.
+
+# Duodécima corrida: repetición de los conocidos (2026-12-25)
+
+44 proyectos sin ayuda, para saber si algo empeoró. Se hizo en dos partes porque la primera se detuvo por un error del guion, y
+las versiones de Bunji cambiaron entre ellas. No es una medición a ciegas: son proyectos ya usados para corregir.
+
+- **Los 10 de la cuarta medición terminan sin ayuda.** `crud_application` llega al 100 % de páginas y campos desde que se siguen los
+  enlaces del correo; `SafeZone`, al 100 % de páginas y campos y 90 % de reglas.
+- **De los 37 de la segunda parte, 32 sin bajadas** y 6 con alguna subida: `OnlineShop` 71 → 93 % de reglas, `bestbags` 75 → 100 %,
+  `inventory-management-system` 44 → 55 %, `hackathon-starter` 67 → 73 %, `simple-node-blog` 0 → 33 % y `super-blog` 31 → 94 % de páginas.
+- **Los otros cinco:**
+
+| Proyecto | Qué pasó | Causa | Ahora |
+| --- | --- | --- | --- |
+| pingcrm | no arrancó | su `Procfile` usa un servidor que solo pone Heroku; antes se le daba la respuesta a mano | termina, 100 % de páginas |
+| placement-cell | se detuvo | la restauración de MongoDB falló una vez | termina, 100 % de páginas y campos |
+| urlhub | se detuvo | el navegador murió; además, cada dato de la raíz era una pantalla | repitiéndose |
+| hotel-django | 97 → 78 % de páginas | un formulario por fila agotó el tiempo | repitiéndose |
+| super-blog | 86 → 59 % de reglas | no es una bajada: ahora se ven campos que antes no contaban | — |
+
+**De qué está hecho lo que falta para guiar.** De 641 páginas de los 35 proyectos con interfaz y corrida completa, 456 (71 %) tienen un camino publicado.
+De las 185 restantes, 96 no se visitaron, 54 se abrieron sin que ningún enlace llevara a ellas (muchas son el final de un trámite, como
+«contraseña cambiada»), 27 están ocultas por un error y 8 dependen de otra sin camino.

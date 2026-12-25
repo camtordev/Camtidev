@@ -70,6 +70,11 @@ Cada fila sale de un fallo real; lo que se conserva es el principio, que se apli
 | Solo los archivos que crean tablas forman la base | una secuencia numerada también las cambia | respetar el orden que el autor dejó escrito | `wde-online-shop`: el cliente ya no «entra» al panel |
 | Un campo tiene siempre las reglas de su modelo | entrar o recuperar la contraseña no guarda nada | una regla vale para una acción, no para un nombre | `todo-rails-angular`: sin reglas de registro en el login |
 | Quien ve el login es el rol que entra después | todavía es un visitante | el camino es de quien lo recorre | `todo-rails-angular`: 7 de 9 páginas con camino |
+| Abrir una dirección a secas equivale a usarla | una búsqueda falla sin su término y funciona desde su formulario | juzgar una ruta por cómo la usa el sistema | siete páginas de tres proyectos ocultas por eso |
+| Cada formulario enseña algo nuevo | una lista repite el mismo en cada fila | una fila representa a todas | `hotel-django`: 275 de sus 383 envíos eran de dos listas |
+| El primer tramo de una dirección es siempre una pantalla | `/{url}` es un dato, si el framework da su lista de rutas completa | creer al framework antes que a una suposición | `urlhub`: cada enlace contaba como una pantalla |
+| Un programa sin idioma configurado usa UTF-8 | el cliente de MySQL usa Latin-1 | declarar siempre la codificación | «montaña» se guardaba como «montaÃ±a» en MySQL |
+| Un fallo de la infraestructura es un resultado | un navegador o una restauración pueden fallar una vez | reintentar antes de perder el trabajo | `urlhub` y `placement-cell` perdieron la corrida entera |
 
 ## Pendiente
 
