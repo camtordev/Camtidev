@@ -436,3 +436,49 @@ le dio una respuesta útil. **Terminó 1 de 10, y casi vacío.**
 
 Fallo del arnés: mi script respondía a una petición vieja, y los nueve acabaron por tiempo agotado del LLM. Los nueve habían fallado ya en su primer
 intento, así que el veredicto no cambia. También estaba mal el comando de datos que el arnés daba a hotel-django.
+
+# Undécima corrida: cuarta medición a ciegas (2026-12-25)
+
+Diez proyectos que Bunji nunca había visto, elegidos al azar por un agente, que escribió aparte el inventario de cada uno. Bunji quedó
+congelado en `9dfc6a1`, sin ninguna respuesta a las reparaciones. El LLM es simulado: esto mide a Bunji, no a un modelo real.
+
+**A ciegas terminan 5 de 10** (en la tercera medición, 1 de 10).
+
+| Proyecto | Tecnología | Resultado | Páginas halladas / visitadas | Nombres de campos | Reglas | Permisos |
+| --- | --- | --- | --- | --- | --- | --- |
+| SafeZone | Laravel 12 | termina | 100 / 92 % | 100 % | 56 % | 100 % |
+| crud_application | Laravel 5.3 (2017) | no se construye | — | — | — | — |
+| E-Shop-Using-PHP | PHP sin framework | termina, sin login | 82 / 82 % | 63 % | 30 % | — |
+| RecipeGeneratorWeb | Django | termina | 100 / 93 % | 100 % | 89 % | 100 % |
+| tech-blog | Django, PostgreSQL | no se construye | — | — | — | — |
+| flask-blog | Flask | no arranca | — | — | — | — |
+| MongoDB-Chat-App | Express, MongoDB | termina | 100 / 50 % | 100 % | 0 % | — |
+| wde-online-shop | Express, MySQL | no arranca | — | — | — | — |
+| fredbet | Spring Boot | termina | 98 / 88 % | 82 % | 52 % | 100 % |
+| todo-rails-angular | Rails 4.1 (2014) | no se construye | — | — | — | — |
+
+## Causas y arreglos generales
+
+**Construir y arrancar (HU-EJE-02, HU-EJE-06)**
+- Un `requirements.txt` en UTF-16, el que escribe PowerShell, se lee como los demás (`analysis.DecodeText`).
+- Paquetes de Python fijados a una versión sin archivos compilados para 3.9: se usa la primera que los tiene. La tabla sale de PyPI.
+- Un paquete que falta se elige junto con los demás; solo, cambiaba la versión de Django.
+- Los módulos nativos de los estilos de un proyecto PHP o Ruby que ningún Node compila no detienen la construcción.
+- MySQL 5.7 para las aplicaciones que piden un modo que MySQL 8 quitó, y clientes antiguos de MySQL que trae otro paquete.
+- Bundler para un Ruby que no lo trae, y la imagen oficial de Ruby 2.3 para Rails anterior a Ruby 2.4.
+- El secreto de las sesiones de Node se genera aunque ningún ejemplo lo nombre.
+
+**Datos (HU-DAT-01, HU-DAT-03, HU-DAT-04)**
+- La tabla que crea el almacén de sesiones no impide cargar los `.sql` del proyecto.
+- Los datos generados no ocultan el sistema: nada queda en mantenimiento, bloqueado ni borrado, y casi todo queda publicado.
+- Una aplicación sin mecanismo para crear usuarios recibe los de prueba en filas generadas, con la contraseña cifrada por su propia librería.
+
+**Exploración (HU-EXP-01, HU-EXP-03)**
+- Una página de registro no se toma por el login, aunque se llame «Sign in». La entrada de un panel se prueba como login.
+- Un botón que solo abre otra página se sigue como un enlace.
+- Las opciones cerradas de una lista y los tipos de archivo admitidos son reglas.
+
+**Reglas del código (HU-ANA-03)**
+- Se leen las comprobaciones escritas a mano en PHP sin framework (`analysis/phpcheck`) y en las vistas de Flask y Django
+  (`adapters/introspection/python_checks.py`).
+- Un formulario que envía a `/chats` recibe las reglas del modelo `Chat`. Las constantes de Java se sustituyen por su valor.
