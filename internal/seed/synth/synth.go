@@ -33,6 +33,9 @@ type Config struct {
 	Mapping map[string]string
 	// Mapper is asked once for the columns that no rule recognizes and that Mapping does not cover; may be nil.
 	Mapper Mapper
+	// Roles are the names of the roles of config.yml, and RoleWords the ones that the code of the application uses, for
+	// the table with the roles of the users.
+	Roles, RoleWords []string
 }
 
 // TableReport is what was generated for a table.
@@ -121,6 +124,8 @@ type run struct {
 	rep      *Report
 	rows     map[string][]map[string]any // generated or loaded rows by table, for the foreign keys
 	deferred []Deferred
+	// titles are the names of the first rows of the table that is being filled, when it is the one of the roles.
+	titles []string
 	// deferredRows are the rows whose deferred foreign key is completed at the end.
 	deferredRows []deferredRow
 }
@@ -149,7 +154,12 @@ func (r *run) table(ctx context.Context, name string) error {
 		r.rep.Tables = append(r.rep.Tables, TableReport{Name: name, Skipped: true, Reason: ReasonHasRows})
 		return r.loadKeys(ctx, t)
 	}
-	gen, err := r.generate(t, r.rowsFor(name))
+	names, n := r.roleNames(t), r.rowsFor(name)
+	if _, fixed := r.cfg.RowsByTable[name]; len(names) > 0 && !fixed {
+		n = len(names) // a role that nobody named is one more thing to explain
+	}
+	r.titles = names
+	gen, err := r.generate(t, n)
 	if err != nil {
 		return err
 	}

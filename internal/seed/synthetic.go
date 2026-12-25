@@ -87,6 +87,14 @@ func (p *Preparer) fill(ctx context.Context, in Input, rep *Report, engine strin
 	cfg := synth.Config{Engine: engine, Database: sandbox.DBName, Runner: runner, Seed: in.Synthetic.Seed,
 		Lang: in.Synthetic.Lang, Rows: in.Synthetic.Rows, RowsByTable: in.Synthetic.RowsByTable,
 		Mapping: in.Synthetic.Mapping, Mapper: in.Synthetic.Mapper}
+	for _, role := range in.Roles {
+		if len(role.Users) > 0 {
+			cfg.Roles = append(cfg.Roles, role.Name)
+		}
+	}
+	if len(cfg.Roles) > 0 {
+		cfg.RoleWords = roleNames(in.SrcDir)
+	}
 	out, err := synth.Run(ctx, cfg)
 	rep.Synthetic = out
 	if err != nil {

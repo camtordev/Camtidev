@@ -122,6 +122,9 @@ func (r *run) plain(t *Table, c Column, i, attempt int) any {
 	if c.Auto || (len(t.PK) == 1 && t.PK[0] == c.Name && isInt(c.Type)) {
 		return i + 1
 	}
+	if v := r.ofRoles(c, i); v != "" {
+		return v
+	}
 	name, _ := kindOf(c)
 	if m, ok := r.rep.Mapping[t.Name+"."+c.Name]; ok {
 		name = m

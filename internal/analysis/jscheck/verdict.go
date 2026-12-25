@@ -72,6 +72,9 @@ func (r *reader) judged(f *frame, n *ts.Node, good bool, level refusal) bool {
 	if in == nil {
 		return false
 	}
+	if level == answered && !e.inside && !failureName.MatchString(f.mod.text(n)) {
+		return false // const next = nextStep(req.body); if (next) return res.redirect(next)
+	}
 	some := good == e.positive
 	if r.noted(in, part, e.inside, some) {
 		return true

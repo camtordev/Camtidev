@@ -110,7 +110,7 @@ func (r *reader) strategy(at entity) {
 }
 
 // stores matches the calls that keep a form: an authentication after them does not check it, only starts the session.
-var stores = regexp.MustCompile(`(?i)(create|save|insert|register|signup|add)\w*\(`)
+var stores = regexp.MustCompile(`(?i)(create|save|insert|register|signup|add)\w*\(|insert\s+into`)
 
 // session reads passport.authenticate('local', callback)(req, res, next) inside a handler.
 func (r *reader) session(f *frame, call *ts.Node) {
