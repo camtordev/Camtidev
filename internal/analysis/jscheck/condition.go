@@ -196,7 +196,7 @@ func (r *reader) bound(f *frame, name, op string, limit int, at *ts.Node, level 
 	} else if lowest > 1 {
 		r.add(f, name, model.RuleMinLength, digits(lowest), at)
 	}
-	if highest > 0 {
+	if highest > 0 && level > answered { // answering at once a long text may be the way that goes on
 		r.add(f, name, model.RuleMaxLength, digits(highest), at)
 	}
 }

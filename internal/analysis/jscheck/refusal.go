@@ -23,9 +23,12 @@ const (
 )
 
 var (
-	failureName = regexp.MustCompile(`(?i)err|invalid|warn|fail|danger`)
+	// failureName matches errors, name_err and emailErr, but not referrer or override.
+	failureName = regexp.MustCompile(`(?i:error|invalid|warn|fail|danger|err(?:s|msg|_|\d|\W|$))|` +
+		`(?:^|[^A-Za-z])err|Err`)
 	successName = regexp.MustCompile(`(?i)success|\bok\b`)
-	validName   = regexp.MustCompile(`(?i)valid|success|ok$`)
+	validName   = regexp.MustCompile(`(?i:valid|success)|(?:^|[^A-Za-z])(?i:ok)$|[a-z]O[kK]$`)
+	invalidName = regexp.MustCompile(`(?i)invalid|unsuccess`)
 	messageName = regexp.MustCompile(`(?i)^(m(e)?ss?a?ge?|info|alert|notice|text|title|detail|reason|flash)s?$`)
 	failureText = regexp.MustCompile(`(?i)\b(errors?|invalid|required|must|already|exists?|taken|in use|incorrect|` +
 		`wrong|missing|fail(ed|ure)?|not (match|valid|allowed|be)|n['’]?t match|at least|too (short|long)|empty|` +
@@ -101,13 +104,18 @@ func (r *reader) refusal(f *frame, e *ts.Node) refusal {
 			return accepted
 		}
 		if f.keepsErrors(left) && !f.mod.nothing(right) && bare(right).Kind() != "object" ||
-			validName.MatchString(left) && bare(right).Kind() == "false" {
+			saysValid(left) && bare(right).Kind() == "false" {
 			return refused
 		}
 	case "call_expression":
 		return r.refusalCall(f, e)
 	}
 	return accepted
+}
+
+// saysValid reports whether a name says that the form is right, so that it refuses it when it is false.
+func saysValid(name string) bool {
+	return validName.MatchString(name) && !invalidName.MatchString(name)
 }
 
 // keepsErrors reports whether a variable, or a member of it, is where a function keeps the errors.
@@ -250,7 +258,7 @@ func (m *module) failure(p member) bool {
 	said, _ := m.literal(v)
 	switch {
 	case m.nothing(v):
-		return validName.MatchString(p.name) && v.Kind() == "false"
+		return saysValid(p.name) && v.Kind() == "false"
 	case failureName.MatchString(p.name):
 		return true
 	case p.name == "status" || p.name == "result" || p.name == "type":
