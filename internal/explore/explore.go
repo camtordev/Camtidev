@@ -126,6 +126,8 @@ type Input struct {
 	// Exclude are the routes of exclude_paths: exact paths, path.Match patterns or a prefix ending
 	// in "*". They are never visited (CA-EXP-01.4).
 	Exclude []string
+	// AllRoutes says that Routes and Patterns come from the framework itself, so no route is missing.
+	AllRoutes bool
 	// Later are the prefixes of the routes to visit once the rest of the system was explored, such as the
 	// administration panel that Django adds: its many pages took the limit of states and left others unseen.
 	Later []string

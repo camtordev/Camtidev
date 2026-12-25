@@ -147,19 +147,18 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	if err := s.simulatedProviders(env, sys, rc, &target); err != nil {
 		return err
 	}
-	session, err := s.opts.Launcher.Launch(ctx, target)
-	if err != nil {
-		return err
-	}
-	deps := Deps{Browser: session, Clock: s.opts.Clock, Logger: env.Logger, LLM: s.opts.LLM,
+	deps := Deps{Clock: s.opts.Clock, Logger: env.Logger, LLM: s.opts.LLM,
 		Resetter: s.resetter(ctx, sys, rc, env.Logger), Outbox: outboxOf(sys, rc)}
-	in.AnalysisKey, in.BaseURL, in.Roles, in.Only = env.Workspace.AnalysisKey(), session.BaseURL(), roles, only
+	in.AnalysisKey, in.Roles, in.Only = env.Workspace.AnalysisKey(), roles, only
 	in.Exclude, in.Limits, in.Granularity = s.opts.Exclude, s.opts.Limits, s.opts.Granularity
 	in.Language, in.ProviderLogin = s.opts.Language, len(target.Hosts) > 0
-	res, runErr := exploreAndRestore(ctx, deps, in)
-	closeErr := session.Close(ctx)
-	if runErr != nil {
-		return errors.Join(runErr, closeErr)
+	res, closeErr, err := s.browse(ctx, target, deps, in)
+	if errors.Is(err, ErrBrowser) && ctx.Err() == nil {
+		env.Logger.WarnContext(ctx, "the browser failed, exploring again with another one", "error", err)
+		res, closeErr, err = s.browse(ctx, target, deps, in)
+	}
+	if err != nil {
+		return errors.Join(err, closeErr)
 	}
 	for _, l := range res.Report.Logins {
 		if !l.OK {
@@ -176,6 +175,17 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 			llm.ErrBudgetExceeded)
 	}
 	return nil
+}
+
+// browse explores with a browser of its own, and closes it. closeErr is only of the end of the browser.
+func (s *Stage) browse(ctx context.Context, target Target, deps Deps, in Input) (res *Result, closeErr, err error) {
+	session, err := s.opts.Launcher.Launch(ctx, target)
+	if err != nil {
+		return nil, nil, err
+	}
+	deps.Browser, in.BaseURL = session, session.BaseURL()
+	res, err = exploreAndRestore(ctx, deps, in)
+	return res, session.Close(ctx), err
 }
 
 // only returns the routes of a partial regeneration: nil explores everything, an empty list only logs in.

@@ -25,7 +25,7 @@ func (r dbRunner) Query(ctx context.Context, sql string) (string, error) {
 		cmd = []string{"psql", "-U", sandbox.DBUser, "-d", sandbox.DBName, "-At", "-F", "\t", "-c", sql}
 		env = map[string]string{"PGPASSWORD": sandbox.DBPassword}
 	} else {
-		cmd = []string{"mysql", "-N", "-B", "-u" + sandbox.DBUser, sandbox.DBName, "-e", sql}
+		cmd = []string{"mysql", sandbox.MySQLCharset, "-N", "-B", "-u" + sandbox.DBUser, sandbox.DBName, "-e", sql}
 		env = mysqlPassword()
 	}
 	out, err := r.sys.Exec(ctx, r.db.Service, env, cmd...)

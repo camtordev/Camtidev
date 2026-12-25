@@ -1,7 +1,11 @@
 package explore
 
 import (
+	"slices"
+	"strings"
+
 	"github.com/camtordev/bunji/internal/analysis"
+	"github.com/camtordev/bunji/internal/model"
 	"github.com/camtordev/bunji/internal/pipeline"
 )
 
@@ -16,6 +20,9 @@ func (s *Stage) declared(env pipeline.StageEnv) (Input, error) {
 		}
 		facts = append(facts, got...)
 	}
-	return Input{Routes: analysis.DeclaredPaths(facts), Patterns: analysis.DeclaredPatterns(facts),
+	listed := slices.ContainsFunc(facts, func(f analysis.Fact) bool {
+		return f.Origin == model.OriginIntrospection && strings.HasPrefix(f.Subject, analysis.RoutePrefix)
+	})
+	return Input{Routes: analysis.DeclaredPaths(facts), Patterns: analysis.DeclaredPatterns(facts), AllRoutes: listed,
 		Later: analysis.AdminPaths(facts), CheckGuests: true, SignUp: true}, nil
 }

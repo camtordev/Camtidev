@@ -13,13 +13,18 @@ import (
 //
 // Two things prove it, never a guess: the segment is the login of a test user, or its part before "@"; or the code
 // declares a route with a parameter in its place and none with the segment itself. The first segment is never data
-// (/admin/usuarios stays, even with a user called admin), nor any segment that a declared route has as a literal.
+// (/admin/usuarios stays, even with a user called admin) unless the framework itself listed a route such as /{url}, nor
+// is any segment that a declared route has as a literal. urlhub has one page for each of its links at the root, and
+// each one was taken for another screen.
 type dataValues struct {
 	// logins are the names of the test users.
 	logins map[string]bool
 	// literal are the declared routes without parameters, and patterns the segments of the ones with them.
 	literal  map[string]bool
 	patterns [][]string
+	// complete says that the framework itself gave its routes, so none is missing: only then can the first segment of
+	// an address be data.
+	complete bool
 }
 
 // screenWords are last segments that name a screen of their own in every framework. If the analysis missed the route
@@ -75,7 +80,7 @@ func (v dataValues) pattern(p string) string {
 		return out
 	}
 	for _, d := range v.patterns {
-		if matchesPattern(d, parts) {
+		if (len(d) > 2 && d[1] != paramSegment || v.complete) && matchesPattern(d, parts) {
 			return strings.Join(d, "/")
 		}
 	}
@@ -96,7 +101,7 @@ func params(d []string) int {
 // matchesPattern reports whether the declared pattern d serves the path of parts, with a word of data in every
 // parameter.
 func matchesPattern(d, parts []string) bool {
-	if len(d) != len(parts) || len(d) < 3 || d[1] == paramSegment {
+	if len(d) != len(parts) || parts[1] == "" {
 		return false
 	}
 	for i := range d {

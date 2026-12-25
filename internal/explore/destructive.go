@@ -6,6 +6,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/camtordev/bunji/internal/model"
 )
@@ -209,11 +210,26 @@ func (r *run) destroy(ctx context.Context, d destructive) (DestructiveRecord, er
 	return rec, r.reset(ctx, d, ResetAfter)
 }
 
+// A reset runs commands in the container of the database while the application goes on using it, so one may fail and
+// the next one work.
+const (
+	resetTries = 3
+	resetPause = 500 * time.Millisecond
+)
+
 // reset restores the template data, logs it and logs the role in again.
 func (r *run) reset(ctx context.Context, d destructive, when string) error {
 	seq := len(r.report.Resets) + 1
 	r.c.deps.Logger.InfoContext(ctx, "database reset", "seq", seq, "when", when, "role", d.role, "action", d.action)
-	if err := r.c.deps.Resetter.Reset(ctx); err != nil {
+	err := r.c.deps.Resetter.Reset(ctx)
+	for try := 1; err != nil && try < resetTries && ctx.Err() == nil; try++ {
+		r.c.deps.Logger.WarnContext(ctx, "database reset failed, trying again", "error", err)
+		if perr := r.c.deps.Pause(ctx, resetPause); perr != nil {
+			break
+		}
+		err = r.c.deps.Resetter.Reset(ctx)
+	}
+	if err != nil {
 		return fmt.Errorf("explore: reset the database %s %s: %w", when, d.action, err)
 	}
 	r.report.Resets = append(r.report.Resets, ResetRecord{Seq: seq, Role: d.role, Action: d.action, When: when})

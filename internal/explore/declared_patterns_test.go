@@ -26,3 +26,16 @@ func TestEXP01_2_DeclaredParametersNameTheirPages(t *testing.T) {
 		assert.Equal(t, want, v.pattern(path), path)
 	}
 }
+
+// CA-EXP-01.2: an address at the root is data only when the framework listed its routes and has one for it: /casa is
+// the page of a link, and /about, which is declared, is not. Without the whole list, /casa may be a page that nobody
+// knows.
+func TestEXP01_2_DataAtTheRoot(t *testing.T) {
+	v := newDataValues(nil, []string{"/about", "/admin/links"}, "/{id}", "/{id}/edit")
+	assert.Equal(t, "/casa", v.pattern("/casa"))
+	v.complete = true
+	for path, want := range map[string]string{"/casa": "/{id}", "/casa/edit": "/{id}/edit", "/about": "/about",
+		"/": "/", "/login": "/login", "/admin/links": "/admin/links", "/casa/x": "/casa/x"} {
+		assert.Equal(t, want, v.pattern(path), path)
+	}
+}

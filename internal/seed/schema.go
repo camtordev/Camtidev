@@ -56,7 +56,8 @@ func introspect(ctx context.Context, sys System, db Database) (Schema, error) {
 	var env map[string]string
 	switch db.Engine {
 	case sandbox.EngineMySQL:
-		cmd = []string{"mysql", "-N", "-B", "-u" + sandbox.DBUser, sandbox.DBName, "-e", columnsQueryMySQL}
+		cmd = []string{"mysql", sandbox.MySQLCharset, "-N", "-B", "-u" + sandbox.DBUser, sandbox.DBName,
+			"-e", columnsQueryMySQL}
 		env = mysqlPassword()
 	case sandbox.EnginePostgres:
 		cmd = []string{"psql", "-U", sandbox.DBUser, "-d", sandbox.DBName, "-At", "-F", "\t", "-c",

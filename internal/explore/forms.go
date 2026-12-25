@@ -25,6 +25,18 @@ type form struct {
 // key identifies a form for one role.
 func (f form) key() string { return f.role + "\x1f" + f.route + "\x1f" + f.submit.Selector }
 
+// rowKey is the same for the form of each record of a list, which differ in their numbers and their values: one says
+// what all ask for. hotel-django had one in each row of its stock, and sending them all took the whole time of the
+// run.
+func (f form) rowKey() string {
+	key := []string{"row", f.role, f.route, digits.ReplaceAllString(f.submit.Name, ""),
+		digits.ReplaceAllString(f.submit.Selector, "")}
+	for _, e := range f.fields {
+		key = append(key, digits.ReplaceAllString(e.Field, ""), e.Type, digits.ReplaceAllString(e.Sends, ""))
+	}
+	return strings.Join(key, "\x1f")
+}
+
 // collectForms records the forms of a page state for the probe phase. A login form, a form whose
 // submit is destructive or ends the session, and a form without fields are left alone: destructive
 // actions have their own handling (HU-EXP-04). A button outside any <form> counts as the submit of the
@@ -50,10 +62,10 @@ func (r *run) collectForms(role string, it item, state string, page Page) {
 		if own, _, _ := strings.Cut(it.path, "?"); f.path == "" || f.path == own {
 			f.path = it.path // with the record that it shows
 		}
-		if len(f.fields) == 0 || r.formSeen[f.key()] {
+		if len(f.fields) == 0 || r.formSeen[f.key()] || r.formSeen[f.rowKey()] {
 			continue
 		}
-		r.formSeen[f.key()] = true
+		r.formSeen[f.key()], r.formSeen[f.rowKey()] = true, true
 		r.forms = append(r.forms, f)
 	}
 }

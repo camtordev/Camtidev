@@ -121,6 +121,10 @@ const MongoName = "mongo"
 // MongoURI is the connection string to the MongoDB service named name.
 func MongoURI(name string) string { return "mongodb://" + name + ":27017/" + DBName }
 
+// MySQLCharset makes the client of MySQL read and write UTF-8. In a container without a language it takes the one of
+// the server for Latin-1, and "montaña" is stored as "montaÃ±a".
+const MySQLCharset = "--default-character-set=utf8mb4"
+
 // MailCatcher returns the mail catcher service (Mailpit).
 func MailCatcher() recipe.Service {
 	return recipe.Service{Name: MailService, Kind: recipe.KindMail, Engine: "mailpit", Image: imageMailpit,

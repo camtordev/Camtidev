@@ -224,6 +224,7 @@ func newRun(c *Crawler, in Input, base *url.URL) *run {
 		r.known[pattern(p)] = &knownRoute{sample: p, declared: true}
 	}
 	r.data = newDataValues(r.roles, in.Routes, in.Patterns...)
+	r.data.complete = in.AllRoutes
 	r.rec.data = r.data
 	r.rec.signedIn = r.loggedIn
 	return r
