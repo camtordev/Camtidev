@@ -635,3 +635,26 @@ después de corregir:
 Entre paréntesis, el valor anterior cuando cambia. Las reglas de `PhoneCareHub` bajan porque ahora hay más campos
 reconocidos y a los nuevos aún les faltan reglas. Una corrida de `SafeZone` dio 58 %: el servidor falló una vez al
 entrar el administrador y Bunji lo tomó por una contraseña rechazada (E-55).
+
+# Decimoséptima corrida: séptima medición a ciegas (2026-12-25)
+
+Diez proyectos nuevos, 266 páginas inventariadas aparte, con la versión congelada `c9e0a3f`. Terminan 6 de 10. Durante la
+medición se usó la misma máquina para corregir, así que alguna corrida pudo ir más lenta. Cada celda es «a ciegas →
+después de corregir»; lo segundo ya no es a ciegas. El comparador trata desde aquí como iguales dos listas de valores en
+distinto orden.
+
+| Proyecto | Visitadas | Nombres de campos | Reglas | Permisos |
+| --- | --- | --- | --- | --- |
+| ecommerce-ssr-express | 33 → 100 % | 44 → 100 % | 88 → 84 % | 100 → 100 % |
+| cptyres-system | 81 → 100 % | 95 → 95 % | 96 → 100 % | 100 → 100 % |
+| ECommerceShopingWebsite | no terminaba → 95 % | 100 % | 94 % | 75 % |
+| valoria-parfume-ecommerce | 28 → 93 % | 85 → 92 % | 91 → 98 % | 100 → 100 % |
+| fixflow-app | 88 → 88 % | 76 → 74 % | 30 → 78 % | 100 → 100 % |
+| mood_opus | no terminaba → 83 % | 90 % | 82 % | 100 % |
+| Django_Ecommerce_Applictaion_Unify_Store | 62 → 75 % | 74 → 78 % | 91 → 100 % | 33 → 67 % |
+| srmXhealthsync | 81 → 61 % | 98 → 98 % | 73 → 71 % | 0 → 56 % |
+| AmmaPickles-Ecommerce | no terminaba → 57 % | 67 % | 64 % | 100 % |
+| DigiTechHealth | no termina, ni antes ni después | | | |
+
+`srmXhealthsync` baja en páginas porque ahora entran sus tres usuarios y los 20 minutos no alcanzan para recorrerlos;
+antes solo miraba un visitante. Los 42 conocidos **no** se han repetido con estos cambios.
