@@ -90,3 +90,21 @@ func TestANA04_1_SpringGuardsAndChecksAreFacts(t *testing.T) {
 	assert.NotContains(t, got, "route:POST /join/now route.middleware")
 	assert.Equal(t, []string{""}, got["field:Person.email rule:unique"])
 }
+
+// HU-ANA-03, CA-ANA-04.1: what a handler of Express checks by hand joins the route with its full path, the one of the
+// file where it is mounted.
+func TestANA03_ExpressChecksAreFacts(t *testing.T) {
+	files := map[string]string{
+		"package.json": `{"scripts":{"start":"node app.js"},"dependencies":{"express":"4"}}`,
+		"app.js":       "const users = require('./routes/users');\napp.use('/users', users);\n",
+		"routes/users.js": "const router = require('express').Router();\nrouter.post('/register', (req, res) => {\n" +
+			"  if (req.body.password.length < 6) return res.render('register', { error: 'Short' });\n});\n" +
+			"module.exports = router;\n",
+	}
+	const scope = "routes/users:2:POST/register"
+	assert.Equal(t, map[string][]string{"field:" + scope + ".password rule:minLength": {"6"},
+		"route:POST /users/register route.form": {scope}}, stageFacts(t, files))
+
+	files["package.json"] = `{"scripts":{"start":"node app.js"},"dependencies":{"fastify":"4"}}`
+	assert.Empty(t, stageFacts(t, files), "not Express")
+}

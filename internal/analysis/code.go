@@ -2,11 +2,14 @@ package analysis
 
 import (
 	"context"
+	"os"
 	"path"
+	"path/filepath"
 	"regexp"
 	"strings"
 
 	"github.com/camtordev/bunji/internal/analysis/ginguard"
+	"github.com/camtordev/bunji/internal/analysis/jscheck"
 	"github.com/camtordev/bunji/internal/analysis/phpcheck"
 	"github.com/camtordev/bunji/internal/analysis/springcode"
 	"github.com/camtordev/bunji/internal/model"
@@ -14,21 +17,28 @@ import (
 
 // Frameworks whose code is read as a whole.
 const (
-	frameworkGin    = "gin"
-	frameworkSpring = "spring"
+	frameworkGin     = "gin"
+	frameworkSpring  = "spring"
+	frameworkExpress = "express"
 )
 
 // codeFacts returns what no single file says, so that the declarative adapters cannot: which checks each route of a Gin
-// or Spring application passes, and the rules that a Spring one or a page of plain PHP checks by hand. known are the
-// facts found so far, whose routes already have their full path.
-func codeFacts(ctx context.Context, dir string, stack StackReport, known []Fact) ([]Fact, error) {
-	var claims []model.Claim
+// or Spring application passes, and the rules that a Spring or Express one or a page of plain PHP checks by hand. known
+// are the facts found so far, whose routes already have their full path; mounts gives it to the routes read here.
+func codeFacts(ctx context.Context, dir string, stack StackReport, known []Fact, mounts Prefixer) ([]Fact, error) {
+	var facts []Fact
 	for _, c := range stack.Components {
 		var found []model.Claim
 		var err error
 		switch {
 		case c.Language == "php" && c.Framework == FrameworkUnknown:
 			found, err = phpcheck.Scan(ctx, dir, c.Path)
+		case usesExpress(dir, c):
+			if found, err = jscheck.Scan(ctx, dir, c.Path); err != nil {
+				return nil, err
+			}
+			mounted, _ := WithMounts(factsOf(found), mounts)
+			facts, found = append(facts, mounted...), nil
 		case c.Framework == frameworkGin:
 			found, err = ginguard.Scan(ctx, dir, c.Path)
 		case c.Framework == frameworkSpring:
@@ -42,14 +52,33 @@ func codeFacts(ctx context.Context, dir string, stack StackReport, known []Fact)
 		if err != nil {
 			return nil, err
 		}
-		claims = append(claims, found...)
+		facts = append(facts, factsOf(found)...)
 	}
+	return facts, nil
+}
+
+func factsOf(claims []model.Claim) []Fact {
 	facts := make([]Fact, 0, len(claims))
 	for _, c := range claims {
 		facts = append(facts, Fact{Subject: c.Subject, Predicate: c.Predicate, Value: c.Value, Origin: c.Origin,
 			Evidence: c.Evidence})
 	}
-	return facts, nil
+	return facts
+}
+
+// expressDependency matches Express among the dependencies of a package.json.
+var expressDependency = regexp.MustCompile(`"express"\s*:`)
+
+// usesExpress reports whether a component is a server of Express, also when no rule says its framework.
+func usesExpress(dir string, c Component) bool {
+	if c.Language != "javascript" && c.Language != "typescript" || c.Kind != KindBackend {
+		return false
+	}
+	if c.Framework != FrameworkUnknown {
+		return c.Framework == frameworkExpress
+	}
+	manifest, err := os.ReadFile(filepath.Join(dir, filepath.FromSlash(c.Path), "package.json"))
+	return err == nil && expressDependency.Match(manifest)
 }
 
 // routesUnder returns the routes that the facts declare in the files of a component.

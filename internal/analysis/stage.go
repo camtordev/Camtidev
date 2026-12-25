@@ -137,7 +137,7 @@ func (s *Stage) extract(ctx context.Context, env pipeline.StageEnv, src string, 
 	var rewritten int
 	all.Facts, rewritten = WithMounts(all.Facts, table)
 	env.Logger.InfoContext(ctx, "route prefixes resolved", "rewritten", rewritten)
-	read, err := codeFacts(ctx, src, rep, all.Facts)
+	read, err := codeFacts(ctx, src, rep, all.Facts, table)
 	if err != nil {
 		return all, fmt.Errorf("analysis: read the code: %w", err)
 	}
