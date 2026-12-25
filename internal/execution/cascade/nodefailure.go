@@ -31,12 +31,17 @@ var (
 	// installScript matches a package whose own script failed while npm installed it.
 	installScript = regexp.MustCompile(`npm (?:ERR!|error) (?:Failed at the \S+ (?:pre|post)?install script|` +
 		`command (?:failed|sh -c))`)
+	// otherPlatform matches a package for another system among the ones of the project, which npm refuses to skip.
+	otherPlatform = regexp.MustCompile(`npm (?:ERR!|error) code EBADPLATFORM`)
 	// needsNewerNode matches the errors of code that is newer than its Node.
 	needsNewerNode = regexp.MustCompile(`SyntaxError: Unexpected (?:token|identifier|reserved word)|` +
 		`ERR_REQUIRE_ESM|ERR_UNKNOWN_BUILTIN_MODULE|Cannot find module '(?:node:|fs/promises|util/types)|` +
 		`ReferenceError: (?:fetch|structuredClone|globalThis|AbortController) is not defined|` +
 		`requires a peer of node|(?i:requires node(?:\.js)? (?:version )?[>v\d])`)
 )
+
+// npmForce makes npm install a package of another system, that nothing loads here, instead of stopping.
+const npmForce = "NPM_CONFIG_FORCE"
 
 // gypTools is the Python that every version of gyp of these years runs with. It is one more tool of the build.
 const gypTools = "python@3.9"
@@ -94,6 +99,9 @@ func fixNode(c *recipe.Component, dir string, pkg nodePackage, f *sandbox.Failur
 func fixPackages(c *recipe.Component, manager, log string, locked bool) string {
 	command, done := "", ""
 	switch {
+	case otherPlatform.MatchString(log) && c.BuildEnv[npmForce] == "":
+		setVar(&c.BuildEnv, npmForce, "true")
+		return "without the packages of other systems"
 	case manager == "npm":
 		return fixNpm(c, log, locked)
 	case manager == "yarn" && oldYarnLock.MatchString(log):

@@ -206,6 +206,8 @@ func (c Cascade) tryCompose(ctx context.Context, in Input, rep Report, res *Resu
 
 // start builds and starts rc. On success it fills res; on failure it stops what started.
 func (c Cascade) start(ctx context.Context, in Input, rc recipe.Recipe, method string, res *Result) error {
+	rc = rc.Clone()
+	withoutForeign(&rc, in.Target.SrcDir)
 	err := c.Launcher.Build(ctx, in.Target, rc)
 	var run *sandbox.Running
 	if err == nil {

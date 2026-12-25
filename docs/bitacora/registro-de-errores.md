@@ -18,8 +18,6 @@ dueño en `bloqueos.md`.
 
 | ID | Visto en | Qué pasa | Clase de problema | Solución prevista |
 | --- | --- | --- | --- | --- |
-| E-01 | `mini-digi` (6.ª ronda) | no se instala: pide `pywin32`, que solo existe para Windows | listas de dependencias copiadas de la máquina del autor (`pip freeze`) | tras un fallo «no hay ninguna versión», quitar ese paquete si solo existe para otro sistema, y avisar |
-| E-02 | `cbt-flask` (6.ª ronda) | ninguno de sus tres roles entra | por analizar | por analizar |
 | E-03 | `inventory-management-system`, `ordering` | se agotan los 20 minutos de exploración | el tiempo se va en probar formularios parecidos | parte hecha (E-13); falta medir en qué se gasta |
 | E-04 | proyectos con su propio compose | el paquete para el cliente no lleva sus datos | el empaquetado solo conoce la base del sandbox | usar la misma base que ya reconoce `internal/seed/database.go` |
 | E-05 | `rails-base-app`, `webauthn-with-devise` | el usuario de prueba no entra | cuentas que además deben estar confirmadas o desbloqueadas | por analizar |
@@ -30,6 +28,8 @@ dueño en `bloqueos.md`.
 
 | ID | Visto en | Qué suponía Bunji | Solución general | Commit | Confirmado |
 | --- | --- | --- | --- | --- | --- |
+| E-01 | `mini-digi` | la lista de dependencias sirve para cualquier sistema | dejar fuera los paquetes que solo existen para Windows o macOS, en Python y en Node | ver «HU-EJE-02: the packages of another system…» | no |
+| E-02 | `cbt-flask` | un usuario es una sola fila | el perfil en otra tabla va al usuario de ese rol, y se crea si falta; sus otros dos roles, por E-10 | ver «HU-DAT-04: the record of a role…» | no |
 | E-10 | `Fleure-Flower` | hay una sola página de entrada | probar las demás entradas del código antes de dar por malo a un usuario | ver «HU-EXP-01: a user refused…» | no |
 | E-11 | `online-voting-system` | el cargador de datos del proyecto funciona | seguir con datos propios y avisar (D-24) | ver «HU-DAT-02: a broken seeder…» | no |
 | E-12 | `incubator` | todos los servicios externos se pueden simular | Redis como servicio (D-23) | `2026-12-25` | sí: 5 → 80 % |
@@ -40,6 +40,13 @@ dueño en `bloqueos.md`.
 | E-17 | `incubator` | un nombre de campo por página es un solo campo | afirmar solo lo que vale en los dos formularios | ver «HU-ANA-03: a field that a page has…» | no |
 | E-18 | `E-Shop-Using-PHP` | una redirección es un rechazo | juzgar una ruta por cómo se usa | ver «HU-DAT-03, HU-EXP-01…» | sí |
 | E-19 | `voting-app-node` | las reglas de Express se escriben a mano | leer `express-validator` | ver «HU-ANA-03: read the rules…» | sí: reglas 29 → 64 % |
+
+## Trampas de las herramientas
+
+| Herramienta | Qué hace | Cómo se evita |
+| --- | --- | --- |
+| Railpack | quita las comillas de `RAILPACK_INSTALL_CMD`: `<`, `(` o `*` llegan sueltos al shell | sin caracteres especiales, o `unquoted` (`internal/execution/cascade/othersystem.go`). Visto dos veces |
+| Caché de Go | si se vacía, la siguiente compilación tarda más de un minuto y parece un programa colgado | no borrar archivos recientes de `go-build` |
 
 ## Errores del propio método
 
