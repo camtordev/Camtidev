@@ -213,7 +213,7 @@ func (t *tab) Confirm(ctx context.Context, selector string) (explore.Page, error
 // process is ended, and the next page gets another one with the same session.
 func (t *tab) finish(ctx context.Context, m mark, p explore.Page) (explore.Page, error) {
 	t.settle(ctx, m)
-	out, err := t.read(ctx, m, p)
+	out, err := t.readStill(ctx, m, p)
 	if !errors.Is(err, context.DeadlineExceeded) || ctx.Err() != nil {
 		return out, err
 	}
@@ -221,7 +221,7 @@ func (t *tab) finish(ctx context.Context, m mark, p explore.Page) (explore.Page,
 	_, _ = chromedp.Call(sctx, runtime.TerminateExecution, struct{}{})
 	cancel()
 	p.TimedOut = true
-	if out, err = t.read(ctx, m, p); !errors.Is(err, context.DeadlineExceeded) || ctx.Err() != nil {
+	if out, err = t.readStill(ctx, m, p); !errors.Is(err, context.DeadlineExceeded) || ctx.Err() != nil {
 		return out, err
 	}
 	kctx, stop := t.limit(ctx, recoverTimeout)
@@ -247,7 +247,7 @@ func (t *tab) read(ctx context.Context, m mark, p explore.Page) (explore.Page, e
 	if p.Status == 0 {
 		p.Status = t.log.lastCallStatus(m)
 	}
-	if err := snapshot(sctx, &p); err != nil {
+	if err := snapshotStill(sctx, &p); err != nil {
 		return explore.Page{}, err
 	}
 	return p, nil

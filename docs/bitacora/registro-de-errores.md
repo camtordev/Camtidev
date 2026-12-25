@@ -27,6 +27,7 @@ dueño en `bloqueos.md`.
 | ID | Visto en | Qué suponía Bunji | Solución general | Commit | Confirmado |
 | --- | --- | --- | --- | --- | --- |
 | E-26 | `FitPlan` | los programas del proyecto están en el PATH | si no se encuentra, probar con las carpetas de programas del proyecto (`bin`, `node_modules/.bin`, `vendor/bin`) | ver «HU-DAT-02: a seed command may name…» | no |
+| E-46 | `mini-digi`; cualquier página que salta a otra a los pocos instantes | la página no cambia mientras se lee; si cambiaba, Bunji creía muerto el navegador o guardaba la página vacía | comprobar que el documento es el mismo al empezar y al terminar; si no, esperar y leer de nuevo | ver «HU-EXP-01: a page that goes on to another one…» | con navegador real |
 | E-45 | `PhoneCareHub` (`next-auth`) | una variable que nadie declara no hace falta | con `next-auth`, dar siempre `NEXTAUTH_URL` con la dirección del propio sistema, y leer también los archivos `.tsx` al buscar variables | ver «HU-EJE-06: the address that NextAuth needs…» | no |
 | E-44 | `FitPlan`; proyectos Rails con editor de texto (Trix) | un campo de texto es un control de HTML | el campo es la entrada oculta donde escribe el editor | ver «HU-EXP-01, HU-EXP-03: a record written as a format…» | con navegador real |
 | E-43 | `FitPlan` | la clave de un registro es un tramo entero de la dirección | en Rails puede ir como formato (`/healthy_metric.3`): es la misma página | ver «HU-EXP-01, HU-EXP-03: a record written as a format…» | no |
