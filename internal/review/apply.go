@@ -72,8 +72,9 @@ func clone(m *model.Model) (*model.Model, error) {
 }
 
 // applyScreens sets the visibility and the message of each screen. A screen with errors and no
-// decision is hidden (CA-REV-01.2).
+// decision is hidden (CA-REV-01.2), or shown with a warning when it works all the same (D-22).
 func (a Applier) applyScreens(m *model.Model, d Decisions, rep *Report) {
+	works := working(m)
 	for i := range m.Screens {
 		s := &m.Screens[i]
 		dec, decided := d.Screens[s.ID]
@@ -82,6 +83,8 @@ func (a Applier) applyScreens(m *model.Model, d Decisions, rep *Report) {
 		case decided && dec.Visibility != "":
 			s.Visibility = dec.Visibility
 			blocked = true
+		case s.TechStatus == model.TechError && works[s.ID]:
+			s.Visibility = model.VisibilityWarning
 		case s.TechStatus == model.TechError:
 			s.Visibility = model.VisibilityHidden
 			blocked = true

@@ -1,8 +1,10 @@
 package review_test
 
 import (
+	"cmp"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -63,6 +65,51 @@ func TestREV01_2_ErrorScreenHiddenByDefault(t *testing.T) {
 	require.NoError(t, err)
 	assert.Empty(t, rep.Hidden)
 	assert.Equal(t, model.VisibilityWarning, screenOf(t, pub, id).Visibility)
+}
+
+// D-22: a screen that works, with an error of a script or a failed request, is shown with a warning; one that answered
+// 5xx, or that nobody saw with something to use, is hidden, and the decision of the dev wins.
+func TestREV01_2_ScreenThatWorksWithAMinorError(t *testing.T) {
+	for name, c := range map[string]struct {
+		errors  []string
+		route   string
+		decided model.Visibility
+		want    model.Visibility
+	}{
+		"a script":              {errors: []string{"js_error"}, want: model.VisibilityWarning},
+		"a script and an image": {errors: []string{"js_error", "failed_request"}, want: model.VisibilityWarning},
+		"a script and a 5xx":    {errors: []string{"server_error", "js_error"}, want: model.VisibilityHidden},
+		"nothing to use":        {errors: []string{"js_error"}, route: "/users", want: model.VisibilityHidden},
+		"hidden by the dev": {errors: []string{"js_error"}, decided: model.VisibilityHidden,
+			want: model.VisibilityHidden},
+	} {
+		t.Run(name, func(t *testing.T) {
+			m := modeltest.FLAR(t)
+			id := modeltest.ScreenID(t, m, cmp.Or(c.route, "/customers/create")) // nobody saw a control on /users
+			i := slices.IndexFunc(m.Screens, func(s model.Screen) bool { return s.ID == id })
+			m.Screens[i].TechStatus = model.TechError
+			for _, kind := range c.errors {
+				f := m.Facts[0]
+				f.Subject, f.Predicate, f.Value = id, "error:"+kind, "x"
+				f.ID = model.FactID(f.Subject, f.Predicate, f.Value, f.Origin)
+				m.Facts = append(m.Facts, f)
+			}
+			d := review.New()
+			if c.decided != "" {
+				require.NoError(t, d.SetVisibility(id, c.decided))
+			}
+
+			pub, rep, err := applier().Apply(*m, d)
+
+			require.NoError(t, err)
+			if c.want == model.VisibilityHidden {
+				assert.Equal(t, []string{id}, rep.Hidden)
+				return
+			}
+			assert.Empty(t, rep.Blocked)
+			assert.Equal(t, c.want, screenOf(t, pub, id).Visibility)
+		})
+	}
 }
 
 // CA-REV-01.3 (model side): a hidden screen leaves the published model with what hangs from it, and

@@ -223,4 +223,4 @@ hizo mientras tanto.
   cubre el error que se repite en más de la mitad de las páginas, con 5 o más; no cubre el de una sola página, como esta portada.
 - **Mientras tanto:** no se cambió nada. Cambiar el valor por defecto contradice el texto de CA-REV-01.2, así que lo decide el
   dueño.
-- **Estado:** abierto.
+- **Resuelto (2026-12-25):** el dueño eligió la opción 1 (D-22).

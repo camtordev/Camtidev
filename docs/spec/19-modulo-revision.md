@@ -16,6 +16,10 @@ Estados de visibilidad: visible, con advertencia, en desarrollo, oculta.
 
 - **CA-REV-01.1** Dado una pantalla, cuando cambio su visibilidad, entonces el cambio se refleja en el modelo publicado.
 - **CA-REV-01.2** Dado una pantalla "con errores" detectada, cuando no hay decisión del dev, entonces queda oculta por defecto.
+  > **D-22 (2026-12-25), lectura de CA-REV-01.2:** si los únicos problemas de la pantalla son errores de JavaScript o
+  > peticiones fallidas, y alguien la vio con controles, sin decisión del dev queda «con advertencia» en lugar de oculta. Sigue
+  > «con errores», con su evidencia, y en los pendientes de revisión. Con una respuesta 5xx, en blanco o fuera de tiempo sigue
+  > oculta.
 - **CA-REV-01.3** Dado una pantalla oculta, cuando se publica, entonces no es navegable en la réplica ni aparece en las respuestas del agente.
 
 | Prueba | CA | Tipo | Preparación | Resultado esperado |
