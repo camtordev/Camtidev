@@ -157,26 +157,33 @@ func TestEXP01_PublicPagesWhenNoRoleSignsIn(t *testing.T) {
 	assert.Equal(t, explore.AccessDenied, route(t, res.Report, "/panel").Access[explore.AnonymousRole])
 }
 
-// CA-EXP-07.1: the time that is left goes first to see every page, also the ones of a visitor, and then to the forms:
-// a run cut in the middle of the forms has the sign-up with its field (ordering).
+// CA-EXP-07.1: the time goes first to see every page, also the ones of a visitor, and then to the forms: wherever a run
+// is cut, if it sent a form it had already seen the sign-up (ordering).
 func TestEXP07_1_PagesOfTheVisitorBeforeTheForms(t *testing.T) {
 	site := exploretest.DemoSite()
 	site.Pages["/registro"] = exploretest.SitePage{Public: true, Page: explore.Page{Title: "Registro",
 		Fingerprint: "fp:registro", Elements: []explore.Element{
 			exploretest.Input("Apodo", "nick", "text", "form.signup", true),
 			exploretest.Button("Crear", "form.signup")}}}
+	list := site.Pages["/clientes"]
+	button := exploretest.Button("Buscar", "form.search")
+	list.Page.Elements = append(list.Page.Elements,
+		exploretest.Input("Buscar", "q", "text", "form.search", false), button)
+	list.Forms = map[string]exploretest.Form{button.Selector: {Next: "/clientes?q=x"}}
+	site.Pages["/clientes"] = list
 	in := adminInput()
 	in.Routes = append(in.Routes, "/registro")
-	in.Limits.Timeout = 60 * time.Second
-	clock := &stepClock{now: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC), step: time.Second}
-
-	for ; ; in.Limits.Timeout -= time.Second { // the longest time that does not get to the end of the forms
+	cut := 0
+	for seconds := 1; seconds <= 60; seconds++ {
+		in.Limits.Timeout = time.Duration(seconds) * time.Second
+		clock := &stepClock{now: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC), step: time.Second}
 		res, err := explore.New(explore.Deps{Browser: guestSite{site}, Clock: clock}).Explore(context.Background(), in)
 		require.NoError(t, err)
-		if res.Report.Stopped == "" || len(res.Report.PendingForms) == 0 {
+		if len(res.Report.Probes) == 0 || res.Report.Stopped == "" {
 			continue
 		}
-		assert.Equal(t, explore.AccessAllowed, route(t, res.Report, "/registro").Access[explore.AnonymousRole])
-		return
+		cut++
+		assert.Equal(t, explore.AccessAllowed, route(t, res.Report, "/registro").Access[explore.AnonymousRole], seconds)
 	}
+	assert.Positive(t, cut, "some run is cut among its forms")
 }
