@@ -85,12 +85,19 @@ func (r *run) recheck(ctx context.Context, tab Tab, role string, it item, page P
 	return again, nil
 }
 
+// asksToEnter reports whether a visit to route ended in a page that asks for a password: the login that is known, or
+// another one of the application, as the one of the panel of Django, whose own pages do not go to the login of the
+// shop.
+func (r *run) asksToEnter(route string, page Page) bool {
+	at := r.data.pattern(pathOf(page.URL))
+	return page.hasPassword() && (r.isLogin(at) || at != route && loginRoute.MatchString(pathOf(page.URL)))
+}
+
 // revive returns the page of it as role sees it with its session: when the visit ends in the login, the session may
 // have ended, and then the role logs in again and the page is opened once more. Without this every page after that
 // would be one that the role may not see (ordering, whose button to leave has no name).
 func (r *run) revive(ctx context.Context, tab Tab, role string, it item, page Page) (Page, error) {
-	if role == AnonymousRole || !r.loggedIn(role) || r.isLogin(it.route) || !page.hasPassword() ||
-		!r.isLogin(r.data.pattern(pathOf(page.URL))) {
+	if role == AnonymousRole || !r.loggedIn(role) || r.isLogin(it.route) || !r.asksToEnter(it.route, page) {
 		r.session.useless[role] = 0
 		return page, nil
 	}

@@ -67,3 +67,44 @@ func TestEXP01_2_SessionEndedByAnIcon(t *testing.T) {
 	}
 	assert.Equal(t, 1, leaves)
 }
+
+// panelTab lost its session after the first login. Only the panel shows it, and it sends to a login of its own: the
+// other pages are public and look as they always do.
+type panelTab struct {
+	explore.Tab
+	site   *exploretest.Site
+	logins int
+}
+
+func (t *panelTab) Visit(ctx context.Context, url string) (explore.Page, error) {
+	if t.logins == 1 && url == t.site.Base+"/admin/usuarios" {
+		url = t.site.Base + "/admin/login"
+	}
+	return t.Tab.Visit(ctx, url)
+}
+
+func (t *panelTab) Submit(ctx context.Context, fills []explore.Fill, submit string) (explore.Page, error) {
+	t.logins++
+	return t.Tab.Submit(ctx, fills, submit)
+}
+
+type panelSite struct{ *exploretest.Site }
+
+func (s panelSite) Open(ctx context.Context) (explore.Tab, error) {
+	tab, err := s.Site.Open(ctx)
+	return &panelTab{Tab: tab, site: s.Site}, err
+}
+
+// CA-EXP-01.2: a page that sends to another login than the known one also says that the session may have ended
+// (Django_Ecommerce_Applictaion_Unify_Store, whose administrator was refused in its own panel).
+func TestEXP01_2_SessionEndedBeforeThePanel(t *testing.T) {
+	site := exploretest.DemoSite()
+	own := site.Pages[site.LoginPath]
+	own.Page.Fingerprint = "fp:panel-login"
+	site.Pages["/admin/login"] = own
+
+	res, err := explore.New(explore.Deps{Browser: panelSite{site}}).Explore(context.Background(), adminInput())
+
+	require.NoError(t, err)
+	assert.Equal(t, explore.AccessAllowed, route(t, res.Report, "/admin/usuarios").Access["admin"])
+}
