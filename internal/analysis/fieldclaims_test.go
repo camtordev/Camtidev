@@ -270,3 +270,20 @@ func TestFieldClaims_FieldOfTwoForms(t *testing.T) {
 		fact("field:SignIn.username", "rule:required", "")))
 	assert.Equal(t, []string{"/enter#username rule:required="}, slices.Compact(both), "one claim for each form")
 }
+
+// CA-ANA-03.1: the minimum of a field that the code reads as a number is a value, although its input takes any text.
+func TestFieldClaims_NumberInATextInput(t *testing.T) {
+	var m model.Model
+	page(&m, "/products", "price", "code")
+	static := func(subject, predicate, value string) analysis.Fact {
+		return analysis.Fact{Subject: subject, Predicate: predicate, Value: value, Origin: model.OriginStatic}
+	}
+	facts := []analysis.Fact{static("route:POST /products", "route.form", "P"),
+		static("field:P.price", "rule:custom", "numeric"), static("field:P.price", "rule:min", "0"),
+		static("field:P.code", "rule:min", "3")}
+	seen := []model.Claim{{Subject: m.Fields[0].ID, Predicate: "type", Value: "text"},
+		{Subject: m.Fields[1].ID, Predicate: "type", Value: "text"}}
+
+	assert.ElementsMatch(t, []string{"/products#price rule:custom=numeric", "/products#price rule:min=0",
+		"/products#code rule:minLength=3"}, joined(m, analysis.FieldClaims(facts, &m, seen)))
+}

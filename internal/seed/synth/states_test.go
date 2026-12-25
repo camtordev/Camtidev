@@ -38,11 +38,12 @@ CREATE TABLE tickets (id integer PRIMARY KEY AUTOINCREMENT, status varchar(6) NO
 // near another field with its name do not count.
 func TestDAT03_1_DeclaredTypeOfAColumn(t *testing.T) {
 	db := openLiteWith(t, `CREATE TABLE sales (id integer PRIMARY KEY AUTOINCREMENT, status varchar(20) NOT NULL,
-  payment_method varchar(20) NOT NULL);`, "?_pragma=foreign_keys(1)")
+  payment_method varchar(20) NOT NULL, type varchar(20) NOT NULL);`, "?_pragma=foreign_keys(1)")
 	cfg := synth.Config{Engine: synth.EngineSQLite, Runner: db, Seed: 3, Rows: 40, Lang: "en", States: []synth.State{
 		{Column: "status", Value: "success"}, {Of: "sale", Column: "status", Value: "other"},
 		{Of: "Sale", Column: "status", Value: "paid", Declared: true},
 		{Of: "Sale", Column: "paymentMethod", Value: "cash", Declared: true},
+		{Of: "Sale", Column: "type", Value: "retail", Declared: true},
 		{Of: "Purchase", Column: "payment_method", Value: "check", Declared: true}}}
 
 	_, err := synth.Run(context.Background(), cfg)
@@ -50,4 +51,5 @@ func TestDAT03_1_DeclaredTypeOfAColumn(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, []string{"paid"}, column(t, db, "SELECT DISTINCT status FROM sales"))
 	assert.Equal(t, []string{"cash"}, column(t, db, "SELECT DISTINCT payment_method FROM sales"))
+	assert.Equal(t, []string{"retail"}, column(t, db, "SELECT DISTINCT type FROM sales"), "as the type of a user is")
 }

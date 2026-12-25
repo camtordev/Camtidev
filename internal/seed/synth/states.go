@@ -32,10 +32,11 @@ func withStates(s *Schema, states []State) {
 		t := &s.Tables[i]
 		for j := range t.Columns {
 			c := &t.Columns[j]
-			if len(c.Enum) > 0 || !isText(*c) || roleColumn.MatchString(c.Name) || isFK(t, c.Name) {
+			if len(c.Enum) > 0 || !isText(*c) || isFK(t, c.Name) {
 				continue
 			}
-			if c.Enum = declaredFor(t.Name, *c, states); len(c.Enum) > 0 || !stateColumn.MatchString(c.Name) {
+			if c.Enum = declaredFor(t.Name, *c, states); len(c.Enum) > 0 || roleColumn.MatchString(c.Name) ||
+				!stateColumn.MatchString(c.Name) {
 				continue
 			}
 			words := wordsFor(t.Name, *c, states)

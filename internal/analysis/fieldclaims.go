@@ -208,17 +208,24 @@ func (c *catalog) declareFields(s model.Screen, entities *model.Model) []model.C
 // ruleClaims turns the rules among facts into claims on a field. A custom rule without a value says nothing.
 func (c *catalog) ruleClaims(field string, facts []Fact) []model.Claim {
 	var out []model.Claim
+	text := isText(c.types[field]) && !slices.ContainsFunc(facts, isNumeric)
 	for _, f := range facts {
 		kind, ok := strings.CutPrefix(f.Predicate, rulePrefix)
 		if !ok || (kind == string(model.RuleCustom) && f.Value == "") {
 			continue
 		}
-		if isText(c.types[field]) && f.Origin == model.OriginStatic && !fromJava(f) {
+		if text && f.Origin == model.OriginStatic && !fromJava(f) {
 			f.Predicate = rulePrefix + string(ofText(model.RuleKind(kind)))
 		}
 		out = append(out, claimOn(field, f))
 	}
 	return out
+}
+
+// isNumeric reports whether a rule says that the field is a number, also when its input takes any text.
+func isNumeric(f Fact) bool {
+	return f.Predicate == rulePrefix+string(model.RuleCustom) &&
+		slices.Contains([]string{"numeric", "integer", "decimal"}, strings.ToLower(strings.Split(f.Value, ":")[0]))
 }
 
 // isText reports whether an input of that type takes a text; an unknown type does not count.
