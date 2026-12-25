@@ -22,6 +22,11 @@ func TestEXP01_LinksOfPagesWithExtension(t *testing.T) {
 		"product.php?action=delete&id=5": "/product.php",
 		"video.php?width=5":              "/video.php",
 		"/sales/12?page=2":               "/sales/12",
+		"#/blog/5":                       "/home.php#/blog/5",
+		"/#!/users?q=a":                  "/#!/users",
+		"x.php?id=5#/tab":                "/x.php?id=5#/tab",
+		"/#top":                          "/",
+		"/#/":                            "/",
 	} {
 		got, ok := linkTarget(base, href)
 		require.True(t, ok, href)

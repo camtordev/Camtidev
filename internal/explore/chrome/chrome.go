@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 	"sync"
 	"time"
 
@@ -111,6 +112,12 @@ type tab struct {
 // Visit navigates to url and waits for the load and for the network to become idle. A load beyond
 // the page timeout is stopped and reported in the page.
 func (t *tab) Visit(ctx context.Context, url string) (explore.Page, error) {
+	if strings.Contains(url, "#") {
+		// From the same page the browser would only change the address, without loading anything.
+		bctx, stop := t.limit(ctx, t.opts.PageTimeout)
+		_ = chromedp.Do(bctx, chromedp.Navigate("about:blank"))
+		stop()
+	}
 	m := t.log.mark()
 	lctx, cancel := t.limit(ctx, t.opts.PageTimeout)
 	resp, err := chromedp.Run(lctx, chromedp.NavigateResponse(url))

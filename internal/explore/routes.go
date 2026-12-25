@@ -57,7 +57,29 @@ type target struct {
 }
 
 // sample is the address to open.
-func (t target) sample() string { return t.path + t.query }
+func (t target) sample() string {
+	if at := strings.IndexByte(t.path, '#'); at >= 0 {
+		return t.path[:at] + t.query + t.path[at:]
+	}
+	return t.path + t.query
+}
+
+// hashRoute returns the page of an application that keeps its routes after the "#", as "#/blog/5" for the address
+// "/#/blog/5", which is how Vue and Angular do it without a server that helps; "" for a place inside a page.
+func hashRoute(u *url.URL) string {
+	route := strings.TrimPrefix(u.Fragment, "!")
+	if len(route) < 2 || route[0] != '/' {
+		return ""
+	}
+	route, _, _ = strings.Cut(u.EscapedFragment(), "?")
+	return "#" + route
+}
+
+// withoutHash returns the part of a route that the server knows.
+func withoutHash(route string) string {
+	page, _, _ := strings.Cut(route, "#")
+	return page
+}
 
 // recordKey matches the parameter that chooses the record of a page. The others (a search, a page of a list, a
 // language) show the same screen without them.
@@ -84,8 +106,8 @@ func recordQuery(u *url.URL) string {
 }
 
 // linkTarget resolves href against base and returns its path when it stays in the same origin and
-// is neither a logout link nor a development tool. The fragment is dropped, and the query too unless it chooses a
-// record.
+// is neither a logout link nor a development tool. The fragment is dropped unless it is a route, and the query
+// unless it chooses a record.
 func linkTarget(base *url.URL, href string) (target, bool) {
 	u, err := base.Parse(href)
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host != base.Host {
@@ -95,6 +117,7 @@ func linkTarget(base *url.URL, href string) (target, bool) {
 	if p == "" {
 		p = "/"
 	}
+	p += hashRoute(u)
 	if logoutPath.MatchString(p) || devTool.MatchString(p) {
 		return target{}, false
 	}
@@ -110,16 +133,16 @@ func plainHost(u *url.URL) string {
 	return u.Host
 }
 
-// pathOf returns the path of an absolute URL, or "" when it does not parse.
+// pathOf returns the path of an absolute URL, with its route after the "#" if any, or "" when it does not parse.
 func pathOf(raw string) string {
 	u, err := url.Parse(raw)
 	if err != nil {
 		return ""
 	}
 	if u.EscapedPath() == "" {
-		return "/"
+		return "/" + hashRoute(u)
 	}
-	return u.EscapedPath()
+	return u.EscapedPath() + hashRoute(u)
 }
 
 // Excluded reports whether route matches one of the exclude_paths of config.yml.

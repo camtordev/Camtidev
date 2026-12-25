@@ -119,7 +119,8 @@ func accessOf(data dataValues, route string, p Page) Access {
 	case 401, 403, 404:
 		return AccessDenied
 	}
-	if p.URL != "" && data.pattern(pathOf(p.URL)) != route {
+	// An application that adds its first route to the address, as "/" to "/#/home", showed the page that was asked.
+	if at := data.pattern(pathOf(p.URL)); p.URL != "" && at != route && data.pattern(withoutHash(at)) != route {
 		return AccessDenied
 	}
 	return AccessAllowed
