@@ -26,6 +26,7 @@ dueño en `bloqueos.md`.
 
 | ID | Visto en | Qué suponía Bunji | Solución general | Commit | Confirmado |
 | --- | --- | --- | --- | --- | --- |
+| E-53 | `SafeZone` y `ordering`; Laravel Breeze y cualquier registro con confirmación | los usuarios de prueba ven todas las páginas; al dejarlos confirmados (E-37 en adelante) nadie veía `/verify-email` | abrir, con la cuenta que crea el registro del visitante, las páginas que mandaron a todos los demás a otro sitio; se guardan sin atribuirlas a ningún rol | ver «HU-EXP-01: the pages of a new account» | no |
 | E-26 | `FitPlan` | los programas del proyecto están en el PATH | si no se encuentra, probar con las carpetas de programas del proyecto (`bin`, `node_modules/.bin`, `vendor/bin`) | ver «HU-DAT-02: a seed command may name…» | no |
 | E-49 | `PhoneCareHub` (PostgreSQL con listas) | toda columna guarda un valor suelto | una columna de lista recibe la lista vacía; antes la base rechazaba la tabla entera | ver «HU-DAT-03: keys of text that an application makes up…» | no |
 | E-51 | `PhoneCareHub` (Next.js con `next-auth`) | cada ruta declara quién puede entrar | leer del `middleware` de `next-auth` las direcciones que protege; uno escrito a mano no se interpreta | ver «HU-ANA-03, HU-ANA-04: schemas of yup, zod and Joi…» | sí, en `PhoneCareHub` |

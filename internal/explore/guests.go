@@ -94,7 +94,7 @@ func (r *run) visitGuests(ctx context.Context) error {
 			return err
 		}
 	}
-	return nil
+	return r.visitNewAccount(ctx)
 }
 
 func (r *run) visitGuest(ctx context.Context, it item) error {
@@ -105,6 +105,7 @@ func (r *run) visitGuest(ctx context.Context, it item) error {
 	if _, err := r.visit(ctx, tab, AnonymousRole, it); err != nil {
 		return err
 	}
+	defer r.keepNewAccount()
 	return r.probeForms(ctx)
 }
 

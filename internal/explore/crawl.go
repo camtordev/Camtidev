@@ -170,6 +170,8 @@ type run struct {
 	stuck map[string]bool
 	// guests are the routes to see without a session (guests.go).
 	guests map[string]bool
+	// signedUp says that the sign-up of the visitor opened a session (newaccount.go).
+	signedUp bool
 	// destructive are the destructive actions found, run in their own phase (HU-EXP-04).
 	destructive  []destructive
 	destructSeen map[string]bool

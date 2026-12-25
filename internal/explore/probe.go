@@ -141,8 +141,11 @@ func (r *run) submitProbe(ctx context.Context, tab Tab, f form, kind probeKind, 
 		return ProbeRecord{}, fmt.Errorf("%w: %s %s: %w", errProbe, f.route, f.submit.Selector, err)
 	}
 	rec := r.recordProbe(f, kind, tier, before, after, expect)
-	if kind == probeValid && rec.Accepted {
-		r.noteSent(f, valid)
+	if kind == probeValid {
+		r.noteSignUp(f, after)
+		if rec.Accepted {
+			r.noteSent(f, valid)
+		}
 	}
 	return rec, nil
 }
