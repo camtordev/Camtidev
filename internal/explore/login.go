@@ -177,6 +177,7 @@ func (r *run) submitLogin(ctx context.Context, tab Tab, role Role, form loginFor
 	if err != nil {
 		return nil, err
 	}
+	r.learnNames(loginRoute, []Element{form.user, form.password}, credentials(form, role), landing.Requests)
 	if r.entered(landing, loginRoute) {
 		return r.enter(role, form, page, landing, rec), nil
 	}

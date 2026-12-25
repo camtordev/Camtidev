@@ -106,6 +106,9 @@ func (r *run) copyProbes(f form) bool {
 	subject := map[string]string{p.form.action: f.action}
 	for _, e := range f.fields {
 		subject[model.FieldID(from, e.Field)] = model.FieldID(to, e.Field)
+		if name, ok := r.rec.sentNames[model.FieldID(from, e.Field)]; ok {
+			r.rec.sentNames[model.FieldID(to, e.Field)] = name
+		}
 	}
 	for _, c := range p.claims {
 		if s, ok := subject[c.Subject]; ok {

@@ -105,7 +105,7 @@ func (l *eventLog) sent(ev *network.EventRequestWillBeSent) {
 		}
 	}
 	e := entry{id: ev.RequestID, req: explore.Request{Method: ev.Request.Method, URL: ev.Request.URL,
-		Type: string(ev.Type), SendsSession: sendsSession(ev.Request.Headers)}}
+		Type: string(ev.Type), SendsSession: sendsSession(ev.Request.Headers), Body: bodyOf(ev.Request)}}
 	h := hop{id: ev.RequestID, url: ev.Request.URL}
 	if status, ok := l.early[h]; ok {
 		e.req.Status = status

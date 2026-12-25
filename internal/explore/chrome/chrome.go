@@ -9,6 +9,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/chromedp/cdproto/network"
 	"github.com/chromedp/cdproto/page"
 	"github.com/chromedp/cdproto/runtime"
 	"github.com/chromedp/chromedp"
@@ -96,6 +97,11 @@ func (b *Browser) Open(ctx context.Context) (explore.Tab, error) {
 	if err := ctx.Err(); err != nil {
 		cancel()
 		return nil, fmt.Errorf("chrome: open tab: %w", err)
+	}
+	size := int64(maxBody)
+	if _, err := chromedp.Call(tctx, network.Enable, network.EnableParams{MaxPostDataSize: &size}); err != nil {
+		cancel()
+		return nil, fmt.Errorf("%w: read what the requests send: %w", explore.ErrBrowser, err)
 	}
 	t.log.listen(tctx)
 	return t, nil

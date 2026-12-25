@@ -150,6 +150,7 @@ func (r *recorder) evidenceOf(id string) model.Evidence {
 
 // input returns the entities and claims for the model Builder.
 func (r *recorder) input(key string, roleNames []string) model.Input {
+	r.renameFields()
 	m := model.Model{}
 	for _, name := range roleNames {
 		ref := name

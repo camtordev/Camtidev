@@ -60,6 +60,8 @@ type Element struct {
 	Href string `json:"href,omitempty"`
 	// Field is the name attribute of a form control.
 	Field string `json:"field,omitempty"`
+	// Guessed says that the page has no name for the control, and Field comes from its label.
+	Guessed bool `json:"-"`
 	// Form is the selector of the form the element belongs to, if any.
 	Form string `json:"form,omitempty"`
 	// Query is, on the submit button of a GET form with an address of its own, that address and the hidden values it
@@ -126,6 +128,8 @@ type Request struct {
 	// SendsSession is true when a header set by a script carries a session, such as a bearer token. Only the fact is
 	// known here: the value never leaves the browser, and the evidence does not have even the fact.
 	SendsSession bool `json:"-"`
+	// Body is what the request sent, when it can be read; it is never written (sentnames.go).
+	Body *Body `json:"-"`
 }
 
 // Fill writes Value into the field found by Selector.

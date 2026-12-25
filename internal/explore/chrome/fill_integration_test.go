@@ -198,3 +198,41 @@ func TestEXP03_1_LabelThatNothingJoins(t *testing.T) {
 	assert.Equal(t, map[string]string{"email": "Your mail", "full_name": "Full name",
 		"key": "Key", "repeat_key": "Repeat key"}, labels)
 }
+
+// CA-EXP-03.2: the body of the request tells how the application calls its fields, as JSON or as a form with parts.
+func TestEXP03_2_BodyOfTheRequest(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_, _ = fmt.Fprint(w, `<!doctype html><html lang="en"><body><form><label>First name<input></label>`+
+			`<button>Save</button></form><script>document.forms[0].onsubmit = (e) => { e.preventDefault(); `+
+			`const v = document.querySelector('input').value, d = new FormData(); d.append('person[firstName]', v); `+
+			`fetch('/api', {method: 'POST', headers: {'Content-Type': 'application/json'}, `+
+			`body: JSON.stringify({person: {firstName: v}, tags: [1]})}); `+
+			`fetch('/parts', {method: 'POST', body: d}); }</script></body></html>`)
+	}))
+	t.Cleanup(srv.Close)
+	l := launch(t, srv, chrome.Options{})
+	tab := tabOf(t, l)
+	p, err := tab.Visit(context.Background(), l.BaseURL()+"/")
+	require.NoError(t, err)
+	require.Len(t, p.Elements, 2)
+	control, button := p.Elements[0], p.Elements[1]
+	if control.Tag == "button" { // the browser gives them in the order of its accessibility tree
+		control, button = button, control
+	}
+	assert.True(t, control.Guessed)
+
+	after, err := tab.Probe(context.Background(), []explore.Fill{{Selector: control.Selector, Value: "Ana"}},
+		button.Selector)
+
+	require.NoError(t, err)
+	sent := map[string][]explore.Sent{}
+	for _, q := range after.Requests {
+		if q.Body != nil {
+			sent[strings.TrimPrefix(q.URL, l.BaseURL())] = q.Body.Sent
+		}
+	}
+	assert.Equal(t, map[string][]explore.Sent{
+		"/api":   {{Name: "firstName", Value: "Ana"}, {Name: "tags", Value: "1"}},
+		"/parts": {{Name: "person[firstName]", Value: "Ana"}}}, sent)
+}

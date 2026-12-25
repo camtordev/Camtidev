@@ -148,6 +148,7 @@ const describeScript = `function () {
     tag: switches && field ? 'input' : tag,
     type: switches && field ? 'checkbox' : typed ? String(el.type || '').toLowerCase() : '',
     href: (tag === 'a' && !inert && typeof el.href === 'string') ? el.href : '',
+    guessed: !!field && !name && !dotted && !bound,
     field: field, form: form ? path(form) : '', label: labels.replace(/\s+/g, ' '),
     required: !!el.required, maxLength: el.maxLength > 0 ? el.maxLength : 0, selector: selector, popup: popup,
     // A long list is data of the system (every customer), not something to say about the field.

@@ -34,13 +34,15 @@ type recorder struct {
 	states        map[string]model.State
 	elements      map[string]model.Element
 	fields        map[string]model.Field
-	actions       map[string]model.Action
-	transitions   map[string]model.Transition
-	edges         []edge
-	firstState    map[[2]string]string // role, route -> first state ID
-	claims        []model.Claim
-	screenshots   map[string][]byte
-	network       map[string]NetworkRecord
+	// sentNames are the names that the requests gave to fields without one, by the ID of the field (sentnames.go).
+	sentNames   map[string]string
+	actions     map[string]model.Action
+	transitions map[string]model.Transition
+	edges       []edge
+	firstState  map[[2]string]string // role, route -> first state ID
+	claims      []model.Claim
+	screenshots map[string][]byte
+	network     map[string]NetworkRecord
 	// calls are the answers that the scripts of the pages got, by role and route (calls.go).
 	calls map[[2]string]calls
 	// headerSession are the roles whose scripts send the session in a header.
@@ -82,7 +84,8 @@ type edge struct {
 func newRecorder(base *url.URL) *recorder {
 	return &recorder{base: base, roles: map[string]string{}, screens: map[string]*screenAcc{},
 		states: map[string]model.State{}, elements: map[string]model.Element{}, fields: map[string]model.Field{},
-		actions: map[string]model.Action{}, transitions: map[string]model.Transition{},
+		sentNames: map[string]string{},
+		actions:   map[string]model.Action{}, transitions: map[string]model.Transition{},
 		firstState: map[[2]string]string{}, screenshots: map[string][]byte{}, network: map[string]NetworkRecord{},
 		calls: map[[2]string]calls{}, headerSession: map[string]bool{}, signedIn: func(string) bool { return true }}
 }
@@ -260,7 +263,7 @@ func (r *recorder) requests(role, actionKey string, reqs []Request) []model.Evid
 	out := make([]model.Evidence, 0, len(reqs))
 	for i, call := range reqs {
 		q := call
-		q.URL, q.SendsSession = r.relative(q.URL), false
+		q.URL, q.SendsSession, q.Body = r.relative(q.URL), false, nil
 		key := []string{role, actionKey, strconv.Itoa(i), q.Method, q.URL}
 		rec := NetworkRecord{Role: role, Action: actionKey, Request: q}
 		for {

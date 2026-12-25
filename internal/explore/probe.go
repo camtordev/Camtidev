@@ -140,6 +140,7 @@ func (r *run) submitProbe(ctx context.Context, tab Tab, f form, kind probeKind, 
 	if err != nil {
 		return ProbeRecord{}, fmt.Errorf("%w: %s %s: %w", errProbe, f.route, f.submit.Selector, err)
 	}
+	r.learnNames(f.route, f.fields, fills, after.Requests)
 	rec := r.recordProbe(f, kind, tier, before, after, expect)
 	if kind == probeValid {
 		r.noteSignUp(f, after)

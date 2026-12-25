@@ -26,6 +26,7 @@ dueño en `bloqueos.md`.
 
 | ID | Visto en | Qué suponía Bunji | Solución general | Commit | Confirmado |
 | --- | --- | --- | --- | --- | --- |
+| E-57 | `ordering` (Vue); interfaces de React, Vue y Angular sin `name` | el texto de la etiqueta es el nombre del campo: `first_name` cuando el código dice `firstName`, y sus reglas no se unían | leer el nombre real en la petición que envía el formulario, junto al valor que Bunji escribió; si dos campos llevan el mismo valor y sus nombres no los distinguen, no se adivina | ver «HU-EXP-03: the names that the requests give…» | no |
 | E-56 | `rails-base-app` (Vue); cualquier HTML con etiquetas mal enlazadas | una etiqueta está enlazada a su campo; si no, el campo no tenía nombre y se perdía | la etiqueta suelta es del único campo que tiene alrededor, y su `for` es el nombre; con varios campos no se adivina | ver «HU-EXP-03: a label that nothing joins…» | no |
 | E-55 | `SafeZone` | si el servidor falla (500) al enviar la clave, la clave es incorrecta; el administrador perdía todas sus páginas | un fallo del servidor no es un rechazo: se vuelve a enviar una vez | ver «HU-EXP-01: a server that fails at the login…» | no |
 | E-54 | `rails-base-app`, `webauthn-with-devise`; Rails sin datos de ejemplo | si el proyecto no trae usuarios, su código dice cómo cifra la clave, pero Bunji no miraba el de Ruby | cifrar con la propia aplicación: Devise (con su `pepper`) o `has_secure_password`; la columna puede llamarse `password_digest` | ver «HU-DAT-04: users of a Rails application…» | no |
