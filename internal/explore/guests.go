@@ -3,15 +3,18 @@ package explore
 import (
 	"context"
 	"fmt"
+	"net/http"
 	"slices"
 
 	"github.com/camtordev/bunji/internal/model"
 )
 
 // guestOnly reports whether the application sent role away from a page without an error: the pages for who has not
-// logged in, such as the sign-up or the password reset, do that with every user of the system.
-func (r *run) guestOnly(role string, page Page) bool {
-	return role != AnonymousRole && page.Status < 400 && !page.TimedOut && r.loggedIn(role)
+// logged in, such as the sign-up or the password reset, do that with every user of the system. Some send to a home that
+// the author took out, so the answer of another address does not count (crud_application).
+func (r *run) guestOnly(role, route string, page Page) bool {
+	sentAway := page.Status == http.StatusNotFound && page.URL != "" && r.data.pattern(pathOf(page.URL)) != route
+	return role != AnonymousRole && (page.Status < 400 || sentAway) && !page.TimedOut && r.loggedIn(role)
 }
 
 // signUp reports whether a page a role saw asks for a password and is not the login: a sign-up open to everybody or a

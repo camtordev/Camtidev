@@ -137,7 +137,7 @@ func (in *Introspector) one(ctx context.Context, c Component) (ComponentReport, 
 		in.logger.WarnContext(ctx, "introspection not supported", "component", c.Name, "parser", spec.Parser)
 		return rep, nil, nil
 	}
-	text, err := in.exec.Exec(ctx, c.Name, nil, spec.Command...)
+	text, err := in.run(ctx, c.Name, spec)
 	var routes []Route
 	if err == nil {
 		routes, err = parse(text)
@@ -158,6 +158,19 @@ func (in *Introspector) one(ctx context.Context, c Component) (ComponentReport, 
 		in.logger.WarnContext(ctx, "fields of the code not read", "component", c.Name, "error", err)
 	}
 	return rep, append(facts, declared...), append(outs, more...)
+}
+
+// run returns the output of the command of spec in a component or, when it fails, the one for the older versions.
+func (in *Introspector) run(ctx context.Context, component string, spec adapter.Introspection) (string, error) {
+	text, err := in.exec.Exec(ctx, component, nil, spec.Command...)
+	if err == nil || len(spec.OldCommand) == 0 {
+		return text, err
+	}
+	in.logger.InfoContext(ctx, "listing the routes as in an older version", "component", component, "error", err)
+	if old, oldErr := in.exec.Exec(ctx, component, nil, spec.OldCommand...); oldErr == nil {
+		return old, nil
+	}
+	return text, err
 }
 
 // fields reads the fields that the script of a component printed beside its routes.

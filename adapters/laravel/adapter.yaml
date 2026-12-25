@@ -34,6 +34,23 @@ maps:
 # The running framework lists its routes (HU-ANA-02).
 introspection:
   command: ["php", "artisan", "route:list", "--json"]
+  # Its first versions have no option for JSON.
+  old_command:
+    - php
+    - -r
+    - |
+      error_reporting(0);
+      require 'vendor/autoload.php';
+      $app = require 'bootstrap/app.php';
+      $app->make('Illuminate\Contracts\Console\Kernel')->bootstrap();
+      $routes = [];
+      foreach ($app['router']->getRoutes() as $r) {
+          $names = method_exists($r, 'gatherMiddleware') ? $r->gatherMiddleware() : $r->middleware();
+          $routes[] = ['method' => implode('|', $r->methods()), 'uri' => method_exists($r, 'uri') ? $r->uri() : $r->getUri(),
+              'name' => $r->getName(), 'action' => $r->getActionName(),
+              'middleware' => array_values(array_filter((array) $names, 'is_string'))];
+      }
+      echo json_encode($routes);
   parser: laravel-routes
   # The rules that come from another class or from an object, which no file has as text.
   fields_command: ["php", "-r"]

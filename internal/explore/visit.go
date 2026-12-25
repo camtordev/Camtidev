@@ -45,7 +45,7 @@ func (r *run) visit(ctx context.Context, tab Tab, role string, it item) ([]item,
 	r.rec.access(role, it.route, access, main)
 	if access == AccessDenied {
 		r.rec.screen(it.route).refusal[role] = serverRefusal(page)
-		if r.guestOnly(role, page) {
+		if r.guestOnly(role, it.route, page) {
 			r.guests[it.route] = true
 		}
 		return nil, nil
