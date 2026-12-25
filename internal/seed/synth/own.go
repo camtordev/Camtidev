@@ -113,9 +113,12 @@ func ownerOf(t Table, users string) string {
 // such as one profile for each user, may only let them have one, or none when the user already has it.
 func giveRows(ctx context.Context, cfg Config, t Table, column string, users []owner) bool {
 	d := dialect{cfg.Engine}
-	key := d.ident(t.PK[0])
+	key, each := d.ident(t.PK[0]), ownedRows
+	if cfg.Single != nil && cfg.Single(t.Name) {
+		each = 1
+	}
 	out, err := cfg.Runner.Query(ctx, fmt.Sprintf("SELECT %s FROM %s ORDER BY %s LIMIT %d", key, d.ident(t.Name), key,
-		len(users)*ownedRows))
+		len(users)*each))
 	if err != nil {
 		return false
 	}

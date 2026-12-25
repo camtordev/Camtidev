@@ -38,6 +38,8 @@ type Config struct {
 	Roles, RoleWords []string
 	// RoleOf is the role of each test user, by its login.
 	RoleOf map[string]string
+	// Single reports, when it is set, whether a table has at most one row for each user.
+	Single func(table string) bool
 	// States are the words that the code uses for the states of its records, the most used first.
 	States []State
 }
@@ -105,7 +107,7 @@ func Run(ctx context.Context, cfg Config) (*Report, error) {
 		return nil, err
 	}
 	r := &run{cfg: cfg, schema: schema, d: dialect{cfg.Engine}, g: newGen(cfg.Seed, cfg.Lang),
-		rep: &Report{Mapping: map[string]string{}}, rows: map[string][]map[string]any{},
+		rep: &Report{Mapping: map[string]string{}}, rows: map[string][]map[string]any{}, turns: map[string]int{},
 		deferred: deferred}
 	for k, v := range cfg.Mapping {
 		r.rep.Mapping[k] = v
@@ -133,6 +135,8 @@ type run struct {
 	titles []string
 	// deferredRows are the rows whose deferred foreign key is completed at the end.
 	deferredRows []deferredRow
+	// turns is the parent where each foreign key starts, by table and column.
+	turns map[string]int
 }
 
 func (r *run) rowsFor(name string) int {

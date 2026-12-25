@@ -114,7 +114,7 @@ func (r *run) build(t *Table, i, attempt int, prev []map[string]any) (map[string
 				row[c.Name] = nil // every parent has its row already: one user, one teacher (cbt-flask)
 				continue
 			}
-			v, err := r.fkValue(t, c, fk, row, prev)
+			v, err := r.fkValue(t, c, fk, i, attempt, row, prev)
 			if err != nil {
 				return nil, err
 			}
@@ -183,7 +183,8 @@ func distinct(text, mark string, limit int) string {
 	return shorten(strings.ToUpper(strconv.FormatInt(n, 36)), limit)
 }
 
-func (r *run) fkValue(t *Table, c Column, fk FK, row map[string]any, prev []map[string]any) (any, error) {
+func (r *run) fkValue(t *Table, c Column, fk FK, i, attempt int, row map[string]any,
+	prev []map[string]any) (any, error) {
 	for _, d := range r.deferred {
 		if d.Table == t.Name && d.Column == fk.Column {
 			return nil, nil
@@ -204,7 +205,21 @@ func (r *run) fkValue(t *Table, c Column, fk FK, row map[string]any, prev []map[
 		}
 		return nil, fmt.Errorf("%w: %s.%s needs rows in %s", ErrConstraint, t.Name, c.Name, fk.RefTable)
 	}
-	return candidates[r.g.f.IntN(len(candidates))][fk.RefColumn], nil
+	if attempt > 0 || fk.RefTable == t.Name {
+		return candidates[r.g.f.IntN(len(candidates))][fk.RefColumn], nil
+	}
+	// The parents take turns: each one gets its rows before any gets one more, so none is left without and, with as
+	// many rows as parents, there is one for each.
+	return candidates[(i+r.turnOf(t.Name, fk.Column, len(candidates)))%len(candidates)][fk.RefColumn], nil
+}
+
+// turnOf is the parent where the turns of a column start, so that the columns of a table do not go together.
+func (r *run) turnOf(table, column string, parents int) int {
+	key := table + "." + column
+	if _, ok := r.turns[key]; !ok {
+		r.turns[key] = r.g.f.IntN(parents)
+	}
+	return r.turns[key]
 }
 
 func (r *run) insert(ctx context.Context, t *Table, rows []map[string]any) error {

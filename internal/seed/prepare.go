@@ -83,6 +83,7 @@ func (p *Preparer) ownRows(ctx context.Context, in Input, rep *Report) {
 	for _, u := range rep.Users {
 		logins, cfg.RoleOf[u.Login] = append(logins, u.Login), u.Role
 	}
+	cfg.Single = singleTable(in.SrcDir)
 	tables, err := synth.Own(ctx, cfg, rep.Synthetic.Tables, logins)
 	if err != nil {
 		p.deps.Logger.WarnContext(ctx, "the test users have no rows of their own", "error", err)
@@ -224,6 +225,7 @@ func (p *Preparer) knownUser(ctx context.Context, in Input, ad adapter, u UserRe
 // users came with it: there is nothing to create, and only a password that nobody declared is missing.
 func (p *Preparer) unknownUser(ctx context.Context, in Input, u UserRecord, rep *Report) {
 	switch {
+	case rep.made[u.Login]:
 	case p.takeUser(ctx, in, rep, u, len(rep.Users)):
 	case !rep.hasProjectData():
 		rep.Warnings = append(rep.Warnings, fmt.Sprintf("no user mechanism for framework %q: create %s (%s)",

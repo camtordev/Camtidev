@@ -27,10 +27,13 @@ type generator struct {
 	ids map[string][]any
 	// known are the models of the application; a reference to another one points to nothing.
 	known map[string]bool
+	// made are the logins of the test users that have a document.
+	made map[string]bool
 }
 
 func newGenerator(cfg Config, d description, rep *synth.Report) *generator {
-	g := &generator{cfg: cfg, existing: d.Collections, rep: rep, ids: map[string][]any{}, known: map[string]bool{}}
+	g := &generator{cfg: cfg, existing: d.Collections, rep: rep, ids: map[string][]any{}, known: map[string]bool{},
+		made: map[string]bool{}}
 	for _, m := range d.Models {
 		g.known[m.Name] = true
 	}
@@ -49,6 +52,7 @@ func (g *generator) run(models []*model) []batch {
 			continue
 		}
 		docs := g.documents(m, planned[m])
+		g.accounts(m, docs)
 		g.ids[m.Name] = g.ids[m.Name][:len(docs)]
 		out = append(out, batch{Model: m.Name, Docs: docs, collection: m.Collection})
 	}

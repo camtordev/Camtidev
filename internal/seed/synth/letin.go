@@ -26,6 +26,8 @@ func letIn(ctx context.Context, cfg Config, t Table, by string, owners []owner) 
 		switch {
 		case activeColumn.MatchString(c.Name) && isFlag(c):
 			sets = append(sets, name+"="+d.boolean(true))
+		case by == t.PK[0] && openWord(c) != "":
+			sets = append(sets, name+"="+d.literal(openWord(c)))
 		case doneAt.MatchString(c.Name) && momentOf(c) != "":
 			sets = append(sets, name+"=COALESCE("+name+", CURRENT_TIMESTAMP)")
 		case lockedAt.MatchString(c.Name) && c.Nullable:

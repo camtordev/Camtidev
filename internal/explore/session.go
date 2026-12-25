@@ -4,7 +4,12 @@ import (
 	"context"
 	"fmt"
 	"slices"
+	"time"
 )
+
+// idleTime is how long the session of a role may go without use before it is checked. The roles take turns, and some
+// applications close a session after a few minutes without use.
+const idleTime = time.Minute
 
 // maxUseless is how many logins in a row that changed nothing are made for a role: some applications send who may not
 // see a page to the login, with the session still open.
@@ -16,16 +21,68 @@ type sessions struct {
 	closers map[string]bool
 	// useless counts, by role, the logins in a row after which the page was still not shown.
 	useless map[string]int
+	// used is, by role, when its session was last used, and checked when it was last known to be open.
+	used, checked map[string]time.Time
 }
 
 func newSessions() sessions {
-	return sessions{closers: map[string]bool{}, useless: map[string]int{}}
+	return sessions{closers: map[string]bool{}, useless: map[string]int{},
+		used: map[string]time.Time{}, checked: map[string]time.Time{}}
 }
 
 // changesSession reports whether a click on e would open a session with a provider, or end the one there is, whatever
 // its name says.
 func (r *run) changesSession(e Element) bool {
 	return r.session.closers[e.Selector] || r.in.ProviderLogin && r.providerControl([]Element{e}) >= 0
+}
+
+// awake makes sure that the session of a role is open before it is used again after a while. Without this, the pages
+// that the role asks for next would look like ones that it may not see (Unify Store, that ends it in five minutes).
+func (r *run) awake(ctx context.Context, tab Tab, role string) error {
+	now := r.c.deps.Clock.Now()
+	last, before := r.session.used[role]
+	r.session.used[role] = now
+	if !before {
+		r.session.checked[role] = now // the login was just made
+		return nil
+	}
+	if now.Sub(last) < idleTime {
+		return nil
+	}
+	_, err := r.checkSession(ctx, tab, role)
+	return err
+}
+
+// checkSession opens again the session of a role when it is closed, at most once in each idleTime, and reports whether
+// it looked.
+func (r *run) checkSession(ctx context.Context, tab Tab, role string) (bool, error) {
+	now := r.c.deps.Clock.Now()
+	last, ok := r.session.checked[role]
+	if !ok || now.Sub(last) < idleTime || role == AnonymousRole || !r.loggedIn(role) {
+		return false, nil
+	}
+	r.session.checked[role] = now
+	in, err := r.relogin(ctx, tab, role)
+	if err == nil && !in {
+		r.c.deps.Logger.WarnContext(ctx, "the session ended and could not be opened again", "role", role)
+	}
+	return true, err
+}
+
+// recheck opens a page once more when it was refused to a role whose session has not been checked for a while.
+func (r *run) recheck(ctx context.Context, tab Tab, role string, it item, page Page) (Page, error) {
+	if accessOf(r.data, it.route, page) != AccessDenied {
+		return page, nil
+	}
+	looked, err := r.checkSession(ctx, tab, role)
+	if err != nil || !looked {
+		return page, err
+	}
+	again, err := r.open(ctx, tab, r.base.String()+it.path)
+	if err != nil {
+		return page, fmt.Errorf("%w: visit %s: %w", ErrBrowser, it.path, err)
+	}
+	return again, nil
 }
 
 // revive returns the page of it as role sees it with its session: when the visit ends in the login, the session may

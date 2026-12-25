@@ -17,11 +17,17 @@ func (r *run) visit(ctx context.Context, tab Tab, role string, it item) ([]item,
 	if it.page != nil {
 		page = *it.page
 	} else {
+		if err := r.awake(ctx, tab, role); err != nil {
+			return nil, err
+		}
 		p, err := r.open(ctx, tab, r.base.String()+it.path)
 		if err != nil {
 			return nil, fmt.Errorf("%w: visit %s: %w", ErrBrowser, it.path, err)
 		}
 		if page, err = r.revive(ctx, tab, role, it, p); err != nil {
+			return nil, err
+		}
+		if page, err = r.recheck(ctx, tab, role, it, page); err != nil {
 			return nil, err
 		}
 	}

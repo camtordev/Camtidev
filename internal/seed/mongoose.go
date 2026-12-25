@@ -53,6 +53,23 @@ func usesMongoose(src string) bool {
 	return found
 }
 
+// declaredUsers returns the test users with a password of config.yml, as the application keeps it.
+func (p *Preparer) declaredUsers(ctx context.Context, in Input) []synth.User {
+	var out []synth.User
+	for _, role := range in.Roles {
+		for _, u := range role.Users {
+			if u.Password == "" {
+				continue
+			}
+			if hash := p.hashOf(ctx, in, UserRecord{Login: u.Login, Password: u.Password}); hash != "" {
+				out = append(out, synth.User{Login: u.Login, Password: hash, Role: role.Name,
+					Words: roleWords(in.SrcDir)})
+			}
+		}
+	}
+	return out
+}
+
 func dependsOnMongoose(path string) bool {
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -72,7 +89,9 @@ func (p *Preparer) fillCollections(ctx context.Context, in Input, rep *Report) *
 	}
 	ctx, cancel := context.WithTimeout(ctx, mongooseTimeout)
 	defer cancel()
-	out, err := documents.Run(ctx, documents.Config{Runner: nodeRunner{sys: in.System}, Seed: in.Synthetic.Seed,
+	users := p.declaredUsers(ctx, in)
+	out, err := documents.Run(ctx, documents.Config{Users: users, Made: rep.noteUser,
+		Runner: nodeRunner{sys: in.System}, Seed: in.Synthetic.Seed,
 		Lang: in.Synthetic.Lang, Rows: in.Synthetic.Rows, RowsByTable: in.Synthetic.RowsByTable})
 	if err != nil {
 		p.deps.Logger.WarnContext(ctx, "collections not filled", "error", err)

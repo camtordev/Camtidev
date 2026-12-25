@@ -145,6 +145,16 @@ type Report struct {
 	// Schema is the schema of the sandbox database after the migrations; nil when it could not be read.
 	Schema   *Schema  `json:"-"`
 	Warnings []string `json:"warnings,omitempty"`
+	// made are the logins of the test users that the synthetic data already has.
+	made map[string]bool
+}
+
+// noteUser keeps that the synthetic data has a test user.
+func (r *Report) noteUser(login string) {
+	if r.made == nil {
+		r.made = map[string]bool{}
+	}
+	r.made[login] = true
 }
 
 // SQLiteFile is the SQLite database found in the web component, the client that opened it and why it was chosen.

@@ -19,7 +19,6 @@ dueño en `bloqueos.md`.
 | ID | Visto en | Qué pasa | Clase de problema | Solución prevista |
 | --- | --- | --- | --- | --- |
 | E-04 | proyectos con su propio compose | el paquete para el cliente no lleva sus datos | el empaquetado solo conoce la base del sandbox | usar la misma base que ya reconoce `internal/seed/database.go` |
-| E-06 | `incubator` | cada imagen inventada (`/media/luz`) cuenta como una página | un dato generado se toma por una ruta | no contar como ruta lo que solo se pide como imagen |
 | E-61 | `ordering`, `inventory-management-system` | en una página con una contraseña no se prueba ningún formulario, ni los del perfil | la protección de la sesión es de toda la página, no del formulario que la pone en riesgo | probar los formularios sin contraseña que no cambien la cuenta del usuario de prueba |
 | E-07 | `Django-WebApp` | `/search` sigue con error | por analizar | por analizar |
 
@@ -27,6 +26,12 @@ dueño en `bloqueos.md`.
 
 | ID | Visto en | Qué suponía Bunji | Solución general | Commit | Confirmado |
 | --- | --- | --- | --- | --- | --- |
+| E-70 | `ecommerce-ssr-express`; Express con MongoDB sin usuarios de ejemplo | los usuarios de prueba se guardan en una tabla; en MongoDB no se creaban y nadie podía entrar | los primeros documentos del modelo de usuarios son los de prueba, con su rol, su cuenta activa y la clave cifrada por la propia aplicación; en SQL, el estado de la cuenta también queda abierto | ver «HU-DAT-04: test users in MongoDB…» | no |
+| E-06 | `incubator`, `Unify_Store` | todo enlace del sistema lleva a una página; las fotos e informes se contaban como páginas, y con error | la dirección de un archivo no es una ruta | ver «HU-EXP-01: a link to a file…» | no |
+| E-69 | `mood_opus`; todo proyecto con `packageManager` y un Node anterior a 22.22 | la última versión de una herramienta funciona con cualquier Node; `corepack` dejó de hacerlo con Node 20 | instalar el `corepack` que admite el Node del propio plan | ver «HU-EJE-02: the Corepack of its own Node…» | no |
+| E-68 | `Unify_Store` | la base dice todas sus reglas; que hay una lista de deseos por usuario solo lo decía el código, y con cinco fallaba la portada | leer del código qué tablas tienen una fila por usuario (Django, Laravel, Rails), y repartir las filas por turnos entre sus padres | ver «HU-DAT-03: one row for each user…» | no |
+| E-67 | `Unify_Store` (Django con `django-auto-logout`); cualquier aplicación que cierra la sesión por falta de uso | la sesión solo termina si la página acaba en la entrada; mientras un rol trabaja, la del otro caduca y sus páginas parecían prohibidas | comprobar la sesión de un rol que lleva un minuto sin usarse, y antes de creer un rechazo | ver «HU-EXP-01: a session that ends without use…» | no |
+| E-66 | `DigiTechHealth` (`runtime.txt` con Python 3.11.9) | la versión exacta que nombra el proyecto siempre se puede instalar; aquí la red de la sesión no deja verificar su origen | otra entrega de la misma versión menor, que solo corrige fallos; la verificación nunca se apaga | ver «HU-EJE-02: another release of the version…» | no |
 | E-65 | `valoria-parfume-ecommerce`; Laravel sin su `/home` | entrar bien es llegar a una página que funciona; un 404 después de entrar contaba como clave incorrecta | la prueba es volver a la página de entrada: si no pide la clave, la sesión está abierta | ver «HU-EXP-01: a login is judged by its own page…» | no |
 | E-64 | `cptyres-system` | la respuesta que se ve es la de la dirección pedida; un 403 de otra página, a la que el servidor mandó al usuario, contaba como rechazo de la primera | si la dirección cambió, la respuesta es de la otra página | ver «HU-EXP-01: the answer of another page…» | no |
 | E-63 | `cptyres-system` (MySQL con `YEAR`) | todo tipo de columna que no es número, fecha o texto admite una palabra; la base rechazaba la tabla entera y se perdían sus páginas | un generador para cada tipo con forma propia: año, hora, intervalo, dirección de red, punto, rango, dinero | ver «HU-DAT-03: columns whose type has a form of its own» | no |

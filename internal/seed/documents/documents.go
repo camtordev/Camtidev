@@ -53,6 +53,10 @@ type Config struct {
 	// of the collection.
 	Rows        int
 	RowsByTable map[string]int
+	// Users are the test users, with their passwords as the application keeps them.
+	Users []synth.User
+	// Made is called with the login of each one that got a document.
+	Made func(login string)
 }
 
 // batch is the documents of one model that travel together. Before is how many the collection must have then.
@@ -97,7 +101,15 @@ func Run(ctx context.Context, cfg Config) (*synth.Report, error) {
 	if err != nil {
 		return rep, err
 	}
-	return rep, insert(ctx, cfg.Runner, batches, rep)
+	if err := insert(ctx, cfg.Runner, batches, rep); err != nil {
+		return rep, err
+	}
+	for _, u := range cfg.Users {
+		if g.made[u.Login] && cfg.Made != nil {
+			cfg.Made(u.Login)
+		}
+	}
+	return rep, nil
 }
 
 // call runs models.cjs and decodes its answer.

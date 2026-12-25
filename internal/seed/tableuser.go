@@ -125,24 +125,16 @@ func (p *Preparer) takeUser(ctx context.Context, in Input, rep *Report, u UserRe
 	if rep.Synthetic == nil || len(rep.Synthetic.Tables) == 0 {
 		return false
 	}
-	command := hasherOf(in.SrcDir)
-	if command == nil {
+	hash := p.hashOf(ctx, in, u)
+	if hash == "" {
 		return false
 	}
-	env := map[string]string{"BUNJI_PASSWORD": u.Password}
-	out, err := in.System.Exec(ctx, in.System.WebComponent(), env, command...)
-	_, hash, found := strings.Cut(out, hashMark)
-	if err != nil || !found {
-		p.deps.Logger.WarnContext(ctx, "the application did not give the hash of a password", "login", u.Login)
-		return false
-	}
-	hash, _, _ = strings.Cut(hash, "\n")
 	cfg, ok := filledDatabase(ctx, in, rep)
 	if !ok {
 		return false
 	}
 	table, err := synth.TakeUser(ctx, cfg, rep.Synthetic.Tables,
-		synth.User{Login: u.Login, Password: strings.TrimSpace(hash), Role: u.Role, Words: roleWords(in.SrcDir)}, at)
+		synth.User{Login: u.Login, Password: hash, Role: u.Role, Words: roleWords(in.SrcDir)}, at)
 	if err != nil {
 		p.deps.Logger.WarnContext(ctx, "test user not written", "login", u.Login, "error", err)
 	}
@@ -152,6 +144,23 @@ func (p *Preparer) takeUser(ctx context.Context, in Input, rep *Report, u UserRe
 	p.deps.Logger.InfoContext(ctx, "test user in a generated row", "table", table, "role", u.Role, "login", u.Login)
 	p.giveRole(ctx, in, rep, u)
 	return true
+}
+
+// hashOf returns the password of a test user as the application keeps it, or "" when its code does not show how.
+func (p *Preparer) hashOf(ctx context.Context, in Input, u UserRecord) string {
+	command := hasherOf(in.SrcDir)
+	if command == nil {
+		return ""
+	}
+	env := map[string]string{"BUNJI_PASSWORD": u.Password}
+	out, err := in.System.Exec(ctx, in.System.WebComponent(), env, command...)
+	_, hash, found := strings.Cut(out, hashMark)
+	if err != nil || !found {
+		p.deps.Logger.WarnContext(ctx, "the application did not give the hash of a password", "login", u.Login)
+		return ""
+	}
+	hash, _, _ = strings.Cut(hash, "\n")
+	return strings.TrimSpace(hash)
 }
 
 // filledDatabase returns the database that fillTables filled.

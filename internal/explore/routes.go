@@ -114,6 +114,11 @@ func recordQuery(u *url.URL) string {
 	return ""
 }
 
+// fileAddress matches the address of a file that a browser shows or keeps, not a page of the system: the photo that
+// opens when its thumbnail is clicked, a report to download.
+var fileAddress = regexp.MustCompile(`(?i)\.(?:png|jpe?g|gif|webp|avif|svg|ico|bmp|tiff?|mp[34]|webm|ogg|wav|mov|avi|` +
+	`pdf|zip|rar|7z|t?gz|csv|xlsx?|docx?|pptx?|css|m?js|map|json|xml|txt|woff2?|ttf|eot)$`)
+
 // linkTarget resolves href against base and returns its path when it stays in the same origin and
 // is neither a logout link nor a development tool. The fragment is dropped unless it is a route, and the query
 // unless it chooses a record.
@@ -127,7 +132,7 @@ func linkTarget(base *url.URL, href string) (target, bool) {
 		p = "/"
 	}
 	p += hashRoute(u)
-	if logoutPath.MatchString(p) || devTool.MatchString(p) {
+	if logoutPath.MatchString(p) || devTool.MatchString(p) || fileAddress.MatchString(p) {
 		return target{}, false
 	}
 	return target{path: p, pattern: pattern(p), query: recordQuery(u)}, true
