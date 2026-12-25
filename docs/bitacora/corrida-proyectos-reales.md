@@ -558,3 +558,20 @@ Dos causas más, que solo se vieron al llegar más lejos:
 - **Los registros estaban en estados imposibles.** Una columna `status` de texto libre se llenaba con palabras al azar, y el código solo
   muestra `"ACTIVE"`. Ahora toma las palabras del propio código (`statesOf`). En `Martoquinz_Bank_web` los campos pasaron de 61 a 88 %; lo
   primero, sin lo segundo, no cambió nada.
+
+# Decimocuarta corrida: repetición de los conocidos (2026-12-25)
+
+42 proyectos con los arreglos de la quinta ronda. 39 terminan. `tech-blog`, `ordering` y `rails-base-app` se
+detuvieron por falta de disco en la máquina de pruebas, no por Bunji, y se repiten. De los 39, 34 quedan igual y cinco
+cambian:
+
+| Proyecto | Cambio | Causa de lo que baja |
+| --- | --- | --- |
+| warehouse | páginas visitadas 96 → 100 % | |
+| django-ecommerce | reglas 58 → 63 % | |
+| E-Shop-Using-PHP | campos 79 → 89 %, permisos 100 → 67 % | encuentra una página más, `/orderform.php`, y le falta su permiso |
+| inventory-management-system | páginas 67 → 74 %, reglas 55 → 48 % | ve más formularios, cuyas reglas no se asociaban a su pantalla |
+| super-blog | páginas 94 → 100 %, reglas 59 → 55 % | ve la página de cambio de contraseña, con reglas que le faltan |
+
+`inventory-management-system` ya no agota el tiempo de exploración. Revisar las bajadas descubrió dos afirmaciones
+falsas y cuatro supuestos, que están en `metodo-de-evaluacion.md`.

@@ -75,6 +75,10 @@ Cada fila sale de un fallo real; lo que se conserva es el principio, que se apli
 | El primer tramo de una dirección es siempre una pantalla | `/{url}` es un dato, si el framework da su lista de rutas completa | creer al framework antes que a una suposición | `urlhub`: cada enlace contaba como una pantalla |
 | Un programa sin idioma configurado usa UTF-8 | el cliente de MySQL usa Latin-1 | declarar siempre la codificación | «montaña» se guardaba como «montaÃ±a» en MySQL |
 | Un fallo de la infraestructura es un resultado | un navegador o una restauración pueden fallar una vez | reintentar antes de perder el trabajo | `urlhub` y `placement-cell` perdieron la corrida entera |
+| Una redirección es un rechazo | una búsqueda sin su término vuelve a la portada | juzgar de nuevo cuando se aprende cómo se usa | `E-Shop-Using-PHP`: decía que el usuario no podía usar el buscador |
+| Las palabras cercanas a un campo son sus valores | el código declara el tipo (`PurchaseStatus::class`), y otro valor rompe la página | la declaración vale más que el indicio | `inventory-management-system`: cinco páginas con error 500 (corregido, sin medir aún) |
+| El formulario de una página se reconoce por el parecido de sus campos | la página dice qué componente contiene cada campo | leer la identidad antes que deducirla | «nombre» llevaba el máximo de otro formulario, 100 en vez de 150 (corregido, sin medir aún) |
+| Las reglas de Express se comprueban a mano | muchos proyectos las declaran con `express-validator` | leer las bibliotecas de uso común, no solo el código propio | sus reglas se leen bien en tres proyectos (sin medir aún en una corrida) |
 
 ## Pendiente
 
