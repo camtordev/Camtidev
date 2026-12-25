@@ -102,8 +102,9 @@ func fromStack(root string, sr analysis.StackReport) Report {
 var oldMySQL = regexp.MustCompile(`"mysql"\s*:\s*"`)
 
 // lockedMySQL matches the same package installed for another one, as the store of the sessions of wde-online-shop does,
-// in the lock files of npm and of Yarn.
-var lockedMySQL = regexp.MustCompile(`"(?:[^"\n]*node_modules/)?mysql":\s*\{|(?m)^"?mysql@[^\n]*:$`)
+// in the lock files of npm and of Yarn. TypeORM and Knex name it there too, without a version, as one that they
+// could use.
+var lockedMySQL = regexp.MustCompile(`"(?:[^"\n]*node_modules/)?mysql":\s*\{\s*"version"|(?m)^"?mysql@[^\n]*:$`)
 
 func bringsOldMySQL(root, component string) bool {
 	dir := filepath.Join(root, filepath.FromSlash(component))
