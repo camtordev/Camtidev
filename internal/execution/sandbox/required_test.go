@@ -94,3 +94,15 @@ func TestEJE06_1_RequiredVarsOfAProviderInJavaScript(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, []sandbox.Var{{Key: "GOOGLE_CLIENT_ID"}, {Key: "GOOGLE_CLIENT_SECRET"}}, vars)
 }
+
+// CA-EJE-06.1: the secret of the sessions is required too, since express-session fails in every page without it; the
+// secret of a service that has a default is not (wde-online-shop).
+func TestEJE06_1_RequiredSecretsInJavaScript(t *testing.T) {
+	dir := sourceTree(t, map[string]string{"config/session.js": "secret: process.env.SESSION_SECRET,\n" +
+		"user: process.env.MYSQL_USER,\nconst k = process.env.JWT_SECRET_KEY ?? 'x'\n"})
+
+	vars, err := sandbox.RequiredVars(dir, ".")
+
+	require.NoError(t, err)
+	assert.Equal(t, []sandbox.Var{{Key: "SESSION_SECRET"}}, vars)
+}

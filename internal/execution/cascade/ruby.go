@@ -71,7 +71,7 @@ func configureRuby(rc *recipe.Recipe, in Input) {
 		}
 		addGemLibraries(c, gems+lock)
 		if v.major > 0 && v.compare(lastOldC) <= 0 || changesLock(lock) {
-			setVar(&c.BuildEnv, railpackInstallCmd, installGems(lock))
+			setVar(&c.BuildEnv, railpackInstallCmd, installGems(lock, bundlerOf(v, gems, lock)))
 			setVar(&c.BuildEnv, railpackBuildCmd, buildRails(dir, gems+lock))
 			setVar(&c.Env, "PATH", gemPrograms+":"+imagePath)
 		}
@@ -179,11 +179,35 @@ func changesLock(lock string) bool {
 const permissive = `for p in gcc g++; do printf "%s\n" "#!/bin/sh" "exec /usr/bin/$p -fpermissive \"\$@\"" ` +
 	`> /usr/local/bin/$p && chmod +x /usr/local/bin/$p; done`
 
-// installGems returns the command that installs the gems, with the Bundler that made the lock file.
-func installGems(lock string) string {
-	steps := []string{gemPath + permissive}
+// firstWithBundler is the first Ruby that brings Bundler, and the others are the last versions of Bundler for the older
+// ones: Rails 4 refuses the second.
+var firstWithBundler = version{2, 6}
+
+const (
+	bundlerOfRails4 = "1.17.3"
+	bundlerOfRuby2  = "2.3.27"
+)
+
+// bundlerOf returns the version of Bundler to install: the one that made the lock file or, when it does not say it, one
+// for a Ruby that brings none. It is "" to use the one of Ruby.
+func bundlerOf(ruby version, gems, lock string) string {
 	if m := lockBundler.FindStringSubmatch(lock); m != nil {
-		steps = append(steps, "gem install -N bundler:"+m[1])
+		return m[1]
+	}
+	switch rails := gemVersion("rails", gems, lock); {
+	case ruby.major == 0 || ruby.compare(firstWithBundler) >= 0:
+		return ""
+	case rails.major > 0 && rails.major < 5:
+		return bundlerOfRails4
+	}
+	return bundlerOfRuby2
+}
+
+// installGems returns the command that installs the gems with a version of Bundler, or with the one of Ruby.
+func installGems(lock, bundler string) string {
+	steps := []string{gemPath + permissive}
+	if bundler != "" {
+		steps = append(steps, "gem install -N bundler:"+bundler)
 	}
 	if lock != "" && !lockLinux.MatchString(lock) {
 		steps = append(steps, "bundle lock --add-platform x86_64-linux")

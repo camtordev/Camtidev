@@ -41,3 +41,13 @@ func TestEJE02_StylesWithoutNativeModules(t *testing.T) {
 	_, changed = install("javascript")
 	assert.False(t, changed)
 }
+
+// HU-EJE-02: a Ruby that brings no Bundler gets one that its Rails accepts, also when the lock file names none
+// (todo-rails-angular).
+func TestEJE02_BundlerOfAnOldRuby(t *testing.T) {
+	rails4, rails5 := "    rails (4.1.4)\n", "    rails (5.0.1)\n"
+	assert.Equal(t, "1.17.3", bundlerOf(version{2, 5}, "", rails4))
+	assert.Equal(t, "2.3.27", bundlerOf(version{2, 5}, "", rails5))
+	assert.Empty(t, bundlerOf(version{2, 7}, "", rails5))
+	assert.Equal(t, "1.15.4", bundlerOf(version{2, 5}, "", rails4+"\nBUNDLED WITH\n   1.15.4\n"))
+}

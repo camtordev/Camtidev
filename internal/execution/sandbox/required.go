@@ -26,9 +26,11 @@ var (
 	decoupleImport = regexp.MustCompile(`^\s*(from|import)\s+decouple\b`)
 	// rubyFetch matches ENV.fetch("X"); a default follows as a second argument or as a block.
 	rubyFetch = regexp.MustCompile(`\bENV\.fetch\(\s*['"]([A-Z][A-Z0-9_]*)['"]\s*\)\s*(\{|do\b)?`)
-	// jsProvider matches process.env.GOOGLE_CLIENT_ID and the like. A missing credential of a login provider
-	// stops the application (passport throws); any other variable is only undefined, so it is not asked for.
-	jsProvider = regexp.MustCompile(`\bprocess\.env\.([A-Z][A-Z0-9_]*_CLIENT_(?:ID|SECRET))\b\s*(\|\||\?\?|=[^=])?`)
+	// jsNeeded matches process.env.GOOGLE_CLIENT_ID, process.env.SESSION_SECRET and the like. Without the credential of
+	// a login provider or the secret of the sessions the application stops, or fails in every page (passport and
+	// express-session throw); any other variable is only undefined, so it is not asked for.
+	jsNeeded = regexp.MustCompile(`\bprocess\.env\.([A-Z][A-Z0-9_]*_CLIENT_ID|` +
+		`(?:[A-Z0-9]+_)*SECRET(?:_KEY)?)\b\s*(\|\||\?\?|=[^=])?`)
 	// urlRead matches a read of DATABASE_URL, by its name or through django-environ and dj-database-url. The last group
 	// is its default, which stays: the hooks of the sandbox send that address where it belongs.
 	urlRead = regexp.MustCompile(`(?:(?:getenv|environ\.get|\benv)\(\s*['"]DATABASE_URL['"]\s*\)|` +
@@ -133,7 +135,7 @@ func (r *required) scan(ext, code string) {
 			addUnset(r.unset, prismaEnv.FindAllStringSubmatch(line, -1))
 			continue
 		case ".js", ".cjs", ".mjs", ".ts":
-			addUnset(r.unset, jsProvider.FindAllStringSubmatch(line, -1))
+			addUnset(r.unset, jsNeeded.FindAllStringSubmatch(line, -1))
 			continue
 		}
 		r.usesDecouple = r.usesDecouple || decoupleImport.MatchString(line)
