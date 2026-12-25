@@ -9,6 +9,13 @@ def literal(n):
 
 SENT = {'form', 'POST', 'values', 'data', 'json'}
 ERROR = {'danger', 'error', 'warning', 'warn', 'fail', 'alert'}
+# What a message says when all went well, and the calls that only answer: a block with any other one does the work.
+WELL = re.compile(r'welcome|success|logged|thank|saved|sent|created|updated|check your|bienvenid|'
+                  r'gracias|xito', re.I)
+BAD = re.compile(r'error|invalid|danger|too|long|short|must|least|most|max|required|fail|4\d\d|'
+                 r'demasiado|debe', re.I)
+ANSWERS = re.compile(r'flash|print|abort|error|exception|http|warning|url_for|redirect|render|reverse|jsonify|response|'
+                     r'gettext|format|_$|^(get|all|str|len|dict)$', re.I)
 OPPOSITE = {'Lt': 'GtE', 'LtE': 'Gt', 'Gt': 'LtE', 'GtE': 'Lt', 'Eq': 'NotEq', 'NotEq': 'Eq'}
 
 class Checks(object):
@@ -16,15 +23,18 @@ class Checks(object):
     def __init__(self, f):
         self.names, self.stored, self.rules = {}, {}, []
         tree = ast.parse(textwrap.dedent(inspect.getsource(f)))
-        for n in ast.walk(tree):
-            if isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name):
-                self.names[n.targets[0].id] = self.sent(n.value) or self.names.get(n.targets[0].id)
-        for n in ast.walk(tree):
-            if isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name):
-                self.stored[n.targets[0].id] = self.query(n.value)
+        assigned = [n for n in ast.walk(tree)
+                    if isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name)]
+        for n in assigned:
+            name, field = n.targets[0].id, self.sent(n.value)
+            if field:  # a variable that holds two fields holds none
+                self.names[name] = field if self.names.get(name, field) == field else ''
+        for n in sorted(assigned, key=lambda n: n.lineno):
+            self.stored.setdefault(n.targets[0].id, []).append((n.lineno, self.query(n.value)))
         for n in ast.walk(tree):
             if isinstance(n, ast.If):
                 said, left = self.refuses(n.body)
+                self.sure = said or any(BAD.search(ast.dump(s)) for s in n.body)
                 if said or left:
                     self.test(n.test, False, said)
                 elif n.orelse and not isinstance(n.orelse[0], ast.If) and self.refuses(n.orelse)[0]:
@@ -35,7 +45,7 @@ class Checks(object):
         while isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr in ('strip', 'lower', 'upper', 'title'):
             n = n.func.value
         if isinstance(n, ast.Name):
-            return self.names.get(n.id)
+            return self.names.get(n.id) or None
         if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == 'get' and n.args:
             box, key = n.func.value, n.args[0]
         elif isinstance(n, ast.Subscript):
@@ -57,8 +67,12 @@ class Checks(object):
         return found[0] if asks and len(found) == 1 else None
 
     def refuses(self, body):
-        """Whether a block says an error, and whether it leaves the view; not the ones inside it."""
+        """Whether a block says an error, and whether it only leaves the view; not the ones inside it."""
         said = left = False
+        works = any(isinstance(s, (ast.If, ast.For, ast.With, ast.Try)) for s in body) or any(
+            not ANSWERS.search(getattr(c.func, 'attr', getattr(c.func, 'id', '')))
+            and getattr(getattr(c.func, 'value', None), 'id', '') != 'messages'
+            for s in body for c in ast.walk(s) if isinstance(c, ast.Call))
         for s in body:
             left = left or isinstance(s, (ast.Return, ast.Raise))
             c = s.value if isinstance(s, ast.Expr) else None
@@ -67,11 +81,11 @@ class Checks(object):
             name = getattr(c.func, 'attr', getattr(c.func, 'id', ''))
             if name == 'flash':
                 kind = [literal(a) for a in c.args[1:]] + [literal(k.value) for k in c.keywords if k.arg == 'category']
-                said = said or not kind or str(kind[0]).lower() in ERROR
+                said = said or (str(kind[0]).lower() in ERROR if kind else not works and not WELL.search(ast.dump(c)))
             elif getattr(getattr(c.func, 'value', None), 'id', '') == 'messages':
                 said = said or name in ('error', 'warning')
             left = left or name == 'abort'
-        return said, left
+        return said, left and not works
 
     def test(self, n, good, said):
         if isinstance(n, ast.BoolOp):
@@ -86,7 +100,8 @@ class Checks(object):
         elif isinstance(n, ast.Compare) and len(n.ops) == 1:
             self.compare(n.left, type(n.ops[0]).__name__, n.comparators[0], good, said)
         elif not good and said:
-            who = self.stored.get(n.id) if isinstance(n, ast.Name) else self.query(n)
+            before = [q for line, q in self.stored.get(getattr(n, 'id', None), []) if line < n.lineno]
+            who = (before[-1] if before else None) if isinstance(n, ast.Name) else self.query(n)
             if who and not self.sent(n):
                 self.add(who, 'unique')
 
@@ -99,7 +114,7 @@ class Checks(object):
             high = {'Lt': limit - 1, 'LtE': limit, 'Eq': limit}.get(op)
             if who and low:
                 self.add(*((who, 'required') if low == 1 else (who, 'minLength', low)))
-            if who and high:
+            if who and high and (good or self.sure):  # leaving with a long text may be the way that goes on
                 self.add(who, 'maxLength', high)
         elif limit == '' and op == 'NotEq' and self.sent(a) and said:
             self.add(self.sent(a), 'required')

@@ -147,7 +147,7 @@ func withoutScripts(c *recipe.Component) bool {
 	if command == "" {
 		command = npmInstall
 	}
-	if strings.Contains(command, ignoreScripts) {
+	if strings.Contains(command, ignoreScripts) || !strings.Contains(command, npmInstall) {
 		return false
 	}
 	setVar(&c.BuildEnv, railpackNpmInstall, strings.ReplaceAll(command, npmInstall, npmInstall+ignoreScripts))

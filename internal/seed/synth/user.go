@@ -23,6 +23,7 @@ var (
 	adminColumn  = regexp.MustCompile(`(?i)^(is_?)?(admin|administrator|staff|superuser)$`)
 	roleColumn   = regexp.MustCompile(`(?i)^(user_?)?(role|rol|type|tipo|level)$`)
 	activeColumn = regexp.MustCompile(`(?i)^(is_?|email_?)?(active|activated|verified|confirmed|enabled|activo)$`)
+	customers    = regexp.MustCompile(`customer|cliente`)
 	adminRole    = regexp.MustCompile(`(?i)admin|staff|super|root`)
 )
 
@@ -34,7 +35,7 @@ func TakeUser(ctx context.Context, cfg Config, filled []TableReport, u User, at 
 	if err != nil {
 		return "", err
 	}
-	for _, t := range schema.Tables {
+	for _, t := range byRole(schema.Tables, u.Role) {
 		login, password := loginColumn(t, u.Login), column(t, passwordColumn)
 		generated := slices.ContainsFunc(filled, func(r TableReport) bool {
 			return r.Name == t.Name && !r.Skipped && r.Rows > at
@@ -51,6 +52,24 @@ func TakeUser(ctx context.Context, cfg Config, filled []TableReport, u User, at 
 		return t.Name, nil
 	}
 	return "", nil
+}
+
+// byRole puts first the tables that are called as a role: with one for the administrators and another for the
+// customers, a user of the wrong one cannot sign in. The ones of the administrators are the last for any other role.
+func byRole(tables []Table, role string) []Table {
+	place := func(t Table) int {
+		name := strings.ToLower(t.Name)
+		switch admins := adminRole.MatchString(name); {
+		case role != "" && strings.Contains(name, strings.ToLower(role)), admins && adminRole.MatchString(role):
+			return 0
+		case admins:
+			return 3
+		case customers.MatchString(name):
+			return 2
+		}
+		return 1
+	}
+	return slices.SortedStableFunc(slices.Values(tables), func(a, b Table) int { return place(a) - place(b) })
 }
 
 func takeRow(ctx context.Context, cfg Config, t Table, login, password string, u User, at int) error {

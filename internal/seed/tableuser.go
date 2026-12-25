@@ -40,13 +40,18 @@ func pythonHash(script string) []string {
 	return []string{"sh", "-c", inVenv + `python -c "$0"`, script}
 }
 
+// plainHash is the expression of PHP that hashes a password and nothing else: with a salt, the user could not sign in.
+func plainHash(function string) string {
+	return `(?i)\b` + function + `\s*\(\s*\$(?:\w*pass\w*|_(?:POST|REQUEST)\[['"][\w-]*pass[\w-]*['"]\])\s*\)`
+}
+
 // hashers are tried in order: the strongest way of a language first, since an old one is also used for other things.
 var hashers = []hasher{
 	{".js", regexp.MustCompile(`require\(\s*['"]bcrypt(?:js)?['"]`), []string{"node", "-e", nodeHash}},
 	{".php", regexp.MustCompile(`\bpassword_verify\s*\(`), phpHash(`password_hash($p, PASSWORD_BCRYPT)`)},
-	{".php", regexp.MustCompile(`(?i)\bmd5\s*\(\s*\$\w*pass|\bmd5\s*\(\s*\$_(?:POST|REQUEST)\[['"]\w*pass`),
+	{".php", regexp.MustCompile(plainHash("md5")),
 		phpHash(`md5($p)`)},
-	{".php", regexp.MustCompile(`(?i)\bsha1\s*\(\s*\$\w*pass|\bsha1\s*\(\s*\$_(?:POST|REQUEST)\[['"]\w*pass`),
+	{".php", regexp.MustCompile(plainHash("sha1")),
 		phpHash(`sha1($p)`)},
 	{".py", regexp.MustCompile(`from werkzeug\.security import[^\n]*check_password_hash`), pythonHash(werkzeugHash)},
 	{".py", regexp.MustCompile(`flask_bcrypt|\bbcrypt\.checkpw\b`), pythonHash(bcryptHash)},

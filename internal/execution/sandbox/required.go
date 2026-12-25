@@ -31,6 +31,12 @@ var (
 	// express-session throw); any other variable is only undefined, so it is not asked for.
 	jsNeeded = regexp.MustCompile(`\bprocess\.env\.([A-Z][A-Z0-9_]*_CLIENT_ID|` +
 		`(?:[A-Z0-9]+_)*SECRET(?:_KEY)?)\b\s*(\|\||\?\?|=[^=])?`)
+	// providerVar matches the credentials of a login provider, which the sandbox simulates.
+	providerVar = regexp.MustCompile(`_CLIENT_(?:ID|SECRET)$`)
+	// jsSwitch matches a read that asks whether a secret is there, to turn a service on: an invented value would send
+	// the application to it. "if (!process.env.X)" is not one, since it usually stops the application.
+	jsSwitch = regexp.MustCompile(`(?:\bif\s*\(\s*|&&\s*)(?:!!\s*)?process\.env\.([A-Z][A-Z0-9_]*)\s*(?:\)|&&)|` +
+		`(?:^|[^!\w.\s]|\breturn)\s*process\.env\.([A-Z][A-Z0-9_]*)\s*(?:&&|\?[^?.])`)
 	// urlRead matches a read of DATABASE_URL, by its name or through django-environ and dj-database-url. The last group
 	// is its default, which stays: the hooks of the sandbox send that address where it belongs.
 	urlRead = regexp.MustCompile(`(?:(?:getenv|environ\.get|\benv)\(\s*['"]DATABASE_URL['"]\s*\)|` +
@@ -44,7 +50,7 @@ var (
 // without .env.example gets them too. A boolean one is off; the others have no value: GenerateEnv gives one to the
 // secrets and the connections of the sandbox, and reports the rest. Only names are read, never a .env file.
 func RequiredVars(src, dir string) ([]Var, error) {
-	found := required{unset: map[string]string{}, decouple: map[string]string{}}
+	found := required{unset: map[string]string{}, decouple: map[string]string{}, switches: map[string]bool{}}
 	root := filepath.Join(src, dir)
 	err := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
@@ -81,13 +87,16 @@ func RequiredVars(src, dir string) ([]Var, error) {
 // module (from .base import *).
 type required struct {
 	unset, decouple map[string]string
-	usesDecouple    bool
+	// switches are the secrets that turn a service of a JavaScript application on.
+	switches     map[string]bool
+	usesDecouple bool
 	// readsURL is set when the code reads the address of its database from DATABASE_URL.
 	readsURL bool
 }
 
 // all returns the variables with their values.
 func (r *required) all() map[string]string {
+	maps.DeleteFunc(r.unset, func(name, _ string) bool { return r.switches[name] })
 	if !r.usesDecouple {
 		return r.unset
 	}
@@ -135,7 +144,7 @@ func (r *required) scan(ext, code string) {
 			addUnset(r.unset, prismaEnv.FindAllStringSubmatch(line, -1))
 			continue
 		case ".js", ".cjs", ".mjs", ".ts":
-			addUnset(r.unset, jsNeeded.FindAllStringSubmatch(line, -1))
+			r.scanScript(line)
 			continue
 		}
 		r.usesDecouple = r.usesDecouple || decoupleImport.MatchString(line)
@@ -145,6 +154,16 @@ func (r *required) scan(ext, code string) {
 			if strings.Contains(m[2], "cast=bool") {
 				r.decouple[m[1]] = "False"
 			}
+		}
+	}
+}
+
+// scanScript adds the variables that a line of JavaScript needs, and notes the ones that only turn a service on.
+func (r *required) scanScript(line string) {
+	addUnset(r.unset, jsNeeded.FindAllStringSubmatch(line, -1))
+	for _, m := range jsSwitch.FindAllStringSubmatch(line, -1) {
+		if name := m[1] + m[2]; !providerVar.MatchString(name) {
+			r.switches[name] = true
 		}
 	}
 }

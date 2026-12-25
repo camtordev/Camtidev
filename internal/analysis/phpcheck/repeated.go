@@ -68,7 +68,7 @@ func (p *page) listed(root *ts.Node) {
 }
 
 var (
-	requiredList = regexp.MustCompile(`(?i)^\$\w*req(uired)?(_|[A-Z]|fields?|$)`)
+	requiredList = regexp.MustCompile(`^\$\w*(?i:req(?:uired)?)(?:_|[A-Z]|(?i:fields?)|$)`)
 	validator    = regexp.MustCompile(`(?i)valid|check|required|presence`)
 	fieldName    = regexp.MustCompile(`^[A-Za-z][\w-]*$`)
 )

@@ -61,7 +61,7 @@ func fixRuby(c *recipe.Component, log string) string {
 	if name := updateLostGem(c, log); name != "" {
 		return "another version of " + name
 	}
-	if lostIntegers.MatchString(log) && install != "" && useOldRuby(c) {
+	if callsItself(c, log) && install != "" && useOldRuby(c) {
 		return "the Ruby of its time"
 	}
 	if lostRuby.MatchString(log) && install != "" && !strings.Contains(install, gemRuby) {

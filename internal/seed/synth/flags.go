@@ -8,11 +8,17 @@ import (
 // flagOff matches the columns that take something away from the visitors when they are true, up to the whole site:
 // under_maintenance in tech-blog. flagOn matches the ones that show it.
 var (
-	flagOff = regexp.MustCompile(`maintenance|mantenimiento|disabled|inactive|banned|blocked|locked|deleted|removed|` +
+	flagOff = regexp.MustCompile(`(^|_)(un|not?_)(published|available|verified|approved|visible|active|enabled|` +
+		`disponible|publicad[oa]|activ[oa]|habilitad[oa]|aprobad[oa])|` +
+		`maintenance|mantenimiento|disabled|inactive|banned|blocked|locked|deleted|removed|` +
 		`suspended|archived|expired|hidden|trash|bloquead[oa]|eliminad[oa]|borrad[oa]|ocult[oa]`)
 	flagOn = regexp.MustCompile(`published|publicad[oa]|(^|_)active$|(^|_)activ[oa]$|enabled|habilitad[oa]|visible|` +
 		`approved|aprobad[oa]|verified|available|disponible`)
 )
+
+// flagEnd matches the end of a name that only says yes or no: available_seats is a number.
+var flagEnd = regexp.MustCompile(`(maintenance|mantenimiento|trash|active|visible|disponible|[a-z]ed|hidden|` +
+	`available|[a-z][ao])$`)
 
 // mostly is the part of the rows, one less than this of them, where a column of flagOn is true.
 const mostly = 5
@@ -34,5 +40,6 @@ func flag(g *gen, c Column) any {
 // lower case.
 func isYesNo(c Column, name string) bool {
 	return strings.Contains(c.Type, "bool") || c.Type == "tinyint" && c.Len == 0 &&
-		(strings.HasPrefix(name, "is_") || flagOff.MatchString(name) || flagOn.MatchString(name))
+		(strings.HasPrefix(name, "is_") || flagEnd.MatchString(name) &&
+			(flagOff.MatchString(name) || flagOn.MatchString(name)))
 }
