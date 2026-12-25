@@ -25,6 +25,19 @@ type form struct {
 // key identifies a form for one role.
 func (f form) key() string { return f.role + "\x1f" + f.route + "\x1f" + f.submit.Selector }
 
+// landmarks matches the parts of a page that are around its content.
+var landmarks = regexp.MustCompile(`(?:^|> )(nav|header|footer|aside)\b`)
+
+// landmark returns the part of the page where a control is, or "" for its content. Without a <form>, only the place
+// says which controls a button sends, and one of the bar sends none of the content: inventory-management-system spent
+// its time in the three buttons of its bar, on every page.
+func landmark(e Element) string {
+	if m := landmarks.FindStringSubmatch(e.Selector); m != nil {
+		return m[1]
+	}
+	return ""
+}
+
 // rowKey is the same for the form of each record of a list, which differ in their numbers and their values: one says
 // what all ask for. hotel-django had one in each row of its stock, and sending them all took the whole time of the
 // run.
@@ -61,6 +74,9 @@ func (r *run) collectForms(role string, it item, state string, page Page) {
 			fields: formFields(page.Elements, e.Form), shape: formShape(page.Elements, e)}
 		if own, _, _ := strings.Cut(it.path, "?"); f.path == "" || f.path == own {
 			f.path = it.path // with the record that it shows
+		}
+		if e.isLoose() {
+			f.fields = slices.DeleteFunc(f.fields, func(x Element) bool { return landmark(x) != landmark(e) })
 		}
 		if len(f.fields) == 0 || r.formSeen[f.key()] || r.formSeen[f.rowKey()] {
 			continue

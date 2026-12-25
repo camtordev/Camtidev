@@ -45,3 +45,32 @@ func TestEXP03_LooseControlsAreProbed(t *testing.T) {
 	require.NotEmpty(t, got[0].Messages)
 	assert.Equal(t, "Escribe qué buscar.", got[0].Messages[0].Text)
 }
+
+// HU-EXP-03: a button of the bar does not send the controls of the content, and one beside its own control does
+// (inventory-management-system).
+func TestEXP03_ButtonOfTheBarIsNotOfTheContent(t *testing.T) {
+	site := looseSite()
+	list := site.Pages["/clientes"]
+	const bar, find = "body > nav > button", "body > header > div > button"
+	field := exploretest.Input("Ir a", "goto", "text", "", false)
+	field.Selector = "body > header > div > input"
+	theme, open := exploretest.Button("Tema", ""), exploretest.Button("Ir", "")
+	theme.Selector, open.Selector = bar, find
+	list.Page.Elements = append(list.Page.Elements, theme, open, field)
+	list.Forms[find], list.Forms[bar] = exploretest.Form{Next: "/panel"}, exploretest.Form{Next: "/panel"}
+	site.Pages["/clientes"] = list
+
+	res := explored(t, site, adminInput())
+
+	forms := map[string]bool{}
+	for _, p := range probesOf(res.Report, "/clientes") {
+		forms[p.Form] = true
+	}
+	assert.Equal(t, map[string]bool{searchSel: true, find: true}, forms)
+	for _, p := range site.Probes() {
+		if p.Submit == find {
+			require.Len(t, p.Fills, 1)
+			assert.Equal(t, field.Selector, p.Fills[0].Selector)
+		}
+	}
+}
