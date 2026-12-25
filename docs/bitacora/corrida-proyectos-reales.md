@@ -415,3 +415,24 @@ Los fallos que destapó están en `pack.md`, `replica.md` y `explore.md`. No se 
 
 Los mismos 20 proyectos, sin LLM ni configuración: **arrancan 19 (antes 6) y 18 abren una página al entrar (antes 4)**. E-BookShop no compila por errores
 de su autor, y DJANGO-PROJECT no tiene página en `/`. Se corrigió mirando estos proyectos, así que no dice cuánto acertará Bunji con otros.
+
+# Décima corrida: tercera medición a ciegas (2026-12-24)
+
+Diez proyectos elegidos e inventariados por otro agente, con Bunji congelado en `2f07c0d` y **sin ninguna ayuda**: a cada petición de reparación no se
+le dio una respuesta útil. **Terminó 1 de 10, y casi vacío.**
+
+| Proyecto | A ciegas | Causa |
+| --- | --- | --- |
+| warehouse (PHP) | terminó con el 8 % de las páginas | `SHOW TABLES FROM` con el nombre de base del autor; `logout.php` y enlaces con `?id=` |
+| simple-node-blog (Express, MySQL) | no arrancó | se cae sin sus tablas, que están en un `.sql` |
+| placement-cell (Express, MongoDB) | no arrancó | variables de ejemplo en un JSON; dirección de MongoDB de muestra |
+| hotel-django | no arrancó | paquete que nadie declara |
+| PlayChess (Flask) | no se construyó | versiones de 2019, una publicada de nuevo después |
+| ordering (Laravel) | no arrancó | comentario junto a `DB_CONNECTION` |
+| super-blog (Laravel 5) | no se construyó | Node actual para `node-sass` |
+| rails-base-app | no arrancó | detectado como Vite; falta `git` |
+| spring-realworld | no se construyó | el envoltorio de Maven no descarga (probablemente la red de la sesión) y varios módulos |
+| Django_BlogApp | no se construyó | red de la sesión: GitHub responde 403 al verificar Python 3.10.6. No mide a Bunji |
+
+Fallo del arnés: mi script respondía a una petición vieja, y los nueve acabaron por tiempo agotado del LLM. Los nueve habían fallado ya en su primer
+intento, así que el veredicto no cambia. También estaba mal el comando de datos que el arnés daba a hotel-django.
