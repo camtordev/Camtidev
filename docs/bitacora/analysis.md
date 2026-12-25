@@ -313,6 +313,18 @@ se deja fuera.
 **Campos por el destino de su formulario (HU-ANA-04, 2026-12-24):** cada campo recuerda a qué ruta lo envía su formulario (`sends_to`, con el
 método de `_method`), y recibe las reglas que el código aplica en ella. Antes solo contaba la dirección de la página.
 
+**Reglas a mano en Express (HU-ANA-03, 2026-12-25):** `internal/analysis/jscheck` (tree-sitter, JavaScript y TypeScript) va de cada
+`router.post|put|patch` o `router.route().post` a sus manejadores, también en otro archivo, y lee lo que rechaza el formulario:
+obligatorio, longitud, email, patrón, campo repetido y valor único. Sigue los argumentos hasta tres funciones del proyecto. El hecho
+`route.form` recibe el prefijo de `app.use` con la misma tabla que las demás rutas.
+
+- Una regla exige que la rama rechace: un error, un estado 400 o mayor, o volver a la misma página. Un valor único exige siempre un error.
+- No se afirma lo que está dentro de otra condición, lo que viene después de otra forma de usar el formulario, ni dos reglas que se
+  contradicen.
+- Límites: no lee las estrategias de Passport, los campos dentro de otro objeto (`req.body.user.email`), los bucles sobre una lista de
+  campos, los límites de un número, los patrones con la opción `i`, ni las funciones que devuelven un objeto o un texto de error.
+  Las cadenas de `express-validator` las lee la introspección.
+
 ## Detección de proyectos nunca vistos (HU-ANA-01, 2026-12-24)
 
 Sale del estudio de 20 proyectos. Pruebas en `evidence_test.go` y `phpcode_test.go`.
