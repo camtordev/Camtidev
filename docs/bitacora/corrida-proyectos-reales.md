@@ -616,7 +616,7 @@ retiene (E-34).
 # Decimosexta corrida: repetición de los conocidos (2026-12-25)
 
 Los 42 conocidos con la versión posterior a la sexta ronda (`b59c31d`). Terminan 41, y `rails-base-app` se cortó por
-falta de disco en la máquina de pruebas. 37 quedan igual o suben (suben `inventory-management-system`, `warehouse`,
+falta de disco en la máquina de pruebas. 39 quedan igual o suben (suben `inventory-management-system`, `warehouse`,
 `django-ecommerce` y las reglas de `SafeZone`) y dos perdían una página cada uno: `/verify-email`, que solo ve una cuenta
 sin confirmar. Era un efecto de E-37, que confirma las cuentas de prueba.
 
