@@ -79,13 +79,14 @@ var (
 const manyCodes = 8
 
 // listsRecords reports whether the options of a control are likely what the system keeps, and not what its code
-// accepts: a filter only chooses what to see, and a list of plain names may be one of people. Nobody writes one radio
-// button for each record.
+// accepts: a filter may list anything that there is to see, and a list of plain names may be one of people. Nobody
+// writes one radio button for each record.
 func listsRecords(e Element) bool {
 	all := func(re *regexp.Regexp) bool {
 		return !slices.ContainsFunc(e.Values, func(v string) bool { return !re.MatchString(v) })
 	}
-	return strings.HasPrefix(e.Sends, "GET ") || len(e.Values) >= manyCodes && all(languageCode) ||
+	return strings.HasPrefix(e.Sends, "GET ") && !property.MatchString(e.Field) ||
+		len(e.Values) >= manyCodes && all(languageCode) ||
 		e.Tag == "select" && slices.Equal(e.Values, e.Options) && all(properWord) && !property.MatchString(e.Field)
 }
 

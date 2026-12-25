@@ -45,6 +45,8 @@ type Isolation struct {
 	// TrustDir is the host folder with what the components need to trust the authority of the simulators: ca.pem and
 	// the PHP ini (HU-SIM-01). Empty leaves the components as they are.
 	TrustDir string
+	// Shift moves the closed network to the next addresses, once for each time that another sandbox had them.
+	Shift int
 }
 
 // WithEntryGateway returns rc with a gateway in front of the web component when it has none, so the application
@@ -59,20 +61,23 @@ func WithEntryGateway(rc recipe.Recipe) recipe.Recipe {
 	return rc
 }
 
-// subnetOf gives each project its own /24 so two sandboxes at once do not collide. Docker hands out the addresses of
-// the other services from ipRange, the upper half, so the fixed address of the simulators, in the lower half, is
-// never taken first: before, a database that started earlier could get .2 and the simulators failed with "Address
-// already in use".
-func subnetOf(project string) (subnet, simulatorsIP, ipRange string) {
+// subnets is how many closed networks fit in the addresses of Bunji.
+const subnets = 250
+
+// subnetOf gives each project its own /24 so two sandboxes at once hardly ever collide; Up moves the one that does.
+// Docker hands out the addresses of the other services from ipRange, the upper half, so the fixed address of the
+// simulators, in the lower half, is never taken first: before, a database that started earlier could get .2 and the
+// simulators failed with "Address already in use".
+func subnetOf(project string, shift int) (subnet, simulatorsIP, ipRange string) {
 	h := fnv.New32a()
 	_, _ = h.Write([]byte(project))
-	third := strconv.Itoa(int(h.Sum32() % 250))
+	third := strconv.Itoa((int(h.Sum32()%subnets) + shift) % subnets)
 	return "10.77." + third + ".0/24", "10.77." + third + ".2", "10.77." + third + ".128/25"
 }
 
-// SimulatorsAddress is the address of the simulators on the closed network of a project.
-func SimulatorsAddress(project string) string {
-	_, ip, _ := subnetOf(project)
+// SimulatorsAddress is the address of the simulators on the closed network of a project, after shift moves.
+func SimulatorsAddress(project string, shift int) string {
+	_, ip, _ := subnetOf(project, shift)
 	return ip
 }
 
@@ -83,7 +88,7 @@ func isolate(cf *composeFile, project, runID string, iso *Isolation) error {
 	}
 	published := entry.Ports
 	labels := map[string]string{RunLabel: runID}
-	subnet, simIP, ipRange := subnetOf(project)
+	subnet, simIP, ipRange := subnetOf(project, iso.Shift)
 	cf.Networks = map[string]composeNetwork{
 		NetworkSandbox: {Internal: true, Labels: labels},
 		NetworkEdge:    {Labels: labels},

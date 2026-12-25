@@ -116,3 +116,12 @@ func TestEXP03_RulesOfTheOptions(t *testing.T) {
 		assert.Empty(t, attributeRules(Element{Values: records}), records)
 	}
 }
+
+// CA-EXP-03.1: the filter of a list keeps the closed set of a quality of the records, whose values the code knows, and
+// not the ones of any other field (SafeZone).
+func TestEXP03_OptionsOfAFilter(t *testing.T) {
+	filter := Element{Tag: "select", Field: "severity", Sends: "GET http://h/alerts", Values: []string{"low", "high"}}
+	assert.Equal(t, []ruleProbe{{kind: model.RuleEnum, param: "low,high"}}, attributeRules(filter))
+	filter.Field = "author"
+	assert.Empty(t, attributeRules(filter))
+}

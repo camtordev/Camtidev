@@ -34,6 +34,8 @@ type System struct {
 	// Network is the Docker network the browser joins to reach the web service; empty means the default network of
 	// the compose project. An isolated sandbox has its own (HU-EJE-09).
 	Network string `json:"network,omitempty"`
+	// SimulatorsIP is the address of the simulators on that network, or "" without them.
+	SimulatorsIP string `json:"simulatorsIp,omitempty"`
 	// Compose describes the compose files of the system.
 	Compose sandbox.Compose `json:"compose"`
 	// GeneratedEnv lists, per component, the variables that got a new random value.
@@ -63,7 +65,7 @@ func onlyBackend(rc recipe.Recipe, frontend string) string {
 func newSystem(t sandbox.Target, rc recipe.Recipe, run *sandbox.Running, cmd sandbox.Commander,
 	isolated bool) *System {
 	sys := &System{cmd: cmd, Project: t.Project, URL: run.URL, HealthURL: run.URL + rc.Health.Path, Web: rc.WebName(),
-		Compose: *run.Compose, GeneratedEnv: map[string][]string{}}
+		Compose: *run.Compose, SimulatorsIP: run.SimulatorsIP, GeneratedEnv: map[string][]string{}}
 	if rc.Gateway != nil && sys.Web == recipe.GatewayName {
 		sys.App = rc.Gateway.Default
 		if len(rc.Gateway.Routes) > 0 {

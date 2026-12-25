@@ -72,6 +72,8 @@ type Running struct {
 	Env map[string]Env
 	// HealthPath is the path that answered when the one of the recipe did not (see homeWatch), or "".
 	HealthPath string
+	// SimulatorsIP is the address of the simulators on the closed network, or "".
+	SimulatorsIP string
 }
 
 // Options configures New.
@@ -166,7 +168,7 @@ func (s *Sandbox) Up(ctx context.Context, t Target, rc recipe.Recipe) (*Running,
 	}
 	timeout := time.Duration(rc.Health.TimeoutSeconds) * time.Second
 	web := rc.WebName()
-	if err := compose.Up(ctx, rc.Health.TimeoutSeconds); err != nil {
+	if err := s.composeUp(ctx, t, rc, run); err != nil {
 		return nil, s.startFailure(ctx, t, compose, rc, err)
 	}
 	addr, err := compose.Port(ctx, web, rc.WebPort())
@@ -194,6 +196,36 @@ func (s *Sandbox) Up(ctx context.Context, t Target, rc recipe.Recipe) (*Running,
 		s.log.WarnContext(ctx, "containers will not restart if they fail", "error", err)
 	}
 	return run, nil
+}
+
+// maxShifts is how many closed networks are tried when other sandboxes have the first ones.
+const maxShifts = 8
+
+// takenNetwork is what Docker says when another network has the addresses.
+const takenNetwork = "Pool overlaps with other one"
+
+// composeUp starts the containers, on the next addresses when another run that is alive has the ones of this project.
+func (s *Sandbox) composeUp(ctx context.Context, t Target, rc recipe.Recipe, run *Running) error {
+	for {
+		err := run.Compose.Up(ctx, rc.Health.TimeoutSeconds)
+		if s.iso == nil || s.iso.Simulators == nil || rc.Method != recipe.MethodRailpack {
+			return err
+		}
+		run.SimulatorsIP = SimulatorsAddress(t.Project, s.iso.Shift)
+		if err == nil || !strings.Contains(err.Error(), takenNetwork) || s.iso.Shift >= maxShifts {
+			return err
+		}
+		if downErr := run.Compose.Down(ctx); downErr != nil {
+			return errors.Join(err, downErr)
+		}
+		moved := *s.iso
+		moved.Shift++
+		s.iso = &moved
+		s.log.InfoContext(ctx, "another sandbox has the network, taking the next one", "shift", moved.Shift)
+		if _, renderErr := s.render(t, rc, run.Env); renderErr != nil {
+			return errors.Join(err, renderErr)
+		}
+	}
 }
 
 // Down removes the containers, networks and volumes of the recipe.

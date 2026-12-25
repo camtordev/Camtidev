@@ -1,6 +1,7 @@
 package explore
 
 import (
+	"cmp"
 	"crypto/sha256"
 	"crypto/x509"
 	"encoding/base64"
@@ -72,7 +73,7 @@ func (s *Stage) simulatedProviders(env pipeline.StageEnv, sys *execution.System,
 			return r.Forward != nil && r.Forward.To == sandbox.OIDCService
 		}) {
 			for _, h := range sim.Hosts {
-				t.Hosts[h] = sandbox.SimulatorsAddress(sys.Project)
+				t.Hosts[h] = cmp.Or(sys.SimulatorsIP, sandbox.SimulatorsAddress(sys.Project, 0))
 			}
 		}
 	}
