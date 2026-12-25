@@ -128,10 +128,10 @@ introspections:
             widget, out, kind = f.widget, [], input_type(f.widget, f)
             if not kind or widget.is_hidden or 'MultiWidget' in kin(widget) or 'SelectDateWidget' in kin(widget):
                 return None
-            auth = any(c.__module__ == 'django.contrib.auth.forms' for c in form.__mro__)
+            auth = any(c.__module__ in ('django.contrib.auth.forms', 'allauth.account.forms') for c in form.__mro__)
             cleans = [m for c in form.__mro__ for k, m in vars(c).items() if k.startswith('clean')]
             checks = {n for m in cleans if hasattr(m, '__code__') for n in m.__code__.co_names + m.__code__.co_consts}
-            first = PAIRS.get(name) if PAIRS.get(name) in form.base_fields else None
+            first = PAIRS.get(name) if base is None or PAIRS.get(name) in form.base_fields else None
             # Since 5.1 the form of a new password checks by itself that both are there
             both = name in PAIRS or name in PAIRS.values()
             if not f.disabled and (f.required or both and 'SetPasswordMixin' in kin(form) and 'usable_password' not in
