@@ -43,7 +43,8 @@ func (t *brokenTab) Visit(ctx context.Context, url string) (explore.Page, error)
 	}
 	return explore.Page{URL: page.URL, Status: 500, Title: "TemplateDoesNotExist", Fingerprint: "fp:500",
 		Elements: []explore.Element{exploretest.Button("Local vars", "form.debug"),
-			exploretest.Input("Trace", "trace", "text", "form.debug", false)}}, err
+			exploretest.Input("Trace", "trace", "text", "form.debug", false),
+			exploretest.Input("Buscar", "q", "search", "form.search", false)}}, err
 }
 
 // D-21, reading of CA-EXP-05.1: a page that fails for one role and works for another is not "with errors"; the failure
@@ -52,7 +53,12 @@ func TestEXP05_1_FailureOfOneRole(t *testing.T) {
 	explored := func(logins ...string) *explore.Result {
 		in := demoInput()
 		in.Roles = exploretest.DemoRoles()
-		site := brokenFor{exploretest.DemoSite(), "/clientes", logins}
+		demo := exploretest.DemoSite()
+		customers := demo.Pages["/clientes"] // with a field that the page of the error shows too
+		customers.Page.Elements = append(customers.Page.Elements,
+			exploretest.Input("Buscar", "q", "text", "form.search", false))
+		demo.Pages["/clientes"] = customers
+		site := brokenFor{demo, "/clientes", logins}
 		res, err := explore.New(explore.Deps{Browser: site}).Explore(context.Background(), in)
 		require.NoError(t, err)
 		return res
@@ -75,6 +81,13 @@ func TestEXP05_1_FailureOfOneRole(t *testing.T) {
 	require.NoError(t, err)
 	m, err := b.Build(context.Background(), res.Model)
 	require.NoError(t, err)
+	states := map[string]bool{}
+	for _, s := range m.States {
+		states[s.ID] = true
+	}
+	for _, ev := range m.Evidence {
+		assert.True(t, ev.Kind != model.EvidenceScreenshot || states[ev.Ref], "evidence of a removed state: %s", ev.Ref)
+	}
 	for _, s := range m.Screens {
 		if s.ID == model.ScreenID("/clientes", "GET") {
 			assert.Equal(t, model.TechOK, s.TechStatus)

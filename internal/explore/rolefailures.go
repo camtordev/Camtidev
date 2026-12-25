@@ -90,6 +90,21 @@ func (r *recorder) forget(states map[string]bool) {
 	r.edges = slices.DeleteFunc(r.edges, func(e edge) bool { return states[e.from] || gone[e.action] })
 	r.forgetFields(gone, shots)
 	r.claims = slices.DeleteFunc(r.claims, func(c model.Claim) bool { return gone[c.Subject] })
+	r.forgetEvidence(shots)
+}
+
+// forgetEvidence takes the removed screenshots from the claims that also stand on others, and the claims that only
+// stood on them.
+func (r *recorder) forgetEvidence(shots map[string]bool) {
+	left := r.claims[:0]
+	for _, c := range r.claims {
+		had := len(c.Evidence)
+		c.Evidence = slices.DeleteFunc(slices.Clone(c.Evidence), func(e model.Evidence) bool { return shots[e.ID] })
+		if had == 0 || len(c.Evidence) > 0 {
+			left = append(left, c)
+		}
+	}
+	r.claims = left
 }
 
 // forgetFields adds to gone the fields that only the removed states showed, and takes from the others the element that
