@@ -596,3 +596,22 @@ Las causas, con el supuesto falso de cada una y su solución general, están en 
 adelante). Dos de las que aparecieron al repetirlos no eran de los proyectos y afectaban a cualquiera: leer cada
 elemento de una página por separado (E-35, diez veces más lento) y esperar sin límite a una tabla que la aplicación
 retiene (E-34).
+
+## Los mismos, después de corregir (ya no es a ciegas)
+
+`Anime-WebSite` no se ha repetido. Los demás terminan todos, con sus usuarios de prueba dentro.
+
+| Proyecto | Visitadas, a ciegas | Visitadas | Nombres de campos | Reglas | Permisos |
+| --- | --- | --- | --- | --- | --- |
+| online-voting-system | no terminaba | 97 % | 100 % | 100 % | 100 % |
+| FitPlan | no terminaba | 97 % | 85 % | 83 % | 100 % |
+| invento | 21 % | 95 % | 69 % | 90 % | 100 % |
+| java-springboot-courier | 67 % | 93 % | 91 % | una sola, dicha de otra forma | 100 % |
+| mini-digi | no terminaba | 90 % | 98 % | 89 % | 94 % |
+| PhoneCareHub | no terminaba | 84 % | 77 % | 31 % | 8 % |
+| cbt-flask | 17 % | 83 % | 95 % | 70 % | 100 % |
+| Fleure-Flower | 44 % | 83 % | 98 % | 97 % | 100 % |
+| Django-eCommerce-Website | no terminaba | 79 % | 94 % | 95 % | 100 % |
+
+Las cifras de `PhoneCareHub` son anteriores al lector de esquemas (E-50) y de `next-auth` (E-51), y las de `invento`,
+al último arreglo de E-47.
