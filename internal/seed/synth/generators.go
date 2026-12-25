@@ -116,7 +116,14 @@ func newGen(seed int64, language string) *gen {
 	return &gen{f: gofakeit.New(uint64(seed)), lang: langFor(language)}
 }
 
+// goneAt matches the moments that say that a record is not there any more: Laravel and Rails show none that has one.
+var goneAt = regexp.MustCompile(`(?i)(delete[ds]?|discarded|removed|destroyed|archived|banned|blocked|suspended|` +
+	`disabled|deactivated|cancell?ed|locked|eliminad[oa]|borrad[oa])_?(at|on|en)$`)
+
 func (g *gen) value(name string, c Column) any {
+	if c.Nullable && goneAt.MatchString(c.Name) {
+		return nil
+	}
 	if len(c.Enum) > 0 {
 		return c.Enum[g.f.IntN(len(c.Enum))]
 	}

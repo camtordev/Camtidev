@@ -43,6 +43,9 @@ func TestFieldClaims_RepeatedField(t *testing.T) {
 	facts := []analysis.Fact{fact("route:POST /register", "route", "R@store"),
 		fact("field:R@store.password", "rule:custom", "equalTo:password_confirmation")}
 
+	written := []analysis.Fact{facts[0], fact("field:R@store.password", "rule:custom", "confirmed")}
+	assert.Contains(t, joined(m, analysis.FieldClaims(written, &m, nil)),
+		"/register#password_confirmation rule:custom=equalTo:password", "as the file of the rules has it")
 	assert.ElementsMatch(t, []string{"/register#password rule:custom=equalTo:password_confirmation",
 		"/register#password_confirmation rule:custom=equalTo:password"},
 		joined(m, analysis.FieldClaims(facts, &m, nil)))

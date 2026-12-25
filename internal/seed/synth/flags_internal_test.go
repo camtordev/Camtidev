@@ -33,3 +33,14 @@ func TestDAT03_1_FlagsThatHide(t *testing.T) {
 	gen, _ = kindOf(Column{Name: "age", Type: "tinyint"})
 	assert.Equal(t, "int", gen)
 }
+
+// CA-DAT-03.1: no generated record is deleted from its birth, which left empty every list of a Laravel with soft
+// deletes (crud_application); the other moments keep their dates.
+func TestDAT03_1_NothingIsBornDeleted(t *testing.T) {
+	g := newGen(1, "es")
+	for _, name := range []string{"deleted_at", "deletedAt", "discarded_at", "banned_at"} {
+		assert.Nil(t, g.value("datetime", Column{Name: name, Type: "timestamp", Nullable: true}), name)
+	}
+	assert.NotNil(t, g.value("datetime", Column{Name: "deleted_at", Type: "timestamp"}), "it must have one")
+	assert.NotNil(t, g.value("datetime", Column{Name: "created_at", Type: "timestamp", Nullable: true}))
+}

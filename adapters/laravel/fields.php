@@ -184,4 +184,5 @@ foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(getcwd() .
     }
 }
 usort($out, function ($a, $b) { return [$a['scope']] <=> [$b['scope']]; });
-echo "\nBUNJI_FIELDS ", json_encode($out, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE), "\n";
+echo "\nBUNJI_FIELDS ", json_encode($out, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE |
+    (defined('JSON_INVALID_UTF8_SUBSTITUTE') ? JSON_INVALID_UTF8_SUBSTITUTE : 0)), "\n";

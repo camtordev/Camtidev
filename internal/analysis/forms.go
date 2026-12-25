@@ -106,7 +106,8 @@ func (c *catalog) confirm() {
 		form := c.forms[scope]
 		for _, name := range slices.Clone(form.names) {
 			for _, f := range form.facts[name] {
-				if f.Predicate != rulePrefix+string(model.RuleCustom) || f.Value != "equalTo:"+name+confirmation {
+				if f.Predicate != rulePrefix+string(model.RuleCustom) ||
+					f.Value != "equalTo:"+name+confirmation && f.Value != "confirmed" {
 					continue
 				}
 				f.Subject, f.Value = f.Subject+confirmation, "equalTo:"+name

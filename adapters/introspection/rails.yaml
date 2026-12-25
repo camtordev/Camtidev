@@ -59,16 +59,17 @@ introspections:
           def models
             @models ||= %w[models forms].flat_map do |dir|
               root = Rails.root.join('app', dir)
-              Dir[root.join('**', '*.rb')].sort.map do |file|
-                name = file.delete_prefix("#{root}/").delete_suffix('.rb')
-                next if name.start_with?('concerns/')
-
-                klass = name.camelize.constantize
-                klass if klass.is_a?(Class) && klass.respond_to?(:validators) && !abstract?(klass)
-              rescue StandardError, ScriptError
-                nil
-              end
+              Dir[root.join('**', '*.rb')].sort.map { |file| model_of(file.sub("#{root}/", '').sub(/\.rb\z/, '')) }
             end.compact.uniq
+          end
+
+          def model_of(name)
+            return if name.start_with?('concerns/')
+
+            klass = name.camelize.constantize
+            klass if klass.is_a?(Class) && klass.respond_to?(:validators) && !abstract?(klass)
+          rescue StandardError, ScriptError
+            nil
           end
 
           def abstract?(klass)
@@ -247,8 +248,10 @@ introspections:
             return '' unless klass.method_defined?(name) || klass.private_method_defined?(name)
 
             method = klass.instance_method(name)
-            first, _, last, = RubyVM::InstructionSequence.of(method).to_a[4][:code_location]
-            File.readlines(method.source_location[0])[first - 1..last - 1].join
+            file, first = method.source_location
+            lines = File.readlines(file)[first - 1..-1]
+            last = lines.index { |l| l =~ /\A#{lines[0][/\A\s*/]}end\b/ } # what Ruby 2.3 does not say
+            lines[0..(last || 0)].join
           end
         end
         RB
@@ -260,27 +263,33 @@ introspections:
 
         applies = lambda do |callback, controller|
           holds = lambda do |cond|
-            if cond.respond_to?(:match?) && !cond.is_a?(Symbol) && !cond.is_a?(String)
-              cond.match?(controller)
-            elsif cond.is_a?(Proc)
-              cond.arity == 0 ? controller.instance_exec(&cond) : cond.call(controller)
+            begin
+              if cond.is_a?(String) # how Rails before 5 keeps "only" and "except"
+                cond.start_with?('action_name ') ? controller.instance_eval(cond) : nil
+              elsif cond.respond_to?(:match?) && !cond.is_a?(Symbol)
+                cond.match?(controller)
+              elsif cond.is_a?(Proc)
+                cond.arity == 0 ? controller.instance_exec(&cond) : cond.call(controller)
+              end
+            rescue StandardError
+              nil # a condition on the request or on the data is not known here
             end
-          rescue StandardError
-            nil # a condition on the request or on the data is not known here
           end
           Array(callback.instance_variable_get(:@if)).none? { |c| holds.call(c) == false } &&
             Array(callback.instance_variable_get(:@unless)).none? { |c| holds.call(c) == true }
         end
 
         guards = lambda do |name, action|
-          klass = "#{name}_controller".camelize.constantize
-          controller = klass.new
-          controller.instance_variable_set(:@_action_name, action)
-          klass._process_action_callbacks.select do |c|
-            c.kind == :before && c.filter.is_a?(Symbol) && c.filter =~ guard && c.filter !~ guest && applies.call(c, controller)
-          end.map { |c| c.filter.to_s }.uniq
-        rescue StandardError, LoadError
-          []
+          begin
+            klass = "#{name}_controller".camelize.constantize
+            controller = klass.new
+            controller.instance_variable_set(:@_action_name, action)
+            klass._process_action_callbacks.select do |c|
+              c.kind == :before && c.filter.is_a?(Symbol) && c.filter =~ guard && c.filter !~ guest && applies.call(c, controller)
+            end.map { |c| c.filter.to_s }.uniq
+          rescue StandardError, LoadError
+            []
+          end
         end
 
         # without the validations, whatever fails in them, the routes are still listed
