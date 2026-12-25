@@ -37,6 +37,9 @@ func TestDAT04_1_HashOfTheProject(t *testing.T) {
 	assert.Contains(t, hash("Repository.java", plain), "$BUNJI_PASSWORD")
 	assert.Empty(t, hash("Repository.java", plain+"\nnew BCryptPasswordEncoder()"))
 	assert.Equal(t, nodeHash, hash("options.ts", `import { compare } from "bcrypt";`))
+	assert.Contains(t, hash("user.rb", "  devise :database_authenticatable, :recoverable\n"), "Devise::Encryptor")
+	assert.Contains(t, hash("user.rb", "class User\n  has_secure_password\nend"), "BCrypt::Password")
+	assert.Empty(t, hash("user.rb", "  devise :omniauthable\n"), "it keeps no password")
 	assert.Empty(t, hash("forms.py", "if password == password2:"))
 }
 

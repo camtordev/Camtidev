@@ -26,6 +26,8 @@ dueño en `bloqueos.md`.
 
 | ID | Visto en | Qué suponía Bunji | Solución general | Commit | Confirmado |
 | --- | --- | --- | --- | --- | --- |
+| E-55 | `SafeZone` | si el servidor falla (500) al enviar la clave, la clave es incorrecta; el administrador perdía todas sus páginas | un fallo del servidor no es un rechazo: se vuelve a enviar una vez | ver «HU-EXP-01: a server that fails at the login…» | no |
+| E-54 | `rails-base-app`, `webauthn-with-devise`; Rails sin datos de ejemplo | si el proyecto no trae usuarios, su código dice cómo cifra la clave, pero Bunji no miraba el de Ruby | cifrar con la propia aplicación: Devise (con su `pepper`) o `has_secure_password`; la columna puede llamarse `password_digest` | ver «HU-DAT-04: users of a Rails application…» | no |
 | E-53 | `SafeZone` y `ordering`; Laravel Breeze y cualquier registro con confirmación | los usuarios de prueba ven todas las páginas; al dejarlos confirmados (E-37 en adelante) nadie veía `/verify-email` | abrir, con la cuenta que crea el registro del visitante, las páginas que mandaron a todos los demás a otro sitio; se guardan sin atribuirlas a ningún rol | ver «HU-EXP-01: the pages of a new account» | no |
 | E-26 | `FitPlan` | los programas del proyecto están en el PATH | si no se encuentra, probar con las carpetas de programas del proyecto (`bin`, `node_modules/.bin`, `vendor/bin`) | ver «HU-DAT-02: a seed command may name…» | no |
 | E-49 | `PhoneCareHub` (PostgreSQL con listas) | toda columna guarda un valor suelto | una columna de lista recibe la lista vacía; antes la base rechazaba la tabla entera | ver «HU-DAT-03: keys of text that an application makes up…» | no |

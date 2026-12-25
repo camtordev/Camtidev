@@ -173,9 +173,9 @@ func (r *run) loginLinks(elements []Element) []string {
 func (r *run) submitLogin(ctx context.Context, tab Tab, role Role, form loginForm, page Page,
 	rec Login) (*item, error) {
 	loginRoute := r.data.pattern(pathOf(page.URL))
-	landing, err := tab.Submit(ctx, credentials(form, role), form.submit.Selector)
+	landing, err := r.sendLogin(ctx, tab, role, form, page)
 	if err != nil {
-		return nil, fmt.Errorf("%w: submit login: %w", ErrBrowser, err)
+		return nil, err
 	}
 	if r.entered(landing, loginRoute) {
 		return r.enter(role, form, page, landing, rec), nil
@@ -204,6 +204,30 @@ func (r *run) submitLogin(ctx context.Context, tab Tab, role Role, form loginFor
 	reqs := r.rec.requests(role.Name, submit, landing.Requests)
 	r.rec.claim(submit, "login:"+role.Name, "rejected", reqs...)
 	return nil, nil
+}
+
+// sendLogin submits the credentials. A server that breaks down with them did not refuse them, as a busy one does with
+// the first login, so they are sent once more: without its session a role loses all its pages (SafeZone).
+func (r *run) sendLogin(ctx context.Context, tab Tab, role Role, form loginForm, page Page) (Page, error) {
+	landing, err := tab.Submit(ctx, credentials(form, role), form.submit.Selector)
+	if err != nil {
+		return landing, fmt.Errorf("%w: submit login: %w", ErrBrowser, err)
+	}
+	if landing.Status < 500 || r.data.pattern(pathOf(landing.URL)) != r.data.pattern(pathOf(page.URL)) {
+		return landing, nil
+	}
+	r.c.deps.Logger.WarnContext(ctx, "the server failed at the login, trying again", "role", role.Name,
+		"status", landing.Status)
+	again, err := r.open(ctx, tab, page.URL)
+	if err != nil {
+		return again, fmt.Errorf("%w: visit login page: %w", ErrBrowser, err)
+	}
+	if form, ok := findLoginForm(again.Elements); ok {
+		if landing, err = tab.Submit(ctx, credentials(form, role), form.submit.Selector); err != nil {
+			return landing, fmt.Errorf("%w: submit login: %w", ErrBrowser, err)
+		}
+	}
+	return landing, nil
 }
 
 // enter records a login that opened the session and returns the page where it led.

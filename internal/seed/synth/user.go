@@ -22,7 +22,7 @@ var (
 		`customers?|clientes?|login)$`)
 	mailColumn     = regexp.MustCompile(`(?i)^(user_?)?(e?-?mail|correo)(_?address)?$`)
 	nameColumn     = regexp.MustCompile(`(?i)^(user_?name|user|login|usuario|nick(name)?)$`)
-	passwordColumn = regexp.MustCompile(`(?i)^(user_?)?(password|passwd|pass|pwd|hash|password_?hash|` +
+	passwordColumn = regexp.MustCompile(`(?i)^(user_?)?(password|passwd|pass|pwd|hash|password_?(?:hash|digest)|` +
 		`hashed_?password|encrypted_?password|clave|contrase(ñ|n)a)$`)
 	adminColumn  = regexp.MustCompile(`(?i)^(is_?)?(admin|administrator|staff|superuser)$`)
 	activeColumn = regexp.MustCompile(`(?i)^(?:is_?|has_?)?(?:e?_?mail_?|account_?|user_?)?(?:active|activated|` +

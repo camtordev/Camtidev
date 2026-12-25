@@ -46,6 +46,8 @@ func (r *run) visitNewAccount(ctx context.Context) error {
 			return fmt.Errorf("%w: visit %s: %w", ErrBrowser, route, err)
 		}
 		r.report.Visits++
+		r.c.deps.Logger.InfoContext(ctx, "page tried with a new account", "route", route, "status", page.Status,
+			"url", r.rec.relative(page.URL))
 		if page.TimedOut || page.Status >= http.StatusBadRequest || accessOf(r.data, route, page) == AccessDenied {
 			continue
 		}

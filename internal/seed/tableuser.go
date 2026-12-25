@@ -50,6 +50,11 @@ var djangoHash = []string{"sh", "-c", inManageDir + `python manage.py shell -c "
 	`from django.contrib.auth.hashers import make_password as g; ` +
 	`print("` + hashMark + `" + g(os.environ["BUNJI_PASSWORD"]))`}
 
+// railsHash runs inside the application, since Devise adds to the password a text of its settings (the pepper).
+var railsHash = []string{"sh", "-c", `bundle exec rails runner "$0"`, `p = ENV["BUNJI_PASSWORD"]; ` +
+	`h = defined?(Devise::Encryptor) ? Devise::Encryptor.digest(Devise, p) : BCrypt::Password.create(p); ` +
+	`puts "` + hashMark + `#{h}"`}
+
 // asItIs is for the applications that keep the password as the user writes it.
 var asItIs = []string{"sh", "-c", `echo "` + hashMark + `$BUNJI_PASSWORD"`}
 
@@ -60,6 +65,7 @@ var hashers = []hasher{
 	{".ts", regexp.MustCompile(`(?:\bfrom|\brequire\()\s*['"]bcrypt(?:js)?['"]`), []string{"node", "-e", nodeHash}},
 	{".js", regexp.MustCompile(`\bfrom\s*['"]bcrypt(?:js)?['"]`), []string{"node", "-e", nodeHash}},
 	{".js", regexp.MustCompile(`require\(\s*['"]bcrypt(?:js)?['"]`), []string{"node", "-e", nodeHash}},
+	{".rb", regexp.MustCompile(`:database_authenticatable\b|(?m)^\s*has_secure_password\b`), railsHash},
 	{".php", regexp.MustCompile(`\bpassword_verify\s*\(`), phpHash(`password_hash($p, PASSWORD_BCRYPT)`)},
 	{".php", regexp.MustCompile(plainHash("md5")),
 		phpHash(`md5($p)`)},
