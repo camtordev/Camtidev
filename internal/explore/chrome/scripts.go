@@ -78,7 +78,7 @@ const describeScript = `function () {
   } catch (e) { component = ''; }
   // The libraries of components that keep the form in the server write the path of a field as its id: data.supplier_id.
   const dotted = (control || switches) && /^[\w$-]+(\.[\w$-]+)+$/.test(el.id) ? el.id.split('.').pop() : '';
-  const field = name || bound || dotted || (control ? slug(labels) || slug(el.getAttribute('aria-label')) ||
+  const field = name || dotted || bound || (control ? slug(labels) || slug(el.getAttribute('aria-label')) ||
     slug(el.getAttribute('placeholder')) : '');
   let message = '';
   if (control) {
@@ -239,7 +239,8 @@ const hiddenControlsScript = `(() => {
   const describe = ` + describeScript + `;
   const shown = (n) => n.getClientRects().length > 0;
   return Array.from(document.querySelectorAll('form input, form select, form textarea'))
-    .filter((el) => el.name && !el.disabled && !shown(el) && el.form && shown(el.form) &&
+    .filter((el) => (el.name || /^[\w$-]+(\.[\w$-]+)+$/.test(el.id)) && !el.disabled &&
+      !shown(el) && el.form && shown(el.form) &&
       !['hidden', 'submit', 'button', 'reset', 'image'].includes(el.type))
     .slice(0, 100).map((el) => describe.call(el))
     .concat(Array.from(document.querySelectorAll('trix-editor[input]')).filter(shown)

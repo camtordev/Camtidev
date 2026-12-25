@@ -126,6 +126,7 @@ func TestEXP03_1_ControlsNamedByTheirID(t *testing.T) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		_, _ = fmt.Fprint(w, `<!doctype html><html lang="en"><body><form method="post" action="/orders">`+
 			`<select id="data.supplier_id"><option value="1">A</option></select>`+
+			`<input id="data.date" x-model="displayText" readonly><select id="data.order_id" hidden></select>`+
 			`<label for="data.delivered">Delivered *</label><button type="button" role="switch" id="data.delivered" `+
 			`aria-checked="false">x</button><button type="button" role="switch" id="dark">Dark</button>`+
 			`<button>Create</button></form></body></html>`)
@@ -140,6 +141,6 @@ func TestEXP03_1_ControlsNamedByTheirID(t *testing.T) {
 	for _, e := range p.Elements {
 		fields = append(fields, e.Tag+" "+e.Type+" "+e.Field)
 	}
-	assert.Equal(t, []string{"select  supplier_id", "input checkbox delivered", "button button ", "button submit "},
-		fields)
+	assert.Equal(t, []string{"select  supplier_id", "input text date", "input checkbox delivered", "button button ",
+		"button submit ", "select  order_id"}, fields)
 }
