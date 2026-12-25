@@ -112,6 +112,13 @@ func (p *Preparer) runCommands(ctx context.Context, in Input, commands []string,
 	return nil
 }
 
+// notFound is what a shell says of a program that is not in its path.
+var notFound = regexp.MustCompile(`(?m)^sh: (?:(?:line )?\d+: )?\S+: (?:command )?not found`)
+
+// ownPrograms puts first the programs that a project brings: the instructions of the author name them alone ("rails
+// db:prepare"), as they run in a computer that has them installed (FitPlan).
+const ownPrograms = `PATH="$PWD/bin:$PWD/node_modules/.bin:$PWD/vendor/bin:/app/.venv/bin:$PATH"; `
+
 // takenValue matches the error of a value that must be unique and is there already.
 var takenValue = regexp.MustCompile(`(?i)unique constraint|duplicate entry|SQLSTATE\[23505\]`)
 
@@ -121,6 +128,10 @@ const maxSeedRetries = 2
 // seedAgain repeats a command of Laravel that stopped at a repeated value, on empty tables: the factories invent their
 // data, and two rows get the same name now and then (ordering). It returns the result of the last one.
 func (p *Preparer) seedAgain(ctx context.Context, in Input, command, out string, err error) (string, error) {
+	if notFound.MatchString(out) {
+		return in.System.Exec(ctx, in.System.WebComponent(), nil, "sh", "-c",
+			ownPrograms+fromFolder(in.System, command))
+	}
 	for try := 0; try < maxSeedRetries && err != nil; try++ {
 		if in.System.WebFramework() != "laravel" || !takenValue.MatchString(out) {
 			return out, err
