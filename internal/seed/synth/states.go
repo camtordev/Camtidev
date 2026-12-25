@@ -10,6 +10,8 @@ import (
 type State struct {
 	// Of is the variable or the class with the field, or "" when the code does not say it there.
 	Of, Column, Value string
+	// Declared says that the code declares the type of the field, an enum with this value: any other one is an error.
+	Declared bool
 }
 
 // stateColumn matches the text columns that hold a state of their record.
@@ -30,8 +32,10 @@ func withStates(s *Schema, states []State) {
 		t := &s.Tables[i]
 		for j := range t.Columns {
 			c := &t.Columns[j]
-			if len(c.Enum) > 0 || !isText(*c) || !stateColumn.MatchString(c.Name) || roleColumn.MatchString(c.Name) ||
-				isFK(t, c.Name) {
+			if len(c.Enum) > 0 || !isText(*c) || roleColumn.MatchString(c.Name) || isFK(t, c.Name) {
+				continue
+			}
+			if c.Enum = declaredFor(t.Name, *c, states); len(c.Enum) > 0 || !stateColumn.MatchString(c.Name) {
 				continue
 			}
 			words := wordsFor(t.Name, *c, states)
@@ -41,6 +45,18 @@ func withStates(s *Schema, states []State) {
 			c.Enum = words
 		}
 	}
+}
+
+// declaredFor returns the values of the enum that the code declares as the type of a column, whatever its name: a
+// record with another value breaks each page that reads it.
+func declaredFor(table string, c Column, states []State) []string {
+	var out []string
+	for _, s := range states {
+		if s.Declared && plain(s.Column) == plain(c.Name) && names(table, s.Of) {
+			out = appendNew(out, s.Value)
+		}
+	}
+	return out
 }
 
 // wordsFor returns the words for a column: the ones that the code gives to the records of its table or, when it never

@@ -126,6 +126,8 @@ type run struct {
 	// held are the routes that failed when opened by themselves, and settled says that they no longer wait (bare.go).
 	held    []heldVisit
 	settled bool
+	// turnedAway are the routes that sent a role to another page when opened without parameters (bare.go).
+	turnedAway []heldVisit
 	// menusOf are the links of the closed menus that each role already has (closedMenus).
 	menusOf   map[string]map[string]bool
 	forms     []form

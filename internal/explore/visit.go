@@ -44,10 +44,7 @@ func (r *run) visit(ctx context.Context, tab Tab, role string, it item) ([]item,
 	access := accessOf(r.data, it.route, page)
 	r.rec.access(role, it.route, access, main)
 	if access == AccessDenied {
-		r.rec.screen(it.route).refusal[role] = serverRefusal(page)
-		if r.guestOnly(role, it.route, page) {
-			r.guests[it.route] = true
-		}
+		r.refused(role, it, page)
 		return nil, nil
 	}
 	if r.signUp(role, it.route, page) {
@@ -70,6 +67,15 @@ func (r *run) visit(ctx context.Context, tab Tab, role string, it item) ([]item,
 	}
 	more, err := r.expand(ctx, tab, role, it, state, page, clicks)
 	return append(out, more...), err
+}
+
+// refused keeps what the refusal of a page tells of it.
+func (r *run) refused(role string, it item, page Page) {
+	r.rec.screen(it.route).refusal[role] = serverRefusal(page)
+	r.noteTurnedAway(role, it, page)
+	if r.guestOnly(role, it.route, page) {
+		r.guests[it.route] = true
+	}
 }
 
 // follow records the links of a state and returns the routes they lead to.

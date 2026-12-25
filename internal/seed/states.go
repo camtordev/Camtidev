@@ -37,6 +37,7 @@ var stateSources = []string{".js", ".ts", ".php", ".py", ".rb", ".java", ".go"}
 // that keeps a state as a text accepts any, but the pages only show the records in one that they know.
 func statesOf(dir string) []synth.State {
 	times := map[synth.State]int{}
+	declared := newEnums()
 	eachSource(dir, func(ext string, read func() []byte) {
 		if !slices.Contains(stateSources, ext) {
 			return
@@ -51,7 +52,11 @@ func statesOf(dir string) []synth.State {
 		if ext == ".py" {
 			choices(src, times)
 		}
+		declared.read(ext, src)
 	})
+	for _, s := range declared.states() {
+		times[s]++
+	}
 	return slices.SortedFunc(maps.Keys(times), func(a, b synth.State) int {
 		return cmp.Or(times[b]-times[a], strings.Compare(a.Of+"."+a.Column+a.Value, b.Of+"."+b.Column+b.Value))
 	})

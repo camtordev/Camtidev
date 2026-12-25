@@ -10,6 +10,8 @@ import (
 // An address that the code declares says nothing of the parameters that it needs: "/article/search" alone fails, and
 // the search box of the layout works. So a declared route that fails when it is opened by itself is not judged yet: it
 // waits until the links and the forms of the system have shown how it is used, and is judged by that (CA-EXP-05.1).
+// One that sends to another page is a refusal, until its use is known: without its words, the search of
+// E-Shop-Using-PHP goes to the home page, and with them it opens.
 
 // holds opens a route that nothing in the interface has led to and reports whether it waits, because it failed without
 // parameters. The page is returned, so it is not loaded twice.
@@ -44,7 +46,21 @@ func (r *run) settle(ctx context.Context) error {
 		r.visited[h.role][h.route] = false
 	}
 	r.held = nil
+	for _, h := range r.turnedAway {
+		if k := r.known[h.route]; k != nil && strings.Contains(k.sample, "?") && r.loggedIn(h.role) {
+			r.visited[h.role][h.route] = false
+			delete(r.rec.screen(h.route).access, h.role)
+		}
+	}
+	r.turnedAway = nil
 	return r.phases(ctx)
+}
+
+// noteTurnedAway keeps that a route opened without parameters sent the role to another page.
+func (r *run) noteTurnedAway(role string, it item, page Page) {
+	if page.Status < http.StatusBadRequest && !page.TimedOut && !strings.Contains(it.path, "?") && !r.settled {
+		r.turnedAway = append(r.turnedAway, heldVisit{role: role, route: it.route})
+	}
 }
 
 // learnUse keeps how a submission used a route: the address with its parameters.
