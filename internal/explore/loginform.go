@@ -38,6 +38,7 @@ func passwordForm(elements []Element, signUp bool) (loginForm, bool) {
 		return loginForm{}, false
 	}
 	form.user, form.submit = elements[user], elements[submit]
+	form.more = otherPasswords(elements, pw)
 	for _, e := range elements[:submit] {
 		if e.Role == form.submit.Role && e.Name == form.submit.Name {
 			form.submitOrdinal++
@@ -95,7 +96,8 @@ func (e Element) isPassword() bool { return e.Tag == "input" && strings.EqualFol
 const loginTexts = 2
 
 // signsUp reports whether the form of a password creates a user: it repeats the password, asks for more than a login,
-// or all its buttons say so.
+// or all its buttons say so. With a button that says to log in, a second password is one more field of the login
+// (ECommerceShopingWebsite asks twice for it by a mistake of its code).
 func signsUp(elements []Element, form string) bool {
 	passwords, texts, creates, enters := 0, 0, false, false
 	for _, e := range elements {
@@ -110,10 +112,32 @@ func signsUp(elements []Element, form string) bool {
 			creates, enters = creates || joins, enters || !joins
 		}
 	}
-	return passwords > 1 || texts > loginTexts || creates && !enters
+	return passwords > 1 && !saysLogin(elements, form) || texts > loginTexts || creates && !enters
 }
 
 // onlySignsUp reports whether every form with a password of a page is a sign-up.
 func onlySignsUp(elements []Element) bool {
 	return !slices.ContainsFunc(elements, func(e Element) bool { return e.isPassword() && !signsUp(elements, e.Form) })
+}
+
+// saysLogin reports whether a button of a form says that it logs in and not that it creates a user.
+func saysLogin(elements []Element, form string) bool {
+	return slices.ContainsFunc(elements, func(e Element) bool {
+		return e.Form == form && e.isSubmit() && loginWords.MatchString(e.Name) && !signUpWords.MatchString(e.Name)
+	})
+}
+
+// otherPasswords returns the passwords of a login besides the one at pw, or none when its form is a sign-up.
+func otherPasswords(elements []Element, pw int) []Element {
+	form := elements[pw].Form
+	if signsUp(elements, form) {
+		return nil
+	}
+	var more []Element
+	for i, e := range elements {
+		if i != pw && e.isPassword() && e.Form == form {
+			more = append(more, e)
+		}
+	}
+	return more
 }

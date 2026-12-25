@@ -18,6 +18,8 @@ var errNoLoginForm = errors.New("no login form with a password field")
 // loginForm is the login form found among the elements of a page.
 type loginForm struct {
 	user, password, submit Element
+	// more are the other passwords that the login asks for; they get the same one.
+	more []Element
 	// submitOrdinal tells apart elements with the same role and name, as the model does.
 	submitOrdinal int
 }
@@ -72,8 +74,12 @@ func (r *run) visitLogin(ctx context.Context, tab Tab, role Role, page Page) ([]
 
 // credentials fills a login form for a role.
 func credentials(form loginForm, role Role) []Fill {
-	return []Fill{{Selector: form.user.Selector, Value: role.Login},
+	fills := []Fill{{Selector: form.user.Selector, Value: role.Login},
 		{Selector: form.password.Selector, Value: role.Password}}
+	for _, e := range form.more {
+		fills = append(fills, Fill{Selector: e.Selector, Value: role.Password})
+	}
+	return fills
 }
 
 // loginPage finds the login form when the start page has none: the configured login path, then the login links

@@ -40,3 +40,26 @@ func TestEXP01_LoginFormPrefersTheUserLikeInput(t *testing.T) {
 	_, ok = findLoginForm(elements[:3])
 	assert.False(t, ok, "no submit button, no login form")
 }
+
+// CA-EXP-01.1: a form that says to log in is a login although it asks twice for the password, and both get it; without
+// that word two passwords are a sign-up (ECommerceShopingWebsite, whose code repeats the field by a mistake).
+func TestEXP01_1_LoginWithTwoPasswords(t *testing.T) {
+	elements := []Element{
+		{Tag: "input", Type: "text", Role: "textbox", Name: "Username", Form: "f", Selector: "#user"},
+		{Tag: "input", Type: "password", Role: "textbox", Name: "Password", Form: "f", Selector: "#pw"},
+		{Tag: "input", Type: "password", Role: "textbox", Name: "Passsword", Form: "f", Selector: "#pw2"},
+		{Tag: "input", Type: "submit", Role: "button", Name: "Login", Form: "f", Selector: "#go"},
+	}
+
+	assert.False(t, onlySignsUp(elements))
+	f, ok := findLoginForm(elements)
+	require.True(t, ok)
+	assert.Equal(t, []Fill{{Selector: "#user", Value: "ana"}, {Selector: "#pw", Value: "x"},
+		{Selector: "#pw2", Value: "x"}},
+		credentials(f, Role{Login: "ana", Password: "x"}))
+
+	for _, name := range []string{"Send", "Sign up or log in"} {
+		elements[3].Name = name
+		assert.True(t, onlySignsUp(elements), name)
+	}
+}

@@ -100,6 +100,8 @@ func TestDAT04_1_AgentCreatesTheUser(t *testing.T) {
 	assert.Equal(t, []ready.Command{{Component: "app", Command: "create", Why: "create it"}}, out.Commands)
 	assert.Equal(t, 2, s.checks)
 	assert.Contains(t, m.told(), "def add(mail)")
+	assert.Contains(t, m.calls[0].Messages[0].Content, "BUNJI_LOGIN_ADMIN, BUNJI_PASSWORD_ADMIN")
+	assert.Contains(t, m.calls[0].Messages[0].Content, "users.py", "the files of the project are listed from the start")
 	assert.NotContains(t, m.told(), secret)
 	assert.Empty(t, out.Stopped)
 }

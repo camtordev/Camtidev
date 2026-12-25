@@ -15,6 +15,7 @@ import (
 	"github.com/camtordev/bunji/internal/llm"
 	"github.com/camtordev/bunji/internal/pipeline"
 	"github.com/camtordev/bunji/internal/seed"
+	"github.com/camtordev/bunji/internal/seed/synth"
 )
 
 // Names of the stage and its artifacts.
@@ -217,7 +218,7 @@ func notesOf(rep seed.Report) []string {
 		return notes
 	}
 	for _, t := range rep.Synthetic.Tables {
-		if t.Skipped && t.Reason != "" {
+		if t.Skipped && t.Reason != "" && t.Reason != synth.ReasonHasRows && t.Reason != synth.ReasonFramework {
 			notes = append(notes, "table "+t.Name+" got no rows: "+t.Reason)
 		}
 	}
