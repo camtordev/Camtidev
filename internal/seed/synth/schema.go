@@ -43,7 +43,7 @@ type Column struct {
 	Auto bool
 	// Len is the maximum length of a text column; 0 when unlimited.
 	Len int
-	// Enum are the values a check constraint allows; nil when unconstrained.
+	// Enum are the values that a check constraint or a type that is a list allows; nil when unconstrained.
 	Enum []string
 	// Min is the lower bound a check constraint gives; nil when unconstrained.
 	Min *float64

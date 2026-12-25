@@ -31,3 +31,20 @@ func TestEXP01_2_ButtonsThatAreNotFollowed(t *testing.T) {
 		assert.Empty(t, opens(nil, e), e.Query)
 	}
 }
+
+// CA-EXP-03.1: a filter, a list of countries and a list of names in a select are data; the options of a radio group and
+// the ones of a field that is a quality of the record are what the code accepts.
+func TestEXP03_OptionsThatAreData(t *testing.T) {
+	names := []string{"Ana", "Luis"}
+	countries := []string{"AR", "BR", "CL", "CO", "EC", "MX", "PE", "UY"}
+	for _, e := range []Element{{Values: []string{"asc", "desc"}, Sends: "GET http://h/items"},
+		{Values: countries}, {Tag: "select", Field: "customer", Values: names, Options: names}} {
+		assert.Empty(t, attributeRules(e), e.Values)
+	}
+	for _, e := range []Element{{Values: []string{"asc", "desc"}, Sends: "POST http://h/items"},
+		{Values: countries[:2]}, {Tag: "input", Type: "radio", Field: "team", Values: names, Options: names},
+		{Tag: "select", Field: "status", Values: names, Options: names},
+		{Tag: "select", Field: "sort", Values: []string{"Low", "High"}, Options: []string{"Baja", "Alta"}}} {
+		assert.Len(t, attributeRules(e), 1, e.Values)
+	}
+}

@@ -11,9 +11,10 @@ import (
 
 // Why an action is destructive (CA-EXP-04.1).
 const (
-	TriggerName   = "name"   // TriggerName is a name such as eliminar, anular or delete.
-	TriggerDelete = "delete" // TriggerDelete is a DELETE request sent by the action.
-	TriggerDialog = "dialog" // TriggerDialog is a JavaScript confirmation dialog opened by the action.
+	TriggerName    = "name"    // TriggerName is a name such as eliminar, anular or delete.
+	TriggerAddress = "address" // TriggerAddress is a link to an address such as /items/5/delete.
+	TriggerDelete  = "delete"  // TriggerDelete is a DELETE request sent by the action.
+	TriggerDialog  = "dialog"  // TriggerDialog is a JavaScript confirmation dialog opened by the action.
 )
 
 // When a database reset happens, around a destructive action.
@@ -64,16 +65,37 @@ func (r *run) collectDestructive(role, route, path, state, opener string, page P
 		k := [2]string{e.Role, e.Name}
 		ord := ordinals[k]
 		ordinals[k] = ord + 1
-		if e.Selector == "" || logoutName.MatchString(e.Name) || (!e.isClickable() && !e.isSubmit()) {
+		link, deletes := r.rec.deletingLink(e)
+		if e.Selector == "" || logoutName.MatchString(e.Name) || (!e.isClickable() && !e.isSubmit() && !deletes) ||
+			deletes && r.leavesLink(role, link) {
 			continue
+		}
+		trigger := TriggerName
+		if !destructiveName.MatchString(e.Name) {
+			trigger = TriggerAddress
 		}
 		act := r.rec.action(model.ElementID(state, e.Role, e.Name, ord), e)
 		if r.rec.actions[act].Destructive {
 			r.addDestructive(destructive{role: role, route: route, path: path, state: state, opener: opener,
-				action: act, trigger: TriggerName, element: e})
+				action: act, trigger: trigger, element: e})
 		}
 	}
 }
+
+// leavesLink reports whether a link that deletes is not to be run: it is excluded, or another one of the role does the
+// same to another record. A list has one in each row, and each of them costs two resets.
+func (r *run) leavesLink(role string, t target) bool {
+	if excluded(r.in.Exclude, t.path) {
+		r.addExcluded(t.path)
+		return true
+	}
+	key := role + "\x1flink " + t.pattern + "?" + digits.ReplaceAllString(t.query, "")
+	seen := r.destructSeen[key]
+	r.destructSeen[key] = true
+	return seen || r.skip(t.pattern)
+}
+
+var digits = regexp.MustCompile(`\d+`)
 
 func (r *run) addDestructive(d destructive) {
 	key := d.role + "\x1f" + d.action

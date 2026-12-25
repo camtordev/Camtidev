@@ -161,6 +161,9 @@ func (r *recorder) elementsOf(state string, scr *screenAcc, elements []Element) 
 		if to := opens(elements, e); to != "" {
 			href = to
 		}
+		if _, deletes := r.deletingLink(e); deletes {
+			continue // it runs with the destructive actions, between two resets
+		}
 		if t, ok := r.data.linkTarget(r.base, href); ok && (e.isLink() || href != e.Href) {
 			if r.actions[act].Destructive {
 				t.query = "" // opening it with its record would delete it
@@ -172,6 +175,19 @@ func (r *recorder) elementsOf(state string, scr *screenAcc, elements []Element) 
 		}
 	}
 	return links, clicks
+}
+
+// deletingLink returns where a link of the system goes when opening its address deletes a record, whatever the link is
+// called, such as an icon to /items/5/delete.
+func (r *recorder) deletingLink(e Element) (target, bool) {
+	t, ok := r.data.linkTarget(r.base, e.Href)
+	u, err := r.base.Parse(e.Href)
+	if !ok || err != nil || !e.isLink() ||
+		!deletingAddress.MatchString(t.path) && !deletingAddress.MatchString(u.RawQuery) {
+		return target{}, false
+	}
+	t.query = u.RawQuery
+	return t, true
 }
 
 func (r *recorder) action(element string, e Element) string {
@@ -188,7 +204,8 @@ func (r *recorder) action(element string, e Element) string {
 	}
 	id := model.ActionID(element, kind)
 	if _, ok := r.actions[id]; !ok {
-		destructive := kind != model.ActionType && destructiveName.MatchString(e.Name)
+		_, deletes := r.deletingLink(e)
+		destructive := kind != model.ActionType && destructiveName.MatchString(e.Name) || deletes
 		r.actions[id] = model.Action{ID: id, Element: element, Kind: kind, Destructive: destructive,
 			TechStatus: model.TechOK}
 	}

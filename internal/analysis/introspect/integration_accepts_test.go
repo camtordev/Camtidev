@@ -81,6 +81,44 @@ for view in (login, welcome, saves, goes_on, either, twice, refuses):
 // CA-ANA-04.1: a block of a Python view that signs in, saves or goes on refuses nothing, and a variable that is used
 // for two queries is read as the last one before its check.
 func TestANA04_1_PythonBlocksThatAccept(t *testing.T) {
+	assert.Equal(t, "login []\nwelcome []\nsaves []\ngoes_on []\neither []\n"+
+		"twice [('email', ['unique']), ('username', ['unique'])]\n"+
+		"refuses [('code', ['minLength 3']), ('name', ['required', 'maxLength 50', 'unique'])]\n",
+		checkedViews(t, accepting))
+}
+
+// forbidding are views that refuse who is on a list, beside one that refuses a repeated name.
+const forbidding = `
+request = BannedUser = BlockedEmail = Bank = flash = None
+
+def banned():
+    if BannedUser.query.filter_by(email=request.form["email"]).first():
+        flash("You cannot enter", "danger")
+
+def blocked():
+    found = BlockedEmail.objects.filter(address=request.POST["email"]).exists()
+    if found:
+        flash("No", "error")
+
+def bank():
+    if Bank.query.filter_by(name=request.form["name"]).first():
+        flash("Taken", "error")
+
+def rule(kind, *params):
+    return dict(kind=kind)
+
+for view in (banned, blocked, bank):
+    print(view.__name__, [(f["name"], [r["kind"] for r in f["rules"]]) for f in checked(view, None)])
+`
+
+// CA-ANA-04.1: a value that must not be on a list of forbidden ones is not a unique one.
+func TestANA04_1_PythonListsOfForbiddenValues(t *testing.T) {
+	assert.Equal(t, "banned []\nblocked []\nbank [('name', ['unique'])]\n", checkedViews(t, forbidding))
+}
+
+// checkedViews returns what some views print after the script that reads their checks.
+func checkedViews(t *testing.T, views string) string {
+	t.Helper()
 	python, err := exec.LookPath("python3")
 	if err != nil {
 		t.Skip("python3 is not here")
@@ -88,12 +126,10 @@ func TestANA04_1_PythonBlocksThatAccept(t *testing.T) {
 	checks, err := fs.ReadFile(adapters.Files(), "introspection/python_checks.py")
 	require.NoError(t, err)
 	file := t.TempDir() + "/views.py"
-	require.NoError(t, os.WriteFile(file, []byte(string(checks)+accepting), 0o600))
+	require.NoError(t, os.WriteFile(file, []byte(string(checks)+views), 0o600))
 
 	out, err := exec.Command(python, "-I", file).CombinedOutput()
 
 	require.NoError(t, err, string(out))
-	assert.Equal(t, "login []\nwelcome []\nsaves []\ngoes_on []\neither []\n"+
-		"twice [('email', ['unique']), ('username', ['unique'])]\n"+
-		"refuses [('code', ['minLength 3']), ('name', ['required', 'maxLength 50', 'unique'])]\n", string(out))
+	return string(out)
 }
