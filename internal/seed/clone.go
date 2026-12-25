@@ -39,7 +39,7 @@ func (p *Preparer) Cloner(sys System, db Database, clock dbclone.Clock, clones i
 	}
 	runner := execRunner{sys: sys, service: db.Service}
 	c, err := dbclone.New(dbclone.Config{Engine: engine, Runner: runner, Clock: clock,
-		Database: sandbox.DBName, User: sandbox.DBUser, Password: sandbox.DBPassword, Host: db.Service, Port: port,
+		Database: db.name(), User: db.user(), Password: db.password(), Host: db.Service, Port: port,
 		Clones: clones})
 	if err != nil {
 		return nil, fmt.Errorf("seed: %w", err)
@@ -55,7 +55,7 @@ func Snapshotter(sys System, db Database) (dbclone.Snapshotter, error) {
 		return nil, fmt.Errorf("seed: no snapshots for engine %q", engine)
 	}
 	s, err := dbclone.NewSnapshotter(dbclone.Config{Engine: engine, Runner: execRunner{sys: sys, service: db.Service},
-		Database: sandbox.DBName, User: sandbox.DBUser, Password: sandbox.DBPassword, Host: db.Service})
+		Database: db.name(), User: db.user(), Password: db.password(), Host: db.Service})
 	if err != nil {
 		return nil, fmt.Errorf("seed: %w", err)
 	}

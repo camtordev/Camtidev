@@ -20,7 +20,7 @@ const (
 // any service, the SQLite file of its web component. It fails when there is no data that it can save.
 func SnapshotterOf(ctx context.Context, sys System, rc recipe.Recipe) (dbclone.Snapshotter, error) {
 	var all snapshots
-	if db := DatabaseOf(rc); db != nil {
+	if db, _ := runningDatabase(ctx, sys, rc); db != nil {
 		s, err := Snapshotter(sys, *db)
 		if err != nil {
 			return nil, err

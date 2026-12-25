@@ -74,7 +74,7 @@ func (s *Stage) Outputs() []pipeline.ArtifactRef {
 
 // Run prepares the data and writes the report and the users.
 func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
-	in, err := s.input(env)
+	in, err := s.input(ctx, env)
 	if err != nil {
 		return err
 	}
@@ -90,7 +90,7 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 // a system with no records and no test users. It repeats the saved credentials and column mapping, so the artifacts,
 // which it leaves alone, stay true.
 func (s *Stage) Revive(ctx context.Context, env pipeline.StageEnv) error {
-	in, err := s.input(env)
+	in, err := s.input(ctx, env)
 	if err != nil {
 		return err
 	}
@@ -109,7 +109,7 @@ func (s *Stage) Revive(ctx context.Context, env pipeline.StageEnv) error {
 }
 
 // input reads the running system and the recipe.
-func (s *Stage) input(env pipeline.StageEnv) (Input, error) {
+func (s *Stage) input(ctx context.Context, env pipeline.StageEnv) (Input, error) {
 	sys, err := execution.LoadSystem(env.InputPath(execution.SystemArtifact()), nil)
 	if err != nil {
 		return Input{}, err
@@ -118,8 +118,12 @@ func (s *Stage) input(env pipeline.StageEnv) (Input, error) {
 	if err != nil {
 		return Input{}, err
 	}
+	db, reason := runningDatabase(ctx, sys, rc)
+	if reason != "" && env.Logger != nil {
+		env.Logger.WarnContext(ctx, "the database of the project gets no data", "reason", reason)
+	}
 	return Input{System: sys, SrcDir: env.InputPath(ingest.SourceArtifact()),
-		Database: DatabaseOf(rc), Web: webOf(sys), Synthetic: s.synthetic(rc),
+		Database: db, Web: webOf(sys), Synthetic: s.synthetic(rc),
 		Commands: s.opts.Commands, Roles: s.opts.Roles, Answers: rc.Answers, Asker: s.opts.Asker}, nil
 }
 
@@ -138,16 +142,6 @@ func withPasswords(roles []Role, saved []UserRecord) []Role {
 		out = append(out, r)
 	}
 	return out
-}
-
-// DatabaseOf returns the database service of the recipe, or nil.
-func DatabaseOf(rc recipe.Recipe) *Database {
-	for _, s := range rc.Services {
-		if s.Kind == recipe.KindDatabase {
-			return &Database{Service: s.Name, Engine: s.Engine}
-		}
-	}
-	return nil
 }
 
 // writeSchema writes schema.json; without a schema it is an empty list of tables.

@@ -151,7 +151,7 @@ func filledDatabase(ctx context.Context, in Input, rep *Report) (synth.Config, b
 	if in.Database == nil {
 		return synth.Config{}, false
 	}
-	return synth.Config{Engine: in.Database.Engine, Database: sandbox.DBName,
+	return synth.Config{Engine: in.Database.Engine, Database: in.Database.name(),
 		Runner: dbRunner{sys: in.System, db: *in.Database}}, true
 }
 

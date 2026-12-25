@@ -19,15 +19,7 @@ type dbRunner struct {
 }
 
 func (r dbRunner) Query(ctx context.Context, sql string) (string, error) {
-	var cmd []string
-	var env map[string]string
-	if r.db.Engine == sandbox.EnginePostgres {
-		cmd = []string{"psql", "-U", sandbox.DBUser, "-d", sandbox.DBName, "-At", "-F", "\t", "-c", sql}
-		env = map[string]string{"PGPASSWORD": sandbox.DBPassword}
-	} else {
-		cmd = []string{"mysql", sandbox.MySQLCharset, "-N", "-B", "-u" + sandbox.DBUser, sandbox.DBName, "-e", sql}
-		env = mysqlPassword()
-	}
+	cmd, env := r.db.client(sql)
 	out, err := r.sys.Exec(ctx, r.db.Service, env, cmd...)
 	if err != nil {
 		return out, fmt.Errorf("%s: %w", lastLine(out, nil), err)
@@ -84,7 +76,11 @@ func (p *Preparer) fillTables(ctx context.Context, in Input, rep *Report) error 
 
 // fill generates the rows of one database.
 func (p *Preparer) fill(ctx context.Context, in Input, rep *Report, engine string, runner synth.Runner) error {
-	cfg := synth.Config{Engine: engine, Database: sandbox.DBName, Runner: runner, Seed: in.Synthetic.Seed,
+	name := sandbox.DBName
+	if in.Database != nil {
+		name = in.Database.name()
+	}
+	cfg := synth.Config{Engine: engine, Database: name, Runner: runner, Seed: in.Synthetic.Seed,
 		Lang: in.Synthetic.Lang, Rows: in.Synthetic.Rows, RowsByTable: in.Synthetic.RowsByTable,
 		Mapping: in.Synthetic.Mapping, Mapper: in.Synthetic.Mapper, States: statesOf(in.SrcDir)}
 	for _, role := range in.Roles {

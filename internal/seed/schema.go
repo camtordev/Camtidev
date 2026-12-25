@@ -8,12 +8,14 @@ import (
 	"github.com/camtordev/bunji/internal/execution/sandbox"
 )
 
-// Database is the database service of the sandbox, where the schema is read from.
+// Database is the database service of the system, where the schema is read from.
 type Database struct {
 	// Service is the name of the compose service.
 	Service string
 	// Engine is mysql or postgresql.
 	Engine string
+	// Name, User and Password are the ones of a service of the project (database.go); empty for the one of the sandbox.
+	Name, User, Password string
 }
 
 // Schema is the schema of the sandbox database after the migrations (seed/schema.json).
@@ -36,10 +38,9 @@ type Column struct {
 	Key string `json:"key,omitempty"`
 }
 
-// columnsQueryMySQL lists the columns of the sandbox database.
-var columnsQueryMySQL = "SELECT table_name, column_name, column_type, is_nullable, column_key " +
-	"FROM information_schema.columns WHERE table_schema = '" + sandbox.DBName + "' " +
-	"ORDER BY table_name, ordinal_position"
+// columnsQueryMySQL lists the columns of the database in use.
+const columnsQueryMySQL = "SELECT table_name, column_name, column_type, is_nullable, column_key " +
+	"FROM information_schema.columns WHERE table_schema = DATABASE() ORDER BY table_name, ordinal_position"
 
 // columnsQueryPostgres lists the columns of the public schema; the key column says whether it is a primary key.
 const columnsQueryPostgres = "SELECT c.table_name, c.column_name, c.data_type, c.is_nullable, " +
@@ -52,30 +53,21 @@ const columnsQueryPostgres = "SELECT c.table_name, c.column_name, c.data_type, c
 
 // introspect reads the tables and columns of the sandbox database from its own container.
 func introspect(ctx context.Context, sys System, db Database) (Schema, error) {
-	var cmd []string
-	var env map[string]string
+	query := columnsQueryMySQL
 	switch db.Engine {
 	case sandbox.EngineMySQL:
-		cmd = []string{"mysql", sandbox.MySQLCharset, "-N", "-B", "-u" + sandbox.DBUser, sandbox.DBName,
-			"-e", columnsQueryMySQL}
-		env = mysqlPassword()
 	case sandbox.EnginePostgres:
-		cmd = []string{"psql", "-U", sandbox.DBUser, "-d", sandbox.DBName, "-At", "-F", "\t", "-c",
-			columnsQueryPostgres}
-		env = map[string]string{"PGPASSWORD": sandbox.DBPassword}
+		query = columnsQueryPostgres
 	default:
 		return Schema{}, fmt.Errorf("seed: no introspection for engine %q", db.Engine)
 	}
+	cmd, env := db.client(query)
 	out, err := sys.Exec(ctx, db.Service, env, cmd...)
 	if err != nil {
 		return Schema{}, fmt.Errorf("seed: read the schema: %w: %s", err, lastLine(out, nil))
 	}
 	return parseSchema(out), nil
 }
-
-// mysqlPassword gives the client its password without the command line: there it writes a warning, which arrives in the
-// middle of the rows and gave a table named "mysql: admin".
-func mysqlPassword() map[string]string { return map[string]string{"MYSQL_PWD": sandbox.DBPassword} }
 
 // parseSchema reads rows "table<TAB>column<TAB>type<TAB>YES|NO<TAB>PRI|..." into tables.
 func parseSchema(out string) Schema {

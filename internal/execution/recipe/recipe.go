@@ -67,6 +67,14 @@ type Compose struct {
 	// Framework of the application, when the project has a single server: its data and its routes are asked to the
 	// web service.
 	Framework string `yaml:"framework,omitempty" json:"framework,omitempty"`
+	// Database is the SQL database that the file starts, when it is exactly one.
+	Database *ComposeDatabase `yaml:"database,omitempty" json:"database,omitempty"`
+}
+
+// ComposeDatabase is a database service of the compose file of the project. The recipe never has its credentials.
+type ComposeDatabase struct {
+	Service string `yaml:"service" json:"service"`
+	Engine  string `yaml:"engine" json:"engine"`
 }
 
 // GatewayName is the name of the gateway service, the single web entry of a project with a frontend and
@@ -239,6 +247,10 @@ func (r Recipe) Clone() Recipe {
 	out := r
 	if r.Compose != nil {
 		c := *r.Compose
+		if c.Database != nil {
+			db := *c.Database
+			c.Database = &db
+		}
 		out.Compose = &c
 	}
 	out.Components = make([]Component, len(r.Components))

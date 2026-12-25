@@ -29,7 +29,8 @@ func composeRecipe(src string, rep Report) (recipe.Recipe, error) {
 		return recipe.Recipe{}, fmt.Errorf("cascade: compose file %s publishes no port", rep.ComposeFile)
 	}
 	rc := recipe.Recipe{Method: recipe.MethodCompose,
-		Compose: &recipe.Compose{File: rep.ComposeFile, WebService: web, Port: port, Framework: onlyServer(rep)}}
+		Compose: &recipe.Compose{File: rep.ComposeFile, WebService: web, Port: port, Framework: onlyServer(rep),
+			Database: pc.Database()}}
 	rc.Normalize()
 	return rc, nil
 }

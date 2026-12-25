@@ -28,6 +28,16 @@
       "properties": {
         "file": {"description": "Compose file relative to the project root.", "type": "string", "minLength": 1},
         "web_service": {"description": "Service that serves the web interface.", "type": "string", "minLength": 1},
+        "database": {
+          "description": "SQL database service of the compose file. Its credentials are read from the running container.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["service", "engine"],
+          "properties": {
+            "service": {"type": "string", "minLength": 1},
+            "engine": {"enum": ["mysql", "postgresql"]}
+          }
+        },
         "port": {"description": "Container port of the web service.", "$ref": "#/$defs/port"},
         "framework": {"description": "Framework of the only server of the project.", "type": "string"}
       }

@@ -148,13 +148,17 @@ func escape(env map[string]string) map[string]string {
 type ProjectCompose struct {
 	// Services maps each service to the container ports it publishes.
 	Services map[string][]int
+	// Images maps each service that does not build its own to its image.
+	Images map[string]string
 }
 
 // ParseProjectCompose reads the services of a compose file and the container ports they publish.
 func ParseProjectCompose(data []byte) (ProjectCompose, error) {
 	var raw struct {
 		Services map[string]struct {
-			Ports []any `yaml:"ports"`
+			Ports []any  `yaml:"ports"`
+			Image string `yaml:"image"`
+			Build any    `yaml:"build"`
 		} `yaml:"services"`
 	}
 	if err := yaml.Unmarshal(data, &raw); err != nil {
@@ -163,7 +167,7 @@ func ParseProjectCompose(data []byte) (ProjectCompose, error) {
 	if len(raw.Services) == 0 {
 		return ProjectCompose{}, fmt.Errorf("sandbox: compose file declares no services")
 	}
-	pc := ProjectCompose{Services: map[string][]int{}}
+	pc := ProjectCompose{Services: map[string][]int{}, Images: map[string]string{}}
 	for name, s := range raw.Services {
 		var ports []int
 		for _, p := range s.Ports {
@@ -172,6 +176,9 @@ func ParseProjectCompose(data []byte) (ProjectCompose, error) {
 			}
 		}
 		pc.Services[name] = ports
+		if s.Build == nil && s.Image != "" {
+			pc.Images[name] = s.Image
+		}
 	}
 	return pc, nil
 }

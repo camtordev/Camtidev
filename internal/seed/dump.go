@@ -108,7 +108,7 @@ func loadScript(ctx context.Context, sys System, db Database, f sqldump.File) ([
 	if err := sendScript(ctx, sys, db, f.Script(db.Engine)); err != nil {
 		return nil, err
 	}
-	command, env := dumpClient(db.Engine, f.Latin())
+	command, env := dumpClient(db, f.Latin())
 	script := "gzip -dc " + dumpFile + " | " + command + "; r=$?; rm -f " + dumpFile + "; exit $r"
 	if db.Engine == sandbox.EngineMySQL {
 		allowTriggers(ctx, sys, db)
@@ -151,26 +151,27 @@ func sendScript(ctx context.Context, sys System, db Database, script string) err
 
 // dumpClient returns the client that reads the script and goes on after an error. The user of MySQL can only write in
 // the sandbox database.
-func dumpClient(engine string, latin bool) (string, map[string]string) {
-	if engine == sandbox.EnginePostgres {
-		env := map[string]string{"PGPASSWORD": sandbox.DBPassword, "PGCLIENTENCODING": "UTF8"}
+func dumpClient(db Database, latin bool) (string, map[string]string) {
+	user, name := shellQuote(db.user()), shellQuote(db.name())
+	if db.Engine == sandbox.EnginePostgres {
+		env := map[string]string{"PGPASSWORD": db.password(), "PGCLIENTENCODING": "UTF8"}
 		if latin {
 			env["PGCLIENTENCODING"] = "LATIN1"
 		}
-		return "psql -X -q -o /dev/null -U " + sandbox.DBUser + " -d " + sandbox.DBName + " -f - 2>&1", env
+		return "psql -X -q -o /dev/null -U " + user + " -d " + name + " -f - 2>&1", env
 	}
 	charset := "utf8mb4"
 	if latin {
 		charset = "latin1"
 	}
-	return "mysql --force --default-character-set=" + charset + " -u" + sandbox.DBUser + " -p" + sandbox.DBPassword +
-		" " + sandbox.DBName + " 2>&1 >/dev/null", nil
+	return "mysql --force --default-character-set=" + charset + " -u" + user + " " + name + " 2>&1 >/dev/null",
+		map[string]string{"MYSQL_PWD": db.password()}
 }
 
 // allowTriggers lets the user of the sandbox create the triggers and functions of the dump; without it they fail, and
 // the rest loads all the same.
 func allowTriggers(ctx context.Context, sys System, db Database) {
-	_, _ = sys.Exec(ctx, db.Service, nil, "mysql", "-uroot", "-p"+sandbox.DBPassword, "-e",
+	_, _ = sys.Exec(ctx, db.Service, nil, "mysql", "-uroot", "-p"+db.password(), "-e",
 		"SET GLOBAL log_bin_trust_function_creators = 1")
 }
 
