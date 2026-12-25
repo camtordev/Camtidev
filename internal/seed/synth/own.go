@@ -30,8 +30,8 @@ func Own(ctx context.Context, cfg Config, filled []TableReport, logins []string)
 	}
 	owned := 0
 	for _, users := range schema.Tables {
-		ids := userKeys(ctx, cfg, users, logins)
-		if len(ids) == 0 {
+		owners := ownersIn(ctx, cfg, users, logins)
+		if len(owners) == 0 {
 			continue
 		}
 		for _, t := range schema.Tables {
@@ -42,7 +42,7 @@ func Own(ctx context.Context, cfg Config, filled []TableReport, logins []string)
 			if column == "" || !generated || t.Name == users.Name || len(t.PK) != 1 || accessTable.MatchString(t.Name) {
 				continue
 			}
-			if giveRows(ctx, cfg, t, column, ids) {
+			if giveRows(ctx, cfg, t, column, ownersOf(t, owners)) {
 				owned++
 			}
 		}
@@ -50,13 +50,16 @@ func Own(ctx context.Context, cfg Config, filled []TableReport, logins []string)
 	return owned, nil
 }
 
-// userKeys returns the literal keys of the test users that are in a table of users.
-func userKeys(ctx context.Context, cfg Config, t Table, logins []string) []string {
+// owner is a test user in a table of users, with its key as a literal.
+type owner struct{ id, login, role string }
+
+// ownersIn returns the test users that are in a table of users.
+func ownersIn(ctx context.Context, cfg Config, t Table, logins []string) []owner {
 	if len(t.PK) != 1 || column(t, passwordColumn) == nil {
 		return nil
 	}
 	d := dialect{cfg.Engine}
-	var ids []string
+	var owners []owner
 	for _, login := range logins {
 		c := loginColumn(t, login)
 		if c == nil {
@@ -65,10 +68,26 @@ func userKeys(ctx context.Context, cfg Config, t Table, logins []string) []strin
 		out, err := cfg.Runner.Query(ctx, fmt.Sprintf("SELECT %s FROM %s WHERE %s=%s LIMIT 1", d.ident(t.PK[0]),
 			d.ident(t.Name), d.ident(c.Name), d.literal(login)))
 		if id := strings.TrimSpace(out); err == nil && id != "" {
-			ids = append(ids, d.literal(id))
+			owners = append(owners, owner{d.literal(id), login, cfg.RoleOf[login]})
 		}
 	}
-	return ids
+	return owners
+}
+
+// ownersOf returns the users that can have a row of t: only the ones of its role when the table is called as one, since
+// it is what the application keeps of them (the students of cbt-flask).
+func ownersOf(t Table, owners []owner) []owner {
+	name := strings.ToLower(t.Name)
+	var own []owner
+	for _, o := range owners {
+		if o.role != "" && strings.Contains(name, strings.ToLower(o.role)) {
+			own = append(own, o)
+		}
+	}
+	if len(own) > 0 {
+		return own
+	}
+	return owners
 }
 
 // ownerOf returns the column of t with the user that a row belongs to, or "".
@@ -90,7 +109,7 @@ func ownerOf(t Table, users string) string {
 
 // giveRows shares the first rows of a table among the users, and reports whether some got theirs. A rule of the table,
 // such as one profile for each user, may only let them have one, or none when the user already has it.
-func giveRows(ctx context.Context, cfg Config, t Table, column string, users []string) bool {
+func giveRows(ctx context.Context, cfg Config, t Table, column string, users []owner) bool {
 	d := dialect{cfg.Engine}
 	key := d.ident(t.PK[0])
 	out, err := cfg.Runner.Query(ctx, fmt.Sprintf("SELECT %s FROM %s ORDER BY %s LIMIT %d", key, d.ident(t.Name), key,
@@ -105,16 +124,41 @@ func giveRows(ctx context.Context, cfg Config, t Table, column string, users []s
 		for j := i; j < len(rows); j += len(users) {
 			mine = append(mine, d.literal(rows[j]))
 		}
+		got := false
 		for _, some := range [][]string{mine, mine[:min(1, len(mine))]} {
 			if len(some) == 0 {
 				break
 			}
 			if _, err := cfg.Runner.Query(ctx, fmt.Sprintf("UPDATE %s SET %s=%s WHERE %s IN (%s)", d.ident(t.Name),
-				d.ident(column), user, key, strings.Join(some, ", "))); err == nil {
-				given = true
+				d.ident(column), user.id, key, strings.Join(some, ", "))); err == nil {
+				got = true
 				break
 			}
 		}
+		if !got && len(rows) > 0 {
+			got = addRow(ctx, cfg, t, column, user, rows[0])
+		}
+		given = given || got
 	}
 	return given
+}
+
+// addRow gives a user a copy of a row, and reports whether the table took it. A table with one row for each user has as
+// many as there were users before the ones of the test.
+func addRow(ctx context.Context, cfg Config, t Table, column string, user owner, from string) bool {
+	d := dialect{cfg.Engine}
+	var names, values []string
+	for _, c := range t.Columns {
+		if c.Name == t.PK[0] {
+			continue
+		}
+		value := uniqueCopy(d, t, c, user.login)
+		if c.Name == column {
+			value = user.id
+		}
+		names, values = append(names, d.ident(c.Name)), append(values, value)
+	}
+	_, err := cfg.Runner.Query(ctx, fmt.Sprintf("INSERT INTO %s (%s) SELECT %s FROM %s WHERE %s=%s", d.ident(t.Name),
+		strings.Join(names, ", "), strings.Join(values, ", "), d.ident(t.Name), d.ident(t.PK[0]), d.literal(from)))
+	return err == nil
 }

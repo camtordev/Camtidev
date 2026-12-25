@@ -77,8 +77,9 @@ func (p *Preparer) ownRows(ctx context.Context, in Input, rep *Report) {
 		return
 	}
 	var logins []string
+	cfg.RoleOf = map[string]string{}
 	for _, u := range rep.Users {
-		logins = append(logins, u.Login)
+		logins, cfg.RoleOf[u.Login] = append(logins, u.Login), u.Role
 	}
 	tables, err := synth.Own(ctx, cfg, rep.Synthetic.Tables, logins)
 	if err != nil {

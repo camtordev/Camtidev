@@ -36,6 +36,8 @@ type Config struct {
 	// Roles are the names of the roles of config.yml, and RoleWords the ones that the code of the application uses, for
 	// the table with the roles of the users.
 	Roles, RoleWords []string
+	// RoleOf is the role of each test user, by its login.
+	RoleOf map[string]string
 	// States are the words that the code uses for the states of its records, the most used first.
 	States []State
 }

@@ -44,26 +44,33 @@ func addUser(ctx context.Context, cfg Config, s Schema, u User) (string, error) 
 func copyFirst(d dialect, t Table, login, password string, u User) string {
 	var names, values []string
 	for _, c := range t.Columns {
-		value := d.ident(c.Name)
-		unique := slices.ContainsFunc(t.Uniques, func(g []string) bool { return len(g) == 1 && g[0] == c.Name })
-		switch {
-		case c.Name == t.PK[0]:
+		value := uniqueCopy(d, t, c, u.Login)
+		switch c.Name {
+		case t.PK[0]:
 			continue
-		case c.Name == login:
+		case login:
 			value = d.literal(u.Login)
-		case c.Name == password:
+		case password:
 			value = d.literal(u.Password)
-		case unique && c.Nullable:
-			value = "NULL"
-		case unique && isText(c):
-			text := u.Login
-			if c.Len > 0 && len(text) > c.Len {
-				text = text[:c.Len]
-			}
-			value = d.literal(text)
 		}
 		names, values = append(names, d.ident(c.Name)), append(values, value)
 	}
 	return fmt.Sprintf("INSERT INTO %s (%s) SELECT %s FROM %s ORDER BY %s LIMIT 1", d.ident(t.Name),
 		strings.Join(names, ", "), strings.Join(values, ", "), d.ident(t.Name), d.ident(t.PK[0]))
+}
+
+// uniqueCopy returns what a copy of a row takes for a column: the same, but a value that must be unique is left out or
+// is the login of a user.
+func uniqueCopy(d dialect, t Table, c Column, login string) string {
+	unique := slices.ContainsFunc(t.Uniques, func(g []string) bool { return len(g) == 1 && g[0] == c.Name })
+	switch {
+	case unique && c.Nullable:
+		return "NULL"
+	case unique && isText(c):
+		if c.Len > 0 && len(login) > c.Len {
+			login = login[:c.Len]
+		}
+		return d.literal(login)
+	}
+	return d.ident(c.Name)
 }
