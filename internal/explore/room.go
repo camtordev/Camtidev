@@ -9,6 +9,16 @@ import (
 // seen. Clicks and forms made up to ten states of each page of the panel of django-locallibrary, and the limit came
 // before the pages that ask whether to delete an author, a book or a genre.
 
+// maxStates is the limit that the developer set or, without one, DefaultMaxStates for the menus, dialogs and forms and
+// one state for each declared route as each role: the pages alone of a system with 70 pages and four roles spent a
+// fixed limit before the first form (internara).
+func maxStates(in Input, roles int) int {
+	if in.Limits.MaxStates > 0 {
+		return in.Limits.MaxStates
+	}
+	return DefaultMaxStates + roles*(len(in.Routes)+len(in.Patterns))
+}
+
 // crowded reports whether what is left of the limit is needed for the pages that wait, some of them declared routes
 // with a parameter that have not had their turn (visitPatterns): the clicks and the forms go on after them.
 func (r *run) crowded() bool {
@@ -30,7 +40,7 @@ func (r *run) declaredWait() int {
 	}
 	waiting := 0
 	for _, declared := range r.in.Patterns {
-		if r.triable(r.data.pattern(declared)) {
+		if route := r.data.pattern(declared); r.triable(route) || r.asks(route) {
 			waiting++
 		}
 	}

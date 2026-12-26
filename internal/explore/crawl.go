@@ -239,10 +239,7 @@ func newRun(c *Crawler, in Input, base *url.URL) *run {
 		r.roles = []Role{{Name: AnonymousRole}}
 	}
 	slices.SortStableFunc(r.roles, func(a, b Role) int { return strings.Compare(a.Name, b.Name) })
-	r.maxStates = in.Limits.MaxStates
-	if r.maxStates <= 0 {
-		r.maxStates = DefaultMaxStates
-	}
+	r.maxStates = maxStates(in, len(r.roles))
 	timeout := in.Limits.Timeout
 	if timeout <= 0 {
 		timeout = DefaultTimeout

@@ -22,18 +22,8 @@ const maxSamples = 4
 func (r *run) visitPatterns(ctx context.Context) error {
 	for _, declared := range r.in.Patterns {
 		route := r.data.pattern(declared)
-		if !r.triable(route) {
-			continue
-		}
-		for _, role := range r.roles {
-			tab, ok := r.tabs[role.Name]
-			if !ok || !r.loggedIn(role.Name) {
-				continue
-			}
-			if reason := r.limit(); reason != "" {
-				return nil // the route stays as declared: it was never known to answer
-			}
-			if err := r.visitPattern(ctx, tab, role, route); err != nil {
+		if asks := r.asks(route); asks || r.triable(route) {
+			if err := r.visitDeclared(ctx, route, asks); err != nil {
 				return err
 			}
 		}
@@ -41,12 +31,54 @@ func (r *run) visitPatterns(ctx context.Context) error {
 	return nil
 }
 
+// visitDeclared visits a declared route with a parameter as each role, until the limit; asks says that it deletes, or
+// asks whether to. A route left out stays as declared: it was never known to answer.
+func (r *run) visitDeclared(ctx context.Context, route string, asks bool) error {
+	for _, role := range r.roles {
+		tab, ok := r.tabs[role.Name]
+		if !ok || !r.loggedIn(role.Name) || r.limit() != "" {
+			continue
+		}
+		if err := r.visitPattern(ctx, tab, role, route); err != nil {
+			return err
+		}
+		if !asks {
+			continue
+		}
+		if err := r.putBack(ctx, role.Name, route); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// putBack restores the data after a route that deletes was opened: it asks first, or it has just deleted.
+func (r *run) putBack(ctx context.Context, role, route string) error {
+	if err := r.reset(ctx, destructive{role: role, action: route}, ResetAfter); err != nil {
+		return err
+	}
+	return r.reenter(ctx)
+}
+
 // triable reports whether a declared route can be tried with values: it is not known yet, and it neither needs a
 // secret, destroys nor ends the session.
 func (r *run) triable(route string) bool {
-	return !oneUse.MatchString(route) && !destructiveName.MatchString(strings.ReplaceAll(route, "/", " ")) &&
-		!endsSession.MatchString(route) && !devTool.MatchString(route) && !r.skip(route) && !r.isLater(route) &&
-		r.known[route] == nil
+	return !deletes(route) && r.untried(route)
+}
+
+// asks reports whether a declared route deletes, or asks whether to, and can be tried because the data is put back
+// after it. Its link may depend on the data: django-locallibrary only offers to delete an author without books.
+func (r *run) asks(route string) bool {
+	return r.c.deps.Resetter != nil && deletes(route) && r.untried(route)
+}
+
+func deletes(route string) bool {
+	return destructiveName.MatchString(strings.ReplaceAll(route, "/", " "))
+}
+
+func (r *run) untried(route string) bool {
+	return !oneUse.MatchString(route) && !endsSession.MatchString(route) && !devTool.MatchString(route) &&
+		!r.skip(route) && !r.isLater(route) && r.known[route] == nil
 }
 
 // visitPattern visits route as role with the first sample that answers with the route itself.

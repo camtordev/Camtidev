@@ -53,11 +53,12 @@ func (r *run) openedElsewhere(role string, page Page, e Element) bool {
 }
 
 // sameEverywhere returns the address of a link of a menu as it is on every page: the one that leads to the page itself,
-// as the languages of fredbet (/matches?lang=de), counts only for what it adds to it.
+// as the languages of fredbet (/matches?lang=de), counts only for what it adds to it. Behind a proxy the application
+// may write its own address without the port.
 func (r *run) sameEverywhere(page Page, href string) string {
 	u, err := r.base.Parse(href)
 	at, atErr := r.base.Parse(page.URL)
-	if err != nil || atErr != nil || page.URL == "" || u.Host != at.Host || u.Path != at.Path {
+	if err != nil || atErr != nil || page.URL == "" || u.Hostname() != at.Hostname() || u.Path != at.Path {
 		return href
 	}
 	return "?" + u.RawQuery

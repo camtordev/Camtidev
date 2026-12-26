@@ -64,7 +64,7 @@ func TestEXP02_LanguageMenuIsOpenedOnce(t *testing.T) {
 		page := site.Pages[path]
 		page.Page.Elements = append(page.Page.Elements, button("", "#idioma", "menu"))
 		page.Page.HiddenLinks = []explore.HiddenLink{
-			{Href: site.Base + path + "?lang=de", Text: "Deutsch", Selector: "#de", Opener: "#idioma"},
+			{Href: "http://demo.test:81" + path + "?lang=de", Text: "Deutsch", Selector: "#de", Opener: "#idioma"},
 			{Href: site.Base + path + "?lang=es", Text: "Español", Selector: "#es", Opener: "#idioma"}}
 		open := page.Page
 		open.Fingerprint += "+idioma"
@@ -79,4 +79,58 @@ func TestEXP02_LanguageMenuIsOpenedOnce(t *testing.T) {
 	res := explored(t, site, adminInput())
 
 	assert.Len(t, statesOf(res, model.StateMenu), 1)
+}
+
+// HU-EXP-01 (CA-EXP-01.2): the page that asks whether to delete is visited although no link leads to it now, since the
+// link may depend on the data, and the data is put back after it.
+func TestEXP01_2_DeclaredDeletionIsVisitedAndPutBack(t *testing.T) {
+	site := tabsSite()
+	start := site.Pages["/inicio"]
+	start.Page.Elements = start.Page.Elements[:1]
+	site.Pages["/inicio"] = start
+	in := explore.Input{AnalysisKey: "demo", BaseURL: site.Base, Patterns: []string{"/clientes/{id}/eliminar"}}
+
+	res, err := explore.New(explore.Deps{Browser: site, Resetter: exploretest.NewResetter(site)}).
+		Explore(context.Background(), in)
+
+	require.NoError(t, err)
+	page := route(t, res.Report, "/clientes/{id}/eliminar")
+	assert.Equal(t, explore.AccessAllowed, page.Access[explore.AnonymousRole])
+	require.Len(t, res.Report.Resets, 1)
+	assert.Equal(t, explore.ResetAfter, res.Report.Resets[0].When)
+}
+
+// HU-EXP-08: without a limit set by the developer, it grows with the declared routes and the roles.
+func TestEXP08_LimitGrowsWithTheSystem(t *testing.T) {
+	site := func() *exploretest.Site {
+		s := &exploretest.Site{Base: "http://demo.test", LoginPath: "/login", Landing: "/p/a", Home: "/p/a",
+			Pages: map[string]exploretest.SitePage{}}
+		for _, name := range pageNames() {
+			s.Pages["/p/"+name] = exploretest.SitePage{Public: true,
+				Page: explore.Page{Title: name, Fingerprint: "fp:" + name}}
+		}
+		return s
+	}
+	in := explore.Input{AnalysisKey: "demo", BaseURL: "http://demo.test"}
+	for _, name := range pageNames() {
+		in.Routes = append(in.Routes, "/p/"+name)
+	}
+
+	whole := explored(t, site(), in)
+	assert.Empty(t, whole.Report.Stopped)
+	assert.Equal(t, len(in.Routes), whole.Report.States)
+
+	in.Limits.MaxStates = explore.DefaultMaxStates
+	assert.Equal(t, explore.StopMaxStates, explored(t, site(), in).Report.Stopped)
+}
+
+// pageNames returns more names than states has the default limit.
+func pageNames() []string {
+	var out []string
+	for a := 'a'; a <= 'z'; a++ {
+		for b := 'a'; b <= 'j'; b++ {
+			out = append(out, string(a)+string(b))
+		}
+	}
+	return append(out, "a")
 }
