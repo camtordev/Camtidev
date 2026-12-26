@@ -760,3 +760,29 @@ convocatorias que no existen en la base de prueba. `internara`, `Health-Care` e 
 
 La sospecha era que frenaba la máquina de pruebas, por correr varias aplicaciones a la vez. No se confirma: a solas lee solo un 4 % más
 de páginas y las cifras son las mismas. Lo que falta en `ordering` no se arregla con más velocidad ni con más máquina.
+
+## Los 42 conocidos con todos los cambios de la fase (tanda `known3`)
+
+Terminan los 42 y entran los 55 usuarios de prueba. Comparados con la tanda anterior (`3bebbac`), 38 quedan igual y 4 cambian:
+
+| Proyecto | Cambio |
+| --- | --- |
+| `Django-WebApp` | páginas visitadas, de 79 a 86 % |
+| `django-locallibrary-tutorial` | páginas visitadas, de 84 a 95 % |
+| `inventory-management-system` | páginas encontradas, de 96 a 100 %; reglas, de 96 a 97 % |
+| `fredbet` | páginas visitadas, de 86 a 88 %; reglas, de 82 a 80 % |
+
+`fredbet` baja en reglas a la vez que encuentra más campos (de 71 a 76 % contando su pantalla). Lo que falta en él es casi todo del mismo
+tipo: que un valor no se puede repetir.
+
+| Media de los 42 | % | Proyectos al 100 % |
+| --- | --- | --- |
+| Páginas encontradas | 99,5 | 40 de 42 |
+| Páginas visitadas | 90,9 | 17 de 42 |
+| Nombres de campos | 94,9 | 26 de 42 |
+| Reglas | 84,1 | 20 de 42 |
+| Permisos | 96,4 | 34 de 39 |
+
+No son cifras a ciegas: Bunji se corrigió mirando estos proyectos. Del modelo solo hizo falta en `fredbet` (dos consultas), y lo sustituyó
+un agente que ya conocía el proyecto. `ordering` e `inventory-management-system` siguen agotando los 20 minutos, y
+`django-locallibrary-tutorial` llega al límite de estados.
