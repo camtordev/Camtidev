@@ -146,3 +146,34 @@ func TestEXP05_1_StateOfAPageWithoutAnswer(t *testing.T) {
 		assert.NotEmpty(t, s.Fingerprint, s.ID)
 	}
 }
+
+// slashSite answers 404 to an address without the slash at its end, and does not send to the one that has it.
+type slashSite struct{ *exploretest.Site }
+
+func (s slashSite) Open(ctx context.Context) (explore.Tab, error) {
+	tab, err := s.Site.Open(ctx)
+	return slashTab{tab}, err
+}
+
+type slashTab struct{ explore.Tab }
+
+func (t slashTab) Visit(ctx context.Context, url string) (explore.Page, error) {
+	if !strings.HasSuffix(url, "/") {
+		return explore.Page{URL: url, Status: 404, Title: "Not Found", Fingerprint: "fp:404"}, nil
+	}
+	page, err := t.Tab.Visit(ctx, strings.TrimSuffix(url, "/"))
+	page.URL += "/"
+	return page, err
+}
+
+// CA-EXP-01.2: an application that only answers with the slash at the end is explored as any other (Vesture).
+func TestEXP01_2_AddressesWithASlashAtTheEnd(t *testing.T) {
+	site := exploretest.DemoSite()
+	site.Pages[""] = site.Pages["/panel"]
+
+	res, err := explore.New(explore.Deps{Browser: slashSite{site}}).Explore(context.Background(), adminInput())
+
+	require.NoError(t, err)
+	assert.Equal(t, explore.AccessAllowed, route(t, res.Report, "/clientes").Access["admin"])
+	assert.Equal(t, explore.AccessAllowed, route(t, res.Report, "/admin/usuarios").Access["admin"])
+}

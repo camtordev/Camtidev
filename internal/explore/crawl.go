@@ -139,6 +139,10 @@ type run struct {
 	// owned are the records that each role created, by role and kind, and fresh says that there is a new one (own.go).
 	owned map[[2]string]string
 	fresh bool
+	// slashed says that the application needs the slash at the end of its addresses, and slashTries counts the attempts
+	// to find it out (open.go).
+	slashed    bool
+	slashTries int
 	// held are the routes that failed when opened by themselves, and settled says that they no longer wait (bare.go).
 	held    []heldVisit
 	settled bool

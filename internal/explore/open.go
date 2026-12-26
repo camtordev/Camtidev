@@ -4,6 +4,9 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"net/url"
+	"path"
+	"strings"
 	"time"
 )
 
@@ -39,7 +42,7 @@ func (r *run) open(ctx context.Context, tab Tab, url string) (Page, error) {
 	if r.stuck[url] {
 		return Page{URL: url, TimedOut: true}, nil
 	}
-	page, err := tab.Visit(ctx, url)
+	page, err := r.load(ctx, tab, url)
 	if errors.Is(err, context.DeadlineExceeded) && ctx.Err() == nil && r.hung < maxHung {
 		r.hung++
 		r.stuck[url] = true
@@ -57,4 +60,39 @@ func (r *run) open(ctx context.Context, tab Tab, url string) (Page, error) {
 		r.down = page.Status == http.StatusBadGateway
 	}
 	return page, err
+}
+
+// maxSlashTries is how many addresses that do not exist are tried again with a slash at the end, while none has shown
+// that the application needs it.
+const maxSlashTries = 6
+
+// load visits an address. The addresses are kept without the slash at their end, and most applications take both
+// forms or send from one to the other; one that does neither answers 404 to every page (Vesture, with APPEND_SLASH
+// turned off).
+func (r *run) load(ctx context.Context, tab Tab, address string) (Page, error) {
+	page, err := tab.Visit(ctx, address)
+	if err != nil || page.Status != http.StatusNotFound || !r.slashed && r.slashTries >= maxSlashTries {
+		return page, err
+	}
+	with, ok := withSlash(address)
+	if !ok {
+		return page, nil
+	}
+	r.slashTries++
+	again, err := tab.Visit(ctx, with)
+	if err != nil || again.Status == http.StatusNotFound {
+		return page, err
+	}
+	r.slashed = true
+	return again, nil
+}
+
+// withSlash returns an address with a slash at the end of its path, and false when it has one or names a file.
+func withSlash(address string) (string, bool) {
+	u, err := url.Parse(address)
+	if err != nil || u.Fragment != "" || strings.HasSuffix(u.Path, "/") || path.Ext(u.Path) != "" {
+		return "", false
+	}
+	u.Path += "/"
+	return u.String(), true
 }

@@ -216,5 +216,8 @@ func (p *Project) ShowAll(looks []Look) string {
 		}
 		fmt.Fprintf(&b, "BEGIN %s\n%s\nEND\n", strings.Join(strings.Fields(l.Read+l.List+l.Search), " "), text)
 	}
+	if rest := len(looks) - maxLooksAtOnce; rest > 0 {
+		fmt.Fprintf(&b, "the last %d were not shown: ask for at most %d at once\n", rest, maxLooksAtOnce)
+	}
 	return b.String()
 }

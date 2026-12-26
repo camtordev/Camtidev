@@ -658,3 +658,34 @@ distinto orden.
 
 `srmXhealthsync` baja en páginas porque ahora entran sus tres usuarios y los 20 minutos no alcanzan para recorrerlos;
 antes solo miraba un visitante. Los 42 conocidos **no** se han repetido con estos cambios.
+
+# Decimoctava corrida: los conocidos con el agente (2026-12-26)
+
+Los 41 conocidos con el agente que deja lista la aplicación (D-25): suben 14 cifras y bajan 6, y `django-locallibrary`
+dejó de terminar (E-88, corregido). En todos los que terminan entran todos los usuarios. El agente solo hizo falta en
+`fredbet`, donde creó a los tres que faltaban. Antes se probó con ocho proyectos que fallaban al arrancar o al entrar:
+los ocho terminan con todos sus usuarios dentro (17 de 17).
+
+# Decimonovena corrida: octava medición a ciegas (2026-12-26)
+
+Diez proyectos nuevos, 383 páginas y 288 formularios, elegidos e inventariados por un agente aparte, con la versión
+congelada `ca2e5ee`. Es la primera ronda con la reparación y el agente encendidos. Las respuestas las da otro agente que
+solo ve lo que Bunji envía: hace de LLM, no es el de producción. **Terminan 8 de 10, y en los 8 entran todos los
+usuarios (18 de 18).** La meta era 8. En las rondas 4 a 7 terminaron 5, 5, 5 y 6.
+
+| Proyecto | Visitadas | Nombres de campos | Reglas | Permisos | Reparaciones | Turnos del agente |
+| --- | --- | --- | --- | --- | --- | --- |
+| Computer-Spare-Parts (Spring) | 100 % | 93 % | 29 % | 100 % | 0 | 0 |
+| Jail-Vms (Laravel) | 97 % | 92 % | 97 % | 100 % | 0 | 12 |
+| hotelhub (Django) | 96 % | 100 % | 86 % | 100 % | 0 | 0 |
+| WorkHub-AI (Flask) | 93 % | 79 % | 73 % | 90 % | 1 | 4 |
+| Gamezone (Express, MongoDB) | 93 % | 93 % | 76 % | 100 % | 1 | 5 |
+| budget_app (Rails) | 78 % | 100 % | 75 % | 100 % | 0 | 0 |
+| planvio (Laravel, Livewire, Filament) | 68 % | 56 % | 67 % | 100 % | 0 | 5 |
+| Vesture (Django) | 11 % | 97 % | 87 % | 73 % | 1 | 5 |
+| internara (Laravel, Livewire) | no termina: pide una respuesta | | | | | |
+| Health-Care (Next.js) | no termina: pide una respuesta | | | | | |
+
+`Vesture` cuenta como terminado, pero su resultado no sirve: casi todas sus páginas dieron 404 (E-92). Los dos que no
+terminan se detuvieron por la misma pregunta innecesaria (E-91). Sin el agente habrían terminado como mucho con usuarios
+dentro los tres que no lo usaron.
