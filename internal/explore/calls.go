@@ -2,6 +2,7 @@ package explore
 
 import (
 	"net/http"
+	"slices"
 	"strings"
 
 	"github.com/camtordev/bunji/internal/model"
@@ -42,6 +43,14 @@ func (r *recorder) noteCall(role string, q Request, ev model.Evidence) {
 		c.bare = first(c.bare, ev)
 	}
 	r.calls[key] = c
+}
+
+// usedSession reports whether a script of the page asked something of the system with a session in a header, and got
+// it.
+func (p Page) usedSession() bool {
+	return slices.ContainsFunc(p.Requests, func(q Request) bool {
+		return q.SendsSession && !isExternal(q.URL) && q.Status >= 200 && q.Status < 300
+	})
 }
 
 func first(old *model.Evidence, ev model.Evidence) *model.Evidence {

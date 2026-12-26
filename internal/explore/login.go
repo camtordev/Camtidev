@@ -317,6 +317,9 @@ func (r *run) opened(ctx context.Context, tab Tab, landing, page Page) (bool, er
 	if !refused || landing.hasPassword() {
 		return false, nil
 	}
+	if stays && landing.usedSession() {
+		return true, nil // opening the address again would lose a session that only the memory of the page keeps
+	}
 	again, err := r.open(ctx, tab, page.URL)
 	if err != nil {
 		return false, fmt.Errorf("%w: visit login page: %w", ErrBrowser, err)

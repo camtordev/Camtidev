@@ -56,3 +56,39 @@ func TestEXP01_1_LoginThatStaysAtItsAddress(t *testing.T) {
 		assert.Equal(t, good, logins[0].OK, logins[0].Error)
 	}
 }
+
+// memoryTab keeps the session only in the page: its scripts send it in a header, and opening the address again loses
+// it.
+type memoryTab struct {
+	*stepsTab
+	status int
+}
+
+type memorySite struct {
+	stepsSite
+	status int
+}
+
+func (s memorySite) Open(ctx context.Context) (explore.Tab, error) {
+	tab, err := s.Site.Open(ctx)
+	return &memoryTab{stepsTab: &stepsTab{Tab: tab, site: s.stepsSite}, status: s.status}, err
+}
+
+func (t *memoryTab) Submit(context.Context, []explore.Fill, string) (explore.Page, error) {
+	page := t.answer()
+	page.Requests = []explore.Request{{Method: "GET", URL: t.site.Base + "/api/customers", Type: "Fetch",
+		Status: t.status, SendsSession: true}}
+	return page, nil
+}
+
+// CA-EXP-01.1: a login that stays at its address is good when the scripts of the page already use its session: opening
+// the address again would lose one that only the page keeps. A session that the server refuses proves nothing.
+func TestEXP01_1_LoginKeptInTheMemoryOfThePage(t *testing.T) {
+	for status, good := range map[int]bool{200: true, 401: false} {
+		site := memorySite{stepsSite: stepsSite{Site: exploretest.DemoSite()}, status: status}
+		logins, err := explore.New(explore.Deps{Browser: site}).SignIn(context.Background(), adminInput())
+
+		require.NoError(t, err)
+		assert.Equal(t, good, logins[0].OK, logins[0].Error)
+	}
+}
