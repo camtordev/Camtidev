@@ -16,6 +16,8 @@ type tracker struct {
 	previous map[string]StageStatus
 	// revivable holds the indexes of reused stages that implement Reviver and are not revived yet.
 	revivable []int
+	// rebuilds counts how many times a stage asked for the running system to be built again.
+	rebuilds int
 }
 
 func newTracker(ctx context.Context, o *Orchestrator) *tracker {

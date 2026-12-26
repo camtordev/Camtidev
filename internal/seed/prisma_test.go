@@ -43,3 +43,18 @@ func TestDAT01_1_PrismaMigrationsOnAnEmptyDatabase(t *testing.T) {
 		assert.Equal(t, want, strings.Contains(strings.Join(sys.components, "\n"), deploy), "schema %q", schema)
 	}
 }
+
+// T-DAT-01.1: a project with a schema of Prisma and no migrations gets its tables from the schema.
+func TestDAT01_1_PrismaSchemaWithoutMigrations(t *testing.T) {
+	src := prismaSrc(t)
+	require.NoError(t, os.RemoveAll(filepath.Join(src, "src", "prisma", "migrations")))
+	sys := expressSystem{&migrationSystem{}}
+
+	_, err := seed.New(seed.Deps{}).Prepare(context.Background(), seed.Input{System: sys, SrcDir: src,
+		Database: &seed.Database{Service: "db", Engine: "postgresql"}})
+
+	require.NoError(t, err)
+	ran := strings.Join(sys.components, "\n")
+	assert.Contains(t, ran, "prisma db push --skip-generate --schema 'src/prisma/schema.prisma'")
+	assert.NotContains(t, ran, "migrate deploy")
+}

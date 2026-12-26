@@ -58,10 +58,27 @@ func (o *Orchestrator) runStage(ctx context.Context, t *tracker, i int, s Stage)
 	if err := t.started(i); err != nil {
 		return err
 	}
-	if err := o.execute(ctx, s, inputs); err != nil {
+	if err := o.executeRebuilding(ctx, t, i, inputs); err != nil {
 		return errors.Join(err, t.failed(i, err))
 	}
 	return t.finished(i)
+}
+
+// executeRebuilding executes stage i, again each time that it asks for the running system to be built again.
+func (o *Orchestrator) executeRebuilding(ctx context.Context, t *tracker, i int, inputs []ArtifactRecord) error {
+	s := o.stages[i]
+	for {
+		err := o.execute(ctx, s, inputs)
+		if !errors.Is(err, ErrRebuild) || !o.rebuild(t, i) {
+			return err
+		}
+		if err := o.reviveSkipped(ctx, t); err != nil {
+			return err
+		}
+		if inputs, err = o.ws.resolveInputs(ctx, s.Inputs()); err != nil {
+			return fmt.Errorf("stage %q not started again: %w", s.Name(), err)
+		}
+	}
 }
 
 // standalone reports whether s runs without the effect of the reused stages.
@@ -86,7 +103,11 @@ func (o *Orchestrator) execute(ctx context.Context, s Stage, inputs []ArtifactRe
 	logger := slog.New(slog.NewMultiHandler(o.logger.Handler(), o.logHandler(logFile))).With("stage", name)
 	logger.InfoContext(ctx, "stage started")
 	if err := s.Run(ctx, StageEnv{Dir: dir, Logger: logger, Workspace: o.ws}); err != nil {
-		logger.ErrorContext(ctx, "stage failed", "error", err.Error())
+		if errors.Is(err, ErrRebuild) {
+			logger.InfoContext(ctx, "the running system is built again", "asked by", name)
+		} else {
+			logger.ErrorContext(ctx, "stage failed", "error", err.Error())
+		}
 		return fmt.Errorf("%w: %q: %w", ErrStageFailed, name, err)
 	}
 	outputs, err := o.ws.hashOutputs(ctx, s.Outputs())

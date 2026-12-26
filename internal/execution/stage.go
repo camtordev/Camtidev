@@ -93,9 +93,13 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 }
 
 // Revive starts the system again from the recipe saved by an earlier Run, without questions or the LLM.
-// The orchestrator calls it when it reuses this stage but a later stage needs the system running. A
-// failure makes the orchestrator run the stage again.
+// The orchestrator calls it when it reuses this stage but a later stage needs the system running, and when a later
+// stage changed the recipe (Amend): then the system that runs is stopped first. A failure makes the orchestrator run
+// the stage again.
 func (s *Stage) Revive(ctx context.Context, env pipeline.StageEnv) error {
+	if err := s.Stop(ctx); err != nil {
+		return err
+	}
 	rc, err := recipe.Load(filepath.Join(env.Dir, recipe.FileName))
 	if err != nil {
 		return err

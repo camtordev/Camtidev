@@ -16,6 +16,7 @@ import (
 	"github.com/camtordev/bunji/internal/pipeline"
 	"github.com/camtordev/bunji/internal/seed"
 	"github.com/camtordev/bunji/internal/seed/synth"
+	"github.com/camtordev/bunji/internal/workbench"
 )
 
 // Names of the stage and its artifacts.
@@ -66,6 +67,8 @@ type Stage struct {
 	gw    llm.Gateway
 	check LoginCheck
 	data  Data
+	// paused is the work that goes on when the application has been built again.
+	paused *Paused
 	// box opens the containers of the running system; tests replace it.
 	box func(env pipeline.StageEnv) (Containers, Task, error)
 }
@@ -125,15 +128,39 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 		gw = nil // only a closed sandbox runs what a model proposes
 		env.Logger.WarnContext(ctx, "the sandbox is not closed: the agent proposes nothing")
 	}
+	if gw == nil {
+		task.Recipe = nil
+	}
+	if s.paused != nil && box != nil {
+		s.replay(ctx, env, box)
+	}
+	task.Paused, s.paused = s.paused, nil
 	out, err := New(gw, env.Logger).Leave(ctx, task, box, envCheck{s.check, env})
 	if err != nil {
 		return err
+	}
+	if out.Paused != nil {
+		s.paused = out.Paused
+		return pipeline.ErrRebuild
 	}
 	for _, l := range failed(out.Logins) {
 		env.Logger.WarnContext(ctx, "a test user does not sign in", "role", l.Role, "error", l.Error,
 			"agent", out.Stopped)
 	}
 	return errors.Join(writeJSON(env.OutputPath(ReportFile), out), writeJSON(env.OutputPath(UsersFile), out.Users))
+}
+
+// replay runs the commands of the agent on the application that was built again; it is told which ones failed.
+func (s *Stage) replay(ctx context.Context, env pipeline.StageEnv, box Containers) {
+	kept := s.paused.out.Commands[:0:0]
+	for _, c := range s.paused.out.Commands {
+		if err := s.again(ctx, env, box, c, s.paused.out.Users); err != nil {
+			s.paused.lost = append(s.paused.lost, workbench.Cause(err.Error()))
+			continue
+		}
+		kept = append(kept, c)
+	}
+	s.paused.out.Commands = kept
 }
 
 // Revive runs again the commands of the saved report, since the data of a revived system is prepared again.
@@ -191,7 +218,8 @@ func running(env pipeline.StageEnv) (Containers, Task, error) {
 		return nil, Task{}, err
 	}
 	var rep seed.Report
-	task := Task{SrcDir: env.InputPath(ingest.SourceArtifact()), Framework: sys.WebFramework(), App: sys.WebComponent()}
+	task := Task{Recipe: savedRecipe(env.InputPath(execution.RecipeArtifact())),
+		SrcDir: env.InputPath(ingest.SourceArtifact()), Framework: sys.WebFramework(), App: sys.WebComponent()}
 	if err := errors.Join(readJSON(env.InputPath(seed.UsersArtifact()), &task.Users),
 		readJSON(env.InputPath(seed.ReportArtifact()), &rep)); err != nil {
 		return nil, Task{}, err
@@ -210,6 +238,21 @@ func running(env pipeline.StageEnv) (Containers, Task, error) {
 		return nil, task, nil
 	}
 	return sys, task, nil
+}
+
+// savedRecipe is the recipe saved at a path.
+type savedRecipe string
+
+func (r savedRecipe) Text() string {
+	data, err := os.ReadFile(string(r))
+	if err != nil {
+		return ""
+	}
+	return string(data)
+}
+
+func (r savedRecipe) Amend(operations []json.RawMessage) ([]string, bool, error) {
+	return execution.Amend(string(r), operations)
 }
 
 // notesOf tells the agent what the seed stage could not do.
