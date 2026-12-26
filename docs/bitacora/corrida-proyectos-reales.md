@@ -727,3 +727,21 @@ Repeticiones, no medición a ciegas. El modelo lo sustituyó un agente que solo 
 
 La primera versión de los arreglos E-80 y E-100 (`cc1813c`) no cambió ninguna cifra en `fredbet` ni en `django-locallibrary-tutorial`.
 Las causas reales están en el registro (E-100 y E-102).
+
+## Límite de estados y orden de los clics (E-80, E-100, E-102, E-105)
+
+Repeticiones con proyectos ya vistos. `g` lleva los arreglos del límite y `h` añade el orden de los clics.
+
+| Proyecto | Páginas visitadas (antes, g, h) | Campos | Reglas |
+| --- | --- | --- | --- |
+| `django-locallibrary-tutorial` | 84, 95, — | 100 | 100 |
+| `fredbet` | 86, 88, 88 | 82, 82, 82 | 82, 80, 80 |
+| `internara` | 93, 93, 93 | 8, 15, 18 | 21, 33, 36 |
+| `Health-Care` | 100, 100, 100 | 60, 60, 60 | 73, 73, 73 |
+| `inventory-management-system` | 89, —, 89 | 94, —, 94 | 96, —, 97 |
+| `SafeZone` y `microblog` | igual | igual | igual |
+
+En `internara` el comparador exige el nombre con el prefijo de Livewire (`form.email`). Si se cuenta también el campo que Bunji
+llama `email`, encuentra el 31 % antes, y el 70 % en la última. Lo que falta depende sobre todo de los datos: solicitudes, entregas y
+convocatorias que no existen en la base de prueba. `internara`, `Health-Care` e `inventory-management-system` siguen agotando los
+20 minutos.
