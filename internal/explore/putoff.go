@@ -39,7 +39,7 @@ func (r *run) putOff(role string, it item, state string, page Page, clicks []cli
 	if again || r.expanded[role+"\x1f"+state] {
 		return
 	}
-	page.Screenshot, it.page = nil, nil
+	page.Screenshot, page.Capture, it.page = nil, nil, nil
 	r.left = append(r.left, clicksLeft{role: role, state: state, it: it, page: page, clicks: clicks})
 }
 

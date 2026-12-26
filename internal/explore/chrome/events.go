@@ -42,7 +42,9 @@ type eventLog struct {
 	exceptions []string
 	dialogs    int
 	last       time.Time
-	wg         sync.WaitGroup
+	// marked is when the last action began.
+	marked time.Time
+	wg     sync.WaitGroup
 	// accept makes the tab accept the JavaScript dialogs, while a destructive action is confirmed
 	// (HU-EXP-04); otherwise they are dismissed.
 	accept atomic.Bool
@@ -202,7 +204,15 @@ func (l *eventLog) exception(ev *runtime.EventExceptionThrown) {
 func (l *eventLog) mark() mark {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	return mark{entries: len(l.entries), exceptions: len(l.exceptions), dialogs: l.dialogs, at: time.Now()}
+	l.marked = time.Now()
+	return mark{entries: len(l.entries), exceptions: len(l.exceptions), dialogs: l.dialogs, at: l.marked}
+}
+
+// latest reports whether no action began after the one of m.
+func (l *eventLog) latest(m mark) bool {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.marked.Equal(m.at)
 }
 
 // dialogsSince reports whether a JavaScript dialog opened after m.

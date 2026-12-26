@@ -95,7 +95,7 @@ func (r *run) leaveRepeated(l clicksLeft, repeated []clickAction) {
 		return
 	}
 	l.clicks = repeated
-	l.page.Screenshot, l.it.page = nil, nil
+	l.page.Screenshot, l.page.Capture, l.it.page = nil, nil, nil
 	r.repeated = append(r.repeated, l)
 }
 

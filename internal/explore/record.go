@@ -144,9 +144,17 @@ func (r *recorder) addState(scr *screenAcc, kind model.StateKind, fp string, p P
 	shot := screenshotEvidence(id)
 	r.states[id] = model.State{ID: id, Screen: scr.id, Kind: kind, Fingerprint: fp, Name: p.Title,
 		Screenshot: shot.ID}
-	r.screenshots[id] = p.Screenshot
+	r.screenshots[id] = p.shot()
 	scr.states = append(scr.states, id)
 	return id, true
+}
+
+// shot returns the screenshot of the page.
+func (p Page) shot() []byte {
+	if p.Screenshot == nil && p.Capture != nil {
+		return p.Capture()
+	}
+	return p.Screenshot
 }
 
 // elementsOf records the elements of a state; the ordinal tells apart equal role and name pairs.

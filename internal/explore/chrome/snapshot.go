@@ -6,13 +6,10 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
-	"math"
 	"slices"
 	"strings"
 
 	"github.com/chromedp/cdproto/accessibility"
-	"github.com/chromedp/cdproto/dom"
-	"github.com/chromedp/cdproto/runtime"
 	"github.com/chromedp/chromedp"
 
 	"github.com/camtordev/bunji/internal/explore"
@@ -45,7 +42,7 @@ type axNode struct {
 	backend    int64
 }
 
-// snapshot reads the elements, text, fingerprint and screenshot of the current page.
+// snapshot reads the elements, text, and fingerprint of the current page.
 func snapshot(ctx context.Context, p *explore.Page) error {
 	tree, err := chromedp.Call(ctx, accessibility.GetFullAXTree, accessibility.GetFullAXTreeParams{})
 	if err != nil {
@@ -76,9 +73,6 @@ func snapshot(ctx context.Context, p *explore.Page) error {
 	}
 	if p.HiddenLinks, err = chromedp.Run(ctx, chromedp.Evaluate[[]explore.HiddenLink](hiddenLinksScript)); err != nil {
 		return fmt.Errorf("chrome: hidden links: %w", err)
-	}
-	if p.Screenshot, err = chromedp.Run(ctx, chromedp.CaptureScreenshot()); err != nil {
-		return fmt.Errorf("chrome: screenshot: %w", err)
 	}
 	return nil
 }
@@ -203,37 +197,8 @@ type description struct {
 	Accept  string   `json:"accept"`
 	// Confirms is set on a link that asks before it goes on.
 	Confirms bool `json:"confirms"`
-}
-
-// describe completes an accessibility node with its DOM attributes, CSS selector and box.
-func describe(ctx context.Context, n axNode) (explore.Element, bool, error) {
-	backend := cdpBackend(n.backend)
-	obj, err := chromedp.Call(ctx, dom.ResolveNode, dom.ResolveNodeParams{BackendNodeID: backend})
-	if err != nil || obj.Object == nil || obj.Object.ObjectID == "" {
-		return explore.Element{}, false, nil // the node went away; nothing to record
-	}
-	defer func() {
-		_, _ = chromedp.Call(ctx, runtime.ReleaseObject, runtime.ReleaseObjectParams{ObjectID: obj.Object.ObjectID})
-	}()
-	byValue := true
-	res, err := chromedp.Call(ctx, runtime.CallFunctionOn, runtime.CallFunctionOnParams{
-		FunctionDeclaration: describeScript, ObjectID: obj.Object.ObjectID, ReturnByValue: &byValue})
-	if err != nil {
-		return explore.Element{}, false, fmt.Errorf("chrome: describe element: %w", err)
-	}
-	if res.ExceptionDetails != nil || res.Result == nil {
-		return explore.Element{}, false, nil
-	}
-	var d description
-	if err := json.Unmarshal(res.Result.Value, &d); err != nil {
-		return explore.Element{}, false, fmt.Errorf("chrome: decode element: %w", err)
-	}
-	e := d.element(n.role, n.name)
-	if bm, err := chromedp.Call(ctx, dom.GetBoxModel, dom.GetBoxModelParams{BackendNodeID: backend}); err == nil &&
-		bm.Model != nil {
-		e.Box = boxOf(bm.Model)
-	}
-	return e, true, nil
+	// Box is the border box in whole CSS pixels.
+	Box *explore.Box `json:"box"`
 }
 
 func (d description) element(role, name string) explore.Element {
@@ -241,7 +206,7 @@ func (d description) element(role, name string) explore.Element {
 		Field: d.Field, Form: d.Form, Label: d.Label, Required: d.Required, MaxLength: d.MaxLength,
 		Popup: d.Popup, Message: d.Message, Validation: d.Valid, Min: d.Min, Max: d.Max, MinLength: d.MinLength,
 		Pattern: d.Pattern, Options: d.Options, Values: d.Values, Accept: d.Accept, Query: d.Query, Sends: d.Sends,
-		Component: d.Component, Confirms: d.Confirms, Guessed: d.Guessed}
+		Component: d.Component, Confirms: d.Confirms, Guessed: d.Guessed, Box: d.Box}
 }
 
 // hiddenControls adds the controls that a visible form keeps out of sight and out of the accessibility tree: the text
@@ -264,14 +229,4 @@ func hiddenControls(ctx context.Context, p *explore.Page) error {
 		p.Elements = append(p.Elements, e)
 	}
 	return nil
-}
-
-// boxOf returns the border box of a box model in whole CSS pixels.
-func boxOf(m *dom.BoxModel) *explore.Box {
-	q := m.Border
-	if len(q) < 8 {
-		return nil
-	}
-	return &explore.Box{X: int(math.Round(q[0])), Y: int(math.Round(q[1])), Width: int(m.Width),
-		Height: int(m.Height)}
 }

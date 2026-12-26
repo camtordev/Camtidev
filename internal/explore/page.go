@@ -35,6 +35,9 @@ type Page struct {
 	HiddenLinks []HiddenLink `json:"hidden_links,omitempty"`
 	// Screenshot is the PNG capture of the viewport.
 	Screenshot []byte `json:"-"`
+	// Capture takes the screenshot of a page that looks like one already seen, which has no Screenshot because it is
+	// rarely needed. It returns nil once the tab shows another page.
+	Capture func() []byte `json:"-"`
 	// Requests are the network requests the action produced, in order.
 	Requests []Request `json:"requests,omitempty"`
 	// Exceptions are the uncaught JavaScript errors.

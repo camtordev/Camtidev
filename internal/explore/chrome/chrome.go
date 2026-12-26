@@ -65,6 +65,7 @@ type Browser struct {
 	opts   Options
 	mu     sync.Mutex
 	spent  spent
+	shown  shown
 }
 
 var _ explore.Browser = (*Browser)(nil)
@@ -90,7 +91,7 @@ func (b *Browser) Open(ctx context.Context) (explore.Tab, error) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	tctx, cancel := chromedp.NewContext(b.ctx, chromedp.WithNewBrowserContext())
-	t := &tab{ctx: tctx, cancel: cancel, opts: b.opts, log: &eventLog{}, spent: &b.spent}
+	t := &tab{ctx: tctx, cancel: cancel, opts: b.opts, log: &eventLog{}, spent: &b.spent, shown: &b.shown}
 	if err := chromedp.Do(tctx, chromedp.EmulateViewport(viewportWidth, viewportHeight)); err != nil {
 		cancel()
 		return nil, fmt.Errorf("%w: open tab: %w", explore.ErrBrowser, err)
@@ -115,6 +116,7 @@ type tab struct {
 	opts   Options
 	log    *eventLog
 	spent  *spent
+	shown  *shown
 }
 
 // Visit navigates to url and waits for the load and for the network to become idle. A load beyond
@@ -260,6 +262,19 @@ func (t *tab) read(ctx context.Context, m mark, p explore.Page) (explore.Page, e
 		p.Status = t.log.lastCallStatus(m)
 	}
 	if err := snapshotStill(sctx, &p); err != nil {
+		return explore.Page{}, err
+	}
+	if t.shown.again(p) {
+		p.Capture = func() []byte {
+			png, err := t.capture(ctx, m)
+			if err != nil {
+				return nil
+			}
+			return png
+		}
+		return p, nil
+	}
+	if p.Screenshot, err = t.capture(ctx, m); err != nil {
 		return explore.Page{}, err
 	}
 	return p, nil
