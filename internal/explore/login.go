@@ -301,19 +301,27 @@ func (r *run) entered(landing Page, loginRoute string) bool {
 // opened reports whether a login sent from page opened the session. An application may send its users to a home that
 // it does not have, or that this one cannot see: that refuses the home, not the login. The page of the login tells
 // it, since it asks again for the password only to who has no session (valoria-parfume-ecommerce).
+//
+// The same is asked when the browser stays at the login without a password in sight: a login in two steps hides it to
+// say that the user does not exist (Health-Care), and one that shows the system at its own address does not ask again.
 func (r *run) opened(ctx context.Context, tab Tab, landing, page Page) (bool, error) {
 	route := r.data.pattern(pathOf(page.URL))
-	if r.entered(landing, route) {
+	stays := r.data.pattern(pathOf(landing.URL)) == route
+	if r.entered(landing, route) && !stays {
 		return true, nil
 	}
-	refused := landing.Status == http.StatusNotFound || landing.Status == http.StatusForbidden
-	if !refused || landing.hasPassword() || r.data.pattern(pathOf(landing.URL)) == route {
+	if stays && (landing.Status >= http.StatusBadRequest || landing.hasPassword()) {
+		return false, nil
+	}
+	refused := stays || landing.Status == http.StatusNotFound || landing.Status == http.StatusForbidden
+	if !refused || landing.hasPassword() {
 		return false, nil
 	}
 	again, err := r.open(ctx, tab, page.URL)
 	if err != nil {
 		return false, fmt.Errorf("%w: visit login page: %w", ErrBrowser, err)
 	}
+	again = r.openedLogin(ctx, tab, again)
 	return !again.hasPassword() && !again.TimedOut && again.Status < http.StatusInternalServerError, nil
 }
 
