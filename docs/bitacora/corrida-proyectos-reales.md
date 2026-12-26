@@ -710,3 +710,20 @@ Comparados con la última vez que se midieron todos (`before/pool20.json`):
 - Tres bajadas son de presupuesto: `django-locallibrary-tutorial` (páginas de 89 a 84 %) y `fredbet` (de 88 a 86 %) llegan al
   límite de estados (E-80, E-100), y `ordering` (de 96 a 92 %) agota los 20 minutos (E-81).
 - Las otras dos son de `super-blog` (reglas de 55 a 50 %) y `albumy` (campos de 93 a 91 %). Están sin analizar.
+
+## Repetición de `Health-Care` e `internara` (`3bebbac`)
+
+Repeticiones, no medición a ciegas. El modelo lo sustituyó un agente que solo veía lo que Bunji le enviaba.
+
+| Proyecto | Páginas visitadas | Campos | Reglas | Permisos | Usuarios |
+| --- | --- | --- | --- | --- | --- |
+| `Health-Care` | 100 % | 60 % | 73 % | 100 % | 3 de 3 |
+| `internara` | 93 % | 8 % (31 % sin contar el prefijo) | 21 % | 100 % | 4 de 4 |
+
+- En `internara` el inventario llama a los campos `form.email`, como Livewire, y Bunji los llama `email`: 68 de los 256 solo difieren
+  en ese prefijo. El comparador no se ha cambiado. La causa principal es otra: gastó el límite de 200 estados sin probar un
+  formulario, y los de crear y editar están en ventanas que se abren con un botón (E-80).
+- En `Health-Care` el arreglo del cliente de Prisma vive en el contenedor: al paquete del cliente no llegaría (E-97).
+
+La primera versión de los arreglos E-80 y E-100 (`cc1813c`) no cambió ninguna cifra en `fredbet` ni en `django-locallibrary-tutorial`.
+Las causas reales están en el registro (E-100 y E-102).
