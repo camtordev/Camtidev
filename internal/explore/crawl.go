@@ -124,6 +124,8 @@ func (r *run) nextPhase() func(context.Context) error {
 		return r.visitOwn
 	case r.destructDone < len(r.destructive):
 		return r.runDestructive
+	case len(r.repeated) > 0:
+		return r.expandRepeated
 	default:
 		return nil
 	}
@@ -145,6 +147,11 @@ type run struct {
 	expanded  map[string]bool
 	// left are the clicks that wait until the known pages have been seen (putoff.go).
 	left []clicksLeft
+	// repeated are the clicks that wait until the end, repeating says that they are being made, and clicks is what the
+	// ones made so far have shown (repeats.go).
+	repeated  []clicksLeft
+	repeating bool
+	clicks    clickedSoFar
 	// owned are the records that each role created, by role and kind, and fresh says that there is a new one (own.go).
 	owned map[[2]string]string
 	fresh bool
@@ -233,7 +240,7 @@ func newRun(c *Crawler, in Input, base *url.URL) *run {
 		destructSeen: map[string]bool{},
 		providerAt:   map[string]string{}, session: newSessions(), stuck: map[string]bool{},
 		emails: map[string]string{}, sent: map[string]bool{}, failed: map[string][]Problem{},
-		worked: map[string]bool{}, owned: map[[2]string]string{}}
+		worked: map[string]bool{}, owned: map[[2]string]string{}, clicks: newClickedSoFar()}
 	r.roles = slices.Clone(in.Roles)
 	if len(r.roles) == 0 {
 		r.roles = []Role{{Name: AnonymousRole}}

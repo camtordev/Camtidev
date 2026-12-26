@@ -30,7 +30,12 @@ func (r *run) expand(ctx context.Context, tab Tab, role string, it item, state s
 	}
 	r.expanded[role+"\x1f"+state] = true
 	var out []item
+	var repeated []clickAction
 	for i, c := range clicks {
+		if !r.repeating && r.waits(role) && r.clicks.repeats(role, it.route, c.element) {
+			repeated = append(repeated, c)
+			continue
+		}
 		if r.changesSession(c.element) || r.openedElsewhere(role, page, c.element) {
 			continue
 		}
@@ -40,6 +45,7 @@ func (r *run) expand(ctx context.Context, tab Tab, role string, it item, state s
 			break
 		}
 		if !fresh && r.makesRoom(clicksLeft{role: role, state: state, it: it, page: page, clicks: clicks[i:]}) {
+			r.leaveRepeated(clicksLeft{role: role, state: state, it: it, page: page}, repeated)
 			return out, nil
 		}
 		if !fresh {
@@ -54,6 +60,7 @@ func (r *run) expand(ctx context.Context, tab Tab, role string, it item, state s
 		}
 		fresh = same
 	}
+	r.leaveRepeated(clicksLeft{role: role, state: state, it: it, page: page}, repeated)
 	return append(out, r.closedMenus(role, it.route, state, page, clicks)...), nil
 }
 
@@ -67,6 +74,7 @@ func (r *run) click(ctx context.Context, tab Tab, role string, it item, state st
 			"selector", c.element.Selector, "error", err)
 		return nil, false, nil
 	}
+	r.clicks.note(role, it.route, c.element, page, after)
 	out, changed := r.clicked(role, it.route, state, page, c, after)
 	if err := r.detected(ctx, role, it, state, c, after); err != nil {
 		return out, false, err
