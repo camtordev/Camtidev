@@ -786,3 +786,9 @@ tipo: que un valor no se puede repetir.
 No son cifras a ciegas: Bunji se corrigió mirando estos proyectos. Del modelo solo hizo falta en `fredbet` (dos consultas), y lo sustituyó
 un agente que ya conocía el proyecto. `ordering` e `inventory-management-system` siguen agotando los 20 minutos, y
 `django-locallibrary-tutorial` llega al límite de estados.
+
+### Pruebas de integración y aceptación al cierre de la fase (2026-12-26)
+
+Con Docker y Chromium, con el código de `a08a476`. Todo pasa salvo `TestEJE01_2_WebServiceAndPort`, que
+espera la decisión de BL-018. Cinco pruebas de `internal/pack` fallaron la primera vez porque la imagen de `wollomatic/socket-proxy` no
+estaba en la máquina: las pruebas la suponen descargada, mientras que `bunji package` la descarga si falta. Con la imagen, pasan.
