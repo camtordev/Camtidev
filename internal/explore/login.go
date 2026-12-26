@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"regexp"
 	"slices"
+	"time"
 
 	"github.com/camtordev/bunji/internal/model"
 )
@@ -229,11 +230,19 @@ func (r *run) sendLogin(ctx context.Context, tab Tab, role Role, form loginForm,
 	if err != nil {
 		return landing, fmt.Errorf("%w: submit login: %w", ErrBrowser, err)
 	}
+	if landing.Status == http.StatusTooManyRequests {
+		return r.waitForLogin(ctx, tab, role, page, landing)
+	}
 	if landing.Status < 500 || r.data.pattern(pathOf(landing.URL)) != r.data.pattern(pathOf(page.URL)) {
 		return landing, nil
 	}
 	r.c.deps.Logger.WarnContext(ctx, "the server failed at the login, trying again", "role", role.Name,
 		"status", landing.Status)
+	return r.sendAgain(ctx, tab, role, page, landing)
+}
+
+// sendAgain opens the login once more and submits the credentials; without a form it returns the answer that it had.
+func (r *run) sendAgain(ctx context.Context, tab Tab, role Role, page, landing Page) (Page, error) {
 	again, err := r.open(ctx, tab, page.URL)
 	if err != nil {
 		return again, fmt.Errorf("%w: visit login page: %w", ErrBrowser, err)
@@ -241,6 +250,28 @@ func (r *run) sendLogin(ctx context.Context, tab Tab, role Role, form loginForm,
 	if form, ok := findLoginForm(again.Elements); ok {
 		if landing, err = tab.Submit(ctx, credentials(form, role), form.submit.Selector); err != nil {
 			return landing, fmt.Errorf("%w: submit login: %w", ErrBrowser, err)
+		}
+	}
+	return landing, nil
+}
+
+// How long a login waits when the application limits the attempts, as better-auth does with three in ten seconds, and
+// how many times.
+const (
+	limitPause = 15 * time.Second
+	limitTries = 4
+)
+
+// waitForLogin submits the credentials again after a pause when the application answered that there were too many
+// logins: one for each role, one after the other, look like an attack (Health-Care).
+func (r *run) waitForLogin(ctx context.Context, tab Tab, role Role, page, landing Page) (Page, error) {
+	for try := 0; try < limitTries && landing.Status == http.StatusTooManyRequests; try++ {
+		if err := r.c.deps.Pause(ctx, limitPause); err != nil {
+			return landing, err
+		}
+		var err error
+		if landing, err = r.sendAgain(ctx, tab, role, page, landing); err != nil {
+			return landing, err
 		}
 	}
 	return landing, nil

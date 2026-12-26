@@ -301,9 +301,9 @@ func (r *run) relogin(ctx context.Context, tab Tab, roleName string) (bool, erro
 	if !page.hasPassword() || !ok {
 		return !page.hasPassword(), nil // still logged in, or no form to use
 	}
-	landing, err := tab.Submit(ctx, credentials(form, r.roles[i]), form.submit.Selector)
+	landing, err := r.sendLogin(ctx, tab, r.roles[i], form, page)
 	if err != nil {
-		return false, fmt.Errorf("%w: submit login: %w", ErrBrowser, err)
+		return false, err
 	}
 	return r.opened(ctx, tab, landing, page)
 }

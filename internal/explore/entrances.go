@@ -29,9 +29,9 @@ func (r *run) otherEntrance(ctx context.Context, tab Tab, role Role, refused str
 		if _, err := r.visitLogin(ctx, tab, role, page); err != nil {
 			return nil, err
 		}
-		landing, err := tab.Submit(ctx, credentials(form, role), form.submit.Selector)
+		landing, err := r.sendLogin(ctx, tab, role, form, page)
 		if err != nil {
-			return nil, fmt.Errorf("%w: submit login: %w", ErrBrowser, err)
+			return nil, err
 		}
 		in, err := r.opened(ctx, tab, landing, page)
 		if err != nil {
