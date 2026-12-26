@@ -745,3 +745,18 @@ En `internara` el comparador exige el nombre con el prefijo de Livewire (`form.e
 llama `email`, encuentra el 31 % antes, y el 70 % en la última. Lo que falta depende sobre todo de los datos: solicitudes, entregas y
 convocatorias que no existen en la base de prueba. `internara`, `Health-Care` e `inventory-management-system` siguen agotando los
 20 minutos.
+
+## En qué se va el tiempo de la exploración (E-110)
+
+`ordering` con los mismos 20 minutos de límite. La última columna corre sin ningún otro proyecto al lado.
+
+| | Antes (dos a la vez) | Lectura con un solo mensaje (dos a la vez) | Lo mismo, a solas |
+| --- | --- | --- | --- |
+| Páginas leídas | 934 | 1012 | 1052 |
+| Leer | 9 min 07 s | 7 min 15 s | 6 min 33 s |
+| Esperar a que la red se calme | 6 min 37 s | — | 6 min 55 s |
+| Cargar y pulsar | 1 min 28 s | — | 1 min 34 s |
+| Páginas visitadas / campos / reglas | 92 / 56 / 56 | 92 / 56 / 56 | 92 / 56 / 56 |
+
+La sospecha era que frenaba la máquina de pruebas, por correr varias aplicaciones a la vez. No se confirma: a solas lee solo un 4 % más
+de páginas y las cifras son las mismas. Lo que falta en `ordering` no se arregla con más velocidad ni con más máquina.
