@@ -2,6 +2,7 @@ package explore_test
 
 import (
 	"context"
+	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -104,6 +105,28 @@ func TestEXP01_2_SessionEndedBeforeThePanel(t *testing.T) {
 	site.Pages["/admin/login"] = own
 
 	res, err := explore.New(explore.Deps{Browser: panelSite{site}}).Explore(context.Background(), adminInput())
+
+	require.NoError(t, err)
+	assert.Equal(t, explore.AccessAllowed, route(t, res.Report, "/admin/usuarios").Access["admin"])
+}
+
+// The panel that no page links to is opened by itself first, and that visit says that the session ended too
+// (Django_Ecommerce_Applictaion_Unify_Store, after the data was put back).
+func TestEXP01_2_SessionEndedBeforeAPanelWithoutLinks(t *testing.T) {
+	site := exploretest.DemoSite()
+	own := site.Pages[site.LoginPath]
+	own.Page.Fingerprint = "fp:panel-login"
+	site.Pages["/admin/login"] = own
+	for path, p := range site.Pages {
+		p.Page.Elements = slices.DeleteFunc(slices.Clone(p.Page.Elements), func(e explore.Element) bool {
+			return e.Href == "/admin/usuarios"
+		})
+		site.Pages[path] = p
+	}
+	in := adminInput()
+	in.Routes = append(in.Routes, "/admin/usuarios")
+
+	res, err := explore.New(explore.Deps{Browser: panelSite{site}}).Explore(context.Background(), in)
 
 	require.NoError(t, err)
 	assert.Equal(t, explore.AccessAllowed, route(t, res.Report, "/admin/usuarios").Access["admin"])

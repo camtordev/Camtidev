@@ -9,27 +9,39 @@ import (
 	"github.com/camtordev/bunji/internal/model"
 )
 
-// visit loads the route of it, unless its page is already loaded, records what the role saw and
-// returns the links to follow. Only link elements of the page lead anywhere: its text never does
-// (CA-EXP-09.1).
-func (r *run) visit(ctx context.Context, tab Tab, role string, it item) ([]item, error) {
+// pageOf returns the page of it: the one that a click or a login opened, or the one of its address, which is opened
+// again when the session of the role had ended. An address may have been opened already by itself (bare.go), and that
+// page says as much about the session as any other: the panel of Unify_Store was refused after the data was put back.
+func (r *run) pageOf(ctx context.Context, tab Tab, role string, it item) (Page, error) {
+	if it.page != nil && !it.direct {
+		return *it.page, nil
+	}
 	var page Page
 	if it.page != nil {
 		page = *it.page
 	} else {
 		if err := r.awake(ctx, tab, role); err != nil {
-			return nil, err
+			return Page{}, err
 		}
-		p, err := r.open(ctx, tab, r.base.String()+it.path)
-		if err != nil {
-			return nil, fmt.Errorf("%w: visit %s: %w", ErrBrowser, it.path, err)
+		var err error
+		if page, err = r.open(ctx, tab, r.base.String()+it.path); err != nil {
+			return page, fmt.Errorf("%w: visit %s: %w", ErrBrowser, it.path, err)
 		}
-		if page, err = r.revive(ctx, tab, role, it, p); err != nil {
-			return nil, err
-		}
-		if page, err = r.recheck(ctx, tab, role, it, page); err != nil {
-			return nil, err
-		}
+	}
+	page, err := r.revive(ctx, tab, role, it, page)
+	if err != nil {
+		return page, err
+	}
+	return r.recheck(ctx, tab, role, it, page)
+}
+
+// visit loads the route of it, unless its page is already loaded, records what the role saw and
+// returns the links to follow. Only link elements of the page lead anywhere: its text never does
+// (CA-EXP-09.1).
+func (r *run) visit(ctx context.Context, tab Tab, role string, it item) ([]item, error) {
+	page, err := r.pageOf(ctx, tab, role, it)
+	if err != nil {
+		return nil, err
 	}
 	r.report.Visits++
 	r.visited[role][it.route] = true
