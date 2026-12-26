@@ -21,6 +21,8 @@ type Containers interface {
 	Exec(ctx context.Context, component string, env map[string]string, command ...string) (string, error)
 	// Logs returns what a container has written.
 	Logs(ctx context.Context, component string) (string, error)
+	// Restart starts a container again, with its files as they are.
+	Restart(ctx context.Context, component string) error
 }
 
 // Preparer prepares the data of the application again, as the seed stage does: tables, generated rows and test users.
@@ -52,6 +54,8 @@ type Command struct {
 	Command   string `json:"command,omitempty"`
 	// Prepare marks the step that prepares all the data again, instead of a command.
 	Prepare bool `json:"prepare,omitempty"`
+	// Restart marks the step that starts Component again, instead of a command.
+	Restart bool `json:"restart,omitempty"`
 	// Why is the reason that the model gave.
 	Why string `json:"why,omitempty"`
 }

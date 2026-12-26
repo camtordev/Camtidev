@@ -17,7 +17,7 @@ const (
 // that Ruby prints when it dies hid the error in every repair of todo-rails-angular.
 var (
 	causeLine = regexp.MustCompile(`(?i)\b(?:\w+(?:Error|Exception)\b|error:|fatal:|caused by:|panic:|cannot find|` +
-		`not found|no such file|undefined (?:method|variable|index)|segmentation fault|npm err!|errno)`)
+		`not found|no such file|failed|failure|undefined (?:method|variable|index)|segmentation fault|npm err!|errno)`)
 	fillLine = regexp.MustCompile(`^\s*(?:\S+\s+\|\s+)?(?:\S+Z\s+)?` +
 		`(?:[0-9a-f]{8,}-[0-9a-f]{8,} [r-][w-]|\d+ /\S+\.(?:rb|so)$)`)
 )
@@ -27,6 +27,9 @@ var (
 func Digest(log string) string {
 	lines := slices.DeleteFunc(strings.Split(strings.TrimRight(log, "\n"), "\n"), fillLine.MatchString)
 	if len(lines) <= tailLines+causeLines {
+		for i := range lines {
+			lines[i] = short(lines[i])
+		}
 		return strings.Join(lines, "\n")
 	}
 	end := len(lines) - tailLines

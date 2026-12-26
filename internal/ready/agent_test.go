@@ -62,6 +62,11 @@ func (s *shop) Exec(_ context.Context, _ string, env map[string]string, command 
 	return "done", nil
 }
 
+func (s *shop) Restart(_ context.Context, component string) error {
+	s.commands = append(s.commands, "restart "+component)
+	return nil
+}
+
 func (s *shop) Logs(context.Context, string) (string, error) { return s.log, nil }
 
 func (s *shop) Check(_ context.Context, users []seed.UserRecord) ([]explore.Login, error) {
@@ -190,4 +195,14 @@ func TestDAT04_1_AgentIsToldWhatTheExitCodeMeans(t *testing.T) {
 	_, m, _ = leave(t, `{"run":{"component":"app","command":"migrate || exit 1","changes":true}}`, `{"stop":"x"}`)
 	assert.NotContains(t, m.told(), "read in the output")
 	assert.Contains(t, m.told(), "it ended well")
+}
+
+// What the application only reads when it starts needs a restart, that is kept with the commands to do it again.
+func TestDAT04_1_AgentRestartsAContainer(t *testing.T) {
+	out, m, s := leave(t, `{"restart":{"component":"host"}}`,
+		`{"why":"new client","restart":{"component":"app"}}`, `{"stop":"x"}`)
+
+	assert.Equal(t, []string{"restart app"}, s.commands)
+	assert.Equal(t, []ready.Command{{Component: "app", Restart: true, Why: "new client"}}, out.Commands)
+	assert.Contains(t, m.told(), "no container called host")
 }

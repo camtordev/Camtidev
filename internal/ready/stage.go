@@ -168,6 +168,12 @@ func (s *Stage) again(ctx context.Context, env pipeline.StageEnv, box Containers
 		}
 		return nil
 	}
+	if c.Restart {
+		if err := box.Restart(ctx, c.Component); err != nil {
+			return fmt.Errorf("ready: restart again: %w", err)
+		}
+		return nil
+	}
 	if _, err := box.Exec(ctx, c.Component, credentials(users), "sh", "-c", c.Command); err != nil {
 		return fmt.Errorf("ready: run again %q: %w", c.Command, err)
 	}

@@ -62,6 +62,16 @@ func (c *Compose) Up(ctx context.Context, timeoutSeconds int) error {
 	return err
 }
 
+// Restart starts the container of service again, with its files as they are, and waits until it runs or is healthy.
+func (c *Compose) Restart(ctx context.Context, service string, timeoutSeconds int) error {
+	if _, err := c.run(ctx, nil, "restart", "--timeout", "10", service); err != nil {
+		return err
+	}
+	_, err := c.run(ctx, nil, "up", "-d", "--no-recreate", "--no-deps", "--wait", "--wait-timeout",
+		strconv.Itoa(timeoutSeconds), service)
+	return err
+}
+
 // Down removes the containers, networks and volumes of the project.
 func (c *Compose) Down(ctx context.Context) error {
 	_, err := c.run(ctx, nil, "down", "-v", "--remove-orphans", "--timeout", "5")

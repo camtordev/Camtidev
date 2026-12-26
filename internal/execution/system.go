@@ -138,6 +138,17 @@ func (s *System) Logs(ctx context.Context, component string) (string, error) {
 	return out, nil
 }
 
+// restartSeconds is how long a container has to be ready after a restart.
+const restartSeconds = 120
+
+// Restart starts the container of component again, for a change that the application only reads when it starts.
+func (s *System) Restart(ctx context.Context, component string) error {
+	if err := s.compose(nil).Restart(ctx, component, restartSeconds); err != nil {
+		return fmt.Errorf("execution: restart %s: %w", component, err)
+	}
+	return nil
+}
+
 // WebComponent returns the component or service that runs the application: the one of the web interface, or the backend
 // behind a gateway, which has neither the code nor its commands.
 func (s *System) WebComponent() string { return cmp.Or(s.App, s.Web) }
