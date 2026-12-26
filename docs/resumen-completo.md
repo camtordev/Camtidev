@@ -11,7 +11,7 @@ especificación (`docs/spec/`, fuente de verdad) ni a la bitácora (`docs/bitaco
 - En la cuarta medición a ciegas (2026-12-25) terminaron 5 de 10 proyectos que nunca había visto; en la tercera, 1 de 10. Los fallos se
   corrigieron después, y todavía no hay otra medición a ciegas.
 - Cinco proyectos se generaron, empaquetaron y desplegaron, con dos visitantes a la vez.
-- Bloqueos abiertos: BL-003, BL-004 y BL-006.
+- Bloqueos abiertos: BL-003, BL-004, BL-006 y BL-018.
 
 ---
 
@@ -398,6 +398,7 @@ Registro completo, con los archivos de cada una: `docs/bitacora/README.md`.
 | BL-010, BL-011, BL-012 | resueltos: el dueño autorizó corregir esas pruebas |
 | BL-013, BL-014, BL-015, BL-016 | resueltos con D-19, D-20, D-21 y D-22 |
 | BL-017 | resuelto con D-23 |
+| BL-018 | abierto: T-EJE-01.2 no admite la base de datos del compose en la receta |
 
 **Problemas del registro de la especificación** (`docs/spec/07-registro-de-problemas.md`): siguen como abiertos RP-09 (umbrales, se miden en H10), RP-15 a
 RP-21 (hallazgos de P1), RP-22 (Laravel y Spring sin validar en P1) y RP-23 (Railpack exige el almacén de containerd). El trabajo del 23 al 25 de

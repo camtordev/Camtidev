@@ -3,7 +3,7 @@
 Registro del avance por hito. La especificación (`docs/spec/`) es la fuente de verdad; aquí queda lo
 que se hizo, cómo se verificó y qué quedó bloqueado.
 
-- Bloqueos: [`bloqueos.md`](bloqueos.md) (abiertos: BL-003, BL-004 y BL-006; BL-009 a BL-014 resueltos el 2026-12-24)
+- Bloqueos: [`bloqueos.md`](bloqueos.md) (abiertos: BL-003, BL-004, BL-006 y BL-018; BL-009 a BL-014 resueltos el 2026-12-24)
 - Cerebro `.bto` (fuera de la especificación, de `docs/vision.md`): [`brain.md`](brain.md)
 - Corridas con proyectos reales: [`corrida-proyectos-reales.md`](corrida-proyectos-reales.md)
 - Resultados de pruebas por historia: [`pruebas/`](pruebas/)

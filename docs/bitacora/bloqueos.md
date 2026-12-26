@@ -240,3 +240,17 @@ hizo mientras tanto.
 - **Mientras tanto:** no se añadió. Es un servicio que la especificación no contempla, así que lo decide el dueño.
 - **Estado:** resuelto con D-23 (2026-12-25): el dueño aceptó la opción 1. Se usa Redis 7.2, la última versión con licencia abierta,
   porque la imagen va en el paquete del cliente.
+
+## BL-018 — T-EJE-01.2 no admite que la receta diga cuál es la base de datos del compose
+
+- **Abierto:** 2026-12-26. **Historia afectada:** HU-EJE-01.
+- **Descripción:** desde `37bec13` la receta de un proyecto con compose propio anota también su servicio de base de datos (`db`,
+  `postgresql`), que hace falta para cargar datos y restaurarla. La prueba `TestEJE01_2_WebServiceAndPort` compara el bloque entero con
+  uno que solo tiene archivo, servicio web y puerto, y falla por el campo nuevo.
+- **Análisis:** CA-EJE-01.2 pide que se identifiquen el servicio web y su puerto, y los dos salen bien (`web`, 80). El valor nuevo
+  también es correcto: el compose de F-CMP tiene un servicio `db` con PostgreSQL. No se vio antes porque las pruebas con Docker no se
+  habían repetido desde ese cambio.
+- **Opciones:**
+  1. Añadir a lo que espera la prueba la base de datos de F-CMP. Comprueba más que antes. **Recomendada.**
+  2. Quitar el campo de la receta. Los proyectos con compose propio volverían a quedarse sin datos ni restauración.
+- **Mientras tanto:** la prueba no se ha tocado y sigue en rojo. El resto de la suite no depende de ella.
