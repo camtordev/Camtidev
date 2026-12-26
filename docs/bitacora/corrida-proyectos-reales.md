@@ -689,3 +689,8 @@ usuarios (18 de 18).** La meta era 8. En las rondas 4 a 7 terminaron 5, 5, 5 y 6
 `Vesture` cuenta como terminado, pero su resultado no sirve: casi todas sus páginas dieron 404 (E-92). Los dos que no
 terminan se detuvieron por la misma pregunta innecesaria (E-91). Sin el agente habrían terminado como mucho con usuarios
 dentro los tres que no lo usaron.
+
+Después de corregir (ya no es a ciegas): `Vesture` pasa de 11 a 86 % de páginas, 100 % de campos y 87 % de reglas;
+`Health-Care` termina con 68 % de páginas, y en la repetición siguiente baja a 10 % (E-99, sin analizar). **En pausa a
+petición del dueño el 2026-12-26:** quedan por repetir `internara` y `Unify_Store`, y los conocidos con los últimos
+arreglos.
