@@ -49,7 +49,11 @@ type eventLog struct {
 }
 
 // mark is a position in the log; an action reads what happened after its mark.
-type mark struct{ entries, exceptions, dialogs int }
+type mark struct {
+	entries, exceptions, dialogs int
+	// at is when the action began.
+	at time.Time
+}
 
 // listen subscribes to the events of the tab of ctx until ctx ends. JavaScript dialogs are
 // counted and dismissed so they never block the page, unless accept is set.
@@ -198,7 +202,7 @@ func (l *eventLog) exception(ev *runtime.EventExceptionThrown) {
 func (l *eventLog) mark() mark {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	return mark{entries: len(l.entries), exceptions: len(l.exceptions), dialogs: l.dialogs}
+	return mark{entries: len(l.entries), exceptions: len(l.exceptions), dialogs: l.dialogs, at: time.Now()}
 }
 
 // dialogsSince reports whether a JavaScript dialog opened after m.

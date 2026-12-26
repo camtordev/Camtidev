@@ -235,6 +235,12 @@ type Session interface {
 	Close(ctx context.Context) error
 }
 
+// TimeTeller is a Session that tells in what its time went, as the attributes of a log line.
+type TimeTeller interface {
+	// TimeSpent returns pairs of names and values.
+	TimeSpent() []any
+}
+
 // Launcher starts a browser that reaches the system; the chrome subpackage implements it.
 type Launcher interface {
 	// Launch starts the browser for t.

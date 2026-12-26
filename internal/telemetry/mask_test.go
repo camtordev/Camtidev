@@ -44,6 +44,14 @@ func TestORQ04_MaskPatterns(t *testing.T) {
 	}
 }
 
+// Whether there is a secret is not the secret.
+func TestORQ04_BooleansAreNoSecrets(t *testing.T) {
+	m := telemetry.NewMasker()
+	assert.Equal(t, `token present: true password=null`, m.Mask(`token present: true password=null`))
+	assert.Equal(t, "password="+telemetry.Redacted, m.Mask("password=trueblue"))
+	assert.Equal(t, "token: "+telemetry.Redacted, m.Mask("token: 123456"))
+}
+
 func TestORQ04_IsSecretKey(t *testing.T) {
 	m := telemetry.NewMasker()
 	for key, want := range map[string]bool{

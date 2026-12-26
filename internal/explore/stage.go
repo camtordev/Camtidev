@@ -192,6 +192,9 @@ func (s *Stage) browse(ctx context.Context, target Target, deps Deps, in Input) 
 	}
 	deps.Browser, in.BaseURL = browser, browser.session.BaseURL()
 	res, err = exploreAndRestore(ctx, deps, in)
+	if t, ok := browser.session.(TimeTeller); ok {
+		deps.Logger.InfoContext(ctx, "time of the browser", t.TimeSpent()...)
+	}
 	return res, browser.session.Close(ctx), err
 }
 

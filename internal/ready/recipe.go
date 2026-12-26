@@ -1,7 +1,9 @@
 package ready
 
 import (
+	"cmp"
 	"context"
+	"fmt"
 	"strings"
 
 	"github.com/camtordev/bunji/internal/llm"
@@ -34,6 +36,11 @@ func (s *session) begin(ctx context.Context) []llm.Message {
 	if s.task.Recipe != nil && s.task.Recipe.Text() != p.recipe {
 		text = "the application could not be built or started with your change, so it runs without it"
 	}
+	if n := len(s.out.Commands); n > 0 {
+		text += fmt.Sprintf("\n%d of your commands ran again and ended well", n)
+	}
+	text += "\nwhat the preparation of the data could not do now:\n" +
+		cmp.Or(strings.Join(s.task.Notes, "\n"), "nothing failed")
 	if len(p.lost) > 0 {
 		text += "\nthese commands failed when they ran again:\n" + strings.Join(p.lost, "\n")
 	}

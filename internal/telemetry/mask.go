@@ -60,12 +60,15 @@ func (m *Masker) Mask(s string) string {
 	}
 	return m.keyValue.ReplaceAllStringFunc(s, func(match string) string {
 		parts := m.keyValue.FindStringSubmatch(match)
-		if parts[2] == Redacted {
+		if parts[2] == Redacted || plainValue.MatchString(parts[2]) {
 			return match
 		}
 		return parts[1] + Redacted
 	})
 }
+
+// plainValue matches a value that is no secret: whether there is one, as in "token present: true".
+var plainValue = regexp.MustCompile(`(?i)^(?:true|false|null|none|nil)$`)
 
 // commentLine matches a line of code that is only a comment, in the usual languages.
 var commentLine = regexp.MustCompile(`^(?:\d+: )?\s*(?:#|//|/?\*|--|<!--)`)

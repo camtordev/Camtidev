@@ -64,6 +64,7 @@ type Browser struct {
 	cancel context.CancelFunc
 	opts   Options
 	mu     sync.Mutex
+	spent  spent
 }
 
 var _ explore.Browser = (*Browser)(nil)
@@ -89,7 +90,7 @@ func (b *Browser) Open(ctx context.Context) (explore.Tab, error) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	tctx, cancel := chromedp.NewContext(b.ctx, chromedp.WithNewBrowserContext())
-	t := &tab{ctx: tctx, cancel: cancel, opts: b.opts, log: &eventLog{}}
+	t := &tab{ctx: tctx, cancel: cancel, opts: b.opts, log: &eventLog{}, spent: &b.spent}
 	if err := chromedp.Do(tctx, chromedp.EmulateViewport(viewportWidth, viewportHeight)); err != nil {
 		cancel()
 		return nil, fmt.Errorf("%w: open tab: %w", explore.ErrBrowser, err)
@@ -113,6 +114,7 @@ type tab struct {
 	cancel context.CancelFunc
 	opts   Options
 	log    *eventLog
+	spent  *spent
 }
 
 // Visit navigates to url and waits for the load and for the network to become idle. A load beyond
@@ -218,9 +220,12 @@ func (t *tab) Confirm(ctx context.Context, selector string) (explore.Page, error
 // neither would the next ones of the tab: its scripts are stopped and it is read once more. When they start again, its
 // process is ended, and the next page gets another one with the same session.
 func (t *tab) finish(ctx context.Context, m mark, p explore.Page) (explore.Page, error) {
-	t.settle(ctx, m)
+	loaded := time.Now()
+	quiet := t.settle(ctx, m)
+	settled := time.Now()
 	t.readRefusals(ctx, m)
 	out, err := t.readStill(ctx, m, p)
+	t.spent.add(loaded.Sub(m.at), settled.Sub(loaded), time.Since(settled), quiet)
 	if !errors.Is(err, context.DeadlineExceeded) || ctx.Err() != nil {
 		return out, err
 	}
@@ -261,21 +266,25 @@ func (t *tab) read(ctx context.Context, m mark, p explore.Page) (explore.Page, e
 }
 
 // settle waits until no request is in flight and the network stayed idle for the quiet period,
-// up to the settle limit.
-func (t *tab) settle(ctx context.Context, m mark) {
+// up to the settle limit, and reports whether it did.
+func (t *tab) settle(ctx context.Context, m mark) bool {
 	start := time.Now()
 	deadline := start.Add(t.opts.Settle)
 	tick := time.NewTicker(50 * time.Millisecond)
 	defer tick.Stop()
-	for !t.log.quiet(m, start, t.opts.Quiet) && time.Now().Before(deadline) {
+	for !t.log.quiet(m, start, t.opts.Quiet) {
+		if !time.Now().Before(deadline) {
+			return false
+		}
 		select {
 		case <-ctx.Done():
-			return
+			return false
 		case <-t.ctx.Done():
-			return
+			return false
 		case <-tick.C:
 		}
 	}
+	return true
 }
 
 // limit derives from the tab a context bounded by d that also ends with ctx.
