@@ -48,7 +48,7 @@ var errProbe = errors.New("explore: probe failed")
 
 // probeForms probes the forms found and not yet probed, in the order they were found.
 func (r *run) probeForms(ctx context.Context) error {
-	for r.formsDone < len(r.forms) {
+	for r.formsDone < len(r.forms) && !r.crowded() && !r.pagesWait() {
 		f := r.forms[r.formsDone]
 		r.formsDone++
 		if r.report.Stopped != "" {

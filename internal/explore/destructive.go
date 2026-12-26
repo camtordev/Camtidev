@@ -149,23 +149,31 @@ func (r *run) record(d destructive) DestructiveRecord {
 // runDestructive runs the destructive actions queued so far (HU-EXP-04).
 func (r *run) runDestructive(ctx context.Context) error {
 	for r.destructDone < len(r.destructive) {
-		d := r.destructive[r.destructDone]
-		r.destructDone++
-		if r.destructSeen[d.rowKey()] {
-			rec := r.record(d)
-			rec.Reason = "the same action of another record already ran"
-			r.report.Destructive = append(r.report.Destructive, rec)
-			continue
-		}
-		rec, err := r.destroy(ctx, d)
-		if err != nil {
+		if err := r.nextDestructive(ctx); err != nil {
 			return err
 		}
-		if rec.Executed {
-			r.destructSeen[d.rowKey()] = true
-		}
-		r.report.Destructive = append(r.report.Destructive, rec)
 	}
+	return nil
+}
+
+// nextDestructive runs the next destructive action of the queue.
+func (r *run) nextDestructive(ctx context.Context) error {
+	d := r.destructive[r.destructDone]
+	r.destructDone++
+	if r.destructSeen[d.rowKey()] {
+		rec := r.record(d)
+		rec.Reason = "the same action of another record already ran"
+		r.report.Destructive = append(r.report.Destructive, rec)
+		return nil
+	}
+	rec, err := r.destroy(ctx, d)
+	if err != nil {
+		return err
+	}
+	if rec.Executed {
+		r.destructSeen[d.rowKey()] = true
+	}
+	r.report.Destructive = append(r.report.Destructive, rec)
 	return nil
 }
 

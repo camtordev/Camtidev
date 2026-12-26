@@ -699,3 +699,14 @@ Retomado el mismo día. La baja de `Health-Care` era una entrada falsa (E-99), n
 repasaron las entradas de la octava ronda: en los ocho proyectos que terminaron los 18 usuarios acaban en páginas que
 exigen sesión, así que el resultado a ciegas se mantiene. `Unify_Store` ya abre el panel al administrador (81 % de
 páginas).
+
+## Vigésima corrida: los 42 conocidos con la versión `3bebbac`
+
+Comparados con la última vez que se midieron todos (`before/pool20.json`):
+
+- Los 42 terminan y en los 42 entran todos sus usuarios de prueba.
+- Suben 18 cifras y bajan 5. Suben, entre otros, `webauthn-with-devise` (páginas de 62 a 88 %),
+  `inventory-management-system` (páginas de 74 a 89 %, reglas de 48 a 96 %) y `rails-base-app` (de 0 a 100 % en campos y permisos).
+- Tres bajadas son de presupuesto: `django-locallibrary-tutorial` (páginas de 89 a 84 %) y `fredbet` (de 88 a 86 %) llegan al
+  límite de estados (E-80, E-100), y `ordering` (de 96 a 92 %) agota los 20 minutos (E-81).
+- Las otras dos son de `super-blog` (reglas de 55 a 50 %) y `albumy` (campos de 93 a 91 %). Están sin analizar.

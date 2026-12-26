@@ -39,32 +39,43 @@ func (r *run) expand(ctx context.Context, tab Tab, role string, it item, state s
 			r.addFrontier(role, it.route, state, clicks[i:])
 			break
 		}
+		if !fresh && r.makesRoom(clicksLeft{role: role, state: state, it: it, page: page, clicks: clicks[i:]}) {
+			return out, nil
+		}
 		if !fresh {
 			if _, err := r.open(ctx, tab, r.base.String()+it.path); err != nil {
 				return out, fmt.Errorf("%w: reload %s: %w", ErrBrowser, it.path, err)
 			}
 			r.report.Visits++
 		}
-		after, err := tab.Click(ctx, c.element.Selector)
-		if err != nil {
-			r.c.deps.Logger.DebugContext(ctx, "click failed", "role", role, "route", it.route,
-				"selector", c.element.Selector, "error", err)
-			fresh = false
-			continue
-		}
-		next, changed := r.clicked(role, it.route, state, page, c, after)
-		out = append(out, next...)
-		fresh = !changed && !after.Confirmed
-		if err := r.detected(ctx, role, it, state, c, after); err != nil {
+		next, same, err := r.click(ctx, tab, role, it, state, page, c)
+		if out = append(out, next...); err != nil {
 			return out, err
 		}
-		closed, err := r.reopen(ctx, tab, role, c.element, after)
-		if err != nil {
-			return out, err
-		}
-		fresh = fresh && !closed
+		fresh = same
 	}
 	return append(out, r.closedMenus(role, it.route, state, page, clicks)...), nil
+}
+
+// click clicks an element of a page and records what it did. It returns the routes to follow and whether the tab still
+// shows the page as loaded.
+func (r *run) click(ctx context.Context, tab Tab, role string, it item, state string, page Page,
+	c clickAction) ([]item, bool, error) {
+	after, err := tab.Click(ctx, c.element.Selector)
+	if err != nil {
+		r.c.deps.Logger.DebugContext(ctx, "click failed", "role", role, "route", it.route,
+			"selector", c.element.Selector, "error", err)
+		return nil, false, nil
+	}
+	out, changed := r.clicked(role, it.route, state, page, c, after)
+	if err := r.detected(ctx, role, it, state, c, after); err != nil {
+		return out, false, err
+	}
+	closed, err := r.reopen(ctx, tab, role, c.element, after)
+	if err != nil {
+		return out, false, err
+	}
+	return out, !changed && !after.Confirmed && !closed, nil
 }
 
 // clicked records what a click did and reports whether the page changed. A click that ends on

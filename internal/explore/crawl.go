@@ -68,6 +68,7 @@ func (r *run) exploreRest(ctx context.Context) error {
 	if err := r.visitPatterns(ctx); err != nil {
 		return err
 	}
+	r.tried = true
 	// What those pages lead to comes first; the routes left for later get what remains of the limits.
 	if err := r.phases(ctx); err != nil {
 		return err
@@ -97,26 +98,34 @@ func (r *run) phases(ctx context.Context) error {
 		if err := r.visitKnown(ctx); err != nil {
 			return err
 		}
-		switch {
-		case len(r.left) > 0:
-			if err := r.expandNext(ctx); err != nil {
-				return err
-			}
-		case r.formsDone < len(r.forms):
-			if err := r.probeForms(ctx); err != nil {
-				return err
-			}
-		case r.fresh:
-			if err := r.visitOwn(ctx); err != nil {
-				return err
-			}
-		case r.destructDone < len(r.destructive):
-			if err := r.runDestructive(ctx); err != nil {
-				return err
-			}
-		default:
+		if r.crowded() {
+			return nil // the routes to try come first, and then this goes on
+		}
+		next := r.nextPhase()
+		if next == nil {
 			return nil
 		}
+		if err := next(ctx); err != nil {
+			return err
+		}
+	}
+}
+
+// nextPhase returns what to do now that the known pages have been seen, or nil when nothing is left.
+func (r *run) nextPhase() func(context.Context) error {
+	switch {
+	case r.pagesWait():
+		return r.runOpeners
+	case len(r.left) > 0:
+		return r.expandNext
+	case r.formsDone < len(r.forms):
+		return r.probeForms
+	case r.fresh:
+		return r.visitOwn
+	case r.destructDone < len(r.destructive):
+		return r.runDestructive
+	default:
+		return nil
 	}
 }
 
@@ -188,6 +197,8 @@ type run struct {
 	destructSeen map[string]bool
 	destructDone int
 	destroying   bool
+	// tried says that the declared routes with a parameter were already visited, so nothing is kept for them (room.go).
+	tried bool
 	// only are the normalized routes of a partial run; empty explores everything.
 	only map[string]bool
 	// later are the prefixes of the routes to visit after the rest (Input.Later).

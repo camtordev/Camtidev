@@ -40,7 +40,7 @@ func (r *run) openedElsewhere(role string, page Page, e Element) bool {
 	links := 0
 	for _, h := range page.HiddenLinks {
 		if h.Opener == e.Selector {
-			key += "\x1f" + h.Href
+			key += "\x1f" + r.sameEverywhere(page, h.Href)
 			links++
 		}
 	}
@@ -50,6 +50,17 @@ func (r *run) openedElsewhere(role string, page Page, e Element) bool {
 	seen := r.expanded[key]
 	r.expanded[key] = true
 	return seen
+}
+
+// sameEverywhere returns the address of a link of a menu as it is on every page: the one that leads to the page itself,
+// as the languages of fredbet (/matches?lang=de), counts only for what it adds to it.
+func (r *run) sameEverywhere(page Page, href string) string {
+	u, err := r.base.Parse(href)
+	at, atErr := r.base.Parse(page.URL)
+	if err != nil || atErr != nil || page.URL == "" || u.Host != at.Host || u.Path != at.Path {
+		return href
+	}
+	return "?" + u.RawQuery
 }
 
 // closedMenus records the menus of the page that its own click could not open, because their script comes from the
