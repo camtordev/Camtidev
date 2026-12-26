@@ -129,6 +129,15 @@ func (s *System) Exec(ctx context.Context, component string, env map[string]stri
 	return out, nil
 }
 
+// Logs returns what the container of component has written.
+func (s *System) Logs(ctx context.Context, component string) (string, error) {
+	out, err := s.compose(nil).Logs(ctx, component)
+	if err != nil {
+		return out, fmt.Errorf("execution: log of %s: %w", component, err)
+	}
+	return out, nil
+}
+
 // WebComponent returns the component or service that runs the application: the one of the web interface, or the backend
 // behind a gateway, which has neither the code nor its commands.
 func (s *System) WebComponent() string { return cmp.Or(s.App, s.Web) }

@@ -1,6 +1,7 @@
 package ready_test
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"os"
@@ -46,6 +47,8 @@ type shop struct {
 	env      map[string]string
 	users    map[string]string
 	checks   int
+	// rejection is why a login fails, and log is what the application wrote.
+	rejection, log string
 }
 
 func (s *shop) Exec(_ context.Context, _ string, env map[string]string, command ...string) (string, error) {
@@ -59,6 +62,8 @@ func (s *shop) Exec(_ context.Context, _ string, env map[string]string, command 
 	return "done", nil
 }
 
+func (s *shop) Logs(context.Context, string) (string, error) { return s.log, nil }
+
 func (s *shop) Check(_ context.Context, users []seed.UserRecord) ([]explore.Login, error) {
 	s.checks++
 	var out []explore.Login
@@ -66,7 +71,7 @@ func (s *shop) Check(_ context.Context, users []seed.UserRecord) ([]explore.Logi
 		pass, ok := s.users[u.Login]
 		l := explore.Login{Role: u.Role, Login: u.Login, OK: ok && pass == u.Password, Page: "/login"}
 		if !l.OK {
-			l.Error = "login rejected"
+			l.Error = cmp.Or(s.rejection, "login rejected")
 		}
 		out = append(out, l)
 	}
@@ -77,7 +82,12 @@ const secret = "Demo-pass-2026"
 
 func leave(t *testing.T, answers ...string) (ready.Outcome, *model, *shop) {
 	t.Helper()
-	m, s := &model{answers: answers}, &shop{users: map[string]string{"owner@shop.test": "owner-pass"}}
+	return leaveShop(t, &shop{users: map[string]string{"owner@shop.test": "owner-pass"}}, answers...)
+}
+
+func leaveShop(t *testing.T, s *shop, answers ...string) (ready.Outcome, *model, *shop) {
+	t.Helper()
+	m := &model{answers: answers}
 	gw, err := llm.New(llm.Config{Model: "m"}, llm.Deps{Provider: m})
 	require.NoError(t, err)
 	dir := t.TempDir()
@@ -158,4 +168,26 @@ func TestDAT04_ReadyWithoutTheModel(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, out.Logins[0].OK)
 	assert.Empty(t, m.calls)
+}
+
+// When the application itself fails at the login, the browser only sees it, so the model is told what the application
+// wrote; a wrong password does not need its log.
+func TestDAT04_1_AgentSeesWhyTheServerFails(t *testing.T) {
+	log := "app-1 | started\napp-1 | error: relation \"users\" does not exist\n"
+
+	_, m, _ := leaveShop(t, &shop{rejection: "login rejected: HTTP 500 at /login", log: log}, `{"stop":"x"}`)
+	assert.Contains(t, m.told(), `relation "users" does not exist`)
+
+	_, m, _ = leaveShop(t, &shop{log: log}, `{"stop":"x"}`)
+	assert.NotContains(t, m.told(), "relation")
+}
+
+// The exit code of a command is only the one of its last part: a migration piped to tail ends well when it fails.
+func TestDAT04_1_AgentIsToldWhatTheExitCodeMeans(t *testing.T) {
+	_, m, _ := leave(t, `{"run":{"component":"app","command":"migrate | tail -5","changes":true}}`, `{"stop":"x"}`)
+	assert.Contains(t, m.told(), "read in the output")
+
+	_, m, _ = leave(t, `{"run":{"component":"app","command":"migrate || exit 1","changes":true}}`, `{"stop":"x"}`)
+	assert.NotContains(t, m.told(), "read in the output")
+	assert.Contains(t, m.told(), "it ended well")
 }

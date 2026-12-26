@@ -38,6 +38,8 @@ func (b *fakeBox) Exec(_ context.Context, component string, env map[string]strin
 	return "", nil
 }
 
+func (b *fakeBox) Logs(context.Context, string) (string, error) { return "", nil }
+
 // CA-DAT-04.1 (D-25): the stage writes the users that the exploration signs in with, and a resumed run repeats what the
 // agent did, in order.
 func TestDAT04_1_StageAndItsRevival(t *testing.T) {

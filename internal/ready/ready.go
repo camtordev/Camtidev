@@ -19,6 +19,8 @@ type Checker interface {
 type Containers interface {
 	// Exec runs a command in a container with the extra variables env and returns what it prints.
 	Exec(ctx context.Context, component string, env map[string]string, command ...string) (string, error)
+	// Logs returns what a container has written.
+	Logs(ctx context.Context, component string) (string, error)
 }
 
 // Preparer prepares the data of the application again, as the seed stage does: tables, generated rows and test users.
