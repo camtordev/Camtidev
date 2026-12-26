@@ -22,9 +22,7 @@ const maxSamples = 4
 func (r *run) visitPatterns(ctx context.Context) error {
 	for _, declared := range r.in.Patterns {
 		route := r.data.pattern(declared)
-		if oneUse.MatchString(route) || destructiveName.MatchString(strings.ReplaceAll(route, "/", " ")) ||
-			endsSession.MatchString(route) || devTool.MatchString(route) || r.skip(route) || r.isLater(route) ||
-			r.known[route] != nil {
+		if !r.triable(route) {
 			continue
 		}
 		for _, role := range r.roles {
@@ -41,6 +39,14 @@ func (r *run) visitPatterns(ctx context.Context) error {
 		}
 	}
 	return nil
+}
+
+// triable reports whether a declared route can be tried with values: it is not known yet, and it neither needs a
+// secret, destroys nor ends the session.
+func (r *run) triable(route string) bool {
+	return !oneUse.MatchString(route) && !destructiveName.MatchString(strings.ReplaceAll(route, "/", " ")) &&
+		!endsSession.MatchString(route) && !devTool.MatchString(route) && !r.skip(route) && !r.isLater(route) &&
+		r.known[route] == nil
 }
 
 // visitPattern visits route as role with the first sample that answers with the route itself.
@@ -70,8 +76,9 @@ func (r *run) visitPattern(ctx context.Context, tab Tab, role Role, route string
 }
 
 // samples returns the addresses to try for a route with parameters: each parameter takes the values that known
-// addresses have after the same segment (/category/3 gives 3 to /admin/category/{id}/edit), then the first IDs,
-// since a system may protect the first one (the default category of bluelog), then the user name of the role.
+// addresses have after the same segment (/category/3 gives 3 to /admin/category/{id}/edit), the ones of the role first,
+// then the first IDs, since a system may protect the first one (the default category of bluelog), then the user name of
+// the role.
 func (r *run) samples(route string, role Role) []string {
 	local, _, _ := strings.Cut(role.Login, "@")
 	paths := []string{""}
@@ -79,15 +86,7 @@ func (r *run) samples(route string, role Role) []string {
 	for i, part := range parts {
 		values := []string{part}
 		if part == paramSegment {
-			values = nil
-			if i > 0 {
-				values = r.valuesAfter(parts[i-1])
-			}
-			for _, v := range []string{"1", "2", local} {
-				if v != "" && !slices.Contains(values, v) {
-					values = append(values, v)
-				}
-			}
+			values = r.valuesFor(parts, i, role.Name, local)
 		}
 		var next []string
 		for _, p := range paths {
@@ -98,6 +97,24 @@ func (r *run) samples(route string, role Role) []string {
 		paths = next[:min(len(next), maxSamples)]
 	}
 	return paths
+}
+
+// valuesFor returns the values to try for the parameter of a route at i.
+func (r *run) valuesFor(parts []string, i int, role, local string) []string {
+	var values []string
+	if i > 0 {
+		if v := r.owned[[2]string{role, singular(parts[i-1])}]; v != "" {
+			values = append(values, v)
+		}
+		values = append(values, r.valuesAfter(parts[i-1])...)
+	}
+	values = append(values, "1", "2", local)
+	seen := map[string]bool{"": true}
+	return slices.DeleteFunc(values, func(v string) bool {
+		again := seen[v]
+		seen[v] = true
+		return again
+	})
 }
 
 // valuesAfter returns, sorted, up to two data segments that follow segment in the known addresses.

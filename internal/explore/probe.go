@@ -159,6 +159,7 @@ func (r *run) submitProbe(ctx context.Context, tab Tab, f form, kind probeKind, 
 		r.noteSignUp(f, after)
 		if rec.Accepted {
 			r.noteSent(f, valid)
+			r.noteOwn(f, after)
 		}
 	}
 	return rec, nil

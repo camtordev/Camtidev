@@ -106,6 +106,10 @@ func (r *run) phases(ctx context.Context) error {
 			if err := r.probeForms(ctx); err != nil {
 				return err
 			}
+		case r.fresh:
+			if err := r.visitOwn(ctx); err != nil {
+				return err
+			}
 		case r.destructDone < len(r.destructive):
 			if err := r.runDestructive(ctx); err != nil {
 				return err
@@ -132,6 +136,9 @@ type run struct {
 	expanded  map[string]bool
 	// left are the clicks that wait until the known pages have been seen (putoff.go).
 	left []clicksLeft
+	// owned are the records that each role created, by role and kind, and fresh says that there is a new one (own.go).
+	owned map[[2]string]string
+	fresh bool
 	// held are the routes that failed when opened by themselves, and settled says that they no longer wait (bare.go).
 	held    []heldVisit
 	settled bool
@@ -211,7 +218,7 @@ func newRun(c *Crawler, in Input, base *url.URL) *run {
 		destructSeen: map[string]bool{},
 		providerAt:   map[string]string{}, session: newSessions(), stuck: map[string]bool{},
 		emails: map[string]string{}, sent: map[string]bool{}, failed: map[string][]Problem{},
-		worked: map[string]bool{}}
+		worked: map[string]bool{}, owned: map[[2]string]string{}}
 	r.roles = slices.Clone(in.Roles)
 	if len(r.roles) == 0 {
 		r.roles = []Role{{Name: AnonymousRole}}
