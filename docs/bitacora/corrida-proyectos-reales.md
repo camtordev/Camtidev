@@ -694,3 +694,8 @@ Después de corregir (ya no es a ciegas): `Vesture` pasa de 11 a 86 % de página
 `Health-Care` termina con 68 % de páginas, y en la repetición siguiente baja a 10 % (E-99, sin analizar). **En pausa a
 petición del dueño el 2026-12-26:** quedan por repetir `internara` y `Unify_Store`, y los conocidos con los últimos
 arreglos.
+
+Retomado el mismo día. La baja de `Health-Care` era una entrada falsa (E-99), no un retroceso. Con la comprobación nueva se
+repasaron las entradas de la octava ronda: en los ocho proyectos que terminaron los 18 usuarios acaban en páginas que
+exigen sesión, así que el resultado a ciegas se mantiene. `Unify_Store` ya abre el panel al administrador (81 % de
+páginas).
