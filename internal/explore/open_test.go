@@ -129,3 +129,20 @@ func TestEXP05_1_PageThatHangs(t *testing.T) {
 	_, err = explore.New(explore.Deps{Browser: site}).Explore(context.Background(), in)
 	require.ErrorIs(t, err, explore.ErrBrowser)
 }
+
+// CA-EXP-05.1: a page that never answers has a state that the model accepts, with an identity: an empty one made the
+// whole model invalid (django-locallibrary-tutorial).
+func TestEXP05_1_StateOfAPageWithoutAnswer(t *testing.T) {
+	site := exploretest.DemoSite()
+	dead := site.Pages["/lenta"]
+	dead.Page.Fingerprint = ""
+	site.Pages["/lenta"] = dead
+
+	res, err := explore.New(explore.Deps{Browser: site}).Explore(context.Background(), adminInput())
+
+	require.NoError(t, err)
+	assert.Equal(t, explore.AccessAllowed, route(t, res.Report, "/lenta").Access["admin"])
+	for _, s := range res.Model.Entities.States {
+		assert.NotEmpty(t, s.Fingerprint, s.ID)
+	}
+}

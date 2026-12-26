@@ -55,3 +55,17 @@ func TestORQ04_IsSecretKey(t *testing.T) {
 		})
 	}
 }
+
+// E-85: in source code only what is between quotes is a secret; an expression says how the program works.
+func TestORQ04_MaskCode(t *testing.T) {
+	m := telemetry.NewMasker()
+	for in, want := range map[string]string{
+		"self.password_hash = generate(raw)":  "self.password_hash = generate(raw)",
+		"PASSWORD_MAX_LENGTH = 40;":           "PASSWORD_MAX_LENGTH = 40;",
+		`db_password = "hunter2"`:             "db_password = " + telemetry.Redacted,
+		"  # password: hunter2":               "  # password: " + telemetry.Redacted,
+		"x = 'sk-test-SECRETO'\ntoken = f(x)": "x = '" + telemetry.Redacted + "'\ntoken = f(x)",
+	} {
+		assert.Equal(t, want, m.MaskCode(in))
+	}
+}

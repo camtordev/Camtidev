@@ -134,6 +134,9 @@ func (r *recorder) state(role, route string, p Page) (string, []linkAction, []cl
 
 // addState records a state of scr with its screenshot and reports whether it is new.
 func (r *recorder) addState(scr *screenAcc, kind model.StateKind, fp string, p Page) (string, bool) {
+	if fp == "" { // the browser could not read the page: one that did not answer has no structure to tell it by
+		fp = sha256Hex([]byte("no answer"))
+	}
 	id := model.StateID(scr.id, kind, fp)
 	if _, ok := r.states[id]; ok {
 		return id, false

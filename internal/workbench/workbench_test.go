@@ -79,3 +79,16 @@ func TestEJE03_1_DigestOfALog(t *testing.T) {
 	assert.Less(t, strings.Count(text, "\n"), 80)
 	assert.Equal(t, "short\nlog", workbench.Digest("short\nlog\n"))
 }
+
+// E-85: the code that hashes a password is not a secret, and the model has to read it; a literal still is.
+func TestEJE03_1_CodeIsNotHidden(t *testing.T) {
+	dir := t.TempDir()
+	code := "password_hash = hash(raw)\npassword = 'x9'\n"
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "m.py"), []byte(code), 0o600))
+
+	text, err := workbench.New(dir).Show(workbench.Look{Read: "m.py"})
+
+	require.NoError(t, err)
+	assert.Contains(t, text, "password_hash = hash(raw)")
+	assert.NotContains(t, text, "x9")
+}

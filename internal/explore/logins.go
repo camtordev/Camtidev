@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strings"
 
 	"github.com/camtordev/bunji/internal/execution"
@@ -95,6 +96,10 @@ func (c *Crawler) SignIn(ctx context.Context, in Input) ([]Login, error) {
 	return r.report.Logins, nil
 }
 
+// adminRole matches the role of the administrators. One like sub_admin has only a part of its permissions, and the
+// panel may refuse it (fredbet).
+var adminRole = regexp.MustCompile(`(?i)^(super[-_ ]?)?admin(istrat?or|istrador)?$`)
+
 // adminPage reports whether an address is of the panel of the administrators.
 func adminPage(address string) bool {
 	first, _, _ := strings.Cut(strings.TrimPrefix(strings.ToLower(address), "/"), "/")
@@ -107,7 +112,7 @@ func adminPage(address string) bool {
 func (r *run) refusedPanels(ctx context.Context, role string) ([]string, error) {
 	tab := r.tabs[role]
 	var refused []string
-	if tab == nil || !strings.Contains(strings.ToLower(role), "admin") {
+	if tab == nil || !adminRole.MatchString(role) {
 		return nil, nil
 	}
 	for _, p := range r.in.Routes {

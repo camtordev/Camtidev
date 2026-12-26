@@ -38,16 +38,20 @@ func TestDAT04_1_LoginWithThePermissionsOfItsRole(t *testing.T) {
 func TestDAT04_1_PagesOfOtherRolesAreNotJudged(t *testing.T) {
 	site := exploretest.DemoSite()
 	site.Users["doc"] = exploretest.User{Password: "p", Role: "doctor"}
+	site.Users["sub"] = exploretest.User{Password: "p", Role: "sub_admin"}
+	site.Pages["/admin/users"] = exploretest.SitePage{Roles: []string{"admin"}, Page: explore.Page{Fingerprint: "fp:u"}}
 	site.Pages["/doctor/add"] = exploretest.SitePage{Roles: []string{"admin"},
 		Page: explore.Page{Title: "Add", Fingerprint: "fp:add"}}
 	in := adminInput()
-	in.Roles = []explore.Role{{Name: "doctor", Login: "doc", Password: "p"}}
-	in.Routes = append(in.Routes, "/doctor/add")
+	in.Roles = []explore.Role{{Name: "doctor", Login: "doc", Password: "p"},
+		{Name: "sub_admin", Login: "sub", Password: "p"}}
+	in.Routes = append(in.Routes, "/doctor/add", "/admin/users")
 
 	logins, err := explore.New(explore.Deps{Browser: site}).SignIn(context.Background(), in)
 
 	require.NoError(t, err)
 	assert.True(t, logins[0].OK, logins[0].Error)
+	assert.True(t, logins[1].OK, logins[1].Error)
 }
 
 // D-25: the check, which explores nothing, tries the other logins too, and the one that is said to be of the user goes

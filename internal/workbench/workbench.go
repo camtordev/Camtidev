@@ -51,6 +51,8 @@ var (
 		".next", ".yarn", "coverage"}
 	secretFile = regexp.MustCompile(`(?i)^\.env$|^\.env\.(?:local|prod\w*|dev\w*)$|\.(?:pem|key|p12|pfx|jks)$|` +
 		`^id_(?:rsa|ed25519)$`)
+	// codeFile matches the files of a programming language, where only a text between quotes can be a secret.
+	codeFile   = regexp.MustCompile(`(?i)\.(?:py|rb|php|[cm]?[jt]sx?|java|kt|go|cs|vue|erb|twig)$`)
 	binaryFile = regexp.MustCompile(`(?i)\.(?:png|jpe?g|gif|webp|ico|pdf|zip|gz|jar|war|woff2?|ttf|eot|mp[34]|` +
 		`sqlite3?|db|lock|map)$`)
 )
@@ -75,6 +77,9 @@ func (p *Project) Show(l Look) (string, error) {
 	}
 	if err != nil {
 		return "", err
+	}
+	if codeFile.MatchString(l.Read) {
+		return p.masker.MaskCode(text), nil
 	}
 	return p.masker.Mask(text), nil
 }
@@ -156,6 +161,9 @@ func search(root *os.Root, pattern string) (string, error) {
 	}
 	if found == 0 {
 		return "no matches", nil
+	}
+	if found >= maxMatches {
+		b.WriteString("... (there may be more: search for something more precise)\n")
 	}
 	return b.String(), nil
 }

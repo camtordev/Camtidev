@@ -67,6 +67,32 @@ func (m *Masker) Mask(s string) string {
 	})
 }
 
+// commentLine matches a line of code that is only a comment, in the usual languages.
+var commentLine = regexp.MustCompile(`^(?:\d+: )?\s*(?:#|//|/?\*|--|<!--)`)
+
+// MaskCode masks the secrets of source code. There a literal is between quotes, so what is assigned without them is a
+// call or a variable, such as password_hash = generate_hash(raw), and says how the program works.
+func (m *Masker) MaskCode(s string) string {
+	for _, p := range m.valuePatterns {
+		s = p.ReplaceAllStringFunc(s, maskValue)
+	}
+	lines := strings.Split(s, "\n")
+	for i, line := range lines {
+		if commentLine.MatchString(line) {
+			lines[i] = m.Mask(line)
+			continue
+		}
+		lines[i] = m.keyValue.ReplaceAllStringFunc(line, func(match string) string {
+			parts := m.keyValue.FindStringSubmatch(match)
+			if !strings.HasPrefix(parts[2], `"`) && !strings.HasPrefix(parts[2], "'") {
+				return match
+			}
+			return parts[1] + Redacted
+		})
+	}
+	return strings.Join(lines, "\n")
+}
+
 // maskValue keeps the URL delimiters of a credential in a URL and redacts the rest.
 func maskValue(match string) string {
 	if strings.HasPrefix(match, "://") {
