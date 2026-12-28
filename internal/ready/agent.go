@@ -115,10 +115,8 @@ func (a *Agent) Leave(ctx context.Context, task Task, box Containers, checker Ch
 	if err := s.check(ctx); err != nil {
 		return s.out, err
 	}
-	if task.Paused == nil {
-		if err := s.guide(ctx); err != nil {
-			return s.out, err
-		}
+	if paused, err := s.beforeTheAgent(ctx); paused || err != nil {
+		return s.out, err
 	}
 	if a.gw == nil || len(failed(s.out.Logins)) == 0 {
 		return s.out, nil
@@ -385,4 +383,16 @@ func resultOf(l explore.Login) string {
 		return fmt.Sprintf("role %s, login %s: signed in, now at %s", l.Role, l.Login, l.URL)
 	}
 	return fmt.Sprintf("role %s, login %s: NOT signed in: %s (form at %q)", l.Role, l.Login, l.Error, l.Page)
+}
+
+// beforeTheAgent does what Bunji can do by itself: the image first, then the actions for each cause. It reports
+// whether the application has to be built again.
+func (s *session) beforeTheAgent(ctx context.Context) (bool, error) {
+	if s.task.Paused == nil && s.amendImage(ctx) {
+		return true, nil
+	}
+	if s.task.Paused == nil || s.task.Paused.image {
+		return false, s.guide(ctx)
+	}
+	return false, nil
 }

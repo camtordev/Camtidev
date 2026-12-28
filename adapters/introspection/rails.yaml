@@ -127,7 +127,7 @@ introspections:
             when :presence, :attached then field.add('required') if always?(options)
             when :length then length(field, options)
             when :format then format(field, name, options[:with])
-            when :uniqueness then field.add('unique')
+            when :uniqueness then uniqueness(field, options)
             when :numericality then number(field, options)
             when :inclusion then inclusion(field, options[:in] || options[:within])
             when :confirmation then fields["#{name}_confirmation"].add('custom', "equalTo:#{name}")
@@ -137,6 +137,14 @@ introspections:
             when :content_type then content_type(field, options)
             when :size then size(field, options)
             end
+          end
+
+          # Unique within another record (scope) is not unique in the whole table, and with a condition it is not
+          # always checked: a rule without them would be false
+          def uniqueness(field, options)
+            return unless always?(options) && options[:conditions].nil?
+
+            field.add('unique', *Array(options[:scope]).map { |s| "within:#{s}" })
           end
 
           def length(field, options)

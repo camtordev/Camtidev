@@ -13,6 +13,7 @@ import (
 	"github.com/camtordev/bunji/internal/execution"
 	"github.com/camtordev/bunji/internal/execution/cascade"
 	"github.com/camtordev/bunji/internal/seed/synth"
+	"github.com/camtordev/bunji/internal/workbench"
 )
 
 // Preparer is the Seeder that runs commands inside the web component.
@@ -97,6 +98,9 @@ func (p *Preparer) runCommands(ctx context.Context, in Input, commands []string,
 		p.deps.Logger.InfoContext(ctx, "seed command", "command", c)
 		out, err := in.System.Exec(ctx, in.System.WebComponent(), nil, "sh", "-c", fromFolder(in.System, c))
 		if err != nil {
+			out, err = p.recoverCommand(ctx, in, c, out, err)
+		}
+		if err != nil {
 			out, err = p.seedAgain(ctx, in, c, out, err)
 		}
 		run := CommandRun{Command: c, OK: err == nil, seeds: true}
@@ -104,7 +108,7 @@ func (p *Preparer) runCommands(ctx context.Context, in Input, commands []string,
 			rep.Commands = append(rep.Commands, run)
 			continue
 		}
-		run.Error = lastLine(out, err)
+		run.Error, run.Cause = lastLine(out, err), workbench.Digest(out)
 		rep.Commands = append(rep.Commands, run)
 		if cerr := p.offerContinue(ctx, in, run, rep); cerr != nil {
 			return cerr

@@ -182,7 +182,7 @@ func (s *Sandbox) Up(ctx context.Context, t Target, rc recipe.Recipe) (*Running,
 		return cmp.Or(compose.Exited(ctx), ports.check(ctx), home.check(ctx))
 	}
 	var fails *homeFails
-	switch err := s.checker.Wait(ctx, run.URL+rc.Health.Path, timeout, alive); {
+	switch err := s.checker.WaitBusy(ctx, run.URL+rc.Health.Path, timeout, alive, writing(compose, web)); {
 	case errors.As(err, &fails):
 		run.HealthPath = fails.Answers
 		s.log.WarnContext(ctx, "the home page fails, but the application answers", "health", fails.Answers)
@@ -283,4 +283,22 @@ func (s *Sandbox) SaveLogs(ctx context.Context, c *Compose, dir string, componen
 		fmt.Fprintf(&around, "--- %s ---\n%s\n", svc, tail(out, serviceLog))
 	}
 	return around.String() + app.String()
+}
+
+// writing returns whether the web component wrote in its log since the last time that it was asked: a process that
+// loads a large model, as TensorFlow does, is still starting (E-120).
+func writing(c *Compose, web string) func(context.Context) bool {
+	seen := -1
+	return func(ctx context.Context) bool {
+		if c.Exited(ctx) != nil {
+			return false
+		}
+		out, err := c.Logs(ctx, web)
+		if err != nil {
+			return false
+		}
+		grew := seen >= 0 && len(out) > seen
+		seen = len(out)
+		return grew
+	}
 }

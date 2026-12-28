@@ -101,6 +101,8 @@ type CommandRun struct {
 	Command string `json:"command"`
 	OK      bool   `json:"ok"`
 	Error   string `json:"error,omitempty"`
+	// Cause is the part of the output that says why it failed, which is often above its last line (E-117).
+	Cause string `json:"cause,omitempty"`
 	// seeds is true for a command that fills the database, unlike a migration.
 	seeds bool
 }

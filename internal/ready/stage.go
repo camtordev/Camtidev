@@ -245,6 +245,12 @@ func running(env pipeline.StageEnv) (Containers, Task, error) {
 		return nil, Task{}, err
 	}
 	task.Notes = notesOf(rep)
+	task.Image = saved
+	for _, c := range rep.Commands {
+		if !c.OK && c.Cause != "" {
+			task.DataLogs = append(task.DataLogs, c.Cause)
+		}
+	}
 	for _, c := range rc.Components {
 		task.Components = append(task.Components, c.Name)
 	}

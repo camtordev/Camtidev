@@ -19,6 +19,7 @@ import (
 func (c Cascade) railpack(ctx context.Context, in Input, rc recipe.Recipe, res *Result) error {
 	repairOff := false
 	var retry era
+	var same sameStarts
 	for {
 		err := c.start(ctx, in, rc, string(recipe.MethodRailpack), res)
 		if err == nil {
@@ -31,8 +32,9 @@ func (c Cascade) railpack(ctx context.Context, in Input, rc recipe.Recipe, res *
 		if python2.MatchString(f.Log) {
 			return fmt.Errorf("%w: %w: %w", ErrNotStarted, ErrPython2, f)
 		}
+		before := rc.Clone()
 		f, again := c.correct(ctx, in, &rc, f, &retry)
-		if again {
+		if again && same.allow(ctx, c, before, rc) {
 			continue
 		}
 		rc, f = c.Guide.Undo(in.Target.Project, rc, f)
@@ -40,7 +42,7 @@ func (c Cascade) railpack(ctx context.Context, in Input, rc recipe.Recipe, res *
 		if err != nil {
 			return err
 		}
-		if again {
+		if again && same.allow(ctx, c, before, rc) {
 			continue
 		}
 		q, ok := questionFor(f, rc, in.Target)

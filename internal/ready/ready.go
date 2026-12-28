@@ -59,6 +59,11 @@ type Task struct {
 	Paused *Paused
 	// Notes are what the preparation of the data could not do.
 	Notes []string
+	// Image is the recipe again, also when the model cannot change it: Bunji itself gives the image what the
+	// preparation of the data says that it lacks (E-117). Nil leaves it as it is.
+	Image Recipe
+	// DataLogs are the outputs of the commands of data that failed, with their causes.
+	DataLogs []string
 	// Answers keeps the answers of the dev; nil when they cannot be kept.
 	Answers Answers
 	// Database is the database service, for the actions on the row of a user; nil when there is none.

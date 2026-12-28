@@ -51,6 +51,17 @@ type Checker struct {
 // Wait polls url until it answers with a status below 500 or timeout passes. alive, when not nil,
 // is called after each failed attempt; its error stops the wait early (a container that exited).
 func (c Checker) Wait(ctx context.Context, url string, timeout time.Duration, alive func(context.Context) error) error {
+	return c.WaitBusy(ctx, url, timeout, alive, nil)
+}
+
+// maxExtraWait is the most that a start that is still working waits after its timeout.
+const maxExtraWait = 5 * time.Minute
+
+// WaitBusy is Wait for an application that may take longer than the timeout to start (E-120): when the timeout passes
+// and busy says that it is still working, as a process that writes in its log, it waits once more, as long as the
+// timeout and at most maxExtraWait. busy may be nil.
+func (c Checker) WaitBusy(ctx context.Context, url string, timeout time.Duration, alive func(context.Context) error,
+	busy func(context.Context) bool) error {
 	client, clock, interval := c.Client, c.Clock, c.Interval
 	if client == nil {
 		client = &http.Client{Timeout: 5 * time.Second}
@@ -62,6 +73,7 @@ func (c Checker) Wait(ctx context.Context, url string, timeout time.Duration, al
 		interval = 2 * time.Second
 	}
 	deadline := clock.Now().Add(timeout)
+	more := extraWait{busy: busy, wait: min(timeout, maxExtraWait), near: 2 * interval}
 	var last string
 	for {
 		status, err := probe(ctx, client, url)
@@ -78,6 +90,7 @@ func (c Checker) Wait(ctx context.Context, url string, timeout time.Duration, al
 				return fmt.Errorf("%w: %s: %w", ErrUnhealthy, url, err)
 			}
 		}
+		deadline = more.next(ctx, clock.Now(), deadline)
 		if !clock.Now().Before(deadline) {
 			return fmt.Errorf("%w: %s did not answer below 500 in %s: %s", ErrUnhealthy, url, timeout, last)
 		}
@@ -85,6 +98,27 @@ func (c Checker) Wait(ctx context.Context, url string, timeout time.Duration, al
 			return err
 		}
 	}
+}
+
+// extraWait is the one more wait of a start that is still working.
+type extraWait struct {
+	busy             func(context.Context) bool
+	wait, near       time.Duration
+	extended, active bool
+}
+
+// next returns the deadline: the same, or a later one when the start is still working at it. It asks busy only near
+// the deadline, since busy reads the log.
+func (e *extraWait) next(ctx context.Context, now, deadline time.Time) time.Time {
+	if e.busy == nil || e.extended || now.Before(deadline.Add(-e.near)) {
+		return deadline
+	}
+	e.active = e.busy(ctx)
+	if now.Before(deadline) || !e.active {
+		return deadline
+	}
+	e.extended = true
+	return deadline.Add(e.wait)
 }
 
 func probe(ctx context.Context, client *http.Client, url string) (int, error) {

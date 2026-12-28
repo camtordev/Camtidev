@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/camtordev/bunji/internal/execution/cascade"
+	"github.com/camtordev/bunji/internal/execution/recipe"
 	"github.com/camtordev/bunji/internal/llm"
 )
 
@@ -24,12 +26,14 @@ type Paused struct {
 	recipe string
 	// lost are the commands that failed when they ran again.
 	lost []string
+	// image is set when Bunji, not the model, changed the recipe for what the data said.
+	image bool
 }
 
 // begin returns the first messages: the application, or what was said before it was built again and how it is now.
 func (s *session) begin(ctx context.Context) []llm.Message {
 	p := s.task.Paused
-	if p == nil {
+	if p == nil || len(p.messages) == 0 {
 		return []llm.Message{{Role: llm.RoleUser, Content: s.describe(ctx)}}
 	}
 	text := "the application was built again with the new recipe"
@@ -74,4 +78,30 @@ func (s *session) amend(ctx context.Context, next step) (string, bool) {
 	s.logger.InfoContext(ctx, "the agent changes the recipe", "why", next.Why, "rejected", rejected)
 	s.out.Rebuilds++
 	return why, true
+}
+
+// amendImage gives to the image, once and before anything else, what the commands of data say that it lacks, and
+// reports whether the application has to be built again (E-117). It does it without a model: the candidates are the
+// ones of a build.
+func (s *session) amendImage(ctx context.Context) bool {
+	if s.task.Image == nil || len(s.task.DataLogs) == 0 || len(failed(s.out.Logins)) == 0 {
+		return false
+	}
+	rc, err := recipe.Parse([]byte(s.task.Image.Text()))
+	if err != nil {
+		return false
+	}
+	ops := cascade.ImageOperations(rc, s.task.App, strings.Join(s.task.DataLogs, "\n"), s.task.SrcDir)
+	if len(ops) == 0 {
+		return false
+	}
+	rejected, changed, err := s.task.Image.Amend(ops)
+	if err != nil || !changed {
+		s.logger.InfoContext(ctx, "the image did not change for what the data said", "rejected", rejected)
+		return false
+	}
+	s.logger.InfoContext(ctx, "Bunji gives to the image what the data said that it lacks", "rejected", rejected)
+	s.out.Rebuilds++
+	s.out.Paused = &Paused{checks: s.checks, out: s.out, recipe: s.task.Image.Text(), image: true}
+	return true
 }
