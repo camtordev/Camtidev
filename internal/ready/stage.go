@@ -214,6 +214,9 @@ func (s *Stage) again(ctx context.Context, env pipeline.StageEnv, box Containers
 		}
 		return envData{s.data, env}.GiveRoles(ctx, users)
 	}
+	if c.CloneOf != "" {
+		return envData{s.data, env}.cloneAgain(ctx, c, users)
+	}
 	if c.Prepare {
 		if _, err := s.data.Again(ctx, env, users); err != nil {
 			return fmt.Errorf("ready: prepare the data again: %w", err)

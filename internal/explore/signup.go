@@ -75,7 +75,7 @@ func (r *run) sendSignUp(ctx context.Context, tab Tab, role Role, login Page) (b
 			return false, fmt.Errorf("%w: submit the sign-up: %w", ErrBrowser, err)
 		}
 		r.c.deps.Logger.InfoContext(ctx, "sign-up of the application sent for the user of the dev", "role", role.Name,
-			"route", f.route, "status", after.Status)
+			"route", f.route, "status", after.Status, "at", r.rec.relative(after.URL), "said", answerOf(page, after, f))
 		return true, nil
 	}
 	return false, nil

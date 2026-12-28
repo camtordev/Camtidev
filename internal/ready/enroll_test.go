@@ -72,3 +72,29 @@ func TestDAT04_TheApplicationCreatesItsUsers(t *testing.T) {
 	assert.True(t, out.Commands[0].Enroll)
 	assert.Empty(t, out.Tried, "nothing was guessed")
 }
+
+// CloneUser copies a user that enters, unless the login is there.
+func (s *signUps) CloneUser(_ context.Context, from, to seed.UserRecord) (bool, error) {
+	if s.taken == to.Login {
+		return false, nil
+	}
+	s.users[to.Login] = s.users[from.Login]
+	return true, nil
+}
+
+// HU-DAT-04: when one role enters, the others are copies of its user, with its password and their own role, and no
+// sign-up is sent.
+func TestDAT04_TheOthersAreCopiesOfTheOneThatEnters(t *testing.T) {
+	app := &signUps{users: map[string]string{"c@b.test": "2"}, taken: "a@b.test"}
+	task := ready.Task{SrcDir: t.TempDir(), App: "app", Data: app, Users: []seed.UserRecord{
+		{Role: "admin", Login: "a@b.test", Password: "1"}, {Role: "clerk", Login: "c@b.test", Password: "2"}}}
+
+	out, err := ready.New(nil, nil).Leave(context.Background(), task, app, app)
+
+	require.NoError(t, err)
+	assert.True(t, out.Logins[0].OK && out.Logins[1].OK)
+	assert.Equal(t, seed.UserRecord{Role: "admin", Login: "a.demo@b.test", Password: "2"}, out.Users[0])
+	assert.Equal(t, []string{"admin a.demo@b.test"}, app.roles)
+	require.Len(t, out.Commands, 1)
+	assert.Equal(t, "clerk", out.Commands[0].CloneOf)
+}

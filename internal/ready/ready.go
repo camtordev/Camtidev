@@ -80,6 +80,9 @@ type Command struct {
 	Restart bool `json:"restart,omitempty"`
 	// Enroll marks the step in which the application creates its users through its interface, instead of a command.
 	Enroll bool `json:"enroll,omitempty"`
+	// CloneOf is, instead of a command, the role whose user was copied for Role.
+	CloneOf string `json:"cloneOf,omitempty"`
+	Role    string `json:"role,omitempty"`
 	// Why is the reason that the model gave.
 	Why string `json:"why,omitempty"`
 }

@@ -33,16 +33,23 @@ func (s *session) enroll(ctx context.Context) error {
 	}
 	for try := range maxEnrolls {
 		more, err := s.enrollOnce(ctx, e, try < maxEnrolls-1)
-		if err != nil || !more {
+		if err != nil {
 			return err
 		}
+		if !more {
+			break
+		}
 	}
-	return nil
+	_, err := s.cloneWorking(ctx) // of one that the last sign-up let in
+	return err
 }
 
 // enrollOnce does it once for the users that do not enter, and reports whether to do it again: after what stood in
 // front of the pages is passed, or with other logins when again allows it.
 func (s *session) enrollOnce(ctx context.Context, e Enroller, again bool) (bool, error) {
+	if _, err := s.cloneWorking(ctx); err != nil {
+		return false, err
+	}
 	users := s.outside()
 	if len(users) == 0 {
 		return false, nil
