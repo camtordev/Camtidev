@@ -253,4 +253,5 @@ hizo mientras tanto.
 - **Opciones:**
   1. Añadir a lo que espera la prueba la base de datos de F-CMP. Comprueba más que antes. **Recomendada.**
   2. Quitar el campo de la receta. Los proyectos con compose propio volverían a quedarse sin datos ni restauración.
-- **Mientras tanto:** la prueba no se ha tocado y sigue en rojo. El resto de la suite no depende de ella.
+- **Mientras tanto:** la prueba no se tocó. El resto de la suite no depende de ella.
+- **Estado:** resuelto el 2026-12-28. El dueño autorizó la opción 1; las tres pruebas de HU-EJE-01 pasan con Docker.

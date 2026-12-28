@@ -13,6 +13,7 @@ import (
 
 	"github.com/camtordev/bunji/internal/execution/executiontest"
 	"github.com/camtordev/bunji/internal/execution/recipe"
+	"github.com/camtordev/bunji/internal/execution/sandbox"
 )
 
 // TestEJE01_1_ComposeUnchanged: F-CMP starts with its own compose file, which is not modified.
@@ -40,7 +41,8 @@ func TestEJE01_2_WebServiceAndPort(t *testing.T) {
 	saved, err := recipe.Load(filepath.Join(p.WorkDir, recipe.FileName))
 	require.NoError(t, err)
 	require.NotNil(t, saved.Compose)
-	assert.Equal(t, recipe.Compose{File: "docker-compose.yml", WebService: "web", Port: 80}, *saved.Compose)
+	assert.Equal(t, recipe.Compose{File: "docker-compose.yml", WebService: "web", Port: 80,
+		Database: &recipe.ComposeDatabase{Service: "db", Engine: sandbox.EnginePostgres}}, *saved.Compose)
 	assert.Equal(t, "web", sys.Web)
 	require.NoError(t, eng.Stop(ctx(t), sys))
 }
