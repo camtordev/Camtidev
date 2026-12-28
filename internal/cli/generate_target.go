@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"path/filepath"
@@ -71,7 +72,8 @@ func targetError(workspace string, err error) error {
 		return &UserError{Key: keyMachinePrefix + me.Kind, Args: []any{me.Line}, Err: err}
 	case errors.As(err, &qe):
 		q := qe.Question
-		return &UserError{Key: keyNeedsAnswer, Args: []any{q.ID, q.Error},
+		args := []any{q.ID, q.Error, cmp.Or(q.Component, q.ID), logsDir(workspace)}
+		return &UserError{Key: keyNeedsAnswer, Args: args,
 			Err: fmt.Errorf("%w: %w", ErrTargetSystem, err)}
 	case errors.Is(err, execution.ErrNotStarted):
 		key := keyNotStarted

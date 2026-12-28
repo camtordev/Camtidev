@@ -53,11 +53,24 @@ func Digest(log string) string {
 	return b.String()
 }
 
-// Cause returns the first line of a log that says what failed, or its last one.
+// noiseLine matches the lines that look like an error and are not the one that stopped the process: warnings,
+// retries and the libraries of a graphics card that a program only misses (TensorFlow without a GPU).
+var noiseLine = regexp.MustCompile(`(?i)\b(?:warn(?:ing)?|deprecat\w*|retry(?:ing)?|notice|info)\b|` +
+	`^\s*(?:\S+\s+\|\s+)?[IW]\d{4} |\b(?:cuda\w*|cudnn|cublas|cufft|libnv\w*|tensorrt|nvidia|gpu)\b`)
+
+// Noise reports whether a line of a log is a warning or another line that does not stop a process.
+func Noise(line string) bool { return noiseLine.MatchString(line) }
+
+// Cause returns the first line of a log that says what failed and is not noise, or its last line that is not noise.
 func Cause(log string) string {
 	lines := strings.Split(strings.TrimSpace(log), "\n")
-	if i := slices.IndexFunc(lines, causeLine.MatchString); i >= 0 {
+	if i := slices.IndexFunc(lines, func(l string) bool { return causeLine.MatchString(l) && !Noise(l) }); i >= 0 {
 		return short(strings.TrimSpace(lines[i]))
+	}
+	for i := len(lines) - 1; i >= 0; i-- {
+		if l := strings.TrimSpace(lines[i]); l != "" && !Noise(l) {
+			return short(l)
+		}
 	}
 	return short(strings.TrimSpace(lines[len(lines)-1]))
 }

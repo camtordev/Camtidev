@@ -1,6 +1,7 @@
 package cascade
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -12,6 +13,7 @@ import (
 	"github.com/camtordev/bunji/internal/execution/recipe"
 	"github.com/camtordev/bunji/internal/execution/sandbox"
 	"github.com/camtordev/bunji/internal/llm"
+	"github.com/camtordev/bunji/internal/workbench"
 )
 
 // railpack builds and starts rc, going through the repair agent and the assisted flow until the
@@ -254,26 +256,30 @@ func missingVariable(log string, comp recipe.Component, rc recipe.Recipe, t sand
 var failureWord = regexp.MustCompile(`(?i)error|exception|fatal|no such file|not found|cannot|can't|could not|denied|` +
 	`failed`)
 
-// errorLine returns the last line that says what failed, or the last non-empty line.
+// errorLine returns the last line that says what failed, or the last non-empty line. A warning, a retry or a missing
+// library of a graphics card looks like an error and is not the one that stopped the process: it is the reason only
+// when nothing else is.
 func errorLine(log string) string {
 	if msg := LaravelMessage(log); msg != "" {
 		return msg
 	}
 	lines := strings.Split(strings.TrimSpace(log), "\n")
-	last := ""
+	last, noise := "", ""
 	for i := len(lines) - 1; i >= 0; i-- {
 		l := strings.TrimSpace(lines[i])
 		if l == "" || strings.HasPrefix(l, "---") {
 			continue
 		}
-		if last == "" {
-			last = l
+		if workbench.Noise(l) {
+			noise = cmp.Or(noise, l)
+			continue
 		}
+		last = cmp.Or(last, l)
 		if failureWord.MatchString(l) {
 			return l
 		}
 	}
-	return last
+	return cmp.Or(last, noise)
 }
 
 // lineWith returns the first line of log that contains s.

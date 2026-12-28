@@ -36,6 +36,8 @@ type Config struct {
 	BaseURL string
 	// APIKeyEnv names the environment variable holding the key; the key itself is never configured.
 	APIKeyEnv string
+	// Agent is llm.agent: AgentAuto (the default), AgentAlways or AgentNever.
+	Agent string
 	// Budget limits the tokens of the run and of each stage.
 	Budget Budget
 	// Retry is the policy for transient provider failures.
@@ -84,6 +86,9 @@ func (c Config) withDefaults() Config {
 	}
 	if c.Retry.AttemptTimeout <= 0 {
 		c.Retry.AttemptTimeout = DefaultAttemptTimeout
+		if IsLocal(c.BaseURL) {
+			c.Retry.AttemptTimeout = DefaultLocalAttemptTimeout
+		}
 	}
 	return c
 }
@@ -91,6 +96,9 @@ func (c Config) withDefaults() Config {
 func (c Config) validate() error {
 	if c.Model == "" {
 		return fmt.Errorf("%w: llm.model is required", ErrInvalidConfig)
+	}
+	if c.Agent != "" && c.Agent != AgentAuto && c.Agent != AgentAlways && c.Agent != AgentNever {
+		return fmt.Errorf("%w: llm.agent is auto, always or never", ErrInvalidConfig)
 	}
 	if c.Budget.RunTokens < 0 {
 		return fmt.Errorf("%w: negative run budget", ErrInvalidConfig)

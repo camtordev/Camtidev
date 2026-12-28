@@ -27,10 +27,12 @@
         "fast_model": {"description": "Cheap model; llm.model is used when absent.", "type": "string", "minLength": 1},
         "base_url": {"description": "Endpoint override, e.g. a local OpenAI-compatible server.", "type": "string", "minLength": 1},
         "api_key_env": {
-          "description": "Name of the environment variable that holds the API key.",
+          "description": "Name of the environment variable that holds the API key; not needed for a server of this machine.",
           "type": "string",
           "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
-        }
+        },
+        "timeout_seconds": {"description": "Limit of each request; 120 by default, 600 for a server of this machine.", "type": "integer", "minimum": 1},
+        "agent": {"description": "Free agent: auto (not with a model of this machine), always or never.", "type": "string", "enum": ["auto", "always", "never"]}
       }
     },
     "budget": {

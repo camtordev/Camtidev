@@ -37,7 +37,7 @@ func newWire(logger *slog.Logger) cli.WireFunc {
 		memory, cpus, pids := req.Config.ContainerLimits()
 		iso := &sandbox.Isolation{Limits: sandbox.Limits{MemoryMB: memory, CPUs: cpus, PIDs: pids}}
 		prepare := withSimulators(ctx, iso, req.Workspace, logger)
-		engine := execution.New(executionDeps(iso, gateway, logger))
+		engine := execution.New(depsWith(iso, gateway, req.Config.LLMConfig().FreeAgent(), logger))
 		syn := &seed.Synthetic{Seed: seedOf(req.RepoID), Lang: req.Config.Language}
 		if gateway != nil {
 			syn.Mapper = synth.LLMMapper{Gateway: gateway}
@@ -53,9 +53,15 @@ const repairIterations = 5
 // executionDeps returns the dependencies of the execution engine: the closed sandbox, the Guide, which works also
 // without an LLM, and, when there is one, the repair agent with its limit of iterations.
 func executionDeps(iso *sandbox.Isolation, gateway llm.Gateway, logger *slog.Logger) execution.Deps {
+	return depsWith(iso, gateway, true, logger)
+}
+
+// depsWith is executionDeps with the repair agent only when free: a small model of this machine only chooses between
+// the candidates of the Guide (llm.agent).
+func depsWith(iso *sandbox.Isolation, gateway llm.Gateway, free bool, logger *slog.Logger) execution.Deps {
 	deps := execution.Deps{Logger: logger, Isolation: iso}
 	var agent *cascade.LLMRepairer
-	if gateway != nil {
+	if gateway != nil && free {
 		agent = cascade.NewLLMRepairer(gateway, logger)
 		deps.Repairer = agent
 		deps.MaxRepairs = repairIterations
@@ -66,7 +72,7 @@ func executionDeps(iso *sandbox.Isolation, gateway llm.Gateway, logger *slog.Log
 
 // newGateway builds the gateway of the configured provider; its usage goes to the workspace of the run, where
 // bunji cost reads it. The API key is read from the environment variable named in config.yml.
-func newGateway(req cli.WireRequest, logger *slog.Logger) (*llm.Client, error) {
+func newGateway(req cli.WireRequest, logger *slog.Logger) (llm.Gateway, error) {
 	store := telemetry.NewFileStore(filepath.Join(req.Workspace, telemetry.UsageFileName))
 	rec, err := telemetry.New(telemetry.Options{Store: store, Logger: logger})
 	if err != nil {
@@ -76,7 +82,7 @@ func newGateway(req cli.WireRequest, logger *slog.Logger) (*llm.Client, error) {
 	if err != nil {
 		return nil, fmt.Errorf("llm gateway: %w", err)
 	}
-	return gw, nil
+	return llm.NewGuard(gw, logger), nil
 }
 
 // seedOf derives the seed of the synthetic data from the repository, so the same project always gets the

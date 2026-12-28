@@ -277,7 +277,11 @@ func (g *LocalGenerator) stages(req GenerateRequest, src ingest.Source, id inges
 			RouteFacts: routeFacts, Regen: true, Authority: authorityOf(g.deps.Prepare)}
 		// With nobody to ask and no model, the stage could only check, which the exploration does.
 		if agent || req.Asker != nil && len(req.Config.Roles) > 0 {
-			stages = append(stages, ready.NewStage(g.deps.LLM, explore.NewLoginCheck(opts), data).WithAsker(req.Asker))
+			free := g.deps.LLM
+			if !req.Config.LLMConfig().FreeAgent() {
+				free = nil // a small model of this machine only chooses (llm.agent)
+			}
+			stages = append(stages, ready.NewStage(free, explore.NewLoginCheck(opts), data).WithAsker(req.Asker))
 			opts.Users = ready.UsersArtifact()
 		}
 		stages = append(stages, g.regenStage(req, id), explore.NewStage(opts),
