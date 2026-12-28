@@ -1,7 +1,7 @@
 # Bunji — encargo final
 
 Es el último encargo antes de la beta. **Sustituye a `docs/encargo-2.md`:** contiene sus siete tareas y lo que falta para que alguien pueda usar Bunji.
-Trabaja sobre el repositorio que acompaña a este documento (rama `claude/beautiful-wozniak-5stryr`). Valen las reglas de `docs/encargo.md`: soluciones
+Trabaja sobre tu última copia **después de aplicarle los cambios del anexo** (rama `claude/beautiful-wozniak-5stryr`). Valen las reglas de `docs/encargo.md`: soluciones
 generales, una prueba que falle sin cada arreglo, sin dependencias nuevas y sin cambiar pruebas existentes.
 
 ## Cuándo está terminado
@@ -17,7 +17,7 @@ Los puntos 1, 2 y 4 los medimos aquí. No declares cumplida una meta que no haya
 
 ## Cómo entregar
 
-Dos entregas, para no alargarlo. Cada una con un solo `.diff` contra el repositorio que recibiste, un resumen corto y qué ejecutaste y qué no.
+Dos entregas, para no alargarlo. Cada una con un solo `.diff` contra tu copia con el anexo ya aplicado, un resumen corto y qué ejecutaste y qué no.
 
 - **Entrega A:** bloque 1 completo.
 - **Entrega B:** bloques 2 y 3, encima de la A.
