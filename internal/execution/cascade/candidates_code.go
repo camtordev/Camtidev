@@ -1,6 +1,10 @@
 package cascade
 
 import (
+	"cmp"
+	"crypto/rand"
+	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -57,33 +61,102 @@ func formatValue(name string) string {
 	return fictitiousValue(name)
 }
 
-// codeVariableCandidates reads, around the lines of the project where a start failed, the variables that the code
-// reads and that have no value, and gives them one (E-118): a library refuses a missing key without naming its
-// variable ("username is required"), but the trace says where it was called.
-func codeVariableCandidates(_ recipe.Recipe, f *sandbox.Failure, c recipe.Component, dir string) []Candidate {
+// codeVariableCandidates gives a value to the variables that the code reads and that have none (E-118). A library
+// refuses a missing key without naming its variable ("username is required"), so they are read in the lines of the
+// trace and, in JavaScript, in the whole project: an application stops at the first one, and the next ones are only seen
+// minutes later, one start for each (Gamezone needs those of Twilio, of Razorpay and the address of its database).
+func codeVariableCandidates(rc recipe.Recipe, f *sandbox.Failure, c recipe.Component, dir string) []Candidate {
 	if f.Stage != sandbox.StageStart || dir == "" {
 		return nil
 	}
 	var names []string
 	for _, at := range projectLines(f.Log) {
-		for _, name := range readsAround(dir, at.file, at.line) {
-			_, inEnv := c.Env[name]
-			if !inEnv && formatValue(name) != "" && !slices.Contains(names, name) {
-				names = append(names, name)
-			}
+		names = append(names, readsAround(dir, at.file, at.line)...)
+	}
+	if c.Language == "javascript" || c.Language == "typescript" {
+		names = append(names, plainReads(dir)...)
+	}
+	slices.Sort(names)
+	names = slices.DeleteFunc(slices.Compact(names), func(name string) bool { _, has := c.Env[name]; return has })
+	values := storeValues(rc, c, names)
+	x := Candidate{}
+	var given []string
+	for _, name := range names {
+		if value := cmp.Or(values[name], formatValue(name)); value != "" {
+			given = append(given, name)
+			x.Operations = append(x.Operations, RepairOp{Op: opSetEnv, Component: c.Name, Name: name, Value: value})
 		}
 	}
-	if len(names) == 0 {
+	if len(given) == 0 {
 		return nil
 	}
-	x := Candidate{ID: "code-env:" + strings.Join(names, ","),
-		Why: "the code that failed reads " + strings.Join(names, ", ") + " without a value; give a fictitious one"}
-	for _, name := range names {
-		x.Operations = append(x.Operations, RepairOp{Op: opSetEnv, Component: c.Name, Name: name,
-			Value: formatValue(name)})
-	}
+	x.ID = "code-env:" + strings.Join(given, ",")
+	x.Why = "the code reads " + strings.Join(given, ", ") + " without a value; give one to all of them"
 	return []Candidate{x}
 }
+
+// storeValues returns the values of the variables with the address of a store of the sandbox: never an invented one.
+func storeValues(rc recipe.Recipe, c recipe.Component, names []string) map[string]string {
+	var stores []sandbox.Var
+	for _, name := range names {
+		if databaseVar.MatchString(name) {
+			stores = append(stores, sandbox.Var{Key: name})
+		}
+	}
+	env, err := sandbox.GenerateEnv(sandbox.EnvInput{Required: stores, Language: c.Language, Recipe: rc, Port: c.Port},
+		rand.Reader)
+	if err != nil {
+		return nil
+	}
+	values := map[string]string{}
+	for _, v := range stores {
+		values[v.Key] = env.Vars[v.Key]
+	}
+	return values
+}
+
+var (
+	scriptRead = regexp.MustCompile(`process\.env\.([A-Z][A-Z0-9_]+)`)
+	// guardedRead matches a read of a variable that the code can do without: it has a default, or it is asked for.
+	guardedRead = regexp.MustCompile(`(?:\bif\s*\(|!|&&|\|\||\?\?|\?)[^;,{]*process\.env\.([A-Z][A-Z0-9_]+)|` +
+		`process\.env\.([A-Z][A-Z0-9_]+)\s*\)*\s*(?:\|\||\?\?|&&|\?|[!=]=|=[^=>])`)
+	scriptFile = regexp.MustCompile(`\.(?:[cm]?js|ts)$`)
+)
+
+// plainReads returns the variables that the scripts of the server at dir read in every place without a default and
+// without asking whether they are there.
+func plainReads(dir string) []string {
+	plain, guarded := map[string]bool{}, map[string]bool{}
+	_ = filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		switch {
+		case err != nil:
+			return nil
+		case d.IsDir() && p != dir && (strings.HasPrefix(d.Name(), ".") || notServer.MatchString(d.Name())):
+			return filepath.SkipDir
+		case d.IsDir() || !scriptFile.MatchString(p):
+			return nil
+		}
+		data, _ := os.ReadFile(p)
+		for line := range strings.Lines(string(data)) {
+			if strings.HasPrefix(strings.TrimSpace(line), "//") {
+				continue
+			}
+			for _, m := range guardedRead.FindAllStringSubmatch(line, -1) {
+				guarded[m[1]+m[2]] = true
+			}
+			for _, m := range scriptRead.FindAllStringSubmatch(line, -1) {
+				plain[m[1]] = true
+			}
+		}
+		return nil
+	})
+	maps.DeleteFunc(plain, func(name string, _ bool) bool { return guarded[name] })
+	return slices.Sorted(maps.Keys(plain))
+}
+
+// notServer matches the folders whose scripts do not run in the server of the application.
+var notServer = regexp.MustCompile(`^(?:node_modules|public|static|dist|build|assets|tests?|__tests__|spec|e2e|` +
+	`scripts|coverage|vendor)$`)
 
 type codeLine struct {
 	file string
