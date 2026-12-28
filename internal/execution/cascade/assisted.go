@@ -35,6 +35,7 @@ func (c Cascade) railpack(ctx context.Context, in Input, rc recipe.Recipe, res *
 		if again {
 			continue
 		}
+		rc, f = c.Guide.Undo(in.Target.Project, rc, f)
 		again, err = c.repair(WithTarget(ctx, in.Target), &rc, f, res, &repairOff)
 		if err != nil {
 			return err

@@ -41,6 +41,7 @@ type Guide struct {
 	log    *repairLog
 
 	mu      sync.Mutex
+	last    map[string]guidedStep
 	tried   map[string]bool
 	used    map[string]int
 	noModel bool
@@ -56,8 +57,8 @@ func NewGuide(gw llm.Gateway, logger *slog.Logger, shared *LLMRepairer) *Guide {
 	if shared != nil {
 		log = shared.log
 	}
-	return &Guide{gw: gw, logger: logger, masker: telemetry.NewMasker(), log: log, tried: map[string]bool{},
-		used: map[string]int{}}
+	return &Guide{gw: gw, logger: logger, masker: telemetry.NewMasker(), log: log, last: map[string]guidedStep{},
+		tried: map[string]bool{}, used: map[string]int{}}
 }
 
 // Entries returns the log of the repairs so far, with the ones of the repair agent that shares it.
@@ -86,6 +87,7 @@ func (g *Guide) Next(ctx context.Context, rc recipe.Recipe, f *sandbox.Failure) 
 	chosen := offered[pick]
 	next, err := applyCandidate(rc, chosen)
 	g.markTried(project, chosen.ID)
+	g.keep(project, guidedStep{before: rc, failure: f})
 	if err != nil {
 		return rc, false // candidates were applied once already
 	}

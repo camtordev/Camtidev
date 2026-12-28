@@ -14,9 +14,11 @@ import (
 
 // What a build or a start does not find on the system.
 var (
-	missingHeader  = regexp.MustCompile(`([\w/+.-]+\.h): No such file or directory`)
-	missingLinked  = regexp.MustCompile(`cannot find -l([\w+.-]+)`)
-	missingShared  = regexp.MustCompile(`(lib[\w+-]+?)(?:-[\d.]+)?\.so(?:\.\d+)*: cannot open shared object file`)
+	missingHeader = regexp.MustCompile(`([\w/+.-]+\.h): No such file or directory`)
+	missingLinked = regexp.MustCompile(`cannot find -l([\w+.-]+)`)
+	missingShared = regexp.MustCompile(`(lib[\w+-]+?)(?:-[\d.]+)?\.so(?:\.\d+)*: cannot open shared object file`)
+	// graphicsCard matches the libraries of a graphics card, which are only missed as a warning.
+	graphicsCard   = regexp.MustCompile(`^lib(?:cu(?:da|dnn|blas|fft|solver|sparse)|nv|tensorrt)`)
 	missingPkgConf = regexp.MustCompile(`No package '([\w+.-]+)' found|Package '?([\w+.-]+)'?,? ` +
 		`(?:required by '[^']*', )?(?:was )?not found`)
 	missingProgramAt = []*regexp.Regexp{
@@ -68,6 +70,9 @@ func systemPackageCandidates(_ recipe.Recipe, f *sandbox.Failure, c recipe.Compo
 		needs = append(needs, need{"-l" + m[1], libraryPackage(m[1])})
 	}
 	for _, m := range missingShared.FindAllStringSubmatch(f.Log, -1) {
+		if graphicsCard.MatchString(m[1]) {
+			continue
+		}
 		needs = append(needs, need{m[1], libraryPackage(m[1])})
 	}
 	for _, m := range missingPkgConf.FindAllStringSubmatch(f.Log, -1) {

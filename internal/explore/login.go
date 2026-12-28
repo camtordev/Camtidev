@@ -310,14 +310,11 @@ func (r *run) opened(ctx context.Context, tab Tab, landing, page Page) (bool, er
 	if r.entered(landing, route) && !stays {
 		return true, nil
 	}
-	if stays && (landing.Status >= http.StatusBadRequest || landing.hasPassword()) {
+	leaving := stays && redirects(landing)
+	if !undecided(landing, stays, leaving) {
 		return false, nil
 	}
-	refused := stays || landing.Status == http.StatusNotFound || landing.Status == http.StatusForbidden
-	if !refused || landing.hasPassword() {
-		return false, nil
-	}
-	if stays && landing.usedSession() {
+	if stays && !leaving && landing.usedSession() {
 		return true, nil // opening the address again would lose a session that only the memory of the page keeps
 	}
 	again, err := r.open(ctx, tab, page.URL)
@@ -326,6 +323,22 @@ func (r *run) opened(ctx context.Context, tab Tab, landing, page Page) (bool, er
 	}
 	again = r.openedLogin(ctx, tab, again)
 	return !again.hasPassword() && !again.TimedOut && again.Status < http.StatusInternalServerError, nil
+}
+
+// redirects reports whether the answer was a redirection that the page, read too soon, had not followed yet (Turbo): it
+// still shows the form.
+func redirects(landing Page) bool {
+	return landing.Status >= http.StatusMultipleChoices && landing.Status < http.StatusBadRequest
+}
+
+// undecided reports whether only opening the page of the login again tells if the session was opened: it stays at its
+// address without asking for the password, or is leaving it, or goes to a page that is not there or is not allowed.
+func undecided(landing Page, stays, leaving bool) bool {
+	if stays {
+		return landing.Status < http.StatusBadRequest && (leaving || !landing.hasPassword())
+	}
+	return !landing.hasPassword() &&
+		(landing.Status == http.StatusNotFound || landing.Status == http.StatusForbidden)
 }
 
 // submitAction returns the ID of the submit action of the login state.
