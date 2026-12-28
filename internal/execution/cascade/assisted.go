@@ -109,6 +109,12 @@ func (c Cascade) usePort(ctx context.Context, rc *recipe.Recipe, err error) bool
 	}
 	for i := range rc.Components {
 		if x := &rc.Components[i]; x.Name == wrong.Component && x.Port == wrong.Expected {
+			if wrong.Own {
+				if !sandbox.CanListenAll(x.Language) || x.Env[sandbox.ListenEnv] != "" {
+					return false
+				}
+				setVar(&x.Env, sandbox.ListenEnv, "1")
+			}
 			c.logger().InfoContext(ctx, "the component listens on another port", "component", x.Name,
 				"expected", wrong.Expected, "actual", wrong.Actual)
 			x.Port = wrong.Actual

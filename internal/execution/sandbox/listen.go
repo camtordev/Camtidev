@@ -17,10 +17,15 @@ import (
 type WrongPort struct {
 	Component        string
 	Expected, Actual int
+	// Own is set when it listens only for its own container.
+	Own bool
 }
 
 // Error names the component and both ports.
 func (e *WrongPort) Error() string {
+	if e.Own {
+		return fmt.Sprintf("component %s listens on port %d only for its own container", e.Component, e.Actual)
+	}
 	return fmt.Sprintf("component %s listens on port %d, not on %d", e.Component, e.Actual, e.Expected)
 }
 
@@ -43,7 +48,8 @@ func newPortWatch(c *Compose, components []recipe.Component) *portWatch {
 	return &portWatch{exec: exec, components: components, seen: map[string]int{}, times: map[string]int{}}
 }
 
-// check returns a *WrongPort when a component has listened for a while on a single port that is not its own.
+// check returns a *WrongPort when a component has listened for a while on a single port that is not its own, or that
+// only its own container can reach.
 func (w *portWatch) check(ctx context.Context) error {
 	for _, c := range w.components {
 		if c.Port == 0 {
@@ -55,7 +61,11 @@ func (w *portWatch) check(ctx context.Context) error {
 			continue // not running yet, or without a shell
 		}
 		ports := listeningPorts(out)
-		if len(ports) != 1 || ports[0] == c.Port {
+		own := len(ports) == 0
+		if own {
+			ports = ownPorts(out)
+		}
+		if len(ports) != 1 || ports[0] == c.Port && !own {
 			w.times[c.Name] = 0
 			continue
 		}
@@ -63,7 +73,7 @@ func (w *portWatch) check(ctx context.Context) error {
 			w.seen[c.Name], w.times[c.Name] = ports[0], 0
 		}
 		if w.times[c.Name]++; w.times[c.Name] >= steadyChecks {
-			return &WrongPort{Component: c.Name, Expected: c.Port, Actual: ports[0]}
+			return &WrongPort{Component: c.Name, Expected: c.Port, Actual: ports[0], Own: own}
 		}
 	}
 	return nil
@@ -75,6 +85,18 @@ const listenState = "0A"
 // listeningPorts reads the ports of /proc/net/tcp and tcp6 that other containers can reach, sorted: a socket bound to
 // the loopback, such as a debugger or the DNS of Docker, is not one.
 func listeningPorts(table string) []int {
+	return portsOf(table, func(address string) bool { return !isLoopback(address) })
+}
+
+// ownPorts reads the ports that only the container itself can reach, without the ones of the DNS of Docker.
+func ownPorts(table string) []int {
+	return portsOf(table, func(address string) bool {
+		return address == "0100007F" || address == "00000000000000000000000001000000"
+	})
+}
+
+// portsOf reads the ports of the listening sockets whose address is one of those.
+func portsOf(table string, wanted func(address string) bool) []int {
 	var out []int
 	for line := range strings.Lines(table) {
 		f := strings.Fields(line)
@@ -83,7 +105,7 @@ func listeningPorts(table string) []int {
 		}
 		address, port, ok := strings.Cut(f[1], ":")
 		n, err := strconv.ParseInt(port, 16, 32)
-		if !ok || err != nil || isLoopback(address) || slices.Contains(out, int(n)) {
+		if !ok || err != nil || !wanted(address) || slices.Contains(out, int(n)) {
 			continue
 		}
 		out = append(out, int(n))

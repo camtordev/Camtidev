@@ -51,3 +51,19 @@ func TestEJE06_2_ComponentOnAnotherPort(t *testing.T) {
 	require.ErrorAs(t, err, &wrong)
 	assert.Equal(t, WrongPort{Component: "app", Expected: 5000, Actual: 8000}, *wrong)
 }
+
+// CA-EJE-06.2: a component that listens only for its own container is reported too, whatever its port is; its debugger
+// is not one while it listens for the others.
+func TestEJE06_2_ComponentThatListensForItself(t *testing.T) {
+	const own = "   1: 0100007F:1388 00000000:0000 0A 0:0 0:0 0 0 0 1\n" +
+		"   2: 0B00007F:9C41 00000000:0000 0A 0:0 0:0 0 0 0 1\n"
+	w := &portWatch{seen: map[string]int{}, times: map[string]int{},
+		components: []recipe.Component{{Name: "app", Port: 5000}},
+		exec:       func(context.Context, string, ...string) (string, error) { return own, nil }}
+	for range steadyChecks - 1 {
+		require.NoError(t, w.check(context.Background()))
+	}
+	var wrong *WrongPort
+	require.ErrorAs(t, w.check(context.Background()), &wrong)
+	assert.Equal(t, WrongPort{Component: "app", Expected: 5000, Actual: 5000, Own: true}, *wrong)
+}

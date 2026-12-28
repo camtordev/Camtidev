@@ -245,9 +245,24 @@ def _next_sitecustomize():
     spec.loader.exec_module(module)
 
 
+def _listen_for_all():
+    """Have the servers that listen only for their own container listen for the others too, on the same port."""
+    import socket
+    bind = socket.socket.bind
+
+    def for_all(self, address):
+        if isinstance(address, tuple) and len(address) == 2 and address[1] and address[0] in ("127.0.0.1", "localhost"):
+            address = ("0.0.0.0", address[1])
+        return bind(self, address)
+
+    socket.socket.bind = for_all
+
+
 _changes = dict(DRIVERS.get(URL.split(":")[0], {}), **(LOCAL_REDIS if REDIS else {}))
 if _changes:
     if "socket" in _changes and "socket" in sys.modules:
         _socket(sys.modules["socket"])
     sys.meta_path.insert(0, _Finder(_changes))
+if os.environ.get("BUNJI_LISTEN_ALL"):
+    _listen_for_all()
 _next_sitecustomize()
