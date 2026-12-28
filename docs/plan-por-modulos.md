@@ -28,7 +28,7 @@ pocos proyectos por tecnología no se puede decir que una esté lista. Lo que s�
 ## Por qué las reglas no convergen
 
 Tres módulos **adivinan** a partir de un texto (un mensaje de error, un nombre de columna) y no **observan** el efecto de lo que hacen. Cada texto nuevo
-pide otra regla. La comprobación de entrada, por ejemplo, se ha corregido seis veces (E-65, E-99, E-104, E-106, E-114 y otra dentro de E-114).
+pide otra regla. La comprobación de entrada, por ejemplo, se ha corregido al menos cuatro veces (E-65, E-99, E-104 y E-114).
 
 El cambio es el mismo en los tres: **un estado que se puede medir, acciones que lo cambian, y aceptar una acción solo si la medida mejora.**
 
