@@ -95,7 +95,8 @@ var (
 	phpMissingFunction = regexp.MustCompile(`Call to undefined function (?:[\w\\]+\\)?(\w+)\(`)
 	phpNamedExtension  = regexp.MustCompile(`(?i)requested PHP extension ([a-z0-9_]+) is missing|` +
 		`The "?([a-z0-9_]+)"? (?:PHP )?extension is required|requires the ([a-z0-9_]+) PHP extension|` +
-		`\bPHP extension:? ["'\x60]?([a-z0-9_]+)["'\x60]?:? (?:is )?(?:not (?:loaded|installed|enabled)|missing)`)
+		`\bPHP extension:? ["'\x60]?([a-z0-9_]+)["'\x60]?:? (?:is )?(?:not (?:loaded|installed|enabled)|missing)|` +
+		`\bExtension:? ["'\x60]?([a-z0-9_]+)["'\x60]?[ .]+(?:[a-z0-9_]+ )?(?:missing|not (?:loaded|installed))`)
 	phpNoDriver = regexp.MustCompile(`could not find driver`)
 )
 
@@ -118,7 +119,7 @@ func phpExtensionCandidates(rc recipe.Recipe, f *sandbox.Failure, c recipe.Compo
 		}
 	}
 	for _, m := range phpNamedExtension.FindAllStringSubmatch(f.Log, -1) {
-		wanted = append(wanted, strings.ToLower(m[1]+m[2]+m[3]+m[4]))
+		wanted = append(wanted, strings.ToLower(m[1]+m[2]+m[3]+m[4]+m[5]))
 	}
 	if phpNoDriver.MatchString(f.Log) {
 		wanted = append(wanted, databaseDriver(rc), "pdo_mysql", "pdo_pgsql", "pdo_sqlite")

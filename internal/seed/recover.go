@@ -14,8 +14,10 @@ var (
 	missingTable = regexp.MustCompile(`(?i)\b1146\b.*doesn't exist|Base table or view not found|SQLSTATE\[42P01\]|` +
 		`relation "[^"]+" does not exist|no such table:|The table ` + "`" + `[^` + "`" + `]+` + "`" +
 		` does not exist|UndefinedTable|\bP2021\b`)
-	// cancelled matches Laravel when a command waits for the confirmation of production, which nobody gives.
-	cancelled = regexp.MustCompile(`Command (?:cancelled|canceled)`)
+	// cancelled matches Laravel when a command waits for the confirmation of production, which nobody gives, or
+	// a command of the project that asks for the option by itself.
+	cancelled = regexp.MustCompile(`Command (?:cancelled|canceled)|` +
+		`(?i)\b(?:pass|use|add|with) (?:the )?["'\x60]?--force\b`)
 	artisan   = regexp.MustCompile(`\bphp\s+artisan\s+\S`)
 )
 
@@ -42,8 +44,9 @@ func (p *Preparer) recoverCommand(ctx context.Context, in Input, command, out st
 			p.deps.Logger.InfoContext(ctx, "the command found no tables, migrating first", "command", command,
 				"migrate", migrate)
 			migrated = true
-			if _, merr := in.System.Exec(ctx, in.System.WebComponent(), nil, "sh", "-c", migrate); merr != nil {
-				return out, err
+			// A migration that fails halfway has often created the tables that the command needs: it is tried too.
+			if mout, merr := in.System.Exec(ctx, in.System.WebComponent(), nil, "sh", "-c", migrate); merr != nil {
+				p.deps.Logger.WarnContext(ctx, "the migrations did not finish", "error", lastLine(mout, merr))
 			}
 		default:
 			return out, err

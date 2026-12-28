@@ -27,10 +27,13 @@ func (e *earlySystem) Exec(_ context.Context, _ string, _ map[string]string, cmd
 	switch {
 	case strings.Contains(line, e.migrate):
 		e.migrated = true
+		return "a later migration fails", errors.New("exit status 1") // the tables are there
 	case strings.Contains(line, "migrate --seed") && !strings.Contains(line, "--force"):
 		return "   WARN  Command cancelled.", errors.New("exit status 1")
 	case strings.Contains(line, "migrate --seed"):
 		e.migrated = true
+	case strings.Contains(line, "shop:demo") && !strings.Contains(line, "--force"):
+		return "ERROR  Refusing to run in production. Pass --force if you really mean it.", errors.New("exit status 1")
 	case strings.Contains(line, "seed") && !e.migrated:
 		return "SQLSTATE[42S02]: Base table or view not found: 1146 Table 'app.users' doesn't exist\n" +
 			`relation "User" does not exist`, errors.New("exit status 1")
@@ -59,6 +62,8 @@ func TestDAT02_CommandOfDataTooSoon(t *testing.T) {
 			"php artisan db:seed", "php artisan db:seed"},
 		"laravel in production": {&earlySystem{framework: "laravel", migrate: "never"}, "",
 			"php artisan migrate --seed", "php artisan migrate --seed --force"},
+		"laravel command that asks for the option": {&earlySystem{framework: "laravel", migrate: "never"}, "",
+			"php artisan shop:demo", "php artisan shop:demo --force"},
 		"prisma": {&earlySystem{framework: "express", migrate: "prisma migrate deploy"}, prisma,
 			"npm run seed", "npm run seed"},
 	} {

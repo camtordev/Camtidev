@@ -38,8 +38,10 @@ func (a *audited) Check(context.Context, pipeline.StageEnv, []seed.UserRecord) (
 }
 
 // The cause is above the last line of the output, which is the one that the report keeps as the error.
-const preflight = "Running pre-flight audit...\n  [FAIL] PHP extension gd is not loaded\n" +
-	"  [FAIL] PHP extension intl is not loaded\n  [ OK ] PHP 8.3\nPre-flight audit failed. Please fix the issues above"
+const preflight = "  Requirements\n  Extension: xml .............. xml loaded\n" +
+	"  Extension: gd ................ gd missing\n  Extension: intl ............ intl missing\n" +
+	"  CLI Animations (pcntl) ....... Missing (animations disabled)\n" +
+	"Pre-flight audit failed. Please fix the issues above"
 
 // HU-DAT-04 (E-117): without a model, what the command of data says that the image lacks goes to the recipe in one
 // change, the application is built once more, and the users enter.
