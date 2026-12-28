@@ -30,6 +30,12 @@ const (
 	KindService Kind = "service"
 	// KindChoice asks to pick one of Options.
 	KindChoice Kind = "choice"
+	// KindData asks the command that loads the data of the application, run in its container.
+	KindData Kind = "data"
+	// KindUsers asks the login with which a role enters.
+	KindUsers Kind = "users"
+	// KindPassword asks the password of that login; its answer is never written in the recipe.
+	KindPassword Kind = "password"
 )
 
 // NoAnswer is the answer that declines a question.
@@ -102,8 +108,9 @@ type serviceAnswer struct {
 // apply writes the answer of q into rc. Declined questions change nothing.
 func apply(rc *recipe.Recipe, q Question, answer string) error {
 	answer = strings.TrimSpace(answer)
-	if answer == NoAnswer || answer == "" || q.Kind == KindChoice {
-		return nil
+	if answer == NoAnswer || answer == "" || q.Kind == KindChoice || q.Kind == KindData || q.Kind == KindUsers ||
+		q.Kind == KindPassword {
+		return nil // the later stages use them
 	}
 	switch q.Kind {
 	case KindVariable:

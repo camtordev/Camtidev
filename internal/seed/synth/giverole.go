@@ -29,7 +29,8 @@ func GiveRole(ctx context.Context, cfg Config, filled []TableReport, u User) err
 		return err
 	}
 	roles := slices.ContainsFunc(s.Tables, func(t Table) bool { return isRoleTable(s, t) })
-	if !roles && !adminRole.MatchString(u.Role) {
+	text := hasTextRoles(s)
+	if !roles && !text && !adminRole.MatchString(u.Role) {
 		return nil
 	}
 	users, id, err := rowOfUser(ctx, cfg, s, u)
@@ -37,6 +38,9 @@ func GiveRole(ctx context.Context, cfg Config, filled []TableReport, u User) err
 		return err
 	}
 	problems := []error{adminFlag(ctx, cfg, users, id, u), ownKey(ctx, cfg, s, users, id, u)}
+	if text {
+		problems = append(problems, giveTextRoles(ctx, cfg, s, users, id, u))
+	}
 	if !roles {
 		return errors.Join(problems...)
 	}

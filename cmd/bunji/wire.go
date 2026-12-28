@@ -50,14 +50,17 @@ func newWire(logger *slog.Logger) cli.WireFunc {
 // (CA-EJE-03.2). Without a limit the agent would never run.
 const repairIterations = 5
 
-// executionDeps returns the dependencies of the execution engine: the closed sandbox and, when there is an LLM, the
-// repair agent with its limit of iterations.
+// executionDeps returns the dependencies of the execution engine: the closed sandbox, the Guide, which works also
+// without an LLM, and, when there is one, the repair agent with its limit of iterations.
 func executionDeps(iso *sandbox.Isolation, gateway llm.Gateway, logger *slog.Logger) execution.Deps {
 	deps := execution.Deps{Logger: logger, Isolation: iso}
+	var agent *cascade.LLMRepairer
 	if gateway != nil {
-		deps.Repairer = cascade.NewLLMRepairer(gateway, logger)
+		agent = cascade.NewLLMRepairer(gateway, logger)
+		deps.Repairer = agent
 		deps.MaxRepairs = repairIterations
 	}
+	deps.Guide = cascade.NewGuide(gateway, logger, agent)
 	return deps
 }
 

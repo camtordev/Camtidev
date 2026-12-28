@@ -61,7 +61,7 @@ func (e *Engine) Prepare(ctx context.Context, p Project) (*Plan, error) {
 	if err != nil {
 		return nil, err
 	}
-	c := cascade.Cascade{Launcher: e.sandbox, Asker: p.Asker, Repairer: e.deps.Repairer,
+	c := cascade.Cascade{Launcher: e.sandbox, Asker: p.Asker, Guide: e.deps.Guide, Repairer: e.deps.Repairer,
 		MaxRepairs: e.deps.MaxRepairs, Logger: e.deps.Logger}
 	in := cascade.Input{Target: e.target(p), Key: p.Key, LockHash: lock, Previous: previous,
 		CommitDate: p.CommitDate}

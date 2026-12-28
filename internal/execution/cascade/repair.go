@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"log/slog"
 	"strings"
-	"sync"
 
 	"go.yaml.in/yaml/v3"
 
@@ -65,9 +64,7 @@ type LLMRepairer struct {
 	gw     llm.Gateway
 	logger *slog.Logger
 	masker *telemetry.Masker
-
-	mu      sync.Mutex
-	entries []RepairEntry
+	log    *repairLog
 }
 
 var _ Repairer = (*LLMRepairer)(nil)
@@ -78,15 +75,11 @@ func NewLLMRepairer(gw llm.Gateway, logger *slog.Logger) *LLMRepairer {
 	if logger == nil {
 		logger = slog.New(slog.DiscardHandler)
 	}
-	return &LLMRepairer{gw: gw, logger: logger, masker: telemetry.NewMasker()}
+	return &LLMRepairer{gw: gw, logger: logger, masker: telemetry.NewMasker(), log: &repairLog{}}
 }
 
-// Entries returns the log of the iterations so far (CA-EJE-03.4).
-func (r *LLMRepairer) Entries() []RepairEntry {
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	return append([]RepairEntry(nil), r.entries...)
-}
+// Entries returns the log of the iterations so far (CA-EJE-03.4), with the ones of a Guide that shares it.
+func (r *LLMRepairer) Entries() []RepairEntry { return r.log.all() }
 
 // Repair asks the model for operations and applies the accepted ones to a copy of rc. The rejected ones are
 // logged and ignored. A budget error is returned wrapped so the cascade falls back to the assisted flow.
@@ -120,7 +113,7 @@ func (r *LLMRepairer) Repair(ctx context.Context, rc recipe.Recipe, f *sandbox.F
 	if err != nil || after != before {
 		return rc, fmt.Errorf("cascade: the source changed during the repair (%v)", err)
 	}
-	r.record(ctx, entry, target.WorkDir)
+	r.log.add(ctx, r.logger, entry, target.WorkDir)
 	return next, nil
 }
 

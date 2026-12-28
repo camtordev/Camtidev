@@ -3,8 +3,10 @@ package cascade
 import (
 	"context"
 	"encoding/json"
+	"log/slog"
 	"os"
 	"path/filepath"
+	"sync"
 )
 
 // RepairLogFile is the file of the repair log, in the work directory of the run (CA-EJE-03.4).
@@ -16,7 +18,16 @@ type Rejection struct {
 	Reason string `json:"reason"`
 }
 
-// RepairEntry is one iteration of the repair agent: the error it saw and what it changed.
+// Who decided a repair that Bunji prepared (RepairEntry.DecidedBy).
+const (
+	// DecidedByBunji is a candidate that Bunji tried by itself: the only one, or the next one without a model.
+	DecidedByBunji = "bunji"
+	// DecidedByModel is a candidate that the model chose among several.
+	DecidedByModel = "model"
+)
+
+// RepairEntry is one iteration of the repair agent: the error it saw and what it changed. A repair that Bunji
+// prepared names its candidate, the candidates that were offered and who decided.
 type RepairEntry struct {
 	Iteration  int         `json:"iteration"`
 	Stage      string      `json:"stage"`
@@ -24,26 +35,48 @@ type RepairEntry struct {
 	Error      string      `json:"error"`
 	Operations []RepairOp  `json:"operations"`
 	Rejected   []Rejection `json:"rejected"`
+	Candidate  string      `json:"candidate,omitempty"`
+	Offered    []string    `json:"offered,omitempty"`
+	DecidedBy  string      `json:"decidedBy,omitempty"`
 }
 
-// record keeps the entry and appends it to the log file of the work directory.
-func (r *LLMRepairer) record(ctx context.Context, e RepairEntry, workDir string) {
+// repairLog is the log of the repairs of a run, shared by the repair agent and the Guide.
+type repairLog struct {
+	mu      sync.Mutex
+	entries []RepairEntry
+}
+
+func (l *repairLog) all() []RepairEntry {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return append([]RepairEntry(nil), l.entries...)
+}
+
+// next returns the number of the next iteration.
+func (l *repairLog) next() int {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return len(l.entries) + 1
+}
+
+// add keeps the entry and appends it to the log file of the work directory.
+func (l *repairLog) add(ctx context.Context, logger *slog.Logger, e RepairEntry, workDir string) {
 	if e.Operations == nil {
 		e.Operations = []RepairOp{}
 	}
 	if e.Rejected == nil {
 		e.Rejected = []Rejection{}
 	}
-	r.mu.Lock()
-	r.entries = append(r.entries, e)
-	r.mu.Unlock()
-	r.logger.InfoContext(ctx, "repair iteration", "iteration", e.Iteration, "applied", len(e.Operations),
-		"rejected", len(e.Rejected))
+	l.mu.Lock()
+	l.entries = append(l.entries, e)
+	l.mu.Unlock()
+	logger.InfoContext(ctx, "repair iteration", "iteration", e.Iteration, "applied", len(e.Operations),
+		"rejected", len(e.Rejected), "candidate", e.Candidate, "decidedBy", e.DecidedBy)
 	if workDir == "" {
 		return
 	}
 	if err := appendLog(filepath.Join(workDir, RepairLogFile), e); err != nil {
-		r.logger.WarnContext(ctx, "cannot write the repair log", "error", err)
+		logger.WarnContext(ctx, "cannot write the repair log", "error", err)
 	}
 }
 

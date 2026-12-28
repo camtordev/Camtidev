@@ -60,10 +60,15 @@ func logsDir(workspace string) string {
 }
 
 // targetError classifies the failures of the analyzed system as ErrTargetSystem (exit code 2): an
-// unanswered question, a system that did not start or a failed seeder. It returns nil for others.
+// unanswered question, a system that did not start or a failed seeder. A failure of the machine gets its own message
+// and exit code 1. It returns nil for others.
 func targetError(workspace string, err error) error {
 	var qe *execution.QuestionError
+	var me *execution.MachineError
 	switch {
+	case errors.As(err, &me):
+		// E-98: not the fault of the project, so it is no failure of the target system.
+		return &UserError{Key: keyMachinePrefix + me.Kind, Args: []any{me.Line}, Err: err}
 	case errors.As(err, &qe):
 		q := qe.Question
 		return &UserError{Key: keyNeedsAnswer, Args: []any{q.ID, q.Error},

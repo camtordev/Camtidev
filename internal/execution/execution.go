@@ -17,6 +17,9 @@ var (
 	ErrNotStarted = cascade.ErrNotStarted
 	// ErrPython2 reports an application for Python 2, which no recipe can start; it comes with ErrNotStarted.
 	ErrPython2 = cascade.ErrPython2
+	// ErrMachine reports a failure of the machine (full disk, network, limit of downloads), not of the project; see
+	// *MachineError.
+	ErrMachine = cascade.ErrMachine
 	// ErrNeedsAnswer reports a question without answer in non-interactive mode; see *QuestionError.
 	ErrNeedsAnswer = cascade.ErrNeedsAnswer
 	// ErrInvalidRecipe reports a recipe.yml of the dev that does not satisfy the schema.
@@ -31,11 +34,17 @@ type Question = cascade.Question
 // QuestionError carries an unanswered question.
 type QuestionError = cascade.QuestionError
 
+// MachineError is a failure of the machine, with the line of the log that shows it.
+type MachineError = cascade.MachineError
+
 // Asker answers questions of the assisted flow.
 type Asker = cascade.Asker
 
 // Repairer is the repair agent (HU-EJE-03), nil in the MVP.
 type Repairer = cascade.Repairer
+
+// Guide prepares the repairs of a failure and decides which one to try, with or without a model.
+type Guide = cascade.Guide
 
 // Project is one project to run.
 type Project struct {
@@ -86,6 +95,8 @@ type Deps struct {
 	Patcher sandbox.PlanPatcher
 	// Checker checks health; its zero value uses the system clock.
 	Checker sandbox.Checker
+	// Guide prepares and chooses repairs before the repair agent; nil skips it.
+	Guide *Guide
 	// Repairer is the repair agent; nil in the MVP.
 	Repairer Repairer
 	// MaxRepairs limits the repair iterations.

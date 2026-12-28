@@ -215,3 +215,34 @@ func TestEJE02_InstallsWhatTheManifestForgot(t *testing.T) {
 	assert.False(t, add("ModuleNotFoundError: No module named 'whatisthis'"))
 	assert.True(t, add("Exception: Install 'email_validator' for email validation support."))
 }
+
+// E-82: a package that the project forgot is installed with its list of requirements when the list fixes a version, so
+// pip does not raise the Django that the project fixes; also when the version is fixed in a list that it includes.
+func TestE82_MissingPackageWithTheRequirements(t *testing.T) {
+	for files, list := range map[string]map[string]string{
+		"requirements.txt":       {"requirements.txt": "Django==4.1.7\n"},
+		"requirements/prod.txt":  {"requirements/prod.txt": "-r base.txt\n", "requirements/base.txt": "django<5\n"},
+		"requirements/plain.txt": {"requirements/plain.txt": "Django\n"},
+	} {
+		src := write(t, t.TempDir(), list)
+		install := newVenv + " && " + venvBin + "/pip install -r " + files
+		rc := recipe.Recipe{Components: []recipe.Component{{Name: "app", Path: ".", Language: "python",
+			BuildEnv: map[string]string{railpackInstallCmd: install}}}}
+
+		assert.True(t, Cascade{}.addMissing(context.Background(), src, &rc,
+			failed(sandbox.StageStart, "ModuleNotFoundError: No module named 'yaml'\n")))
+
+		want := install + " && " + venvBin + "/pip install -r " + files + " PyYAML"
+		if files == "requirements/plain.txt" {
+			want = install + " && " + venvBin + "/pip install PyYAML" // it fixes nothing
+		}
+		assert.Equal(t, want, rc.Components[0].BuildEnv[railpackInstallCmd], files)
+	}
+}
+
+// E-82: the joint installation keeps the options of the one of the list.
+func TestE82_JointInstallationKeepsTheOptions(t *testing.T) {
+	src := write(t, t.TempDir(), map[string]string{"requirements.txt": "celery==4.3.0\n"})
+	install := "env CFLAGS=-fpermissive " + venvBin + "/pip install --use-pep517 -r requirements.txt"
+	assert.Equal(t, install, withList(newVenv+" && "+install, src))
+}

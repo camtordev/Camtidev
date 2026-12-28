@@ -275,8 +275,9 @@ func (g *LocalGenerator) stages(req GenerateRequest, src ingest.Source, id inges
 			Exclude: req.Config.ExcludePaths, Limits: exploreLimits(req.Config.Explore),
 			Granularity: explore.Granularity(req.Config.Explore.Granularity), LLM: g.deps.LLM,
 			RouteFacts: routeFacts, Regen: true, Authority: authorityOf(g.deps.Prepare)}
-		if agent {
-			stages = append(stages, ready.NewStage(g.deps.LLM, explore.NewLoginCheck(opts), data))
+		// With nobody to ask and no model, the stage could only check, which the exploration does.
+		if agent || req.Asker != nil && len(req.Config.Roles) > 0 {
+			stages = append(stages, ready.NewStage(g.deps.LLM, explore.NewLoginCheck(opts), data).WithAsker(req.Asker))
 			opts.Users = ready.UsersArtifact()
 		}
 		stages = append(stages, g.regenStage(req, id), explore.NewStage(opts),

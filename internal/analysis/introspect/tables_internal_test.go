@@ -27,3 +27,36 @@ func TestANA02_UniqueColumnsOfTheDatabase(t *testing.T) {
 	assert.Equal(t, []string{"table:users.id field", "table:users.email field", "table:users.email rule:unique"}, got)
 	assert.Len(t, res.Outputs, 1)
 }
+
+// Encargo 6: a value that is unique only within another record says within which; an index where it is not clear
+// which column is the value says nothing.
+func TestANA02_UniqueWithinAnotherRecord(t *testing.T) {
+	cases := map[string]struct {
+		uniques [][]string
+		column  string
+		want    []string
+	}{
+		"per user": {[][]string{{"user_id", "name"}}, "name", []string{"within:user_id"}},
+		"per company and team": {[][]string{{"companyId", "team_id", "code"}}, "code",
+			[]string{"within:companyId", "within:team_id"}},
+		"the reference":   {[][]string{{"user_id", "name"}}, "user_id", nil},
+		"two values":      {[][]string{{"name", "slug"}}, "name", nil},
+		"two references":  {[][]string{{"user_id", "project_id"}}, "project_id", nil},
+		"not in an index": {[][]string{{"user_id", "name"}}, "title", nil},
+	}
+	for name, c := range cases {
+		assert.Equal(t, c.want, scopeOf(c.column, c.uniques), name)
+	}
+
+	path := filepath.Join(t.TempDir(), "schema.json")
+	require.NoError(t, os.WriteFile(path, []byte(`{"tables":[{"name":"tags","columns":[{"name":"id","key":"primary"},
+{"name":"user_id"},{"name":"name"}],"uniques":[["user_id","name"]]}]}`), 0o600))
+	var res Result
+	require.NoError(t, addTables(path, &res))
+	got := map[string]string{}
+	for _, f := range res.Facts {
+		got[f.Subject+" "+f.Predicate] = f.Value
+	}
+	assert.Equal(t, "within:user_id", got["table:tags.name rule:unique"])
+	assert.NotContains(t, got, "table:tags.user_id rule:unique")
+}

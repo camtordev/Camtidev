@@ -44,6 +44,8 @@ type Cascade struct {
 	Asker Asker
 	// Detector reads the stack of the project; nil uses the embedded rules (HU-ANA-01).
 	Detector analysis.Detector
+	// Guide prepares and chooses repairs before the repair agent; nil skips it.
+	Guide *Guide
 	// Repairer is the repair agent; nil skips it.
 	Repairer Repairer
 	// MaxRepairs limits the repair iterations.
@@ -93,6 +95,8 @@ type Result struct {
 	Revalidated bool `json:"revalidated"`
 	// RepairIterations counts the calls to the repair agent.
 	RepairIterations int `json:"repairIterations"`
+	// GuidedRepairs counts the candidates of the Guide that were tried.
+	GuidedRepairs int `json:"guidedRepairs"`
 	// Undeclared are the background processes that could not be determined; the review shows them (CA-EJE-07.3).
 	Undeclared []Undeclared `json:"undeclared"`
 }
@@ -116,8 +120,8 @@ func (c Cascade) Run(ctx context.Context, in Input) (*Result, error) {
 		return res, fmt.Errorf("cascade: detect stack: %w", err)
 	}
 	if rep.ComposeFile != "" {
-		if c.tryCompose(ctx, in, rep, res) {
-			return res, nil
+		if done, err := c.tryCompose(ctx, in, rep, res); done || err != nil {
+			return res, err
 		}
 	}
 	rc, err := draftRailpack(rep, in.Target.Project)
@@ -140,6 +144,7 @@ func (c Cascade) Run(ctx context.Context, in Input) (*Result, error) {
 	if err := c.reapply(ctx, &rc, rep, in, res); err != nil {
 		return res, err
 	}
+	c.fillRequired(ctx, &rc, rep, in.Target)
 	return res, c.railpack(ctx, in, rc, res)
 }
 
@@ -161,6 +166,9 @@ func (c Cascade) fromPrevious(ctx context.Context, in Input, res *Result) (bool,
 	err := c.start(ctx, in, rc, method, res)
 	if err == nil {
 		return true, nil
+	}
+	if errors.Is(err, ErrMachine) {
+		return true, err
 	}
 	if !stale {
 		return true, fmt.Errorf("%w: saved recipe: %w", ErrNotStarted, err)
@@ -188,20 +196,23 @@ func (c Cascade) nameFrameworks(ctx context.Context, in Input, rc *recipe.Recipe
 	}
 }
 
-// tryCompose starts the compose file of the project; a failure is recorded and the cascade goes on
-// (CA-EJE-01.3).
-func (c Cascade) tryCompose(ctx context.Context, in Input, rep Report, res *Result) bool {
+// tryCompose starts the compose file of the project; a failure is recorded and the cascade goes on (CA-EJE-01.3),
+// unless the machine failed: Railpack would fail the same way.
+func (c Cascade) tryCompose(ctx context.Context, in Input, rep Report, res *Result) (bool, error) {
 	rc, err := composeRecipe(in.Target.SrcDir, rep)
 	if err != nil {
 		res.Attempts = append(res.Attempts, Attempt{Method: string(recipe.MethodCompose), Error: err.Error()})
 		c.logger().WarnContext(ctx, "compose file not usable", "error", err)
-		return false
+		return false, nil
 	}
 	if err := c.start(ctx, in, rc, string(recipe.MethodCompose), res); err != nil {
+		if errors.Is(err, ErrMachine) {
+			return false, err
+		}
 		c.logger().WarnContext(ctx, "compose failed, trying Railpack", "error", err)
-		return false
+		return false, nil
 	}
-	return true
+	return true, nil
 }
 
 // start builds and starts rc. On success it fills res; on failure it stops what started.
@@ -213,6 +224,7 @@ func (c Cascade) start(ctx context.Context, in Input, rc recipe.Recipe, method s
 	if err == nil {
 		run, err = c.Launcher.Up(ctx, in.Target, rc)
 	}
+	err = onMachine(err)
 	attempt := Attempt{Method: method, OK: err == nil}
 	if err != nil {
 		attempt.Error = err.Error()

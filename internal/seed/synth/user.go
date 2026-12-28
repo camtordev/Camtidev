@@ -42,21 +42,32 @@ func TakeUser(ctx context.Context, cfg Config, filled []TableReport, u User, at 
 	users := usersIn(schema)
 	for _, t := range byRole(schema.Tables, u.Role) {
 		login, password := loginColumn(t, u.Login), column(t, passwordColumn)
-		generated := slices.ContainsFunc(filled, func(r TableReport) bool {
-			return r.Name == t.Name && !r.Skipped && r.Rows > at
-		})
-		if !users(t.Name) || login == nil || password == nil || !generated || len(t.PK) != 1 {
+		if !users(t.Name) || !canTake(schema, filled, t, login, password, u, at) {
 			continue
-		}
-		if password.Len > 0 && len(u.Password) > password.Len {
-			continue // the application keeps it in another way
 		}
 		if err := takeRow(ctx, cfg, schema, t, login.Name, password.Name, u, at); err != nil {
 			return "", fmt.Errorf("synth: user %s: %w", u.Login, err)
 		}
 		return t.Name, nil
 	}
+	if table, err := takeAccount(ctx, cfg, schema, filled, u, at); table != "" || err != nil {
+		return table, err
+	}
 	return addUser(ctx, cfg, schema, u)
+}
+
+// canTake reports whether a generated row of t can be the one of the test user.
+func canTake(s Schema, filled []TableReport, t Table, login, password *Column, u User, at int) bool {
+	generated := slices.ContainsFunc(filled, func(r TableReport) bool {
+		return r.Name == t.Name && !r.Skipped && r.Rows > at
+	})
+	switch {
+	case login == nil || password == nil || !generated || len(t.PK) != 1:
+		return false
+	case login.Name == t.PK[0] && referenced(s, t):
+		return false // other rows point to its login, as the authorities of Spring Security: addUser adds a new one
+	}
+	return password.Len == 0 || len(u.Password) <= password.Len // else the application keeps it in another way
 }
 
 // usersIn returns which tables are the ones of the users: the ones called so or, when none of them has an address and a
@@ -204,4 +215,11 @@ func column(t Table, name *regexp.Regexp) *Column {
 // isFlag reports whether a column says yes or no. MySQL keeps a boolean as a tinyint.
 func isFlag(c Column) bool {
 	return slices.Contains([]string{"tinyint", "bool", "boolean", "bit"}, strings.ToLower(c.Type))
+}
+
+// referenced reports whether a table of s points to the key of t.
+func referenced(s Schema, t Table) bool {
+	return slices.ContainsFunc(s.Tables, func(o Table) bool {
+		return slices.ContainsFunc(o.FKs, func(fk FK) bool { return fk.RefTable == t.Name && fk.RefColumn == t.PK[0] })
+	})
 }

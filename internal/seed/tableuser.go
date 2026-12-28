@@ -64,12 +64,21 @@ const argonHash = `(async () => { const p = process.env.BUNJI_PASSWORD; const sa
 	`const a = m.default && m.default.hash ? m.default : m; say(await a.hash(p)); } catch (e) {} } ` +
 	`try { const o = await import('oslo/password'); say(await new o.Argon2id().hash(p)); } catch (e) {} })()`
 
+// betterAuthHash asks better-auth itself, which keeps the password in its own way (scrypt) in the table of accounts.
+const betterAuthHash = `import('better-auth/crypto').then(async (m) => { console.log('` + hashMark +
+	`' + await m.hashPassword(process.env.BUNJI_PASSWORD)); })`
+
+var betterAuth = regexp.MustCompile(`(?:\bfrom|\brequire\()\s*['"]better-auth(?:/[\w/-]+)?['"]`)
+
 var nodeArgon = regexp.MustCompile(`(?:\bfrom|\brequire\()\s*['"](?:argon2|@node-rs/argon2|oslo/password)['"]`)
 
 // hashers are tried in order: the strongest way of a language first, since an old one is also used for other things.
 var hashers = []hasher{
 	// The encoders of Spring are not in a program that the container runs alone (springhash.go).
 	{".java", regexp.MustCompile(`\b(?:BCrypt|Argon2|Pbkdf2|SCrypt)PasswordEncoder\b|\bBCrypt\.checkpw\b`), nil},
+	{".json", regexp.MustCompile(`"better-auth"\s*:\s*"[\^~>=]*\d`), []string{"node", "-e", betterAuthHash}},
+	{".ts", betterAuth, []string{"node", "-e", betterAuthHash}},
+	{".js", betterAuth, []string{"node", "-e", betterAuthHash}},
 	{".ts", nodeArgon, []string{"node", "-e", argonHash}},
 	{".js", nodeArgon, []string{"node", "-e", argonHash}},
 	{".ts", regexp.MustCompile(`(?:\bfrom|\brequire\()\s*['"]bcrypt(?:js)?['"]`), []string{"node", "-e", nodeHash}},

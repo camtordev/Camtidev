@@ -65,6 +65,11 @@ queries:
         value: "{value}"
         needs: [scope, bounded]
         line: field
+      - subject: "field:{scope}.{field}"
+        predicate: "rule:unique"
+        value: ""
+        needs: [scope, uniqued]
+        line: field
   - id: forms
     file: forms.scm
     applies_to: ["src/main/java/**/*.java"]

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"slices"
+	"strings"
 
 	"github.com/camtordev/bunji/internal/execution"
 	"github.com/camtordev/bunji/internal/execution/recipe"
@@ -69,6 +70,8 @@ type Stage struct {
 	data  Data
 	// paused is the work that goes on when the application has been built again.
 	paused *Paused
+	// asker asks the dev when the users still do not enter; nil asks nothing.
+	asker execution.Asker
 	// box opens the containers of the running system; tests replace it.
 	box func(env pipeline.StageEnv) (Containers, Task, error)
 }
@@ -81,6 +84,13 @@ var (
 // NewStage returns the stage; gw may be nil, and then it only checks.
 func NewStage(gw llm.Gateway, check LoginCheck, data Data) *Stage {
 	return &Stage{gw: gw, check: check, data: data, box: running}
+}
+
+// WithAsker has the stage ask the dev how the data is loaded and with which users the roles enter, when nothing else
+// leaves them in; nil asks nothing. It returns s.
+func (s *Stage) WithAsker(a execution.Asker) *Stage {
+	s.asker = a
+	return s
 }
 
 // Name returns StageName.
@@ -142,6 +152,10 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	if out.Paused != nil {
 		s.paused = out.Paused
 		return pipeline.ErrRebuild
+	}
+	dev := Dev{Asker: s.asker, Answers: task.Answers, Getenv: os.Getenv, Logger: env.Logger}
+	if err := dev.Help(ctx, task, box, envCheck{s.check, env}, &out); err != nil {
+		return err
 	}
 	for _, l := range failed(out.Logins) {
 		env.Logger.WarnContext(ctx, "a test user does not sign in", "role", l.Role, "error", l.Error,
@@ -218,7 +232,8 @@ func running(env pipeline.StageEnv) (Containers, Task, error) {
 		return nil, Task{}, err
 	}
 	var rep seed.Report
-	task := Task{Recipe: savedRecipe(env.InputPath(execution.RecipeArtifact())),
+	saved := savedRecipe(env.InputPath(execution.RecipeArtifact()))
+	task := Task{Recipe: saved, Answers: saved,
 		SrcDir: env.InputPath(ingest.SourceArtifact()), Framework: sys.WebFramework(), App: sys.WebComponent()}
 	if err := errors.Join(readJSON(env.InputPath(seed.UsersArtifact()), &task.Users),
 		readJSON(env.InputPath(seed.ReportArtifact()), &rep)); err != nil {
@@ -233,6 +248,9 @@ func running(env pipeline.StageEnv) (Containers, Task, error) {
 	}
 	for _, v := range rc.Services {
 		task.Components = append(task.Components, v.Name)
+		if v.Kind == recipe.KindDatabase && task.Database == nil {
+			task.Database = &Database{Component: v.Name, Engine: v.Engine}
+		}
 	}
 	if sys.Network == "" {
 		return nil, task, nil
@@ -253,6 +271,31 @@ func (r savedRecipe) Text() string {
 
 func (r savedRecipe) Amend(operations []json.RawMessage) ([]string, bool, error) {
 	return execution.Amend(string(r), operations)
+}
+
+// Saved returns the answers of the recipe.
+func (r savedRecipe) Saved() map[string]string {
+	rc, err := recipe.Load(string(r))
+	if err != nil {
+		return nil
+	}
+	return rc.Answers
+}
+
+// Save keeps an answer in the recipe; a password never.
+func (r savedRecipe) Save(id, answer string) error {
+	if strings.HasPrefix(id, PasswordQuestion) {
+		return fmt.Errorf("ready: a password is never kept in the recipe (%s)", id)
+	}
+	rc, err := recipe.Load(string(r))
+	if err != nil {
+		return err
+	}
+	if rc.Answers == nil {
+		rc.Answers = map[string]string{}
+	}
+	rc.Answers[id] = answer
+	return recipe.Save(string(r), rc)
 }
 
 // notesOf tells the agent what the seed stage could not do.

@@ -41,16 +41,16 @@ func addUser(ctx context.Context, cfg Config, s Schema, u User) (string, error) 
 }
 
 // copyFirst returns the statement that adds a copy of the first row of t with another login and password. The database
-// gives the key, and a value that must be unique is left out or takes the login.
+// gives the key, unless it is the login, and a value that must be unique is left out or takes the login.
 func copyFirst(d dialect, t Table, login, password string, u User) string {
 	var names, values []string
 	for _, c := range t.Columns {
 		value := uniqueCopy(d, t, c, u.Login)
 		switch c.Name {
+		case login: // also when it is the key, as the name of a user of Spring Security
+			value = d.literal(u.Login)
 		case t.PK[0]:
 			continue
-		case login:
-			value = d.literal(u.Login)
 		case password:
 			value = d.literal(u.Password)
 		}

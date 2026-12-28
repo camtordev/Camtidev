@@ -39,3 +39,15 @@ func TestFieldClaims_UniqueInTheDatabase(t *testing.T) {
 		"/users/create#user[user_name] rule:unique=", "/mine#user_email rule:unique=", "/mine#user_name rule:unique="},
 		joined(m, analysis.FieldClaims(facts, &m, seen)))
 }
+
+// Encargo 6: a value that the database keeps unique only within another record is a rule of the form that saves it,
+// and it says within which.
+func TestFieldClaims_UniqueWithinAnotherRecord(t *testing.T) {
+	facts := []analysis.Fact{fact("table:tags.user_id", "field", ""),
+		fact("table:tags.name", "rule:unique", "within:user_id"), fact("table:tags.color", "field", "")}
+	var m model.Model
+	page(&m, "/tags/create", "name", "color")
+
+	assert.Equal(t, []string{"/tags/create#name rule:unique=within:user_id"},
+		joined(m, analysis.FieldClaims(facts, &m, nil)))
+}

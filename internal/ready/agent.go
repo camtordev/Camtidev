@@ -115,6 +115,11 @@ func (a *Agent) Leave(ctx context.Context, task Task, box Containers, checker Ch
 	if err := s.check(ctx); err != nil {
 		return s.out, err
 	}
+	if task.Paused == nil {
+		if err := s.guide(ctx); err != nil {
+			return s.out, err
+		}
+	}
 	if a.gw == nil || len(failed(s.out.Logins)) == 0 {
 		return s.out, nil
 	}

@@ -58,3 +58,14 @@
   declarator: (variable_declarator name: (identifier) @field)
   (#any-of? @bound "Min" "Max")
   (#eq? @key "value")) @bounded
+
+; @Column(unique = true) of JPA: the database refuses a value that another row has
+(field_declaration
+  (modifiers
+    (annotation
+      name: (identifier) @ann
+      arguments: (annotation_argument_list
+        (element_value_pair key: (identifier) @key value: (true)))))
+  declarator: (variable_declarator name: (identifier) @field)
+  (#eq? @ann "Column")
+  (#eq? @key "unique")) @uniqued

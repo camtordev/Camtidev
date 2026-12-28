@@ -23,3 +23,10 @@ func TestEJE03_WiredRepairAgentHasIterations(t *testing.T) {
 	without := executionDeps(nil, nil, slog.New(slog.DiscardHandler))
 	assert.Nil(t, without.Repairer)
 }
+
+// HU-EJE-03: the Guide that prepares the repairs is wired with and without an LLM; without one it tries the candidates
+// of Bunji in order.
+func TestEJE03_WiredGuide(t *testing.T) {
+	assert.NotNil(t, executionDeps(nil, stubGateway{}, slog.New(slog.DiscardHandler)).Guide)
+	assert.NotNil(t, executionDeps(nil, nil, slog.New(slog.DiscardHandler)).Guide)
+}

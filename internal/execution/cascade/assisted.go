@@ -24,8 +24,8 @@ func (c Cascade) railpack(ctx context.Context, in Input, rc recipe.Recipe, res *
 		if err == nil {
 			return nil
 		}
-		var f *sandbox.Failure
-		if !errors.As(err, &f) {
+		f, ok := repairable(err)
+		if !ok {
 			return err
 		}
 		if python2.MatchString(f.Log) {
@@ -35,20 +35,12 @@ func (c Cascade) railpack(ctx context.Context, in Input, rc recipe.Recipe, res *
 		if again {
 			continue
 		}
-		if c.Repairer != nil && !repairOff && res.RepairIterations < c.MaxRepairs {
-			res.RepairIterations++
-			next, rerr := c.Repairer.Repair(WithTarget(ctx, in.Target), rc, f)
-			switch {
-			case errors.Is(rerr, llm.ErrBudgetExceeded):
-				// CA-EJE-03.2: out of tokens, the assisted flow takes over.
-				c.logger().WarnContext(ctx, "repair agent out of budget, going on with the assisted flow")
-				repairOff = true
-			case rerr != nil:
-				return fmt.Errorf("cascade: repair agent: %w", rerr)
-			default:
-				rc = next
-				continue
-			}
+		again, err = c.repair(WithTarget(ctx, in.Target), &rc, f, res, &repairOff)
+		if err != nil {
+			return err
+		}
+		if again {
+			continue
 		}
 		q, ok := questionFor(f, rc, in.Target)
 		if _, asked := rc.Answers[q.ID]; !ok || asked {
@@ -209,6 +201,11 @@ func questionFor(f *sandbox.Failure, rc recipe.Recipe, t sandbox.Target) (Questi
 		if v, l, found := missingVariable(f.Log, comp, rc, t); found {
 			return Question{ID: "env." + v, Kind: KindVariable, Component: comp.Name, Subject: v, Error: l}, true
 		}
+		if startProblem.MatchString(f.Log) {
+			// How it starts: the first of the questions to the dev when nothing else worked.
+			return Question{ID: "command." + comp.Name, Kind: KindCommand, Component: comp.Name, Subject: comp.Name,
+				Error: lineWith(f.Log, startProblem.FindString(f.Log))}, true
+		}
 	case sandbox.StagePrepare:
 		if strings.Contains(strings.ToLower(f.Log), "start command") {
 			return Question{ID: "command." + comp.Name, Kind: KindCommand, Component: comp.Name, Subject: comp.Name,
@@ -292,4 +289,40 @@ type zeros struct{}
 func (zeros) Read(p []byte) (int, error) {
 	clear(p)
 	return len(p), nil
+}
+
+// repairable returns the failure behind err when a change of the recipe may solve it: not when the machine failed
+// (E-98), since no repair and no question changes the machine.
+func repairable(err error) (*sandbox.Failure, bool) {
+	var f *sandbox.Failure
+	if !errors.As(err, &f) || errors.Is(err, ErrMachine) {
+		return nil, false
+	}
+	return f, true
+}
+
+// repair changes rc with a candidate of the Guide or, when it has none, with the repair agent, and reports whether to
+// try again. A repair agent out of budget is turned off and the assisted flow takes over (CA-EJE-03.2).
+func (c Cascade) repair(ctx context.Context, rc *recipe.Recipe, f *sandbox.Failure, res *Result, off *bool) (bool,
+	error) {
+	if next, ok := c.Guide.Next(ctx, *rc, f); ok {
+		res.GuidedRepairs++
+		*rc = next
+		return true, nil
+	}
+	if c.Repairer == nil || *off || res.RepairIterations >= c.MaxRepairs {
+		return false, nil
+	}
+	res.RepairIterations++
+	next, err := c.Repairer.Repair(ctx, *rc, f)
+	switch {
+	case errors.Is(err, llm.ErrBudgetExceeded):
+		c.logger().WarnContext(ctx, "repair agent out of budget, going on with the assisted flow")
+		*off = true
+		return false, nil
+	case err != nil:
+		return false, fmt.Errorf("cascade: repair agent: %w", err)
+	}
+	*rc = next
+	return true, nil
 }

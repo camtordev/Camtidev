@@ -59,6 +59,10 @@ type Task struct {
 	Paused *Paused
 	// Notes are what the preparation of the data could not do.
 	Notes []string
+	// Answers keeps the answers of the dev; nil when they cannot be kept.
+	Answers Answers
+	// Database is the database service, for the actions on the row of a user; nil when there is none.
+	Database *Database
 }
 
 // Command is an order that the model proposed and changed the application.
@@ -82,6 +86,8 @@ type Outcome struct {
 	Logins []explore.Login `json:"logins"`
 	// Commands are the ones that changed the application, in order.
 	Commands []Command `json:"commands,omitempty"`
+	// Tried are the actions that Bunji tried before the model, in order.
+	Tried []Tried `json:"tried,omitempty"`
 	// Turns is how many times the model answered.
 	Turns int `json:"turns"`
 	// Rebuilds is how many times the application was built again with a recipe that the model changed.
