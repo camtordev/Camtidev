@@ -792,3 +792,25 @@ un agente que ya conocía el proyecto. `ordering` e `inventory-management-system
 Con Docker y Chromium, con el código de `a08a476`. Todo pasa salvo `TestEJE01_2_WebServiceAndPort`, que
 espera la decisión de BL-018. Cinco pruebas de `internal/pack` fallaron la primera vez porque la imagen de `wollomatic/socket-proxy` no
 estaba en la máquina: las pruebas la suponen descargada, mientras que `bunji package` la descarga si falta. Con la imagen, pasan.
+
+## Cuánto depende Bunji del modelo (2026-12-28)
+
+Los diez proyectos de la octava ronda, desde cero y sin ningún modelo que repare ni prepare usuarios. «Antes» es `a08a476`; «con las
+entregas» es `fa5aa8f`, con el trabajo de otro desarrollador (`docs/encargo.md`). La columna del modelo capaz es la octava ronda.
+
+| Proyecto | Con un modelo capaz | Sin modelo, antes | Sin modelo, con las entregas |
+| --- | --- | --- | --- |
+| hotelhub | termina, entran todos | termina, entran todos | igual |
+| Computer-Spare-Parts | termina, entran todos | termina, entran todos | igual |
+| Vesture | termina, entran todos | se detiene | termina (82 % de páginas), entra 1 de 2 |
+| budget_app | termina, entran todos | termina, no entra nadie (E-114) | igual |
+| Jail-Vms | termina, entran todos | termina, no entra nadie (E-115) | igual |
+| planvio | termina, entran todos | termina, no entra nadie (E-115) | igual |
+| internara | se detiene | termina, no entra nadie (E-117) | igual |
+| WorkHub-AI | termina, entran todos | se detiene | se detiene (E-113) |
+| Gamezone | termina, entran todos | se detiene | se detiene (E-118) |
+| Health-Care | se detiene | se detiene | se detiene (E-116) |
+| **Terminan** | **8** | **6** | **7** |
+| **Con todos los usuarios dentro** | **8** | **2** | **2** |
+
+Las entregas ayudan poco porque miran la construcción y la fila del usuario, y lo que más falla está en medio: los datos no se cargan.
