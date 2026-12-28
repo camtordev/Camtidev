@@ -63,7 +63,7 @@ func formatValue(name string) string {
 
 // codeVariableCandidates gives a value to the variables that the code reads and that have none (E-118). A library
 // refuses a missing key without naming its variable ("username is required"), so they are read in the lines of the
-// trace and, in JavaScript, in the whole project: an application stops at the first one, and the next ones are only seen
+// trace and, in JavaScript, in the whole project: an application stops at the first one, and the next are only seen
 // minutes later, one start for each (Gamezone needs those of Twilio, of Razorpay and the address of its database).
 func codeVariableCandidates(rc recipe.Recipe, f *sandbox.Failure, c recipe.Component, dir string) []Candidate {
 	if f.Stage != sandbox.StageStart || dir == "" {
