@@ -39,7 +39,7 @@ func TakeUser(ctx context.Context, cfg Config, filled []TableReport, u User, at 
 	if err != nil {
 		return "", err
 	}
-	users := usersIn(schema)
+	users := usersOf(schema, u.Role)
 	for _, t := range byRole(schema.Tables, u.Role) {
 		login, password := loginColumn(t, u.Login), column(t, passwordColumn)
 		if !users(t.Name) || !canTake(schema, filled, t, login, password, u, at) {
@@ -83,6 +83,18 @@ func usersIn(s Schema) func(table string) bool {
 	return func(table string) bool {
 		t, ok := s.Table(table)
 		return ok && !strings.HasPrefix(table, "auth_") && signsIn(*t)
+	}
+}
+
+// usersOf is usersIn for a role: a table that is called as it and has its own password is of users too, whatever the
+// others are. Many systems keep each kind of user in its own table and sign it in with its own code.
+func usersOf(s Schema, role string) func(table string) bool {
+	users, name := usersIn(s), strings.ToLower(role)
+	return func(table string) bool {
+		t, ok := s.Table(table)
+		own := ok && name != "" && strings.TrimSuffix(strings.ToLower(table), "s") == strings.TrimSuffix(name, "s") &&
+			column(*t, passwordColumn) != nil && loginColumn(*t, "") != nil
+		return own || users(table)
 	}
 }
 

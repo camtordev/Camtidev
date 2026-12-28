@@ -25,7 +25,7 @@ func (c Cascade) railpack(ctx context.Context, in Input, rc recipe.Recipe, res *
 	for {
 		err := c.start(ctx, in, rc, string(recipe.MethodRailpack), res)
 		if err == nil {
-			return nil
+			return c.improve(ctx, in, res)
 		}
 		f, ok := repairable(err)
 		if !ok {

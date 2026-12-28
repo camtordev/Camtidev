@@ -18,6 +18,9 @@ type RoleChange struct {
 	Old    string `json:"old"`
 	// Flag is set for a mark that is turned on. Several of them may be needed at once, so one that does no harm stays.
 	Flag bool `json:"flag,omitempty"`
+	// User is, for a table between the users and their roles, its column with the key of the user. The change is then
+	// a new row with Value in Column, and Key is the one of the user.
+	User string `json:"user,omitempty"`
 }
 
 const (
@@ -48,24 +51,66 @@ func RoleChanges(ctx context.Context, cfg Config, login string, role User) ([]Ro
 		key := c.keys(ctx, t, col, login)[0]
 		out = append(out, c.kindsIn(ctx, t, key, role)...)
 		for _, o := range s.Tables {
-			for _, fk := range o.FKs {
-				if o.Name == t.Name || len(o.PK) != 1 || fk.RefTable != t.Name || fk.RefColumn != t.PK[0] {
-					continue
-				}
-				if own := c.keys(ctx, o, fk.Column, key); len(own) == 1 {
-					out = append(out, c.kindsIn(ctx, o, own[0], role)...)
-				}
-			}
+			out = append(out, c.around(ctx, t, o, key, role)...)
 		}
 	}
 	slices.SortStableFunc(out, func(a, b RoleChange) int { return cmp.Compare(score(b, role), score(a, role)) })
 	return out[:min(len(out), maxRoleChanges)], nil
 }
 
+// around returns the changes in the rows of another table that belong to the user with a key.
+func (c cloner) around(ctx context.Context, users, t Table, key string, role User) []RoleChange {
+	var out []RoleChange
+	for _, fk := range t.FKs {
+		if t.Name == users.Name || fk.RefTable != users.Name || fk.RefColumn != users.PK[0] {
+			continue
+		}
+		out = append(out, c.linksIn(ctx, t, fk.Column, key)...)
+		if len(t.PK) != 1 {
+			continue
+		}
+		if own := c.keys(ctx, t, fk.Column, key); len(own) == 1 {
+			out = append(out, c.kindsIn(ctx, t, own[0], role)...)
+		}
+	}
+	return out
+}
+
+// linksIn returns the rows that may be added to a table that only joins the users with something of a few kinds, as
+// their roles: every column is a key to another table or is filled by the database.
+func (c cloner) linksIn(ctx context.Context, t Table, user, key string) []RoleChange {
+	var kind *Column
+	for i, col := range t.Columns {
+		points := slices.ContainsFunc(t.FKs, func(fk FK) bool { return fk.Column == col.Name })
+		switch {
+		case col.Name == user || col.Auto || col.Nullable && !points:
+		case points && kind == nil:
+			kind = &t.Columns[i]
+		default:
+			return nil
+		}
+	}
+	if kind == nil {
+		return nil
+	}
+	out, err := c.cfg.Runner.Query(ctx, fmt.Sprintf("SELECT %s FROM %s WHERE %s=%s", c.d.ident(kind.Name),
+		c.d.ident(t.Name), c.d.ident(user), c.d.literal(key)))
+	if err != nil {
+		return nil
+	}
+	var changes []RoleChange
+	for _, v := range c.kindsOf(ctx, t, *kind, User{}) {
+		if !slices.ContainsFunc(rows(out), func(r []string) bool { return r[0] == v }) {
+			changes = append(changes, RoleChange{Table: t.Name, Key: key, Column: kind.Name, Value: v, User: user})
+		}
+	}
+	return changes
+}
+
 // score puts first the columns that speak of roles and the values that name the wanted one.
 func score(r RoleChange, u User) int {
 	n := 0
-	if speaksOfRoles.MatchString(r.Column) {
+	if speaksOfRoles.MatchString(r.Column) || r.User != "" && speaksOfRoles.MatchString(r.Table) {
 		n += 2
 	}
 	if wordOf([]string{r.Value}, u.Role) != "" {
@@ -166,10 +211,13 @@ func ChangeRole(ctx context.Context, cfg Config, r RoleChange, back bool) error 
 		return err
 	}
 	t, ok := s.Table(r.Table)
-	if !ok || len(t.PK) != 1 {
+	if !ok || len(t.PK) != 1 && r.User == "" {
 		return fmt.Errorf("synth: no table %s", r.Table)
 	}
 	d, value := dialect{cfg.Engine}, r.Value
+	if r.User != "" {
+		return changeLink(ctx, cfg, r, back)
+	}
 	if back {
 		value = r.Old
 	}
@@ -177,6 +225,22 @@ func ChangeRole(ctx context.Context, cfg Config, r RoleChange, back bool) error 
 		d.literal(value), d.ident(t.PK[0]), d.literal(r.Key)))
 	if err != nil {
 		return fmt.Errorf("synth: change %s.%s: %w", r.Table, r.Column, err)
+	}
+	return nil
+}
+
+// changeLink adds the row of a table between users and roles, or takes it away.
+func changeLink(ctx context.Context, cfg Config, r RoleChange, back bool) error {
+	d := dialect{cfg.Engine}
+	table, user, kind := d.ident(r.Table), d.ident(r.User), d.ident(r.Column)
+	sql := fmt.Sprintf("INSERT INTO %s (%s, %s) VALUES (%s, %s)", table, user, kind,
+		d.literal(r.Key), d.literal(r.Value))
+	if back {
+		sql = fmt.Sprintf("DELETE FROM %s WHERE %s=%s AND %s=%s", table, user,
+			d.literal(r.Key), kind, d.literal(r.Value))
+	}
+	if _, err := cfg.Runner.Query(ctx, sql); err != nil {
+		return fmt.Errorf("synth: change %s: %w", r.Table, err)
 	}
 	return nil
 }

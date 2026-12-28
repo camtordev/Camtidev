@@ -17,9 +17,13 @@ func (e *homeFails) Error() string { return "the home page fails, but " + e.Answ
 // failedChecks is how many failed checks of the home page pass before trying other paths: a slow start is not an error.
 const failedChecks = 12
 
+// UnknownPath is a page that no application has. As the health path of a system it says that nothing better answers:
+// its home page and its login fail.
+const UnknownPath = "/bunji-health-check"
+
 // otherPaths are tried when the home page fails: the usual login and a page that no application has, whose 404 proves
 // that the application answers.
-var otherPaths = []string{"/login", "/bunji-health-check"}
+var otherPaths = []string{"/login", UnknownPath}
 
 // homeWatch looks for another path that answers while the home page fails. A shop whose home page reads its categories
 // fails while its database is empty, and the data is loaded only after the system starts: waiting for the home page, it

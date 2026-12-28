@@ -73,9 +73,26 @@ func codeVariableCandidates(rc recipe.Recipe, f *sandbox.Failure, c recipe.Compo
 	for _, at := range projectLines(f.Log) {
 		names = append(names, readsAround(dir, at.file, at.line)...)
 	}
+	var some []string
 	if c.Language == "javascript" || c.Language == "typescript" {
-		names = append(names, plainReads(dir)...)
+		var plain []string
+		plain, some = plainReads(dir)
+		names = append(names, plain...)
 	}
+	var out []Candidate
+	for _, group := range [][]string{names, slices.Concat(names, some)} {
+		x, ok := valuesFor(rc, c, group)
+		if ok && !slices.ContainsFunc(out, func(o Candidate) bool { return o.ID == x.ID }) {
+			out = append(out, x)
+		}
+	}
+	return out
+}
+
+// valuesFor returns the candidate that gives a value to the variables of names that have none, and whether there is
+// any.
+func valuesFor(rc recipe.Recipe, c recipe.Component, names []string) (Candidate, bool) {
+	names = slices.Clone(names)
 	slices.Sort(names)
 	names = slices.DeleteFunc(slices.Compact(names), func(name string) bool { _, has := c.Env[name]; return has })
 	values := storeValues(rc, c, names)
@@ -88,11 +105,11 @@ func codeVariableCandidates(rc recipe.Recipe, f *sandbox.Failure, c recipe.Compo
 		}
 	}
 	if len(given) == 0 {
-		return nil
+		return x, false
 	}
 	x.ID = "code-env:" + strings.Join(given, ",")
 	x.Why = "the code reads " + strings.Join(given, ", ") + " without a value; give one to all of them"
-	return []Candidate{x}
+	return x, true
 }
 
 // storeValues returns the values of the variables with the address of a store of the sandbox: never an invented one.
@@ -124,8 +141,8 @@ var (
 )
 
 // plainReads returns the variables that the scripts of the server at dir read in every place without a default and
-// without asking whether they are there.
-func plainReads(dir string) []string {
+// without asking whether they are there, and the ones that they read so in some place only.
+func plainReads(dir string) (always, some []string) {
 	plain, guarded := map[string]bool{}, map[string]bool{}
 	_ = filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
 		switch {
@@ -137,21 +154,36 @@ func plainReads(dir string) []string {
 			return nil
 		}
 		data, _ := os.ReadFile(p)
-		for line := range strings.Lines(string(data)) {
-			if strings.HasPrefix(strings.TrimSpace(line), "//") {
-				continue
-			}
-			for _, m := range guardedRead.FindAllStringSubmatch(line, -1) {
-				guarded[m[1]+m[2]] = true
-			}
-			for _, m := range scriptRead.FindAllStringSubmatch(line, -1) {
-				plain[m[1]] = true
-			}
-		}
+		readsOf(string(data), plain, guarded)
 		return nil
 	})
-	maps.DeleteFunc(plain, func(name string, _ bool) bool { return guarded[name] })
-	return slices.Sorted(maps.Keys(plain))
+	for _, name := range slices.Sorted(maps.Keys(plain)) {
+		switch {
+		case !guarded[name]:
+			always = append(always, name)
+		case plain[name]:
+			some = append(some, name)
+		}
+	}
+	return always, some
+}
+
+// readsOf adds to plain the variables that a script reads, true for the ones that some line reads without a guard, and
+// to guarded the ones that a line guards.
+func readsOf(script string, plain, guarded map[string]bool) {
+	for line := range strings.Lines(script) {
+		if strings.HasPrefix(strings.TrimSpace(line), "//") {
+			continue
+		}
+		asked := map[string]bool{}
+		for _, m := range guardedRead.FindAllStringSubmatch(line, -1) {
+			asked[m[1]+m[2]] = true
+		}
+		maps.Copy(guarded, asked)
+		for _, m := range scriptRead.FindAllStringSubmatch(line, -1) {
+			plain[m[1]] = plain[m[1]] || !asked[m[1]]
+		}
+	}
 }
 
 // notServer matches the folders whose scripts do not run in the server of the application.

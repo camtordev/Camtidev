@@ -48,7 +48,9 @@ func (t *appTab) page(path string) explore.Page {
 	case "/begin/store":
 		p.Elements = []explore.Element{appField("db_host", "text", "form", true),
 			appField("db_name", "text", "form", true),
-			appField("db_password", "password", "form", false), submit}
+			appField("db_password", "password", "form", false),
+			{Tag: "button", Type: "button", Form: "form", Name: "Back", Selector: "#back"},
+			{Tag: "button", Type: "button", Form: "form", Name: "Save", Selector: "#go"}}
 	case "/begin/owner":
 		p.Elements = []explore.Element{appField("email", "email", "form", true),
 			appField("password", "password", "form", true),
@@ -76,7 +78,10 @@ func (t *appTab) Click(_ context.Context, selector string) (explore.Page, error)
 	return t.page(t.at), nil
 }
 
-func (t *appTab) Submit(_ context.Context, fills []explore.Fill, _ string) (explore.Page, error) {
+func (t *appTab) Submit(_ context.Context, fills []explore.Fill, by string) (explore.Page, error) {
+	if by == "#back" {
+		return t.page("/begin/terms"), nil
+	}
 	got := map[string]string{}
 	for _, f := range fills {
 		got[strings.TrimPrefix(f.Selector, "#")] = f.Value

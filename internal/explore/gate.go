@@ -130,10 +130,14 @@ func (r *run) passGate(ctx context.Context, tab Tab, admin Role) (string, bool, 
 	return at, !still, err
 }
 
-// gateStep does the first thing of page that was not done yet and changes it, and returns where it leads.
+// gateStep does the first thing of page that was not done yet and leads to a page that was not seen, and returns that
+// page. A button that goes back or that only shows something is no progress, whatever it is called: when nothing else
+// is left, the search goes on from the page where it led.
 func (r *run) gateStep(ctx context.Context, tab Tab, admin Role, page Page, part string,
 	tried map[string]bool) (Page, bool, error) {
-	state := pathOf(page.URL) + "\x00" + page.Fingerprint
+	state := gateState(page)
+	tried[state] = true
+	var known *Page
 	for _, way := range r.gateWays(page, admin, part) {
 		if key := state + "\x00" + way.name; tried[key] {
 			continue
@@ -144,18 +148,33 @@ func (r *run) gateStep(ctx context.Context, tab Tab, admin Role, page Page, part
 		if err != nil {
 			return page, false, fmt.Errorf("%w: step through a gate: %w", ErrBrowser, err)
 		}
-		if pathOf(next.URL)+"\x00"+next.Fingerprint != state && next.Status < 400 {
+		at := gateState(next)
+		if at == state && next.Status < 400 {
+			continue
+		}
+		if next.Status < 400 && !tried[at] {
 			return next, true, nil
 		}
-		// The page may show errors, or be another after a failure: the next way starts from it again.
-		if next.Status >= 400 {
-			if _, err := r.open(ctx, tab, page.URL); err != nil {
-				return page, false, fmt.Errorf("%w: back to a gate: %w", ErrBrowser, err)
-			}
+		if next.Status < 400 && known == nil {
+			known = &next
+		}
+		// The page may be another after a failure or a way back: the next way starts from it again.
+		if _, err := r.open(ctx, tab, page.URL); err != nil {
+			return page, false, fmt.Errorf("%w: back to a gate: %w", ErrBrowser, err)
 		}
 	}
-	return page, false, nil
+	if known == nil {
+		return page, false, nil
+	}
+	again, err := r.open(ctx, tab, known.URL)
+	if err != nil {
+		return page, false, fmt.Errorf("%w: back to a gate: %w", ErrBrowser, err)
+	}
+	return again, true, nil
 }
+
+// gateState tells apart the pages of a gate.
+func gateState(p Page) string { return pathOf(p.URL) + "\x00" + p.Fingerprint }
 
 // gateWay is one way to go on from a page of a gate.
 type gateWay struct {
@@ -164,7 +183,8 @@ type gateWay struct {
 }
 
 // gateWays returns the ways to go on, the ones that send something first: each form, only with what must be written
-// and then with all its fields; the links that stay in the gate; the other buttons; and the links that leave it.
+// and then with all its fields, and each button beside fields that must be written; the links that stay in the gate;
+// the other buttons; and the links that leave it.
 func (r *run) gateWays(page Page, admin Role, part string) []gateWay {
 	var forms, inside, buttons, outside []gateWay
 	for _, e := range page.Elements {
@@ -187,6 +207,10 @@ func (r *run) gateWays(page Page, admin Role, part string) []gateWay {
 				outside = append(outside, way)
 			}
 		case e.isClickable():
+			// A button of a script may send the fields around it, as the ones of Livewire: they are filled before.
+			if slices.ContainsFunc(formFields(page.Elements, e.Form), func(f Element) bool { return f.Required }) {
+				forms = append(forms, gateWay{"fill and click " + e.Selector, r.sendGate(page, e, admin, false)})
+			}
 			buttons = append(buttons, gateWay{"click " + e.Selector, func(ctx context.Context, tab Tab) (Page, error) {
 				return tab.Click(ctx, e.Selector)
 			}})
