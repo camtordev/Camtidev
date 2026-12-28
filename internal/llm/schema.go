@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"regexp"
 	"strings"
 	"sync"
 
@@ -57,17 +58,48 @@ func validateOutput(sch *jsonschema.Schema, text string) (json.RawMessage, error
 	return json.RawMessage(doc), nil
 }
 
-// extractJSON trims whitespace and one surrounding Markdown code fence, which models often add.
+// thinking matches the reasoning that some local models write before the answer (Qwen3, DeepSeek-R1).
+var thinking = regexp.MustCompile(`(?s)<think>.*?</think>`)
+
+// extractJSON returns the JSON document of a model text. Models often add a Markdown code fence, a reasoning block or
+// a sentence around it; the first document that is valid JSON is taken.
 func extractJSON(text string) string {
-	s := strings.TrimSpace(text)
-	if !strings.HasPrefix(s, "```") || !strings.HasSuffix(s, "```") || len(s) < 6 {
+	s := strings.TrimSpace(thinking.ReplaceAllString(text, ""))
+	if i := strings.LastIndex(s, "</think>"); i >= 0 {
+		s = strings.TrimSpace(s[i+len("</think>"):]) // the opening tag was cut
+	}
+	if json.Valid([]byte(s)) {
 		return s
 	}
-	s = strings.TrimSuffix(s[3:], "```")
-	if nl := strings.IndexByte(s, '\n'); nl >= 0 {
-		s = s[nl+1:]
+	if fenced := unfenced(s); json.Valid([]byte(fenced)) {
+		return fenced
 	}
-	return strings.TrimSpace(s)
+	for i, r := range s {
+		if r != '{' && r != '[' {
+			continue
+		}
+		var doc json.RawMessage
+		if err := json.NewDecoder(strings.NewReader(s[i:])).Decode(&doc); err == nil {
+			return string(doc)
+		}
+	}
+	return s
+}
+
+// unfenced returns the content of the first Markdown code fence of s, or s.
+func unfenced(s string) string {
+	start := strings.Index(s, "```")
+	if start < 0 {
+		return s
+	}
+	rest := s[start+3:]
+	if nl := strings.IndexByte(rest, '\n'); nl >= 0 {
+		rest = rest[nl+1:]
+	}
+	if end := strings.Index(rest, "```"); end >= 0 {
+		rest = rest[:end]
+	}
+	return strings.TrimSpace(rest)
 }
 
 // systemPrompt adds the schema instruction to the system prompt. Both adapters use it, so every

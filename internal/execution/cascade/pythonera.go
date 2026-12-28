@@ -66,6 +66,8 @@ type era struct {
 	// before and failure are the recipe that started worst and why, while the retry can still be undone.
 	before  *recipe.Recipe
 	failure *sandbox.Failure
+	// needed are the extensions of PHP that each component asks for, while the usual ones are added to them.
+	needed map[string]string
 }
 
 // missingSetting matches the failures that ask for a variable, which no version of a package repairs.

@@ -347,6 +347,10 @@ func fill(ctx context.Context, f explore.Fill) error {
 	if err != nil {
 		return fmt.Errorf("chrome: encode value: %w", err)
 	}
+	chosen, err := chromedp.Run(ctx, chromedp.Evaluate[bool](fmt.Sprintf(chooseScript, sel, value)))
+	if err != nil || chosen {
+		return err
+	}
 	if _, err := chromedp.Run(ctx, chromedp.Evaluate[bool](fmt.Sprintf(setValueScript, sel, `""`))); err != nil {
 		return fmt.Errorf("chrome: empty %s: %w", f.Selector, err)
 	}

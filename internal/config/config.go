@@ -9,6 +9,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"time"
 
 	"github.com/camtordev/bunji/internal/llm"
 )
@@ -62,6 +63,10 @@ type LLM struct {
 	FastModel string `yaml:"fast_model" json:"fast_model"`
 	BaseURL   string `yaml:"base_url" json:"base_url"`
 	APIKeyEnv string `yaml:"api_key_env" json:"api_key_env"`
+	// TimeoutSeconds bounds each request; 0 is 2 minutes, or 10 for a server of the own machine.
+	TimeoutSeconds int `yaml:"timeout_seconds" json:"timeout_seconds"`
+	// Agent is auto, always or never: whether the free agent is used (auto: not with a local model).
+	Agent string `yaml:"agent" json:"agent"`
 }
 
 // Budget limits the input plus output tokens of the run and of each stage; 0 means unlimited.
@@ -241,7 +246,9 @@ func (c Config) LLMConfig() llm.Config {
 		FastModel: c.LLM.FastModel,
 		BaseURL:   c.LLM.BaseURL,
 		APIKeyEnv: c.LLM.APIKeyEnv,
+		Agent:     c.LLM.Agent,
 		Budget:    llm.Budget{RunTokens: c.Budget.RunTokens, StageTokens: c.Budget.StageTokens},
+		Retry:     llm.RetryPolicy{AttemptTimeout: time.Duration(c.LLM.TimeoutSeconds) * time.Second},
 	}
 }
 

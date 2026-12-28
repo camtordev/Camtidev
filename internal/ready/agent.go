@@ -29,14 +29,15 @@ const system = `You leave a web application ready to be used inside a sandbox: e
 sign in through its web interface. A browser fills the login form with the login and the password of each user,
 and tells you what happened. Find out in the code how users are kept and what the login asks for, and then
 change the data. Answer only with JSON, one step at a time, with "why" (one short sentence) and exactly one of:
-{"why":"...","look":[{"read":"path","from":1},{"list":"folder"},{"search":"regular expression"}]}
-{"why":"...","run":{"component":"name","command":"shell command","changes":true}}
-{"why":"...","use_login":{"role":"role","login":"...","password":"...","page":"/login"}}
-{"why":"...","restart":{"component":"name"}}
-{"why":"...","recipe":[{"op":"add_system_package","component":"app","name":"ffmpeg"}]}
-{"why":"...","prepare":true}
-{"why":"...","check":true}
-{"why":"...","stop":"what is missing, or why the data is right and the check is not"}
+{"why":"<why>","look":[{"read":"<file>","from":1},{"list":"<folder>"},{"search":"<text to find>"}]}
+{"why":"<why>","run":{"component":"<component>","command":"<shell command>","changes":true}}
+{"why":"<why>","use_login":{"role":"<role>","login":"<login>","password":"<password>","page":"<page>"}}
+{"why":"<why>","restart":{"component":"<component>"}}
+{"why":"<why>","recipe":[{"op":"add_system_package","component":"<component>","name":"<package>"}]}
+{"why":"<why>","prepare":true}
+{"why":"<why>","check":true}
+{"why":"<why>","stop":"<what is missing, or why the data is right and the check is not>"}
+Each <...> is what you write there: an answer that keeps one of them is refused.
 run executes, with sh, in any of the containers that are listed, the database too (its client and its variables
 are there), without Internet, in its working folder. Set "changes" to true when the command changes data or
 files, and false when it only reads. Prefer the own tools of the project: its models, its hash of passwords,
@@ -115,10 +116,8 @@ func (a *Agent) Leave(ctx context.Context, task Task, box Containers, checker Ch
 	if err := s.check(ctx); err != nil {
 		return s.out, err
 	}
-	if task.Paused == nil {
-		if err := s.guide(ctx); err != nil {
-			return s.out, err
-		}
+	if paused, err := s.beforeTheAgent(ctx); paused || err != nil {
+		return s.out, err
 	}
 	if a.gw == nil || len(failed(s.out.Logins)) == 0 {
 		return s.out, nil
@@ -385,4 +384,16 @@ func resultOf(l explore.Login) string {
 		return fmt.Sprintf("role %s, login %s: signed in, now at %s", l.Role, l.Login, l.URL)
 	}
 	return fmt.Sprintf("role %s, login %s: NOT signed in: %s (form at %q)", l.Role, l.Login, l.Error, l.Page)
+}
+
+// beforeTheAgent does what Bunji can do by itself: the image first, then the actions for each cause. It reports
+// whether the application has to be built again.
+func (s *session) beforeTheAgent(ctx context.Context) (bool, error) {
+	if s.task.Paused == nil && s.amendImage(ctx) {
+		return true, nil
+	}
+	if s.task.Paused == nil || s.task.Paused.image {
+		return false, s.guide(ctx)
+	}
+	return false, nil
 }

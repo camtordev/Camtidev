@@ -141,8 +141,7 @@ introspections:
             if getattr(meta, 'model', None) and name in {m.name for m in meta.model._meta.get_fields()}:
                 column = meta.model._meta.get_field(name)
                 validators += list(getattr(column, '_validators', ())) + list(getattr(column, 'default_validators', ()))
-                if getattr(column, 'unique', False):
-                    out.append(rule('unique'))
+                out += unique_rules(meta.model, column, name)
             lengths = [('minLength', getattr(f, 'min_length', None)), ('maxLength', getattr(f, 'max_length', None))]
             out += [rule(k, limit) for k, limit in lengths if limit and kind != 'file']
             out += [r for r in each(rules, validators) if r not in out]

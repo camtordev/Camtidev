@@ -1,6 +1,7 @@
 package cascade
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -12,13 +13,15 @@ import (
 	"github.com/camtordev/bunji/internal/execution/recipe"
 	"github.com/camtordev/bunji/internal/execution/sandbox"
 	"github.com/camtordev/bunji/internal/llm"
+	"github.com/camtordev/bunji/internal/workbench"
 )
 
 // railpack builds and starts rc, going through the repair agent and the assisted flow until the
 // system starts, a question has no answer or the same question would be asked twice.
 func (c Cascade) railpack(ctx context.Context, in Input, rc recipe.Recipe, res *Result) error {
 	repairOff := false
-	var retry era
+	retry := era{needed: withUsualExtensions(&rc)}
+	var same sameStarts
 	for {
 		err := c.start(ctx, in, rc, string(recipe.MethodRailpack), res)
 		if err == nil {
@@ -31,8 +34,9 @@ func (c Cascade) railpack(ctx context.Context, in Input, rc recipe.Recipe, res *
 		if python2.MatchString(f.Log) {
 			return fmt.Errorf("%w: %w: %w", ErrNotStarted, ErrPython2, f)
 		}
+		before := rc.Clone()
 		f, again := c.correct(ctx, in, &rc, f, &retry)
-		if again {
+		if again && same.allow(ctx, c, before, rc) {
 			continue
 		}
 		rc, f = c.Guide.Undo(in.Target.Project, rc, f)
@@ -40,7 +44,7 @@ func (c Cascade) railpack(ctx context.Context, in Input, rc recipe.Recipe, res *
 		if err != nil {
 			return err
 		}
-		if again {
+		if again && same.allow(ctx, c, before, rc) {
 			continue
 		}
 		q, ok := questionFor(f, rc, in.Target)
@@ -58,8 +62,8 @@ func (c Cascade) railpack(ctx context.Context, in Input, rc recipe.Recipe, res *
 func (c Cascade) correct(ctx context.Context, in Input, rc *recipe.Recipe, f *sandbox.Failure, retry *era) (
 	*sandbox.Failure, bool) {
 	f = blame(*rc, f)
-	if c.anotherPatch(ctx, rc, f) || c.allowNewer(ctx, rc, f) || c.plainPip(ctx, rc, f) ||
-		c.asFrozen(ctx, in.Target.SrcDir, rc, f) {
+	if c.onlyNeededExtensions(ctx, rc, f, retry) || c.anotherPatch(ctx, rc, f) ||
+		c.allowNewer(ctx, rc, f) || c.plainPip(ctx, rc, f) || c.asFrozen(ctx, in.Target.SrcDir, rc, f) {
 		return f, true
 	}
 	f = retry.undo(rc, f)
@@ -105,6 +109,12 @@ func (c Cascade) usePort(ctx context.Context, rc *recipe.Recipe, err error) bool
 	}
 	for i := range rc.Components {
 		if x := &rc.Components[i]; x.Name == wrong.Component && x.Port == wrong.Expected {
+			if wrong.Own {
+				if !sandbox.CanListenAll(x.Language) || x.Env[sandbox.ListenEnv] != "" {
+					return false
+				}
+				setVar(&x.Env, sandbox.ListenEnv, "1")
+			}
 			c.logger().InfoContext(ctx, "the component listens on another port", "component", x.Name,
 				"expected", wrong.Expected, "actual", wrong.Actual)
 			x.Port = wrong.Actual
@@ -252,26 +262,30 @@ func missingVariable(log string, comp recipe.Component, rc recipe.Recipe, t sand
 var failureWord = regexp.MustCompile(`(?i)error|exception|fatal|no such file|not found|cannot|can't|could not|denied|` +
 	`failed`)
 
-// errorLine returns the last line that says what failed, or the last non-empty line.
+// errorLine returns the last line that says what failed, or the last non-empty line. A warning, a retry or a missing
+// library of a graphics card looks like an error and is not the one that stopped the process: it is the reason only
+// when nothing else is.
 func errorLine(log string) string {
 	if msg := LaravelMessage(log); msg != "" {
 		return msg
 	}
 	lines := strings.Split(strings.TrimSpace(log), "\n")
-	last := ""
+	last, noise := "", ""
 	for i := len(lines) - 1; i >= 0; i-- {
 		l := strings.TrimSpace(lines[i])
 		if l == "" || strings.HasPrefix(l, "---") {
 			continue
 		}
-		if last == "" {
-			last = l
+		if workbench.Noise(l) {
+			noise = cmp.Or(noise, l)
+			continue
 		}
+		last = cmp.Or(last, l)
 		if failureWord.MatchString(l) {
 			return l
 		}
 	}
-	return last
+	return cmp.Or(last, noise)
 }
 
 // lineWith returns the first line of log that contains s.

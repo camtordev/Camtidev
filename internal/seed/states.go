@@ -54,7 +54,7 @@ func statesOf(dir string) []synth.State {
 		}
 		declared.read(ext, src)
 	})
-	for _, s := range declared.states() {
+	for _, s := range slices.Concat(declared.states(), fileNames(dir)) {
 		times[s]++
 	}
 	return slices.SortedFunc(maps.Keys(times), func(a, b synth.State) int {

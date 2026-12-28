@@ -29,8 +29,8 @@ set_start_command{component,command}, add_system_package{component,name},
 set_runtime_version{component,tool,version} (tool: php, node, java, python or ruby), set_env{component,name,value},
 add_service{name,image,env,port}, set_database_image{name,image} (another version of the
 same database of the recipe, as mysql:5.7) and write_recipe_file{path,content} (a file for the build, relative path).
-Before you change anything you may look at the project, up to five times: answer {"look":[{"read":"path","from":1},
-{"list":"folder"},{"search":"regular expression"}]} and you get what they show. Look when the cause is not certain.
+Before you change anything you may look at the project, up to five times: answer {"look":[{"read":"<file>","from":1},
+{"list":"<folder>"},{"search":"<text to find>"}]} and you get what they show. Look when the cause is not certain.
 The connection to the database of the recipe is always written by the sandbox, after your variables: DB_HOST, DB_PORT,
 DB_DATABASE, DB_USERNAME, DB_PASSWORD, DATABASE_URL and the names like those that the project reads. Do not use single
 quotes inside the commands of the build variables: they get lost.

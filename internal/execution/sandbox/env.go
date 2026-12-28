@@ -275,6 +275,10 @@ func has(vars map[string]string, k string) bool {
 // mongoNames are the variables the applications read the MongoDB connection from.
 var mongoNames = []string{"MONGO_URI", "MONGODB_URI", "MONGO_URL", "MONGODB_URL"}
 
+// mongoAddress matches the other names of that address, which a project chooses as it likes.
+var mongoAddress = regexp.MustCompile(`(?i)mongo\w*(?:ur[il]|conn\w*|string|db|address)$|mongo(?:db|ose)?$|` +
+	`^(?:db|database)(?:_?(?:ur[il]|conn\w*|string|address))?$`)
+
 // mongoVars points the MongoDB connection to the sandbox when the recipe has its MongoDB, whatever the project or
 // config.yml say, as for the SQL databases (CA-DAT-01.3). DATABASE_URL changes only when it is a MongoDB address or
 // empty: an application may keep a SQL database there.
@@ -286,6 +290,11 @@ func mongoVars(vars map[string]string, rc recipe.Recipe) {
 	uri := MongoURI(rc.Services[i].Name)
 	for _, k := range mongoNames {
 		vars[k] = uri
+	}
+	for k, v := range vars {
+		if strings.HasPrefix(v, "mongodb") || v == "" && mongoAddress.MatchString(k) {
+			vars[k] = uri
+		}
 	}
 	if v, ok := vars["DATABASE_URL"]; !ok || v == "" || strings.HasPrefix(v, "mongodb") {
 		vars["DATABASE_URL"] = uri

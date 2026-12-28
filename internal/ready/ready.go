@@ -8,6 +8,7 @@ import (
 	"github.com/camtordev/bunji/internal/explore"
 	"github.com/camtordev/bunji/internal/llm"
 	"github.com/camtordev/bunji/internal/seed"
+	"github.com/camtordev/bunji/internal/seed/synth"
 )
 
 // Checker says with a browser whether the test users sign in.
@@ -59,6 +60,11 @@ type Task struct {
 	Paused *Paused
 	// Notes are what the preparation of the data could not do.
 	Notes []string
+	// Image is the recipe again, also when the model cannot change it: Bunji itself gives the image what the
+	// preparation of the data says that it lacks (E-117). Nil leaves it as it is.
+	Image Recipe
+	// DataLogs are the outputs of the commands of data that failed, with their causes.
+	DataLogs []string
 	// Answers keeps the answers of the dev; nil when they cannot be kept.
 	Answers Answers
 	// Database is the database service, for the actions on the row of a user; nil when there is none.
@@ -73,6 +79,13 @@ type Command struct {
 	Prepare bool `json:"prepare,omitempty"`
 	// Restart marks the step that starts Component again, instead of a command.
 	Restart bool `json:"restart,omitempty"`
+	// Enroll marks the step in which the application creates its users through its interface, instead of a command.
+	Enroll bool `json:"enroll,omitempty"`
+	// CloneOf is, instead of a command, the role whose user was copied for Role.
+	CloneOf string `json:"cloneOf,omitempty"`
+	Role    string `json:"role,omitempty"`
+	// RoleChange is, instead of a command, the change of the database that gave its role to a user.
+	RoleChange *synth.RoleChange `json:"roleChange,omitempty"`
 	// Why is the reason that the model gave.
 	Why string `json:"why,omitempty"`
 }

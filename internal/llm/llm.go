@@ -222,6 +222,9 @@ func apiKey(cfg Config, lookup func(string) (string, bool)) (string, error) {
 		return "", nil
 	}
 	key, ok := lookup(cfg.APIKeyEnv)
+	if (!ok || key == "") && cfg.Provider == ProviderOpenAI && IsLocal(cfg.BaseURL) {
+		return "", nil // a server of the own machine asks for no key (Ollama, llama.cpp)
+	}
 	if !ok || key == "" {
 		return "", fmt.Errorf("%w: set environment variable %s for provider %s",
 			ErrMissingAPIKey, cfg.APIKeyEnv, cfg.Provider)

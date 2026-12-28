@@ -208,6 +208,18 @@ func (s *Stage) Revive(ctx context.Context, env pipeline.StageEnv) error {
 // again repeats one step of the saved report.
 func (s *Stage) again(ctx context.Context, env pipeline.StageEnv, box Containers, c Command,
 	users []seed.UserRecord) error {
+	if c.Enroll {
+		if _, err := (envCheck{s.check, env}).Enroll(ctx, users); err != nil {
+			return fmt.Errorf("ready: have the application create its users again: %w", err)
+		}
+		return envData{s.data, env}.GiveRoles(ctx, users)
+	}
+	if c.RoleChange != nil {
+		return envData{s.data, env}.ChangeRole(ctx, *c.RoleChange, false)
+	}
+	if c.CloneOf != "" {
+		return envData{s.data, env}.cloneAgain(ctx, c, users)
+	}
 	if c.Prepare {
 		if _, err := s.data.Again(ctx, env, users); err != nil {
 			return fmt.Errorf("ready: prepare the data again: %w", err)
@@ -245,6 +257,12 @@ func running(env pipeline.StageEnv) (Containers, Task, error) {
 		return nil, Task{}, err
 	}
 	task.Notes = notesOf(rep)
+	task.Image = saved
+	for _, c := range rep.Commands {
+		if !c.OK && c.Cause != "" {
+			task.DataLogs = append(task.DataLogs, c.Cause)
+		}
+	}
 	for _, c := range rc.Components {
 		task.Components = append(task.Components, c.Name)
 	}

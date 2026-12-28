@@ -1,0 +1,270 @@
+package explore
+
+import (
+	"cmp"
+	"context"
+	"fmt"
+	"regexp"
+	"slices"
+	"strings"
+)
+
+// A gate is a page that stands in front of all the others until something is done in it: the installer of the
+// application, a first password to change, some terms to accept or a company to choose. It is found by what it does and
+// not by its name: whatever address is opened, the browser ends in it, and none of its links leads anywhere else.
+
+const (
+	// gateProbes is how many addresses are opened to find a gate, and minDiverted how many of them it must divert.
+	gateProbes, minDiverted = 6, 3
+	// maxGateSteps bounds the steps through a gate.
+	maxGateSteps = 30
+)
+
+// leavesSession matches what ends the session, which is no way through a gate.
+var leavesSession = regexp.MustCompile(`(?i)log ?-?out|sign ?-?out|cerrar sesi|salir`)
+
+// Connection is the database of the application, for the installers that ask for it.
+type Connection struct{ Host, Port, Name, User, Password string }
+
+// family returns the first part of a route, which the pages of a gate share: "/install/step/2" is of "/install".
+func family(route string) string {
+	first, _, _ := strings.Cut(strings.TrimPrefix(route, "/"), "/")
+	return "/" + first
+}
+
+// gateProbe returns addresses of the application of different parts, the start page first.
+func (r *run) gateProbe() []string {
+	out, families := []string{"/"}, map[string]bool{"/": true}
+	for _, fresh := range []bool{true, false} { // one of each part, then more of the same
+		for _, p := range r.in.Routes {
+			if len(out) >= gateProbes {
+				return out
+			}
+			if strings.Contains(p, "{") || slices.Contains(out, p) || endsSession.MatchString(p) ||
+				excluded(r.in.Exclude, p) || fresh && families[family(p)] {
+				continue
+			}
+			families[family(p)] = true
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+// gate returns the page of the gate that tab finds, and whether there is one.
+func (r *run) gate(ctx context.Context, tab Tab) (Page, bool, error) {
+	var found Page
+	diverted := 0
+	probe := r.gateProbe()
+	for i := 0; i < len(probe); i++ {
+		page, err := r.open(ctx, tab, r.base.String()+probe[i])
+		if err != nil {
+			return Page{}, false, fmt.Errorf("%w: look for a gate: %w", ErrBrowser, err)
+		}
+		at := family(r.data.pattern(pathOf(page.URL)))
+		switch {
+		case page.TimedOut || page.Status >= 400:
+			continue
+		case at == "/" || !r.sameHost(page.URL):
+			return Page{}, false, nil
+		case diverted > 0 && at != family(r.data.pattern(pathOf(found.URL))):
+			return Page{}, false, nil // two addresses end in different pages
+		case at == family(probe[i]):
+			continue // it may be a page of the gate itself
+		}
+		if diverted++; diverted == 1 {
+			found = page
+			probe = append(probe, r.waysOut(page, at)...)
+		}
+	}
+	if form, ok := findLoginForm(found.Elements); ok && !onlySignsUp(found.Elements) && form.submit.Selector != "" {
+		return Page{}, false, nil // a login is the door of the users, not a gate
+	}
+	return found, diverted >= minDiverted, nil
+}
+
+// sameHost reports whether an address is of the application.
+func (r *run) sameHost(address string) bool {
+	u, err := r.base.Parse(address)
+	return err == nil && u.Host == r.base.Host
+}
+
+// waysOut returns up to three links of a page that lead out of its part of the application.
+func (r *run) waysOut(page Page, part string) []string {
+	var out []string
+	for _, e := range page.Elements {
+		p := pathOf(e.Href)
+		if len(out) < 3 && e.isLink() && r.sameHost(e.Href) && family(p) != part && p != "/" &&
+			!leavesSession.MatchString(e.Name+" "+p) && !excluded(r.in.Exclude, p) {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+// passGate goes through the gate that tab finds, as a person would: it fills what each page asks for and goes on,
+// until the other pages open. It returns the address of the gate, or "" without one, and whether it is passed.
+func (r *run) passGate(ctx context.Context, tab Tab, admin Role) (string, bool, error) {
+	page, ok, err := r.gate(ctx, tab)
+	if err != nil || !ok {
+		return "", false, err
+	}
+	at := r.data.pattern(pathOf(page.URL))
+	tried := map[string]bool{}
+	for range maxGateSteps {
+		next, moved, err := r.gateStep(ctx, tab, admin, page, family(at), tried)
+		if err != nil {
+			return at, false, err
+		}
+		if !moved {
+			break
+		}
+		r.c.deps.Logger.InfoContext(ctx, "step through the gate", "from", pathOf(page.URL), "to", pathOf(next.URL),
+			"status", next.Status)
+		page = next
+		if family(r.data.pattern(pathOf(page.URL))) != family(at) {
+			break
+		}
+	}
+	_, still, err := r.gate(ctx, tab)
+	return at, !still, err
+}
+
+// gateStep does the first thing of page that was not done yet and changes it, and returns where it leads.
+func (r *run) gateStep(ctx context.Context, tab Tab, admin Role, page Page, part string,
+	tried map[string]bool) (Page, bool, error) {
+	state := pathOf(page.URL) + "\x00" + page.Fingerprint
+	for _, way := range r.gateWays(page, admin, part) {
+		if key := state + "\x00" + way.name; tried[key] {
+			continue
+		} else {
+			tried[key] = true
+		}
+		next, err := way.take(ctx, tab)
+		if err != nil {
+			return page, false, fmt.Errorf("%w: step through a gate: %w", ErrBrowser, err)
+		}
+		if pathOf(next.URL)+"\x00"+next.Fingerprint != state && next.Status < 400 {
+			return next, true, nil
+		}
+		// The page may show errors, or be another after a failure: the next way starts from it again.
+		if next.Status >= 400 {
+			if _, err := r.open(ctx, tab, page.URL); err != nil {
+				return page, false, fmt.Errorf("%w: back to a gate: %w", ErrBrowser, err)
+			}
+		}
+	}
+	return page, false, nil
+}
+
+// gateWay is one way to go on from a page of a gate.
+type gateWay struct {
+	name string
+	take func(ctx context.Context, tab Tab) (Page, error)
+}
+
+// gateWays returns the ways to go on, the ones that send something first: each form, only with what must be written
+// and then with all its fields; the links that stay in the gate; the other buttons; and the links that leave it.
+func (r *run) gateWays(page Page, admin Role, part string) []gateWay {
+	var forms, inside, buttons, outside []gateWay
+	for _, e := range page.Elements {
+		if e.Selector == "" || leavesSession.MatchString(e.Name+" "+e.Href) {
+			continue
+		}
+		switch {
+		case e.isSubmit():
+			for _, all := range []bool{false, true} {
+				forms = append(forms, gateWay{fmt.Sprintf("send %s %v", e.Selector, all),
+					r.sendGate(page, e, admin, all)})
+			}
+		case e.isLink() && r.sameHost(e.Href):
+			way := gateWay{"open " + e.Href, func(ctx context.Context, tab Tab) (Page, error) {
+				return r.open(ctx, tab, e.Href)
+			}}
+			if family(pathOf(e.Href)) == part {
+				inside = append(inside, way)
+			} else {
+				outside = append(outside, way)
+			}
+		case e.isClickable():
+			buttons = append(buttons, gateWay{"click " + e.Selector, func(ctx context.Context, tab Tab) (Page, error) {
+				return tab.Click(ctx, e.Selector)
+			}})
+		}
+	}
+	return slices.Concat(forms, inside, buttons, outside)
+}
+
+// sendGate returns how the form of submit is sent: with the user of the dev and the database of the sandbox where they
+// are asked for, the rest as it is or, with all, with a value of its type.
+func (r *run) sendGate(page Page, submit Element, admin Role, all bool) func(context.Context, Tab) (Page, error) {
+	return func(ctx context.Context, tab Tab) (Page, error) {
+		fields := formFields(page.Elements, submit.Form)
+		connection := slices.ContainsFunc(fields, func(e Element) bool { return connectionPart(e) == "host" })
+		var fills []Fill
+		for _, e := range fields {
+			value := cmp.Or(r.connectionValue(e, connection), credentialOutside(e, admin, connection))
+			if value == "" && (all || e.Required) {
+				value = defaultValue(e)
+			}
+			if value != "" {
+				fills = append(fills, Fill{Selector: e.Selector, Value: value})
+			}
+		}
+		if err := acceptAll(ctx, tab, page.Elements, submit.Form); err != nil {
+			return Page{}, err
+		}
+		return tab.Submit(ctx, fills, submit.Selector)
+	}
+}
+
+// acceptAll ticks the boxes that a form requires, as the terms of the service.
+func acceptAll(ctx context.Context, tab Tab, elements []Element, form string) error {
+	for _, e := range elements {
+		if e.Form == form && e.Type == "checkbox" && e.Required && !e.Hidden && e.Selector != "" {
+			if _, err := tab.Click(ctx, e.Selector); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// credentialOutside is credential for a form that is not the one of a database.
+func credentialOutside(e Element, role Role, connection bool) string {
+	if connection {
+		return ""
+	}
+	return credential(e, role)
+}
+
+// connectionParts match the fields of a connection to a database.
+var connectionParts = []struct {
+	part string
+	name *regexp.Regexp
+}{
+	{"host", regexp.MustCompile(`(?i)host|server`)},
+	{"port", regexp.MustCompile(`(?i)port`)},
+	{"password", regexp.MustCompile(`(?i)pass|pwd`)},
+	{"user", regexp.MustCompile(`(?i)user`)},
+	{"name", regexp.MustCompile(`(?i)database|db_?name|\bname\b|schema`)},
+}
+
+func connectionPart(e Element) string {
+	for _, p := range connectionParts {
+		if p.name.MatchString(e.Field) {
+			return p.part
+		}
+	}
+	return ""
+}
+
+// connectionValue returns what a field of the form of a connection takes, or "".
+func (r *run) connectionValue(e Element, connection bool) string {
+	c := r.in.Database
+	if !connection || c == nil {
+		return ""
+	}
+	return map[string]string{"host": c.Host, "port": c.Port, "password": c.Password, "user": c.User,
+		"name": c.Name}[connectionPart(e)]
+}

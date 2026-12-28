@@ -25,12 +25,7 @@ func (p *Preparer) migratePrisma(ctx context.Context, in Input, rep *Report) err
 	if s, err := introspect(ctx, in.System, *in.Database); err != nil || len(s.Tables) > 0 {
 		return nil
 	}
-	ad := adapter{migrate: "npx --no-install prisma migrate deploy --schema '" + schema + "'"}
-	if !migrates {
-		// The option disappeared in Prisma 7, where the command no longer generates the client.
-		ad.migrate = "npx --no-install prisma db push --skip-generate --schema '" + schema +
-			"' || npx --no-install prisma db push --schema '" + schema + "'"
-	}
+	ad := adapter{migrate: prismaMigrate(schema, migrates)}
 	if err := p.migrate(ctx, in, ad, rep); err != nil && migrates {
 		return err
 	}

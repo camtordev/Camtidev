@@ -14,6 +14,9 @@ import (
 // with the browser after each one. Only a user who enters counts; an action that changed nothing is not repeated,
 // and what changed the data is kept as a Command. The agent is told what was tried.
 func (s *session) guide(ctx context.Context) error {
+	if err := s.enroll(ctx); err != nil {
+		return err
+	}
 	tried := map[string]bool{}
 	for range maxGuided {
 		l, c, a, ok := s.nextAction(ctx, tried)

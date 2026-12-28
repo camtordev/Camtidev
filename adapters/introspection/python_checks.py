@@ -168,3 +168,23 @@ def by_hand(routes):
             listed += [dict(scope=own, kind='form', **f) for f in checks if own not in seen]
             seen.add(own)
     return listed
+
+
+def unique_rules(model, column, name):
+    """unique for a field of a model, alone or within the other fields of its group."""
+    if getattr(column, 'unique', False):
+        return [rule('unique')]
+    if getattr(column, 'is_relation', False):
+        return []
+    groups = [g for g in together(model) if name in g and len(g) > 1]
+    return [rule('unique', *['within:' + o for o in g if o != name]) for g in groups]
+
+
+def together(model):
+    """The groups of fields of a model of Django that are unique together, without a condition."""
+    groups = [tuple(g) for g in getattr(model._meta, 'unique_together', ()) or ()]
+    for c in getattr(model._meta, 'constraints', ()):
+        if type(c).__name__ == 'UniqueConstraint' and getattr(c, 'condition', None) is None and \
+                getattr(c, 'fields', ()):
+            groups.append(tuple(c.fields))
+    return groups

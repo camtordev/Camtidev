@@ -30,7 +30,7 @@ type candidateSource func(rc recipe.Recipe, f *sandbox.Failure, c recipe.Compone
 // candidateSources are the kinds of candidates, in the order in which they are offered: the ones that the log names
 // with the least doubt first.
 var candidateSources = []candidateSource{phpExtensionCandidates, systemPackageCandidates, runtimeCandidates,
-	variableCandidates, startCandidates}
+	conflictCandidates, databaseCandidates, variableCandidates, codeVariableCandidates, startCandidates}
 
 // candidates returns the candidates for f that change rc and that applyOp and checkRecipe accept, without the ones of
 // tried, at most maxCandidates.
@@ -94,7 +94,9 @@ var (
 	phpMissingClass    = regexp.MustCompile(`Class ["']\\?([A-Za-z_\\]+)["'] not found`)
 	phpMissingFunction = regexp.MustCompile(`Call to undefined function (?:[\w\\]+\\)?(\w+)\(`)
 	phpNamedExtension  = regexp.MustCompile(`(?i)requested PHP extension ([a-z0-9_]+) is missing|` +
-		`The "?([a-z0-9_]+)"? (?:PHP )?extension is required|requires the ([a-z0-9_]+) PHP extension`)
+		`The "?([a-z0-9_]+)"? (?:PHP )?extension is required|requires the ([a-z0-9_]+) PHP extension|` +
+		`\bPHP extension:? ["'\x60]?([a-z0-9_]+)["'\x60]?:? (?:is )?(?:not (?:loaded|installed|enabled)|missing)|` +
+		`\bExtension:? ["'\x60]?([a-z0-9_]+)["'\x60]?[ .]+(?:[a-z0-9_]+ )?(?:missing|not (?:loaded|installed))`)
 	phpNoDriver = regexp.MustCompile(`could not find driver`)
 )
 
@@ -117,7 +119,7 @@ func phpExtensionCandidates(rc recipe.Recipe, f *sandbox.Failure, c recipe.Compo
 		}
 	}
 	for _, m := range phpNamedExtension.FindAllStringSubmatch(f.Log, -1) {
-		wanted = append(wanted, strings.ToLower(m[1]+m[2]+m[3]))
+		wanted = append(wanted, strings.ToLower(m[1]+m[2]+m[3]+m[4]+m[5]))
 	}
 	if phpNoDriver.MatchString(f.Log) {
 		wanted = append(wanted, databaseDriver(rc), "pdo_mysql", "pdo_pgsql", "pdo_sqlite")
@@ -154,6 +156,7 @@ var missingVariables = []*regexp.Regexp{
 		`(?:not set|missing|required|undefined|must be set)`),
 	regexp.MustCompile(`\b([A-Z][A-Z0-9_]{2,}) (?:is not set|is not defined|is required|must be set|is missing)`),
 	regexp.MustCompile(`UndefinedValueError: ([A-Z][A-Z0-9_]+) not found`),
+	regexp.MustCompile(`Environment variable not found: ([A-Z][A-Z0-9_]+)`),
 }
 
 // springPlaceholder matches a property of Spring without a value; its variable is the name in capitals (relaxed
