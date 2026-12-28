@@ -18,7 +18,7 @@ var (
 	// a command of the project that asks for the option by itself.
 	cancelled = regexp.MustCompile(`Command (?:cancelled|canceled)|` +
 		`(?i)\b(?:pass|use|add|with) (?:the )?["'\x60]?--force\b`)
-	artisan   = regexp.MustCompile(`\bphp\s+artisan\s+\S`)
+	artisan = regexp.MustCompile(`\bphp\s+artisan\s+\S`)
 )
 
 // recoverCommand repeats a command of data that failed only because it ran too soon or waited for a yes: after the

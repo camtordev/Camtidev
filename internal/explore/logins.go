@@ -7,10 +7,12 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/camtordev/bunji/internal/execution"
 	"github.com/camtordev/bunji/internal/execution/recipe"
+	"github.com/camtordev/bunji/internal/execution/sandbox"
 	"github.com/camtordev/bunji/internal/pipeline"
 	"github.com/camtordev/bunji/internal/seed"
 )
@@ -29,34 +31,69 @@ func (c *LoginCheck) Inputs() []pipeline.ArtifactRef { return c.stage.Inputs() }
 
 // Check signs in with the first of the users of each role, with a browser of its own.
 func (c *LoginCheck) Check(ctx context.Context, env pipeline.StageEnv, users []seed.UserRecord) ([]Login, error) {
+	var logins []Login
+	err := c.with(ctx, env, users, func(crawler *Crawler, in Input) error {
+		var err error
+		logins, err = crawler.SignIn(ctx, in)
+		return err
+	})
+	return logins, err
+}
+
+// Enroll has the application create the users by itself (Crawler.Enroll), with a browser of its own.
+func (c *LoginCheck) Enroll(ctx context.Context, env pipeline.StageEnv, users []seed.UserRecord) (Enrolled, error) {
+	var out Enrolled
+	err := c.with(ctx, env, users, func(crawler *Crawler, in Input) error {
+		var err error
+		out, err = crawler.Enroll(ctx, in)
+		return err
+	})
+	return out, err
+}
+
+// with calls do with a crawler of the running system and its input for users.
+func (c *LoginCheck) with(ctx context.Context, env pipeline.StageEnv, users []seed.UserRecord,
+	do func(*Crawler, Input) error) error {
 	sys, err := execution.LoadSystem(env.InputPath(execution.SystemArtifact()), nil)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	rc, err := recipe.Load(env.InputPath(execution.RecipeArtifact()))
 	if err != nil {
-		return nil, fmt.Errorf("explore: %w", err)
+		return fmt.Errorf("explore: %w", err)
 	}
 	in, err := c.stage.declared(env)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	target := TargetOf(sys, rc)
 	if err := c.stage.simulatedProviders(env, sys, rc, &target); err != nil {
-		return nil, err
+		return err
 	}
 	in.AnalysisKey, in.Roles, in.Only = env.Workspace.AnalysisKey(), rolesOf(users), []string{}
 	in.Exclude, in.Limits = c.stage.opts.Exclude, c.stage.opts.Limits
 	in.Language, in.ProviderLogin = c.stage.opts.Language, len(target.Hosts) > 0
+	in.Database = connectionOf(rc)
 	browser, err := newSturdy(ctx, func(ctx context.Context) (Session, error) {
 		return c.stage.opts.Launcher.Launch(ctx, target)
 	}, env.Logger)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	in.BaseURL = browser.session.BaseURL()
-	logins, err := New(Deps{Browser: browser, Clock: c.stage.opts.Clock, Logger: env.Logger}).SignIn(ctx, in)
-	return logins, errors.Join(err, browser.session.Close(ctx))
+	err = do(New(Deps{Browser: browser, Clock: c.stage.opts.Clock, Logger: env.Logger}), in)
+	return errors.Join(err, browser.session.Close(ctx))
+}
+
+// connectionOf returns the database of the sandbox, or nil when the application has none.
+func connectionOf(rc recipe.Recipe) *Connection {
+	for _, s := range rc.Services {
+		if s.Kind == recipe.KindDatabase {
+			return &Connection{Host: s.Name, Port: strconv.Itoa(s.Port), Name: sandbox.DBName, User: sandbox.DBUser,
+				Password: sandbox.DBPassword}
+		}
+	}
+	return nil
 }
 
 // maxPanels is how many pages of the panel are opened with an administrator.

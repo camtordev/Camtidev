@@ -67,6 +67,9 @@ func (r *run) sendSignUp(ctx context.Context, tab Tab, role Role, login Page) (b
 		for _, e := range f.fields {
 			fills = append(fills, Fill{Selector: e.Selector, Value: cmp.Or(credential(e, role), values[e.Field])})
 		}
+		if err := acceptAll(ctx, tab, page.Elements, found.password.Form); err != nil {
+			return false, fmt.Errorf("%w: accept the terms of the sign-up: %w", ErrBrowser, err)
+		}
 		after, err := tab.Submit(ctx, fills, found.submit.Selector)
 		if err != nil {
 			return false, fmt.Errorf("%w: submit the sign-up: %w", ErrBrowser, err)

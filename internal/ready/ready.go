@@ -78,6 +78,8 @@ type Command struct {
 	Prepare bool `json:"prepare,omitempty"`
 	// Restart marks the step that starts Component again, instead of a command.
 	Restart bool `json:"restart,omitempty"`
+	// Enroll marks the step in which the application creates its users through its interface, instead of a command.
+	Enroll bool `json:"enroll,omitempty"`
 	// Why is the reason that the model gave.
 	Why string `json:"why,omitempty"`
 }

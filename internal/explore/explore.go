@@ -110,6 +110,8 @@ const (
 
 // Input is one exploration.
 type Input struct {
+	// Database is the database of the application, for an installer that asks for it; nil when there is none.
+	Database *Connection
 	// AnalysisKey is the key of the analysis.
 	AnalysisKey string
 	// BaseURL is the address of the system as the browser sees it, without a trailing slash.
