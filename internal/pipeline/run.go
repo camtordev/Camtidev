@@ -110,6 +110,9 @@ func (o *Orchestrator) execute(ctx context.Context, s Stage, inputs []ArtifactRe
 		}
 		return fmt.Errorf("%w: %q: %w", ErrStageFailed, name, err)
 	}
+	if inputs, err = o.keepAmended(ctx, s, inputs); err != nil {
+		return err
+	}
 	outputs, err := o.ws.hashOutputs(ctx, s.Outputs())
 	if err != nil {
 		logger.ErrorContext(ctx, "stage output missing", "error", err.Error())

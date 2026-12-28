@@ -55,12 +55,19 @@ var (
 	noNetwork = regexp.MustCompile(`(?i)Temporary failure in name resolution|Could not resolve host|` +
 		`getaddrinfo EAI_AGAIN|Network is unreachable|No route to host|TLS handshake timeout|` +
 		`dial tcp [^\n]*: (?:i/o timeout|lookup [^\n]*: no such host)`)
+	// serviceName matches a host without a dot that does not resolve, as the database of the project, which a build
+	// may look for: that is the project, not the network of the machine.
+	serviceName = regexp.MustCompile(`(?i)(?:EAI_AGAIN|\blookup|resolve host:?) ["']?[\w-]+(?:["':\s]|$)`)
+	// goesOn matches a warning after which the tool tries again, except the last attempt of pip.
+	goesOn      = regexp.MustCompile(`(?i)\bwarn(?:ing)?\b|\bretry(?:ing)?\b`)
+	lastAttempt = regexp.MustCompile(`Retry\(total=0\b`)
 	// slowNetwork matches a connection cut or out of time, which counts only next to a download.
 	slowNetwork = regexp.MustCompile(`(?i)\bETIMEDOUT\b|\bECONNRESET\b|Connection timed out|Read timed out|` +
 		`Failed to establish a new connection`)
 	// downloading matches a line about a download: the tools that install packages and the pull of an image.
 	downloading = regexp.MustCompile(`(?i)\b(?:npm|yarn|pnpm|pip|uv|gem|bundler?|composer|maven|mvn|gradle|apt|mise|` +
-		`registry|install\w*|download\w*|fetch\w*|pull\w*|HTTPSConnectionPool|Error response from daemon)\b`)
+		`registry|install\w*|download\w*|fetch\w*|pull\w*|HTTPSConnectionPool|Error response from daemon|` +
+		`unable to access)\b|\bRetry\(`)
 )
 
 // machineFailure returns the failure of the machine behind f, when its log shows one. Inside the closed sandbox the
@@ -72,6 +79,9 @@ func machineFailure(f *sandbox.Failure) (*MachineError, bool) {
 	}
 	for line := range strings.Lines(text) {
 		line = strings.TrimSpace(line)
+		if goesOn.MatchString(line) && !lastAttempt.MatchString(line) {
+			continue
+		}
 		if kind := machineKind(f.Stage, line); kind != "" {
 			return &MachineError{Kind: kind, Line: line, Failure: f}, true
 		}
@@ -91,7 +101,8 @@ func machineKind(stage, line string) string {
 		!strings.Contains(line, "Error response from daemon") {
 		return ""
 	}
-	if noNetwork.MatchString(line) || slowNetwork.MatchString(line) && downloading.MatchString(line) {
+	if (noNetwork.MatchString(line) && !serviceName.MatchString(line) || slowNetwork.MatchString(line)) &&
+		downloading.MatchString(line) {
 		return MachineNetwork
 	}
 	return ""

@@ -44,7 +44,7 @@ func (d *door) Exec(ctx context.Context, component string, env map[string]string
 		d.unconfirmed = false
 	case strings.Contains(last, "must_change_password"):
 		d.mustChange = false
-	case strings.Contains(last, "SET role = 'admin'"):
+	case strings.Contains(last, "is_admin"):
 		d.noRole = false
 	case strings.Contains(last, "UPDATE"):
 		return "", errors.New("ERROR 1054: Unknown column")
@@ -129,7 +129,7 @@ func TestGuided_EachCause(t *testing.T) {
 		"bad password":    {func(d *door) { d.users["ana@shop.test"] = "other" }, []string{"bad_password: prepare"}},
 		"unconfirmed":     {func(d *door) { d.unconfirmed = true }, []string{"unconfirmed: email_verified_at"}},
 		"password change": {func(d *door) { d.mustChange = true }, []string{"password_change: must_change_password"}},
-		"wrong role":      {func(d *door) { d.noRole = true }, []string{"wrong_role: role"}},
+		"wrong role":      {func(d *door) { d.noRole = true }, []string{"wrong_role: is_admin"}},
 		"other page":      {func(d *door) { d.page = "/admin/login/" }, []string{"other_page: page /admin/login/"}},
 		"server error":    {func(d *door) { d.broken = true }, []string{"server_error: restart"}},
 	} {

@@ -93,6 +93,11 @@ func (s *Stage) WithAsker(a execution.Asker) *Stage {
 	return s
 }
 
+// Amends returns the recipe, which keeps the answers of the dev.
+func (s *Stage) Amends() []pipeline.ArtifactRef {
+	return []pipeline.ArtifactRef{execution.RecipeArtifact()}
+}
+
 // Name returns StageName.
 func (s *Stage) Name() string { return StageName }
 

@@ -13,6 +13,8 @@ import (
 const (
 	fictitiousText   = "bunji-placeholder"
 	fictitiousHost   = "bunji-placeholder.invalid"
+	fictitiousBind   = "0.0.0.0"
+	fictitiousFolder = "/tmp"
 	fictitiousURL    = "http://" + fictitiousHost
 	fictitiousMail   = "placeholder@example.test"
 	fictitiousNumber = "60"
@@ -26,6 +28,14 @@ var (
 	// of its own database or the application says which one is missing.
 	databaseVar = regexp.MustCompile(`(?i)(?:^|_)(?:DB|DATABASE|DSN|SQL\w*|MYSQL\w*|MARIA\w*|POSTGRES\w*|PG\w*|` +
 		`MONGO\w*|REDIS\w*|ELASTIC\w*|CASSANDRA|NEO4J|COUCH\w*|DYNAMO\w*|FIRESTORE|SUPABASE\w*|PRISMA\w*)(?:_|$)`)
+	// meaningVar matches the variables whose value the program looks up, as a module, a mode or a file: any
+	// invented one changes the failure for another that is harder to read.
+	meaningVar = regexp.MustCompile(`(?i)(?:^|_)(?:MODULE|SETTINGS|CONFIG|CONFIGURATION|ENV|ENVIRONMENT|MODE|HOME|` +
+		`PATH|FILE|ROOT|CLASS|BACKEND|DRIVER|ENGINE)$`)
+	folderVar = regexp.MustCompile(`(?i)(?:^|_)(?:DIR|DIRECTORY|FOLDER)$`)
+	// bindVar matches the address at which a server listens.
+	bindVar = regexp.MustCompile(`(?i)^(?:(?:SERVER|LISTEN|BIND)_)?(?:HOST|HOSTNAME)$|` +
+		`(?:^|_)BIND(?:_ADDR(?:ESS)?)?$`)
 	portVar   = regexp.MustCompile(`(?i)(?:^|_)PORT$`)
 	urlVar    = regexp.MustCompile(`(?i)(?:^|_)(?:URL|URI|ENDPOINT|ORIGIN|BASE_URL)$`)
 	hostVar   = regexp.MustCompile(`(?i)(?:^|_)(?:HOST|HOSTNAME|DOMAIN)$`)
@@ -37,11 +47,15 @@ var (
 )
 
 // fictitiousValue returns the value that a variable gets when the code cannot start without it, or "" when it gets
-// none: a store of data or a port.
+// none: a store of data, a port or a value with a meaning for the program.
 func fictitiousValue(name string) string {
 	switch {
-	case databaseVar.MatchString(name) || portVar.MatchString(name):
+	case databaseVar.MatchString(name) || portVar.MatchString(name) || meaningVar.MatchString(name):
 		return ""
+	case bindVar.MatchString(name):
+		return fictitiousBind
+	case folderVar.MatchString(name):
+		return fictitiousFolder
 	case secretVar.MatchString(name):
 		return fictitiousSecret
 	case urlVar.MatchString(name):

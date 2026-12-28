@@ -62,10 +62,10 @@ func (s *session) take(ctx context.Context, l explore.Login, a action) bool {
 		return a.do(s, ctx, l)
 	}
 	db := s.task.Database
-	if s.box == nil || db == nil || !plainText.MatchString(l.Login) || !plainText.MatchString(l.Role) {
+	if s.box == nil || db == nil || !plainText.MatchString(l.Login) {
 		return false
 	}
-	command := sqlCommand(db.Engine, fmt.Sprintf(a.sql, l.Login, l.Role), false)
+	command := sqlCommand(db.Engine, fmt.Sprintf(a.sql, l.Login), false)
 	if _, err := s.box.Exec(ctx, db.Component, nil, "sh", "-c", command); err != nil {
 		return false // the table or the column is another one
 	}

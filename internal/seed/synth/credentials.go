@@ -2,6 +2,7 @@ package synth
 
 import (
 	"context"
+	"crypto/sha256"
 	"fmt"
 	"regexp"
 	"slices"
@@ -103,7 +104,7 @@ func (c credentials) account(d dialect, id, password string) string {
 	for _, col := range c.accounts.Columns {
 		switch {
 		case col.Name == c.accounts.PK[0] && !col.Auto:
-			add(col.Name, d.literal("bunji-account-"+id))
+			add(col.Name, d.literal(accountKey(id)))
 		case col.Name == c.user, accountIDColumn.MatchString(col.Name):
 			add(col.Name, d.literal(id))
 		case providerColumn.MatchString(col.Name):
@@ -116,4 +117,11 @@ func (c credentials) account(d dialect, id, password string) string {
 	}
 	return fmt.Sprintf("INSERT INTO %s (%s) VALUES (%s)", d.ident(c.accounts.Name), strings.Join(cols, ", "),
 		strings.Join(values, ", "))
+}
+
+// accountKey returns the key of the account of a user, always the same: a UUID, which fits a column of that type, a
+// text and the 36 characters that the schemas of better-auth often leave.
+func accountKey(user string) string {
+	h := sha256.Sum256([]byte("bunji account " + user))
+	return fmt.Sprintf("%x-%x-4%03x-8%03x-%x", h[:4], h[4:6], int(h[6]), int(h[7]), h[8:14])
 }

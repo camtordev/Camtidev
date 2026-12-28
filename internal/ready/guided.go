@@ -142,7 +142,7 @@ func lastLine(out string) string {
 // action is one thing that Bunji can do for a cause: a change of the data, a restart or another page.
 type action struct {
 	id  string
-	sql string // a statement on the row of the user, with %[1]s the login and %[2]s the role
+	sql string // a statement on the row of the user, with %[1]s the login
 	do  func(s *session, ctx context.Context, l explore.Login) bool
 }
 
@@ -166,7 +166,6 @@ var rowChanges = map[Cause][]action{
 	CauseWrongRole: {
 		{id: "auth_user.is_staff", sql: "UPDATE auth_user SET is_staff = TRUE, is_superuser = TRUE WHERE " +
 			"username = '%[1]s' OR email = '%[1]s'"},
-		{id: "role", sql: "UPDATE users SET role = '%[2]s' WHERE email = '%[1]s'"},
 		{id: "is_admin", sql: "UPDATE users SET is_admin = TRUE WHERE email = '%[1]s'"},
 	},
 }
