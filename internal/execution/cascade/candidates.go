@@ -154,6 +154,7 @@ var missingVariables = []*regexp.Regexp{
 	regexp.MustCompile(`Set the ([A-Z][A-Z0-9_]+) environment variable`),
 	regexp.MustCompile(`(?i)environment variable ["'\x60]?([A-Z][A-Z0-9_]+)["'\x60]? (?:is )?` +
 		`(?:not set|missing|required|undefined|must be set)`),
+	regexp.MustCompile(`(?i:\bset) ["'\x60]?([A-Z][A-Z0-9_]+)["'\x60]? (?i:in (?:your|the) env)`),
 	regexp.MustCompile(`\b([A-Z][A-Z0-9_]{2,}) (?:is not set|is not defined|is required|must be set|is missing)`),
 	regexp.MustCompile(`UndefinedValueError: ([A-Z][A-Z0-9_]+) not found`),
 	regexp.MustCompile(`Environment variable not found: ([A-Z][A-Z0-9_]+)`),

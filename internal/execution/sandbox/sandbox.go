@@ -72,7 +72,7 @@ type Running struct {
 	Env map[string]Env
 	// HealthPath is the path that answered when the one of the recipe did not (see homeWatch), or "".
 	HealthPath string
-	// Log is the end of the logs when HealthPath is UnknownPath: it says why the pages fail.
+	// Log is the end of the logs of the start: an application may answer and say in them what it lacks.
 	Log string
 	// SimulatorsIP is the address of the simulators on the closed network, or "".
 	SimulatorsIP string
@@ -187,9 +187,6 @@ func (s *Sandbox) Up(ctx context.Context, t Target, rc recipe.Recipe) (*Running,
 	switch err := s.checker.WaitBusy(ctx, run.URL+rc.Health.Path, timeout, alive, writing(compose, web)); {
 	case errors.As(err, &fails):
 		run.HealthPath = fails.Answers
-		if fails.Answers == UnknownPath {
-			run.Log = tail(s.SaveLogs(ctx, compose, filepath.Join(t.WorkDir, "logs"), rc.Components), 6000)
-		}
 		s.log.WarnContext(ctx, "the home page fails, but the application answers", "health", fails.Answers)
 	case err != nil:
 		return nil, s.startFailure(ctx, t, compose, rc, err)
@@ -197,6 +194,7 @@ func (s *Sandbox) Up(ctx context.Context, t Target, rc recipe.Recipe) (*Running,
 	if err := WaitReady(ctx, compose, rc.Components, web, timeout, s.checker.Clock); err != nil {
 		return nil, s.startFailure(ctx, t, compose, rc, err)
 	}
+	run.Log = tail(s.SaveLogs(ctx, compose, filepath.Join(t.WorkDir, "logs"), rc.Components), 6000)
 	if err := compose.KeepAlive(ctx, processNames(rc)...); err != nil {
 		s.log.WarnContext(ctx, "containers will not restart if they fail", "error", err)
 	}

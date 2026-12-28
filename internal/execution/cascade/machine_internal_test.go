@@ -38,6 +38,8 @@ func TestE95_ValuesWithAMeaning(t *testing.T) {
 		assert.Empty(t, fictitiousValue(name), name)
 	}
 	assert.Equal(t, "0.0.0.0", fictitiousValue("HOST"))
+	assert.Equal(t, "http://127.0.0.1", fictitiousValue("BETTER_AUTH_URL"))
+	assert.Equal(t, "http://bunji-placeholder.invalid", fictitiousValue("PAYMENTS_URL"))
 	assert.Equal(t, "0.0.0.0", fictitiousValue("SERVER_HOST"))
 	assert.Equal(t, "bunji-placeholder.invalid", fictitiousValue("SMTP_HOST"))
 	assert.Equal(t, "/tmp", fictitiousValue("UPLOAD_DIR"))

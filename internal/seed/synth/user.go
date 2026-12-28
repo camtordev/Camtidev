@@ -13,6 +13,8 @@ type User struct {
 	Login, Password, Role string
 	// Words are the texts that the code of the application compares a role with, the most used first.
 	Words []string
+	// Spellings are the ways in which that code writes this role, in any place: ROLE_ADMIN for admin.
+	Spellings []string
 	// Model is the class of the users in Laravel, that its tables between users and roles name; "" in the others.
 	Model string
 }

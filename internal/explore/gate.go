@@ -195,7 +195,7 @@ func (r *run) gateWays(page Page, admin Role, part string) []gateWay {
 		case e.isSubmit():
 			for _, all := range []bool{false, true} {
 				forms = append(forms, gateWay{fmt.Sprintf("send %s %v", e.Selector, all),
-					r.sendGate(page, e, admin, all)})
+					r.sendGate(page, e, e.Form, admin, all)})
 			}
 		case e.isLink() && r.sameHost(e.Href):
 			way := gateWay{"open " + e.Href, func(ctx context.Context, tab Tab) (Page, error) {
@@ -208,9 +208,7 @@ func (r *run) gateWays(page Page, admin Role, part string) []gateWay {
 			}
 		case e.isClickable():
 			// A button of a script may send the fields around it, as the ones of Livewire: they are filled before.
-			if slices.ContainsFunc(formFields(page.Elements, e.Form), func(f Element) bool { return f.Required }) {
-				forms = append(forms, gateWay{"fill and click " + e.Selector, r.sendGate(page, e, admin, false)})
-			}
+			forms = append(forms, r.sendBeside(page, e, admin)...)
 			buttons = append(buttons, gateWay{"click " + e.Selector, func(ctx context.Context, tab Tab) (Page, error) {
 				return tab.Click(ctx, e.Selector)
 			}})
@@ -219,11 +217,41 @@ func (r *run) gateWays(page Page, admin Role, part string) []gateWay {
 	return slices.Concat(forms, inside, buttons, outside)
 }
 
-// sendGate returns how the form of submit is sent: with the user of the dev and the database of the sandbox where they
+// sendBeside returns the ways to send with the button of a script the fields that it goes with.
+func (r *run) sendBeside(page Page, button Element, admin Role) []gateWay {
+	form, ok := formBeside(page.Elements, button)
+	if !ok {
+		return nil
+	}
+	var out []gateWay
+	for _, all := range []bool{false, true} {
+		out = append(out, gateWay{fmt.Sprintf("fill and click %s %v", button.Selector, all),
+			r.sendGate(page, button, form, admin, all)})
+	}
+	return out
+}
+
+// formBeside returns the form whose fields the button of a script sends: its own one or, for a button outside any, the
+// first with fields that must be written and no button of its own. It reports false when there is none.
+func formBeside(elements []Element, button Element) (string, bool) {
+	for _, f := range elements {
+		if !f.Required || f.Hidden || !f.isControl() || button.Form != "" && f.Form != button.Form {
+			continue
+		}
+		sends := slices.ContainsFunc(elements, func(e Element) bool { return e.Form == f.Form && e.isSubmit() })
+		if f.Form == button.Form || !sends {
+			return f.Form, true
+		}
+	}
+	return "", false
+}
+
+// sendGate returns how a form is sent with submit: with the user of the dev and the database of the sandbox where they
 // are asked for, the rest as it is or, with all, with a value of its type.
-func (r *run) sendGate(page Page, submit Element, admin Role, all bool) func(context.Context, Tab) (Page, error) {
+func (r *run) sendGate(page Page, submit Element, form string, admin Role, all bool) func(context.Context,
+	Tab) (Page, error) {
 	return func(ctx context.Context, tab Tab) (Page, error) {
-		fields := formFields(page.Elements, submit.Form)
+		fields := formFields(page.Elements, form)
 		connection := slices.ContainsFunc(fields, func(e Element) bool { return connectionPart(e) == "host" })
 		var fills []Fill
 		for _, e := range fields {
@@ -235,7 +263,7 @@ func (r *run) sendGate(page Page, submit Element, admin Role, all bool) func(con
 				fills = append(fills, Fill{Selector: e.Selector, Value: value})
 			}
 		}
-		if err := acceptAll(ctx, tab, page.Elements, submit.Form); err != nil {
+		if err := acceptAll(ctx, tab, page.Elements, form); err != nil {
 			return Page{}, err
 		}
 		return tab.Submit(ctx, fills, submit.Selector)

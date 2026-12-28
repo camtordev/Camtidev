@@ -16,6 +16,9 @@ const (
 	fictitiousBind   = "0.0.0.0"
 	fictitiousFolder = "/tmp"
 	fictitiousURL    = "http://" + fictitiousHost
+	// fictitiousOwn is the address at which the browser and the replica open the application (D-18): a login that
+	// checks where a request comes from accepts it.
+	fictitiousOwn    = "http://127.0.0.1"
 	fictitiousMail   = "placeholder@example.test"
 	fictitiousNumber = "60"
 	fictitiousSwitch = "0"
@@ -58,6 +61,8 @@ func fictitiousValue(name string) string {
 		return fictitiousFolder
 	case secretVar.MatchString(name):
 		return fictitiousSecret
+	case urlVar.MatchString(name) && ownName.MatchString(name):
+		return fictitiousOwn
 	case urlVar.MatchString(name):
 		return fictitiousURL
 	case hostVar.MatchString(name):

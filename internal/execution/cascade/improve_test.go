@@ -54,3 +54,37 @@ func TestEJE06_2_ApplicationThatStartsBroken(t *testing.T) {
 	assert.Empty(t, res.Recipe.Components[0].Env["MAILER_KEY"])
 	assert.Equal(t, sandbox.UnknownPath, res.Recipe.Health.Path)
 }
+
+// asking is a launcher of an application that answers and says in its log that a variable is missing.
+type asking struct {
+	broken
+	stops bool // with the variable it does not start
+}
+
+func (a *asking) Up(_ context.Context, _ sandbox.Target, rc recipe.Recipe) (*sandbox.Running, error) {
+	env := rc.Clone().Components[0].Env
+	a.started = append(a.started, env)
+	if env["AUTH_KEY"] == "" {
+		return &sandbox.Running{Log: "[Error: You are using the default secret. Please set `AUTH_KEY` in your " +
+			"environment variables]\nMAIL_KEY is not set, no mail is sent\n"}, nil
+	}
+	if a.stops {
+		return nil, &sandbox.Failure{Stage: sandbox.StageStart, Component: "app", Log: "x", Err: sandbox.ErrBuild}
+	}
+	return &sandbox.Running{}, nil
+}
+
+// CA-EJE-06.2: an application that answers but says in its errors which variable it lacks gets it; a notice of
+// something that it does without is no error, and a value with which it no longer starts is taken back.
+func TestEJE06_2_ApplicationThatAsksForAVariable(t *testing.T) {
+	for _, stops := range []bool{false, true} {
+		a := &asking{stops: stops}
+		res, err := Cascade{Launcher: a}.Run(context.Background(), Input{Target: sandbox.Target{Project: "p",
+			SrcDir: write(t, t.TempDir(), map[string]string{"package.json": `{"scripts":{"start":"node a.js"}}`})}})
+		require.NoError(t, err)
+		env := res.Recipe.Components[0].Env
+		assert.Equal(t, !stops, env["AUTH_KEY"] != "")
+		assert.NotContains(t, env, "MAIL_KEY")
+		assert.Len(t, a.started, map[bool]int{false: 2, true: 3}[stops])
+	}
+}

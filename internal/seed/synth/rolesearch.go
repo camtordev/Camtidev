@@ -54,9 +54,37 @@ func RoleChanges(ctx context.Context, cfg Config, login string, role User) ([]Ro
 			out = append(out, c.around(ctx, t, o, key, role)...)
 		}
 	}
+	out = append(out, c.namesIn(ctx, role)...)
 	slices.SortStableFunc(out, func(a, b RoleChange) int { return cmp.Compare(score(b, role), score(a, role)) })
 	return out[:min(len(out), maxRoleChanges)], nil
 }
+
+// namesIn returns the changes of the name of the role in the tables of roles, to each of the other ways in which the
+// code writes it: the row may be of Bunji, which does not know that the code compares it with ROLE_ADMIN.
+func (c cloner) namesIn(ctx context.Context, u User) []RoleChange {
+	var out []RoleChange
+	for _, t := range c.schema.Tables {
+		if !isRoleTable(c.schema, t) {
+			continue
+		}
+		i := slices.IndexFunc(t.Columns, isTitle)
+		key := keyOfRole(ctx, c.cfg, c.schema, FK{RefTable: t.Name, RefColumn: t.PK[0]}, u.Role)
+		if i < 0 || key == "" {
+			continue
+		}
+		col := t.Columns[i]
+		old, ok := c.value(ctx, t, key, col.Name)
+		for _, v := range u.Spellings {
+			if ok && v != old && (col.Len == 0 || len(v) <= col.Len) {
+				out = append(out, RoleChange{Table: t.Name, Key: key, Column: col.Name, Value: v, Old: old})
+			}
+		}
+	}
+	return out
+}
+
+// Spelled reports whether a word of the code names a role in some way.
+func Spelled(word, role string) bool { return wordOf([]string{word}, role) != "" }
 
 // around returns the changes in the rows of another table that belong to the user with a key.
 func (c cloner) around(ctx context.Context, users, t Table, key string, role User) []RoleChange {
@@ -195,13 +223,17 @@ func (c cloner) kindsOf(ctx context.Context, t Table, col Column, u User) []stri
 	return kinds
 }
 
-// withWord adds the word with which the code writes the role to the values of a column that speaks of roles.
+// withWord adds the words with which the code writes the role to the values of a column that speaks of roles.
 func withWord(kinds []string, col Column, u User) []string {
-	v := roleValue(col, u)
-	if v == "" || !speaksOfRoles.MatchString(col.Name) || slices.Contains(kinds, v) {
+	if !speaksOfRoles.MatchString(col.Name) {
 		return kinds
 	}
-	return append(kinds, v)
+	for _, v := range append([]string{roleValue(col, u)}, u.Spellings...) {
+		if v != "" && !slices.Contains(kinds, v) && (col.Len == 0 || len(v) <= col.Len) {
+			kinds = append(kinds, v)
+		}
+	}
+	return kinds
 }
 
 // ChangeRole writes a change, or takes it back.

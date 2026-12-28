@@ -49,8 +49,8 @@ func (t *appTab) page(path string) explore.Page {
 		p.Elements = []explore.Element{appField("db_host", "text", "form", true),
 			appField("db_name", "text", "form", true),
 			appField("db_password", "password", "form", false),
-			{Tag: "button", Type: "button", Form: "form", Name: "Back", Selector: "#back"},
-			{Tag: "button", Type: "button", Form: "form", Name: "Save", Selector: "#go"}}
+			{Tag: "button", Type: "button", Name: "Back", Selector: "#back"},
+			{Tag: "button", Type: "button", Name: "Save", Selector: "#go"}}
 	case "/begin/owner":
 		p.Elements = []explore.Element{appField("email", "email", "form", true),
 			appField("password", "password", "form", true),

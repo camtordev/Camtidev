@@ -88,3 +88,21 @@ CREATE TABLE employees (id integer PRIMARY KEY AUTOINCREMENT, employee_id text U
 	assert.Equal(t, []string{"boss", "demo-admin"}, column(t, db, "SELECT admin_id FROM admin ORDER BY id"))
 	assert.Equal(t, []string{"e1", "demo-employee"}, column(t, db, "SELECT employee_id FROM employees ORDER BY id"))
 }
+
+// CA-DAT-04.1: when the code compares the role with another way to write it, the name of its row is changed to it.
+func TestDAT04_1_TheNameOfTheRoleAsTheCodeWritesIt(t *testing.T) {
+	const schema = `CREATE TABLE people (id integer PRIMARY KEY, mail text NOT NULL UNIQUE, role_id integer NOT NULL
+  REFERENCES roles(id));
+CREATE TABLE roles (id integer PRIMARY KEY, name varchar(12) NOT NULL);`
+	db := openLiteWith(t, schema, "")
+	ctx, cfg := context.Background(), synth.Config{Engine: synth.EngineSQLite, Runner: db}
+	_, err := db.Query(ctx, "INSERT INTO roles VALUES (1,'admin'); INSERT INTO people VALUES (7,'a@b.c',1)")
+	require.NoError(t, err)
+
+	got, err := synth.RoleChanges(ctx, cfg, "a@b.c", synth.User{Login: "a@b.c", Role: "admin",
+		Spellings: []string{"ROLE_ADMIN", "admin", "Administrators only"}})
+
+	require.NoError(t, err)
+	assert.Equal(t, []synth.RoleChange{{Table: "roles", Key: "1", Column: "name", Value: "ROLE_ADMIN", Old: "admin"}},
+		got)
+}

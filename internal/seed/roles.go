@@ -1,6 +1,7 @@
 package seed
 
 import (
+	"bytes"
 	"cmp"
 	"context"
 	"maps"
@@ -36,6 +37,26 @@ func roleWords(dir string) []string { return wordsOf(dir, roleWord) }
 // roleNames returns the names of the roles in the code at dir, the most used first.
 func roleNames(dir string) []string {
 	return slices.DeleteFunc(wordsOf(dir, onlyRole), func(w string) bool { return pageRole.MatchString(w) })
+}
+
+// quoted matches a short text of the code that may be the name of a role.
+var quoted = regexp.MustCompile(`['"]([A-Za-z][A-Za-z_ -]{1,30})['"]`)
+
+// maxSpellings is how many ways to write a role are tried.
+const maxSpellings = 4
+
+// roleSpellings returns the ways in which the code at dir writes a role, the most used first, with the prefix that
+// Spring adds by itself to the name in hasRole.
+func roleSpellings(dir, role string) []string {
+	words := slices.DeleteFunc(wordsOf(dir, quoted), func(w string) bool { return !synth.Spelled(w, role) })
+	spring := false
+	eachSource(dir, func(ext string, read func() []byte) {
+		spring = spring || ext == ".java" && bytes.Contains(read(), []byte("hasRole("))
+	})
+	if name := "ROLE_" + strings.ToUpper(role); spring && role != "" {
+		words = append([]string{name}, slices.DeleteFunc(words, func(w string) bool { return w == name })...)
+	}
+	return words[:min(len(words), maxSpellings)]
 }
 
 func wordsOf(dir string, word *regexp.Regexp) []string {

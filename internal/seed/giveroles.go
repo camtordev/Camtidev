@@ -61,7 +61,8 @@ func (s *Stage) RoleChanges(ctx context.Context, env pipeline.StageEnv, u UserRe
 	if err != nil || !ok {
 		return nil, err
 	}
-	return synth.RoleChanges(ctx, cfg, u.Login, synth.User{Login: u.Login, Role: u.Role, Words: roleWords(src)})
+	return synth.RoleChanges(ctx, cfg, u.Login, synth.User{Login: u.Login, Role: u.Role, Words: roleWords(src),
+		Spellings: roleSpellings(src, u.Role)})
 }
 
 // ChangeRole writes one of them, or takes it back.
