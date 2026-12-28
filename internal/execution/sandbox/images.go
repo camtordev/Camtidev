@@ -59,6 +59,10 @@ const (
 const mysqlMode = "--sql-mode=STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO," +
 	"NO_ENGINE_SUBSTITUTION"
 
+// mysqlNames makes the names of the tables the same in capitals or not, as in the servers for Windows and macOS: a
+// project written there uses both, and a server for Linux finds only the one that was created.
+const mysqlNames = "--lower-case-table-names=1"
+
 // DatabaseService returns the database service of engine (mysql, mariadb, postgresql or pgsql).
 // SQLite needs no service.
 func DatabaseService(engine string) (recipe.Service, bool) {
@@ -69,7 +73,7 @@ func DatabaseService(engine string) (recipe.Service, bool) {
 				"MYSQL_DATABASE": DBName, "MYSQL_USER": DBUser, "MYSQL_PASSWORD": DBPassword,
 				"MYSQL_ROOT_PASSWORD": DBPassword,
 			},
-			Command:     []string{mysqlMode},
+			Command:     []string{mysqlMode, mysqlNames},
 			Healthcheck: []string{"CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u" + DBUser, "-p" + DBPassword},
 		}, true
 	case "postgresql", "pgsql", "postgres":
@@ -98,7 +102,7 @@ func WithOldClients(db recipe.Service) recipe.Service {
 func OlderDatabase(db recipe.Service) (recipe.Service, bool) {
 	switch db.Image {
 	case imageMySQL:
-		db.Image, db.Command = imageOldMySQL, []string{mysqlMode}
+		db.Image, db.Command = imageOldMySQL, []string{mysqlMode, mysqlNames}
 	case imagePostgres:
 		db.Image = imageOldPostgres
 	default:

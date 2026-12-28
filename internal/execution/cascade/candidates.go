@@ -30,7 +30,7 @@ type candidateSource func(rc recipe.Recipe, f *sandbox.Failure, c recipe.Compone
 // candidateSources are the kinds of candidates, in the order in which they are offered: the ones that the log names
 // with the least doubt first.
 var candidateSources = []candidateSource{phpExtensionCandidates, systemPackageCandidates, runtimeCandidates,
-	databaseCandidates, variableCandidates, codeVariableCandidates, startCandidates}
+	conflictCandidates, databaseCandidates, variableCandidates, codeVariableCandidates, startCandidates}
 
 // candidates returns the candidates for f that change rc and that applyOp and checkRecipe accept, without the ones of
 // tried, at most maxCandidates.
