@@ -214,6 +214,9 @@ func (s *Stage) again(ctx context.Context, env pipeline.StageEnv, box Containers
 		}
 		return envData{s.data, env}.GiveRoles(ctx, users)
 	}
+	if c.RoleChange != nil {
+		return envData{s.data, env}.ChangeRole(ctx, *c.RoleChange, false)
+	}
 	if c.CloneOf != "" {
 		return envData{s.data, env}.cloneAgain(ctx, c, users)
 	}

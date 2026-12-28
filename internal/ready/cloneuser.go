@@ -22,6 +22,9 @@ func (s *session) cloneWorking(ctx context.Context) (bool, error) {
 	}
 	changed := false
 	for _, to := range s.outside() {
+		if s.lacksRole(to.Role) {
+			continue // it enters already
+		}
 		for range 2 {
 			if from.Role == to.Role {
 				break

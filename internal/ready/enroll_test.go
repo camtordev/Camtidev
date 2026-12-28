@@ -10,6 +10,7 @@ import (
 	"github.com/camtordev/bunji/internal/explore"
 	"github.com/camtordev/bunji/internal/ready"
 	"github.com/camtordev/bunji/internal/seed"
+	"github.com/camtordev/bunji/internal/seed/synth"
 )
 
 // signUps is an application whose own sign-up is the only way to a user that enters. One login is taken.
@@ -97,4 +98,46 @@ func TestDAT04_TheOthersAreCopiesOfTheOneThatEnters(t *testing.T) {
 	assert.Equal(t, []string{"admin a.demo@b.test"}, app.roles)
 	require.Len(t, out.Commands, 1)
 	assert.Equal(t, "clerk", out.Commands[0].CloneOf)
+}
+
+// ranked is an application whose administrator needs two marks of its row, and that locks out who has another one.
+type ranked struct {
+	signUps
+	on map[string]bool
+}
+
+func (r *ranked) Check(context.Context, []seed.UserRecord) ([]explore.Login, error) {
+	l := explore.Login{Role: "admin", Login: "a@b.test", OK: r.on["staff"] && r.on["boss"] && !r.on["blocked"]}
+	if r.on["blocked"] {
+		l.Error = "login rejected: HTTP 200 at /login"
+	} else if !l.OK {
+		l.Error = "it signs in, but without the permissions of its role, refused at /admin"
+	}
+	return []explore.Login{l}, nil
+}
+
+func (r *ranked) RoleChanges(context.Context, seed.UserRecord) ([]synth.RoleChange, error) {
+	return []synth.RoleChange{{Column: "staff", Flag: true}, {Column: "blocked", Flag: true},
+		{Column: "city", Value: "x"}, {Column: "boss", Flag: true}, {Column: "never", Flag: true}}, nil
+}
+
+func (r *ranked) ChangeRole(_ context.Context, c synth.RoleChange, back bool) error {
+	r.on[c.Column] = !back
+	return nil
+}
+
+// HU-DAT-04: the role is found by what it opens: a mark that does no harm stays, one that locks the user out and one
+// that changes nothing are taken back, and nothing else is tried once the pages of the role open.
+func TestDAT04_TheRoleIsFoundByWhatItOpens(t *testing.T) {
+	app := &ranked{on: map[string]bool{}}
+	task := ready.Task{SrcDir: t.TempDir(), App: "app", Data: app, Users: []seed.UserRecord{
+		{Role: "admin", Login: "a@b.test", Password: "1"}}}
+
+	out, err := ready.New(nil, nil).Leave(context.Background(), task, app, app)
+
+	require.NoError(t, err)
+	assert.True(t, out.Logins[0].OK)
+	assert.Equal(t, map[string]bool{"staff": true, "boss": true, "blocked": false, "city": false}, app.on)
+	require.Len(t, out.Commands, 2)
+	assert.Equal(t, "boss", out.Commands[1].RoleChange.Column)
 }

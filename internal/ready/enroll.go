@@ -2,6 +2,7 @@ package ready
 
 import (
 	"context"
+	"slices"
 	"strings"
 
 	"github.com/camtordev/bunji/internal/explore"
@@ -40,8 +41,10 @@ func (s *session) enroll(ctx context.Context) error {
 			break
 		}
 	}
-	_, err := s.cloneWorking(ctx) // of one that the last sign-up let in
-	return err
+	if _, err := s.cloneWorking(ctx); err != nil { // of one that the last sign-up let in
+		return err
+	}
+	return s.promote(ctx)
 }
 
 // enrollOnce does it once for the users that do not enter, and reports whether to do it again: after what stood in
@@ -50,7 +53,7 @@ func (s *session) enrollOnce(ctx context.Context, e Enroller, again bool) (bool,
 	if _, err := s.cloneWorking(ctx); err != nil {
 		return false, err
 	}
-	users := s.outside()
+	users := slices.DeleteFunc(s.outside(), func(u seed.UserRecord) bool { return s.lacksRole(u.Role) })
 	if len(users) == 0 {
 		return false, nil
 	}
@@ -102,6 +105,9 @@ func (s *session) outside() []seed.UserRecord {
 // otherLogins gives another login to the users that do not enter.
 func (s *session) otherLogins() {
 	for _, l := range failed(s.out.Logins) {
+		if s.lacksRole(l.Role) {
+			continue
+		}
 		for i, u := range s.out.Users {
 			if u.Role == l.Role {
 				s.out.Users[i].Login = otherLogin(u.Login)

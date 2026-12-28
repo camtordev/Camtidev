@@ -8,6 +8,7 @@ import (
 	"github.com/camtordev/bunji/internal/explore"
 	"github.com/camtordev/bunji/internal/llm"
 	"github.com/camtordev/bunji/internal/seed"
+	"github.com/camtordev/bunji/internal/seed/synth"
 )
 
 // Checker says with a browser whether the test users sign in.
@@ -83,6 +84,8 @@ type Command struct {
 	// CloneOf is, instead of a command, the role whose user was copied for Role.
 	CloneOf string `json:"cloneOf,omitempty"`
 	Role    string `json:"role,omitempty"`
+	// RoleChange is, instead of a command, the change of the database that gave its role to a user.
+	RoleChange *synth.RoleChange `json:"roleChange,omitempty"`
 	// Why is the reason that the model gave.
 	Why string `json:"why,omitempty"`
 }
