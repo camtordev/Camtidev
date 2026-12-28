@@ -20,7 +20,7 @@ import (
 // system starts, a question has no answer or the same question would be asked twice.
 func (c Cascade) railpack(ctx context.Context, in Input, rc recipe.Recipe, res *Result) error {
 	repairOff := false
-	var retry era
+	retry := era{needed: withUsualExtensions(&rc)}
 	var same sameStarts
 	for {
 		err := c.start(ctx, in, rc, string(recipe.MethodRailpack), res)
@@ -62,8 +62,8 @@ func (c Cascade) railpack(ctx context.Context, in Input, rc recipe.Recipe, res *
 func (c Cascade) correct(ctx context.Context, in Input, rc *recipe.Recipe, f *sandbox.Failure, retry *era) (
 	*sandbox.Failure, bool) {
 	f = blame(*rc, f)
-	if c.anotherPatch(ctx, rc, f) || c.allowNewer(ctx, rc, f) || c.plainPip(ctx, rc, f) ||
-		c.asFrozen(ctx, in.Target.SrcDir, rc, f) {
+	if c.onlyNeededExtensions(ctx, rc, f, retry) || c.anotherPatch(ctx, rc, f) ||
+		c.allowNewer(ctx, rc, f) || c.plainPip(ctx, rc, f) || c.asFrozen(ctx, in.Target.SrcDir, rc, f) {
 		return f, true
 	}
 	f = retry.undo(rc, f)
