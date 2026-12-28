@@ -90,9 +90,15 @@ No se tocan todavía. Buena parte de sus fallos puede venir de los módulos ante
   Si solo sirve a uno, no entra: se responde con una pregunta al desarrollador.
 - **Un módulo está listo** cuando supera el 90 % en proyectos nuevos. No se pasa al siguiente mientras tanto.
 
-## Orden
+## Orden y regla de paso
 
-1. Usuarios (A y B): es donde el algoritmo es más general.
-2. Datos.
-3. Construir y arrancar.
-4. Volver a medir los módulos 4 y 5 con los anteriores resueltos.
+Decidido por el dueño: **no se pasa al módulo siguiente hasta que pase la gran mayoría en el anterior.** El orden es el de la cadena, porque un módulo no
+se puede medir si el anterior falla:
+
+1. **Construir y arrancar.** Pasa si la aplicación queda en marcha y responde.
+2. **Datos.** Pasa si las órdenes de datos terminan o las tablas tienen filas.
+3. **Usuarios.** Pasa si entran todos los usuarios de prueba. Los dos primeros algoritmos ya están escritos (atravesar la puerta y que la aplicación cree sus
+   usuarios); se probarán a fondo cuando pasen los módulos 1 y 2.
+4. **Exploración** y 5. **Reglas.**
+
+Banco de trabajo: los 40 proyectos de la tabla, sin ningún modelo. Paso: 90 % (36 de 40). Después, la misma nota con proyectos que nadie ha mirado.
