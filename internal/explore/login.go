@@ -322,7 +322,9 @@ func (r *run) opened(ctx context.Context, tab Tab, landing, page Page) (bool, er
 		return false, fmt.Errorf("%w: visit login page: %w", ErrBrowser, err)
 	}
 	again = r.openedLogin(ctx, tab, again)
-	return !again.hasPassword() && !again.TimedOut && again.Status < http.StatusInternalServerError, nil
+	// A home that breaks says nothing of the session; a page of the login that breaks does not say it is open.
+	works := again.Status < http.StatusInternalServerError || r.data.pattern(pathOf(again.URL)) != route
+	return !again.hasPassword() && !again.TimedOut && works, nil
 }
 
 // redirects reports whether the answer was a redirection that the page, read too soon, had not followed yet (Turbo): it

@@ -31,7 +31,7 @@ type turboTab struct {
 
 func (t *turboTab) Visit(ctx context.Context, url string) (explore.Page, error) {
 	if t.in && url == t.site.Base+t.site.LoginPath {
-		return t.Tab.Visit(ctx, t.site.Base+"/clientes")
+		return explore.Page{URL: t.site.Base + "/clientes", Status: 500}, nil // the home breaks with the data
 	}
 	page, err := t.Tab.Visit(ctx, url)
 	t.last = page
@@ -51,7 +51,8 @@ func (t *turboTab) Submit(ctx context.Context, fills []explore.Fill, submit stri
 }
 
 // CA-EXP-01.1: a login answered with a redirection that the page did not follow yet opened the session when its page
-// sends elsewhere (budget_app, Rails with Turbo), and was refused when it asks for the password again.
+// sends elsewhere, even to a home that breaks (budget_app, Rails with Turbo), and was refused when it asks for the
+// password again.
 func TestEXP01_1_LoginReadBeforeItsRedirection(t *testing.T) {
 	for _, opens := range []bool{true, false} {
 		site := turboSite{Site: exploretest.DemoSite(), opens: opens}
