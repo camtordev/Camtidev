@@ -18,6 +18,8 @@ dueño en `bloqueos.md`.
 
 | ID | Visto en | Qué pasa | Clase de problema | Solución prevista |
 | --- | --- | --- | --- | --- |
+| E-120 | `WorkHub-AI` | sin modelo no responde en 3 minutos y se repite el mismo arranque cinco veces; el registro solo enseña un aviso de TensorFlow | una aplicación arranca en 3 minutos, y repetir sin cambiar nada puede ayudar | no repetir un arranque idéntico, y esperar más mientras el proceso siga vivo y escribiendo (encargo 2, tarea 7) |
+| E-119 | `budget_app` | un dato de ejemplo es el nombre de un archivo (`image_tag "#{bill.icon}.png"`): «casa» no existe y la portada da 500 | un texto corto vale como cualquier texto corto | si el código arma el nombre de un recurso con una columna, usar los nombres de archivo que hay (encargo 2, tarea 6) |
 | E-115 | `Jail-Vms`, `planvio` | un comando de datos de Laravel escrito por el dev se ejecuta tal cual: sin tablas todavía (`db:seed`) o esperando una confirmación (`migrate --seed` → `Command cancelled`) | una orden que vale en la máquina del dev vale igual en el sandbox | migrar antes si faltan tablas y responder sí a la confirmación de producción (encargo 2, tarea 1) |
 | E-116 | `Health-Care` | la instalación pide `DATABASE_URL` (`prisma generate`) y nadie se la da: nunca se inventa la de una base | construir no necesita la dirección de la base | dar al construir la misma dirección que tendrá al arrancar (encargo 2, tarea 2) |
 | E-117 | `internara` | la preparación de los datos dice qué le falta a la imagen (`gd`, `intl`) y nadie lo lee | lo que falta en la imagen se descubre solo al construir o arrancar | candidatas de receta también desde el fallo de los datos (encargo 2, tarea 3) |
@@ -32,8 +34,8 @@ dueño en `bloqueos.md`.
 
 | ID | Visto en | Qué suponía Bunji | Solución general | Commit | Confirmado |
 | --- | --- | --- | --- | --- | --- |
-| E-114 | `budget_app`; Rails con Turbo | la respuesta a la entrada y la página se leen a la vez; con un 303 aún mostraba el formulario y se daba por rechazada (retroceso de E-99) | una redirección sin seguir no decide nada: volver a abrir la página de entrada | `19e0505` | pruebas; falta la corrida |
-| E-113 | `WorkHub-AI` | una reparación que falla no estorba; un paquete inexistente quedaba en la receta y detenía las cinco siguientes | deshacer la última candidata si el fallo pasa a una etapa anterior o el paquete no existe | `19e0505` | pruebas; falta la corrida |
+| E-114 | `budget_app`; Rails con Turbo | una portada con error 500 después de entrar decía que nadie entró; además la página se leía antes de seguir la redirección (303). No es la sesión lo que falla, es la portada | volver a abrir la página de entrada: si lleva a otra dirección sin pedir la contraseña, la sesión está abierta, funcione o no esa página | `9903f50` | `budget_app`: entra, de 44 a 78 % de páginas |
+| E-113 | `WorkHub-AI` | una reparación que falla no estorba; un paquete inexistente quedaba en la receta y detenía las cinco siguientes | deshacer la última candidata si el fallo pasa a una etapa anterior o el paquete no existe | `19e0505` | `WorkHub-AI`: el paquete ya no estorba; sigue sin arrancar por otra causa (E-120) |
 | E-112 | revisión de las entregas | todo fallo de red es de la máquina: una base ausente al compilar o un aviso de reintento detenían la corrida | contar solo descargas, sin avisos ni nombres de servicio | `fa5aa8f` | pruebas |
 | E-111 | revisión de las entregas | guardar una respuesta en la receta no afecta a las etapas siguientes; se detenían con «content absent or changed» | una etapa declara qué artefacto anterior cambia, y su huella se actualiza | `fa5aa8f` | pruebas |
 | E-109 | `Health-Care`, `fredbet` | el modelo escribe siempre el mismo programa para crear usuarios | mecanismos para better-auth y para los roles de Spring en tabla aparte | `e5433d3`, `fa5aa8f` | en PostgreSQL y MySQL reales; falta en un proyecto |

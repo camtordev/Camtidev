@@ -43,6 +43,18 @@ empieza por `AC`): una tabla corta de formatos conocidos basta. Nunca valores de
 
 Las dos propuestas que escribiste en la entrega 6. Adelante con el código: las probaremos aquí con las aplicaciones en marcha.
 
+## Tarea 6 — Datos que son nombres de archivo (E-119)
+
+`image_tag "#{bill.icon}.png"`: Bunji puso «casa» en `bills.icon`, ese archivo no existe y la portada da 500. Se quiere: si el código arma el nombre de
+un recurso con una columna, elegir entre los archivos que hay (`app/assets/images/*.png`). Mira cómo `internal/seed/synth` recibe ya los valores
+que el código declara para una columna, y hazlo por la misma vía. Vale para Rails, Blade, plantillas de Django y JSX.
+
+## Tarea 7 — No repetir un arranque idéntico (E-120)
+
+`WorkHub-AI` (TensorFlow) no responde en 3 minutos. Sin modelo, Bunji repite cinco veces el mismo arranque sin cambiar la receta: 18 minutos
+perdidos. Se quiere: si la reparación no cambió la receta, no volver a construir ni arrancar; y si al acabar el plazo el proceso sigue vivo y
+escribiendo en su registro, esperar una vez más, con un límite.
+
 ## Dos avisos de la revisión
 
 - Un cambio que no arregla nada no debe quedarse: hay que volver a la receta o al dato anterior.

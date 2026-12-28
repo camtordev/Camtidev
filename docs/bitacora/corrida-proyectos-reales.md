@@ -803,7 +803,7 @@ entregas» es `fa5aa8f`, con el trabajo de otro desarrollador (`docs/encargo.md`
 | hotelhub | termina, entran todos | termina, entran todos | igual |
 | Computer-Spare-Parts | termina, entran todos | termina, entran todos | igual |
 | Vesture | termina, entran todos | se detiene | termina (82 % de páginas), entra 1 de 2 |
-| budget_app | termina, entran todos | termina, no entra nadie (E-114) | igual |
+| budget_app | termina, entran todos | termina, no entra nadie (E-114) | igual; corregido después, entran todos |
 | Jail-Vms | termina, entran todos | termina, no entra nadie (E-115) | igual |
 | planvio | termina, entran todos | termina, no entra nadie (E-115) | igual |
 | internara | se detiene | termina, no entra nadie (E-117) | igual |
@@ -814,3 +814,6 @@ entregas» es `fa5aa8f`, con el trabajo de otro desarrollador (`docs/encargo.md`
 | **Con todos los usuarios dentro** | **8** | **2** | **2** |
 
 Las entregas ayudan poco porque miran la construcción y la fila del usuario, y lo que más falla está en medio: los datos no se cargan.
+
+Después de corregir E-114, `budget_app` entra sin modelo (78 % de páginas, como en la octava ronda): son 3 de 10 con todos los usuarios.
+`WorkHub-AI` sigue sin arrancar (E-120).
