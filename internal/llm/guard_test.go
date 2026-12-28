@@ -5,6 +5,7 @@ import (
 	"errors"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -65,10 +66,69 @@ func TestLLM02_AnswerThatCopiesTheExample(t *testing.T) {
 func TestLLM02_ShortQuestionIsShort(t *testing.T) {
 	next := &answering{results: []error{nil}, json: `{}`}
 	long := "CAUSE: gd is missing\n" + strings.Repeat("a line of the log\n", 2000)
-	_, err := llm.NewGuard(next, nil).Complete(context.Background(), llm.Request{Stage: "s", Tier: llm.TierFast,
+	g := llm.NewGuard(next, nil).Local(llm.SystemClock{})
+	_, err := g.Complete(context.Background(), llm.Request{Stage: "s", Tier: llm.TierFast,
 		Messages: []llm.Message{{Role: llm.RoleUser, Content: long}}})
 	require.NoError(t, err)
 	sent := next.asked[0].Messages[0].Content
 	assert.LessOrEqual(t, len(sent), 8010)
 	assert.True(t, strings.HasPrefix(sent, "CAUSE: gd is missing"))
+}
+
+// slow is a Gateway that takes a minute for each answer.
+type slow struct {
+	now   time.Time
+	asked int
+}
+
+func (s *slow) Now() time.Time                       { return s.now }
+func (s *slow) After(time.Duration) <-chan time.Time { return nil }
+
+func (s *slow) Complete(context.Context, llm.Request) (llm.Response, error) {
+	s.asked++
+	s.now = s.now.Add(time.Minute)
+	return llm.Response{JSON: []byte(`{}`)}, nil
+}
+
+// HU-LLM-02: a model of the own machine gets five minutes for each stage; one that is not has no such limit, and its
+// questions are not cut, since the ones of the analysis have a whole file.
+func TestLLM02_TimeOfAModelOfTheMachine(t *testing.T) {
+	ask := func(g *llm.Guard, stage string) error {
+		_, err := g.Complete(context.Background(), llm.Request{Stage: stage, Tier: llm.TierFast,
+			Messages: []llm.Message{{Content: "x"}}})
+		return err
+	}
+	own := &slow{}
+	g := llm.NewGuard(own, nil).Local(own)
+	for range 5 {
+		require.NoError(t, ask(g, "analysis"))
+	}
+	require.ErrorIs(t, ask(g, "analysis"), llm.ErrModelOff)
+	assert.Equal(t, 5, own.asked)
+	require.NoError(t, ask(g, "explore"), "each stage has its own time")
+
+	other := &slow{}
+	g = llm.NewGuard(other, nil)
+	for range 9 {
+		require.NoError(t, ask(g, "analysis"))
+	}
+
+	long := &answering{results: []error{nil}, json: `{}`}
+	_, err := llm.NewGuard(long, nil).Complete(context.Background(), llm.Request{Stage: "analysis",
+		Tier: llm.TierFast, Messages: []llm.Message{{Content: strings.Repeat("x", 50_000)}}})
+	require.NoError(t, err)
+	assert.Len(t, long.asked[0].Messages[0].Content, 50_000)
+}
+
+// HU-LLM-02: a server of the own machine that does not answer is not asked again and again.
+func TestLLM02_ServerOfTheMachineThatIsDown(t *testing.T) {
+	down := errors.New("connection refused")
+	next := &answering{results: []error{down}}
+	g := llm.NewGuard(next, nil).Local(llm.SystemClock{})
+	for range 2 {
+		_, err := g.Complete(context.Background(), llm.Request{Stage: "s", Messages: []llm.Message{{Content: "x"}}})
+		require.ErrorIs(t, err, down)
+	}
+	_, err := g.Complete(context.Background(), llm.Request{Stage: "s", Messages: []llm.Message{{Content: "x"}}})
+	require.ErrorIs(t, err, llm.ErrModelOff)
 }

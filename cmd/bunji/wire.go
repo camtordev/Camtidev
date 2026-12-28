@@ -82,7 +82,11 @@ func newGateway(req cli.WireRequest, logger *slog.Logger) (llm.Gateway, error) {
 	if err != nil {
 		return nil, fmt.Errorf("llm gateway: %w", err)
 	}
-	return llm.NewGuard(gw, logger), nil
+	guard := llm.NewGuard(gw, logger)
+	if llm.IsLocal(req.Config.LLM.BaseURL) {
+		guard = guard.Local(llm.SystemClock{})
+	}
+	return guard, nil
 }
 
 // seedOf derives the seed of the synthetic data from the repository, so the same project always gets the

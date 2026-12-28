@@ -4,7 +4,7 @@
 
 Bunji takes the repository of a web application, runs it in containers with fictitious data and builds a browsable
 replica of it, with an agent that guides the client inside the application. It is for showing a system to someone who
-has no access to it (a client, a jury, a new team) without giving them the code or the real data. Bunji reads the code
+has no access to it (a client, a new team) without giving them the code or the real data. Bunji reads the code
 and walks the running application with a browser to learn its screens, forms and validations.
 
 **What it does not do:** it does not deploy the application for production, it does not migrate or keep real data, it
@@ -101,8 +101,8 @@ llm:
 
   # 1. Claude (Anthropic). The key goes in the variable ANTHROPIC_API_KEY, never in this file.
   provider: anthropic
-  model: claude-sonnet-4-5          # strong model
-  fast_model: claude-haiku-4-5      # cheap model for the short questions (optional)
+  model: <strong-model>          # strong model
+  fast_model: <cheap-model>      # cheap model for the short questions (optional)
 
   # 2. A provider compatible with OpenAI, as DeepSeek or GLM:
   # provider: openai
