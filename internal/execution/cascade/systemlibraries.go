@@ -131,6 +131,9 @@ func (c Cascade) addMissingLibrary(ctx context.Context, rc *recipe.Recipe, f *sa
 		return false // the images of PHP have their own way
 	}
 	x := &rc.Components[i]
+	if c.installLost(ctx, x, f.Log) {
+		return true
+	}
 	for _, l := range sharedLibraries {
 		if l.needed.MatchString(f.Log) && installSystem(x, l.apt...) {
 			c.logger().InfoContext(ctx, "installing a system library", "component", x.Name, "packages", l.apt)
@@ -138,4 +141,27 @@ func (c Cascade) addMissingLibrary(ctx context.Context, rc *recipe.Recipe, f *sa
 		}
 	}
 	return false
+}
+
+// lostLibrary matches how the linker says that a library is not there.
+var lostLibrary = regexp.MustCompile(`(lib[\w.+-]+\.so[\w.]*): cannot open shared object file`)
+
+// installLost installs the packages of the library that the linker did not find, with the other ones that its program
+// lacks too. The table of sharedLibraries stays for the programs that say it with their own words.
+func (c Cascade) installLost(ctx context.Context, x *recipe.Component, log string) bool {
+	m := lostLibrary.FindStringSubmatch(log)
+	if m == nil || c.Libraries == nil || x.Image == "" {
+		return false
+	}
+	packages, err := c.Libraries.Packages(ctx, x.Image, m[1])
+	if err != nil {
+		c.logger().WarnContext(ctx, "the packages of a library could not be found", "library", m[1], "error", err)
+		return false
+	}
+	if len(packages) == 0 || !installSystem(x, packages...) {
+		return false
+	}
+	c.logger().InfoContext(ctx, "installing system libraries", "component", x.Name, "library", m[1],
+		"packages", packages)
+	return true
 }

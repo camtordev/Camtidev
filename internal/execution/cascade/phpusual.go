@@ -30,6 +30,9 @@ func withUsualExtensions(rc *recipe.Recipe) map[string]string {
 				have = append(have, ext)
 			}
 		}
+		if sandbox.HasRedis(*rc) && !slices.Contains(have, "redis") {
+			have = append(have, "redis") // the client of Laravel, which no composer.json has to name
+		}
 		slices.Sort(have)
 		setVar(&x.BuildEnv, railpackPHPExtensions, strings.Join(have, ","))
 	}

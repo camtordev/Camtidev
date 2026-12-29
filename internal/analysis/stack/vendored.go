@@ -86,3 +86,16 @@ func (s *scan) isFrontendApp(c analysis.Component) bool {
 		return pkg.Scripts[name] != ""
 	})
 }
+
+// isPackage reports whether a manifest under the root says itself that it is not of an application: Composer has a type
+// for each package, and only the one of an application is project. The authors who do not use Composer copy the
+// libraries whole, with their manifest (dompdf in E-Commerce-Website-Using-PHP).
+func (s *scan) isPackage(rel string) bool {
+	if path.Base(rel) != "composer.json" || folder(rel) == "." {
+		return false
+	}
+	var pkg struct {
+		Type string `json:"type"`
+	}
+	return json.Unmarshal(s.read(rel), &pkg) == nil && pkg.Type != "" && pkg.Type != "project"
+}

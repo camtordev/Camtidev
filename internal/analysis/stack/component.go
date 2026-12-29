@@ -16,6 +16,9 @@ func (d *Detector) components(s *scan) []analysis.Component {
 	best := map[string]analysis.Component{}
 	prio := map[string]int{}
 	for _, rel := range s.files {
+		if s.isPackage(rel) {
+			continue
+		}
 		for _, r := range d.rules.components {
 			c, ok := d.match(s, r, rel)
 			if !ok || r.fromCode() {

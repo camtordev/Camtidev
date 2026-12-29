@@ -255,3 +255,18 @@ hizo mientras tanto.
   2. Quitar el campo de la receta. Los proyectos con compose propio volverían a quedarse sin datos ni restauración.
 - **Mientras tanto:** la prueba no se tocó. El resto de la suite no depende de ella.
 - **Estado:** resuelto el 2026-12-28. El dueño autorizó la opción 1; las tres pruebas de HU-EJE-01 pasan con Docker.
+
+## BL-019 — Dos pruebas fijan que el `.env` de un compose se escriba en la copia del proyecto
+
+- **Abierto:** 2026-12-29. **Historias afectadas:** HU-EJE-01 y la comprobación de artefactos entre etapas.
+- **Descripción:** el arreglo E-151 escribe en la copia aislada el `.env` que el compose nombra y que no viene en el repositorio. Las
+  etapas siguientes comprueban que esa copia no haya cambiado, así que cuando el compose arranca bien la corrida se detiene antes de
+  cargar los datos. Se vio con el mismo mecanismo en `Blog-app` («missing input artifact ingest/src»).
+- **Análisis:** el archivo tiene que estar fuera de la copia, en la carpeta de trabajo, y el compose de Bunji apuntar a él con
+  `env_file: !override`; comprobado con Docker Compose 5.7.1: el proyecto no se toca. `TestEJE01_1_EnvFileOfTheComposeIsWritten` y
+  `TestEJE01_3_EnvFileOfAFailedComposeIsRemoved` son pruebas nuestras de E-151, no de la especificación, y la primera busca el archivo
+  dentro de la copia.
+- **Opciones:**
+  1. Escribirlo en la carpeta de trabajo y que la primera prueba lo busque allí. **Recomendada.**
+  2. Dejarlo como está: los proyectos cuyo compose arranque gracias a ese archivo se detienen antes de los datos.
+- **Mientras tanto:** las pruebas no se tocaron. Afecta solo a proyectos con compose propio, sin su `.env`, y que arrancan con él.

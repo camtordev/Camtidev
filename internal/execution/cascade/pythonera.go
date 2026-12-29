@@ -68,6 +68,8 @@ type era struct {
 	failure *sandbox.Failure
 	// needed are the extensions of PHP that each component asks for, while the usual ones are added to them.
 	needed map[string]string
+	// published has the components whose version of Python was already looked for among the published packages.
+	published map[string]bool
 }
 
 // missingSetting matches the failures that ask for a variable, which no version of a package repairs.
@@ -109,9 +111,11 @@ func (c Cascade) adjustAll(ctx context.Context, in Input, rc *recipe.Recipe, f *
 	if errors.As(f, &wrong) {
 		return false // it runs
 	}
-	return c.loadTables(ctx, in, rc, f) || c.addMissing(ctx, in.Target.SrcDir, rc, f) ||
+	return c.loadTables(ctx, in, rc, f) || c.allowEarlyReads(ctx, rc, f) ||
+		c.addMissing(ctx, in.Target.SrcDir, rc, f) ||
 		c.addMissingLibrary(ctx, rc, f) ||
-		c.adjustNode(ctx, in.Target.SrcDir, rc, f) || c.adjustRuby(ctx, rc, f) || c.useEra(ctx, in, rc, f, e)
+		c.adjustNode(ctx, in.Target.SrcDir, rc, f) || c.adjustRuby(ctx, rc, f) ||
+		c.usePublishedPython(ctx, in.Target.SrcDir, rc, f, e) || c.useEra(ctx, in, rc, f, e)
 }
 
 // tooNew matches a version that the project fixes and that came out, or was published again, after the limit of

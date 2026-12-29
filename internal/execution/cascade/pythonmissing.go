@@ -39,6 +39,9 @@ func (c Cascade) addMissing(ctx context.Context, src string, rc *recipe.Recipe, 
 		}
 		for _, m := range missingModule.FindAllStringSubmatch(f.Log+"\n", -1) {
 			name, ok := pysource.PackageOf(m[1] + m[2])
+			if !ok && c.installModule(ctx, rc, src, x.Name, m[1]+m[2]) {
+				return true
+			}
 			if !ok || !installToo(x, filepath.Join(src, filepath.FromSlash(x.Path)), name) {
 				continue
 			}

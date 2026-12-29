@@ -22,6 +22,7 @@ var (
 	tooEarly = regexp.MustCompile(`No matching version found for .* with a date before|npm (?:ERR!|error) code ETARGET`)
 	// oldYarnLock and oldPnpmLock match a lock file that does not follow its package.json.
 	oldYarnLock = regexp.MustCompile(`Your lockfile needs to be updated`)
+	oldBunLock  = regexp.MustCompile(`lockfile had changes, but lockfile is frozen`)
 	oldPnpmLock = regexp.MustCompile(`ERR_PNPM_(?:OUTDATED_LOCKFILE|LOCKFILE_CONFIG_MISMATCH|LOCKFILE_BREAKING_CHANGE)`)
 	// nativeFailure matches a native module that does not compile, and gypPython the ones where the reason is that its
 	// tool, gyp, does not run with the Python of the image.
@@ -59,7 +60,11 @@ func (c Cascade) adjustNode(ctx context.Context, src string, rc *recipe.Recipe, 
 		if !ok || answered(*rc, x.Name) {
 			return false
 		}
-		if done := fixNode(x, dir, pkg, f); done != "" {
+		done := fixNode(x, dir, pkg, f)
+		if done == "" && f.Stage == sandbox.StageBuild && installParents(x, src, dir, pkg, f.Log) {
+			done = "the packages that a folder above has"
+		}
+		if done != "" {
 			c.logger().InfoContext(ctx, "adjusting the build of Node", "component", x.Name, "change", done)
 			return true
 		}
@@ -119,6 +124,8 @@ func fixPackages(c *recipe.Component, manager, log string, locked bool) string {
 		command, done = "yarn install", "a new yarn.lock"
 	case manager == "pnpm" && oldPnpmLock.MatchString(log):
 		command, done = "pnpm install --no-frozen-lockfile", "a new pnpm-lock.yaml"
+	case manager == "bun" && oldBunLock.MatchString(log):
+		command, done = "bun install", "a new bun.lock"
 	}
 	if command == "" || c.BuildEnv[railpackInstallCmd] != "" {
 		return ""

@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/camtordev/bunji/internal/execution/recipe"
@@ -58,7 +60,7 @@ func draftRailpack(rep Report, project string) (recipe.Recipe, error) {
 	}
 	rc := recipe.Recipe{Method: recipe.MethodRailpack}
 	for _, c := range rep.Components {
-		name := componentName(c.Path)
+		name := freeName(componentName(c.Path), rc.Components)
 		rc.Components = append(rc.Components, recipe.Component{
 			Name: name, Path: c.Path, Language: c.Language, Framework: c.Framework, Port: c.Port,
 			Image: fmt.Sprintf("bunji/%s-%s:latest", project, name),
@@ -131,8 +133,24 @@ func componentName(path string) string {
 	if path == "." || path == "" {
 		return "app"
 	}
-	name := strings.ToLower(strings.NewReplacer("/", "-", ".", "-", " ", "-").Replace(path))
-	return strings.Trim(name, "-_")
+	// The name goes in the tag of an image, which takes few characters: "Lecture25(React)" is not one.
+	name := strings.Trim(notInName.ReplaceAllString(strings.ToLower(path), "-"), "-_")
+	if name == "" {
+		return "app"
+	}
+	return name
+}
+
+// notInName matches what the name of a component cannot have.
+var notInName = regexp.MustCompile(`[^a-z0-9_]+`)
+
+// freeName returns name, or name with a number when another component already has it.
+func freeName(name string, components []recipe.Component) string {
+	free := name
+	for n := 2; slices.ContainsFunc(components, func(c recipe.Component) bool { return c.Name == free }); n++ {
+		free = fmt.Sprintf("%s-%d", name, n)
+	}
+	return free
 }
 
 // databases returns the database services of the detected engines: the first SQL engine as DBService, and MongoDB

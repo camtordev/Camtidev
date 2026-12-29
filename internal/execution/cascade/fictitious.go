@@ -1,6 +1,7 @@
 package cascade
 
 import (
+	"cmp"
 	"context"
 	"regexp"
 	"slices"
@@ -49,6 +50,10 @@ var (
 	switchVar = regexp.MustCompile(`(?i)^(?:DEBUG|ENABLE_\w+|USE_\w+|IS_\w+)$|_(?:DEBUG|ENABLED?|ON)$`)
 )
 
+// frameworkValues are the settings of Django that authors also read from a variable and whose value is the name of a
+// class: the documented default of Django is the only one that is always there.
+var frameworkValues = map[string]string{"EMAIL_BACKEND": "django.core.mail.backends.smtp.EmailBackend"}
+
 // fictitiousValue returns the value that a variable gets when the code cannot start without it, or "" when it gets
 // none: a store of data, a port or a value with a meaning for the program.
 func fictitiousValue(name string) string {
@@ -89,7 +94,7 @@ func (c Cascade) fillRequired(ctx context.Context, rc *recipe.Recipe, rep Report
 		x := &rc.Components[i]
 		var filled []string
 		for _, name := range requiredWithoutValue(*x, *rc, t) {
-			if value := fictitiousValue(name); value != "" && !asked[name] {
+			if value := cmp.Or(frameworkValues[name], fictitiousValue(name)); value != "" && !asked[name] {
 				setVar(&x.Env, name, value)
 				filled = append(filled, name)
 			}

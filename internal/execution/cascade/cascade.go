@@ -36,6 +36,12 @@ type Repairer interface {
 	Repair(ctx context.Context, rc recipe.Recipe, failure *sandbox.Failure) (recipe.Recipe, error)
 }
 
+// LibraryFinder finds the system packages of the libraries that an image lacks.
+type LibraryFinder interface {
+	// Packages returns the packages with library and with what else the files of image that need it do not find.
+	Packages(ctx context.Context, image, library string) ([]string, error)
+}
+
 // Cascade holds the dependencies of the cascade.
 type Cascade struct {
 	// Launcher runs the recipes. Required.
@@ -48,6 +54,10 @@ type Cascade struct {
 	Guide *Guide
 	// Repairer is the repair agent; nil skips it.
 	Repairer Repairer
+	// Libraries finds the system packages that an image lacks; nil leaves only the known ones.
+	Libraries LibraryFinder
+	// Index looks in the index of Python for what the project does not say; nil leaves only what Bunji knows.
+	Index PythonIndex
 	// MaxRepairs limits the repair iterations.
 	MaxRepairs int
 	// Logger is the injected logger; nil discards.
@@ -132,7 +142,8 @@ func (c Cascade) Run(ctx context.Context, in Input) (*Result, error) {
 	configurePHP(&rc, in.Target.SrcDir)
 	servePHP(ctx, &rc, in.Target.SrcDir)
 	installIncludedRequirements(&rc, in.Target.SrcDir)
-	if unknown := configurePython(&rc, in); len(unknown) > 0 {
+	unknown := configurePython(&rc, in)
+	if unknown = c.installFound(ctx, &rc, in.Target.SrcDir, unknown); len(unknown) > 0 {
 		c.logger().WarnContext(ctx, "modules of no known package, not installed", "modules", unknown)
 	}
 	configureJava(&rc, in.Target.SrcDir)
@@ -140,6 +151,7 @@ func (c Cascade) Run(ctx context.Context, in Input) (*Result, error) {
 	configurePublicKeys(&rc, in.Target.SrcDir)
 	configureRuby(&rc, in)
 	configureGo(&rc)
+	c.useRailsSecrets(ctx, &rc, in.Target.SrcDir)
 	res.Undeclared = rep.Background.Undeclared
 	rc.Answers = answers
 	if err := c.reapply(ctx, &rc, rep, in, res); err != nil {
@@ -222,7 +234,7 @@ func (c Cascade) start(ctx context.Context, in Input, rc recipe.Recipe, method s
 	withoutForeign(&rc, in.Target.SrcDir)
 	written, err := c.writeEnvFiles(ctx, rc, in.Target)
 	if err == nil {
-		err = c.Launcher.Build(ctx, in.Target, rc)
+		err = c.build(ctx, in.Target, rc)
 	}
 	var run *sandbox.Running
 	if err == nil {

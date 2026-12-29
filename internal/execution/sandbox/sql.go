@@ -104,6 +104,10 @@ func sqlVolumes(env map[string]string) []string {
 	if env[sqlEnv]+env[redisEnv]+env[ListenEnv] != "" && strings.Contains(env[pythonPath], sqlPythonDir) {
 		out = append(out, "./"+sqlPythonName+":"+sqlPythonPath+":ro")
 	}
+	if env[EarlyReadsEnv] != "" {
+		out = append(out, "./"+earlyReadsName+":"+earlyReadsDir+earlyReadsName+":ro",
+			"./"+earlyReadsIni+":"+earlyReadsDir+earlyReadsIni+":ro")
+	}
 	if env[EnvFileEnv] != "" {
 		out = append(out, "./"+envFileName+":"+envFilePath+":ro")
 	}
@@ -124,12 +128,16 @@ func hookVolumes(env map[string]string) []string {
 // WithoutHooks returns env without the hooks of the databases, for a container that does not mount them.
 func WithoutHooks(env map[string]string) map[string]string {
 	env = WithoutMongoHook(env)
-	if env[sqlEnv]+env[redisEnv]+env[ListenEnv]+env[EnvFileEnv] == "" {
+	if env[sqlEnv]+env[redisEnv]+env[ListenEnv]+env[EnvFileEnv]+env[EarlyReadsEnv] == "" {
 		return env
 	}
 	out := maps.Clone(env)
 	delete(out, ListenEnv)
 	delete(out, EnvFileEnv)
+	if out[EarlyReadsEnv] != "" {
+		delete(out, EarlyReadsEnv)
+		delete(out, phpScanDir)
+	}
 	without(out, nodeOptions, listenNodeOption)
 	delete(out, sqlEnv)
 	delete(out, redisEnv)

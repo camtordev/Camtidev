@@ -13,6 +13,8 @@ import (
 	"github.com/camtordev/bunji/internal/analysis"
 
 	"github.com/camtordev/bunji/internal/execution/cascade"
+	"github.com/camtordev/bunji/internal/execution/debian"
+	"github.com/camtordev/bunji/internal/execution/pypi"
 	"github.com/camtordev/bunji/internal/execution/recipe"
 	"github.com/camtordev/bunji/internal/execution/sandbox"
 )
@@ -62,7 +64,8 @@ func (e *Engine) Prepare(ctx context.Context, p Project) (*Plan, error) {
 		return nil, err
 	}
 	c := cascade.Cascade{Launcher: e.sandbox, Asker: p.Asker, Guide: e.deps.Guide, Repairer: e.deps.Repairer,
-		MaxRepairs: e.deps.MaxRepairs, Logger: e.deps.Logger}
+		MaxRepairs: e.deps.MaxRepairs, Logger: e.deps.Logger,
+		Libraries: debian.New(e.deps.Commander, ""), Index: pypi.New("")}
 	in := cascade.Input{Target: e.target(p), Key: p.Key, LockHash: lock, Previous: previous,
 		CommitDate: p.CommitDate}
 	if rep, err := analysis.ReadStack(p.StackPath); p.StackPath != "" && err == nil {
