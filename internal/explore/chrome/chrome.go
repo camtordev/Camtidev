@@ -210,6 +210,11 @@ func (t *tab) Click(ctx context.Context, selector string) (explore.Page, error) 
 	return t.finish(ctx, m, explore.Page{})
 }
 
+// Look reads the page as it is now, after its network settles.
+func (t *tab) Look(ctx context.Context) (explore.Page, error) {
+	return t.finish(ctx, t.log.mark(), explore.Page{})
+}
+
 // Confirm clicks selector and accepts the JavaScript dialogs it opens, such as a confirm() before a
 // delete (HU-EXP-04). The dialogs of every other action are dismissed.
 func (t *tab) Confirm(ctx context.Context, selector string) (explore.Page, error) {

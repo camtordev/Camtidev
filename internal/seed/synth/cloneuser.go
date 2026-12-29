@@ -10,9 +10,11 @@ import (
 
 // CloneUser adds a user as a copy of one that enters: its row, wherever the login is, and the rows of the other tables
 // that belong only to it, such as its account or its profile. What lets the first one in lets the copy in, with the
-// same password, whatever the tables, the hash or the marks of the application are. It reports whether it could; a
+// same password, whatever the tables, the hash or the marks of the application are; only the columns with its role are
+// the ones of the new user. It reports whether it could; a
 // login that is already there is left alone.
-func CloneUser(ctx context.Context, cfg Config, from, to string) (bool, error) {
+func CloneUser(ctx context.Context, cfg Config, from string, user User) (bool, error) {
+	to := user.Login
 	s, err := Introspect(ctx, cfg.Runner, cfg.Engine, cfg.Database)
 	if err != nil {
 		return false, err
@@ -39,6 +41,11 @@ func CloneUser(ctx context.Context, cfg Config, from, to string) (bool, error) {
 			continue
 		}
 		copied = true
+		if sets := roleSets(ctx, cfg, s, t, user); len(sets) > 0 {
+			// A role that the database refuses leaves the one of the first user.
+			_, _ = cfg.Runner.Query(ctx, fmt.Sprintf("UPDATE %s SET %s WHERE %s=%s", c.d.ident(t.Name),
+				strings.Join(sets, ", "), c.d.ident(t.PK[0]), c.d.literal(fresh[0])))
+		}
 		c.belongings(ctx, t, old[0], fresh[0])
 	}
 	return copied, nil

@@ -48,11 +48,11 @@ func (s *Stage) GiveRoles(ctx context.Context, env pipeline.StageEnv, users []Us
 // CloneUser adds the user to as a copy of from, which enters, and reports whether it could. The copy has the password
 // of the first one.
 func (s *Stage) CloneUser(ctx context.Context, env pipeline.StageEnv, from, to UserRecord) (bool, error) {
-	_, cfg, ok, err := s.database(ctx, env)
+	src, cfg, ok, err := s.database(ctx, env)
 	if err != nil || !ok {
 		return false, err
 	}
-	return synth.CloneUser(ctx, cfg, from.Login, to.Login)
+	return synth.CloneUser(ctx, cfg, from.Login, synth.User{Login: to.Login, Role: to.Role, Words: roleWords(src)})
 }
 
 // RoleChanges returns the changes of the database that may give its role to a user that enters without it.

@@ -190,6 +190,9 @@ func (r *run) submitLogin(ctx context.Context, tab Tab, role Role, form loginFor
 	if err != nil {
 		return nil, err
 	}
+	if landing, err = r.lateLanding(ctx, tab, landing); err != nil {
+		return nil, err
+	}
 	r.learnNames(loginRoute, []Element{form.user, form.password}, credentials(form, role), landing.Requests)
 	if in, err := r.opened(ctx, tab, landing, page); err != nil || in {
 		if err != nil {

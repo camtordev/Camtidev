@@ -163,6 +163,16 @@ func (r *run) gateStep(ctx context.Context, tab Tab, admin Role, page Page, part
 			return page, false, fmt.Errorf("%w: back to a gate: %w", ErrBrowser, err)
 		}
 	}
+	return r.deadEnd(ctx, tab, page, known, tried)
+}
+
+// deadEnd returns the page that follows when nothing in page leads to a new one: the one that it shows by itself after a
+// while or, else, one that is known.
+func (r *run) deadEnd(ctx context.Context, tab Tab, page Page, known *Page, tried map[string]bool) (Page, bool,
+	error) {
+	if later, ok, err := r.byItself(ctx, tab, tried); err != nil || ok {
+		return later, ok, err
+	}
 	if known == nil {
 		return page, false, nil
 	}
@@ -171,6 +181,20 @@ func (r *run) gateStep(ctx context.Context, tab Tab, admin Role, page Page, part
 		return page, false, fmt.Errorf("%w: back to a gate: %w", ErrBrowser, err)
 	}
 	return again, true, nil
+}
+
+// byItself waits for a page that goes on alone, as the one that installs, and returns the new one, if any.
+func (r *run) byItself(ctx context.Context, tab Tab, tried map[string]bool) (Page, bool, error) {
+	for range maxLooks {
+		page, ok, err := r.lookAgain(ctx, tab)
+		if err != nil || !ok {
+			return Page{}, false, err
+		}
+		if page.Status < 400 && !tried[gateState(page)] {
+			return page, true, nil
+		}
+	}
+	return Page{}, false, nil
 }
 
 // gateState tells apart the pages of a gate.
