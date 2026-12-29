@@ -62,8 +62,8 @@ func schemaOf(read synth.Schema, engine string) *Schema {
 	for _, t := range read.Tables {
 		out := Table{Name: t.Name}
 		for _, c := range t.Columns {
-			col := Column{Name: c.Name, Type: c.Type, Nullable: c.Nullable, MaxLength: lengthIn(engine, c), Values: c.Enum,
-				Min: c.Min, Max: c.Max}
+			col := Column{Name: c.Name, Type: c.Type, Nullable: c.Nullable,
+				MaxLength: lengthIn(engine, c), Values: c.Enum, Min: c.Min, Max: c.Max}
 			switch only := []string{c.Name}; {
 			case slices.Contains(t.PK, c.Name):
 				col.Key = keyPrimary
