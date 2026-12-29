@@ -73,7 +73,8 @@ func (c Cascade) correct(ctx context.Context, in Input, rc *recipe.Recipe, f *sa
 // adjust corrects by itself, each thing once, what the failure says without a doubt.
 func (c Cascade) adjust(ctx context.Context, rc *recipe.Recipe, f *sandbox.Failure) bool {
 	return c.usePort(ctx, rc, f) || c.leaveMigrations(ctx, rc, f.Log) || c.useOlderDatabase(ctx, rc, f.Log) ||
-		c.completePHP(ctx, rc, f.Component, f.Log) || c.adjustJava(ctx, rc, f)
+		c.completePHP(ctx, rc, f.Component, f.Log) || c.adjustJava(ctx, rc, f) ||
+		c.giveEnvFile(ctx, rc, f)
 }
 
 // blame gives the failure of the gateway to the only component behind it: the gateway is what does not answer when that

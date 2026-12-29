@@ -104,6 +104,9 @@ func sqlVolumes(env map[string]string) []string {
 	if env[sqlEnv]+env[redisEnv]+env[ListenEnv] != "" && strings.Contains(env[pythonPath], sqlPythonDir) {
 		out = append(out, "./"+sqlPythonName+":"+sqlPythonPath+":ro")
 	}
+	if env[EnvFileEnv] != "" {
+		out = append(out, "./"+envFileName+":"+envFilePath+":ro")
+	}
 	return out
 }
 
@@ -121,11 +124,12 @@ func hookVolumes(env map[string]string) []string {
 // WithoutHooks returns env without the hooks of the databases, for a container that does not mount them.
 func WithoutHooks(env map[string]string) map[string]string {
 	env = WithoutMongoHook(env)
-	if env[sqlEnv]+env[redisEnv]+env[ListenEnv] == "" {
+	if env[sqlEnv]+env[redisEnv]+env[ListenEnv]+env[EnvFileEnv] == "" {
 		return env
 	}
 	out := maps.Clone(env)
 	delete(out, ListenEnv)
+	delete(out, EnvFileEnv)
 	without(out, nodeOptions, listenNodeOption)
 	delete(out, sqlEnv)
 	delete(out, redisEnv)

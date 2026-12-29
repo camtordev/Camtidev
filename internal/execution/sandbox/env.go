@@ -92,7 +92,7 @@ func GenerateEnv(in EnvInput, random io.Reader) (Env, error) {
 	// point the application to another database (CA-DAT-01.3).
 	if db, ok := serviceOf(in.Recipe, recipe.KindDatabase); ok {
 		databaseVars(vars, db, in.Language)
-		addressVars(vars, db, in.Required)
+		addressVars(vars, db, in.Required, in.Language)
 	}
 	mongoVars(vars, in.Recipe)
 	redisVars(vars, in.Recipe, in.Language)
@@ -228,7 +228,7 @@ var databaseAddress = regexp.MustCompile(`^(postgres(?:ql)?|mysql2?|mariadb)(\+\
 
 // addressVars points to the database of the sandbox the variables that have an address of one, whatever their name: the
 // ones that the project declares as such, and the ones whose example is one of the same engine.
-func addressVars(vars map[string]string, db recipe.Service, required []Var) {
+func addressVars(vars map[string]string, db recipe.Service, required []Var, language string) {
 	address := func(scheme string) string {
 		return fmt.Sprintf("%s://%s:%s@%s:%d/%s", scheme, DBUser, DBPassword, db.Name, db.Port, DBName)
 	}
@@ -242,7 +242,9 @@ func addressVars(vars map[string]string, db recipe.Service, required []Var) {
 		}
 	}
 	for _, v := range required {
-		if v.Address {
+		if v.Address && language == "java" { // JDBC takes the user and the password apart
+			vars[v.Key] = vars["SPRING_DATASOURCE_URL"]
+		} else if v.Address {
 			vars[v.Key] = address(map[bool]string{true: "postgresql", false: "mysql"}[db.Engine == EnginePostgres])
 		}
 	}

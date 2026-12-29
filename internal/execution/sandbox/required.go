@@ -26,6 +26,8 @@ var (
 	decoupleImport = regexp.MustCompile(`^\s*(from|import)\s+decouple\b`)
 	// rubyFetch matches ENV.fetch("X"); a default follows as a second argument or as a block.
 	rubyFetch = regexp.MustCompile(`\bENV\.fetch\(\s*['"]([A-Z][A-Z0-9_]*)['"]\s*\)\s*(\{|do\b)?`)
+	// javaDotenv matches dotenv.get("X"), of the dotenv of Java and Kotlin, which has a second argument for a default.
+	javaDotenv = regexp.MustCompile(`\b[dD]ot[eE]nv\.get\(\s*"([A-Z][A-Z0-9_]*)"\s*\)()`)
 	// jsNeeded matches process.env.GOOGLE_CLIENT_ID, process.env.SESSION_SECRET and the like. Without the credential of
 	// a login provider or the secret of the sessions the application stops, or fails in every page (passport and
 	// express-session throw); any other variable is only undefined, so it is not asked for.
@@ -125,7 +127,8 @@ func (r *required) all() map[string]string {
 // read adds the variables of one file, when it is code of the application or a Prisma schema.
 func (r *required) read(p string, d fs.DirEntry) error {
 	ext := filepath.Ext(p)
-	code := slices.Contains([]string{".py", ".rb", ".prisma", ".js", ".cjs", ".mjs", ".ts", ".tsx"}, ext)
+	code := slices.Contains([]string{".py", ".rb", ".prisma", ".js", ".cjs", ".mjs", ".ts", ".tsx",
+		".java", ".kt"}, ext)
 	if !d.Type().IsRegular() || !code || strings.HasPrefix(d.Name(), "test") {
 		return nil
 	}
@@ -162,6 +165,9 @@ func (r *required) scan(ext, code string) {
 			if m := prismaURL.FindStringSubmatch(line); m != nil {
 				r.addresses[m[1]] = true
 			}
+			continue
+		case ".java", ".kt":
+			addUnset(r.unset, javaDotenv.FindAllStringSubmatch(line, -1))
 			continue
 		case ".js", ".cjs", ".mjs", ".ts", ".tsx":
 			r.scanScript(line)

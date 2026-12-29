@@ -94,13 +94,7 @@ func (b Builder) Build(ctx context.Context, req BuildRequest) (string, error) {
 	args = append(args, provider...)
 	err = b.step(ctx, &log, Cmd{Name: b.bin(), Args: args}, ErrPrepare)
 	if err == nil {
-		err = adaptPHP(plan, req.Dir, req.Env)
-	}
-	if err == nil {
-		err = adaptRuby(plan, req.Env)
-	}
-	if err == nil {
-		err = adaptCorepack(plan)
+		err = adaptPlan(plan, req)
 	}
 	if err == nil && b.Patcher != nil {
 		err = b.Patcher.PatchPlan(ctx, plan)
@@ -124,6 +118,22 @@ func (b Builder) Build(ctx context.Context, req BuildRequest) (string, error) {
 		err = errors.Join(err, fmt.Errorf("sandbox: save build log: %w", werr))
 	}
 	return log.String(), err
+}
+
+// adaptPlan changes in the plan of req what Railpack has no option for.
+func adaptPlan(plan string, req BuildRequest) error {
+	if err := adaptPHP(plan, req.Dir, req.Env); err != nil {
+		return err
+	}
+	if err := adaptRuby(plan, req.Env); err != nil {
+		return err
+	}
+	for _, adapt := range []func(string) error{adaptCorepack, adaptDownloads, allowNoCache} {
+		if err := adapt(plan); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func (b Builder) step(ctx context.Context, log *strings.Builder, c Cmd, kind error) error {

@@ -17,6 +17,30 @@ import (
 // well were never built (E-Commerce, Rural-Health-AI). The file is written in the isolated copy, with the example of
 // the project and the variables that its code asks for.
 
+const (
+	// EnvFileEnv has a component find an empty .env in its folder. The loaders of most languages stop without the file
+	// even when every variable has its value in the environment, which is where the sandbox puts them.
+	EnvFileEnv = "BUNJI_ENV_FILE"
+
+	envFileName = "empty.env"
+	envFilePath = "/app/.env"
+)
+
+// writeEmptyEnvFile writes the file of EnvFileEnv when a component has it.
+func writeEmptyEnvFile(workDir string, env map[string]map[string]string) error {
+	for _, vars := range env {
+		if vars[EnvFileEnv] == "" {
+			continue
+		}
+		text := []byte("# The variables are in the environment.\n")
+		if err := os.WriteFile(filepath.Join(workDir, envFileName), text, 0o644); err != nil {
+			return fmt.Errorf("sandbox: write %s: %w", envFileName, err)
+		}
+		return nil
+	}
+	return nil
+}
+
 // envFiles returns the files of an env_file entry: a name, a list of names or a list of {path, required}.
 func envFiles(entry any) []string {
 	switch v := entry.(type) {

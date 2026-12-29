@@ -50,3 +50,25 @@ func TestEJE06_1_ExampleInUTF16(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, []sandbox.Var{{Key: "NAME", Value: "año"}, {Key: "PORT", Value: "80"}}, vars)
 }
+
+func TestEJE02_AddressOfSpringWithItsOwnName(t *testing.T) {
+	src := t.TempDir()
+	write := func(name, text string) {
+		file := filepath.Join(src, name)
+		require.NoError(t, os.MkdirAll(filepath.Dir(file), 0o750))
+		require.NoError(t, os.WriteFile(file, []byte(text), 0o600))
+	}
+	write("src/main/java/User.java", "import jakarta.persistence.Entity;\n")
+	write("src/main/java/App.java", "System.setProperty(\"DB_URL\", dotenv.get(\"DB_URL\"));\n")
+	write("src/main/resources/application.properties",
+		"spring.datasource.url=${DB_URL}?createDatabaseIfNotExist=true\n"+
+			"callback.url=${SITE_URL}\n")
+	required, err := sandbox.RequiredVars(src, ".")
+	require.NoError(t, err)
+	env, err := sandbox.GenerateEnv(sandbox.EnvInput{Required: required, Language: "java", Recipe: recipe.Recipe{
+		Services: []recipe.Service{{Name: "db", Kind: recipe.KindDatabase, Engine: sandbox.EngineMySQL, Port: 3306}}}},
+		strings.NewReader(strings.Repeat("x", 256)))
+	require.NoError(t, err)
+	assert.Equal(t, "jdbc:mysql://db:3306/"+sandbox.DBName, env.Vars["DB_URL"])
+	assert.NotContains(t, env.Vars, "SITE_URL")
+}
