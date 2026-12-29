@@ -176,6 +176,21 @@ func isNumber(s string) bool {
 // and not the same, so the server names both rules.
 var shortPasswords = []string{"a", "b"}
 
+// shortText is the invalid value of a text: the shortest one, that any minimum length refuses.
+const shortText = "a"
+
+// shortValue returns the short value of a password, after others before it, and of a text whose minimum only the server
+// may know; "" for any other field.
+func shortValue(e Element, passwords int) string {
+	switch {
+	case e.isPassword() && passwords < len(shortPasswords):
+		return shortPasswords[passwords]
+	case freeText(e) && e.Pattern == "" && e.MinLength == 0:
+		return shortText
+	}
+	return ""
+}
+
 // probeFills returns the values of one submission of f and the rule each field puts to the test.
 // Fields that do not take part in the probe get their valid value, so only the probed rule fails.
 func probeFills(kind probeKind, f form, valid map[string]string, seenEmail string) ([]Fill, map[string]ruleProbe) {
@@ -192,8 +207,10 @@ func probeFills(kind probeKind, f form, valid map[string]string, seenEmail strin
 		case probeInvalid:
 			if v, p, found := invalidValue(e); found {
 				value, rp, ok = v, p, true
-			} else if e.isPassword() && passwords < len(shortPasswords) {
-				value = shortPasswords[passwords] // the message says which rule it breaks
+			} else if short := shortValue(e, passwords); short != "" {
+				value = short // the message says which rule it breaks
+			}
+			if e.isPassword() {
 				passwords++
 			}
 		case probeBoundary:

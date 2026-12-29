@@ -29,13 +29,14 @@ var (
 		`\b(?:user|account)\b|\bno (?:user|account)\b.*\b(?:found|exists?|registered)\b|` +
 		`\bno (?:existe|encontramos|se encontr[oó])\b.*\b(?:usuario|cuenta)\b|` +
 		`\b(?:user|account|usuario|cuenta)\b.*(?:not found|(?:does not|doesn't) exist|no existe|` +
-		`no encontrad[oa])`)
+		`no encontrad[oa])|^\s*[\pL_-]+(?: [\pL_-]+)? (?:was |is )?not found\W*$`)
 	// matchMessage is about two values that must be the same.
 	matchMessage = regexp.MustCompile(`(?i)(?:does not|doesn't|do not|don't|didn't|must|should|not)\s+(?:be\s+)?` +
 		`(?:match|equal|the same)|\bno coinciden?\b|\bdeben? (?:coincidir|ser iguales)\b`)
 	// errorCue is a text that complains about a value, not one that only shows it.
 	errorCue = regexp.MustCompile(`(?i)can't|cannot|can not|\bmust\b|invalid|is too|required|already|should|doesn't|` +
-		`does not|is not|obligatori|\bdebe\b|no puede|inv[aá]lid|no es v[aá]lid|\bya\b|demasiado|requerid`)
+		`does not|is not|not found|obligatori|\bdebe\b|no puede|inv[aá]lid|no es v[aá]lid|\bya\b|demasiado|requerid|` +
+		`\bno (?:user|account)\b`)
 )
 
 // A comparison means one thing in a complaint and the opposite in a demand: "it has less than 8 characters" and "it
@@ -204,28 +205,4 @@ func less(a, b string) bool {
 	x, errX := strconv.Atoi(a)
 	y, errY := strconv.Atoi(b)
 	return errX == nil && errY == nil && x < y
-}
-
-// listedMessage returns the error of the list above or below a form, as Rails ("Email has already been taken") and
-// Laravel ("The email field is required") show it, that starts with the name of the field e; "" when there is none.
-func listedMessage(e Element, texts []string) string {
-	field := e.Field
-	if i := strings.LastIndex(strings.TrimSuffix(field, "]"), "["); i >= 0 {
-		field = strings.TrimSuffix(field[i+1:], "]") // user[first_name]
-	}
-	names := []string{strings.ToLower(strings.TrimSpace(strings.TrimRight(e.Name, " :*"))),
-		strings.ToLower(strings.NewReplacer("_", " ", "-", " ").Replace(field))}
-	for _, t := range texts {
-		low := strings.ToLower(strings.TrimSpace(t))
-		if len(low) > 200 || !errorCue.MatchString(low) {
-			continue
-		}
-		named := fieldLead.ReplaceAllString(low, "")
-		for _, n := range names {
-			if n != "" && (strings.HasPrefix(low, n+" ") || strings.HasPrefix(named, n+" ")) {
-				return strings.TrimSpace(t)
-			}
-		}
-	}
-	return ""
 }

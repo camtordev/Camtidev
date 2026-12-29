@@ -23,7 +23,8 @@ func (r *run) collectWindowForms(in form, before, after Page) {
 		f := in
 		f.submit, f.shape = e, ""
 		f.fields = slices.DeleteFunc(formFields(after.Elements, e.Form), func(x Element) bool { return on(before, x) })
-		if len(f.fields) == 0 || f.risksSession() || r.formSeen[f.key()] || r.formSeen[f.rowKey()] {
+		if len(f.fields) == 0 || r.formSeen[f.key()] || r.formSeen[f.rowKey()] ||
+			f.risksSession() && !r.canUndo(f.role, f.route) {
 			continue
 		}
 		f.action = r.rec.action(model.ElementID(in.state, e.Role, e.Name, ord), e)

@@ -36,6 +36,9 @@ func (c *catalog) tableClaims(route string, fields []model.Field, known []model.
 		if facts == nil && len(tables) == 1 {
 			facts = c.demanded(c.belongings(tables[0], saved), saved, f)
 		}
+		if len(tables) == 1 {
+			facts = append(facts, c.savedAs(tables[0], saved, f)...)
+		}
 		for _, fact := range facts {
 			said := c.shows[f.ID+" "+fact.Predicate] || slices.ContainsFunc(known, func(k model.Claim) bool {
 				return k.Subject == f.ID && k.Predicate == fact.Predicate
@@ -76,6 +79,32 @@ func (c *catalog) demanded(tables []*declaredForm, fields []model.Field, f model
 				return x.Predicate == y.Predicate && x.Value == y.Value
 			})
 		})
+	}
+	return out
+}
+
+// savedAs returns the rules that the data model of a table declares for the column of a field. The library that saves
+// the record checks them, whatever form it comes from: the limits of the User of Computer-Spare-Parts-buying-Market are
+// in no form and in no column.
+func (c *catalog) savedAs(t *declaredForm, fields []model.Field, f model.Field) []Fact {
+	column := c.columnsOf(t, fields)[f.ID]
+	if column == "" || c.types[f.ID] == "password" {
+		return nil
+	}
+	things := singulars(t.scope)
+	var out []Fact
+	for _, scope := range sortedScopes(c.forms) {
+		m := c.forms[scope]
+		if !things[plainName(scope)] {
+			continue
+		}
+		name := first(m.names, func(n string) bool { return plainName(n) == plainName(column) })
+		for _, x := range m.facts[name] {
+			known := slices.ContainsFunc(t.facts[column], func(y Fact) bool { return y.Predicate == x.Predicate })
+			if strings.HasPrefix(x.Predicate, rulePrefix) && x.Value != "" && !known {
+				out = append(out, x)
+			}
+		}
 	}
 	return out
 }
@@ -156,7 +185,39 @@ func (c *catalog) tablesOf(route string, fields []model.Field) []*declaredForm {
 		}
 		best, most, byName = append(best, t), shared, named(t)
 	}
+	if !byName {
+		best = c.mainOf(best)
+	}
 	return best
+}
+
+// mainOf returns, of the tables that fit a page equally, the one that more tables point to, when there is one: people
+// sign up as users and not as administrators, although both tables have the same columns, because the rest of the
+// system is about the first ones.
+func (c *catalog) mainOf(tables []*declaredForm) []*declaredForm {
+	if len(tables) < 2 {
+		return tables
+	}
+	points := map[string]int{}
+	for _, t := range c.tables {
+		to := map[string]bool{}
+		for _, column := range t.names {
+			for _, fact := range t.facts[column] {
+				if table, _, _ := strings.Cut(fact.Value, ","); fact.Predicate == rulePrefix+string(model.RuleExists) {
+					to[table] = true
+				}
+			}
+		}
+		for table := range to {
+			points[table]++
+		}
+	}
+	sorted := slices.Clone(tables)
+	slices.SortStableFunc(sorted, func(a, b *declaredForm) int { return points[b.scope] - points[a.scope] })
+	if points[sorted[0].scope] > points[sorted[1].scope] {
+		return sorted[:1]
+	}
+	return tables
 }
 
 // verbs are the last parts of an address that say what a page does, and not what it is about.

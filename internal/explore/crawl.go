@@ -116,8 +116,10 @@ func (r *run) nextPhase() func(context.Context) error {
 	switch {
 	case r.pagesWait():
 		return r.runOpeners
+	case len(r.left) > 0 && (r.formsDone == len(r.forms) || r.turns.clicksFirst()):
+		return r.timed(&r.turns.clicks, r.expandNext)
 	case len(r.left) > 0:
-		return r.expandNext
+		return r.timed(&r.turns.forms, r.probeNext)
 	case r.formsDone < len(r.forms):
 		return r.probeForms
 	case r.fresh:
@@ -147,6 +149,8 @@ type run struct {
 	expanded  map[string]bool
 	// left are the clicks that wait until the known pages have been seen (putoff.go).
 	left []clicksLeft
+	// turns is the time that the clicks and the forms have taken while both waited (turns.go).
+	turns turns
 	// repeated are the clicks that wait until the end, repeating says that they are being made, and clicks is what the
 	// ones made so far have shown (repeats.go).
 	repeated  []clicksLeft

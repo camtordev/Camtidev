@@ -130,9 +130,9 @@ roles:                      # usuarios de prueba con los que Bunji entra; contra
 #   commands:               # órdenes propias para cargar los datos (sustituyen a las que Bunji detecta)
 #     - php artisan db:seed
 
-explore:
-  max_states: 60            # pantallas y estados como mucho
-  timeout_minutes: 10       # tiempo de la exploración
+# explore:
+#   timeout_minutes: 40     # tiempo de la exploración; sin esto, 30 minutos
+#   max_states: 500         # pantallas y estados como mucho; sin esto, según el tamaño de la aplicación
 
 limits:
   memory_mb: 2048           # memoria de cada contenedor

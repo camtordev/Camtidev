@@ -49,21 +49,29 @@ var errProbe = errors.New("explore: probe failed")
 // probeForms probes the forms found and not yet probed, in the order they were found.
 func (r *run) probeForms(ctx context.Context) error {
 	for r.formsDone < len(r.forms) && !r.crowded() && !r.pagesWait() {
-		f := r.forms[r.formsDone]
-		r.formsDone++
-		if r.report.Stopped != "" {
-			r.pendForm(f)
-			continue
-		}
-		tab, ok := r.tabs[f.role]
-		if !ok {
-			continue
-		}
-		if err := r.probeForm(ctx, tab, f); err != nil && !errors.Is(err, errProbe) {
+		if err := r.probeNext(ctx); err != nil {
 			return err
-		} else if err != nil {
-			r.c.deps.Logger.DebugContext(ctx, "probe failed", "role", f.role, "route", f.route, "error", err)
 		}
+	}
+	return nil
+}
+
+// probeNext probes the next form found.
+func (r *run) probeNext(ctx context.Context) error {
+	f := r.forms[r.formsDone]
+	r.formsDone++
+	if r.report.Stopped != "" {
+		r.pendForm(f)
+		return nil
+	}
+	tab, ok := r.tabs[f.role]
+	if !ok || r.ofVisitor(f) {
+		return nil
+	}
+	if err := r.probeForm(ctx, tab, f); err != nil && !errors.Is(err, errProbe) {
+		return err
+	} else if err != nil {
+		r.c.deps.Logger.DebugContext(ctx, "probe failed", "role", f.role, "route", f.route, "error", err)
 	}
 	return nil
 }
@@ -82,7 +90,7 @@ func (r *run) probeForm(ctx context.Context, tab Tab, f form) error {
 		return nil
 	}
 	claims, probes := len(r.rec.claims), len(r.report.Probes)
-	kinds, whole := probeKinds, true
+	kinds, whole := f.kinds(), true
 	for len(kinds) > 0 {
 		kind := kinds[0]
 		kinds = kinds[1:]
@@ -97,11 +105,11 @@ func (r *run) probeForm(ctx context.Context, tab Tab, f form) error {
 		}
 		if kind == probeEmpty {
 			if p, same := r.sameAnswer(f, rec); same {
-				kinds, whole = []probeKind{probeValid}, false
+				kinds, whole = f.onlyValid(), false
 				r.reuse(f, p, []probeKind{probeInvalid, probeBoundary})
 			} else if rec.mute {
 				// The button does not send the form, as one that sorts a list.
-				kinds, whole = []probeKind{probeValid}, false
+				kinds, whole = f.onlyValid(), false
 			}
 		}
 		if kind == probeValid && !rec.Accepted && !rec.mute && tier == llm.TierFast {
@@ -149,6 +157,7 @@ func (r *run) submitProbe(ctx context.Context, tab Tab, f form, kind probeKind, 
 	}
 	valid = r.unsent(f, valid)
 	fills, expect := probeFills(kind, f, valid, r.takenEmail(f.route))
+	fills = r.ownPassword(f, kind, fills)
 	after, err := tab.Probe(ctx, fills, f.submit.Selector)
 	if err != nil {
 		return ProbeRecord{}, fmt.Errorf("%w: %s %s: %w", errProbe, f.route, f.submit.Selector, err)
@@ -162,7 +171,7 @@ func (r *run) submitProbe(ctx context.Context, tab Tab, f form, kind probeKind, 
 			r.noteOwn(f, after)
 		}
 	}
-	return rec, nil
+	return rec, r.undo(ctx, f, rec)
 }
 
 // recordProbe records what a submission showed: the state after it, the transition from the form, the

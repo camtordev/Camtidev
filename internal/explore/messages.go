@@ -1,6 +1,7 @@
 package explore
 
 import (
+	"cmp"
 	"slices"
 	"strings"
 
@@ -33,10 +34,11 @@ func newMessages(before, after Page, f form, expect map[string]ruleProbe) []Prob
 			fresh = append(fresh, t)
 		}
 	}
+	about := namedOnce(after.Elements, f, fresh)
 	var out []ProbeMessage
 	for _, e := range after.Elements {
 		if e.Message == "" && e.Field != "" {
-			e.Message = listedMessage(e, fresh)
+			e.Message = cmp.Or(listedMessage(e, fresh), about[e.Field])
 		}
 		if e.Message == "" || e.Message == shown[e.Field] || !slices.ContainsFunc(f.fields, sameField(e)) {
 			continue
@@ -113,7 +115,7 @@ func (r *run) probeClaims(f form, kind probeKind, msgs []ProbeMessage, expect ma
 func passwordPair(f form) (first, second string, ok bool) {
 	var names []string
 	for _, e := range f.fields {
-		if e.isPassword() {
+		if e.isPassword() && !e.asksCurrent() {
 			names = append(names, e.Field)
 		}
 	}

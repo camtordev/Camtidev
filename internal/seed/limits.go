@@ -20,7 +20,7 @@ func (p *Preparer) readLimits(ctx context.Context, in Input, rep *Report) {
 		p.deps.Logger.WarnContext(ctx, "limits of the columns not read", "error", err)
 		return
 	}
-	full := schemaOf(read)
+	full := schemaOf(read, cfg.Engine)
 	if rep.Schema == nil {
 		rep.Schema = full
 		return
@@ -48,14 +48,18 @@ func (t *Table) limit(from Table) {
 	}
 }
 
-// schemaOf turns the schema of the generator into the one of the report.
-func schemaOf(read synth.Schema) *Schema {
+// schemaOf turns the schema of the generator into the one of the report. SQLite takes a text of any length whatever its
+// column says, so there the length is no limit.
+func schemaOf(read synth.Schema, engine string) *Schema {
 	s := &Schema{Tables: []Table{}}
 	for _, t := range read.Tables {
 		out := Table{Name: t.Name}
 		for _, c := range t.Columns {
 			col := Column{Name: c.Name, Type: c.Type, Nullable: c.Nullable, MaxLength: c.Len, Values: c.Enum,
 				Min: c.Min, Max: c.Max}
+			if engine == synth.EngineSQLite {
+				col.MaxLength = 0
+			}
 			switch only := []string{c.Name}; {
 			case slices.Contains(t.PK, c.Name):
 				col.Key = keyPrimary

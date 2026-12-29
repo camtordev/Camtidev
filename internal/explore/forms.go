@@ -57,7 +57,7 @@ func (f form) rowKey() string {
 // actions have their own handling (HU-EXP-04). A button outside any <form> counts as the submit of the
 // controls of the page that are outside any <form> too, the way a script-driven form is written.
 func (r *run) collectForms(role string, it item, state string, page Page) {
-	if page.hasPassword() && !r.guestForm(role, it.route) {
+	if !r.sends(role, it.route, page) {
 		return
 	}
 	ordinals := map[[2]string]int{}

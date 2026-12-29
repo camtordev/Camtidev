@@ -93,3 +93,28 @@ func TestFieldClaims_WhichTableAPageSaves(t *testing.T) {
 	assert.ElementsMatch(t, []string{"/doctor/add#contact rule:unique=", "/doctor/add#username rule:unique=",
 		"/staff#contact rule:unique="}, joined(m, analysis.FieldClaims(facts, &m, seen)))
 }
+
+// CA-ANA-03.1: the data model of the table that a page saves is checked by the library that saves it, whatever the form
+// says (Computer-Spare-Parts-buying-Market); what the column already demands stays as the database says it.
+func TestFieldClaims_DataModelOfTheTable(t *testing.T) {
+	facts := []analysis.Fact{fact("table:users.first_name", "field", ""),
+		fact("table:users.phone", "rule:maxLength", "15"), fact("field:User.firstName", "rule:maxLength", "50"),
+		fact("field:User.zip", "rule:maxLength", "20"),
+		fact("field:Order.firstName", "rule:maxLength", "9"), fact("table:orders.total", "field", "")}
+	var m model.Model
+	page(&m, "/join", "firstName", "phone", "notes")
+
+	assert.ElementsMatch(t, []string{"/join#firstName rule:maxLength=50", "/join#phone rule:maxLength=15"},
+		joined(m, analysis.FieldClaims(facts, &m, nil)))
+}
+
+// CA-ANA-03.1: between two tables with the same columns, the page saves the one that the system is about.
+func TestFieldClaims_MainOfTwoTables(t *testing.T) {
+	facts := []analysis.Fact{fact("table:admin.name", "rule:maxLength", "30"), fact("table:admin.phone", "field", ""),
+		fact("table:users.name", "rule:maxLength", "50"), fact("table:users.phone", "field", ""),
+		fact("table:orders.user_id", "rule:exists", "users,id")}
+	var m model.Model
+	page(&m, "/join", "name", "phone")
+
+	assert.Equal(t, []string{"/join#name rule:maxLength=50"}, joined(m, analysis.FieldClaims(facts, &m, nil)))
+}
