@@ -32,6 +32,15 @@ func TestEJE02_NextWithErrorsOfStyle(t *testing.T) {
 	assert.False(t, buildWithoutLint(&c, pkg, log), "only once")
 }
 
+func TestEJE02_NextWithErrorsOfTypes(t *testing.T) {
+	pkg := nodePackage{Dependencies: map[string]string{"next": "14"}}
+	c := recipe.Component{BuildEnv: map[string]string{railpackBuildCmd: withoutLint + "npm run build"}}
+	const log = "38.21 Type error: Route \"app/api/auth/route.ts\" does not match the required types\n"
+	assert.True(t, buildWithoutTypes(&c, pkg, log))
+	assert.Regexp(t, `^echo \S+ \| base64 -d \| sh && rm -f .* && npm run build$`, c.BuildEnv[railpackBuildCmd])
+	assert.False(t, buildWithoutTypes(&c, pkg, log), "only once")
+}
+
 func TestEJE02_MavenThatRefusesThePom(t *testing.T) {
 	rc := recipe.Recipe{Components: []recipe.Component{{Name: "app", Language: "java"}}}
 	f := &sandbox.Failure{Stage: sandbox.StageBuild, Component: "app",

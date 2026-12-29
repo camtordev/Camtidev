@@ -154,6 +154,9 @@ func firstPage(files []string, read func(rel string) string) string {
 	return best
 }
 
+// htmlPage matches a file that shows something by itself.
+var htmlPage = regexp.MustCompile(`(?i)<(?:html|body|form)\b`)
+
 func isFirstPage(files []string, rel string, read func(rel string) string) bool {
 	switch rank := slices.Index(FirstPages, path.Base(rel)); {
 	case rank < 0:
@@ -162,6 +165,9 @@ func isFirstPage(files []string, rel string, read func(rel string) string) bool 
 		return slices.ContainsFunc(files, func(other string) bool {
 			return path.Ext(other) == ".php" && folder(other) == folder(rel)
 		})
+	}
+	if path.Base(rel) != "index.php" && htmlPage.MatchString(read(rel)) {
+		return true // a page may only send its form to another file, without any code
 	}
 	text := withoutSlashComments(read(rel), true)
 	text = strings.NewReplacer("<?php", "", "<?", "", "?>", "").Replace(text)

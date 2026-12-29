@@ -91,6 +91,9 @@ func fixNode(c *recipe.Component, dir string, pkg nodePackage, f *sandbox.Failur
 	if buildWithoutLint(c, pkg, log) {
 		return "without the rules of style"
 	}
+	if buildWithoutTypes(c, pkg, log) {
+		return "without the check of the types"
+	}
 	if prerenderFailure.MatchString(log) && compileNext(c, pkg) {
 		return "the pages of Next.js are written when they are asked for"
 	}
