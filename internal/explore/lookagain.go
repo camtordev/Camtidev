@@ -2,6 +2,7 @@ package explore
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"slices"
@@ -12,6 +13,9 @@ import (
 type looker interface {
 	Look(ctx context.Context) (Page, error)
 }
+
+// errNoLook reports a tab that cannot read its page again.
+var errNoLook = errors.New("explore: the page cannot be read again")
 
 const (
 	// lookPause is how long a page has to change by itself before it is read again.
@@ -30,6 +34,9 @@ func (r *run) lookAgain(ctx context.Context, tab Tab) (Page, bool, error) {
 		return Page{}, false, err
 	}
 	page, err := l.Look(ctx)
+	if errors.Is(err, errNoLook) {
+		return Page{}, false, nil
+	}
 	if err != nil {
 		return Page{}, false, fmt.Errorf("%w: read the page again: %w", ErrBrowser, err)
 	}

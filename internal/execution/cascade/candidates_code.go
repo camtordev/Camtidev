@@ -58,6 +58,11 @@ func formatValue(name string) string {
 			return f.value
 		}
 	}
+	if urlVar.MatchString(name) && ownName.MatchString(name) {
+		// Its own address changes with each start. Most applications take it from the request when they have none, and
+		// a wrong one closes their login ("Invalid origin"): only one that asks for it gets a value.
+		return ""
+	}
 	return fictitiousValue(name)
 }
 

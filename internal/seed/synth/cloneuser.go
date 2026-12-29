@@ -114,6 +114,9 @@ func (c cloner) copyRow(ctx context.Context, t Table, key string, values map[str
 		switch {
 		case given:
 			expr = c.d.literal(value)
+		case isText(col) && expr == c.d.literal(c.to) && !mailColumn.MatchString(col.Name) &&
+			!nameColumn.MatchString(col.Name): // the login in it would make its table look like one of users
+			expr = c.d.literal(newKey(col, t.Name+"."+col.Name+" "+c.to))
 		case col.Name == t.PK[0] && !isText(col) && !strings.EqualFold(col.Type, "uuid"):
 			continue
 		case col.Name == t.PK[0]:

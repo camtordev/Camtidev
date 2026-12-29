@@ -79,8 +79,10 @@ func (t *appTab) Click(_ context.Context, selector string) (explore.Page, error)
 }
 
 func (t *appTab) Submit(_ context.Context, fills []explore.Fill, by string) (explore.Page, error) {
-	if by == "#back" {
-		return t.page("/begin/terms"), nil
+	if by == "#back" { // it shows now what was written in it
+		p := t.page("/begin/terms")
+		p.Fingerprint += " filled"
+		return p, nil
 	}
 	got := map[string]string{}
 	for _, f := range fills {

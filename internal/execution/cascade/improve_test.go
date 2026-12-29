@@ -34,7 +34,8 @@ func (b *broken) Up(_ context.Context, _ sandbox.Target, rc recipe.Recipe) (*san
 // reads without a value, also when another place asks whether it is there, and keeps it only if its pages answer.
 func TestEJE06_2_ApplicationThatStartsBroken(t *testing.T) {
 	files := map[string]string{"package.json": `{"name":"x","scripts":{"start":"node server.js"}}`,
-		"server.js": "const m = new Mailer(process.env.MAILER_KEY);\nif (!process.env.MAILER_KEY) { warn() }\n"}
+		"server.js": "const m = new Mailer(process.env.MAILER_KEY, process.env.BETTER_AUTH_URL);\n" +
+			"if (!process.env.MAILER_KEY) { warn() }\n"}
 	run := func(b *broken) *Result {
 		res, err := Cascade{Launcher: b}.Run(context.Background(), Input{
 			Target: sandbox.Target{Project: "p", SrcDir: write(t, t.TempDir(), files)}})
@@ -46,6 +47,7 @@ func TestEJE06_2_ApplicationThatStartsBroken(t *testing.T) {
 	res := run(good)
 	assert.Len(t, good.started, 2)
 	assert.NotEmpty(t, res.Recipe.Components[0].Env["MAILER_KEY"])
+	assert.NotContains(t, res.Recipe.Components[0].Env, "BETTER_AUTH_URL")
 	assert.Equal(t, "/", res.Recipe.Health.Path)
 
 	other := &broken{key: "NOBODY_KNOWS"}

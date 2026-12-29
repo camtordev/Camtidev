@@ -135,6 +135,15 @@ func (t *sturdyTab) Click(ctx context.Context, selector string) (Page, error) {
 	return t.act(ctx, func() (Page, error) { return t.tab.Click(ctx, selector) })
 }
 
+// Look implements looker when the tab of the browser does.
+func (t *sturdyTab) Look(ctx context.Context) (Page, error) {
+	l, ok := t.tab.(looker)
+	if !ok {
+		return Page{}, errNoLook
+	}
+	return t.act(ctx, func() (Page, error) { return l.Look(ctx) })
+}
+
 // Confirm implements Tab.
 func (t *sturdyTab) Confirm(ctx context.Context, selector string) (Page, error) {
 	return t.act(ctx, func() (Page, error) { return t.tab.Confirm(ctx, selector) })

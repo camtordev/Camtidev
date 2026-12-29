@@ -136,7 +136,7 @@ func (r *run) passGate(ctx context.Context, tab Tab, admin Role) (string, bool, 
 func (r *run) gateStep(ctx context.Context, tab Tab, admin Role, page Page, part string,
 	tried map[string]bool) (Page, bool, error) {
 	state := gateState(page)
-	tried[state] = true
+	tried[state], tried[pathOf(page.URL)] = true, true
 	var known *Page
 	for _, way := range r.gateWays(page, admin, part) {
 		if key := state + "\x00" + way.name; tried[key] {
@@ -148,11 +148,10 @@ func (r *run) gateStep(ctx context.Context, tab Tab, admin Role, page Page, part
 		if err != nil {
 			return page, false, fmt.Errorf("%w: step through a gate: %w", ErrBrowser, err)
 		}
-		at := gateState(next)
-		if at == state && next.Status < 400 {
+		if gateState(next) == state && next.Status < 400 {
 			continue
 		}
-		if next.Status < 400 && !tried[at] {
+		if next.Status < 400 && !visited(next, page, tried) {
 			return next, true, nil
 		}
 		if next.Status < 400 && known == nil {
@@ -166,11 +165,11 @@ func (r *run) gateStep(ctx context.Context, tab Tab, admin Role, page Page, part
 	return r.deadEnd(ctx, tab, page, known, tried)
 }
 
-// deadEnd returns the page that follows when nothing in page leads to a new one: the one that it shows by itself after a
-// while or, else, one that is known.
+// deadEnd returns the page that follows when nothing in page leads to a new one: the one that it shows by itself after
+// a while or, else, one that is known.
 func (r *run) deadEnd(ctx context.Context, tab Tab, page Page, known *Page, tried map[string]bool) (Page, bool,
 	error) {
-	if later, ok, err := r.byItself(ctx, tab, tried); err != nil || ok {
+	if later, ok, err := r.byItself(ctx, tab, page, tried); err != nil || ok {
 		return later, ok, err
 	}
 	if known == nil {
@@ -184,17 +183,23 @@ func (r *run) deadEnd(ctx context.Context, tab Tab, page Page, known *Page, trie
 }
 
 // byItself waits for a page that goes on alone, as the one that installs, and returns the new one, if any.
-func (r *run) byItself(ctx context.Context, tab Tab, tried map[string]bool) (Page, bool, error) {
+func (r *run) byItself(ctx context.Context, tab Tab, page Page, tried map[string]bool) (Page, bool, error) {
 	for range maxLooks {
-		page, ok, err := r.lookAgain(ctx, tab)
+		later, ok, err := r.lookAgain(ctx, tab)
 		if err != nil || !ok {
 			return Page{}, false, err
 		}
-		if page.Status < 400 && !tried[gateState(page)] {
-			return page, true, nil
+		if later.Status < 400 && !visited(later, page, tried) {
+			return later, true, nil
 		}
 	}
 	return Page{}, false, nil
+}
+
+// visited reports whether a step from page led to a page that was seen: the same one, or another address where the
+// search was already, which shows now what was written in it.
+func visited(next, page Page, tried map[string]bool) bool {
+	return tried[gateState(next)] || pathOf(next.URL) != pathOf(page.URL) && tried[pathOf(next.URL)]
 }
 
 // gateState tells apart the pages of a gate.
