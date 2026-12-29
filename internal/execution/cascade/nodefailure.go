@@ -83,7 +83,13 @@ func fixNode(c *recipe.Component, dir string, pkg nodePackage, f *sandbox.Failur
 		return "the current Node"
 	}
 	if f.Stage != sandbox.StageBuild {
+		if f.Stage == sandbox.StageStart && createTablesFirst(c, dir, pkg, log) {
+			return "the tables of Prisma before the server"
+		}
 		return ""
+	}
+	if buildWithoutLint(c, pkg, log) {
+		return "without the rules of style"
 	}
 	if prerenderFailure.MatchString(log) && compileNext(c, pkg) {
 		return "the pages of Next.js are written when they are asked for"

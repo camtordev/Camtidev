@@ -66,7 +66,10 @@ type PHPPages struct {
 	First string
 	// Dumped is the version of PHP that phpMyAdmin wrote in an SQL file of the project, or "".
 	Dumped string
-	s      *scan
+	// Several is set when another folder has its own first page, as admin/ and user/: only the folder that has them all
+	// serves the whole project, as XAMPP does.
+	Several bool
+	s       *scan
 }
 
 // dumpedPHP matches the version of PHP in the header of a dump of phpMyAdmin.
@@ -79,6 +82,7 @@ func ReadPHPPages(ctx context.Context, dir string) (*PHPPages, error) {
 		return nil, err
 	}
 	p := &PHPPages{First: s.firstPage(), s: s}
+	p.Several = p.First != "" && s.severalSites(folder(p.First))
 	for _, rel := range s.files {
 		if path.Ext(rel) != ".sql" {
 			continue
@@ -96,6 +100,23 @@ func (p *PHPPages) Shows(re *regexp.Regexp) bool {
 	return slices.ContainsFunc(p.s.files, func(rel string) bool {
 		return path.Ext(rel) == ".php" && re.MatchString(p.s.code(rel))
 	})
+}
+
+// ShowsNear is Shows only for the code in the folder of the first page.
+func (p *PHPPages) ShowsNear(re *regexp.Regexp) bool {
+	return slices.ContainsFunc(p.s.files, func(rel string) bool {
+		return path.Ext(rel) == ".php" && inside(folder(p.First), rel) && re.MatchString(p.s.code(rel))
+	})
+}
+
+// severalSites reports whether a folder outside dir has pages of its own. The usual folders for the pages have the
+// whole site, and what is around them is not for the browser.
+func (s *scan) severalSites(dir string) bool {
+	if dir == "." || slices.Contains(webRoots, strings.ToLower(path.Base(dir))) {
+		return false
+	}
+	files := slices.DeleteFunc(s.phpFiles(), func(rel string) bool { return inside(dir, rel) })
+	return firstPage(files, func(rel string) string { return string(s.read(rel)) }) != ""
 }
 
 func (s *scan) firstPage() string {

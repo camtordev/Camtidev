@@ -46,6 +46,13 @@ const (
 	runWar   = "java $JAVA_OPTS -Dserver.port=$PORT -jar target/*.war"
 )
 
+// usualMaven is the series of Maven that the projects of these years were built with. The next one refuses what it only
+// warned about, as a dependency written twice (vet-clinic-management-system).
+const usualMaven = "maven@3.9"
+
+// refusedPom matches a pom.xml that Maven does not accept, before it builds anything.
+var refusedPom = regexp.MustCompile(`problems were encountered while processing the POMs`)
+
 // javaReleases are the versions of Java that the build can install, the oldest first.
 var javaReleases = []int{8, 11, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25}
 
@@ -161,6 +168,11 @@ func (c Cascade) adjustJava(ctx context.Context, rc *recipe.Recipe, f *sandbox.F
 	if wrapper := ownMaven.FindString(command); wrapper != "" && lostWrapper.MatchString(f.Log) {
 		c.logger().InfoContext(ctx, "building with the Maven of the image", "component", x.Name)
 		setVar(&x.BuildEnv, railpackBuildCmd, strings.Replace(command, wrapper, "mvn", 1))
+		return true
+	}
+	if refusedPom.MatchString(f.Log) && x.BuildEnv[railpackPackages] == "" {
+		c.logger().InfoContext(ctx, "building with the usual Maven", "component", x.Name, "tool", usualMaven)
+		setVar(&x.BuildEnv, railpackPackages, usualMaven)
 		return true
 	}
 	if !testCompile.MatchString(f.Log) {

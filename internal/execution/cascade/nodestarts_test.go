@@ -1,0 +1,55 @@
+package cascade
+
+import (
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/camtordev/bunji/internal/execution/recipe"
+	"github.com/camtordev/bunji/internal/execution/sandbox"
+)
+
+func TestEJE02_TablesOfPrismaBeforeTheServer(t *testing.T) {
+	dir := files(t, map[string]string{"package.json": `{"scripts":{"start":"next start"}}`,
+		"prisma/schema.prisma": "", "prisma/migrations/1/migration.sql": ""})
+	pkg, ok := readPackage(dir)
+	require.True(t, ok)
+	c := recipe.Component{}
+	const log = "Error querying the database: Error code 14: Unable to open the database file"
+	assert.True(t, createTablesFirst(&c, dir, pkg, log))
+	assert.Equal(t, prismaMigrate+" && npm run start", c.BuildEnv[railpackStartCmd])
+	assert.False(t, createTablesFirst(&c, dir, pkg, log), "only once")
+}
+
+func TestEJE02_NextWithErrorsOfStyle(t *testing.T) {
+	pkg := nodePackage{Dependencies: map[string]string{"next": "14"}}
+	c := recipe.Component{}
+	assert.False(t, buildWithoutLint(&c, pkg, "./app/page.tsx:3:5\nType error: Cannot find name 'x'."))
+	const log = "98:62  Error: `'` can be escaped with `&apos;`.  react/no-unescaped-entities\n"
+	assert.True(t, buildWithoutLint(&c, pkg, log))
+	assert.Equal(t, withoutLint+"npm run build", c.BuildEnv[railpackBuildCmd])
+	assert.False(t, buildWithoutLint(&c, pkg, log), "only once")
+}
+
+func TestEJE02_MavenThatRefusesThePom(t *testing.T) {
+	rc := recipe.Recipe{Components: []recipe.Component{{Name: "app", Language: "java"}}}
+	f := &sandbox.Failure{Stage: sandbox.StageBuild, Component: "app",
+		Log: "[ERROR] [ERROR] Some problems were encountered while processing the POMs:"}
+	assert.True(t, Cascade{}.adjustJava(t.Context(), &rc, f))
+	assert.Equal(t, usualMaven, rc.Components[0].BuildEnv[railpackPackages])
+	assert.False(t, Cascade{}.adjustJava(t.Context(), &rc, f), "only once")
+}
+
+func TestEJE02_PagesInSeveralFolders(t *testing.T) {
+	const page = "<?php $c = mysqli_connect('localhost', 'root', '', 'shop'); ?><form>"
+	got := servedBy(t, "", map[string]string{"admin/login.php": page, "user/login.php": page})
+	assert.Equal(t, "admin/login.php", got[sandbox.PHPHome])
+	assert.Empty(t, got[sandbox.PHPRoot], "the whole project is served")
+	got = servedBy(t, "", map[string]string{"public/index.php": page, "admin/login.php": page})
+	assert.Empty(t, got[sandbox.PHPHome])
+
+	got = servedBy(t, "", map[string]string{"Old/index.php": "<?php mysql_connect('localhost');",
+		"Updated/index.php": page})
+	assert.Equal(t, "5.6", got[sandbox.PHPApache], "the version is the one of the first page")
+}

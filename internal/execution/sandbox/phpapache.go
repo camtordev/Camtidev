@@ -18,6 +18,8 @@ const (
 	PHPApache = "BUNJI_PHP_APACHE"
 	// PHPRoot is the folder of the pages, relative to the component; empty is the component itself.
 	PHPRoot = "BUNJI_PHP_ROOT"
+	// PHPHome is the page, relative to that folder, that opens a project without one in it.
+	PHPHome = "BUNJI_PHP_HOME"
 )
 
 // phpSQLEnv gives the proxy of MySQL the address of the database of the sandbox.
@@ -102,9 +104,13 @@ exec apache2-foreground
 
 // apacheText returns the configuration of Apache for the pages at root. A file of the project may change it with
 // .htaccess, as in XAMPP.
-func apacheText(root string) string {
+func apacheText(root, home string) string {
 	dir := strings.TrimSuffix("/app/"+root, "/")
-	return "Listen ${PORT}\nServerName localhost\nDocumentRoot \"" + dir + "\"\n" +
+	redirect := ""
+	if home != "" {
+		redirect = "RedirectMatch 302 \"^/$\" \"/" + home + "\"\n"
+	}
+	return redirect + "Listen ${PORT}\nServerName localhost\nDocumentRoot \"" + dir + "\"\n" +
 		"DirectoryIndex " + strings.Join(stack.FirstPages, " ") + "\n" +
 		"<Directory /app>\n  Options FollowSymLinks\n  AllowOverride All\n  Require all granted\n</Directory>\n" +
 		"<FilesMatch \"^\\.\">\n  Require all denied\n</FilesMatch>\n" +
@@ -131,7 +137,7 @@ func phpOnApache(plan string, env map[string]string) (string, error) {
 	if !ok {
 		return "", fmt.Errorf("sandbox: no image of PHP %s with Apache", version)
 	}
-	if strings.ContainsAny(root, "\"\\\n$") {
+	if strings.ContainsAny(root+env[PHPHome], "\"\\\n$") {
 		return "", fmt.Errorf("sandbox: the folder of the pages %q cannot be served", root)
 	}
 	var doc map[string]any
@@ -146,7 +152,7 @@ func phpOnApache(plan string, env map[string]string) (string, error) {
 			step["inputs"] = []any{map[string]any{"image": image}}
 			useArchive(step, version)
 		case "prepare":
-			prepareApache(step, root)
+			prepareApache(step, root, env[PHPHome])
 		case "extensions":
 			installExtensions(step, version, env[phpExtensions])
 		case "install:composer":
@@ -181,14 +187,14 @@ func useArchive(step map[string]any, version string) {
 }
 
 // prepareApache leaves in the image the files of Bunji in place of the ones of the other server.
-func prepareApache(step map[string]any, root string) {
+func prepareApache(step map[string]any, root, home string) {
 	assets, _ := step["assets"].(map[string]any)
 	if assets == nil {
 		assets = map[string]any{}
 		step["assets"] = assets
 	}
 	delete(assets, "Caddyfile")
-	assets[startScript], assets[apacheConf], assets[phpIniExtra] = startApache, apacheText(root), phpIniText
+	assets[startScript], assets[apacheConf], assets[phpIniExtra] = startApache, apacheText(root, home), phpIniText
 	assets["mysql-proxy.php"], assets["composer-list.php"] = mysqlProxy, composerList
 	commands := slices.DeleteFunc(commandsOf(step), func(c any) bool {
 		m, _ := c.(map[string]any)

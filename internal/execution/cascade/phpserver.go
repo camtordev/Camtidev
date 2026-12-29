@@ -86,10 +86,20 @@ func servePHP(ctx context.Context, rc *recipe.Recipe, src string) {
 		case c.Framework == "" && servesPages(dir, root, packages[0].Require["php"]):
 			if v, ok := pagesVersion(pages, constraints); ok {
 				addPageExtensions(c, pages, *rc)
-				onApache(c, v, root)
+				onApache(c, v, pagesRoot(c, pages))
 			}
 		}
 	}
+}
+
+// pagesRoot returns the folder that the server gives to the browser: the one of the first page or, when others have
+// their own, the whole project, which then opens at that page.
+func pagesRoot(c *recipe.Component, pages *stack.PHPPages) string {
+	if !pages.Several {
+		return path.Dir(pages.First)
+	}
+	setVar(&c.BuildEnv, sandbox.PHPHome, pages.First)
+	return "."
 }
 
 // serveOldPHP makes the MySQL of rc accept a PHP before 7.4, which does not know how the version 8 checks a password.
@@ -164,7 +174,9 @@ func pagesVersion(pages *stack.PHPPages, constraints []string) (version, bool) {
 	switch {
 	case pages.Shows(php8Code), strings.HasPrefix(pages.Dumped, "8."):
 		best = php82
-	case pages.Shows(oldMySQLCode) && !pages.Shows(newMySQLCode):
+	case pages.Shows(oldMySQLCode) && !pages.Shows(newMySQLCode),
+		// A copy of another version of the project, or a library, does not say what the served one needs.
+		pages.ShowsNear(oldMySQLCode) && !pages.ShowsNear(newMySQLCode):
 		best = php56
 	}
 	for _, v := range []version{best, php74, php82, php84, php56} {
