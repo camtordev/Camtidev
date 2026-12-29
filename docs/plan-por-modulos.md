@@ -184,3 +184,19 @@ vacía); y, si usa base de datos, está conectada.
 
 **No medible:** un proyecto cuya descarga corta la red de esta sesión. Se muestra aparte: ni es un acierto ni se sustituye en silencio.
 
+## Primera medición del módulo (2026-12-29, sin modelo, misma versión)
+
+| | Medidos | Pasan |
+| --- | --- | --- |
+| Conocidos | 104 | 87 |
+| Nuevos, primera tanda | 32 | 11 |
+
+- **Conocidos:** 9 de los 10 Spring no se construyeron porque `archive.apache.org` no respondía aquí (E-162). Los otros fallos son
+  siete, casi todos de causa distinta, y un «no medible» (`Rural-Health-AI`: la red de la sesión impide verificar su Python).
+- **Nuevos:** la diferencia con los conocidos es la medida de cuánto se había ajustado Bunji a los proyectos ya vistos. Causas, E-166 y
+  E-169 a E-183. Dos no se pueden ejecutar tal como están publicados (`wifi-network-manager`, `university-board`) y `BEE` son 40
+  ejercicios de un curso: se muestran aparte y no se sustituyen.
+- **Cómo mide el banco:** abre la página de inicio con un navegador; si no sirve, la de entrada, y solo la acepta si muestra un campo
+  de contraseña. No distingue por sí solo una página propia vacía de un fallo: esos casos se miran uno a uno.
+
+La primera tanda ya no cuenta como nueva: los arreglos se hicieron mirándola. La nota del módulo saldrá de otra distinta.
