@@ -129,6 +129,20 @@ func (s *System) Exec(ctx context.Context, component string, env map[string]stri
 	return out, nil
 }
 
+// Read runs a command that only reads the code of component, and returns its output. To list its routes an application
+// is loaded a second time next to the one that runs: when both do not fit in the memory of the container, the command
+// runs in a container of its own, with the same limit (WorkHub-AI).
+func (s *System) Read(ctx context.Context, component string, env map[string]string, command ...string) (string, error) {
+	out, err := s.Exec(ctx, component, env, command...)
+	if !sandbox.Killed(err) || len(env) > 0 {
+		return out, err
+	}
+	if out, err = s.compose(nil).Alone(ctx, component, command...); err != nil {
+		return out, fmt.Errorf("execution: run apart from %s: %w", component, err)
+	}
+	return out, nil
+}
+
 // Logs returns what the container of component has written.
 func (s *System) Logs(ctx context.Context, component string) (string, error) {
 	out, err := s.compose(nil).Logs(ctx, component)

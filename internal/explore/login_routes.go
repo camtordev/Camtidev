@@ -26,6 +26,12 @@ func (r *run) loginRoutes() []string {
 	if r.loginPath != "" {
 		return []string{r.loginPath}
 	}
+	return r.doors()
+}
+
+// doors returns the declared routes that may ask for a password: the ones that name a login and then the entries of a
+// panel, which may be the form of its staff at that same address (Jail-Vms).
+func (r *run) doors() []string {
 	out := r.declaredLogins()
 	for _, p := range r.in.Routes {
 		if panelRoute.MatchString(p) && !excluded(r.in.Exclude, p) {

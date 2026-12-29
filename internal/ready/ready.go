@@ -84,6 +84,8 @@ type Command struct {
 	// CloneOf is, instead of a command, the role whose user was copied for Role.
 	CloneOf string `json:"cloneOf,omitempty"`
 	Role    string `json:"role,omitempty"`
+	// Placed says that the user of Role has the password of that one in the other tables of accounts instead.
+	Placed bool `json:"placed,omitempty"`
 	// RoleChange is, instead of a command, the change of the database that gave its role to a user.
 	RoleChange *synth.RoleChange `json:"roleChange,omitempty"`
 	// Why is the reason that the model gave.

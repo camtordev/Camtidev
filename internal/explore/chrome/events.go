@@ -24,6 +24,8 @@ type entry struct {
 	id   network.RequestID
 	req  explore.Request
 	done bool
+	// at is when its last event arrived.
+	at time.Time
 }
 
 // hop identifies one hop: the events of the protocol arrive on separate iterators, so a response
@@ -48,6 +50,8 @@ type eventLog struct {
 	// accept makes the tab accept the JavaScript dialogs, while a destructive action is confirmed
 	// (HU-EXP-04); otherwise they are dismissed.
 	accept atomic.Bool
+	// noise is what the tabs of the browser learned to ignore.
+	noise *noise
 }
 
 // mark is a position in the log; an action reads what happened after its mark.
@@ -101,7 +105,6 @@ func consume[E any](l *eventLog, events iter.Seq2[E, error], f func(E)) {
 func (l *eventLog) sent(ev *network.EventRequestWillBeSent) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	l.last = time.Now()
 	if rr := ev.RedirectResponse; rr != nil {
 		for i := len(l.entries) - 1; i >= 0; i-- {
 			if e := &l.entries[i]; e.id == ev.RequestID && e.req.URL == rr.URL {
@@ -121,6 +124,7 @@ func (l *eventLog) sent(ev *network.EventRequestWillBeSent) {
 		e.done = true
 		applyFailure(&e.req, f)
 	}
+	l.touch(&e)
 	l.entries = append(l.entries, e)
 }
 
@@ -156,13 +160,14 @@ func sendsSession(headers network.Headers) bool {
 func (l *eventLog) response(h hop, status int) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	l.last = time.Now()
 	for i := len(l.entries) - 1; i >= 0; i-- {
 		if e := &l.entries[i]; e.id == h.id && e.req.URL == h.url {
 			e.req.Status = status
+			l.touch(e)
 			return
 		}
 	}
+	l.last = time.Now()
 	l.early[h] = status
 }
 
@@ -170,7 +175,6 @@ func (l *eventLog) response(h hop, status int) {
 func (l *eventLog) end(id network.RequestID, failure *network.EventLoadingFailed) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	l.last = time.Now()
 	l.ended[id] = failure
 	lastHop := -1
 	for i := range l.entries {
@@ -181,7 +185,10 @@ func (l *eventLog) end(id network.RequestID, failure *network.EventLoadingFailed
 	}
 	if lastHop >= 0 {
 		applyFailure(&l.entries[lastHop].req, failure)
+		l.touch(&l.entries[lastHop])
+		return
 	}
+	l.last = time.Now()
 }
 
 func applyFailure(r *explore.Request, f *network.EventLoadingFailed) {
@@ -197,7 +204,9 @@ func (l *eventLog) exception(ev *runtime.EventExceptionThrown) {
 	}
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	l.last = time.Now()
+	if !slices.Contains(l.exceptions, text) { // the same one again says nothing new
+		l.last = time.Now()
+	}
 	l.exceptions = append(l.exceptions, text)
 }
 
@@ -228,7 +237,7 @@ func (l *eventLog) quiet(m mark, start time.Time, d time.Duration) bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	for _, e := range l.entries[m.entries:] {
-		if !e.done {
+		if !e.done && !l.noise.is(e.req) {
 			return false
 		}
 	}

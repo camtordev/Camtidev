@@ -11,33 +11,55 @@ import (
 // password, and returns the name of the table: no row of the author changes. It returns "" when there is no such table,
 // when the login is already there, which is a user of the author, or when its rules do not let a copy in.
 func addUser(ctx context.Context, cfg Config, s Schema, u User) (string, error) {
-	d := dialect{cfg.Engine}
 	users := usersOf(s, u.Role)
 	for _, t := range byRole(s.Tables, u.Role) {
 		login, password := loginColumn(t, u.Login), column(t, passwordColumn)
-		if !users(t.Name) || login == nil || password == nil || len(t.PK) != 1 ||
-			password.Len > 0 && len(u.Password) > password.Len {
+		if !users(t.Name) || login == nil || password == nil || !holds(t, *password, u) {
 			continue
 		}
-		find := fmt.Sprintf("SELECT %s FROM %s WHERE %s=%s LIMIT 1", d.ident(t.PK[0]), d.ident(t.Name),
-			d.ident(login.Name), d.literal(u.Login))
-		if out, err := cfg.Runner.Query(ctx, find); err != nil || strings.TrimSpace(out) != "" {
+		there, err := rowOf(ctx, cfg, t, login.Name, u.Login)
+		if err != nil || there != "" {
 			return "", err
 		}
-		if _, err := cfg.Runner.Query(ctx, copyFirst(d, t, login.Name, password.Name, u)); err != nil {
-			continue
+		id, err := addTo(ctx, cfg, s, t, u)
+		if err != nil {
+			return "", err
 		}
-		out, err := cfg.Runner.Query(ctx, find)
-		id := strings.TrimSpace(out)
-		if err != nil || id == "" {
-			continue // the table was empty
+		if id != "" {
+			return t.Name, nil
 		}
-		if err := writeUser(ctx, cfg, s, t, login.Name, password.Name, u, id); err != nil {
-			return "", fmt.Errorf("synth: user %s: %w", u.Login, err)
-		}
-		return t.Name, nil
 	}
 	return "", nil
+}
+
+// holds reports whether a row of t can keep the password of a user.
+func holds(t Table, password Column, u User) bool {
+	return len(t.PK) == 1 && (password.Len == 0 || len(u.Password) <= password.Len)
+}
+
+// rowOf returns the key of the row of t with a value in a column, or "".
+func rowOf(ctx context.Context, cfg Config, t Table, col, value string) (string, error) {
+	d := dialect{cfg.Engine}
+	out, err := cfg.Runner.Query(ctx, fmt.Sprintf("SELECT %s FROM %s WHERE %s=%s LIMIT 1", d.ident(t.PK[0]),
+		d.ident(t.Name), d.ident(col), d.literal(value)))
+	return strings.TrimSpace(out), err
+}
+
+// addTo adds a user to t as a copy of its first row and returns its key, or "" when the table is empty or its rules do
+// not let a copy in.
+func addTo(ctx context.Context, cfg Config, s Schema, t Table, u User) (string, error) {
+	login, password := loginColumn(t, u.Login), column(t, passwordColumn)
+	if _, err := cfg.Runner.Query(ctx, copyFirst(dialect{cfg.Engine}, t, login.Name, password.Name, u)); err != nil {
+		return "", nil
+	}
+	id, err := rowOf(ctx, cfg, t, login.Name, u.Login)
+	if err != nil || id == "" {
+		return "", nil
+	}
+	if err := writeUser(ctx, cfg, s, t, login.Name, password.Name, u, id); err != nil {
+		return "", fmt.Errorf("synth: user %s: %w", u.Login, err)
+	}
+	return id, nil
 }
 
 // copyFirst returns the statement that adds a copy of the first row of t with another login and password. The database

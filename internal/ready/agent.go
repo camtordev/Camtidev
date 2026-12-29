@@ -103,6 +103,8 @@ type session struct {
 	checks  int
 	// pending says that something changed since the last check.
 	pending bool
+	// placed are the roles whose user was written behind a login that took nobody.
+	placed map[string]bool
 }
 
 // Leave checks the logins and, while some fails, does what the model proposes. A failure of the model is no error: the

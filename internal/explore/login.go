@@ -202,7 +202,7 @@ func (r *run) submitLogin(ctx context.Context, tab Tab, role Role, form loginFor
 	}
 	rec.Page, rec.URL = loginRoute, r.rec.relative(landing.URL)
 	if !rec.SignedUp && captcha(page, form) == "" {
-		if in, err := r.otherEntrance(ctx, tab, role, loginRoute, rec); err != nil || in != nil {
+		if in, err := r.otherEntrance(ctx, tab, role, &rec); err != nil || in != nil {
 			return in, err
 		}
 		again, err := r.signUpRole(ctx, tab, role, page)
@@ -285,7 +285,7 @@ func (r *run) enter(role Role, form loginForm, page, landing Page, rec Login) *i
 	loginRoute := r.data.pattern(pathOf(page.URL))
 	loginState := r.rec.firstState[[2]string{role.Name, loginRoute}]
 	submit := submitAction(loginState, form)
-	rec.OK, rec.Page, rec.URL = true, loginRoute, r.rec.relative(landing.URL)
+	rec.OK, rec.Page, rec.URL, rec.Refused = true, loginRoute, r.rec.relative(landing.URL), nil
 	r.report.Logins = append(r.report.Logins, rec)
 	route := r.data.pattern(pathOf(landing.URL))
 	r.rec.edges = append(r.rec.edges, edge{role: role.Name, from: loginState, action: submit, route: route})

@@ -31,7 +31,7 @@ func (t *doorTab) Visit(ctx context.Context, url string) (explore.Page, error) {
 }
 
 func (t *doorTab) Submit(ctx context.Context, fills []explore.Fill, submit string) (explore.Page, error) {
-	if !strings.HasSuffix(t.at, "/staff/login") {
+	if !strings.HasSuffix(t.at, "/staff/login") && !strings.HasSuffix(t.at, "/admin") {
 		fills = append([]explore.Fill{}, fills...)
 		fills[0].Value = "nobody"
 	}
@@ -63,4 +63,28 @@ func TestEXP01_1_LoginOfTheStaff(t *testing.T) {
 	res = run("wrong")
 	assert.False(t, res.Report.Logins[0].OK)
 	assert.Equal(t, "/login", res.Report.Logins[0].Page)
+}
+
+// CA-EXP-01.1: the entry of a panel may be the login of its staff, whatever its address says, and is tried too; the
+// logins that refused a user are reported (Jail-Vms).
+func TestEXP01_1_PanelThatIsALogin(t *testing.T) {
+	run := func(password string) explore.Login {
+		site := exploretest.DemoSite()
+		staff := site.Pages[site.LoginPath]
+		staff.Page.Fingerprint, staff.Public = "fp:staff", true
+		site.Pages["/admin"] = staff
+		in := adminInput()
+		in.Roles[0].Password += password
+		in.Routes = append(in.Routes, "/admin")
+		res, err := explore.New(explore.Deps{Browser: twoDoors{site}}).Explore(context.Background(), in)
+		require.NoError(t, err)
+		require.Len(t, res.Report.Logins, 1)
+		return res.Report.Logins[0]
+	}
+
+	in := run("")
+	assert.True(t, in.OK, in.Error)
+	assert.Equal(t, "/admin", in.Page)
+	assert.Empty(t, in.Refused)
+	assert.Equal(t, []string{"/login", "/admin"}, run("wrong").Refused)
 }

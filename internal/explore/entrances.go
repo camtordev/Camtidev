@@ -11,11 +11,11 @@ import (
 
 // otherEntrance tries the credentials of a role in the other logins that the code declares, and returns where they led,
 // or nil when none takes them. It comes before any sign-up, which would give the role to a customer. A partial run
-// tries them too: whatever it explores, the role has to enter.
-func (r *run) otherEntrance(ctx context.Context, tab Tab, role Role, refused string, rec Login) (*item, error) {
-	for _, path := range r.declaredLogins() {
-		route := r.data.pattern(path)
-		if route == refused || r.startsLogin(path) {
+// tries them too: whatever it explores, the role has to enter. The doors that refused it stay in rec.
+func (r *run) otherEntrance(ctx context.Context, tab Tab, role Role, rec *Login) (*item, error) {
+	rec.Refused = []string{rec.Page}
+	for _, path := range r.doors() {
+		if slices.Contains(rec.Refused, r.data.pattern(path)) || r.startsLogin(path) {
 			continue
 		}
 		page, err := r.open(ctx, tab, r.base.String()+path)
@@ -23,7 +23,8 @@ func (r *run) otherEntrance(ctx context.Context, tab Tab, role Role, refused str
 			return nil, fmt.Errorf("%w: visit login page: %w", ErrBrowser, err)
 		}
 		form, ok := findLoginForm(page.Elements)
-		if !ok || onlySignsUp(page.Elements) || r.data.pattern(pathOf(page.URL)) == refused {
+		door := r.data.pattern(pathOf(page.URL))
+		if !ok || onlySignsUp(page.Elements) || slices.Contains(rec.Refused, door) {
 			continue
 		}
 		if _, err := r.visitLogin(ctx, tab, role, page); err != nil {
@@ -39,8 +40,9 @@ func (r *run) otherEntrance(ctx context.Context, tab Tab, role Role, refused str
 		}
 		if in {
 			r.entrances[role.Name] = pathOf(page.URL)
-			return r.enter(role, form, page, landing, rec), nil
+			return r.enter(role, form, page, landing, *rec), nil
 		}
+		rec.Refused = append(rec.Refused, door)
 	}
 	return nil, nil
 }

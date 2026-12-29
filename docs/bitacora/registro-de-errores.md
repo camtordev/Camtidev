@@ -146,6 +146,10 @@ dueño en `bloqueos.md`.
 | E-127 | `Health-Care` | la página que se ve al enviar es la definitiva | si el servidor aceptó el envío, volver a mirar un momento después | ver los commits del 2026-12-28 y 29 | sí |
 | E-128 | `planvio` | todo botón de un asistente avanza | búsqueda que recuerda por dónde pasó, relaciona botones sueltos con sus campos y espera a la página que trabaja sola | ver los commits del 2026-12-28 y 29 | sí: cruza los nueve pasos |
 | E-129 | `mini-digi` | toda respuesta de la aplicación es una página suya | un 429 habla del cliente, no de la página: se espera, se aprende cuántas peticiones caben por ventana para no chocar a mitad de un formulario, y lo que nunca se atendió queda pendiente (`patient.go`). Además, si la mitad de las pantallas muestran lo mismo, Bunji duda de su propio análisis (`pages_alike`) | ver el commit del 2026-12-29 | sí: aprende 25 por minuto, entran los dos usuarios y los campos pasan del 32 al 100 % |
+| E-130 | `WorkHub-AI`, `Jail-Vms` | quien entra es quien dice ser; una copia del que entra sirve para cualquier rol | cada tipo de persona puede tener su tabla y su puerta. Si queda una puerta por la que no entra nadie, el rol es de esa puerta: Bunji escribe su usuario en las otras tablas de cuentas, con la clave que ya se sabe válida, y no lo copia (`ready/cloneuser.go`, `synth/placeuser.go`) | ver el commit del 2026-12-29 | en repetición |
+| E-131 | `Jail-Vms` | una puerta de entrada se llama «login» | también se prueban las entradas de los paneles, como `/admin`, y el informe dice qué puertas rechazaron a cada usuario (`Login.Refused`) | mismo commit | en repetición |
+| E-132 | `WorkHub-AI` | la aplicación cabe dos veces en la memoria de su contenedor | para listar las rutas se carga otra vez; si el límite la mata (137), la lectura se repite en un contenedor propio con el mismo límite (`System.Read`) | mismo commit | a mano: 0 → 77 rutas; en repetición |
+| E-133 | `srmXhealthsync`, `PhoneCareHub` | toda página termina callando su red | una petición que impide callar a tres páginas seguidas es ruido de fondo y ya no se espera (`chrome/noise.go`). Gastaba 13 y 17 de los 20 minutos | mismo commit | en repetición |
 
 ## Trampas de las herramientas
 
@@ -166,3 +170,4 @@ dueño en `bloqueos.md`.
 | 2026-12-25 | una prueba nueva pasaba también sin el arreglo | ver fallar cada prueba sin el arreglo antes de subirla |
 | 2026-12-25 | se editó código mientras corrían las comprobaciones previas a subir, y fallaron por eso | no tocar el árbol hasta que terminen |
 | 2026-12-25 | una tanda entera se detuvo al matar uno de sus procesos | no matar procesos de una tanda en marcha |
+| 2026-12-29 | se contó «entra» como «es ese rol»: dos de los 36 aprobados del módulo 3 eran falsos | comprobar con el inventario que cada usuario abre páginas propias de su rol y no las de otro |

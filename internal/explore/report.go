@@ -71,6 +71,8 @@ type Login struct {
 	Page  string `json:"page,omitempty"`
 	URL   string `json:"url,omitempty"`
 	Error string `json:"error,omitempty"`
+	// Refused are the routes of the login forms that did not take the user.
+	Refused []string `json:"refused,omitempty"`
 	// SignedUp is true when the user was created with the sign-up of the application.
 	SignedUp bool `json:"signed_up,omitempty"`
 }

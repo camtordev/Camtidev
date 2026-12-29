@@ -66,6 +66,7 @@ type Browser struct {
 	mu     sync.Mutex
 	spent  spent
 	shown  shown
+	noise  noise
 }
 
 var _ explore.Browser = (*Browser)(nil)
@@ -91,7 +92,8 @@ func (b *Browser) Open(ctx context.Context) (explore.Tab, error) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	tctx, cancel := chromedp.NewContext(b.ctx, chromedp.WithNewBrowserContext())
-	t := &tab{ctx: tctx, cancel: cancel, opts: b.opts, log: &eventLog{}, spent: &b.spent, shown: &b.shown}
+	t := &tab{ctx: tctx, cancel: cancel, opts: b.opts, log: &eventLog{noise: &b.noise}, spent: &b.spent,
+		shown: &b.shown}
 	if err := chromedp.Do(tctx, chromedp.EmulateViewport(viewportWidth, viewportHeight)); err != nil {
 		cancel()
 		return nil, fmt.Errorf("%w: open tab: %w", explore.ErrBrowser, err)
@@ -288,6 +290,14 @@ func (t *tab) read(ctx context.Context, m mark, p explore.Page) (explore.Page, e
 // settle waits until no request is in flight and the network stayed idle for the quiet period,
 // up to the settle limit, and reports whether it did.
 func (t *tab) settle(ctx context.Context, m mark) bool {
+	quiet := t.wait(ctx, m)
+	if ctx.Err() == nil {
+		t.log.settled(m, quiet, t.opts.Quiet)
+	}
+	return quiet
+}
+
+func (t *tab) wait(ctx context.Context, m mark) bool {
 	start := time.Now()
 	deadline := start.Add(t.opts.Settle)
 	tick := time.NewTicker(50 * time.Millisecond)

@@ -98,6 +98,14 @@ func (s *Stage) Outputs() []pipeline.ArtifactRef {
 	return []pipeline.ArtifactRef{s.own(FactsArtifact()), s.own(ReportArtifact()), s.own(EvidenceArtifact())}
 }
 
+// reader runs the commands of the introspection, which only read, in the running system.
+type reader struct{ sys *execution.System }
+
+// Exec implements Exec.
+func (r reader) Exec(ctx context.Context, component string, env map[string]string, command ...string) (string, error) {
+	return r.sys.Read(ctx, component, env, command...)
+}
+
 // Run introspects each component of the recipe. A failed introspection is logged and reported; the stage still
 // succeeds, since the static routes remain (CA-ANA-02.3).
 func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
@@ -107,7 +115,7 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 		if err != nil {
 			return err
 		}
-		exec = sys
+		exec = reader{sys}
 	}
 	rc, err := recipe.Load(env.InputPath(execution.RecipeArtifact()))
 	if err != nil {

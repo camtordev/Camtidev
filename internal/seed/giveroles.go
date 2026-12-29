@@ -55,6 +55,16 @@ func (s *Stage) CloneUser(ctx context.Context, env pipeline.StageEnv, from, to U
 	return synth.CloneUser(ctx, cfg, from.Login, synth.User{Login: to.Login, Role: to.Role, Words: roleWords(src)})
 }
 
+// PlaceUser puts the user to in the tables of accounts where from, which enters, is not, with the password of that one,
+// and returns how many it could.
+func (s *Stage) PlaceUser(ctx context.Context, env pipeline.StageEnv, from, to UserRecord) (int, error) {
+	src, cfg, ok, err := s.database(ctx, env)
+	if err != nil || !ok {
+		return 0, err
+	}
+	return synth.PlaceUser(ctx, cfg, from.Login, synth.User{Login: to.Login, Role: to.Role, Words: roleWords(src)})
+}
+
 // RoleChanges returns the changes of the database that may give its role to a user that enters without it.
 func (s *Stage) RoleChanges(ctx context.Context, env pipeline.StageEnv, u UserRecord) ([]synth.RoleChange, error) {
 	src, cfg, ok, err := s.database(ctx, env)

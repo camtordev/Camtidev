@@ -205,6 +205,23 @@ func (c *Compose) Exec(ctx context.Context, service string, env map[string]strin
 	return c.run(ctx, procEnv, args...)
 }
 
+// Alone runs command in a new container of service, that has the memory of its limit for itself and is removed when it
+// ends. What it writes in its files is lost, so it is only for a command that reads.
+func (c *Compose) Alone(ctx context.Context, service string, command ...string) (string, error) {
+	args := []string{"run", "--rm", "-T", "--no-deps", "--entrypoint", "", service}
+	return c.run(ctx, nil, append(args, command...)...)
+}
+
+// killedStatus is the exit status of a process that a signal killed, as the kernel does when its container has no
+// memory left.
+const killedStatus = 137
+
+// Killed reports whether the error of a command says that it was killed.
+func Killed(err error) bool {
+	var exit interface{ ExitCode() int }
+	return errors.As(err, &exit) && exit.ExitCode() == killedStatus
+}
+
 // tail returns the last n bytes of s.
 func tail(s string, n int) string {
 	if len(s) <= n {
