@@ -200,3 +200,18 @@ vacía); y, si usa base de datos, está conectada.
   de contraseña. No distingue por sí solo una página propia vacía de un fallo: esos casos se miran uno a uno.
 
 La primera tanda ya no cuenta como nueva: los arreglos se hicieron mirándola. La nota del módulo saldrá de otra distinta.
+
+## Segunda vuelta (2026-12-29, sin modelo)
+
+| | Medidos | Pasan | Hace falta |
+| --- | --- | --- | --- |
+| Conocidos, versión `bunji.m1l` | 104 | **97** | 94 |
+| Nuevos, segunda tanda, a ciegas | 32 | 18 | 29 |
+
+- **Conocidos:** ninguno que arrancara ha dejado de hacerlo. No pasan `Blog_mini` (Python 2), `PlayChess`, `myStay`, `spring-realworld`
+  (necesita un servidor de mensajes), `MongoDB-Chat-App` (su portada solo dice «Working»), `golang-gin-realworld` (una API sin
+  páginas) y `Rural-Health-AI` (no medible aquí).
+- **Nuevos, segunda tanda:** con los arreglos hechos después, 25 de 32; esa cifra ya no es a ciegas. Cuatro no pueden arrancar en
+  ningún sitio tal como están publicados: `E-Menu`, `pembayaran-spp`, `Valley-eCommerce-prototype` y `Restaurant-Management-System`
+  (E-199). Cuentan como fallos.
+- El módulo **no se cierra**: falta la condición de los nuevos. La tercera tanda se mide con `bunji.m1l`.

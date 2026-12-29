@@ -76,3 +76,11 @@ func TestEJE02_ProgramsOfWebpacker(t *testing.T) {
 	assert.Equal(t, "x && "+webpackerBinstubs+" && bundle exec rake assets:precompile", c.BuildEnv[railpackBuildCmd])
 	assert.Empty(t, fixRuby(&c, "webpack binstubs not found."), "only once")
 }
+
+func TestEJE02_MigrationThatFailsInTheTrace(t *testing.T) {
+	rc := recipe.Recipe{Components: []recipe.Component{{Name: "app", Framework: "laravel"}}}
+	const log = "SQLSTATE[HY000]: General error: 1 no such column\n\n" +
+		"  10  database/migrations/2025_11_02_005201_update_level.php:14\n      Facade::__callStatic()\n"
+	assert.True(t, Cascade{}.leaveMigrations(t.Context(), &rc, log))
+	assert.False(t, Cascade{}.leaveMigrations(t.Context(), &rc, log), "only once")
+}
