@@ -152,6 +152,9 @@ type ProjectCompose struct {
 	Images map[string]string
 	// EnvFiles are the files that the services take variables from (envfiles.go).
 	EnvFiles []string
+	// ServiceEnv are those files by service, and EnvPaths where compose has to look for them, for the services that
+	// lack some.
+	ServiceEnv, EnvPaths map[string][]string
 }
 
 // ParseProjectCompose reads the services of a compose file and the container ports they publish.
@@ -170,7 +173,8 @@ func ParseProjectCompose(data []byte) (ProjectCompose, error) {
 	if len(raw.Services) == 0 {
 		return ProjectCompose{}, fmt.Errorf("sandbox: compose file declares no services")
 	}
-	pc := ProjectCompose{Services: map[string][]int{}, Images: map[string]string{}}
+	pc := ProjectCompose{Services: map[string][]int{}, Images: map[string]string{},
+		ServiceEnv: map[string][]string{}}
 	for name, s := range raw.Services {
 		var ports []int
 		for _, p := range s.Ports {
@@ -179,7 +183,9 @@ func ParseProjectCompose(data []byte) (ProjectCompose, error) {
 			}
 		}
 		pc.Services[name] = ports
-		pc.EnvFiles = append(pc.EnvFiles, envFiles(s.Env)...)
+		if files := envFiles(s.Env); len(files) > 0 {
+			pc.ServiceEnv[name], pc.EnvFiles = files, append(pc.EnvFiles, files...)
+		}
 		if s.Build == nil && s.Image != "" {
 			pc.Images[name] = s.Image
 		}
@@ -266,6 +272,12 @@ func RenderOverride(pc ProjectCompose, web string, port int, runID string) ([]by
 			fmt.Fprintf(&b, "    ports: !override\n      - %q\n", localhostPort(port))
 		case len(pc.Services[name]) > 0:
 			b.WriteString("    ports: !reset []\n")
+		}
+		if files := pc.EnvPaths[name]; len(files) > 0 {
+			b.WriteString("    env_file: !override\n")
+			for _, file := range files {
+				fmt.Fprintf(&b, "      - %q\n", file)
+			}
 		}
 	}
 	return []byte(b.String()), nil

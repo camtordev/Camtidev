@@ -232,7 +232,7 @@ func (c Cascade) tryCompose(ctx context.Context, in Input, rep Report, res *Resu
 func (c Cascade) start(ctx context.Context, in Input, rc recipe.Recipe, method string, res *Result) error {
 	rc = rc.Clone()
 	withoutForeign(&rc, in.Target.SrcDir)
-	written, err := c.writeEnvFiles(ctx, rc, in.Target)
+	err := c.writeEnvFiles(ctx, rc, in.Target)
 	if err == nil {
 		err = c.build(ctx, in.Target, rc)
 	}
@@ -253,9 +253,6 @@ func (c Cascade) start(ctx context.Context, in Input, rc recipe.Recipe, method s
 		res.Attempts = append(res.Attempts, attempt)
 		if derr := c.Launcher.Down(ctx, in.Target, rc); derr != nil {
 			c.logger().WarnContext(ctx, "cleanup after failure", "error", derr)
-		}
-		if derr := removeEnvFiles(in.Target, written); derr != nil {
-			c.logger().WarnContext(ctx, "environment files not removed", "error", derr)
 		}
 		return err
 	}

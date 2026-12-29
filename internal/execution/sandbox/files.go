@@ -41,7 +41,7 @@ func (s *Sandbox) render(t Target, rc recipe.Recipe, envs map[string]Env) (*Comp
 	}
 	var data []byte
 	if rc.Method == recipe.MethodCompose {
-		data, err = s.renderOverride(c.Files[0], rc, t.RunID)
+		data, err = s.renderOverride(c.Files[0], rc, t)
 	} else {
 		data, err = s.renderGenerated(t, rc, envs)
 	}
@@ -54,7 +54,7 @@ func (s *Sandbox) render(t Target, rc recipe.Recipe, envs map[string]Env) (*Comp
 	return c, nil
 }
 
-func (s *Sandbox) renderOverride(original string, rc recipe.Recipe, runID string) ([]byte, error) {
+func (s *Sandbox) renderOverride(original string, rc recipe.Recipe, t Target) ([]byte, error) {
 	raw, err := os.ReadFile(original)
 	if err != nil {
 		return nil, fmt.Errorf("sandbox: read compose: %w", err)
@@ -63,7 +63,10 @@ func (s *Sandbox) renderOverride(original string, rc recipe.Recipe, runID string
 	if err != nil {
 		return nil, err
 	}
-	return RenderOverride(pc, rc.Compose.WebService, rc.Compose.Port, runID)
+	if pc.EnvPaths, err = pc.envPaths(t.SrcDir, t.WorkDir, rc.Compose.File); err != nil {
+		return nil, err
+	}
+	return RenderOverride(pc, rc.Compose.WebService, rc.Compose.Port, t.RunID)
 }
 
 func (s *Sandbox) renderGenerated(t Target, rc recipe.Recipe, envs map[string]Env) ([]byte, error) {

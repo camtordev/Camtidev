@@ -3,7 +3,6 @@ package cascade
 import (
 	"context"
 	"crypto/rand"
-	"errors"
 	"fmt"
 	"os"
 	"path"
@@ -14,45 +13,34 @@ import (
 	"github.com/camtordev/bunji/internal/execution/sandbox"
 )
 
-// writeEnvFiles writes in the isolated copy the env files that the compose file of the project names and that did not
-// come with it. The variables are the ones of the example of the project and the ones that its code asks for, with the
-// values of the sandbox and, for the rest, fictitious ones; the section environment of the compose file still wins. It
-// returns the files that it wrote, which another way to start the project must not find.
-func (c Cascade) writeEnvFiles(ctx context.Context, rc recipe.Recipe, t sandbox.Target) ([]string, error) {
+// writeEnvFiles writes the env files that the compose file of the project names and that did not come with it, in the
+// work directory: the isolated copy must stay as it is, since the later stages stop when it changes (BL-019). The
+// variables are the ones of the example of the project and the ones that its code asks for, with the values of the
+// sandbox and, for the rest, fictitious ones; the section environment of the compose file still wins.
+func (c Cascade) writeEnvFiles(ctx context.Context, rc recipe.Recipe, t sandbox.Target) error {
 	if rc.Method != recipe.MethodCompose || rc.Compose == nil {
-		return nil, nil
+		return nil
 	}
 	data, err := os.ReadFile(filepath.Join(t.SrcDir, filepath.FromSlash(rc.Compose.File)))
 	if err != nil {
-		return nil, fmt.Errorf("cascade: read compose: %w", err)
+		return fmt.Errorf("cascade: read compose: %w", err)
 	}
 	pc, err := sandbox.ParseProjectCompose(data)
 	if err != nil {
-		return nil, err
+		return err
 	}
-	var written []string
 	for _, file := range pc.MissingEnvFiles(t.SrcDir, rc.Compose.File) {
 		vars, err := c.envOfCompose(rc, t, path.Dir(file))
 		if err != nil {
-			return written, err
+			return err
 		}
-		if err := sandbox.WriteEnvFile(t.SrcDir, file, vars); err != nil {
-			return written, err
+		if err := sandbox.WriteEnvFile(t.WorkDir, file, vars); err != nil {
+			return err
 		}
-		written = append(written, file)
 		c.logger().InfoContext(ctx, "environment file of the compose file written", "file", file,
 			"variables", len(vars))
 	}
-	return written, nil
-}
-
-// removeEnvFiles deletes from the isolated copy the files that writeEnvFiles wrote.
-func removeEnvFiles(t sandbox.Target, files []string) error {
-	var errs []error
-	for _, file := range files {
-		errs = append(errs, os.Remove(filepath.Join(t.SrcDir, filepath.FromSlash(file))))
-	}
-	return errors.Join(errs...)
+	return nil
 }
 
 // envOfCompose returns the variables for the code in dir.

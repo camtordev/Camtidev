@@ -14,8 +14,8 @@ import (
 
 // The .env of the developer never comes with the project (CA-ING-01.2), and the ones of GitHub do not bring it either:
 // docker compose refuses the whole file when a service names it in env_file, and the images of a project that starts
-// well were never built (E-Commerce, Rural-Health-AI). The file is written in the isolated copy, with the example of
-// the project and the variables that its code asks for.
+// well were never built (E-Commerce, Rural-Health-AI). The file is written next to the isolated copy, with the example
+// of the project and the variables that its code asks for, and the override of the compose file points to it.
 
 const (
 	// EnvFileEnv has a component find an empty .env in its folder. The loaders of most languages stop without the file
@@ -77,9 +77,44 @@ func (pc ProjectCompose) MissingEnvFiles(src, composeFile string) []string {
 	return out
 }
 
-// WriteEnvFile writes an env file of the project in its isolated copy. A value of several lines is left out: the
-// format has no way to write it that every reader understands.
-func WriteEnvFile(src, file string, vars map[string]string) error {
+// projectEnvDir is the folder of the work directory with the env files that the project lacks.
+const projectEnvDir = "project-env"
+
+// envPaths returns where compose finds the env files of each service that lacks some of them: the ones that
+// WriteEnvFile wrote in workDir, and the others where they are.
+func (pc ProjectCompose) envPaths(src, workDir, composeFile string) (map[string][]string, error) {
+	out := map[string][]string{}
+	for service, names := range pc.ServiceEnv {
+		var paths []string
+		found := false
+		for _, name := range names {
+			file := path.Join(path.Dir(filepath.ToSlash(composeFile)), filepath.ToSlash(name))
+			own := filepath.Join(workDir, projectEnvDir, filepath.FromSlash(file))
+			switch {
+			case strings.Contains(name, "$") || filepath.IsAbs(name):
+				paths = append(paths, name)
+				continue
+			case filepath.IsLocal(filepath.FromSlash(file)) && isFile(own):
+				found = true
+			default:
+				own = filepath.Join(src, filepath.FromSlash(file))
+			}
+			abs, err := filepath.Abs(own)
+			if err != nil {
+				return nil, fmt.Errorf("sandbox: env file of %s: %w", service, err)
+			}
+			paths = append(paths, strings.ReplaceAll(abs, "$", "$$"))
+		}
+		if found {
+			out[service] = paths
+		}
+	}
+	return out, nil
+}
+
+// WriteEnvFile writes an env file that the project lacks in the work directory. A value of several lines is left out:
+// the format has no way to write it that every reader understands.
+func WriteEnvFile(workDir, file string, vars map[string]string) error {
 	names := make([]string, 0, len(vars))
 	for name, value := range vars {
 		if !strings.ContainsAny(value, "\r\n") {
@@ -91,12 +126,11 @@ func WriteEnvFile(src, file string, vars map[string]string) error {
 	for _, name := range names {
 		fmt.Fprintf(&b, "%s=%s\n", name, dotenvValue(vars[name]))
 	}
-	root, err := os.OpenRoot(src) // a link of the project cannot take the file out of the copy
-	if err != nil {
-		return fmt.Errorf("sandbox: open the copy: %w", err)
+	target := filepath.Join(workDir, projectEnvDir, filepath.FromSlash(file))
+	if err := os.MkdirAll(filepath.Dir(target), 0o750); err != nil {
+		return fmt.Errorf("sandbox: folder of %s: %w", file, err)
 	}
-	defer func() { _ = root.Close() }()
-	if err := root.WriteFile(filepath.FromSlash(file), []byte(b.String()), 0o600); err != nil {
+	if err := os.WriteFile(target, []byte(b.String()), 0o600); err != nil {
 		return fmt.Errorf("sandbox: write %s: %w", file, err)
 	}
 	return nil

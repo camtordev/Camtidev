@@ -270,3 +270,5 @@ hizo mientras tanto.
   1. Escribirlo en la carpeta de trabajo y que la primera prueba lo busque allí. **Recomendada.**
   2. Dejarlo como está: los proyectos cuyo compose arranque gracias a ese archivo se detienen antes de los datos.
 - **Mientras tanto:** las pruebas no se tocaron. Afecta solo a proyectos con compose propio, sin su `.env`, y que arrancan con él.
+- **Estado:** resuelto el 2026-12-29. El dueño autorizó la opción 1. Solo hubo que cambiar la primera prueba, que además comprueba
+  ahora que la copia queda intacta; la segunda sigue igual.

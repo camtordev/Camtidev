@@ -23,8 +23,8 @@ var composeWithEnv = map[string]string{
 	"conf/x.txt":   "",
 }
 
-// CA-EJE-01.1, CA-ING-01.2: the env file that a compose file names is written in the isolated copy, with the example of
-// the project; one outside the project is not.
+// CA-EJE-01.1, CA-ING-01.2: the env file that a compose file names is written next to the isolated copy, which stays as
+// it was, with the example of the project; one outside the project is not (BL-019).
 func TestEJE01_1_EnvFileOfTheComposeIsWritten(t *testing.T) {
 	src := project(t, composeWithEnv)
 
@@ -32,12 +32,16 @@ func TestEJE01_1_EnvFileOfTheComposeIsWritten(t *testing.T) {
 
 	require.NoError(t, err)
 	require.NotNil(t, res.Recipe.Compose)
-	data, err := os.ReadFile(filepath.Join(src, ".env"))
+	written := filepath.Join(src+"-work", "project-env")
+	data, err := os.ReadFile(filepath.Join(written, ".env"))
 	require.NoError(t, err)
 	assert.Contains(t, string(data), "GREETING='hello there'\n")
 	assert.Contains(t, string(data), "EMPTY=\n")
-	assert.FileExists(t, filepath.Join(src, "conf", "more.env"))
+	assert.FileExists(t, filepath.Join(written, "conf", "more.env"))
+	assert.NoFileExists(t, filepath.Join(src, ".env"))
+	assert.NoFileExists(t, filepath.Join(src, "conf", "more.env"))
 	assert.NoFileExists(t, filepath.Join(filepath.Dir(src), "outside.env"))
+	assert.NoFileExists(t, filepath.Join(src+"-work", "outside.env"))
 }
 
 // CA-EJE-01.3: when the compose file fails, the next way to start the project does not find that file.
