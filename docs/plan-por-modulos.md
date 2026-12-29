@@ -102,3 +102,25 @@ se puede medir si el anterior falla:
 4. **Exploración** y 5. **Reglas.**
 
 Banco de trabajo: los 40 proyectos de la tabla, sin ningún modelo. Paso: 90 % (36 de 40). Después, la misma nota con proyectos que nadie ha mirado.
+
+## Resultado de los módulos 1 a 3 (2026-12-29)
+
+Los 40 proyectos, con una sola versión y sin ningún modelo. **Pasan 36 de 40, justo el mínimo fijado**, y se pasa a la exploración.
+
+| Tecnología | Pasan | De |
+| --- | --- | --- |
+| Laravel | 9 | 11 |
+| Django | 7 | 7 |
+| Spring | 4 | 4 |
+| Express | 3 | 4 |
+| Next.js | 3 | 4 |
+| Rails | 4 | 4 |
+| Flask | 3 | 3 |
+| Otros y PHP sin framework | 3 | 3 |
+
+Los cuatro que fallan arrancan y tienen datos; ninguno deja entrar a sus usuarios: `Gamezone` (código por SMS), `internara` (clave que solo sale por
+la consola), `Family-Vault` (error propio en su formulario) y `build-an-ecommerce` (Laravel 4, contesta sus errores con un 200).
+`crud-springboot-thymeleaf` cuenta como aprobado porque no tiene roles ni inicio de sesión.
+
+**Límite de esta cifra:** Bunji se corrigió mirando estos 40 proyectos. No dice cuánto acertará con otros, y el 90 % en proyectos nuevos, que es la
+condición para dar un módulo por listo, sigue sin medirse.
