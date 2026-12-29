@@ -141,6 +141,9 @@ type Request struct {
 type Fill struct {
 	Selector string
 	Value    string
+	// Choose says that any choice will do, as for a person who only wants to go on: a select takes one of its options
+	// when none is Value, a group of radio buttons gets one, a box is ticked and a file input gets a small file.
+	Choose bool
 }
 
 // isLink reports an element that navigates.

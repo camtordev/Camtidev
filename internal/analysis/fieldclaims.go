@@ -29,7 +29,8 @@ func FieldClaims(facts []Fact, entities *model.Model, seen []model.Claim) []mode
 		}
 		fields := screenFields(entities, s.ID)
 		if len(fields) == 0 && (broken[s.ID] || !hasStates(entities, s.ID)) {
-			claims = append(claims, c.declareFields(s, entities)...)
+			own := c.declareFields(s, entities)
+			claims = append(append(claims, own...), c.tableClaims(s.Route, screenFields(entities, s.ID), own)...)
 			continue
 		}
 		own := c.claimsOf(s.Route, fields)
@@ -205,7 +206,7 @@ func (c *catalog) declareFields(s model.Screen, entities *model.Model) []model.C
 			}
 			for _, f := range form.facts[name] {
 				if f.Predicate == PredicateField && f.Value != "" {
-					f.Predicate = "type"
+					f.Predicate, c.types[id] = "type", f.Value
 					claims = append(claims, claimOn(id, f))
 				}
 			}
@@ -219,7 +220,7 @@ func (c *catalog) declareFields(s model.Screen, entities *model.Model) []model.C
 func (c *catalog) ruleClaims(field string, facts []Fact) []model.Claim {
 	var out []model.Claim
 	text := isText(c.types[field]) && !slices.ContainsFunc(facts, isNumeric)
-	for _, f := range facts {
+	for _, f := range strictest(facts) {
 		kind, ok := strings.CutPrefix(f.Predicate, rulePrefix)
 		if !ok || (kind == string(model.RuleCustom) && f.Value == "") {
 			continue

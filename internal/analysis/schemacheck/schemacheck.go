@@ -45,6 +45,7 @@ func Scan(ctx context.Context, dir, root string, pages []Page) ([]model.Claim, e
 		return nil, fmt.Errorf("schemacheck: set language: %w", err)
 	}
 	var claims []model.Claim
+	var readers []*reader
 	scopes := map[string][]string{} // file -> its schemas
 	for _, f := range files {
 		name, taken := libraryName(string(f.Src))
@@ -58,10 +59,14 @@ func Scan(ctx context.Context, dir, root string, pages []Page) ([]model.Claim, e
 		r := reader{file: f, library: name, taken: taken}
 		r.read(tree.RootNode())
 		tree.Close()
-		claims, scopes[f.Rel] = append(claims, r.claims...), r.scopes
+		readers = append(readers, &r)
 	}
-	if len(scopes) == 0 {
+	if len(readers) == 0 {
 		return nil, nil
+	}
+	tellApart(readers)
+	for _, r := range readers {
+		claims, scopes[r.file.Rel] = append(claims, r.claims...), r.scopes
 	}
 	g := newGraph(files)
 	for _, page := range pages {

@@ -95,3 +95,19 @@ func TestANA04_1_SchemasOfAPage(t *testing.T) {
 
 	assert.Equal(t, []string{"route:GET /login route.form loginSchema"}, got)
 }
+
+// CA-ANA-04.1: two pages may call their schema the same, and each one keeps its own rules (srmXhealthsync).
+func TestANA04_1_SchemasWithTheSameName(t *testing.T) {
+	zod := "import { z } from \"zod\";\n"
+	got := scan(t, map[string]string{
+		"app/contact/page.tsx": zod + "const formSchema = z.object({ subject: z.string().min(5) });",
+		"app/discuss/page.tsx": zod + "const formSchema = z.object({ subject: z.string().min(2) });",
+	}, schemacheck.Page{Route: "/contact", File: "app/contact/page.tsx"},
+		schemacheck.Page{Route: "/discuss", File: "app/discuss/page.tsx"})
+
+	assert.Subset(t, got, []string{
+		"field:formSchema@app/contact/page_tsx.subject rule:minLength 5",
+		"field:formSchema@app/discuss/page_tsx.subject rule:minLength 2",
+		"route:GET /contact route.form formSchema@app/contact/page_tsx",
+		"route:GET /discuss route.form formSchema@app/discuss/page_tsx"})
+}

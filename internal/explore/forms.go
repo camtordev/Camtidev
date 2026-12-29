@@ -18,6 +18,8 @@ type form struct {
 	action string
 	submit Element
 	fields []Element
+	// choices are the controls that take no text and that the form may need to be accepted (formChoices).
+	choices []Element
 	// shape describes all its controls, to find an equal form (reuse.go).
 	shape string
 	// opener is the control that opens the window with the form, or "" for a form that the page shows (windowforms.go).
@@ -73,7 +75,8 @@ func (r *run) collectForms(role string, it item, state string, page Page) {
 			continue
 		}
 		f := form{role: role, route: it.route, path: pathOf(page.URL), state: state, action: act, submit: e,
-			fields: formFields(page.Elements, e.Form), shape: formShape(page.Elements, e)}
+			fields: formFields(page.Elements, e.Form), choices: formChoices(page.Elements, e.Form),
+			shape: formShape(page.Elements, e)}
 		if own, _, _ := strings.Cut(it.path, "?"); f.path == "" || f.path == own {
 			f.path = it.path // with the record that it shows
 		}
@@ -102,6 +105,25 @@ func formFields(elements []Element, sel string) []Element {
 			continue
 		}
 		if slices.Contains([]string{"checkbox", "radio", "file"}, e.Type) {
+			continue
+		}
+		out = append(out, e)
+	}
+	return out
+}
+
+// formChoices returns the controls of the form with selector sel that a valid submission needs and that take no text:
+// one radio button of each group, and the boxes and the files that are required. Without them the application refuses
+// the valid values of all the others.
+func formChoices(elements []Element, sel string) []Element {
+	var out []Element
+	for _, e := range elements {
+		needed := e.Type == "radio" || e.Required && (e.Type == "checkbox" || e.Type == "file")
+		if e.Form != sel || !needed || e.Selector == "" || e.Hidden && e.Type != "file" {
+			continue
+		}
+		same := func(x Element) bool { return x.Type == e.Type && x.Field == e.Field }
+		if e.Type == "radio" && slices.ContainsFunc(out, same) {
 			continue
 		}
 		out = append(out, e)

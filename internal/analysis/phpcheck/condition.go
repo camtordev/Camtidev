@@ -163,8 +163,11 @@ func (p *page) approves(n *ts.Node, name, in string, given []*ts.Node) {
 	case classes[name] != "" && in != "":
 		p.add(in, model.RulePattern, classes[name], n)
 	case name == "preg_match" && len(given) > 1:
-		if in, pattern := p.input(given[1]), undelimited(literal(p.text(given[0]))); in != "" && pattern != "" {
+		if in, pattern := p.input(given[1]), undelimited(p.constant(given[0])); in != "" && pattern != "" {
 			p.add(in, model.RulePattern, pattern, n)
+			if asksEmail(pattern) {
+				p.add(in, model.RuleEmail, "", n)
+			}
 		}
 	}
 }

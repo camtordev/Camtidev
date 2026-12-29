@@ -76,7 +76,9 @@ type rule struct {
 type page struct {
 	file *codefile.File
 	// vars are the fields that each variable holds, by its scope and its name; "" for one that holds several.
-	vars   map[variable]string
+	vars map[variable]string
+	// held are the variables that only ever hold one text, as the pattern that several fields must follow.
+	held   map[variable]string
 	scopes []scope
 	// library are the functions of the project, for a page, and inFunction says that this is the code of one of them.
 	// shared are its parameters by reference.
@@ -87,7 +89,8 @@ type page struct {
 }
 
 func read(f *codefile.File, root *ts.Node, l *library) *page {
-	p := &page{file: f, library: l, vars: map[variable]string{}, scopes: scopesOf(f, root)}
+	p := &page{file: f, library: l, vars: map[variable]string{},
+		held: map[variable]string{}, scopes: scopesOf(f, root)}
 	walk(root, func(n *ts.Node) {
 		if n.Kind() == "assignment_expression" {
 			p.assign(n.ChildByFieldName("left"), n.ChildByFieldName("right"))

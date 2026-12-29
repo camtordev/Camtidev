@@ -221,10 +221,12 @@ func probeFills(kind probeKind, f form, valid map[string]string, seenEmail strin
 		if ok {
 			expect[e.Field] = rp
 		}
-		if e.Tag == "select" && value == "" && kind != probeEmpty {
-			continue
+		fills = append(fills, Fill{Selector: e.Selector, Value: value, Choose: e.Tag == "select" && kind != probeEmpty})
+	}
+	if kind != probeEmpty {
+		for _, e := range f.choices {
+			fills = append(fills, Fill{Selector: e.Selector, Choose: true})
 		}
-		fills = append(fills, Fill{Selector: e.Selector, Value: value})
 	}
 	return fills, expect
 }

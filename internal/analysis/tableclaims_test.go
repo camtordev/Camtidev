@@ -118,3 +118,16 @@ func TestFieldClaims_MainOfTwoTables(t *testing.T) {
 
 	assert.Equal(t, []string{"/join#name rule:maxLength=50"}, joined(m, analysis.FieldClaims(facts, &m, nil)))
 }
+
+// CA-ANA-03.1: a page that nobody could open, as the registration of mini-digi, gets what the database demands of the
+// fields that its form declares.
+func TestFieldClaims_DatabaseOfAPageNobodyOpened(t *testing.T) {
+	facts := []analysis.Fact{fact("table:auth_user.username", "rule:unique", ""),
+		fact("table:auth_user.email", "field", ""), fact("table:auth_user.password", "field", ""),
+		fact("route:GET /signup", "route.form", "SignupForm"), fact("field:SignupForm.username", "field", "text"),
+		fact("field:SignupForm.email", "field", "email"), fact("field:SignupForm.password1", "field", "password")}
+	m := model.Model{Screens: []model.Screen{
+		{ID: model.ScreenID("/signup", "GET"), Route: "/signup", Method: "GET"}}}
+
+	assert.Contains(t, joined(m, analysis.FieldClaims(facts, &m, nil)), "/signup#username rule:unique=")
+}

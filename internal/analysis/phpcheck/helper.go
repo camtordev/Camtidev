@@ -17,7 +17,7 @@ func (p *page) inside(call *ts.Node) (*page, *ts.Node) {
 	if !ok {
 		return nil, nil
 	}
-	q := &page{file: fn.file, vars: map[variable]string{}, inFunction: true}
+	q := &page{file: fn.file, vars: map[variable]string{}, held: map[variable]string{}, inFunction: true}
 	q.scopes = scopesOf(fn.file, fn.node)
 	given, some := args(call), false
 	for i, param := range named(fn.node.ChildByFieldName("parameters")) {

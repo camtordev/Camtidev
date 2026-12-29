@@ -1,6 +1,7 @@
 package analysis
 
 import (
+	"regexp"
 	"slices"
 	"strings"
 	"unicode"
@@ -114,22 +115,39 @@ func (c *catalog) add(f Fact) {
 // confirmation ends the name of the field that repeats another one in Laravel.
 const confirmation = "_confirmation"
 
-// confirm gives to the field that repeats another one the rule that Laravel declares on the first: the user reads it
-// where the second value is written.
+// repeats matches the rules of Laravel that name the field that has to hold the same.
+var repeats = regexp.MustCompile(`^(?:same|confirmed):(\w+)$`)
+
+// confirm gives to the field that repeats another one the rule that Laravel declares on the first: two fields are equal
+// in both directions, and the user reads it where the second value is written.
 func (c *catalog) confirm() {
 	for _, scope := range sortedScopes(c.forms) {
 		form := c.forms[scope]
 		for _, name := range slices.Clone(form.names) {
 			for _, f := range form.facts[name] {
-				if f.Predicate != rulePrefix+string(model.RuleCustom) ||
-					f.Value != "equalTo:"+name+confirmation && f.Value != "confirmed" {
+				if f.Predicate != rulePrefix+string(model.RuleCustom) {
 					continue
 				}
-				f.Subject, f.Value = f.Subject+confirmation, "equalTo:"+name
-				c.add(f)
+				second := name + confirmation
+				if m := repeats.FindStringSubmatch(f.Value); m != nil {
+					second = m[1]
+				} else if f.Value != "equalTo:"+second && f.Value != "confirmed" {
+					continue
+				}
+				f.Subject, f.Value = strings.TrimSuffix(f.Subject, name)+second, "equalTo:"+name
+				if !form.says(second, f) {
+					c.add(f)
+				}
 			}
 		}
 	}
+}
+
+// says reports whether a form has a fact about a field, from any source.
+func (f *declaredForm) says(field string, x Fact) bool {
+	return slices.ContainsFunc(f.facts[field], func(o Fact) bool {
+		return o.Predicate == x.Predicate && o.Value == x.Value
+	})
 }
 
 // link joins the scopes that are forms to a route.

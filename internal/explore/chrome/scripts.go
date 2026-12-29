@@ -228,43 +228,10 @@ const setValueScript = `((sel, value) => {
   return el.value === value;
 })(%s, %s)`
 
-// chooseScript chooses the option of a select with a value or a text or, when it has none like that, keeps the one that
-// is chosen or takes the first that says something, as a person who only wants to go on. It returns whether the field
-// is a select. %s is the JSON selector and %s the JSON value.
-const chooseScript = `((sel, value) => {
-  const el = document.querySelector(sel);
-  if (!(el instanceof HTMLSelectElement)) return false;
-  const usable = [...el.options].filter(o => !o.disabled && o.value !== '');
-  const option = usable.find(o => value !== '' && (o.value === value || o.text.trim() === value)) ||
-    usable.find(o => o.selected) || usable[0];
-  if (!option) return true;
-  Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(el, option.value);
-  el.dispatchEvent(new Event('input', { bubbles: true }));
-  el.dispatchEvent(new Event('change', { bubbles: true }));
-  return true;
-})(%s, %s)`
-
 // valueIsScript reports whether the field holds exactly the value. %s is the JSON selector and %s the JSON value.
 const valueIsScript = `((sel, value) => {
   const el = document.querySelector(sel);
   return !!el && el.value === value;
-})(%s, %s)`
-
-// probeScript writes each value into its field, bypassing maxlength and the keyboard, and turns off
-// the browser validation of the form of the submit element, so the server validation is what is
-// probed (HU-EXP-03). %s is the JSON list of {selector, value} and %s the submit selector.
-const probeScript = `((fills, submit) => {
-  for (const f of fills) {
-    const el = document.querySelector(f.selector);
-    if (!el) continue;
-    el.value = f.value;
-    el.dispatchEvent(new Event('input', { bubbles: true }));
-    el.dispatchEvent(new Event('change', { bubbles: true }));
-  }
-  const btn = document.querySelector(submit);
-  const form = btn && (btn.form || btn.closest('form'));
-  if (form) form.noValidate = true;
-  return !!btn;
 })(%s, %s)`
 
 func cdpBackend(id int64) cdp.BackendNodeID { return cdp.BackendNodeID(id) }

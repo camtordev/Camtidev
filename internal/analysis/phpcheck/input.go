@@ -68,11 +68,12 @@ func (p *page) assign(left, right *ts.Node) {
 	if left == nil || left.Kind() != "variable_name" {
 		return
 	}
+	name := p.variable(left)
+	p.keepText(name, right)
 	in := p.input(right)
 	if in == "" {
 		return
 	}
-	name := p.variable(left)
 	if before, ok := p.vars[name]; ok && before != in {
 		in = ""
 	}
@@ -99,13 +100,16 @@ func args(call *ts.Node) []*ts.Node { return named(call.ChildByFieldName("argume
 
 func line(n *ts.Node) int { return int(n.StartPosition().Row) + 1 }
 
+// interpolated matches a variable inside a text; the $ that ends a pattern is no variable.
+var interpolated = regexp.MustCompile(`\$[A-Za-z_{]`)
+
 // literal returns the content of a text without variables, or "".
 func literal(quoted string) string {
 	if len(quoted) < 2 || quoted[0] != '\'' && quoted[0] != '"' || quoted[len(quoted)-1] != quoted[0] {
 		return ""
 	}
 	text := quoted[1 : len(quoted)-1]
-	if quoted[0] == '"' && strings.Contains(text, "$") {
+	if quoted[0] == '"' && interpolated.MatchString(text) {
 		return ""
 	}
 	return text

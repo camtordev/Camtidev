@@ -79,3 +79,23 @@ func TestANA03_AddressOfAPage(t *testing.T) {
 	got := scan(t, "public/users/add.php", "if (empty($_POST['a'])) { die(); }")
 	assert.Contains(t, got, "route:POST /users/add.php route.form users/add_php")
 }
+
+// HU-ANA-03: a pattern that a variable holds is the same rule as one written in the call, and one that takes addresses
+// and nothing else asks for an email (simple-e-commerce-website-with-php-mysqli). A variable that changes says nothing.
+func TestANA03_PatternInAVariable(t *testing.T) {
+	got := scan(t, "register.php", `
+$name = $_POST['name'];
+$email = $_POST['email'];
+$code = $_POST['code'];
+$letters = "/^[a-zA-Z ]+$/";
+$address = "/^[_a-z0-9-]+(\.[_a-z0-9-]+)*@[a-z0-9]+(\.[a-z]{2,4})$/";
+$any = "/^a$/";
+$any = "/^b$/";
+if (!preg_match($letters, $name)) { echo "not valid"; exit(); }
+if (!preg_match($address, $email)) { echo "not valid"; exit(); }
+if (!preg_match($any, $code)) { echo "not valid"; exit(); }`)
+
+	assert.Equal(t, []string{"name rule:pattern ^[a-zA-Z ]+$",
+		`email rule:pattern ^[_a-z0-9-]+(\.[_a-z0-9-]+)*@[a-z0-9]+(\.[a-z]{2,4})$`, "email rule:email",
+		"route:POST /register.php route.form register_php"}, got)
+}
