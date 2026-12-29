@@ -46,7 +46,16 @@ const laravelUser = `if (! function_exists('str_contains')) {` +
 	`if ($has('first_name')) { $u->forceFill(['first_name' => getenv('BUNJI_NAME')]); }` +
 	`if ($has('last_name')) { $u->forceFill(['last_name' => 'Bunji']); }` +
 	`if ($has('role')) { $u->forceFill(['role' => getenv('BUNJI_ROLE')]); }` +
-	`$u->save(); echo 'bunji-user-ok';`
+	`$u->save();` +
+	// A model that hashes the password by itself has hashed the hash: it gets the plain one, and the table the right
+	// one when that is not enough either (wareshouse-management-system).
+	`$p = getenv('BUNJI_PASSWORD'); $ok = function () use ($m, $u, $p) { try {` +
+	` return \Illuminate\Support\Facades\Hash::check($p, $m::query()->find($u->getKey())->getAuthPassword());` +
+	` } catch (\Throwable $e) { return true; } };` +
+	`if (! $ok()) { $u->forceFill(['password' => $p]); $u->save(); }` +
+	`if (! $ok()) { \Illuminate\Support\Facades\DB::table($t)->where($u->getKeyName(), $u->getKey())` +
+	`->update(['password' => \Illuminate\Support\Facades\Hash::make($p)]); }` +
+	`echo 'bunji-user-ok';`
 
 // laravelBoot starts the application for a text that follows, in the projects whose Tinker cannot run one given as an
 // option, as the first versions.

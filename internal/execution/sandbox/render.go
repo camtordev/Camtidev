@@ -150,6 +150,8 @@ type ProjectCompose struct {
 	Services map[string][]int
 	// Images maps each service that does not build its own to its image.
 	Images map[string]string
+	// EnvFiles are the files that the services take variables from (envfiles.go).
+	EnvFiles []string
 }
 
 // ParseProjectCompose reads the services of a compose file and the container ports they publish.
@@ -159,6 +161,7 @@ func ParseProjectCompose(data []byte) (ProjectCompose, error) {
 			Ports []any  `yaml:"ports"`
 			Image string `yaml:"image"`
 			Build any    `yaml:"build"`
+			Env   any    `yaml:"env_file"`
 		} `yaml:"services"`
 	}
 	if err := yaml.Unmarshal(data, &raw); err != nil {
@@ -176,6 +179,7 @@ func ParseProjectCompose(data []byte) (ProjectCompose, error) {
 			}
 		}
 		pc.Services[name] = ports
+		pc.EnvFiles = append(pc.EnvFiles, envFiles(s.Env)...)
 		if s.Build == nil && s.Image != "" {
 			pc.Images[name] = s.Image
 		}

@@ -100,6 +100,7 @@ func configureNode(rc *recipe.Recipe, in Input) {
 		if chosen > 0 && packageManager(dir, pkg) == "yarn" {
 			setVar(&c.BuildEnv, yarnIgnoreEngines, "true")
 		}
+		withoutBrowsers(c, pkg)
 		var missing []string
 		if !compilesAssets(*c) {
 			missing = startNode(c, dir, pkg)
@@ -169,4 +170,23 @@ func oldBundler(pkg nodePackage) bool {
 		}
 	}
 	return false
+}
+
+// browserDownloads are the packages that download a whole browser when they are installed, and the variable of each one
+// that leaves it out. Their applications use it to make a PDF or to test themselves, and all the rest works without
+// it: the download is large, comes from a server of its own and stopped the build of Gas-Agency-System.
+var browserDownloads = map[string][2]string{
+	"puppeteer":        {"PUPPETEER_SKIP_DOWNLOAD", "true"},
+	"playwright":       {"PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD", "1"},
+	"@playwright/test": {"PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD", "1"},
+	"cypress":          {"CYPRESS_INSTALL_BINARY", "0"},
+}
+
+// withoutBrowsers builds the component without the browsers that its packages download.
+func withoutBrowsers(c *recipe.Component, pkg nodePackage) {
+	for name, v := range browserDownloads {
+		if pkg.Dependencies[name] != "" || pkg.DevDependencies[name] != "" {
+			setVar(&c.BuildEnv, v[0], v[1])
+		}
+	}
 }

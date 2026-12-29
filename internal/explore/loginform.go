@@ -38,7 +38,7 @@ func passwordForm(elements []Element, signUp bool) (loginForm, bool) {
 		return loginForm{}, false
 	}
 	form.user, form.submit = elements[user], elements[submit]
-	form.more = otherPasswords(elements, pw)
+	form.more, form.kinds = otherPasswords(elements, pw), kindControls(elements, pw)
 	for _, e := range elements[:submit] {
 		if e.Role == form.submit.Role && e.Name == form.submit.Name {
 			form.submitOrdinal++

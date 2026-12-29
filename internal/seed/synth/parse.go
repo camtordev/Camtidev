@@ -44,6 +44,7 @@ func parseSchema(columns, fks, uniques, checks string) Schema {
 			applyCheck(table(strings.Trim(f[0], `"`)), strings.Join(f[1:], " "))
 		}
 	}
+	keyless(&s)
 	resolveRefs(&s)
 	return s
 }
@@ -172,4 +173,16 @@ func bound(number string, move float64) *float64 {
 	v, _ := strconv.ParseFloat(number, 64)
 	v += move
 	return &v
+}
+
+// keyless takes the column id as the key of a table that declares none, as the migration that writes uuid('id') and
+// forgets that it is the key: its rows were found by another column (wareshouse-management-system).
+func keyless(s *Schema) {
+	for i := range s.Tables {
+		if t := &s.Tables[i]; len(t.PK) == 0 {
+			if c, ok := t.Column("id"); ok {
+				t.PK = []string{c.Name}
+			}
+		}
+	}
 }

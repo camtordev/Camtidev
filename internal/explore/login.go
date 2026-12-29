@@ -21,6 +21,9 @@ type loginForm struct {
 	user, password, submit Element
 	// more are the other passwords that the login asks for; they get the same one.
 	more []Element
+	// kinds are the controls that ask for the kind of the user, and kind the choice made in them (loginkind.go).
+	kinds []Element
+	kind  []Fill
 	// submitOrdinal tells apart elements with the same role and name, as the model does.
 	submitOrdinal int
 }
@@ -80,7 +83,7 @@ func credentials(form loginForm, role Role) []Fill {
 	for _, e := range form.more {
 		fills = append(fills, Fill{Selector: e.Selector, Value: role.Password})
 	}
-	return fills
+	return form.withKind(fills)
 }
 
 // loginPage finds the login form when the start page has none: the configured login path, then the login links
@@ -186,18 +189,11 @@ func (r *run) loginLinks(elements []Element) []string {
 func (r *run) submitLogin(ctx context.Context, tab Tab, role Role, form loginForm, page Page,
 	rec Login) (*item, error) {
 	loginRoute := r.data.pattern(pathOf(page.URL))
-	landing, err := r.sendLogin(ctx, tab, role, form, page)
+	landing, in, err := r.sendKinds(ctx, tab, role, &form, page)
 	if err != nil {
 		return nil, err
 	}
-	if landing, err = r.lateLanding(ctx, tab, landing); err != nil {
-		return nil, err
-	}
-	r.learnNames(loginRoute, []Element{form.user, form.password}, credentials(form, role), landing.Requests)
-	if in, err := r.opened(ctx, tab, landing, page); err != nil || in {
-		if err != nil {
-			return nil, err
-		}
+	if in {
 		return r.enter(role, form, page, landing, rec), nil
 	}
 	rec.Page, rec.URL = loginRoute, r.rec.relative(landing.URL)
@@ -234,23 +230,24 @@ func (r *run) sendLogin(ctx context.Context, tab Tab, role Role, form loginForm,
 		return landing, fmt.Errorf("%w: submit login: %w", ErrBrowser, err)
 	}
 	if landing.Status == http.StatusTooManyRequests {
-		return r.waitForLogin(ctx, tab, role, page, landing)
+		return r.waitForLogin(ctx, tab, role, form, page, landing)
 	}
 	if landing.Status < 500 || r.data.pattern(pathOf(landing.URL)) != r.data.pattern(pathOf(page.URL)) {
 		return landing, nil
 	}
 	r.c.deps.Logger.WarnContext(ctx, "the server failed at the login, trying again", "role", role.Name,
 		"status", landing.Status)
-	return r.sendAgain(ctx, tab, role, page, landing)
+	return r.sendAgain(ctx, tab, role, form, page, landing)
 }
 
 // sendAgain opens the login once more and submits the credentials; without a form it returns the answer that it had.
-func (r *run) sendAgain(ctx context.Context, tab Tab, role Role, page, landing Page) (Page, error) {
+func (r *run) sendAgain(ctx context.Context, tab Tab, role Role, sent loginForm, page, landing Page) (Page, error) {
 	again, err := r.open(ctx, tab, page.URL)
 	if err != nil {
 		return again, fmt.Errorf("%w: visit login page: %w", ErrBrowser, err)
 	}
 	if form, ok := findLoginForm(again.Elements); ok {
+		form.kind = sent.kind
 		if landing, err = tab.Submit(ctx, credentials(form, role), form.submit.Selector); err != nil {
 			return landing, fmt.Errorf("%w: submit login: %w", ErrBrowser, err)
 		}
@@ -267,13 +264,14 @@ const (
 
 // waitForLogin submits the credentials again after a pause when the application answered that there were too many
 // logins: one for each role, one after the other, look like an attack (Health-Care).
-func (r *run) waitForLogin(ctx context.Context, tab Tab, role Role, page, landing Page) (Page, error) {
+func (r *run) waitForLogin(ctx context.Context, tab Tab, role Role, form loginForm, page, landing Page) (Page,
+	error) {
 	for try := 0; try < limitTries && landing.Status == http.StatusTooManyRequests; try++ {
 		if err := r.c.deps.Pause(ctx, limitPause); err != nil {
 			return landing, err
 		}
 		var err error
-		if landing, err = r.sendAgain(ctx, tab, role, page, landing); err != nil {
+		if landing, err = r.sendAgain(ctx, tab, role, form, page, landing); err != nil {
 			return landing, err
 		}
 	}

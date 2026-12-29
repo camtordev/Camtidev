@@ -200,3 +200,13 @@ func TestEJE02_GoesBackToTheCurrentNode(t *testing.T) {
 	_, n = fixed(t, pkg, nil, sandbox.StageStart, "TypeError: x is undefined", "npm ERR! code ERESOLVE")
 	assert.Zero(t, n)
 }
+
+// HU-EJE-02: the packages that download a browser when they are installed leave it out (Gas-Agency-System).
+func TestEJE02_BrowsersAreNotDownloaded(t *testing.T) {
+	app := node(t, "express", time.Time{}, map[string]string{
+		"package.json": `{"dependencies":{"puppeteer":"^24"},"devDependencies":{"cypress":"13"}}`})
+
+	assert.Equal(t, "true", app.BuildEnv["PUPPETEER_SKIP_DOWNLOAD"])
+	assert.Equal(t, "0", app.BuildEnv["CYPRESS_INSTALL_BINARY"])
+	assert.NotContains(t, app.BuildEnv, "PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD")
+}

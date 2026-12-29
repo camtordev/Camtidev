@@ -63,6 +63,11 @@ const mysqlMode = "--sql-mode=STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,E
 // project written there uses both, and a server for Linux finds only the one that was created.
 const mysqlNames = "--lower-case-table-names=1"
 
+// mysqlOldKeys accepts a foreign key to columns that are not a whole unique key, as every version before 8.4: without
+// it the table is not created, and the ones that need it either (air-ticket-system). "loose" is for the older server,
+// which does not know the option and always accepts them.
+const mysqlOldKeys = "--loose-restrict-fk-on-non-standard-key=OFF"
+
 // DatabaseService returns the database service of engine (mysql, mariadb, postgresql or pgsql).
 // SQLite needs no service.
 func DatabaseService(engine string) (recipe.Service, bool) {
@@ -73,7 +78,7 @@ func DatabaseService(engine string) (recipe.Service, bool) {
 				"MYSQL_DATABASE": DBName, "MYSQL_USER": DBUser, "MYSQL_PASSWORD": DBPassword,
 				"MYSQL_ROOT_PASSWORD": DBPassword,
 			},
-			Command:     []string{mysqlMode, mysqlNames},
+			Command:     []string{mysqlMode, mysqlNames, mysqlOldKeys},
 			Healthcheck: []string{"CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u" + DBUser, "-p" + DBPassword},
 		}, true
 	case "postgresql", "pgsql", "postgres":
@@ -102,7 +107,7 @@ func WithOldClients(db recipe.Service) recipe.Service {
 func OlderDatabase(db recipe.Service) (recipe.Service, bool) {
 	switch db.Image {
 	case imageMySQL:
-		db.Image, db.Command = imageOldMySQL, []string{mysqlMode, mysqlNames}
+		db.Image, db.Command = imageOldMySQL, []string{mysqlMode, mysqlNames, mysqlOldKeys}
 	case imagePostgres:
 		db.Image = imageOldPostgres
 	default:

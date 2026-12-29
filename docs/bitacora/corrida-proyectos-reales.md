@@ -817,3 +817,28 @@ Las entregas ayudan poco porque miran la construcción y la fila del usuario, y 
 
 Después de corregir E-114, `budget_app` entra sin modelo (78 % de páginas, como en la octava ronda): son 3 de 10 con todos los usuarios.
 `WorkHub-AI` sigue sin arrancar (E-120).
+
+## Novena ronda a ciegas, sin modelo (2026-12-29)
+
+Diez proyectos nuevos (297 páginas, 162 formularios, 630 campos), elegidos por sorteo con el método de la ronda 8. Versión congelada `a7bfc4a`, sin modelo, de dos en dos.
+
+| Proyecto | Páginas | Campos | Reglas | Permisos | Usuarios |
+| --- | --- | --- | --- | --- | --- |
+| `school-management` (Laravel 10) | 100 % | 100 % | 100 % | 100 % | 3 de 3 |
+| `TestVault` (Flask) | 100 % | 100 % | 80 % | 100 % | 1 de 1 |
+| `ResQ` (Express) | 100 % | 91 % | 86 % | sin dato | 1 de 1 |
+| `shopline` (Rails 8) | 97 % | 97 % | 95 % | 100 % | 2 de 2 |
+| `ecommerce-website-` (Django) | 89 % | 92 % | 88 % | 100 % | 2 de 2 |
+| `air-ticket-system` (Flask) | 96 % | 57 % | 35 % | 0 % | 0 de 3 |
+| `wareshouse-management-system` (Laravel + Livewire) | 3 % | 82 % | 92 % | 100 % | 0 de 2 |
+| `Rural-Health-AI` (Django) | no construye | | | | |
+| `E-Commerce` (Spring) | no construye | | | | |
+| `Gas-Agency-System` (Next.js) | no construye | | | | |
+
+**Salen bien 5 de 10**, y los cinco pasan los cinco módulos. Sin modelo, la ronda 8 dio 3 de 10 la primera vez.
+
+Los tres que no construyen chocan con la red de esta sesión: GitHub responde 403 a la verificación de Python, `archive.apache.org` corta la descarga de Maven y se corta la del navegador de Puppeteer.
+No se desactivó ninguna verificación. No se cuentan como aciertos ni se descartan: en dos de ellos Bunji había renunciado antes, sin motivo, al `docker-compose` del proyecto (E-151).
+
+En el 96 % de `air-ticket-system` hay páginas que se vieron sin sesión: sin usuarios dentro no vale como acierto.
+

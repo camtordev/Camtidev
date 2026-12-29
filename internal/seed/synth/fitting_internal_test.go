@@ -26,3 +26,15 @@ func TestDAT03_1_OnlyUniqueColumnsAreForced(t *testing.T) {
 	assert.False(t, mustDiffer(table, Column{Name: "revoked", Type: "tinyint"}))
 	assert.False(t, mustDiffer(table, Column{Name: "at", Type: "timestamp"}))
 }
+
+// CA-DAT-04.1: a table that declares no key is known by its column id (wareshouse-management-system).
+func TestDAT04_1_TableWithoutKeyIsKnownByItsID(t *testing.T) {
+	s := parseSchema("users\tid\tchar\tNO\t\t\t36\nusers\temail\tvarchar\tNO\t\t\t60\n"+
+		"logs\ttext\tvarchar\tNO\t\t\t60\n", "", "", "")
+
+	users, ok := s.Table("users")
+	assert.True(t, ok)
+	assert.Equal(t, []string{"id"}, users.PK)
+	logs, _ := s.Table("logs")
+	assert.Empty(t, logs.PK)
+}

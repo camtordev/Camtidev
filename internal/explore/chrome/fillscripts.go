@@ -12,10 +12,11 @@ const chooseFunction = `(el, value) => {
   el.dispatchEvent(new Event('change', { bubbles: true }));
 }`
 
-// chooseScript chooses the option of a select. It returns whether the field is one. %s is the JSON selector and %s the
-// JSON value.
+// chooseScript chooses the option of a select, or a radio button. It returns whether the field is one of them. %s is
+// the JSON selector and %s the JSON value.
 const chooseScript = `((sel, value) => {
   const el = document.querySelector(sel);
+  if (el instanceof HTMLInputElement && el.type === 'radio') { el.click(); return true; }
   if (!(el instanceof HTMLSelectElement)) return false;
   (` + chooseFunction + `)(el, value);
   return true;
