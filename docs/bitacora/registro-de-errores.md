@@ -173,6 +173,11 @@ dueño en `bloqueos.md`.
 | E-154 | `air-ticket-system`: nadie entra | una entrada solo pide usuario y contraseña | si pregunta el tipo de usuario, se elige el que nombra al rol; si ninguno lo nombra, se prueban en orden (`explore/loginkind.go`) | ronda 9 | midiendo |
 | E-155 | `air-ticket-system`: faltan las tablas de billetes | un esquema válido en MySQL 8.0 lo es en 8.4 | la 8.4 rechaza claves foráneas que antes aceptaba: se arranca con la regla anterior (`sandbox/images.go`) | ronda 9 | midiendo |
 | E-156 | `Gas-Agency-System`: la construcción se corta | instalar los paquetes solo descarga paquetes | Puppeteer, Playwright y Cypress bajan un navegador entero que la aplicación no necesita para arrancar: se deja fuera (`cascade/node.go`) | ronda 9 | midiendo |
+| E-157 | `air-ticket-system`: 2 de sus 13 archivos de datos | el archivo que llena más tablas es el mejor | un archivo por tabla es un conjunto: gana la carpeta que entre todos llena más; y un archivo con más consultas que inserciones no es de datos (`seed/sqldump/choose.go`) | ronda 9 | midiendo |
+| E-158 | `E-Commerce`: el instalador de Maven no se encuentra a sí mismo | da igual cómo se llame a `mvnw` | el moderno saca su carpeta de la ruta con que se le llama: `sh ./mvnw` (`cascade/java.go`) | ronda 9 | midiendo |
+| E-159 | `Gas-Agency-System`: Prisma rechaza la dirección de la base | la base solo se nombra en `DATABASE_URL` | se apunta a la del entorno aislado toda variable que el proyecto declara como dirección, o cuyo ejemplo lo es (`sandbox/env.go`) | ronda 9 | midiendo |
+| E-160 | `Gas-Agency-System`: no se leyó ninguna variable de su ejemplo | todo archivo de texto está en UTF-8 | los que crea PowerShell vienen en UTF-16 y se convierten (`sandbox/dotenv.go`) | ronda 9 | midiendo |
+| E-161 | `E-Commerce` y cualquier Dockerfile con `FROM openjdk` | las imágenes de Docker Hub siguen ahí | `openjdk` responde 404 en las cinco etiquetas probadas el 2026-12-29. Bunji pasa a Railpack, que no la usa; falta decidir si se sustituye en la copia | ronda 9 | abierto |
 
 ## Trampas de las herramientas
 

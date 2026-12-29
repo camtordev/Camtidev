@@ -128,8 +128,14 @@ func maven(dir string) string {
 	if settings == "" || strings.Contains(settings, "=http://") || !unixScript(dir, "mvnw") {
 		return "mvn"
 	}
+	if strings.Contains(readFile(dir, "mvnw"), "${0%/*}") {
+		return javaHome + "sh ./mvnw" // the newer one takes its folder from the path that it is called with
+	}
 	return javaHome + "sh mvnw"
 }
+
+// ownMaven matches the call of the wrapper in a command.
+var ownMaven = regexp.MustCompile(regexp.QuoteMeta(javaHome) + `sh (?:\./)?mvnw`)
 
 // unixScript reports whether dir has that script with the line ends that a Unix shell reads.
 func unixScript(dir, name string) bool {
@@ -152,7 +158,7 @@ func (c Cascade) adjustJava(ctx context.Context, rc *recipe.Recipe, f *sandbox.F
 	}
 	x := &rc.Components[i]
 	command := x.BuildEnv[railpackBuildCmd]
-	if wrapper := javaHome + "sh mvnw"; lostWrapper.MatchString(f.Log) && strings.Contains(command, wrapper) {
+	if wrapper := ownMaven.FindString(command); wrapper != "" && lostWrapper.MatchString(f.Log) {
 		c.logger().InfoContext(ctx, "building with the Maven of the image", "component", x.Name)
 		setVar(&x.BuildEnv, railpackBuildCmd, strings.Replace(command, wrapper, "mvn", 1))
 		return true

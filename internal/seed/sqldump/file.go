@@ -14,7 +14,13 @@ type File struct {
 	dialect                               string
 	statements                            []statement
 	latin                                 bool
+	// reads and writes count the statements that ask for rows and that add them.
+	reads, writes int
 }
+
+// fills reports whether the file only adds rows. One with more questions than rows is a collection of the queries of
+// the application, whose values are gaps to fill, and not the data of its database.
+func (f File) fills() bool { return len(f.inserts) > 0 && len(f.drops) == 0 && f.reads <= f.writes }
 
 // name matches an identifier with the database or schema before it, if any; the last group is the table.
 const name = `(?:(?:` + ident + `)\s*\.\s*)*(` + ident + `)`
@@ -28,6 +34,8 @@ var (
 	insertInto  = regexp.MustCompile(`(?i)^\s*(?:(?:INSERT|REPLACE)\s+(?:\w+\s+)*?INTO|COPY)\s+` + name)
 	dropTable   = regexp.MustCompile(`(?i)^\s*DROP\s+TABLE\s+(?:IF\s+EXISTS\s+)?` + name)
 	references  = regexp.MustCompile(`(?i)\bREFERENCES\s+` + name)
+	// query matches a statement that shows rows; a dump of PostgreSQL has others, which change its settings.
+	query = regexp.MustCompile(`(?is)^\s*SELECT\b.*\bFROM\b`)
 )
 
 // parse reads a file in the dialect of engine.
@@ -43,6 +51,11 @@ func parse(path, src, engine string) File {
 		collect(f.alters, alterTable, code)
 		collect(f.drops, dropTable, code)
 		collect(f.refs, references, code)
+		if insertInto.MatchString(code) {
+			f.writes++
+		} else if query.MatchString(code) {
+			f.reads++
+		}
 		countMarks(marks, st, code)
 	}
 	f.dialect = dialectOf(marks, engine)

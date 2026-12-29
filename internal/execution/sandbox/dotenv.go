@@ -3,6 +3,7 @@ package sandbox
 import (
 	"bufio"
 	"bytes"
+	"encoding/binary"
 	"encoding/json"
 	"fmt"
 	"maps"
@@ -10,6 +11,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"unicode/utf16"
 )
 
 // Var is one variable of a dotenv file, in file order.
@@ -18,6 +20,8 @@ type Var struct {
 	Value string
 	// Optional is set on a variable that the code reads and can do without: with no value it is not reported.
 	Optional bool
+	// Address is set on a variable, other than DATABASE_URL, that the project declares as the address of its database.
+	Address bool
 }
 
 var dotenvLine = regexp.MustCompile(`^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$`)
@@ -32,10 +36,30 @@ var variableName = regexp.MustCompile(`^[A-Z][A-Z0-9_]*$`)
 
 // parseExample reads an example environment in the format that its name says.
 func parseExample(name string, data []byte) []Var {
+	data = plainText(data)
 	if strings.EqualFold(filepath.Ext(name), ".json") {
 		return parseJSONExample(data)
 	}
 	return ParseDotenv(data)
+}
+
+// plainText returns a text in UTF-8 without the mark at its start. PowerShell writes the files that are made with ">"
+// in UTF-16, where no variable was found (Gas-Agency-System).
+func plainText(data []byte) []byte {
+	var order binary.ByteOrder
+	switch {
+	case bytes.HasPrefix(data, []byte{0xff, 0xfe}):
+		order = binary.LittleEndian
+	case bytes.HasPrefix(data, []byte{0xfe, 0xff}):
+		order = binary.BigEndian
+	default:
+		return bytes.TrimPrefix(data, []byte("\ufeff"))
+	}
+	units := make([]uint16, 0, len(data)/2)
+	for i := 2; i+1 < len(data); i += 2 {
+		units = append(units, order.Uint16(data[i:]))
+	}
+	return []byte(string(utf16.Decode(units)))
 }
 
 // parseJSONExample reads the variables of an object of texts and numbers; any other content is ignored.

@@ -84,3 +84,11 @@ func TestEJE02_LeavesBrokenJavaTests(t *testing.T) {
 	assert.Equal(t, "mvn -B -Dmaven.test.skip=true clean install", rc.Components[0].BuildEnv[railpackBuildCmd])
 	assert.False(t, (Cascade{}).adjust(context.Background(), &rc, f))
 }
+
+// HU-EJE-02: the wrapper that takes its folder from its own path is called with one (E-Commerce).
+func TestEJE02_MavenWrapperThatNeedsItsPath(t *testing.T) {
+	env := javaEnv(t, map[string]string{"pom.xml": "<project/>", "mvnw": "#!/bin/sh\ndone <\"${0%/*}/.mvn/x\"\n",
+		".mvn/wrapper/maven-wrapper.properties": "distributionUrl=https://x"})
+
+	assert.Contains(t, env[railpackBuildCmd], "env JAVA_HOME=$(mise where java) sh ./mvnw ")
+}

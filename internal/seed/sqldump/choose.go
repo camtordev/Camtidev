@@ -22,7 +22,7 @@ func choose(files []File, readme string) []File {
 			continue
 		case len(f.creates) > 0:
 			creators = append(creators, f)
-		case len(f.inserts) > 0 && len(f.drops) == 0:
+		case f.fills():
 			fillers = append(fillers, f)
 		}
 	}
@@ -41,6 +41,7 @@ func choose(files []File, readme string) []File {
 	}
 	data = stepsOf(schema, changes, made)
 	rank(fillers, func(f File) int { return len(f.inserts) + mentioned(readme, f) })
+	bySet(fillers)
 	for _, f := range fillers {
 		if within(f.inserts, made) && !overlaps(f.inserts, filled) {
 			data = append(data, f)
@@ -90,6 +91,22 @@ func rankCreators(creators, fillers []File, readme string) {
 			return n
 		}
 		return score[f.Path] + most*mentioned(readme, f)
+	})
+}
+
+// bySet puts first the files of the folder that fills more tables together: one file for each table is a set, and a
+// loose file that fills some of them again would leave out the others (air-ticket-system).
+func bySet(fillers []File) {
+	sets := map[string]map[string]bool{}
+	for _, f := range fillers {
+		dir := path.Dir(f.Path)
+		if sets[dir] == nil {
+			sets[dir] = map[string]bool{}
+		}
+		maps.Copy(sets[dir], f.inserts)
+	}
+	slices.SortStableFunc(fillers, func(a, b File) int {
+		return cmp.Compare(len(sets[path.Dir(b.Path)]), len(sets[path.Dir(a.Path)]))
 	})
 }
 

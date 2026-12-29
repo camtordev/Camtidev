@@ -192,3 +192,22 @@ func TestDAT01_1_CutFiles(t *testing.T) {
 		assert.Contains(t, script(t, sqldump.EnginePostgres, "CREATE TABLE a (id INT);\n"+tail), "CREATE TABLE a", tail)
 	}
 }
+
+// HU-DAT-01 (CA-DAT-01.1): the rows come from the folder that fills more tables, with one file for each, and never from
+// a collection of the queries of the application (air-ticket-system).
+func TestDAT01_1_FilesOfRows(t *testing.T) {
+	paths := func(files map[string]string) []string {
+		var out []string
+		for _, f := range sqldump.Find(project(t, files), sqldump.EngineMySQL) {
+			out = append(out, f.Path)
+		}
+		return out
+	}
+
+	assert.Equal(t, []string{"db/tables.sql", "db/rows/1-a.sql", "db/rows/2-b.sql", "db/rows/3-c.sql"},
+		paths(map[string]string{"db/tables.sql": table("a", "b", "c"), "db/rows/1-a.sql": rows("a"),
+			"db/rows/2-b.sql": rows("b"), "db/rows/3-c.sql": rows("c"), "db/some.sql": rows("a", "b")}))
+	assert.Equal(t, []string{"tables.sql", "a.sql"},
+		paths(map[string]string{"tables.sql": table("a", "b"), "a.sql": rows("a"),
+			"queries.sql": "SELECT * FROM a;\nSELECT id FROM b;\nINSERT INTO b VALUES ({}, '{}');"}))
+}

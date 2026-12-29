@@ -44,13 +44,17 @@ var (
 		`(\s*or\b|\s*\|\||\s*\?\?|\s*=[^=]|[^)]*\bdefault\s*=)?`)
 	// prismaEnv matches env("X") in a Prisma schema, which takes no default.
 	prismaEnv = regexp.MustCompile(`\benv\(\s*"([A-Z][A-Z0-9_]*)"\s*\)()`)
+	// prismaURL matches the addresses of the database in it: a schema may have one for the application and another,
+	// with any name, for the migrations (Gas-Agency-System).
+	prismaURL = regexp.MustCompile(`\b(?:url|directUrl)\s*=\s*env\(\s*"([A-Z][A-Z0-9_]*)"`)
 )
 
 // RequiredVars returns the variables the code of a component reads without a default, sorted by name, so a project
 // without .env.example gets them too. A boolean one is off; the others have no value: GenerateEnv gives one to the
 // secrets and the connections of the sandbox, and reports the rest. Only names are read, never a .env file.
 func RequiredVars(src, dir string) ([]Var, error) {
-	found := required{unset: map[string]string{}, decouple: map[string]string{}, switches: map[string]bool{}}
+	found := required{addresses: map[string]bool{}, unset: map[string]string{},
+		decouple: map[string]string{}, switches: map[string]bool{}}
 	root := filepath.Join(src, dir)
 	err := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
@@ -73,7 +77,7 @@ func RequiredVars(src, dir string) ([]Var, error) {
 	all := found.all()
 	vars := make([]Var, 0, len(all))
 	for k, v := range all {
-		vars = append(vars, Var{Key: k, Value: v})
+		vars = append(vars, Var{Key: k, Value: v, Address: found.addresses[k] && k != databaseURLName})
 	}
 	if _, ok := all[databaseURLName]; found.readsURL && !ok {
 		vars = append(vars, Var{Key: databaseURLName, Optional: true})
@@ -96,6 +100,8 @@ func RequiredVars(src, dir string) ([]Var, error) {
 // module (from .base import *).
 type required struct {
 	unset, decouple map[string]string
+	// addresses are the variables with the address of the database.
+	addresses map[string]bool
 	// switches are the secrets that turn a service of a JavaScript application on.
 	switches     map[string]bool
 	usesDecouple bool
@@ -153,6 +159,9 @@ func (r *required) scan(ext, code string) {
 			continue
 		case ".prisma":
 			addUnset(r.unset, prismaEnv.FindAllStringSubmatch(line, -1))
+			if m := prismaURL.FindStringSubmatch(line); m != nil {
+				r.addresses[m[1]] = true
+			}
 			continue
 		case ".js", ".cjs", ".mjs", ".ts", ".tsx":
 			r.scanScript(line)

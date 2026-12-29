@@ -92,6 +92,7 @@ func GenerateEnv(in EnvInput, random io.Reader) (Env, error) {
 	// point the application to another database (CA-DAT-01.3).
 	if db, ok := serviceOf(in.Recipe, recipe.KindDatabase); ok {
 		databaseVars(vars, db, in.Language)
+		addressVars(vars, db, in.Required)
 	}
 	mongoVars(vars, in.Recipe)
 	redisVars(vars, in.Recipe, in.Language)
@@ -220,6 +221,31 @@ func databaseVars(vars map[string]string, db recipe.Service, language string) {
 		}
 	}
 	maps.Copy(vars, set)
+}
+
+// databaseAddress matches the address of a SQL database: postgresql+psycopg2://...
+var databaseAddress = regexp.MustCompile(`^(postgres(?:ql)?|mysql2?|mariadb)(\+\w+)?://`)
+
+// addressVars points to the database of the sandbox the variables that have an address of one, whatever their name: the
+// ones that the project declares as such, and the ones whose example is one of the same engine.
+func addressVars(vars map[string]string, db recipe.Service, required []Var) {
+	address := func(scheme string) string {
+		return fmt.Sprintf("%s://%s:%s@%s:%d/%s", scheme, DBUser, DBPassword, db.Name, db.Port, DBName)
+	}
+	for k, v := range vars {
+		m := databaseAddress.FindStringSubmatch(v)
+		if m == nil || otherStore.MatchString(k) {
+			continue
+		}
+		if strings.HasPrefix(m[1], "postgres") == (db.Engine == EnginePostgres) {
+			vars[k] = address(m[1] + m[2])
+		}
+	}
+	for _, v := range required {
+		if v.Address {
+			vars[v.Key] = address(map[bool]string{true: "postgresql", false: "mysql"}[db.Engine == EnginePostgres])
+		}
+	}
 }
 
 // databaseName matches the other names of the parts of an address: POSTGRES_USER, MYSQL_DATABASE, DB_PASS or
