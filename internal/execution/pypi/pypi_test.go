@@ -69,6 +69,31 @@ func TestEJE02_PythonOfTheFixedPackages(t *testing.T) {
 	assert.Equal(t, "3.10", best)
 }
 
+// HU-EJE-02: a version that cannot be installed here gives way to the next one that was published for it, and a package
+// that is only for another system is left out.
+func TestEJE02_RepairOfAFixedVersion(t *testing.T) {
+	c := index(t, map[string]string{
+		"/pypi/markupsafe/1.0/json": `{"info":{},"urls":[{"filename":"MarkupSafe-1.0.tar.gz"}]}`,
+		"/pypi/markupsafe/json": `{"info":{},"releases":{"0.9":[],` +
+			`"1.1.1":[{"filename":"MarkupSafe-1.1.1-cp39-cp39-manylinux2010_x86_64.whl"}],` +
+			`"1.1.0":[{"filename":"MarkupSafe-1.1.0-cp37-cp37m-manylinux1_x86_64.whl"}],` +
+			`"1.2rc1":[{"filename":"MarkupSafe-1.2rc1-py3-none-any.whl"}],` +
+			`"2.0.0":[{"filename":"MarkupSafe-2.0.0-cp39-cp39-manylinux2010_x86_64.whl"}]}}`,
+		"/pypi/tensorflow-intel/2.18.0/json": `{"info":{},"urls":[` +
+			`{"filename":"tensorflow_intel-2.18.0-cp312-cp312-win_amd64.whl"}]}`,
+	})
+	pin := pypi.Pin{Name: "markupsafe", Version: "1.0"}
+	got, err := c.Repair(t.Context(), pin, "3.9", false)
+	require.NoError(t, err)
+	assert.Equal(t, pypi.Change{}, got, "its sources may still be compiled")
+	got, err = c.Repair(t.Context(), pin, "3.9", true)
+	require.NoError(t, err)
+	assert.Equal(t, pypi.Change{Version: "1.1.1"}, got)
+	got, err = c.Repair(t.Context(), pypi.Pin{Name: "tensorflow-intel", Version: "2.18.0"}, "3.12", false)
+	require.NoError(t, err)
+	assert.Equal(t, pypi.Change{Drop: true}, got)
+}
+
 // HU-EJE-02: a package is the one of a module only when its files have it.
 func TestEJE02_PackageOfAModule(t *testing.T) {
 	document := func(file string) string {

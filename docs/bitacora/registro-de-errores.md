@@ -208,6 +208,14 @@ dueño en `bloqueos.md`.
 | E-189 | `GreatKart`: el paquete de `admin_honeypot` no funciona con su Django | cada módulo tiene un solo paquete | el autor usó una copia renombrada que nada nombra; un solo proyecto | nuevos 1 | anotado |
 | E-190 | `Staff-Payroll`: la página de entrada es HTML sin PHP | una página de PHP tiene código | también lo es la que muestra algo por sí misma, aunque su formulario vaya a otro archivo (`analysis/stack/phpcode.go`) | nuevos 1 | midiendo |
 | E-191 | `Electronics-eCommerce`: Next.js no se construye por los tipos | lo que funciona al autor se puede construir | su servidor de desarrollo no comprueba los tipos: solo tras ese fallo se construye sin esa comprobación, envolviendo la configuración dentro de la imagen (`cascade/nexttypes.go`) | nuevos 1 | midiendo |
+| E-192 | `E-Menu`, `PyFly`, `qmsopticore`: la lista de paquetes de Python no se instala | toda línea de la lista es un paquete instalable aquí | se revisa contra lo publicado: fuera lo que no es un paquete y lo que solo existe para Windows; una versión que no se puede construir pasa a la siguiente que sí (`pypi/repair.go`, `cascade/pythonlist.go`) | nuevos 2 | midiendo |
+| E-193 | `zc_lms`: la base se lee de variables llamadas `NAME`, `USER` y `HOST` | el nombre de la variable dice qué es | lo dice el sitio de `DATABASES` donde se usa (`sandbox/required.go`) | nuevos 2 | midiendo |
+| E-194 | `Login-with-Authentication`: `int(os.getenv("MAIL_PORT"))` | leer una variable sin valor por defecto no detiene nada | convertirla sí: cuenta como obligatoria y recibe un número (`sandbox/required.go`) | nuevos 2 | midiendo |
+| E-195 | `ABUAD-LMS`: «No module named 'main'» | Flask está siempre en `main.py`, como supone Railpack | si el servidor no lo encuentra, se arranca el módulo que tiene la aplicación (`cascade/flaskmain.go`) | nuevos 2 | midiendo |
+| E-196 | `workshops`: falta `libsodium` mientras se construye | una librería solo falta al arrancar | sin imagen que mirar, se busca en el Debian con el que construye Railpack (`debian/debian.go`) | nuevos 2 | midiendo |
+| E-197 | `base-app`: no compila `debugger` | todas las gemas hacen falta | las de los grupos `development` y `test` son del autor: la que no se instala se deja fuera (`cascade/rubydev.go`) | nuevos 2 | midiendo |
+| E-198 | `eCommerce-website-using…`: `includes/common.php` está en la raíz | el repositorio conserva las carpetas | se subió por la web de GitHub, que las aplana; un proyecto de 11 en PHP | nuevos 2 | abierto |
+| E-199 | `Restaurant-Management-System`, `pembayaran-spp`, `Valley-eCommerce` | lo publicado se puede ejecutar | base de Microsoft Access; una importación repetida que ningún compilador acepta; un `pom.xml` sin la versión de una dependencia. No arrancan en ningún sitio con Linux | nuevos 2 | anotado |
 
 ## Trampas de las herramientas
 

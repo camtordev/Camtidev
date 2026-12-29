@@ -16,6 +16,8 @@ import (
 type PythonIndex interface {
 	// Python returns the version of versions that most of pins were published for, and how many do not fit it.
 	Python(ctx context.Context, pins []pypi.Pin, versions []string) (version string, misses int, err error)
+	// Repair says how to install a pin with a version of Python; failed is set when its build has just failed.
+	Repair(ctx context.Context, p pypi.Pin, python string, failed bool) (pypi.Change, error)
 	// PackageOf returns the package that has a module, or "".
 	PackageOf(ctx context.Context, module string) (string, error)
 }

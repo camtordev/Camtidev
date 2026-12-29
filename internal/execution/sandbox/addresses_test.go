@@ -72,3 +72,23 @@ func TestEJE02_AddressOfSpringWithItsOwnName(t *testing.T) {
 	assert.Equal(t, "jdbc:mysql://db:3306/"+sandbox.DBName, env.Vars["DB_URL"])
 	assert.NotContains(t, env.Vars, "SITE_URL")
 }
+
+func TestEJE02_PartsOfTheAddressWithAnyName(t *testing.T) {
+	src := t.TempDir()
+	require.NoError(t, os.WriteFile(filepath.Join(src, "settings.py"), []byte("DATABASES = {\"default\": {\n"+
+		"    \"NAME\": os.environ.get(\"NAME\"),\n    'USER': config('WHO', default='me'),\n"+
+		"    'HOST': os.getenv('WHERE'),\n}}\nMAIL_PORT = int(os.getenv(\"MAIL_PORT\"))\n"+
+		"N = int(os.getenv(\"N\", 3))\n"), 0o600))
+	required, err := sandbox.RequiredVars(src, ".")
+	require.NoError(t, err)
+	env, err := sandbox.GenerateEnv(sandbox.EnvInput{Required: required, Language: "python", Recipe: recipe.Recipe{
+		Services: []recipe.Service{{Name: "db", Kind: recipe.KindDatabase, Engine: sandbox.EnginePostgres,
+			Port: 5432}}}},
+		strings.NewReader(strings.Repeat("x", 256)))
+	require.NoError(t, err)
+	assert.Equal(t, sandbox.DBName, env.Vars["NAME"])
+	assert.Equal(t, sandbox.DBUser, env.Vars["WHO"])
+	assert.Equal(t, "db", env.Vars["WHERE"])
+	assert.NotEmpty(t, env.Vars["MAIL_PORT"])
+	assert.NotContains(t, env.Vars, "N")
+}

@@ -28,6 +28,13 @@ var (
 	rubyFetch = regexp.MustCompile(`\bENV\.fetch\(\s*['"]([A-Z][A-Z0-9_]*)['"]\s*\)\s*(\{|do\b)?`)
 	// javaDotenv matches dotenv.get("X"), of the dotenv of Java and Kotlin, which has a second argument for a default.
 	javaDotenv = regexp.MustCompile(`\b[dD]ot[eE]nv\.get\(\s*"([A-Z][A-Z0-9_]*)"\s*\)()`)
+	// databasePart matches a part of the address of the database that a settings module takes from a variable, whatever
+	// name it has: "NAME": os.environ.get("NAME").
+	databasePart = regexp.MustCompile(`^\s*['"](NAME|USER|PASSWORD|HOST|PORT)['"]\s*:\s*(?:str\(|int\()?\s*` +
+		`(?:os\.environ\.get\(|os\.environ\[|os\.getenv\(|getenv\(|config\(|env(?:\.\w+)?\()\s*['"](\w+)['"]`)
+	// converted matches a number read from a variable without a default: int(os.getenv("MAIL_PORT")) stops without it.
+	converted = regexp.MustCompile(`\b(?:int|float)\(\s*(?:os\.)?(?:getenv|environ\.get)\(\s*` +
+		`['"]([A-Z][A-Z0-9_]*)['"]\s*\)\s*\)`)
 	// jsNeeded matches process.env.GOOGLE_CLIENT_ID, process.env.SESSION_SECRET and the like. Without the credential of
 	// a login provider or the secret of the sessions the application stops, or fails in every page (passport and
 	// express-session throw); any other variable is only undefined, so it is not asked for.
@@ -56,7 +63,7 @@ var (
 // secrets and the connections of the sandbox, and reports the rest. Only names are read, never a .env file.
 func RequiredVars(src, dir string) ([]Var, error) {
 	found := required{addresses: map[string]bool{}, unset: map[string]string{},
-		decouple: map[string]string{}, switches: map[string]bool{}}
+		decouple: map[string]string{}, switches: map[string]bool{}, parts: map[string]string{}}
 	root := filepath.Join(src, dir)
 	err := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
@@ -81,6 +88,9 @@ func RequiredVars(src, dir string) ([]Var, error) {
 	for k, v := range all {
 		vars = append(vars, Var{Key: k, Value: v, Address: found.addresses[k] && k != databaseURLName})
 	}
+	for k, part := range found.parts {
+		vars = append(vars, Var{Key: k, Optional: true, Part: part})
+	}
 	if _, ok := all[databaseURLName]; found.readsURL && !ok {
 		vars = append(vars, Var{Key: databaseURLName, Optional: true})
 	}
@@ -102,6 +112,8 @@ func RequiredVars(src, dir string) ([]Var, error) {
 // module (from .base import *).
 type required struct {
 	unset, decouple map[string]string
+	// parts are the variables with a part of the address of the database, and which one.
+	parts map[string]string
 	// addresses are the variables with the address of the database.
 	addresses map[string]bool
 	// switches are the secrets that turn a service of a JavaScript application on.
@@ -173,13 +185,24 @@ func (r *required) scan(ext, code string) {
 			r.scanScript(line)
 			continue
 		}
-		r.usesDecouple = r.usesDecouple || decoupleImport.MatchString(line)
-		addUnset(r.unset, pyEnviron.FindAllStringSubmatch(line, -1))
-		if m := pyDecouple.FindStringSubmatch(line); m != nil && !strings.Contains(m[2], "default") {
-			r.decouple[m[1]] = ""
-			if strings.Contains(m[2], "cast=bool") {
-				r.decouple[m[1]] = "False"
-			}
+		r.scanPython(line)
+	}
+}
+
+// scanPython adds the variables that a line of Python reads without a default.
+func (r *required) scanPython(line string) {
+	if m := databasePart.FindStringSubmatch(line); m != nil {
+		r.parts[m[2]] = m[1]
+	}
+	for _, m := range converted.FindAllStringSubmatch(line, -1) {
+		r.unset[m[1]] = "1"
+	}
+	r.usesDecouple = r.usesDecouple || decoupleImport.MatchString(line)
+	addUnset(r.unset, pyEnviron.FindAllStringSubmatch(line, -1))
+	if m := pyDecouple.FindStringSubmatch(line); m != nil && !strings.Contains(m[2], "default") {
+		r.decouple[m[1]] = ""
+		if strings.Contains(m[2], "cast=bool") {
+			r.decouple[m[1]] = "False"
 		}
 	}
 }

@@ -70,6 +70,8 @@ type era struct {
 	needed map[string]string
 	// published has the components whose version of Python was already looked for among the published packages.
 	published map[string]bool
+	// lists has, for each time that the list of packages of a component was written again, the ones that had failed.
+	lists map[string][][]string
 }
 
 // missingSetting matches the failures that ask for a variable, which no version of a package repairs.
@@ -111,11 +113,12 @@ func (c Cascade) adjustAll(ctx context.Context, in Input, rc *recipe.Recipe, f *
 	if errors.As(f, &wrong) {
 		return false // it runs
 	}
-	return c.loadTables(ctx, in, rc, f) || c.allowEarlyReads(ctx, rc, f) ||
-		c.addMissing(ctx, in.Target.SrcDir, rc, f) ||
-		c.addMissingLibrary(ctx, rc, f) ||
-		c.adjustNode(ctx, in.Target.SrcDir, rc, f) || c.adjustRuby(ctx, rc, f) ||
-		c.usePublishedPython(ctx, in.Target.SrcDir, rc, f, e) || c.useEra(ctx, in, rc, f, e)
+	src := in.Target.SrcDir
+	return c.loadTables(ctx, in, rc, f) || c.allowEarlyReads(ctx, rc, f) || c.addMissing(ctx, src, rc, f) ||
+		c.addMissingLibrary(ctx, rc, f) || c.adjustNode(ctx, src, rc, f) || c.adjustRuby(ctx, rc, f) ||
+		c.withoutDevGem(ctx, src, rc, f) || c.useFlaskModule(ctx, src, rc, f) ||
+		c.usePublishedPython(ctx, src, rc, f, e) || c.writePublishedList(ctx, src, rc, f, e) ||
+		c.useEra(ctx, in, rc, f, e)
 }
 
 // tooNew matches a version that the project fixes and that came out, or was published again, after the limit of

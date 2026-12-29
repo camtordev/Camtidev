@@ -25,6 +25,10 @@ func (x *index) Python(_ context.Context, pins []pypi.Pin, _ []string) (string, 
 	return x.version, 0, nil
 }
 
+func (x *index) Repair(_ context.Context, p pypi.Pin, _ string, failed bool) (pypi.Change, error) {
+	return pypi.Change{Drop: p.Name == "pywin32", Version: map[bool]string{true: "9.9"}[failed]}, nil
+}
+
 func (x *index) PackageOf(_ context.Context, module string) (string, error) {
 	return x.names[module], nil
 }
@@ -76,4 +80,23 @@ func TestEJE02_PackagesOfTheFolderAbove(t *testing.T) {
 	assert.Equal(t, installAlso+"@tailwindcss/vite@^4.1.17 && npm run build", c.BuildEnv[railpackBuildCmd])
 	assert.False(t, installParents(&c, src, dir, pkg, log), "only once")
 	assert.False(t, installParents(&recipe.Component{}, src, dir, pkg, "Cannot find module './config.json'"))
+}
+
+func TestEJE02_ListOfPackagesWithWhatWasPublished(t *testing.T) {
+	src := files(t, map[string]string{"requirements.txt": "# mine\nFlask==2.0\nmarkupsafe==1.0 ; x\npywin32==1\n" +
+		">>>>>>>  \nredis\n-e .\n"})
+	rc := recipe.Recipe{Components: []recipe.Component{{Name: "app", Path: ".", Language: "python"}}}
+	f := &sandbox.Failure{Stage: sandbox.StageBuild, Component: "app",
+		Log: "#22 error: Failed to build `markupsafe==1.0`"}
+	e := &era{}
+	c := Cascade{Index: &index{}}
+
+	assert.True(t, c.writePublishedList(t.Context(), src, &rc, f, e))
+	command := rc.Components[0].BuildEnv[railpackInstallCmd]
+	assert.Contains(t, command, "/pip install -r "+ownRequirements)
+	got, changes, err := c.publishedList(t.Context(), readFile(src, requirementsFile), "3.9", failedPackages(f.Log))
+	require.NoError(t, err)
+	assert.Equal(t, "Flask==2.0\nmarkupsafe==9.9 ; x\nredis\n-e .\n", got)
+	assert.Equal(t, []string{"markupsafe 1.0 to 9.9", "without pywin32", "without >>>>>>>"}, changes)
+	assert.False(t, c.writePublishedList(t.Context(), src, &rc, f, e), "the same list again repairs nothing")
 }

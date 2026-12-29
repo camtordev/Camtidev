@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"regexp"
+	"runtime"
 	"slices"
 	"strings"
 	"time"
@@ -20,6 +21,9 @@ const indexURL = "https://deb.debian.org"
 
 // indexTimeout is for the whole index, of some twelve megabytes.
 const indexTimeout = 3 * time.Minute
+
+// buildRelease is the Debian of the images with which Railpack builds.
+const buildRelease = "trixie"
 
 // maxIndexLine is more than the longest line of the index.
 const maxIndexLine = 1 << 20
@@ -60,7 +64,8 @@ func (f *Finder) Packages(ctx context.Context, image, library string) ([]string,
 	out, err := f.commander.Run(ctx, sandbox.Cmd{Name: "docker", Args: []string{"run", "--rm", "--network", "none",
 		"--entrypoint", "sh", image, "-c", look, "sh", library}})
 	if err != nil {
-		return nil, fmt.Errorf("debian: look at the image: %w", err)
+		// The image was not built: the build itself needs the library, in the Debian of Railpack.
+		out = "system debian " + buildRelease + " " + runtime.GOARCH + "\n"
 	}
 	system := systemLine.FindStringSubmatch(out)
 	if system == nil {

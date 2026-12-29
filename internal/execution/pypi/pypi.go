@@ -54,6 +54,9 @@ type published struct {
 	Kind string `json:"packagetype"`
 	URL  string `json:"url"`
 	Size int64  `json:"size"`
+	// RequiresPython and Yanked are only in the list of all the versions.
+	RequiresPython string `json:"requires_python"`
+	Yanked         bool   `json:"yanked"`
 }
 
 // release returns a version of a package, or the last one when version is empty.

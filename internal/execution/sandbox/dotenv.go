@@ -22,6 +22,9 @@ type Var struct {
 	Optional bool
 	// Address is set on a variable, other than DATABASE_URL, that the project declares as the address of its database.
 	Address bool
+	// Part is the part of the address of the database that the project takes from it: NAME, USER, PASSWORD, HOST or
+	// PORT.
+	Part string
 }
 
 var dotenvLine = regexp.MustCompile(`^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$`)

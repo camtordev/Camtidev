@@ -62,3 +62,30 @@ func TestEJE02_PagesInSeveralFolders(t *testing.T) {
 		"Updated/index.php": page})
 	assert.Equal(t, "5.6", got[sandbox.PHPApache], "the version is the one of the first page")
 }
+
+func TestEJE02_GemThatOnlyTheAuthorUses(t *testing.T) {
+	src := files(t, map[string]string{
+		"Gemfile": "gem 'rails'\ngroup :test, :development do\n  gem \"debugger\"\nend\n"})
+	rc := recipe.Recipe{Components: []recipe.Component{{Name: "app", Path: ".", Language: "ruby",
+		BuildEnv: map[string]string{railpackInstallCmd: "bundle install"}}}}
+	failure := func(gem string) *sandbox.Failure {
+		return &sandbox.Failure{Stage: sandbox.StageBuild, Component: "app",
+			Log: "An error occurred while installing " + gem + " (1.6.8), and Bundler cannot continue."}
+	}
+	assert.False(t, Cascade{}.withoutDevGem(t.Context(), src, &rc, failure("rails")))
+	assert.True(t, Cascade{}.withoutDevGem(t.Context(), src, &rc, failure("debugger")))
+	assert.Equal(t, "sed -i /gem.*[^a-z]debugger[^a-z-]/d Gemfile && bundle install",
+		rc.Components[0].BuildEnv[railpackInstallCmd])
+	assert.False(t, Cascade{}.withoutDevGem(t.Context(), src, &rc, failure("debugger")), "only once")
+}
+
+func TestEJE02_FlaskThatIsNotInMain(t *testing.T) {
+	src := files(t, map[string]string{"app.py": "from flask import Flask\napp = Flask(__name__)\n"})
+	rc := recipe.Recipe{Components: []recipe.Component{{Name: "app", Path: ".", Language: "python",
+		Framework: "flask"}}}
+	f := &sandbox.Failure{Stage: sandbox.StageStart, Component: "app",
+		Log: "ModuleNotFoundError: No module named 'main'"}
+	assert.True(t, Cascade{}.useFlaskModule(t.Context(), src, &rc, f))
+	assert.Equal(t, "gunicorn --bind 0.0.0.0:$PORT app:app", rc.Components[0].BuildEnv[railpackStartCmd])
+	assert.False(t, Cascade{}.useFlaskModule(t.Context(), src, &rc, f), "only once")
+}

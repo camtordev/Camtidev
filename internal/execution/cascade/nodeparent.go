@@ -24,8 +24,7 @@ var packageSpec = regexp.MustCompile(`^@?[\w./-]+@[\w.^~-]+$`)
 // has. Node looks for a package also there, so with the whole project in one machine they are found, but each component
 // is built alone. All of them go together: the build only names the first one.
 func installParents(c *recipe.Component, src, dir string, pkg nodePackage, log string) bool {
-	if !missingPackage.MatchString(log) || strings.Contains(c.BuildEnv[railpackBuildCmd], installAlso) ||
-		c.BuildEnv[railpackBuildCmd] == "" && pkg.Scripts["build"] == "" {
+	if !missingPackage.MatchString(log) || strings.Contains(c.BuildEnv[railpackBuildCmd], installAlso) {
 		return false
 	}
 	above := packagesAbove(src, dir)
@@ -42,10 +41,10 @@ func installParents(c *recipe.Component, src, dir string, pkg nodePackage, log s
 		return false
 	}
 	build := c.BuildEnv[railpackBuildCmd]
-	if build == "" {
+	if build == "" && pkg.Scripts["build"] != "" {
 		build = "npm run build"
 	}
-	setVar(&c.BuildEnv, railpackBuildCmd, installAlso+strings.Join(specs, " ")+" && "+build)
+	setVar(&c.BuildEnv, railpackBuildCmd, strings.TrimSuffix(installAlso+strings.Join(specs, " ")+" && "+build, " && "))
 	return true
 }
 

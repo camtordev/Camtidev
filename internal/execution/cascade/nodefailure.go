@@ -61,7 +61,7 @@ func (c Cascade) adjustNode(ctx context.Context, src string, rc *recipe.Recipe, 
 			return false
 		}
 		done := fixNode(x, dir, pkg, f)
-		if done == "" && f.Stage == sandbox.StageBuild && installParents(x, src, dir, pkg, f.Log) {
+		if done == "" && installParents(x, src, dir, pkg, f.Log) {
 			done = "the packages that a folder above has"
 		}
 		if done != "" {

@@ -241,7 +241,12 @@ func addressVars(vars map[string]string, db recipe.Service, required []Var, lang
 			vars[k] = address(m[1] + m[2])
 		}
 	}
+	parts := map[string]string{"NAME": DBName, "USER": DBUser, "PASSWORD": DBPassword, "HOST": db.Name,
+		"PORT": strconv.Itoa(db.Port)}
 	for _, v := range required {
+		if v.Part != "" {
+			vars[v.Key] = parts[v.Part]
+		}
 		if v.Address && language == "java" { // JDBC takes the user and the password apart
 			vars[v.Key] = vars["SPRING_DATASOURCE_URL"]
 		} else if v.Address {
