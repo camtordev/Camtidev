@@ -29,7 +29,8 @@ var (
 		`\b(?:user|account)\b|\bno (?:user|account)\b.*\b(?:found|exists?|registered)\b|` +
 		`\bno (?:existe|encontramos|se encontr[oó])\b.*\b(?:usuario|cuenta)\b|` +
 		`\b(?:user|account|usuario|cuenta)\b.*(?:not found|(?:does not|doesn't) exist|no existe|` +
-		`no encontrad[oa])|^\s*[\pL_-]+(?: [\pL_-]+)? (?:was |is )?not found\W*$`)
+		`no encontrad[oa])|^\s*[\pL_-]+(?: [\pL_-]+)? (?:was |is )?not found\W*$|` +
+		`^\s*(?:th(?:e|is) )?[\pL_-]+(?: [\pL_-]+)? (?:does not|doesn't) exist\b`)
 	// matchMessage is about two values that must be the same.
 	matchMessage = regexp.MustCompile(`(?i)(?:does not|doesn't|do not|don't|didn't|must|should|not)\s+(?:be\s+)?` +
 		`(?:match|equal|the same)|\bno coinciden?\b|\bdeben? (?:coincidir|ser iguales)\b`)

@@ -33,3 +33,10 @@ func TestTurns(t *testing.T) {
 	assert.False(t, turns{clicks: headStart + time.Second}.clicksFirst())
 	assert.True(t, turns{clicks: 5 * time.Minute, forms: 4 * time.Minute}.clicksFirst())
 }
+
+// CA-EXP-03.2: a message about an address that nobody has says that it must exist, as Jail-Vms does.
+func TestEXP03_2_AddressThatDoesNotExist(t *testing.T) {
+	assert.Regexp(t, existsMessage, "Email does not exist in our records.")
+	assert.Regexp(t, existsMessage, "No account with that email exists.")
+	assert.NotRegexp(t, existsMessage, "The email must exist in one place and does not repeat")
+}

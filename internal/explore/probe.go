@@ -104,6 +104,7 @@ func (r *run) probeForm(ctx context.Context, tab Tab, f form) error {
 			return err
 		}
 		if kind == probeEmpty {
+			f.empty = rec.Messages
 			if p, same := r.sameAnswer(f, rec); same {
 				kinds, whole = f.onlyValid(), false
 				r.reuse(f, p, []probeKind{probeInvalid, probeBoundary})
@@ -112,8 +113,8 @@ func (r *run) probeForm(ctx context.Context, tab Tab, f form) error {
 				kinds, whole = f.onlyValid(), false
 			}
 		}
-		if kind == probeValid && !rec.Accepted && !rec.mute && tier == llm.TierFast {
-			if err := r.probeStrong(ctx, tab, f); err != nil {
+		if kind == probeValid && !rec.Accepted && !rec.mute {
+			if err := r.probeAgain(ctx, tab, f, valid, tier, rec); err != nil {
 				return err
 			}
 		}
@@ -124,16 +125,22 @@ func (r *run) probeForm(ctx context.Context, tab Tab, f form) error {
 	return nil
 }
 
-// probeStrong submits f once more with the values of the strong model, when the server rejected the valid values of the
-// fast one (CA-EXP-07.2).
-func (r *run) probeStrong(ctx context.Context, tab Tab, f form) error {
-	valid, tier, err := r.formValues(ctx, f, llm.TierStrong)
-	if errors.Is(err, llm.ErrBudgetExceeded) {
-		r.report.Stopped = StopBudget
-		return nil
+// probeAgain submits f once more with the values of the strong model, when the server rejected the valid values of the
+// fast one (CA-EXP-07.2), and then looks for the ones that it takes in its answers (repair.go).
+func (r *run) probeAgain(ctx context.Context, tab Tab, f form, valid map[string]string, tier llm.Tier,
+	rec ProbeRecord) error {
+	if tier == llm.TierFast {
+		var err error
+		valid, tier, err = r.formValues(ctx, f, llm.TierStrong)
+		if errors.Is(err, llm.ErrBudgetExceeded) {
+			r.report.Stopped = StopBudget
+			return nil
+		}
+		if rec, err = r.submitProbe(ctx, tab, f, probeValid, valid, tier); err != nil {
+			return err
+		}
 	}
-	_, err = r.submitProbe(ctx, tab, f, probeValid, valid, tier)
-	return err
+	return r.repairProbe(ctx, tab, f, valid, tier, rec)
 }
 
 // submitProbe reloads the form, fills it for kind and submits it.

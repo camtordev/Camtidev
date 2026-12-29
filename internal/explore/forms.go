@@ -24,6 +24,8 @@ type form struct {
 	shape string
 	// opener is the control that opens the window with the form, or "" for a form that the page shows (windowforms.go).
 	opener string
+	// empty are the messages of its empty submission (repair.go).
+	empty []ProbeMessage
 }
 
 // key identifies a form for one role.

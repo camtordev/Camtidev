@@ -163,6 +163,7 @@ dueño en `bloqueos.md`.
 | E-144 | `srmXhealthsync` | el nombre de un esquema es único en el proyecto | si varios archivos llaman igual a su esquema, cada uno lleva el archivo en el nombre (`schemacheck/names.go`) | mismo commit | midiendo |
 | E-145 | `simple-e-commerce…` | la expresión de `preg_match` está escrita en la llamada | se sigue la variable si solo guarda un texto, y se sabe que pide un correo probándola con direcciones, no por cómo está escrita (`phpcheck/constant.go`) | mismo commit | midiendo |
 | E-146 | `mini-digi` | una página que no se pudo abrir solo tiene las reglas del código | también se le aplican las de la base de datos (`analysis/fieldclaims.go`) | mismo commit | midiendo |
+| E-147 | unos 10 proyectos (`hotelhub`, `planvio`, `Jail-Vms`…) | el valor que inventa Bunji es válido | la respuesta guía una búsqueda: cada campo con mensaje prueba su siguiente forma de valor, y los demás conservan el suyo, hasta cuatro veces. No pregunta al modelo ni interpreta el idioma, solo los números. Si el mensaje es el mismo con el campo vacío, no depende del valor y no se busca (`explore/repair.go`) | commit «E-147» | midiendo |
 
 ## Trampas de las herramientas
 
