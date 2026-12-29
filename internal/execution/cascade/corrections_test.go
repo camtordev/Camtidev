@@ -61,3 +61,18 @@ func TestEJE02_LibraryThatTheLinkerDoesNotFind(t *testing.T) {
 	assert.Equal(t, "... libgl1 libxcb1", rc.Components[0].BuildEnv[aptVars[0]])
 	assert.False(t, c.addMissingLibrary(t.Context(), &rc, f), "already there")
 }
+
+func TestEJE02_ComponentThatStoppedTheOthers(t *testing.T) {
+	f := &sandbox.Failure{Stage: sandbox.StageStart, Component: recipe.GatewayName,
+		Err: errors.New("container bunji-0a1b-web-app-1 exited (1)")}
+	assert.Equal(t, "web-app", blame(threeParts(), f).Component)
+	f.Err = errors.New("container bunji-0a1b-app-1 exited (0)")
+	assert.Equal(t, recipe.GatewayName, blame(threeParts(), f).Component)
+}
+
+func TestEJE02_ProgramsOfWebpacker(t *testing.T) {
+	c := recipe.Component{BuildEnv: map[string]string{railpackBuildCmd: "x && bundle exec rake assets:precompile"}}
+	assert.NotEmpty(t, fixRuby(&c, "webpack binstubs not found."))
+	assert.Equal(t, "x && "+webpackerBinstubs+" && bundle exec rake assets:precompile", c.BuildEnv[railpackBuildCmd])
+	assert.Empty(t, fixRuby(&c, "webpack binstubs not found."), "only once")
+}

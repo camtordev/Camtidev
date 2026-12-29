@@ -121,6 +121,7 @@ var sharedLibraries = []library{
 	{regexp.MustCompile(`libffi\.so`), []string{"libffi-dev"}},
 	{regexp.MustCompile(`libjpeg\.so`), []string{"libjpeg-dev"}},
 	{regexp.MustCompile(`libicu\w+\.so|unicode/\w+\.h: No such file`), []string{"libicu-dev"}},
+	{regexp.MustCompile(`OSError: protocol not found`), []string{"netbase"}},
 	{regexp.MustCompile(`Could not find MIME type database`), []string{"shared-mime-info"}},
 }
 

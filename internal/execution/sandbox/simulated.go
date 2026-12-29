@@ -1,6 +1,7 @@
 package sandbox
 
 import (
+	"strconv"
 	"strings"
 
 	"github.com/camtordev/bunji/internal/execution/recipe"
@@ -67,14 +68,30 @@ func simulatedVars(vars map[string]string, rc recipe.Recipe) {
 				}
 			}
 		case S3Service:
-			endpoint := "http://" + S3Service + ":9090"
-			setIfPresent(vars, endpoint, "AWS_ENDPOINT", "AWS_URL", "AWS_ENDPOINT_URL", "AWS_ENDPOINT_URL_S3",
-				"S3_ENDPOINT", "MINIO_ENDPOINT")
+			for _, k := range []string{"AWS_ENDPOINT", "AWS_URL", "AWS_ENDPOINT_URL", "AWS_ENDPOINT_URL_S3",
+				"S3_ENDPOINT", "MINIO_ENDPOINT"} {
+				setIfPresent(vars, storageAddress(vars[k]), k)
+			}
+			setIfPresent(vars, strconv.Itoa(S3Port), "MINIO_PORT", "S3_PORT")
+			setIfPresent(vars, "false", "MINIO_USE_SSL", "S3_USE_SSL")
 			setIfPresent(vars, "true", "AWS_USE_PATH_STYLE_ENDPOINT", "S3_FORCE_PATH_STYLE")
 			setIfPresent(vars, "bunji", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY")
 			setIfPresent(vars, S3Bucket, "AWS_BUCKET", "S3_BUCKET")
 		}
 	}
+}
+
+// storageAddress returns the address of the storage with the form of the one of the example: a whole one, a name with
+// its port, or only the name when the port goes in another variable.
+func storageAddress(example string) string {
+	address := S3Service + ":" + strconv.Itoa(S3Port)
+	switch {
+	case example == "" || strings.Contains(example, "://"):
+		return "http://" + address
+	case strings.Contains(example, ":"):
+		return address
+	}
+	return S3Service
 }
 
 func setIfPresent(vars map[string]string, value string, keys ...string) {

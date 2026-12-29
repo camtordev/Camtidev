@@ -23,6 +23,11 @@ var (
 		`\[-Wint-conversion\]|\[-Wimplicit-int\]`)
 )
 
+// noBinstubs matches a Webpacker without its programs in bin/, and webpackerBinstubs is the order that writes them.
+var noBinstubs = regexp.MustCompile(`webpack binstubs not found`)
+
+const webpackerBinstubs = "bundle exec rake webpacker:binstubs"
+
 // lostRuby matches a program of a gem that does not find Ruby beside it.
 var lostRuby = regexp.MustCompile(`exec: ` + gemPrograms + `/ruby: not found`)
 
@@ -75,6 +80,9 @@ func fixRuby(c *recipe.Component, log string) string {
 		setVar(&c.BuildEnv, railpackInstallCmd, permissive+" && bundle install && cp "+gemfileLock+" "+builtLock)
 		return "a compiler that accepts old code"
 	}
+	if addBinstubs(c, log) {
+		return "the programs of Webpacker, which the project leaves out of its repository"
+	}
 	if lostLogger.MatchString(log) && c.Env[rubyOptions] == "" {
 		setVar(&c.Env, rubyOptions, "-rlogger")
 		if build := c.BuildEnv[railpackBuildCmd]; build != "" {
@@ -83,6 +91,17 @@ func fixRuby(c *recipe.Component, log string) string {
 		return "the logger that Rails expects loaded"
 	}
 	return ""
+}
+
+// addBinstubs writes, once, the programs of Webpacker before the assets are compiled.
+func addBinstubs(c *recipe.Component, log string) bool {
+	const compile = "bundle exec rake assets:precompile"
+	build := c.BuildEnv[railpackBuildCmd]
+	if !noBinstubs.MatchString(log) || !strings.Contains(build, compile) || strings.Contains(build, webpackerBinstubs) {
+		return false
+	}
+	setVar(&c.BuildEnv, railpackBuildCmd, strings.Replace(build, compile, webpackerBinstubs+" && "+compile, 1))
+	return true
 }
 
 // updateLostGem changes the version of the gem that the log says that cannot be installed, once each, and returns it.

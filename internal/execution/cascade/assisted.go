@@ -77,14 +77,28 @@ func (c Cascade) adjust(ctx context.Context, rc *recipe.Recipe, f *sandbox.Failu
 		c.giveEnvFile(ctx, rc, f) || c.dropIdle(ctx, rc, f)
 }
 
-// blame gives the failure of the gateway to the only component behind it: the gateway is what does not answer when that
-// one stops.
+// endedBadly matches a container that ended with an error, in the words of docker compose.
+var endedBadly = regexp.MustCompile(`container \S+?-([a-z0-9][\w.-]*)-\d+ exited \([1-9]\d*\)`)
+
+// blame gives the failure of the gateway to the component behind it that stopped, or to the only one: the gateway is
+// what does not answer then.
 func blame(rc recipe.Recipe, f *sandbox.Failure) *sandbox.Failure {
-	if f.Component != recipe.GatewayName || len(rc.Components) != 1 {
+	if f.Component != recipe.GatewayName {
+		return f
+	}
+	i := -1
+	if len(rc.Components) == 1 {
+		i = 0
+	} else if f.Err != nil {
+		if m := endedBadly.FindStringSubmatch(f.Err.Error()); m != nil {
+			i = namedBy(m[1], rc.Components)
+		}
+	}
+	if i < 0 {
 		return f
 	}
 	of := *f
-	of.Component = rc.Components[0].Name
+	of.Component = rc.Components[i].Name
 	return &of
 }
 

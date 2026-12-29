@@ -219,6 +219,10 @@ dueño en `bloqueos.md`.
 | E-200 | `lms`: el servidor no se construye | el autor construye lo que publica | trabaja con `dev` y nadie ha probado la construcción: como último recurso se arranca así (`cascade/asauthor.go`) | nuevos 2 | midiendo |
 | E-201 | `ABUAD-LMS`: `eventlet` se detiene con Python 3.10 | una librería sin código de C sirve en cualquier Python | si el programa se detiene dentro de una librería, se prueba una vez la versión más antigua disponible (`cascade/pythonolder.go`) | nuevos 2 | midiendo |
 | E-202 | `workshops`: la causa no llega a quien repara | el final del registro dice por qué falló | la traza que sigue a la causa puede ser más larga: se guarda también donde empieza el error del paso que falló (`sandbox/excerpt.go`) | nuevos 2 | midiendo |
+| E-203 | `Electronics-eCommerce`: nadie repara el servidor que se cae | si no responde la entrada, el fallo es suyo | Docker dice qué contenedor terminó con error: el fallo es de ese componente (`cascade/assisted.go`) | nuevos 2 | midiendo |
+| E-204 | `lms`: «Invalid endPoint: http://s3:9090» | toda dirección se escribe igual | se respeta la forma del ejemplo: dirección entera, nombre con puerto o solo el nombre (`sandbox/simulated.go`) | nuevos 2 | midiendo |
+| E-205 | `workshops`: faltan los programas de Webpacker | `bin/` viene en el repositorio | si lo dice el fallo, se escriben antes de compilar (`cascade/rubyfailure.go`) | nuevos 2 | midiendo |
+| E-206 | `ABUAD-LMS`: «protocol not found» | la imagen tiene las tablas de red del sistema | falta el paquete `netbase`; es una fila de la tabla, como ayuda: el fallo no nombra ningún archivo que se pueda buscar | nuevos 2 | midiendo |
 
 ## Trampas de las herramientas
 
