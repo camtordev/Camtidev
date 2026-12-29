@@ -110,7 +110,17 @@ var (
 		"\\s*(?:=\\s*ANY|IN)\\b(.*)")
 	valueRe  = regexp.MustCompile(`'((?:[^']|'')*)'`)
 	numberRe = regexp.MustCompile(`-?\b\d+(?:\.\d+)?\b`)
-	minRe    = regexp.MustCompile("(?i)[(`\"]*([a-z_][a-z0-9_]*)[`\"]*\\)?\\s*>=?\\s*\\(?(-?\\d+(?:\\.\\d+)?)")
+	minRe    = regexp.MustCompile(checkedColumn + `\s*(>=?)\s*'?\(?` + checkedNumber)
+	maxRe    = regexp.MustCompile(checkedColumn + `\s*(<=?)\s*'?\(?` + checkedNumber)
+	// betweenRe is a range in MySQL and SQLite; PostgreSQL keeps it as two comparisons.
+	betweenRe = regexp.MustCompile(checkedColumn + `\s+between\s+` + checkedNumber + `\s+and\s+` + checkedNumber)
+	orRe      = regexp.MustCompile(`(?i)\bor\b`)
+)
+
+// The parts of a comparison of a check: the column, quoted or with its type, and the number.
+const (
+	checkedColumn = "(?i)[(`\"]*([a-z_][a-z0-9_]*)[`\"]*\\)?(?:::[a-z ]+)?"
+	checkedNumber = `(-?\d+(?:\.\d+)?)`
 )
 
 // checkValues are the values of the list of a check: the quoted ones or, when there are none, the numbers, as in
@@ -129,8 +139,8 @@ func checkValues(list string) []string {
 // mysqlQuote matches the quotes of a check as MySQL gives them, (_utf8mb4\'A\'), once or twice escaped.
 var mysqlQuote = regexp.MustCompile(`\\+'`)
 
-// applyCheck understands the two checks that decide which values are valid: a list of allowed values and a lower
-// bound. Any other check is left to the database, which rejects a row that breaks it.
+// applyCheck understands the checks that decide which values are valid: a list of allowed values and the bounds of a
+// number. Any other check is left to the database, which rejects a row that breaks it.
 func applyCheck(t *Table, clause string) {
 	clause = mysqlQuote.ReplaceAllString(clause, "'")
 	if m := enumRe.FindStringSubmatch(clause); m != nil {
@@ -139,15 +149,27 @@ func applyCheck(t *Table, clause string) {
 		}
 		return
 	}
+	if m := betweenRe.FindStringSubmatch(clause); m != nil {
+		if c, ok := t.Column(m[1]); ok {
+			c.Min, c.Max = bound(m[2], 0), bound(m[3], 0)
+		}
+		return
+	}
 	if m := minRe.FindStringSubmatch(clause); m != nil {
 		if c, ok := t.Column(m[1]); ok {
-			v, _ := strconv.ParseFloat(m[2], 64)
-			if strings.Contains(clause, ">=") {
-				c.Min = &v
-			} else {
-				w := v + 1
-				c.Min = &w
-			}
+			c.Min = bound(m[3], map[string]float64{">": 1}[m[2]])
 		}
 	}
+	if m := maxRe.FindStringSubmatch(clause); m != nil && !orRe.MatchString(clause) {
+		if c, ok := t.Column(m[1]); ok {
+			c.Max = bound(m[3], map[string]float64{"<": -1}[m[2]])
+		}
+	}
+}
+
+// bound reads a number of a check, moved when the check leaves it out.
+func bound(number string, move float64) *float64 {
+	v, _ := strconv.ParseFloat(number, 64)
+	v += move
+	return &v
 }

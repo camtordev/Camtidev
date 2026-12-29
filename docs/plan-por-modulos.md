@@ -124,3 +124,35 @@ la consola), `Family-Vault` (error propio en su formulario) y `build-an-ecommerc
 
 **Límite de esta cifra:** Bunji se corrigió mirando estos 40 proyectos. No dice cuánto acertará con otros, y el 90 % en proyectos nuevos, que es la
 condición para dar un módulo por listo, sigue sin medirse.
+
+## Resultado del módulo 4, exploración, y corrección del 3 (2026-12-29)
+
+**El módulo 3 estaba mal medido.** Se contaba «entra» y no «es quien dice ser». `WorkHub-AI` y `Jail-Vms` entraban con otro papel, así que la nota real era
+34 de 40. Con los arreglos E-130 a E-132 los dos entran con el suyo, comprobado contra el inventario, y vuelve a **36 de 40**.
+
+**Exploración: 36 de los 36 proyectos con usuarios visitan al menos el 80 % de sus páginas.** Los 33 primeros se midieron con la versión anterior y
+los tres que fallaban se repitieron con la nueva:
+
+| Proyecto | Antes | Ahora | Causa general |
+| --- | --- | --- | --- |
+| `Jail-Vms` | 32 % | 97 % | E-130, E-131 |
+| `WorkHub-AI` | 54 % | 93 % | E-130, E-132 |
+| `srmXhealthsync` | 64 % | 97 % | E-133 |
+
+`Vesture`, `Fleure-Flower` y `DigiTechHealth`, repetidos como control, quedan igual. Los otros 30 no se han repetido con la versión nueva.
+Ninguna cifra es a ciegas: Bunji se corrigió mirando estos proyectos.
+
+## Módulo 5, reglas de validación: punto de partida (2026-12-29)
+
+Se comparan las reglas de los campos que Bunji encuentra con las del inventario: **1074 de 1291 (83 %)**; 21 de 35 proyectos llegan al 80 % (en
+`crud-springboot-thymeleaf` y los demás con reglas comparables). Lo que falta se reparte así: referencia que debe existir, 39 en 14 proyectos; valor
+único, 38 en 20; longitud máxima, 36 en 7; longitud mínima, 32 en 9; formato, 19 en 9.
+
+Dos vías se compararon antes de elegir:
+
+| Vía | Alcance |
+| --- | --- |
+| Enviar formularios válidos y ver qué columna cambia | 45 de 128: la mitad de esos formularios no se enviaron o la aplicación los rechazó |
+| Leer las restricciones de la base y enlazar cada campo con su columna | no depende de que el formulario se acepte, ni del lenguaje |
+
+Se eligió la segunda (E-134). La cifra se vigila junto con su contraria, las reglas que Bunji afirma y el inventario no tiene: 101 al empezar.

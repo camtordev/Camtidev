@@ -40,6 +40,15 @@ type Column struct {
 	Nullable bool   `json:"nullable"`
 	// Key is "primary" for a primary key column, and "unique" for one that no other row can repeat.
 	Key string `json:"key,omitempty"`
+	// References is "<table>.<column>" for a column that must have a value of another table.
+	References string `json:"references,omitempty"`
+	// MaxLength is the length of a text column with a limit.
+	MaxLength int `json:"maxLength,omitempty"`
+	// Values are the only ones that a check or the type of the column allows.
+	Values []string `json:"values,omitempty"`
+	// Min and Max are the bounds that a check gives.
+	Min *float64 `json:"min,omitempty"`
+	Max *float64 `json:"max,omitempty"`
 }
 
 // columnsQueryMySQL lists the columns of the database in use.

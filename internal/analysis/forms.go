@@ -52,12 +52,14 @@ type catalog struct {
 	components map[string][]string
 	// types are the types of the inputs that the exploration saw, by field.
 	types map[string]string
+	// shows are the rules that the exploration saw, as "<field> <predicate>".
+	shows map[string]bool
 }
 
 // newCatalog reads the forms of facts. A scope never has a dot: the name of the field starts after the first one.
 func newCatalog(facts []Fact) *catalog {
 	c := &catalog{forms: map[string]*declaredForm{}, tables: map[string]*declaredForm{},
-		byRoute: map[string][]string{}, types: map[string]string{},
+		byRoute: map[string][]string{}, types: map[string]string{}, shows: map[string]bool{},
 		sends: map[string][]string{}, components: map[string][]string{}}
 	actions := map[string][]string{} // controller action -> scopes
 	for _, f := range facts {

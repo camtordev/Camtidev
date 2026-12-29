@@ -134,13 +134,34 @@ func (g *gen) value(name string, c Column) any {
 	if s, ok := v.(string); ok && c.Len > 0 {
 		return shorten(s, c.Len)
 	}
-	if f, ok := v.(float64); ok && c.Min != nil && f < *c.Min {
-		return *c.Min + f
+	return within(v, c)
+}
+
+// within moves a number to the bounds of the checks of its column.
+func within(v any, c Column) any {
+	f, isFloat := v.(float64)
+	i, isInt := v.(int)
+	if isInt {
+		f = float64(i)
 	}
-	if i, ok := v.(int); ok && c.Min != nil && float64(i) < *c.Min {
-		return int(*c.Min) + i
+	if !isFloat && !isInt {
+		return v
 	}
-	return v
+	if c.Min != nil && f < *c.Min {
+		f += *c.Min
+	}
+	if c.Max != nil && f > *c.Max {
+		low := 0.0
+		if c.Min != nil {
+			low = *c.Min
+		}
+		f = low + math.Mod(f, *c.Max-low+1)
+		f = min(f, *c.Max)
+	}
+	if isInt {
+		return int(f)
+	}
+	return f
 }
 
 // under brings a number below limit, with room for the database to round it.

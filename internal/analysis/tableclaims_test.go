@@ -51,3 +51,45 @@ func TestFieldClaims_UniqueWithinAnotherRecord(t *testing.T) {
 	assert.Equal(t, []string{"/tags/create#name rule:unique=within:user_id"},
 		joined(m, analysis.FieldClaims(facts, &m, nil)))
 }
+
+// CA-ANA-03.1: what the database demands of a column is a rule of the field that is kept there, whatever its kind: a
+// record that must exist, a length, a list. What the page itself shows is not said again, and a password is not kept
+// as it is written (DigiTechHealth).
+func TestFieldClaims_DemandsOfTheDatabase(t *testing.T) {
+	facts := []analysis.Fact{fact("table:visit.patient_id", "rule:exists", "patient,id"),
+		fact("table:visit.visit_reason", "rule:maxLength", "80"), fact("table:visit.state", "rule:enum", "open,closed"),
+		fact("table:visit.level", "rule:max", "5"), fact("table:patient.name", "field", "")}
+	var m model.Model
+	page(&m, "/visit/new", "patient", "reason", "state", "level", "other")
+	var seen []model.Claim
+	for _, f := range m.Fields {
+		if f.Name == "level" {
+			seen = append(seen, model.Claim{Subject: f.ID, Predicate: "rule:max", Value: "3"})
+		}
+	}
+
+	assert.ElementsMatch(t, []string{"/visit/new#patient rule:exists=patient,id",
+		"/visit/new#reason rule:maxLength=80", "/visit/new#state rule:enum=open,closed"},
+		joined(m, analysis.FieldClaims(facts, &m, seen)))
+}
+
+// CA-ANA-03.1: a page that makes a person with its account saves two records, and the password tells it; between two
+// tables that fit, the address says which one it is, and without it only what both demand is a rule.
+func TestFieldClaims_WhichTableAPageSaves(t *testing.T) {
+	facts := []analysis.Fact{fact("table:doctor.name", "field", ""), fact("table:doctor.contact", "rule:unique", ""),
+		fact("table:doctor.user_id", "rule:exists", "users,id"), fact("table:users.username", "rule:unique", ""),
+		fact("table:users.password_hash", "field", ""),
+		fact("table:nurse.name", "rule:maxLength", "40"), fact("table:nurse.contact", "rule:unique", "")}
+	var m model.Model
+	page(&m, "/doctor/add", "name", "contact", "username", "password", "confirm")
+	page(&m, "/staff", "name", "contact")
+	var seen []model.Claim
+	for _, f := range m.Fields {
+		if f.Name == "password" || f.Name == "confirm" {
+			seen = append(seen, model.Claim{Subject: f.ID, Predicate: "type", Value: "password"})
+		}
+	}
+
+	assert.ElementsMatch(t, []string{"/doctor/add#contact rule:unique=", "/doctor/add#username rule:unique=",
+		"/staff#contact rule:unique="}, joined(m, analysis.FieldClaims(facts, &m, seen)))
+}

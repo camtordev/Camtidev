@@ -18,24 +18,7 @@ const rulePrefix = "rule:"
 // input.
 func FieldClaims(facts []Fact, entities *model.Model, seen []model.Claim) []model.Claim {
 	c := newCatalog(facts)
-	broken := map[string]bool{}
-	for _, s := range seen {
-		switch {
-		case s.Predicate == "type":
-			c.types[s.Subject] = s.Value
-		case s.Predicate == PredicateSends:
-			method, route, _ := strings.Cut(s.Value, " ")
-			if to := method + " " + RoutePattern(route); !slices.Contains(c.sends[s.Subject], to) {
-				c.sends[s.Subject] = append(c.sends[s.Subject], to)
-			}
-		case s.Predicate == PredicateComponent:
-			if !slices.Contains(c.components[s.Subject], s.Value) {
-				c.components[s.Subject] = append(c.components[s.Subject], s.Value)
-			}
-		case s.Predicate == "tech_status" && s.Value == string(model.TechError):
-			broken[s.Subject] = true
-		}
-	}
+	broken := c.see(seen)
 	if len(c.forms)+len(c.tables) == 0 {
 		return nil
 	}
@@ -53,6 +36,32 @@ func FieldClaims(facts []Fact, entities *model.Model, seen []model.Claim) []mode
 		claims = append(append(claims, own...), c.tableClaims(s.Route, fields, own)...)
 	}
 	return claims
+}
+
+// see takes what the exploration knows of each field, and returns the screens that failed.
+func (c *catalog) see(seen []model.Claim) map[string]bool {
+	broken := map[string]bool{}
+	for _, s := range seen {
+		if strings.HasPrefix(s.Predicate, rulePrefix) {
+			c.shows[s.Subject+" "+s.Predicate] = true
+		}
+		switch {
+		case s.Predicate == "type":
+			c.types[s.Subject] = s.Value
+		case s.Predicate == PredicateSends:
+			method, route, _ := strings.Cut(s.Value, " ")
+			if to := method + " " + RoutePattern(route); !slices.Contains(c.sends[s.Subject], to) {
+				c.sends[s.Subject] = append(c.sends[s.Subject], to)
+			}
+		case s.Predicate == PredicateComponent:
+			if !slices.Contains(c.components[s.Subject], s.Value) {
+				c.components[s.Subject] = append(c.components[s.Subject], s.Value)
+			}
+		case s.Predicate == "tech_status" && s.Value == string(model.TechError):
+			broken[s.Subject] = true
+		}
+	}
+	return broken
 }
 
 func hasStates(m *model.Model, screen string) bool {
