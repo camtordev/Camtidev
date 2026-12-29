@@ -45,6 +45,10 @@ func (r *run) visit(ctx context.Context, tab Tab, role string, it item) ([]item,
 	}
 	r.report.Visits++
 	r.visited[role][it.route] = true
+	if page.limited() {
+		r.unseen(role, it.route)
+		return nil, nil
+	}
 	k, ok := r.known[it.route]
 	if !ok {
 		k = &knownRoute{sample: it.path}
@@ -53,10 +57,7 @@ func (r *run) visit(ctx context.Context, tab Tab, role string, it item) ([]item,
 	if it.via != "" || it.page != nil && !it.direct {
 		k.linked = true // reached by the login or from the start page
 	}
-	actionKey := it.via
-	if actionKey == "" {
-		actionKey = "visit " + it.route
-	}
+	actionKey := it.key()
 	reqs := r.rec.requests(role, actionKey, page.Requests)
 	main := r.mainEvidence(role, actionKey, page, reqs)
 	access := accessOf(r.data, it.route, page)
@@ -85,6 +86,14 @@ func (r *run) visit(ctx context.Context, tab Tab, role string, it item) ([]item,
 	}
 	more, err := r.buttons(ctx, tab, role, it, state, page, clicks)
 	return append(out, more...), err
+}
+
+// key names what opened the page in the evidence: the action that led to it, or the visit to its address.
+func (it item) key() string {
+	if it.via != "" {
+		return it.via
+	}
+	return "visit " + it.route
 }
 
 // refused keeps what the refusal of a page tells of it.

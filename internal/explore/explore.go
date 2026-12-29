@@ -196,6 +196,7 @@ func New(deps Deps) *Crawler {
 	if deps.Pause == nil {
 		deps.Pause = pause
 	}
+	deps.Browser = newPatient(deps)
 	return &Crawler{deps: deps}
 }
 

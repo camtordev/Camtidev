@@ -141,3 +141,31 @@ func reachable(m model.Model, from []string) map[string]bool {
 	}
 	return seen
 }
+
+// minAlike is from how many screens on it means something that they show the same.
+const minAlike = 6
+
+// PagesAlike returns how many screens show the same page as the most repeated one, and how many screens there are, when
+// they are half of them or more; otherwise zero. No system is like that: it is a notice in place of the pages, such as
+// a limit of requests, the mode of maintenance or a wall that asks for something.
+func PagesAlike(m model.Model) (same, all int) {
+	screens := map[string]map[string]bool{}
+	seen := map[string]bool{}
+	for _, s := range m.States {
+		if s.Kind != model.StatePage || s.Fingerprint == "" {
+			continue
+		}
+		if screens[s.Fingerprint] == nil {
+			screens[s.Fingerprint] = map[string]bool{}
+		}
+		screens[s.Fingerprint][s.Screen] = true
+		seen[s.Screen] = true
+	}
+	for _, of := range screens {
+		same = max(same, len(of))
+	}
+	if same < minAlike || same*2 < len(seen) {
+		return 0, len(seen)
+	}
+	return same, len(seen)
+}

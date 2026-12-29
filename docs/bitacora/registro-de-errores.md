@@ -145,6 +145,7 @@ dueño en `bloqueos.md`.
 | E-126 | `Health-Care` | una dirección propia inventada no hace daño | no darle ninguna salvo que la pida: cambia en cada arranque y cierra el inicio de sesión | ver los commits del 2026-12-28 y 29 | sí |
 | E-127 | `Health-Care` | la página que se ve al enviar es la definitiva | si el servidor aceptó el envío, volver a mirar un momento después | ver los commits del 2026-12-28 y 29 | sí |
 | E-128 | `planvio` | todo botón de un asistente avanza | búsqueda que recuerda por dónde pasó, relaciona botones sueltos con sus campos y espera a la página que trabaja sola | ver los commits del 2026-12-28 y 29 | sí: cruza los nueve pasos |
+| E-129 | `mini-digi` | toda respuesta de la aplicación es una página suya | un 429 habla del cliente, no de la página: se espera, se aprende cuántas peticiones caben por ventana para no chocar a mitad de un formulario, y lo que nunca se atendió queda pendiente (`patient.go`). Además, si la mitad de las pantallas muestran lo mismo, Bunji duda de su propio análisis (`pages_alike`) | ver el commit del 2026-12-29 | por comprobar en el proyecto |
 
 ## Trampas de las herramientas
 
@@ -157,6 +158,7 @@ dueño en `bloqueos.md`.
 
 | Visto | Qué pasó | Regla |
 | --- | --- | --- |
+| 2026-12-29 | `mini-digi` contaba 83 % de páginas vistas y 67 de sus 71 estados eran el aviso «demasiadas peticiones» | una cifra de páginas se acepta solo con capturas distintas: contar las repetidas |
 | 2026-12-29 | tres arreglos seguidos sin efecto: una capa del navegador ocultaba la función nueva y nada lo decía | comprobar en el registro que el camino nuevo se ejecutó antes de buscar otra causa |
 | 2026-12-28 | un proyecto con todas sus páginas en error 500 contaba como «arranca» | el criterio de un módulo se prueba también con casos rotos |
 | 2026-12-25 | tres corridas se perdieron por falta de disco y el comparador no lo mostraba | contar cuántos terminan, no solo comparar los que dieron cifra |

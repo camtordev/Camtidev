@@ -52,6 +52,10 @@ func doubtsOf(exploreReport string, published model.Model) ([]review.Item, error
 		items = append(items, review.NewItem(review.KindAreaOfRole, area,
 			"no test user could open it: add a user with its role in config.yml"))
 	}
+	if same, all := explore.PagesAlike(published); same > 0 {
+		items = append(items, review.NewItem(review.KindPagesAlike, fmt.Sprintf("%d of %d", same, all),
+			"different addresses showed the same: the application may have answered a notice instead of its pages"))
+	}
 	if lost := rep.NoWay(published); len(lost) > 0 {
 		subject := fmt.Sprintf("%d of %d", len(lost), len(published.Screens))
 		items = append(items, review.NewItem(review.KindNoWay, subject,

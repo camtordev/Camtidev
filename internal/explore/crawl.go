@@ -296,6 +296,11 @@ func (r *run) limit() string {
 // stop records the reason and the route left pending for role.
 func (r *run) stop(reason, role, route string) {
 	r.report.Stopped = reason
+	r.unseen(role, route)
+}
+
+// unseen leaves a route pending for role: nothing is known of its access.
+func (r *run) unseen(role, route string) {
 	if !slices.Contains(r.report.Pending, route) {
 		r.report.Pending = append(r.report.Pending, route)
 	}

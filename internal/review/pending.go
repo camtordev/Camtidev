@@ -21,6 +21,8 @@ const (
 	// reaches: doubts about the analysis itself.
 	KindRolesAlike = "roles_alike"
 	KindNoWay      = "screens_without_way"
+	// KindPagesAlike are pages that show the same thing at different addresses.
+	KindPagesAlike = "pages_alike"
 	// KindAreaOfRole is an area of the system that no test user could open.
 	KindAreaOfRole = "area_without_role"
 	// KindSeederFailed is a seeder of the project that failed: the system was explored with generated data instead.
