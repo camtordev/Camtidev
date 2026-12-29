@@ -51,6 +51,17 @@ Agentes: uno por vez, o en paralelo solo para módulos sin relación entre sí. 
 instrucciones a subagentes usa el estilo caveman (`.claude/skills/caveman`) para ahorrar tokens; código,
 commits y documentos van en prosa normal.
 
+## Método de trabajo por módulos (pedido del dueño, 2026-12-29)
+
+- **Un módulo a la vez.** No se pasa al siguiente hasta que el actual pase con proyectos conocidos **y** nuevos. Lo que
+  aparezca de otros módulos se anota, no se toca. Orden, criterios y estado: `docs/plan-por-modulos.md`.
+- **Ingeniería, no parches.** Ante un fallo: reproducirlo, encontrar la causa, contar en cuántos proyectos puede pasar,
+  investigar cómo se resuelve (documentación, herramientas, artículos) y solo entonces diseñar la solución.
+- **Algoritmos antes que reglas.** La solución observa o mide el efecto de lo que hace y vale para toda la clase de
+  problema. Una regla escrita para un texto o un proyecto concretos solo se acepta como ayuda, y se justifica.
+- **El LLM es apoyo para casos extraordinarios.** Cada módulo tiene que pasar sin modelo; con él nunca puede ir peor.
+- **Un arreglo está terminado** cuando se ve funcionar en el proyecto que falló y en otros, y ningún conocido empeora.
+
 ## Reglas no negociables
 
 - **Nunca** modifiques una prueba, un criterio de aceptación o un ADR para que algo pase.

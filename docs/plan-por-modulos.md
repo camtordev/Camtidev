@@ -166,3 +166,21 @@ Tampoco están revisadas todas las reglas que Bunji afirma y el inventario no ti
 **Módulo cerrado: 34 de 36.** Con E-148, `srmXhealthsync` vuelve al 97 % de páginas y llega al 81 % de reglas. `Health-Care` sigue en el 76 % y `planvio` no se ha repetido.
 Quedan abiertos E-149 (`mini-digi`, límite de peticiones de la aplicación) y E-150 (permisos de `srmXhealthsync`).
 Ninguna cifra es a ciegas. Lo siguiente es una ronda con proyectos que Bunji no ha visto, con la versión congelada.
+
+# Cierre del módulo «Construir y arrancar» (plan aprobado por el dueño, 2026-12-29)
+
+En la lista de arriba es el 3; en la cadena es el primero, y se trabaja solo en él.
+
+**Pasa un proyecto** si, sin modelo y sin ayuda: se construye y arranca; su página de inicio o la de entrada se ve de verdad (ni error ni página
+vacía); y, si usa base de datos, está conectada.
+
+**Se cierra el módulo** con las dos condiciones a la vez: 94 de los 104 proyectos conocidos y 27 de 30 nuevos, medidos con la misma versión.
+
+1. Medir los 104 conocidos con una misma versión, solo hasta el arranque.
+2. Medir 30 nuevos, repartidos entre Laravel, Django, Flask, Express, Next.js, Spring, Rails y PHP. No llevan inventario.
+3. Agrupar los fallos por causa y empezar por la que afecta a más proyectos.
+4. Resolver cada causa con un algoritmo general. Una causa de un solo proyecto, sin razón para darse en otros, se anota y no se programa.
+5. Repetir los 104 y otros 30 distintos hasta cumplir las dos condiciones. Un proyecto ya visto no vuelve a contar como nuevo.
+
+**No medible:** un proyecto cuya descarga corta la red de esta sesión. Se muestra aparte: ni es un acierto ni se sustituye en silencio.
+
