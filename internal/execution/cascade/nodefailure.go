@@ -64,6 +64,9 @@ func (c Cascade) adjustNode(ctx context.Context, src string, rc *recipe.Recipe, 
 		if done == "" && installParents(x, src, dir, pkg, f.Log) {
 			done = "the packages that a folder above has"
 		}
+		if done == "" && f.Stage == sandbox.StageBuild && startAsAuthor(x, pkg, f.Log) {
+			done = "the server that the author uses, without the build"
+		}
 		if done != "" {
 			c.logger().InfoContext(ctx, "adjusting the build of Node", "component", x.Name, "change", done)
 			return true

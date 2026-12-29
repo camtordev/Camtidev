@@ -37,6 +37,9 @@ func (c Cascade) withoutDevGem(ctx context.Context, src string, rc *recipe.Recip
 	c.logger().InfoContext(ctx, "a gem of the author that cannot be installed is left out", "component", x.Name,
 		"gem", m[1])
 	setVar(&x.BuildEnv, railpackInstallCmd, remove+install)
+	if build := x.BuildEnv[railpackBuildCmd]; build != "" {
+		setVar(&x.BuildEnv, railpackBuildCmd, remove+build) // the build copies the files of the project again
+	}
 	return true
 }
 

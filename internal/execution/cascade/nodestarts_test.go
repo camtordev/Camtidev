@@ -89,3 +89,24 @@ func TestEJE02_FlaskThatIsNotInMain(t *testing.T) {
 	assert.Equal(t, "gunicorn --bind 0.0.0.0:$PORT app:app", rc.Components[0].BuildEnv[railpackStartCmd])
 	assert.False(t, Cascade{}.useFlaskModule(t.Context(), src, &rc, f), "only once")
 }
+
+func TestEJE02_ServerWhoseBuildNobodyTried(t *testing.T) {
+	pkg := nodePackage{Scripts: map[string]string{"dev": "tsx watch src/server.ts", "build": "tsc"},
+		Dependencies: map[string]string{"@prisma/client": "6"}}
+	c := recipe.Component{Language: "typescript", Framework: "express"}
+	assert.False(t, startAsAuthor(&c, pkg, `process "npm install" did not complete successfully`))
+	const log = `process "sh -c npx prisma generate && npm run build" did not complete successfully: exit code: 2`
+	assert.True(t, startAsAuthor(&c, pkg, log))
+	assert.Equal(t, map[string]string{railpackBuildCmd: "npx prisma generate", railpackStartCmd: devStart}, c.BuildEnv)
+	assert.False(t, startAsAuthor(&c, pkg, log), "only once")
+}
+
+func TestEJE02_LibraryThatWantsAnOlderPython(t *testing.T) {
+	rc := recipe.Recipe{Components: []recipe.Component{{Name: "app", Path: ".", Language: "python"}}}
+	f := &sandbox.Failure{Stage: sandbox.StageStart, Component: "app", Log: `File "/app/app.py", line 3, in <module>
+  File "/app/.venv/lib/python3.10/site-packages/eventlet/timeout.py", line 166, in wrap
+TypeError: cannot set 'is_timeout' attribute of immutable type 'TimeoutError'`}
+	assert.True(t, Cascade{}.useOlderPython(t.Context(), t.TempDir(), &rc, f))
+	assert.Equal(t, "3.9", rc.Components[0].BuildEnv[runtimeVars["python"]])
+	assert.False(t, Cascade{}.useOlderPython(t.Context(), t.TempDir(), &rc, f), "only once")
+}

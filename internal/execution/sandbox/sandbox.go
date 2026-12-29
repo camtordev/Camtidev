@@ -146,7 +146,7 @@ func (s *Sandbox) Build(ctx context.Context, t Target, rc recipe.Recipe) error {
 			if errors.Is(err, ErrPrepare) {
 				stage = StagePrepare
 			}
-			return &Failure{Stage: stage, Component: c.Name, Log: tail(out, 6000), Err: err}
+			return &Failure{Stage: stage, Component: c.Name, Log: excerpt(out), Err: err}
 		}
 	}
 	return nil
@@ -246,7 +246,7 @@ func (s *Sandbox) Down(ctx context.Context, t Target, rc recipe.Recipe) error {
 
 func (s *Sandbox) startFailure(ctx context.Context, t Target, c *Compose, rc recipe.Recipe, cause error) error {
 	logs := s.SaveLogs(ctx, c, filepath.Join(t.WorkDir, "logs"), rc.Components)
-	return &Failure{Stage: StageStart, Component: rc.WebName(), Log: tail(cause.Error()+"\n"+logs, 6000), Err: cause}
+	return &Failure{Stage: StageStart, Component: rc.WebName(), Log: tail(cause.Error()+"\n"+logs, logSize), Err: cause}
 }
 
 // Sizes of the logs that explain a failed start: the components of the application say why, the services around them

@@ -118,7 +118,7 @@ func (c Cascade) adjustAll(ctx context.Context, in Input, rc *recipe.Recipe, f *
 		c.addMissingLibrary(ctx, rc, f) || c.adjustNode(ctx, src, rc, f) || c.adjustRuby(ctx, rc, f) ||
 		c.withoutDevGem(ctx, src, rc, f) || c.useFlaskModule(ctx, src, rc, f) ||
 		c.usePublishedPython(ctx, src, rc, f, e) || c.writePublishedList(ctx, src, rc, f, e) ||
-		c.useEra(ctx, in, rc, f, e)
+		c.useEra(ctx, in, rc, f, e) || c.useOlderPython(ctx, src, rc, f)
 }
 
 // tooNew matches a version that the project fixes and that came out, or was published again, after the limit of
