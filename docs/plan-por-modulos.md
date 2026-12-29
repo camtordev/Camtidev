@@ -144,8 +144,7 @@ Ninguna cifra es a ciegas: Bunji se corrigió mirando estos proyectos.
 
 ## Módulo 5, reglas de validación: punto de partida (2026-12-29)
 
-Se comparan las reglas de los campos que Bunji encuentra con las del inventario: **1074 de 1291 (83 %)**; 21 de 35 proyectos llegan al 80 % (en
-`crud-springboot-thymeleaf` y los demás con reglas comparables). Lo que falta se reparte así: referencia que debe existir, 39 en 14 proyectos; valor
+Se comparan las reglas de los campos que Bunji encuentra con las del inventario: **1074 de 1291 (83 %)**; 20 de 36 proyectos llegan al 80 %. Lo que falta se reparte así: referencia que debe existir, 39 en 14 proyectos; valor
 único, 38 en 20; longitud máxima, 36 en 7; longitud mínima, 32 en 9; formato, 19 en 9.
 
 Dos vías se compararon antes de elegir:
