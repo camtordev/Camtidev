@@ -162,3 +162,7 @@ Se eligió la segunda (E-134). La cifra se vigila junto con su contraria, las re
 
 El cierre espera a comprobar E-148: en esa tanda `srmXhealthsync` bajó al 69 % de páginas y el administrador de `mini-digi` no llegó a abrir su panel, las dos por falta de tiempo.
 Tampoco están revisadas todas las reglas que Bunji afirma y el inventario no tiene: 158 en esta medición, 147 en la anterior.
+
+**Módulo cerrado: 34 de 36.** Con E-148, `srmXhealthsync` vuelve al 97 % de páginas y llega al 81 % de reglas. `Health-Care` sigue en el 76 % y `planvio` no se ha repetido.
+Quedan abiertos E-149 (`mini-digi`, límite de peticiones de la aplicación) y E-150 (permisos de `srmXhealthsync`).
+Ninguna cifra es a ciegas. Lo siguiente es una ronda con proyectos que Bunji no ha visto, con la versión congelada.
