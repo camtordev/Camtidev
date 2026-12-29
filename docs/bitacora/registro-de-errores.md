@@ -137,6 +137,14 @@ dueño en `bloqueos.md`.
 | E-17 | `incubator` | un nombre de campo por página es un solo campo | afirmar solo lo que vale en los dos formularios | ver «HU-ANA-03: a field that a page has…» | no |
 | E-18 | `E-Shop-Using-PHP` | una redirección es un rechazo | juzgar una ruta por cómo se usa | ver «HU-DAT-03, HU-EXP-01…» | sí |
 | E-19 | `voting-app-node` | las reglas de Express se escriben a mano | leer `express-validator` | ver «HU-ANA-03: read the rules…» | sí: reglas 29 → 64 % |
+| E-121 | los 40, sin modelo | quien valida una cuenta es Bunji | copiar la fila del usuario que ya entra y darle el otro rol; sin saber cómo se cifra la clave | ver los commits del 2026-12-28 y 29 | sí: `Jail-Vms`, `Vesture` |
+| E-122 | `Vesture`, `AmmaPickles-Ecommerce` | el rol se reconoce por el nombre de su columna | probar cada cambio posible en sus filas y conservar el que abre el panel; también tablas intermedias y las formas en que el código escribe el rol (`ROLE_ADMIN`) | ver los commits del 2026-12-28 y 29 | sí, los dos |
+| E-123 | `WorkHub-AI` | si nadie responde, la aplicación no arrancó | mirar qué puertos tiene abiertos; si escucha solo hacia dentro, hacer que escuche hacia fuera | ver los commits del 2026-12-28 y 29 | sí |
+| E-124 | `WorkHub-AI` | hay una sola tabla de usuarios | cada rol en la tabla que se llama como él | ver los commits del 2026-12-28 y 29 | sí |
+| E-125 | `Health-Care` | responder es funcionar | si todas las páginas fallan, probar cambios y conservar solo el que las arregla; leer el registro también cuando arranca bien | ver los commits del 2026-12-28 y 29 | sí |
+| E-126 | `Health-Care` | una dirección propia inventada no hace daño | no darle ninguna salvo que la pida: cambia en cada arranque y cierra el inicio de sesión | ver los commits del 2026-12-28 y 29 | sí |
+| E-127 | `Health-Care` | la página que se ve al enviar es la definitiva | si el servidor aceptó el envío, volver a mirar un momento después | ver los commits del 2026-12-28 y 29 | sí |
+| E-128 | `planvio` | todo botón de un asistente avanza | búsqueda que recuerda por dónde pasó, relaciona botones sueltos con sus campos y espera a la página que trabaja sola | ver los commits del 2026-12-28 y 29 | sí: cruza los nueve pasos |
 
 ## Trampas de las herramientas
 
@@ -149,6 +157,8 @@ dueño en `bloqueos.md`.
 
 | Visto | Qué pasó | Regla |
 | --- | --- | --- |
+| 2026-12-29 | tres arreglos seguidos sin efecto: una capa del navegador ocultaba la función nueva y nada lo decía | comprobar en el registro que el camino nuevo se ejecutó antes de buscar otra causa |
+| 2026-12-28 | un proyecto con todas sus páginas en error 500 contaba como «arranca» | el criterio de un módulo se prueba también con casos rotos |
 | 2026-12-25 | tres corridas se perdieron por falta de disco y el comparador no lo mostraba | contar cuántos terminan, no solo comparar los que dieron cifra |
 | 2026-12-25 | cinco errores 500 «desaparecieron» porque no había datos | comprobar por qué mejora una cifra antes de atribuirla a un arreglo |
 | 2026-12-25 | una prueba nueva pasaba también sin el arreglo | ver fallar cada prueba sin el arreglo antes de subirla |
