@@ -48,18 +48,22 @@ func (t *Table) limit(from Table) {
 	}
 }
 
-// schemaOf turns the schema of the generator into the one of the report. SQLite takes a text of any length whatever its
-// column says, so there the length is no limit.
+// lengthIn returns the longest text that a column takes, or 0. SQLite takes any, whatever the column says.
+func lengthIn(engine string, c synth.Column) int {
+	if engine == synth.EngineSQLite {
+		return 0
+	}
+	return c.Len
+}
+
+// schemaOf turns the schema of the generator into the one of the report.
 func schemaOf(read synth.Schema, engine string) *Schema {
 	s := &Schema{Tables: []Table{}}
 	for _, t := range read.Tables {
 		out := Table{Name: t.Name}
 		for _, c := range t.Columns {
-			col := Column{Name: c.Name, Type: c.Type, Nullable: c.Nullable, MaxLength: c.Len, Values: c.Enum,
+			col := Column{Name: c.Name, Type: c.Type, Nullable: c.Nullable, MaxLength: lengthIn(engine, c), Values: c.Enum,
 				Min: c.Min, Max: c.Max}
-			if engine == synth.EngineSQLite {
-				col.MaxLength = 0
-			}
 			switch only := []string{c.Name}; {
 			case slices.Contains(t.PK, c.Name):
 				col.Key = keyPrimary
