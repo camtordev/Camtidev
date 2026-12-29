@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -133,4 +134,47 @@ func pageNames() []string {
 		}
 	}
 	return append(out, "a")
+}
+
+// slowSite is a site whose clicks take a minute each, and the clock of the exploration.
+type slowSite struct {
+	*exploretest.Site
+	now time.Time
+}
+
+func (s *slowSite) Now() time.Time { return s.now }
+
+func (s *slowSite) Open(ctx context.Context) (explore.Tab, error) {
+	tab, err := s.Site.Open(ctx)
+	return slowTab{Tab: tab, site: s}, err
+}
+
+type slowTab struct {
+	explore.Tab
+	site *slowSite
+}
+
+func (t slowTab) Visit(ctx context.Context, url string) (explore.Page, error) {
+	t.site.now = t.site.now.Add(10 * time.Second)
+	return t.Tab.Visit(ctx, url)
+}
+
+func (t slowTab) Click(ctx context.Context, selector string) (explore.Page, error) {
+	t.site.now = t.site.now.Add(time.Minute)
+	return t.Tab.Click(ctx, selector)
+}
+
+// HU-EXP-08: the limit of time keeps room for the pages that nobody has seen too (srmXhealthsync): the declared one
+// that no link leads to comes before the last tabs of a page already seen.
+func TestEXP08_TimeKeepsRoomForUnseenPages(t *testing.T) {
+	site := &slowSite{Site: tabsSite(), now: time.Unix(1000, 0)}
+	in := explore.Input{AnalysisKey: "demo", BaseURL: site.Base, Patterns: []string{"/clientes/{id}/notas"},
+		Limits: explore.Limits{Timeout: 10 * time.Minute}}
+
+	res, err := explore.New(explore.Deps{Browser: site, Clock: site}).Explore(context.Background(), in)
+
+	require.NoError(t, err)
+	assert.Equal(t, explore.StopTimeout, res.Report.Stopped)
+	assert.Equal(t, explore.AccessAllowed,
+		route(t, res.Report, "/clientes/{id}/notas").Access[explore.AnonymousRole])
 }

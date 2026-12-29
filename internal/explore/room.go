@@ -3,6 +3,7 @@ package explore
 import (
 	"context"
 	"slices"
+	"time"
 )
 
 // The limit of states is for the whole system, and a page never seen says more than one more state of a page already
@@ -58,9 +59,23 @@ func (r *run) openersWait() int {
 	return len(routes)
 }
 
-// short reports whether the limit has no room for more than the pages that wait. They never keep more than half of it.
+// short reports whether a limit, the states or the time, has no room for more than the pages that wait. They never keep
+// more than half of it.
 func (r *run) short(waiting int) bool {
-	return r.report.Stopped == "" && len(r.rec.states) >= r.maxStates-min(waiting, r.maxStates/2)
+	return r.report.Stopped == "" &&
+		(len(r.rec.states) >= r.maxStates-min(waiting, r.maxStates/2) || r.late(waiting))
+}
+
+// late reports whether the time left is what the pages that wait need, at the pace that this application has shown: one
+// that answers slowly, or that limits the requests, needs its time kept earlier. Each page is opened as every role.
+func (r *run) late(waiting int) bool {
+	now := r.c.deps.Clock.Now()
+	spent, left := now.Sub(r.began), r.deadline.Sub(now)
+	if r.report.Visits == 0 {
+		return false
+	}
+	need := spent / time.Duration(r.report.Visits) * time.Duration(waiting*len(r.roles))
+	return left <= min(need, (spent+left)/2)
 }
 
 // makesRoom leaves the clicks of a page for after the pages that wait, when the limit has no room for both.

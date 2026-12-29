@@ -155,3 +155,10 @@ Dos vías se compararon antes de elegir:
 | Leer las restricciones de la base y enlazar cada campo con su columna | no depende de que el formulario se acepte, ni del lenguaje |
 
 Se eligió la segunda (E-134). La cifra se vigila junto con su contraria, las reglas que Bunji afirma y el inventario no tiene: 101 al empezar.
+
+### Resultado de la segunda tanda (exp7 y exp8, 2026-12-29)
+
+**1183 de 1327 reglas (89 %); 33 de 36 proyectos llegan al 80 %**, el mínimo para cerrar el módulo. Quedan por debajo `Health-Care` (76 %), `planvio` (76 %) y `srmXhealthsync` (75 %).
+
+El cierre espera a comprobar E-148: en esa tanda `srmXhealthsync` bajó al 69 % de páginas y el administrador de `mini-digi` no llegó a abrir su panel, las dos por falta de tiempo.
+Tampoco están revisadas todas las reglas que Bunji afirma y el inventario no tiene: 158 en esta medición, 147 en la anterior.

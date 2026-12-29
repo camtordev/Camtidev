@@ -141,6 +141,7 @@ type run struct {
 	roles     []Role
 	rec       *recorder
 	report    Report
+	began     time.Time
 	deadline  time.Time
 	maxStates int
 	tabs      map[string]Tab
@@ -255,7 +256,8 @@ func newRun(c *Crawler, in Input, base *url.URL) *run {
 	if timeout <= 0 {
 		timeout = DefaultTimeout
 	}
-	r.deadline = c.deps.Clock.Now().Add(timeout)
+	r.began = c.deps.Clock.Now()
+	r.deadline = r.began.Add(timeout)
 	for _, role := range r.roles {
 		r.rec.roles[role.Name] = model.RoleID(role.Name)
 		r.visited[role.Name] = map[string]bool{}
