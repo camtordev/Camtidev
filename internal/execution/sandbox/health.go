@@ -137,11 +137,31 @@ func look(ctx context.Context, client *http.Client, url string) (answer, error) 
 	if err != nil {
 		return answer{}, fmt.Errorf("sandbox: health request: %w", err)
 	}
-	resp, err := client.Do(req)
+	resp, err := following(client).Do(req)
 	if err != nil {
 		return answer{}, fmt.Errorf("sandbox: health request: %w", err)
 	}
 	defer func() { _ = resp.Body.Close() }()
 	n, _ := io.ReadFull(resp.Body, make([]byte, 1))
 	return answer{status: resp.StatusCode, body: n > 0}, nil
+}
+
+// maxRedirects is how many times an address of the application may send to another one.
+const maxRedirects = 5
+
+// following returns a client that follows the redirections of an application only inside it. One that sends to a fixed
+// address, as localhost:3000, or that goes round while it has no data has already answered: what is there after is not
+// a question of whether it runs (invenstock, kuro-wiki). A redirection to a page that fails still counts as a failure.
+func following(client *http.Client) *http.Client {
+	if client.CheckRedirect != nil {
+		return client
+	}
+	own := *client
+	own.CheckRedirect = func(next *http.Request, before []*http.Request) error {
+		if next.URL.Host != before[0].URL.Host || len(before) > maxRedirects {
+			return http.ErrUseLastResponse
+		}
+		return nil
+	}
+	return &own
 }
