@@ -65,8 +65,9 @@ func packagesAbove(src, dir string) map[string]string {
 	return above
 }
 
-// installAlso installs packages next to the ones of the manifest, without changing it.
-const installAlso = "npm install --no-save --legacy-peer-deps "
+// installAlso installs packages next to the ones of the manifest, without changing it and without the lock file, which
+// may be the one that could not be installed before.
+const installAlso = "npm install --no-save --no-package-lock --legacy-peer-deps "
 
 // maxForgotten is how many packages that nothing declares are installed: each one costs a build.
 const maxForgotten = 6

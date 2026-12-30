@@ -37,6 +37,10 @@ var (
 		`['"]([A-Z][A-Z0-9_]*)['"]\s*\)\s*\)`)
 	// pyRead matches a read of a variable in Python with nothing in its place: os.getenv("POSTGRES_HOST").
 	pyRead = regexp.MustCompile(`\b(?:getenv|environ\.get)\(\s*['"]([A-Z][A-Z0-9_]*)['"]\s*\)`)
+	// railsPart matches a part of the address of the database that config/database.yml takes from a variable:
+	// url: <%= ENV["DEV_DATABASE_URL"] %>.
+	railsPart = regexp.MustCompile(`^\s*(url|database|username|password|host|port):\s*<%=\s*ENV(?:\[|\.fetch\(?)\s*` +
+		`['"]([A-Z][A-Z0-9_]*)['"]`)
 	// jsNeeded matches process.env.GOOGLE_CLIENT_ID, process.env.SESSION_SECRET and the like. Without the credential of
 	// a login provider or the secret of the sessions the application stops, or fails in every page (passport and
 	// express-session throw); any other variable is only undefined, so it is not asked for.
@@ -157,6 +161,7 @@ func (r *required) read(p string, d fs.DirEntry) error {
 	ext := filepath.Ext(p)
 	code := slices.Contains([]string{".py", ".rb", ".prisma", ".js", ".cjs", ".mjs", ".ts", ".tsx",
 		".java", ".kt"}, ext)
+	code = code || d.Name() == railsDatabaseFile
 	if !d.Type().IsRegular() || !code || strings.HasPrefix(d.Name(), "test") {
 		return nil
 	}
@@ -188,6 +193,9 @@ func (r *required) scan(ext, code string) {
 		case ".rb":
 			addUnset(r.unset, rubyFetch.FindAllStringSubmatch(line, -1))
 			continue
+		case ".yml":
+			r.scanRailsDatabase(line)
+			continue
 		case ".prisma":
 			addUnset(r.unset, prismaEnv.FindAllStringSubmatch(line, -1))
 			if m := prismaURL.FindStringSubmatch(line); m != nil {
@@ -203,6 +211,26 @@ func (r *required) scan(ext, code string) {
 		}
 		r.scanPython(line)
 	}
+}
+
+// railsDatabaseFile is the only file of its kind whose variables are read.
+const railsDatabaseFile = "database.yml"
+
+// railsParts are the parts of the address with the names of Rails.
+var railsParts = map[string]string{"database": "NAME", "username": "USER", "password": "PASSWORD", "host": "HOST",
+	"port": "PORT"}
+
+// scanRailsDatabase notes the variables with the address of the database, or with a part of it.
+func (r *required) scanRailsDatabase(line string) {
+	m := railsPart.FindStringSubmatch(line)
+	if m == nil {
+		return
+	}
+	if m[1] == "url" {
+		r.unset[m[2]], r.addresses[m[2]] = "", true
+		return
+	}
+	r.parts[m[2]] = railsParts[m[1]]
 }
 
 // scanPython adds the variables that a line of Python reads without a default.

@@ -151,6 +151,7 @@ func (c Cascade) Run(ctx context.Context, in Input) (*Result, error) {
 	configurePublicKeys(&rc, in.Target.SrcDir)
 	configureRuby(&rc, in)
 	configureGo(&rc)
+	openUnderPath(&rc, in.Target.SrcDir)
 	c.useRailsSecrets(ctx, &rc, in.Target.SrcDir)
 	res.Undeclared = rep.Background.Undeclared
 	rc.Answers = answers

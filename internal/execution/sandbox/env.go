@@ -250,7 +250,11 @@ func addressVars(vars map[string]string, db recipe.Service, required []Var, lang
 		if v.Address && language == "java" { // JDBC takes the user and the password apart
 			vars[v.Key] = vars["SPRING_DATASOURCE_URL"]
 		} else if v.Address {
-			vars[v.Key] = address(map[bool]string{true: "postgresql", false: "mysql"}[db.Engine == EnginePostgres])
+			scheme := map[bool]string{true: "postgresql", false: "mysql"}[db.Engine == EnginePostgres]
+			if language == "ruby" && scheme == "mysql" {
+				scheme = "mysql2" // Rails names its driver
+			}
+			vars[v.Key] = address(scheme)
 		}
 	}
 }

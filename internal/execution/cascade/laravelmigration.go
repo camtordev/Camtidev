@@ -13,7 +13,7 @@ const skipMigrations = "RAILPACK_SKIP_MIGRATIONS"
 // failedMigration matches the line of a migration of Laravel that failed: its name, dots, the time and FAIL, or its
 // file in the trace of the error, which is all that is left of a long log.
 var failedMigration = regexp.MustCompile(`(?m)\b\d{4}_\d{2}_\d{2}_\d{6}_\w+ .*\bFAIL\s*$|` +
-	`^\s*\d+\s+database/migrations/\d{4}_\d{2}_\d{2}_\d{6}_\w+\.php:\d+\s*$`)
+	`\s\d+\s+database/migrations/\d{4}_\d{2}_\d{2}_\d{6}_\w+\.php:\d+\s*$`)
 
 // leaveMigrations starts Laravel without its migrations, once, after one of them failed: the application would stop at
 // every start, and no recipe can repair the code of a migration. The data stage runs them and names the one that is

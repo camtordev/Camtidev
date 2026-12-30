@@ -92,3 +92,18 @@ func TestEJE02_PartsOfTheAddressWithAnyName(t *testing.T) {
 	assert.NotEmpty(t, env.Vars["MAIL_PORT"])
 	assert.NotContains(t, env.Vars, "N")
 }
+
+func TestEJE02_AddressOfTheDatabaseOfRails(t *testing.T) {
+	src := t.TempDir()
+	require.NoError(t, os.MkdirAll(filepath.Join(src, "config"), 0o750))
+	require.NoError(t, os.WriteFile(filepath.Join(src, "config", "database.yml"), []byte("development:\n"+
+		"  url: <%= ENV[\"DEV_DATABASE_URL\"] %>\n  password: <%= ENV.fetch('SECRET_ONE') { 'x' } %>\n"), 0o600))
+	required, err := sandbox.RequiredVars(src, ".")
+	require.NoError(t, err)
+	env, err := sandbox.GenerateEnv(sandbox.EnvInput{Required: required, Language: "ruby", Recipe: recipe.Recipe{
+		Services: []recipe.Service{{Name: "db", Kind: recipe.KindDatabase, Engine: sandbox.EngineMySQL, Port: 3306}}}},
+		strings.NewReader(strings.Repeat("x", 256)))
+	require.NoError(t, err)
+	assert.Equal(t, "mysql2://sandbox:sandbox@db:3306/app", env.Vars["DEV_DATABASE_URL"])
+	assert.Equal(t, sandbox.DBPassword, env.Vars["SECRET_ONE"])
+}

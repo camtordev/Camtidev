@@ -32,16 +32,6 @@ func TestEJE02_ModulesThatUseEachOther(t *testing.T) {
 	assert.Empty(t, fixJavaBuild(&c, log), "only once")
 }
 
-func TestEJE02_PluginsBeforeGradle9(t *testing.T) {
-	c := recipe.Component{BuildEnv: map[string]string{
-		railpackBuildCmd: javaHome + "sh gradlew" + gradleBuild + " -P x"}}
-	const log = "> Cannot mutate the dependency attributes of configuration ':runtimeOnly' after"
-	assert.NotEmpty(t, fixJavaBuild(&c, log))
-	assert.Equal(t, "gradle"+gradleBuild+" -P x", c.BuildEnv[railpackBuildCmd])
-	assert.Equal(t, usualGradle, c.BuildEnv[usualGradleVar])
-	assert.Empty(t, fixJavaBuild(&c, log), "only once")
-}
-
 func TestEJE02_FolderThatGitDoesNotKeep(t *testing.T) {
 	rc := recipe.Recipe{Components: []recipe.Component{{Name: "app", BuildEnv: map[string]string{
 		railpackBuildCmd: "x"}}}}
@@ -50,4 +40,18 @@ func TestEJE02_FolderThatGitDoesNotKeep(t *testing.T) {
 	assert.True(t, Cascade{}.makeFolder(t.Context(), &rc, f))
 	assert.Equal(t, "mkdir -p lib && x", rc.Components[0].BuildEnv[railpackBuildCmd])
 	assert.False(t, Cascade{}.makeFolder(t.Context(), &rc, f), "only once")
+}
+
+func TestEJE02_ApplicationUnderAPath(t *testing.T) {
+	src := files(t, map[string]string{
+		"src/main/resources/application.properties": "server.port=80\nserver.servlet.context-path=/admin\n"})
+	rc := recipe.Recipe{Components: []recipe.Component{{Name: "app", Path: ".", Language: "java"}}}
+	openUnderPath(&rc, src)
+	assert.Equal(t, "/admin", rc.Health.Path)
+
+	src = files(t, map[string]string{
+		"src/main/resources/application.yml": "server:\n  servlet:\n    context-path: ${BASE:/x}\n"})
+	rc.Health.Path = ""
+	openUnderPath(&rc, src)
+	assert.Empty(t, rc.Health.Path)
 }

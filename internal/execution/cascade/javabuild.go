@@ -7,32 +7,15 @@ import (
 	"github.com/camtordev/bunji/internal/execution/recipe"
 )
 
-var (
-	// newGradle matches the errors of a plugin written before Gradle 9, which took away what it uses.
-	newGradle = regexp.MustCompile(`Cannot mutate the dependency attributes of configuration|` +
-		`org/gradle/(?:api|util)/[\w/]+(?:\n|$)|Could not get unknown property 'convention'`)
-	// lostClasses matches a module that does not find the classes of another one.
-	lostClasses = regexp.MustCompile(`COMPILATION ERROR[\s\S]*package [\w.]+ does not exist`)
-)
+// lostClasses matches a module that does not find the classes of another one.
+var lostClasses = regexp.MustCompile(`COMPILATION ERROR[\s\S]*package [\w.]+ does not exist`)
 
-const (
-	// usualGradle is the last Gradle that the plugins of these years work with, and usualGradleVar the variable of
-	// Railpack that chooses it.
-	usualGradle    = "8"
-	usualGradleVar = "RAILPACK_GRADLE_VERSION"
-	// plainJars leaves the classes of each module where the others look for them.
-	plainJars = " -Dspring-boot.repackage.skip=true"
-)
+// plainJars leaves the classes of each module where the others look for them.
+const plainJars = " -Dspring-boot.repackage.skip=true"
 
 // fixJavaBuild applies, once, the correction that the log of a build asks for, and returns what it did.
 func fixJavaBuild(c *recipe.Component, log string) string {
 	build := c.BuildEnv[railpackBuildCmd]
-	if newGradle.MatchString(log) && strings.Contains(build, gradleBuild) && c.BuildEnv[usualGradleVar] == "" {
-		_, options, _ := strings.Cut(build, gradleBuild)
-		setVar(&c.BuildEnv, usualGradleVar, usualGradle)
-		setVar(&c.BuildEnv, railpackBuildCmd, "gradle"+gradleBuild+options)
-		return "the Gradle that its plugins were written for"
-	}
 	if lostClasses.MatchString(log) && !strings.Contains(build, plainJars) {
 		return packageApart(c, build)
 	}
