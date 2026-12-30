@@ -220,3 +220,9 @@ La primera tanda ya no cuenta como nueva: los arreglos se hicieron mirándola. L
 
 **22 de 32 a ciegas** (las anteriores, 11 y 18). Django 4 de 4; Rails, Express, PHP y Next.js 3 de 4; Laravel, Flask y Spring 2 de 4.
 Causas, E-210 a E-218. Dos proyectos no pueden arrancar en ningún sitio tal como están publicados (E-218).
+
+## Tercera vuelta de los conocidos (2026-12-30, `bunji.m1o`, sin modelo)
+
+**97 de 104**, los mismos que con `bunji.m1l`: los arreglos hechos tras la tercera tanda no empeoraron ninguno. La tercera tanda, con
+esos arreglos, llega a 25 de 32; esa cifra ya no es a ciegas. La cuarta se mide con esta misma versión; sus candidatos de Flask y Next.js
+se completaron con las mismas búsquedas y otro sorteo, porque la lista se había agotado.
