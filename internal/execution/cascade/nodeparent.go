@@ -68,6 +68,50 @@ func packagesAbove(src, dir string) map[string]string {
 // installAlso installs packages next to the ones of the manifest, without changing it.
 const installAlso = "npm install --no-save --legacy-peer-deps "
 
+// maxForgotten is how many packages that nothing declares are installed: each one costs a build.
+const maxForgotten = 6
+
+// installForgotten installs the package that the code asks for and no manifest names: the author had it in the
+// computer. The name of the module says which one it is, since Node has no other way to find it.
+func installForgotten(c *recipe.Component, pkg nodePackage, log string) bool {
+	m := missingPackage.FindStringSubmatch(log)
+	if m == nil {
+		return false
+	}
+	parts := strings.Split(m[1]+m[2]+m[3]+m[4], "/")
+	name := parts[0]
+	if strings.HasPrefix(name, "@") && len(parts) > 1 {
+		name += "/" + parts[1]
+	}
+	build := c.BuildEnv[railpackBuildCmd]
+	if !registryName.MatchString(name) || pkg.has(name) || strings.Contains(build+" ", " "+name+" ") ||
+		len(strings.Fields(strings.TrimPrefix(before(build), installAlso))) >= maxForgotten {
+		return false
+	}
+	if build == "" && pkg.Scripts["build"] != "" {
+		build = "npm run build"
+	}
+	if rest, ok := strings.CutPrefix(build, installAlso); ok {
+		build = installAlso + name + " " + rest // together: npm takes away what another order left without a manifest
+	} else {
+		build = strings.TrimSuffix(installAlso+name+" && "+build, " && ")
+	}
+	setVar(&c.BuildEnv, railpackBuildCmd, build)
+	return true
+}
+
+// before returns the first order of a build when it installs packages, or "".
+func before(build string) string {
+	if !strings.HasPrefix(build, installAlso) {
+		return ""
+	}
+	first, _, _ := strings.Cut(build, " && ")
+	return first
+}
+
+// registryName matches the name of a package in the registry; an alias of the project, as @/lib, is not one.
+var registryName = regexp.MustCompile(`^(?:@[a-z0-9][\w.-]*/)?[a-z0-9][a-z0-9._-]*$`)
+
 func inside(root, p string) bool {
 	rel, err := filepath.Rel(root, p)
 	return err == nil && filepath.IsLocal(rel)

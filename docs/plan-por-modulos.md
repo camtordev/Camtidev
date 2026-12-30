@@ -215,3 +215,8 @@ La primera tanda ya no cuenta como nueva: los arreglos se hicieron mirándola. L
   ningún sitio tal como están publicados: `E-Menu`, `pembayaran-spp`, `Valley-eCommerce-prototype` y `Restaurant-Management-System`
   (E-199). Cuentan como fallos.
 - El módulo **no se cierra**: falta la condición de los nuevos. La tercera tanda se mide con `bunji.m1l`.
+
+## Tercera tanda nueva (2026-12-30, `bunji.m1l`, sin modelo)
+
+**22 de 32 a ciegas** (las anteriores, 11 y 18). Django 4 de 4; Rails, Express, PHP y Next.js 3 de 4; Laravel, Flask y Spring 2 de 4.
+Causas, E-210 a E-218. Dos proyectos no pueden arrancar en ningún sitio tal como están publicados (E-218).

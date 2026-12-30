@@ -175,6 +175,10 @@ func (c Cascade) adjustJava(ctx context.Context, rc *recipe.Recipe, f *sandbox.F
 		setVar(&x.BuildEnv, railpackPackages, usualMaven)
 		return true
 	}
+	if done := fixJavaBuild(x, f.Log); done != "" {
+		c.logger().InfoContext(ctx, "adjusting the build of Java", "component", x.Name, "change", done)
+		return true
+	}
 	if !testCompile.MatchString(f.Log) {
 		return false
 	}

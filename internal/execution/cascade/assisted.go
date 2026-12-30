@@ -74,7 +74,7 @@ func (c Cascade) correct(ctx context.Context, in Input, rc *recipe.Recipe, f *sa
 func (c Cascade) adjust(ctx context.Context, rc *recipe.Recipe, f *sandbox.Failure) bool {
 	return c.usePort(ctx, rc, f) || c.leaveMigrations(ctx, rc, f.Log) || c.useOlderDatabase(ctx, rc, f.Log) ||
 		c.completePHP(ctx, rc, f.Component, f.Log) || c.adjustJava(ctx, rc, f) ||
-		c.giveEnvFile(ctx, rc, f) || c.dropIdle(ctx, rc, f)
+		c.giveEnvFile(ctx, rc, f) || c.makeFolder(ctx, rc, f) || c.dropIdle(ctx, rc, f)
 }
 
 // endedBadly matches a container that ended with an error, in the words of docker compose.

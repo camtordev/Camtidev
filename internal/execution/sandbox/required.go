@@ -35,6 +35,8 @@ var (
 	// converted matches a number read from a variable without a default: int(os.getenv("MAIL_PORT")) stops without it.
 	converted = regexp.MustCompile(`\b(?:int|float)\(\s*(?:os\.)?(?:getenv|environ\.get)\(\s*` +
 		`['"]([A-Z][A-Z0-9_]*)['"]\s*\)\s*\)`)
+	// pyRead matches a read of a variable in Python with nothing in its place: os.getenv("POSTGRES_HOST").
+	pyRead = regexp.MustCompile(`\b(?:getenv|environ\.get)\(\s*['"]([A-Z][A-Z0-9_]*)['"]\s*\)`)
 	// jsNeeded matches process.env.GOOGLE_CLIENT_ID, process.env.SESSION_SECRET and the like. Without the credential of
 	// a login provider or the secret of the sessions the application stops, or fails in every page (passport and
 	// express-session throw); any other variable is only undefined, so it is not asked for.
@@ -63,7 +65,8 @@ var (
 // secrets and the connections of the sandbox, and reports the rest. Only names are read, never a .env file.
 func RequiredVars(src, dir string) ([]Var, error) {
 	found := required{addresses: map[string]bool{}, unset: map[string]string{},
-		decouple: map[string]string{}, switches: map[string]bool{}, parts: map[string]string{}}
+		decouple: map[string]string{}, switches: map[string]bool{}, parts: map[string]string{},
+		optional: map[string]bool{}}
 	root := filepath.Join(src, dir)
 	err := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
@@ -83,17 +86,7 @@ func RequiredVars(src, dir string) ([]Var, error) {
 	if err != nil {
 		return nil, fmt.Errorf("sandbox: read required variables: %w", err)
 	}
-	all := found.all()
-	vars := make([]Var, 0, len(all))
-	for k, v := range all {
-		vars = append(vars, Var{Key: k, Value: v, Address: found.addresses[k] && k != databaseURLName})
-	}
-	for k, part := range found.parts {
-		vars = append(vars, Var{Key: k, Optional: true, Part: part})
-	}
-	if _, ok := all[databaseURLName]; found.readsURL && !ok {
-		vars = append(vars, Var{Key: databaseURLName, Optional: true})
-	}
+	vars := found.list()
 	vars = append(vars, springVars(root)...)
 	if usesNextAuth(root) {
 		vars = append(vars, nextAuthVar(found.joined))
@@ -114,6 +107,8 @@ type required struct {
 	unset, decouple map[string]string
 	// parts are the variables with a part of the address of the database, and which one.
 	parts map[string]string
+	// optional are the variables of the database that the code reads and that may stay without a value.
+	optional map[string]bool
 	// addresses are the variables with the address of the database.
 	addresses map[string]bool
 	// switches are the secrets that turn a service of a JavaScript application on.
@@ -134,6 +129,27 @@ func (r *required) all() map[string]string {
 	all := maps.Clone(r.unset)
 	maps.Copy(all, r.decouple)
 	return all
+}
+
+// list returns the variables with what is known of each one.
+func (r *required) list() []Var {
+	all := r.all()
+	vars := make([]Var, 0, len(all))
+	for k, v := range all {
+		vars = append(vars, Var{Key: k, Value: v, Address: r.addresses[k] && k != databaseURLName})
+	}
+	for k := range r.optional {
+		if _, ok := all[k]; !ok && r.parts[k] == "" {
+			vars = append(vars, Var{Key: k, Optional: true})
+		}
+	}
+	for k, part := range r.parts {
+		vars = append(vars, Var{Key: k, Optional: true, Part: part})
+	}
+	if _, ok := all[databaseURLName]; r.readsURL && !ok {
+		vars = append(vars, Var{Key: databaseURLName, Optional: true})
+	}
+	return vars
 }
 
 // read adds the variables of one file, when it is code of the application or a Prisma schema.
@@ -193,6 +209,12 @@ func (r *required) scan(ext, code string) {
 func (r *required) scanPython(line string) {
 	if m := databasePart.FindStringSubmatch(line); m != nil {
 		r.parts[m[2]] = m[1]
+	}
+	for _, m := range pyRead.FindAllStringSubmatch(line, -1) {
+		// The address of the database is the one thing that the sandbox always knows.
+		if databaseName.MatchString(m[1]) && !otherStore.MatchString(m[1]) {
+			r.optional[m[1]] = true
+		}
 	}
 	for _, m := range converted.FindAllStringSubmatch(line, -1) {
 		r.unset[m[1]] = "1"
