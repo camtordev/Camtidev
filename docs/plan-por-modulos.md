@@ -226,3 +226,9 @@ Causas, E-210 a E-218. Dos proyectos no pueden arrancar en ningún sitio tal com
 **97 de 104**, los mismos que con `bunji.m1l`: los arreglos hechos tras la tercera tanda no empeoraron ninguno. La tercera tanda, con
 esos arreglos, llega a 25 de 32; esa cifra ya no es a ciegas. La cuarta se mide con esta misma versión; sus candidatos de Flask y Next.js
 se completaron con las mismas búsquedas y otro sorteo, porque la lista se había agotado.
+
+## Cuarta tanda nueva (2026-12-30, `bunji.m1o`, sin modelo)
+
+**16 de 32 a ciegas** (las anteriores, 11, 18 y 22). Desde la segunda no hay una subida clara: las causas que quedan son muchas y casi todas
+aparecen en un solo proyecto. Se propuso al dueño dejar las tandas sin modelo y medir esta misma con el modelo como apoyo; hasta que
+decida, el criterio de cierre no cambia y el módulo sigue abierto.
