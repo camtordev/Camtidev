@@ -90,7 +90,7 @@ La etapa `read` (`internal/cli/readstage.go`) va justo después de copiar el pro
 Respeta `exclude_paths` y nunca detiene la corrida. Pruebas en `internal/cli/readstage_test.go`.
 
 Comprobado con el programa real y sin Docker en `E-Commerce` y `Gas-Agency-System`, dos que no arrancaban a ciegas: la corrida falla y deja
-el cerebro, con 47 y 16 pantallas.
+el cerebro, con 16 y 47 pantallas.
 
 `bunji generate` sigue exigiendo un LLM válido antes de la primera etapa (CA-CLI-01.2 y 01.6), así que sin clave no llega a leer nada.
 `bunji-brain --code` no la necesita. Cambiarlo toca criterios de aceptación: lo decide el dueño.
