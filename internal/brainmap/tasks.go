@@ -2,6 +2,7 @@ package brainmap
 
 import (
 	"cmp"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -27,8 +28,7 @@ func (b *builder) tasks() {
 	for _, role := range b.in.App.Roles {
 		ways := walk(byScreen, b.screens[shape(b.codePath(b.in.App.Home[role]))], "role:"+role)
 		for _, r := range b.records {
-			if r.Kind != "element" || r.Submits == "" || strings.HasPrefix(r.Submits, "GET ") ||
-				!slices.Contains(r.Roles, "role:"+role) ||
+			if r.Kind != "element" || !doesSomething(ids, r) || !slices.Contains(r.Roles, "role:"+role) ||
 				common[r.Submits] {
 				continue
 			}
@@ -48,6 +48,27 @@ func (b *builder) tasks() {
 	for _, t := range out {
 		b.add(t)
 	}
+}
+
+// search matches the name of a field that only looks for something in the screen.
+var search = regexp.MustCompile(`(?i)^(?:q|s|query|keyword)$|search|filter|busca|filtr|sort|order_?by|page`)
+
+// doesSomething reports whether a button sends something that changes the system. When a script sends the form nobody
+// knows the request, and then its fields say it: a form where people only search is not a task, and one that asks for a
+// password is, even if it seems to send it with a GET.
+func doesSomething(ids map[string]bto.Record, r bto.Record) bool {
+	if r.Submits != "" && !strings.HasPrefix(r.Submits, "GET ") {
+		return true
+	}
+	writes := false
+	for _, id := range r.Fills {
+		f := ids[id]
+		if f.Type == "password" {
+			return true
+		}
+		writes = writes || f.Type != "search" && !search.MatchString(f.Name)
+	}
+	return r.Submits == "" && writes
 }
 
 // everywhere are the requests that most screens can send, such as the logout: they are not a task.

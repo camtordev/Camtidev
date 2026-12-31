@@ -317,6 +317,11 @@ func (b *builder) codeButtons(p string, r *codemap.Route) {
 		if f.Method != "" { // Without it, a script sends the form and the code does not say where.
 			rec.Submits = f.Method + " " + f.Action
 		}
+		for _, x := range f.Fields {
+			if slices.ContainsFunc(r.Fields, func(y codemap.Field) bool { return y.Name == x.Name }) {
+				rec.Fills = append(rec.Fills, "field:"+p+"#"+x.Name)
+			}
+		}
 		b.add(rec)
 	}
 }

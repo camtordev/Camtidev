@@ -12,6 +12,10 @@
     const u = new URL(f.action, location.href), q = u.searchParams.get("_method");
     return ((over && over.value) || q || m || "GET").toUpperCase() + " " + u.pathname;
   };
+  // A form without a button to send is sent by a script from another one: the last that does not leave it.
+  const sends = e => { const f = e.form; if (!f) return false; if (e.type === "submit") return true;
+    const own = [...f.elements].filter(x => x.tagName === "BUTTON" && vis(x));
+    return own.length > 0 && !own.some(x => x.type === "submit") && own.filter(x => !/cancel|reset|close|back|volver|cerrar|atr[aá]s/i.test(x.innerText)).at(-1) === e };
   const called = e => e.name || e.id || label(e);
   const asks = e => ["INPUT", "SELECT", "TEXTAREA"].includes(e.tagName) && !["hidden", "submit", "button", "image", "reset"].includes(e.type) && (vis(e) || ["file", "checkbox", "radio"].includes(e.type)) && (e.name || e.id || label(e));
   window.__bunji = [...D.querySelectorAll("a[href],button,[role=tab],[role=button],summary,input[type=submit],input[type=button]")].filter(vis);
@@ -24,7 +28,7 @@
     elements: window.__bunji.map((e, i) => ({
       index: i, name: name(e), row: !!e.closest("tbody tr"), box: box(e), href: e.tagName === "A" && !/^#(?!\/|!)/.test(e.getAttribute("href")) ? e.href : "",
       role: e.getAttribute("role") === "tab" ? "tab" : e.tagName === "A" ? "link" : "button",
-      submit: (e.type === "submit" && !!e.form), send: e.type === "submit" ? send(e) : "", fills: e.type === "submit" && e.form ? [...new Set([...e.form.elements].filter(asks).map(called))] : [], confirms: !!(e.closest("[data-confirm]") || (e.getAttribute("onclick") || (e.form && e.form.getAttribute("onsubmit")) || "").includes("confirm("))
+      submit: sends(e), send: e.type === "submit" ? send(e) : "", fills: sends(e) ? [...new Set([...e.form.elements].filter(asks).map(called))] : [], confirms: !!(e.closest("[data-confirm]") || (e.getAttribute("onclick") || (e.form && e.form.getAttribute("onsubmit")) || "").includes("confirm("))
     })),
     fields: [...D.querySelectorAll("input,select,textarea")].filter(asks).map(e => ({
       name: called(e), named: !!e.name, label: label(e), type: e.tagName === "SELECT" ? "select" : e.type, required: e.required, minLength: Math.max(0, e.minLength || 0),
