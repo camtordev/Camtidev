@@ -100,7 +100,8 @@ func (a asker) cleaned(v any) any {
 	return v
 }
 
-// fill asks for the gaps of the code and returns how many bytes it sent. The brain is good without the answers, so a failure is only told.
+// fill asks for the gaps of the code and returns how many bytes it sent. The brain is good without the answers,
+// so a failure is only told.
 func (h helper) fill(ctx context.Context, env pipeline.StageEnv, m *codemap.Map) int {
 	if h.gateway == nil || h.level != assist.Code {
 		return 0
