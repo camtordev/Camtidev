@@ -31,3 +31,23 @@ func TestButtonThatSendsAForm(t *testing.T) {
 		}
 	}
 }
+
+// A screen remembers its headings and columns, only the ones that the code has, and the buttons that are only an icon.
+func TestWhatAScreenShows(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = fmt.Fprint(w, `<h1>Grades</h1><h3>Ana Rojas</h3><table><tr><th>Final grade</th></tr><tr><td><h4>10</h4>`+
+			`<a href=/drop data-original-title=Delete><i>.</i></a></td></tr></table>`)
+	}))
+	defer srv.Close()
+	fixed := func(s string) bool { return s != "Ana Rojas" }
+	res, err := Explore(t.Context(), Options{URL: srv.URL, Fixed: fixed})
+	if errors.Is(err, ErrNoBrowser) {
+		t.Skip(err)
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := res.Pages["/"].Shows; !slices.Equal(got, []string{"Grades", "Final grade"}) {
+		t.Errorf("shows = %v", got)
+	}
+}

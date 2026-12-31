@@ -207,7 +207,11 @@ func (t *tree) phpGuard(f *file) []string {
 func (t *tree) plainRoutes(f *file) []Route {
 	page, post := t.drawsPage(f), phpPost.MatchString(f.text)
 	if !page && !post {
-		return nil
+		if len(effects(f.text)) == 0 {
+			return nil
+		}
+		// It draws nothing and receives no form: an order that a link gives, such as delete_product.php?id=3.
+		return []Route{{Method: "GET", Path: "/" + f.path, Ref: f.ref(0), Guards: t.phpGuard(f), body: f.text}}
 	}
 	r := Route{Method: "GET", Path: "/" + f.path, Page: true, Ref: f.ref(0), views: []string{f.path}, body: f.text}
 	r.Guards = t.phpGuard(f)

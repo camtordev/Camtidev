@@ -55,6 +55,7 @@ type Record struct {
 	Route    string            `json:"route,omitempty"`
 	Method   string            `json:"method,omitempty"`
 	Purpose  *Text             `json:"purpose,omitempty"`
+	Shows    []string          `json:"shows,omitempty"` // Shows are the headings and the columns of a screen.
 	Guards   []string          `json:"guards,omitempty"`
 	Access   map[string]string `json:"access,omitempty"`
 	Screen   string            `json:"screen,omitempty"`

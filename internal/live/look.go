@@ -27,6 +27,7 @@ type seen struct {
 	Path, Origin, Lang, Title, Text string
 	Dialog                          bool
 	Elements                        []seenElement
+	Shows                           []string // Shows are its headings and the names of its columns.
 	Fields                          []struct {
 		Name, Label, Type, Pattern string
 		Named, Required            bool

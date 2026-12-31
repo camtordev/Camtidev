@@ -211,6 +211,11 @@ func (v *visitor) screen(ctx context.Context, p, route string) ([]string, error)
 	}
 	v.remember(route, p)
 	pg.add(v.elements(s, "", pg.Capture), fieldsOf(s, "", pg.Capture))
+	for _, t := range s.Shows {
+		if v.opt.Fixed != nil && v.fixed(t) && !slices.Contains(pg.Shows, t) {
+			pg.Shows = append(pg.Shows, t)
+		}
+	}
 	links := v.links(s)
 	more, err := v.clicks(ctx, p, route, pg, s)
 	return append(links, more...), err

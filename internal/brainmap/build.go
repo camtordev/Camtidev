@@ -183,7 +183,7 @@ func (b *builder) screen(p string, r *codemap.Route, page *live.Page) {
 	}
 	if page != nil {
 		rec.Src = append(rec.Src, bto.Source{From: "app", Capture: page.Capture})
-		rec.Title = cmp.Or(page.Title, rec.Title)
+		rec.Title, rec.Shows = cmp.Or(page.Title, rec.Title), page.Shows
 	}
 	if b.in.App != nil {
 		rec.Access = b.access(p)
@@ -245,6 +245,9 @@ func (b *builder) elements(p string, page *live.Page) {
 		}
 		if id := b.screens[shape(b.codePath(e.GoesTo))]; e.GoesTo != "" && id != "" {
 			r.GoesTo = id
+		} else if to := b.order(e.GoesTo); to != "" {
+			r.Submits = "GET " + to
+			b.shown["GET "+shape(to)] = append(b.shown["GET "+shape(to)], screenID(p))
 		}
 		for _, n := range e.Fills {
 			r.Fills = append(r.Fills, "field:"+p+"#"+n)
@@ -256,6 +259,20 @@ func (b *builder) elements(p string, page *live.Page) {
 		}
 		b.add(r)
 	}
+}
+
+// order is the path of the code that a link gives an order to: it shows no screen and changes something, as the links
+// that delete a record.
+func (b *builder) order(to string) string {
+	if to == "" || b.in.Code == nil {
+		return ""
+	}
+	for _, r := range b.in.Code.Routes {
+		if !r.Page && len(r.Effects) > 0 && (r.Method == "GET" || r.Method == "") && fits(r.Path, to) {
+			return r.Path
+		}
+	}
+	return ""
 }
 
 // openers says what opens each state, when that element was kept.

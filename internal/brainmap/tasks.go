@@ -28,7 +28,7 @@ func (b *builder) tasks() {
 	for _, role := range b.in.App.Roles {
 		ways := walk(byScreen, b.screens[shape(b.codePath(b.in.App.Home[role]))], "role:"+role)
 		for _, r := range b.records {
-			if r.Kind != "element" || !doesSomething(ids, r) || !slices.Contains(r.Roles, "role:"+role) ||
+			if r.Kind != "element" || !b.doesSomething(ids, r) || !slices.Contains(r.Roles, "role:"+role) ||
 				common[r.Submits] {
 				continue
 			}
@@ -56,8 +56,9 @@ var search = regexp.MustCompile(`(?i)^(?:q|s|query|keyword)$|search|filter|busca
 // doesSomething reports whether a button sends something that changes the system. When a script sends the form nobody
 // knows the request, and then its fields say it: a form where people only search is not a task, and one that asks for a
 // password is, even if it seems to send it with a GET.
-func doesSomething(ids map[string]bto.Record, r bto.Record) bool {
-	if r.Submits != "" && !strings.HasPrefix(r.Submits, "GET ") {
+func (b *builder) doesSomething(ids map[string]bto.Record, r bto.Record) bool {
+	to, get := strings.CutPrefix(r.Submits, "GET ")
+	if r.Submits != "" && (!get || b.order(to) != "") {
 		return true
 	}
 	writes := false

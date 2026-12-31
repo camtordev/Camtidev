@@ -41,6 +41,7 @@ type Page struct {
 	Elements             []Element
 	Fields               []Field
 	States               []State
+	Shows                []string // Shows are the headings and the columns that the code has written, never data.
 }
 
 // Result is everything that was seen.

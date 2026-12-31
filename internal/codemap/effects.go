@@ -19,7 +19,9 @@ var (
 		`EmailMessage\(|->notify\(`)
 	files = regexp.MustCompile(
 		`(?i)\.save\(\s*os\.path|->store(?:As)?\(|storage\.put|multer|upload_file|transferTo\(|\.mv\(`)
-	sqls = regexp.MustCompile(`(?i)["'\x60]\s*(insert\s+into|update|delete\s+from)\s+[\x60"]?(\w+)`)
+	// byName matches a function of the project that names what it changes: delete_by_id('products', $id).
+	byName = regexp.MustCompile(`(?i)\b(delete|insert|create|update|remove)_?\w*\(\s*['"](\w+)['"]\s*[,)]`)
+	sqls   = regexp.MustCompile(`(?i)["'\x60]\s*(insert\s+into|update|delete\s+from)\s+[\x60"]?(\w+)`)
 )
 
 var verbs = []struct{ part, say string }{{"delet", "delete"}, {"destroy", "delete"}, {"remove", "delete"}, {"update",
@@ -60,6 +62,10 @@ func effects(body string) []string {
 		if k := kind[m[1]]; k != "" {
 			out = addAll(out, []string{"create " + k})
 		}
+	}
+	for _, m := range byName.FindAllStringSubmatch(body, -1) {
+		verb := strings.ToLower(m[1])
+		out = addAll(out, []string{cmpOr(map[string]string{"insert": "create", "remove": "delete"}[verb], verb) + " " + m[2]})
 	}
 	for _, m := range sqls.FindAllStringSubmatch(body, -1) {
 		out = addAll(out, []string{map[byte]string{'i': "create", 'u': "update",

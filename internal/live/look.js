@@ -3,7 +3,8 @@
   const dialogs = [...document.querySelectorAll('dialog[open],[role=dialog],[role=alertdialog],.modal.show')].filter(vis);
   const D = dialogs.at(-1) || document;
   const clean = s => (s || "").trim().replace(/\s+/g, " ").slice(0, 80);
-  const name = e => clean(e.getAttribute("aria-label") || e.innerText || e.value || e.title || (e.querySelector("img") || {}).alt);
+  const name = e => clean(e.getAttribute("aria-label") || e.innerText || e.value || e.title || e.dataset.originalTitle || e.dataset.bsOriginalTitle ||
+    (e.querySelector("img") || {}).alt || (e.querySelector("[aria-label]") || { getAttribute: () => "" }).getAttribute("aria-label") || (e.querySelector("svg title") || {}).textContent);
   const box = e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round) };
   const send = e => {
     const f = e.form; if (!f) return "";
@@ -30,6 +31,7 @@
       role: e.getAttribute("role") === "tab" ? "tab" : e.tagName === "A" ? "link" : "button",
       submit: sends(e), send: e.type === "submit" ? send(e) : "", fills: sends(e) ? [...new Set([...e.form.elements].filter(asks).map(called))] : [], confirms: !!(e.closest("[data-confirm]") || (e.getAttribute("onclick") || (e.form && e.form.getAttribute("onsubmit")) || "").includes("confirm("))
     })),
+    shows: [...new Set([...D.querySelectorAll("h1,h2,h3,h4,h5,legend,caption,th,dt")].filter(e => vis(e) && !e.closest("tbody td")).map(e => clean(e.innerText)).filter(t => t.length > 1 && t.length < 61))].slice(0, 60),
     fields: [...D.querySelectorAll("input,select,textarea")].filter(asks).map(e => ({
       name: called(e), named: !!e.name, label: label(e), type: e.tagName === "SELECT" ? "select" : e.type, required: e.required, minLength: Math.max(0, e.minLength || 0),
       maxLength: Math.max(0, e.maxLength || 0), pattern: e.pattern || "", options: e.options ? [...e.options].slice(0, 60).map(o => clean(o.text)) : [], box: box(e)
