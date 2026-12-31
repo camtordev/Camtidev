@@ -116,3 +116,27 @@ respuestas desde el código, sin acceso a Bunji: están en `inventarios-ciegos/`
   concern de Rails, y reglas del servidor que no llegaban a los campos vistos en pantalla.
 - Sigue flojo Rails con componentes propios (Writebook: 47 % de los campos).
 - Estos 5 proyectos ya no sirven para otra prueba ciega.
+
+## Proyectos reales encendidos por Bunji, sin modelo (2026-12-31)
+
+Nueve proyectos con inventario, encendidos en el sandbox: `microblog`, `hotelhub`, `ResQ`, `warehouse`, `pingcrm`, `school-management`,
+`PhoneCareHub`, `fredbet` y `shopline`. **No es una prueba ciega:** ya se sabía que arrancan, y las correcciones salieron de ellos.
+
+| Código y aplicación | Pantallas halladas | Campos hallados | Campos ciertos | Reglas halladas | Permisos |
+| --- | --- | --- | --- | --- | --- |
+| Primera pasada | 93 % (228/246) | 92 % (416/454) | 83 % (416/503) | 50 % (159/317) | 74 % (111/151) |
+| Con las correcciones | 96 % (236/246) | 93 % (420/454) | 85 % (420/495) | 53 % (169/317) | 99 % (157/159) |
+
+- Los nueve terminan; 208 de sus pantallas quedan confirmadas (`both`). Tres se midieron con la visita de la primera pasada y el lector final.
+- Muchos «campos de más» son buscadores y filtros que están en la pantalla y el inventario no anota.
+- Después se añadieron `TestVault` (68 → 100 % de pantallas) y `RecipeGeneratorWeb` (el usuario que no entraba ya entra).
+- Tiempo: de 1,5 a 11 minutos. La visita de `school-management` bajó de 533 a 370 s en total, y `pingcrm`, de 242 a 79 s.
+
+Solo código, en los 100 proyectos con inventario, antes y después: pantallas 84 → 85 %, campos 66 → 67 %, reglas 43 → 43 %, permisos
+82 → 91 %. Ningún proyecto pierde pantallas, campos ni permisos. Lo más flojo es Laravel (21 proyectos: 48 % de campos) y Next.js (44 %).
+
+### Pendiente
+
+- Reglas: 53 %. Las que faltan son sobre todo de Rails, PHP sin framework y Next.js.
+- `fredbet`: tres de sus cuatro usuarios no existen en su base interna, así que no entran. Ya se conocía.
+- Angular no se ha probado encendido.

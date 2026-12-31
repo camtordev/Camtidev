@@ -21,7 +21,8 @@ Lo acordado por el dueño con otra IA y confirmado el 2026-12-31: el producto es
 | 3. Encender la aplicación cuando no se da una dirección | Hecho: F-DEMO genera su cerebro sin que nadie la encienda, con 7 de 7 pantallas confirmadas y sus dos roles |
 | 4. `bunji generate` escribe `bto/2`; borrar `internal/brain` | Hecho |
 | 5. Que el asistente (`internal/agent`) lea el `.bto` y no el modelo interno | Pendiente |
-| 6. Más pruebas encendidas: Spring, Rails, Vue, Angular y un LLM real | Pendiente |
+| 6. Más pruebas encendidas: Spring, Rails, Vue, Angular y un LLM real | Hecho con Spring, Rails, Vue, Next.js, Laravel, Django, Flask, Express y PHP (`bto2/MEDICION.md`). Faltan Angular y un LLM real |
+| 6b. Subir los campos de Laravel y Next.js y las reglas en general | Pendiente |
 | 7. Otra prueba ciega, con proyectos nuevos | Pendiente |
 
 ## Reglas
