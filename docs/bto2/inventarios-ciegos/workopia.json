@@ -1,0 +1,499 @@
+{
+ "project": "workopia",
+ "framework": "Laravel",
+ "ui": "web",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "routes/web.php:15"
+  },
+  {
+   "route": "/jobs",
+   "auth": "public",
+   "source": "routes/web.php:18"
+  },
+  {
+   "route": "/jobs/search",
+   "auth": "public",
+   "source": "routes/web.php:16"
+  },
+  {
+   "route": "/jobs/{job}",
+   "auth": "public",
+   "source": "routes/web.php:18"
+  },
+  {
+   "route": "/jobs/create",
+   "auth": "login",
+   "source": "routes/web.php:17"
+  },
+  {
+   "route": "/jobs/{job}/edit",
+   "auth": "role:owner",
+   "source": "routes/web.php:17"
+  },
+  {
+   "route": "/register",
+   "auth": "public",
+   "source": "routes/web.php:21"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "routes/web.php:23"
+  },
+  {
+   "route": "/dashboard",
+   "auth": "login",
+   "source": "routes/web.php:29"
+  },
+  {
+   "route": "/bookmarks",
+   "auth": "login",
+   "source": "routes/web.php:33"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/",
+   "fields": [
+    {
+     "name": "keywords",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "location",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/jobs",
+   "fields": [
+    {
+     "name": "keywords",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "location",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/jobs/search",
+   "fields": [
+    {
+     "name": "keywords",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "location",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/jobs/{job}",
+   "fields": [
+    {
+     "name": "full_name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "contact_phone",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "contact_email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "message",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "location",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "resume",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "accept(pdf)",
+      "maxSize(2048KB)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/jobs/create",
+   "fields": [
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "salary",
+     "type": "number",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "requirements",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "benefits",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "tags",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "job_type",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(Full-Time,Part-Time,Contract,Temporary,Internship,Volunteer,On-Call)"
+     ]
+    },
+    {
+     "name": "remote",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(0,1)"
+     ]
+    },
+    {
+     "name": "address",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "city",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "state",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "zipcode",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "company_name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "company_description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "company_website",
+     "type": "url",
+     "required": false,
+     "rules": [
+      "url"
+     ]
+    },
+    {
+     "name": "contact_phone",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "contact_email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "company_logo",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "image",
+      "accept(jpeg,jpg,png,gif)",
+      "maxSize(2048KB)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/jobs/{job}/edit",
+   "fields": [
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "salary",
+     "type": "number",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "requirements",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "benefits",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "tags",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "job_type",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(Full-Time,Part-Time,Contract,Temporary,Internship,Volunteer,On-Call)"
+     ]
+    },
+    {
+     "name": "remote",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(0,1)"
+     ]
+    },
+    {
+     "name": "address",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "city",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "state",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "zipcode",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "company_name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "company_description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "company_website",
+     "type": "url",
+     "required": false,
+     "rules": [
+      "url"
+     ]
+    },
+    {
+     "name": "contact_phone",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "contact_email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "company_logo",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "image",
+      "accept(jpeg,jpg,png,gif)",
+      "maxSize(2048KB)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/register",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(100)",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/login",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/dashboard",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "avatar",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "image",
+      "accept(jpeg,jpg,png,gif)",
+      "maxSize(2048KB)"
+     ]
+    }
+   ]
+  }
+ ],
+ "notes": "apply form contact_phone, message, location: required=true because server rule 'string' without nullable rejects empty (converted to null); no browser required attribute.\napply form is shown only to logged-in users (opened by 'Apply Now' modal) although /jobs/{job} is public.\nsalary is validated as integer; no rule word exists for that.\nprofile email has no unique validation (only the database column, if any).\nremote and job_type: in() comes from the select options; server only checks boolean/string.\nButton-only forms (logout, delete job, delete applicant, bookmark/unbookmark) have no fillable fields and are omitted.\n/register and /login use guest middleware (logged-in users are redirected); marked public.\n/geocode returns JSON and /up is a health check; excluded."
+}

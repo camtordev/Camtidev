@@ -1,0 +1,264 @@
+{
+ "project": "petclinic",
+ "framework": "Spring Boot (Thymeleaf)",
+ "ui": "web",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "src/main/java/org/springframework/samples/petclinic/system/WelcomeController.java:25"
+  },
+  {
+   "route": "/owners/new",
+   "auth": "public",
+   "source": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:72"
+  },
+  {
+   "route": "/owners/find",
+   "auth": "public",
+   "source": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:89"
+  },
+  {
+   "route": "/owners",
+   "auth": "public",
+   "source": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:94"
+  },
+  {
+   "route": "/owners/{ownerId}",
+   "auth": "public",
+   "source": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:179"
+  },
+  {
+   "route": "/owners/{ownerId}/edit",
+   "auth": "public",
+   "source": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:149"
+  },
+  {
+   "route": "/owners/{ownerId}/pets/new",
+   "auth": "public",
+   "source": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java:100"
+  },
+  {
+   "route": "/owners/{ownerId}/pets/{petId}/edit",
+   "auth": "public",
+   "source": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java:139"
+  },
+  {
+   "route": "/owners/{ownerId}/pets/{petId}/visits/new",
+   "auth": "public",
+   "source": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java:90"
+  },
+  {
+   "route": "/vets.html",
+   "auth": "public",
+   "source": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java:45"
+  },
+  {
+   "route": "/oups",
+   "auth": "public",
+   "source": "src/main/java/org/springframework/samples/petclinic/system/CrashController.java:31"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/owners/new",
+   "fields": [
+    {
+     "name": "firstName",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(30)"
+     ]
+    },
+    {
+     "name": "lastName",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(30)"
+     ]
+    },
+    {
+     "name": "address",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "city",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(80)"
+     ]
+    },
+    {
+     "name": "telephone",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "pattern(\\d{10})"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/owners/{ownerId}/edit",
+   "fields": [
+    {
+     "name": "firstName",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(30)"
+     ]
+    },
+    {
+     "name": "lastName",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(30)"
+     ]
+    },
+    {
+     "name": "address",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "city",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(80)"
+     ]
+    },
+    {
+     "name": "telephone",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "pattern(\\d{10})"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/owners/find",
+   "fields": [
+    {
+     "name": "lastName",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(80)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/owners",
+   "fields": [
+    {
+     "name": "lastName",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(80)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/owners/{ownerId}/pets/new",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(30)",
+      "unique"
+     ]
+    },
+    {
+     "name": "birthDate",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "max(today)"
+     ]
+    },
+    {
+     "name": "type",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(bird,cat,dog,hamster,lizard,snake)",
+      "exists"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/owners/{ownerId}/pets/{petId}/edit",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(30)",
+      "unique"
+     ]
+    },
+    {
+     "name": "birthDate",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "max(today)"
+     ]
+    },
+    {
+     "name": "type",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(bird,cat,dog,hamster,lizard,snake)",
+      "exists"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/owners/{ownerId}/pets/{petId}/visits/new",
+   "fields": [
+    {
+     "name": "date",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "min(tomorrow)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    }
+   ]
+  }
+ ],
+ "notes": "/oups always throws; included because the person sees the HTML error screen (from nav menu).\n/owners shows the list, or the find form when nothing matches (hence its form entry); a single match redirects.\nmax(today) and min(tomorrow) are relative dates; birthDate max is server-only.\nvisit date: empty value is not refused by server or model, so required=false.\npet type values come from seed data (db/*/data.sql); not required on edit by validator (select has no blank).\npet name unique is per owner, case-insensitive.\n/vets (JSON) and actuator endpoints excluded."
+}

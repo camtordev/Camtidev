@@ -1,0 +1,165 @@
+{
+ "project": "reactcrash",
+ "framework": "React (Vite, React Router)",
+ "ui": "web",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "src/App.jsx:51"
+  },
+  {
+   "route": "/jobs",
+   "auth": "public",
+   "source": "src/App.jsx:52"
+  },
+  {
+   "route": "/add-job",
+   "auth": "public",
+   "source": "src/App.jsx:53"
+  },
+  {
+   "route": "/edit-job/{id}",
+   "auth": "public",
+   "source": "src/App.jsx:55"
+  },
+  {
+   "route": "/jobs/{id}",
+   "auth": "public",
+   "source": "src/App.jsx:60"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/add-job",
+   "fields": [
+    {
+     "name": "type",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(Full-Time,Part-Time,Remote,Internship)"
+     ]
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "salary",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(Under $50K,$50K - 60K,$60K - 70K,$70K - 80K,$80K - 90K,$90K - 100K,$100K - 125K,$125K - 150K,$150K - 175K,$175K - 200K,Over $200K)"
+     ]
+    },
+    {
+     "name": "location",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "company",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "company_description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "contact_email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "contact_phone",
+     "type": "tel",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/edit-job/{id}",
+   "fields": [
+    {
+     "name": "type",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(Full-Time,Part-Time,Remote,Internship)"
+     ]
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "salary",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(Under $50K,$50K - 60K,$60K - 70K,$70K - 80K,$80K - 90K,$90K - 100K,$100K - 125K,$125K - 150K,$150K - 175K,$175K - 200K,Over $200K)"
+     ]
+    },
+    {
+     "name": "location",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "company",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "company_description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "contact_email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "contact_phone",
+     "type": "tel",
+     "required": false,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "notes": "Catch-all '*' (src/App.jsx:64) shows a 404 screen; not listed as a page.\nNo authentication exists; all pages public.\nNo server or model validation: rules come only from browser attributes and select options (json-server backend).\nEdit form: a stored value outside the options is not necessarily refused; in() reflects the select options only.\n_theme_files/ holds static mockups that are not routed; excluded."
+}

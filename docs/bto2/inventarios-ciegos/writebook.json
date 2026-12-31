@@ -1,0 +1,716 @@
+{
+ "project": "writebook",
+ "framework": "Ruby on Rails",
+ "ui": "web",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "app/views/books/index.html.erb:1"
+  },
+  {
+   "route": "/books",
+   "auth": "public",
+   "source": "app/views/books/index.html.erb:1"
+  },
+  {
+   "route": "/first_run",
+   "auth": "public",
+   "source": "app/views/first_runs/show.html.erb:1"
+  },
+  {
+   "route": "/session/new",
+   "auth": "public",
+   "source": "app/views/sessions/new.html.erb:1"
+  },
+  {
+   "route": "/session/transfers/{id}",
+   "auth": "public",
+   "source": "app/views/sessions/transfers/show.html.erb:1"
+  },
+  {
+   "route": "/join/{join_code}",
+   "auth": "public",
+   "source": "app/views/users/new.html.erb:1"
+  },
+  {
+   "route": "/account/custom_styles/edit",
+   "auth": "role:administrator",
+   "source": "app/views/accounts/custom_styles/edit.html.erb:1"
+  },
+  {
+   "route": "/account/outside_apps",
+   "auth": "role:administrator",
+   "source": "app/views/accounts/outside_apps/index.html.erb:1"
+  },
+  {
+   "route": "/books/new",
+   "auth": "login",
+   "source": "app/views/books/new.html.erb:1"
+  },
+  {
+   "route": "/books/{id}/edit",
+   "auth": "role:editor",
+   "source": "app/views/books/edit.html.erb:1"
+  },
+  {
+   "route": "/{id}/{slug}",
+   "auth": "public",
+   "source": "app/views/books/show.html.erb:1"
+  },
+  {
+   "route": "/books/{book_id}/sections/{id}",
+   "auth": "public",
+   "source": "app/views/leafables/show.html.erb:1"
+  },
+  {
+   "route": "/books/{book_id}/sections/{id}/edit",
+   "auth": "role:editor",
+   "source": "app/views/sections/edit.html.erb:1"
+  },
+  {
+   "route": "/books/{book_id}/pictures/{id}",
+   "auth": "public",
+   "source": "app/views/leafables/show.html.erb:1"
+  },
+  {
+   "route": "/books/{book_id}/pictures/{id}/edit",
+   "auth": "role:editor",
+   "source": "app/views/pictures/edit.html.erb:1"
+  },
+  {
+   "route": "/books/{book_id}/pages/{id}",
+   "auth": "public",
+   "source": "app/views/leafables/show.html.erb:1"
+  },
+  {
+   "route": "/books/{book_id}/pages/{id}/edit",
+   "auth": "role:editor",
+   "source": "app/views/pages/edit.html.erb:1"
+  },
+  {
+   "route": "/{book_id}/{book_slug}/{id}/{slug}",
+   "auth": "public",
+   "source": "app/views/leafables/show.html.erb:1"
+  },
+  {
+   "route": "/pages/{page_id}/edits/{id}",
+   "auth": "role:editor",
+   "source": "app/views/pages/edits/show.html.erb:1"
+  },
+  {
+   "route": "/users",
+   "auth": "login",
+   "source": "app/views/users/index.html.erb:1"
+  },
+  {
+   "route": "/users/{user_id}/profile",
+   "auth": "login",
+   "source": "app/views/users/profiles/show.html.erb:1"
+  },
+  {
+   "route": "/users/{user_id}/profile/edit",
+   "auth": "role:owner",
+   "source": "app/views/users/profiles/edit.html.erb:1"
+  },
+  {
+   "route": "/oauth/authorization/new",
+   "auth": "login",
+   "source": "app/views/oauth/authorizations/new.html.erb:1"
+  },
+  {
+   "route": "/oauth/device_verification",
+   "auth": "login",
+   "source": "app/views/oauth/device_verifications/show.html.erb:1"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/first_run",
+   "fields": [
+    {
+     "name": "user[name]",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "user[email_address]",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "user[password]",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "maxLength(72)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/join/{join_code}",
+   "fields": [
+    {
+     "name": "user[name]",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "user[email_address]",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "user[password]",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "maxLength(72)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/session/new",
+   "fields": [
+    {
+     "name": "email_address",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "maxLength(72)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/account/custom_styles/edit",
+   "fields": [
+    {
+     "name": "account[custom_styles]",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/account/outside_apps",
+   "fields": [
+    {
+     "name": "account[outside_apps]",
+     "type": "radio",
+     "required": false,
+     "rules": [
+      "in(any,verified,off)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/books/new",
+   "fields": [
+    {
+     "name": "book[theme]",
+     "type": "radio",
+     "required": false,
+     "rules": [
+      "in(black,blue,green,magenta,orange,violet,white)"
+     ]
+    },
+    {
+     "name": "book[cover]",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(png,jpeg,jpg,webp)"
+     ]
+    },
+    {
+     "name": "book[title]",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "book[subtitle]",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "book[author]",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "book[everyone_access]",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "editor_ids[]",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "reader_ids[]",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/books/{id}/edit",
+   "fields": [
+    {
+     "name": "book[theme]",
+     "type": "radio",
+     "required": false,
+     "rules": [
+      "in(black,blue,green,magenta,orange,violet,white)"
+     ]
+    },
+    {
+     "name": "book[cover]",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(png,jpeg,jpg,webp)"
+     ]
+    },
+    {
+     "name": "remove_cover",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "book[title]",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "book[subtitle]",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "book[author]",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "book[everyone_access]",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "editor_ids[]",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "reader_ids[]",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/{id}/{slug}",
+   "fields": [
+    {
+     "name": "search",
+     "type": "search",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "book[published]",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "book[slug]",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "pattern(^[\\-A-Za-z0-9]+$)"
+     ]
+    },
+    {
+     "name": "view",
+     "type": "radio",
+     "required": false,
+     "rules": [
+      "in(list,grid)"
+     ]
+    },
+    {
+     "name": "arrange-mode",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "delete-mode",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "leaf[title]",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/books/{book_id}/sections/{id}",
+   "fields": [
+    {
+     "name": "search",
+     "type": "search",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "sidebar-toggle",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "edit_mode_enabled",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/books/{book_id}/pictures/{id}",
+   "fields": [
+    {
+     "name": "search",
+     "type": "search",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "sidebar-toggle",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "edit_mode_enabled",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/books/{book_id}/pages/{id}",
+   "fields": [
+    {
+     "name": "search",
+     "type": "search",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "sidebar-toggle",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "edit_mode_enabled",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/{book_id}/{book_slug}/{id}/{slug}",
+   "fields": [
+    {
+     "name": "search",
+     "type": "search",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "sidebar-toggle",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "edit_mode_enabled",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/books/{book_id}/pages/{id}/edit",
+   "fields": [
+    {
+     "name": "search",
+     "type": "search",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "sidebar-toggle",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "edit_mode_enabled",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "leaf[title]",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "page[body]",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "upload",
+     "type": "file",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/books/{book_id}/sections/{id}/edit",
+   "fields": [
+    {
+     "name": "search",
+     "type": "search",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "sidebar-toggle",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "edit_mode_enabled",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "leaf[title]",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "section[body]",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "section[theme]",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/books/{book_id}/pictures/{id}/edit",
+   "fields": [
+    {
+     "name": "search",
+     "type": "search",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "sidebar-toggle",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "edit_mode_enabled",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "leaf[title]",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "picture[image]",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(png,jpeg,jpg,webp)"
+     ]
+    },
+    {
+     "name": "picture[caption]",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/users",
+   "fields": [
+    {
+     "name": "user[role]",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "in(member,administrator)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/users/{user_id}/profile/edit",
+   "fields": [
+    {
+     "name": "user[name]",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "user[email_address]",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "user[password]",
+     "type": "password",
+     "required": false,
+     "rules": [
+      "maxLength(72)"
+     ]
+    },
+    {
+     "name": "api_token[name]",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/oauth/authorization/new",
+   "fields": [
+    {
+     "name": "access",
+     "type": "radio",
+     "required": false,
+     "rules": [
+      "in(read,full)"
+     ]
+    },
+    {
+     "name": "admin",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/oauth/device_verification",
+   "fields": [
+    {
+     "name": "user_code",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(9)"
+     ]
+    },
+    {
+     "name": "admin",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "initiation_confirmed",
+     "type": "checkbox",
+     "required": true,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "notes": "GET /books/{book_id}/{pages|sections|pictures}/new excluded: controller sets @leafable but views use @page/@section/@picture (nil), so they appear to error.\n/books/{book_id}/publication, /publication/edit and /bookmark excluded as Turbo frames; publication fields listed on /{id}/{slug}.\nleaf[title] on /{id}/{slug} appears only in the item streamed in after adding a page (leaves/_edit).\n/session/transfers/{id} only auto-submits a form; counted as a page.\npage[body] is a custom <house-md> element with required attribute; browser enforcement unverified.\n/oauth/device_verification: admin and initiation_confirmed show on the confirm step (?user_code=).\nEditor-only and admin-only fields are listed on pages that others can also open.\nSidebar and delete-mode checkboxes have no name; id used.\nReadonly share/token inputs excluded."
+}

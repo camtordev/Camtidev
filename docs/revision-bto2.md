@@ -1,7 +1,7 @@
 # Revisión de la propuesta `bto/2` (2026-12-31)
 
 Propuesta de otra IA: leer el código sin instalarlo ni ejecutarlo (`codemap`), conectarse a la aplicación que el dev ya tiene encendida
-(`live`) y unir las dos cosas en un cerebro. **No está integrada.** Se revisó en una copia aparte.
+(`live`) y unir las dos cosas en un cerebro. Se revisó en una copia aparte; la integración está al final.
 
 ## Comprobado
 
@@ -57,3 +57,35 @@ escribe no se visita, y lo que no se sabe tampoco.
 
 Los ADR-033 a ADR-036 figuran como decisión suya del 2026-12-30 y cambian el producto: el cerebro deja de necesitar una réplica, y Bunji
 se conecta al sistema encendido del dev. Hay que confirmarlos antes de integrar.
+
+# Integración (2026-12-31)
+
+El dueño confirmó el cambio de rumbo (ADR-033 a ADR-036) y pidió integrar y arreglar.
+
+## El recorrido ya no abre lo que puede escribir
+
+La lista de palabras se sustituyó por una prueba positiva. El lector de código dice qué direcciones **demuestra** que solo muestran una
+pantalla (`internal/codemap/opening.go`): dibujan una vista y, fuera de lo que espera a un formulario, no escriben. Una dirección que solo
+redirige no está demostrada: es lo que hace un enlace que borra, se llame como se llame.
+
+El navegador lo aplica en la puerta de la red (`internal/live/tab.go`), así que también cubre redirecciones y botones:
+
+- fuera de lo demostrado solo se abren la portada, el login y la pantalla donde deja el login;
+- lo que no se abrió queda en `Result.Avoided` y en `manifest.missing`;
+- sin código (`--url` solo) el programa se niega, salvo con `--copy`.
+
+| Comprobación | Resultado |
+| --- | --- |
+| Aplicación de prueba con «Hapus» | antes quedaban 2 registros de 3; ahora, 3 |
+| `TestExplore` con enlaces y botones que borran por GET | pasa; quitando la protección, falla |
+| Pantallas demostradas en los proyectos con inventario ciego | 1434 de 1483 (97 %); las otras casi siempre escriben de verdad |
+
+Límites: no se sigue lo que hace por dentro cada función que llama una pantalla, salvo que su nombre diga que cambia algo. Los WebSocket
+no se bloquean.
+
+## Pendiente
+
+1. `golangci-lint` en los paquetes nuevos: funciones complejas y líneas largas. Se limpia comprobando que los cerebros de los proyectos
+   con inventario salen idénticos.
+2. Unir la lectura con `bunji generate`: que siempre haya cerebro, y que el arranque aislado lo confirme.
+3. Laravel, Express y Next.js, lo más flojo de la lectura.
