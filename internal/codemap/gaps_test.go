@@ -100,3 +100,28 @@ app.post('/login', async (req, res) => { await User.findOne(req.body); });
 		}
 	}
 }
+
+// A value is proved by its meaning: the same number written in another way or a constant of the code.
+func TestProofOfAValue(t *testing.T) {
+	code := "MAX_NAME = 40\nother"
+	for _, c := range []struct {
+		near, value string
+		want        bool
+	}{
+		{"size: { less_than: 3.megabytes }", "3145728", true}, {"in: 0..999_999_999", "999999999", true},
+		{"max_size=2 * 1024 * 1024", "2097152", true}, {"max: '5MB'", "5242880", true},
+		{"if len(name) > MAX_NAME", "40", true}, {"if len(name) > MAX_NAME", "41", false},
+		{"%i[jpeg png]", "jpeg,png", true}, {"%i[jpeg png]", "jpeg,gif", false}, {"size: 3", "3145728", false},
+	} {
+		if got := hasAll(c.near, code, c.value); got != c.want {
+			t.Errorf("%q proves %s = %v", c.near, c.value, got)
+		}
+	}
+	blank := `$errors = $field ." can't be blank.";`
+	if !said(blank, "Group Name can't be blank.") || said(blank, "Group Name is too long") {
+		t.Error("a message that the code joins is proved by its fixed part")
+	}
+	if !mentions("Entered Group Level already", "group-level") || mentions("Entered Name", "group-level") {
+		t.Error("a name is the same however it is written")
+	}
+}

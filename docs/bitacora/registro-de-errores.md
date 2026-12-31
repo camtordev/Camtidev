@@ -252,6 +252,9 @@ dueño en `bloqueos.md`.
 | E-233 | `pingcrm`: dejaron de abrirse tres páginas al seguir las funciones | lo que está en el cuerpo de una ruta lo hace el servidor al abrirla | el componente que muestra corre en el navegador, y una definición no es una llamada; en Django cada método conserva su cabecera (`codemap/opening.go`, `django.go`) | segunda pasada encendida | 2014 de 2060 pantallas demostradas en 100 proyectos |
 | E-234 | `TestVault`: faltaban 8 pantallas | un archivo `test_*.py` es una prueba | además tiene que contener pruebas: `test_cases.py` eran las pantallas de los casos (`codemap/tree.go`) | proyectos reales encendidos | visto en `TestVault`: 68 → 100 % de pantallas, 59 → 100 % de campos |
 | E-235 | `RecipeGeneratorWeb`: un usuario no entraba en la visita | el primer formulario con contraseña es su login | se busca como una persona (portada, sus enlaces, el código; la administración, al final), se sigue si uno lo rechaza, tres veces como mucho, y el de registro no cuenta (`live/enter.go`) | la misma | visto en `RecipeGeneratorWeb`: entran sus dos usuarios |
+| E-236 | El modelo casi no encontraba reglas en Rails, PHP y React | basta con enviarle la función que recibe el formulario | va también la clase del modelo que nombra el campo, el componente que lo dibuja y su esquema (`codemap/gapcode.go`) | modelo completando huecos | visto en `shopline`: 6 → 22 reglas |
+| E-237 | Bunji rechazaba reglas ciertas del modelo | el valor está escrito igual en el código | se compara por significado: unidades, separadores, productos y constantes (`codemap/proof.go`) | la misma | visto en `shopline` y `warehouse` |
+| E-238 | `pingcrm` y `PhoneCareHub`: sin tareas | un formulario dice a dónde envía | en React y Vue lo envía un script: cuenta el botón que lo envía y lo que se escribe (`brainmap/tasks.go`, `live/look.js`) | la misma | visto en `pingcrm` (0 → 3 tareas); falta `PhoneCareHub` |
 
 ## Trampas de las herramientas
 

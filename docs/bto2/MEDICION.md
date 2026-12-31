@@ -149,3 +149,19 @@ Se repite con `herramientas/confirmado.py`. Los proyectos ya se habían usado pa
 - Reglas: 53 %. Las que faltan son sobre todo de Rails, PHP sin framework y Next.js.
 - `fredbet`: tres de sus cuatro usuarios no existen en su base interna, así que no entran. Ya se conocía.
 - Angular no se ha probado encendido.
+
+## Con el modelo completando huecos (2026-12-31)
+
+`shopline`, `fredbet`, `warehouse`, `pingcrm` y `PhoneCareHub`, encendidos. De modelo hizo un agente con Claude Haiku: vio solo las 74 preguntas de
+Bunji, no los inventarios ni los proyectos.
+
+| Cinco proyectos | Reglas halladas | Reglas ciertas |
+| --- | --- | --- |
+| Sin modelo | 45 % (110/243) | 76 % (110/144) |
+| Con modelo | 54 % (131/243) | 79 % (131/165) |
+
+- Aceptadas 72 propuestas y rechazadas 18. En `warehouse`, los campos obligatorios bien marcados pasan de 6 a 43 de 47 (van aparte de «reglas»).
+- Lo que más subió fue enviar el código correcto: la clase del modelo, el esquema y la pantalla, hasta 9 KB por pregunta.
+- La comprobación ahora compara por significado (`3.megabytes` prueba 3145728). Antes rechazaba propuestas ciertas.
+- Coste: unos 620 KB de preguntas para los cinco. Las respuestas se guardan, así que repetir no vuelve a preguntar.
+- No es una prueba ciega ni un modelo por API.

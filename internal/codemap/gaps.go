@@ -261,12 +261,6 @@ func (m *Map) Accept(g Gap, a Answer) string {
 		return "the screen does not have that field"
 	case !slices.Contains(ruleKinds, a.Type):
 		return "it is not a kind of rule"
-	case !strings.Contains(strings.ToLower(near), strings.ToLower(baseName(a.Field))):
-		return "the field is not next to that line"
-	case a.Message != "" && !strings.Contains(near, a.Message):
-		return "the message is not next to that line"
-	case a.Value != "" && !hasAll(near, string(a.Value)):
-		return "the value is not next to that line"
 	case a.Type == "minLength" && a.Value == "0":
 		return "it limits nothing"
 	case a.Value == "" && slices.Contains([]string{"minLength", "maxLength", "min", "max", "equalTo", "in",
@@ -275,18 +269,31 @@ func (m *Map) Accept(g Gap, a Answer) string {
 	case slices.ContainsFunc(r.Fields[i].Rules, func(x Rule) bool { return x.Type == a.Type }):
 		return "it was already known"
 	}
+	if why := unproved(g, a, near); why != "" {
+		return why
+	}
+	if !strings.Contains(near, a.Message) {
+		a.Message = "" // the code makes it with the name of the field, and nobody has seen it whole
+	}
 	r.Fields[i].Rules = append(slices.Clone(r.Fields[i].Rules),
 		Rule{Type: a.Type, Value: string(a.Value), Message: a.Message, Ref: a.Line, AI: true})
 	return ""
 }
 
-func hasAll(near, value string) bool {
-	for _, v := range strings.Split(value, ",") {
-		if !strings.Contains(near, strings.TrimSpace(v)) {
-			return false
-		}
+// unproved says what the code next to the line does not have of a proposal, or nothing when it has all.
+func unproved(g Gap, a Answer, near string) string {
+	switch {
+	case !mentions(near, a.Field) && (a.Value != "" || !mentions(g.Code, a.Field)):
+		// A function that checks any field, as validate($required), has the name of each one in another place.
+		return "the field is not next to that line"
+	case a.Message != "" && !said(near, a.Message):
+		return "the message is not next to that line"
+	case a.Value != "" && slices.Contains([]string{"required", "unique", "email", "url", "image"}, a.Type):
+		return "it only holds sometimes"
+	case a.Value != "" && !hasAll(near, g.Code, string(a.Value)):
+		return "the value is not next to that line"
 	}
-	return true
+	return ""
 }
 
 func (m *Map) acceptAccess(g Gap, a Answer) string {

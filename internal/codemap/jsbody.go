@@ -279,6 +279,9 @@ var (
 		`yup\.object(?:\(\))?(?:\.shape)?|object)\s*\(\s*\{`)
 )
 
+// otherField matches a value that is the one of another field, in Yup and Joi.
+var otherField = regexp.MustCompile(`\bref\(\s*['"](\w+)['"]`)
+
 // schemas reads the rules of the models and schemas that a function uses: Mongoose, Zod, Joi and Yup.
 func (t *tree) schemas(f *file, body string) []Field {
 	var out []Field
@@ -384,8 +387,16 @@ func builderRules(v string, calls []chained, zod bool, ref string) []Rule {
 			out = append(out, Rule{Type: t, Value: first, Message: msg, Ref: ref})
 		case "regex", "pattern", "matches":
 			out = append(out, Rule{Type: "pattern", Value: first, Message: msg, Ref: ref})
-		case "enum", "valid":
-			out = append(out, Rule{Type: "in", Value: strings.Join(strs(c.args), ","), Ref: ref})
+		case "enum", "valid", "oneOf":
+			if m := otherField.FindStringSubmatch(c.args); m != nil { // yup.ref("password")
+				out = append(out, Rule{Type: "equalTo", Value: m[1], Message: msg, Ref: ref})
+				break
+			}
+			list := c.args
+			if c.name == "oneOf" {
+				list = first // the other one is the message
+			}
+			out = append(out, Rule{Type: "in", Value: strings.Join(strs(list), ","), Ref: ref})
 		}
 	}
 	if required {
