@@ -170,6 +170,9 @@ func missing(t *tree, m *Map) []string {
 				f.ref(i))
 		}
 	}
+	if t.gate != "" {
+		out = append(out, "a middleware decides who can enter, and the code does not say it route by route: "+t.gate)
+	}
 	if blind > 0 {
 		out = append(out, plural(blind, "screen has", "screens have")+
 			" no template or handler that the reader could open")

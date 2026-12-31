@@ -56,6 +56,7 @@ func readFileRoutes(t *tree) ([]Route, bool) {
 			out = append(out, r)
 		}
 	}
+	t.gate = t.nextGuards(out)
 	return out, len(out) > 0
 }
 

@@ -27,9 +27,11 @@ type tree struct {
 	paths   []string
 	skipped int
 	py      map[string][]*pyDef
-	where   map[string]string   // where are the places of the messages already looked for.
-	funcs   map[string][]string // funcs are the functions of the code by name, once somebody asks for them.
-	conf    map[string]string   // conf are the constants of the settings of Python.
+	where   map[string]string // where are the places of the messages already looked for.
+	// gate is the place of a middleware of Next that does not say what it closes screen by screen.
+	gate  string
+	funcs map[string][]string // funcs are the functions of the code by name, once somebody asks for them.
+	conf  map[string]string   // conf are the constants of the settings of Python.
 }
 
 var skipDirs = map[string]bool{"node_modules": true, "vendor": true, "dist": true, "build": true, "target": true,
@@ -102,8 +104,11 @@ func (t *tree) add(root, p string, d fs.DirEntry) error {
 	if strings.HasSuffix(rel, ".py") && strings.Contains("/"+rel, "/migrations/") {
 		return nil // The models say the same, and better.
 	}
-	ext := path.Ext(rel)
-	t.files[rel] = &file{path: rel, ext: ext, text: blank(string(data), ext)}
+	ext, text := path.Ext(rel), string(data)
+	if indented[ext] {
+		text, ext = asERB(text, ext), ".erb"
+	}
+	t.files[rel] = &file{path: rel, ext: ext, text: blank(text, ext)}
 	t.paths = append(t.paths, rel)
 	return nil
 }

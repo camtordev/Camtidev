@@ -50,7 +50,7 @@ var (
 
 // ownForms reads the forms of one template. Fields outside any form, as in many client apps, make a form without
 // action.
-func (t *tree) ownForms(f *file) []Form { return t.ownFormsAt(f, 0) }
+func (t *tree) ownForms(f *file) []Form { return t.checkedBy(f, t.ownFormsAt(f, 0)) }
 
 func (t *tree) ownFormsAt(f *file, depth int) []Form {
 	if f.ext == ".erb" {
