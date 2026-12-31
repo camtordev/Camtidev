@@ -139,64 +139,6 @@ func (v *visitor) fixed(s string) bool { return v.opt.Fixed != nil && v.opt.Fixe
 
 func (v *visitor) address(p string) string { return v.base + p }
 
-var loginLink = regexp.MustCompile(`(?i)log[-_ ]?in|sign[-_ ]?in|iniciar|ingresar|entrar|acceder|acceso|auth`)
-
-// fill writes the user and the password in the form that has a password, and sends it.
-const fill = `((user, password) => { const p = [...document.querySelectorAll("input[type=password]")].find(` +
-	`e => e.offsetParent); if (!p) return false;
-const all = [...(p.form || document).querySelectorAll("input")], ` +
-	`u = all.slice(0, all.indexOf(p))` +
-	`.reverse().find(e => ["text","email","tel",""].includes(e.type) && e.offsetParent);
-const set = (e, v) => { e.focus(); ` +
-	`Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(e, v); ` +
-	`e.dispatchEvent(new Event("input", {bubbles: true})); e.dispatchEvent(new Event("change", {bubbles: true})) };
-if (u) set(u, user); set(p, password);
-const b = [...(p.form || document).querySelectorAll("button,input[type=submit]")].` +
-	`find(e => e.offsetParent && (e.type === "submit" || !p.form));
-setTimeout(() => b ? b.click() : p.form && p.form.requestSubmit(), 0); return true })`
-
-const asksPassword = `!![...document.querySelectorAll("input[type=password]")].find(e => e.offsetParent)`
-
-func (v *visitor) enter(ctx context.Context, u User) error {
-	places := []string{v.login}
-	if v.login == "" {
-		places = append([]string{"/"}, logins...)
-		for _, r := range v.opt.Routes {
-			if loginLink.MatchString(r) && !strings.Contains(r, "{") && !slices.Contains(places, r) {
-				places = append(places, r)
-			}
-		}
-	}
-	for _, p := range places {
-		if _, err := v.tab.visit(ctx, v.address(p)); errors.Is(err, errNotProven) {
-			continue
-		} else if err != nil {
-			return err
-		}
-		var asks bool
-		if err := v.tab.eval(ctx, asksPassword, &asks); err != nil || !asks {
-			continue
-		}
-		// The writes pass only from here until the answer of the login.
-		v.tab.open.Store(true)
-		err := v.tab.eval(ctx, fmt.Sprintf("%s(%q, %q)", fill, u.User, u.Password), nil)
-		v.tab.settle(ctx)
-		v.tab.settle(ctx)
-		v.tab.open.Store(false)
-		if err != nil {
-			return err
-		}
-		if err := v.tab.eval(ctx, asksPassword, &asks); err != nil {
-			return err
-		}
-		if asks {
-			return errors.New("the system did not accept the user or the password")
-		}
-		return nil
-	}
-	return errors.New("no screen asks for a password; give the path of the login")
-}
-
 // walk visits every screen that the role can reach, by the links and by the routes of the code.
 func (v *visitor) walk(ctx context.Context) error {
 	todo := []string{"/"}

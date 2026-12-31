@@ -229,3 +229,37 @@ func TestIdleButtonsAreNotTriedAgain(t *testing.T) {
 		t.Error("only the button in the same place is the one of the menu")
 	}
 }
+
+// A system with several logins: the first one is of others, and the form to register is no login.
+func TestEnterLooksForItsLogin(t *testing.T) {
+	form := func(to, more string) string {
+		return `<h1>Form</h1><form method=post action=` + to + `><input name=email>` +
+			`<input name=password type=password>` + more +
+			`<button>Go</button></form>`
+	}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		page := `<h1>Home</h1><a href=/staff/login>Staff</a> <a href=/auth/register>Join</a> ` +
+			`<a href=/people/login>People</a>`
+		switch {
+		case r.Method == http.MethodPost && r.URL.Path == "/people/login" && r.FormValue("password") == "right":
+			page = "<h1>Welcome</h1>"
+		case r.Method == http.MethodPost && r.URL.Path == "/auth/register":
+			t.Error("the user was registered")
+		case r.URL.Path == "/auth/register":
+			page = form("/auth/register", "<input type=password name=again>")
+		case r.URL.Path != "/":
+			page = form(r.URL.Path, "")
+		}
+		_, _ = fmt.Fprint(w, page)
+	}))
+	defer srv.Close()
+	reads := map[string]bool{"/staff/login": true, "/people/login": true, "/auth/register": true}
+	res, err := Explore(t.Context(), Options{URL: srv.URL, Reads: reads,
+		Users: []User{{Role: "person", User: "a@b.c", Password: "right"}}})
+	if errors.Is(err, ErrNoBrowser) {
+		t.Skip(err)
+	}
+	if err != nil || !slices.Contains(res.Roles, "person") {
+		t.Errorf("roles = %v, notes = %v, %v", res.Roles, res.Notes, err)
+	}
+}

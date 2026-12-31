@@ -61,7 +61,7 @@ func load(root string) (*tree, error) {
 			}
 			return nil
 		}
-		if !d.Type().IsRegular() || !sourceExts[path.Ext(d.Name())] || isTestFile(d.Name()) {
+		if !d.Type().IsRegular() || !sourceExts[path.Ext(d.Name())] {
 			return nil
 		}
 		return t.add(root, p, d)
@@ -77,7 +77,20 @@ func load(root string) (*tree, error) {
 var testFile = regexp.MustCompile(
 	`(^test_.*\.py|_test\.(py|go|rb)|\.(test|spec|stories|min)\.\w+|Tests?\.(java|php|kt))$`)
 
-func isTestFile(name string) bool { return testFile.MatchString(name) }
+// testCode matches what a test has inside, whatever the language.
+var testCode = regexp.MustCompile(`(?m)^\s*(?:import|from)\s+(?:pytest|unittest|django\.test)|` +
+	`^\s*(?:async\s+)?def\s+test_|` +
+	`\bfunc Test[A-Z]|\b(?:describe|it|test)\s*\(\s*['"\x60]|@Test\b|extends\s+\w*TestCase|` +
+	`<\s*\w*(?:Test|TestCase)\b|` +
+	`^\s*package\s+\w+_test\b`)
+
+// isTestFile reports whether a file is a test. Its name is not enough: test_cases.py can be the screens of the cases.
+func isTestFile(name, text string) bool {
+	if !testFile.MatchString(name) {
+		return false
+	}
+	return !strings.HasPrefix(name, "test_") || testCode.MatchString(text)
+}
 
 func (t *tree) add(root, p string, d fs.DirEntry) error {
 	info, err := d.Info()
@@ -94,6 +107,9 @@ func (t *tree) add(root, p string, d fs.DirEntry) error {
 	}
 	if len(data)/(1+bytes.Count(data, []byte("\n"))) > maxLine {
 		t.skipped++
+		return nil
+	}
+	if isTestFile(d.Name(), string(data)) {
 		return nil
 	}
 	rel, err := filepath.Rel(root, p)

@@ -82,3 +82,17 @@ func TestSchemaOfAClientForm(t *testing.T) {
 		t.Errorf("rules = %v", got)
 	}
 }
+
+// The screens of the cases of a system of tests are in test_cases.py, which is no test.
+func TestNameOfATestIsNotEnough(t *testing.T) {
+	m := mapOf(t, map[string]string{
+		"app.py": "from flask import Flask\napp = Flask(__name__)\n",
+		"test_cases.py": "from app import app\n\n" +
+			"@app.route('/cases')\ndef cases():\n    return render_template('a.html')\n",
+		"test_app.py": "import pytest\nfrom app import app\n\n" +
+			"@app.route('/fake')\ndef fake():\n    return render_template('a.html')\n",
+		"templates/a.html": "<h1>Cases</h1>"})
+	if !m.at("/cases").Page || m.at("/fake").Page {
+		t.Errorf("routes = %+v", m.Paths())
+	}
+}
