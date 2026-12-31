@@ -10,6 +10,8 @@ cli.cmd.package.short: Empaqueta la réplica para desplegarla
 cli.cmd.deploy.short: Despliega un paquete con Docker en esta máquina
 cli.cmd.status.short: Muestra el estado de la última ejecución
 cli.cmd.cost.short: Muestra el consumo de tokens y su costo
+cli.cmd.ask.short: Responde una pregunta sobre el sistema leyendo su cerebro
+cli.cmd.serve.short: Abre la guía con el asistente y su API para otros programas
 cli.cmd.adapters.short: Lista los adaptadores (reglas por framework) y de dónde vienen
 cli.adapters.line: "%s v%d  frameworks: %s  lenguaje: %s  (%s)"
 cli.adapters.problem: "adaptador no cargado, %s: %s"
@@ -20,6 +22,11 @@ cli.flag.force: ignora la caché de ejecuciones anteriores y genera todo de nuev
 cli.flag.html: escribe también una página HTML del cerebro, con la ficha de cada pantalla y una guía entre pantallas
 cli.flag.llm: "qué ve el modelo para completar el cerebro: code (fragmentos de código), map (solo nombres) o none (nada)"
 cli.flag.replica: "además del cerebro, hace la réplica navegable que usan review, package y deploy; tarda más"
+cli.flag.brain: "archivo .bto; sin él, el de la última ejecución"
+cli.flag.chat_llm: "map usa el modelo de config.yml, que recibe nombres y reglas del cerebro, nunca código; none responde sin modelo"
+cli.flag.role: rol de quien pregunta
+cli.flag.screen: "ruta de la pantalla donde está, como /clientes"
+cli.flag.addr: dirección donde escucha; por defecto solo esta máquina
 cli.flag.app: "dirección de tu aplicación ya encendida, como http://localhost:3000: Bunji la recorre sin escribir y no arranca nada"
 cli.flag.users: "archivo JSON con los usuarios de prueba de --app; sin él se usan los de config.yml"
 cli.flag.login: ruta del login de --app, cuando no se encuentra sola
@@ -73,6 +80,11 @@ cli.error.url_path_exclusive: "--url y --path no pueden usarse juntos"
 cli.error.remote_network: "no se puede llegar a %s; revisa la red y la dirección"
 cli.error.llm_level: "--llm %q no es code, map ni none"
 cli.error.app_address: "%q no es una dirección como http://localhost:3000"
+cli.error.ask_one: "escribe una sola pregunta entre comillas: bunji ask \"¿cómo creo un cliente?\""
+cli.error.bad_addr: "no se puede escuchar en %q; usa una dirección como 127.0.0.1:8090"
+cli.error.no_brain: "%s no se puede leer como cerebro (.bto)"
+cli.ask.no_model: "Falta la API key del LLM (variable de entorno %s): el asistente responde sin modelo"
+cli.serve.on: "Guía y asistente en %s (Ctrl+C para terminar)"
 cli.error.app_users: "%s no se puede leer: debe ser un JSON como [{\"role\":\"admin\",\"user\":\"a@b.c\",\"password\":\"...\"}]"
 cli.error.app_unreachable: "no se pudo recorrer la aplicación: %s. Comprueba que esté encendida y que la dirección sea correcta"
 cli.error.no_browser: "no se encontró Chrome, Chromium, Edge ni Brave: instala uno o indica su ruta con --chrome"
@@ -146,3 +158,29 @@ cli.flag.review_message: "mensaje propio en una pantalla o acción: <id>=<texto>
 cli.flag.review_text: "texto editado: <id>.<idioma>.<description|goal>=<texto>"
 cli.flag.review_accept: marca un pendiente como revisado (ID del pendiente)
 cli.flag.review_write: escribe .bunji/review.yml con las decisiones
+chat.unknown: "No lo sé: el cerebro no tiene ese dato."
+chat.how: "Así se hace: %s."
+chat.screen: "%s (%s)."
+chat.fields: "Campos: %s."
+chat.access.seen: "Pueden entrar: %s. Se comprobó con cada usuario."
+chat.access.nobody: "Ningún usuario de prueba pudo entrar."
+chat.access.code: "El código pide: %s."
+chat.step.press: "Pulsa «%s»"
+chat.step.confirm: "Pulsa «%s» y confirma"
+chat.step.fill: "Completa «%s»"
+chat.step.record: "Abre el registro en la lista"
+chat.rule.required: obligatorio
+chat.rule.email: debe ser un correo válido
+chat.rule.url: debe ser una dirección web
+chat.rule.unique: no puede repetirse
+chat.rule.minLength: "mínimo %s caracteres"
+chat.rule.maxLength: "máximo %s caracteres"
+chat.rule.min: "mínimo %s"
+chat.rule.max: "máximo %s"
+chat.rule.equalTo: "igual a %s"
+chat.rule.in: "uno de: %s"
+chat.rule.accept: "formatos: %s"
+chat.rule.maxSize: "tamaño máximo %s"
+chat.rule.image: debe ser una imagen
+chat.rule.exists: tiene que existir ya
+chat.rule.pattern: tiene un formato concreto

@@ -38,7 +38,8 @@ func (a *App) newRoot(lang string) *cobra.Command {
 		root.AddCommand(a.stubCommand(lang, name))
 	}
 	root.AddCommand(a.generateCommand(lang), a.statusCommand(lang), a.costCommand(lang), a.adaptersCommand(lang),
-		a.reviewCommand(lang), a.packageCommand(lang), a.deployCommand(lang))
+		a.reviewCommand(lang), a.packageCommand(lang), a.deployCommand(lang),
+		a.askCommand(lang), a.serveCommand(lang))
 	a.localizeHelp(root, lang)
 	return root
 }

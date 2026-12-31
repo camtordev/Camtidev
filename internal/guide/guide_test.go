@@ -42,3 +42,19 @@ func TestFromFile(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// The page of a file asks nothing to the network, and the one of a server only to that server.
+func TestServedPageAsksItsServer(t *testing.T) {
+	b := &bto.Brain{Manifest: bto.Manifest{Name: "shop"}}
+	file, err := HTML(b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	served, err := Served(b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(file), "connect-src") || !strings.Contains(string(served), "connect-src 'self'") {
+		t.Error("the policy of a page does not say where it can ask")
+	}
+}

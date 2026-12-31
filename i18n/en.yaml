@@ -10,6 +10,8 @@ cli.cmd.package.short: Packages the replica for deployment
 cli.cmd.deploy.short: Deploys a package with Docker on this machine
 cli.cmd.status.short: Shows the status of the last run
 cli.cmd.cost.short: Shows token usage and its cost
+cli.cmd.ask.short: Answers a question about the system from its brain
+cli.cmd.serve.short: Opens the guide with the assistant and its API for other programs
 cli.cmd.adapters.short: Lists the adapters (framework rules) and where they come from
 cli.adapters.line: "%s v%d  frameworks: %s  language: %s  (%s)"
 cli.adapters.problem: "adapter not loaded, %s: %s"
@@ -20,6 +22,11 @@ cli.flag.force: ignores the cache of earlier runs and generates everything again
 cli.flag.html: also writes an HTML page of the brain, with the sheet of every screen and a guide between screens
 cli.flag.llm: "what the model sees to complete the brain: code (pieces of code), map (only names) or none"
 cli.flag.replica: "besides the brain, makes the navigable replica that review, package and deploy use; it takes longer"
+cli.flag.brain: ".bto file; without it, the one of the last run"
+cli.flag.chat_llm: "map uses the model of config.yml, which gets names and rules of the brain, never code; none answers without a model"
+cli.flag.role: role of who asks
+cli.flag.screen: "path of the screen where the person is, such as /clients"
+cli.flag.addr: address where it listens; by default, only this machine
 cli.flag.app: "address of your application, already running, such as http://localhost:3000: Bunji visits it without writing and starts nothing"
 cli.flag.users: "JSON file with the test users of --app; without it, the ones of config.yml are used"
 cli.flag.login: path of the login of --app, when it is not found by itself
@@ -73,6 +80,11 @@ cli.error.url_path_exclusive: "--url and --path cannot be used together"
 cli.error.remote_network: "cannot reach %s; check the network and the address"
 cli.error.llm_level: "--llm %q is not code, map or none"
 cli.error.app_address: "%q is not an address such as http://localhost:3000"
+cli.error.ask_one: "write one question between quotes: bunji ask \"how do I add a client?\""
+cli.error.bad_addr: "cannot listen on %q; use an address such as 127.0.0.1:8090"
+cli.error.no_brain: "%s cannot be read as a brain (.bto)"
+cli.ask.no_model: "The LLM API key is missing (environment variable %s): the assistant answers without a model"
+cli.serve.on: "Guide and assistant on %s (Ctrl+C to end)"
 cli.error.app_users: "%s cannot be read: it must be a JSON such as [{\"role\":\"admin\",\"user\":\"a@b.c\",\"password\":\"...\"}]"
 cli.error.app_unreachable: "the application could not be visited: %s. Check that it is running and that the address is right"
 cli.error.no_browser: "Chrome, Chromium, Edge or Brave was not found: install one or give its path with --chrome"
@@ -146,3 +158,29 @@ cli.flag.review_message: "own message on a screen or action: <id>=<text>"
 cli.flag.review_text: "edited text: <id>.<lang>.<description|goal>=<text>"
 cli.flag.review_accept: marks a pending item as reviewed (ID of the item)
 cli.flag.review_write: writes .bunji/review.yml with the decisions
+chat.unknown: "I do not know: the brain does not have that."
+chat.how: "This is how: %s."
+chat.screen: "%s (%s)."
+chat.fields: "Fields: %s."
+chat.access.seen: "Who can enter: %s. It was checked with each user."
+chat.access.nobody: "No test user could enter."
+chat.access.code: "The code asks for: %s."
+chat.step.press: "Press “%s”"
+chat.step.confirm: "Press “%s” and confirm"
+chat.step.fill: "Fill in “%s”"
+chat.step.record: "Open the record in the list"
+chat.rule.required: required
+chat.rule.email: must be a valid email
+chat.rule.url: must be a web address
+chat.rule.unique: cannot be repeated
+chat.rule.minLength: "at least %s characters"
+chat.rule.maxLength: "at most %s characters"
+chat.rule.min: "at least %s"
+chat.rule.max: "at most %s"
+chat.rule.equalTo: "the same as %s"
+chat.rule.in: "one of: %s"
+chat.rule.accept: "formats: %s"
+chat.rule.maxSize: "at most %s in size"
+chat.rule.image: must be an image
+chat.rule.exists: has to exist already
+chat.rule.pattern: has a certain format

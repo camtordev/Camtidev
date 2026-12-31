@@ -92,7 +92,17 @@ function ask(q) {
 $("h1").textContent = "Guía de " + D.m.name;
 for (const t of of("task")) el("button", title(t), $("#tasks"), "quiet").onclick = () => task(t, 0);
 if (!of("task").length) for (const s of of("screen")) el("button", title(s), $("#tasks"), "quiet").onclick = () => screen(s);
-$("form").onsubmit = e => { e.preventDefault(); ask($("input").value) };
+const before = [];
+async function talk(q) {
+  const a = card(); el("p", "Buscando…", a, "soft");
+  let r; try { const x = await fetch("api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: q, before: before.slice(-4) }) }); if (!x.ok) throw 0; r = await x.json() } catch { return ask(q) }
+  const c = card(); el("p", r.answer, c); before.push({ question: q, answer: r.answer });
+  const shotOf = (s, to) => { if (s.capture) shot({ src: [{ capture: s.capture, box: s.box }] }, to) };
+  if ((r.steps || []).length) { const u = el("ol", null, c); for (const s of r.steps) { const l = el("li", s.text, u); shotOf(s, l) } }
+  else { const s = of("screen").find(s => s.route === r.screen); if (s && r.known) shot(s, c) }
+  if (r.known) el("small", r.sure ? "Visto en el código y en pantalla." : "Sin confirmar del todo: parte sale solo del código, de la pantalla o de la IA.", c);
+}
+$("form").onsubmit = e => { e.preventDefault(); const q = $("input").value; D.s ? talk(q) : ask(q) };
 window.ask = ask;
 </script>
 </html>

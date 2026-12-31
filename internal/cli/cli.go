@@ -95,6 +95,10 @@ type Deps struct {
 	Prompt bool
 	// Logger receives diagnostic logs; nil discards them.
 	Logger *slog.Logger
+	// Chat returns the gateway of the assistant of a brain; nil answers without a model.
+	Chat func(cfg config.Config) (llm.Gateway, error)
+	// CacheDir is the cache folder of the user, where the last run is; nil uses os.UserCacheDir.
+	CacheDir func() (string, error)
 	// CheckLLM validates the key and the models of config.yml before generate starts any stage (HU-CLI-01);
 	// nil skips the check.
 	CheckLLM func(ctx context.Context, cfg config.Config) error

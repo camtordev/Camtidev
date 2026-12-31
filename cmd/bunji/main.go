@@ -13,6 +13,7 @@ import (
 
 	i18nfiles "github.com/camtordev/bunji/i18n"
 	"github.com/camtordev/bunji/internal/cli"
+	"github.com/camtordev/bunji/internal/config"
 	"github.com/camtordev/bunji/internal/execution"
 	"github.com/camtordev/bunji/internal/explore/chrome"
 	"github.com/camtordev/bunji/internal/i18n"
@@ -69,9 +70,12 @@ func run(args []string, stdout, stderr io.Writer) cli.ExitCode {
 		Generator:   generator,
 		AdaptersDir: cli.UserAdaptersDir(),
 		CheckLLM:    cli.LLMCheck(llm.Deps{}),
-		Status:      cli.WorkspaceStatus{CacheDir: os.UserCacheDir},
-		Cost:        cli.WorkspaceCost{CacheDir: os.UserCacheDir},
-		Review:      cli.WorkspaceReview{CacheDir: os.UserCacheDir},
+		Chat: func(cfg config.Config) (llm.Gateway, error) {
+			return llm.New(cfg.LLMConfig(), llm.Deps{Logger: logger})
+		},
+		Status: cli.WorkspaceStatus{CacheDir: os.UserCacheDir},
+		Cost:   cli.WorkspaceCost{CacheDir: os.UserCacheDir},
+		Review: cli.WorkspaceReview{CacheDir: os.UserCacheDir},
 		Packager: cli.WorkspacePackager{CacheDir: os.UserCacheDir, ToolVersion: toolVersion, Docker: docker,
 			EnsureReplica: func(ctx context.Context, ref string) error {
 				return docker.EnsureReplica(ctx, ref, findReplicaBinary)
