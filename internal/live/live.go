@@ -5,6 +5,8 @@
 // with a plain link, in any language. Only a copy that may change is visited whole (Options.Copy).
 package live
 
+import "time"
+
 // Element is a link, a button or a tab of a screen.
 type Element struct {
 	Role, Name string // Role is link, button or tab.
@@ -60,6 +62,7 @@ type User struct {
 	Role     string `json:"role"`
 	User     string `json:"user"`
 	Password string `json:"password"`
+	Login    string `json:"login,omitempty"` // Login is the path where this user enters, when it is not the usual one.
 }
 
 // Options say what to visit.
@@ -79,5 +82,7 @@ type Options struct {
 	Fixed func(string) bool
 	// Full keeps the captures as they are; without it the cells of the tables and the values are blurred.
 	Full bool
-	Max  int // Max is the number of screens to visit for each role.
+	// Limit is how long the visit can take; 0 has no limit. What was seen until then is kept.
+	Limit time.Duration
+	Max   int // Max is the number of screens to visit for each role.
 }

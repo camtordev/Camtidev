@@ -6,7 +6,6 @@ import (
 	"io"
 	"log/slog"
 	"os"
-	"path/filepath"
 	"time"
 
 	"github.com/camtordev/bunji/adapters"
@@ -19,7 +18,6 @@ import (
 	"github.com/camtordev/bunji/internal/analysis/stack"
 	"github.com/camtordev/bunji/internal/analysis/treesitter"
 
-	"github.com/camtordev/bunji/internal/brain"
 	"github.com/camtordev/bunji/internal/config"
 	"github.com/camtordev/bunji/internal/execution"
 	"github.com/camtordev/bunji/internal/explore"
@@ -61,6 +59,10 @@ type GenerateRequest struct {
 	Force bool
 	// HTML also writes the HTML page of the brain, brain/brain.html.
 	HTML bool
+	// App is a system that the dev already has running: the run visits it and starts nothing (ADR-035).
+	App *RunningApp
+	// Chrome is the path of the browser that visits the system; empty looks for it.
+	Chrome string
 	// ReadOnly only reads the code: nothing is built or started, and no model is needed (D-26).
 	ReadOnly bool
 }
@@ -80,7 +82,7 @@ type GenerateResult struct {
 	CodeBrain string
 	// CodeBrainHTML is the path of its page, when the run was asked for it.
 	CodeBrainHTML string
-	// Brain is the path of the .bto brain of the published model, when the run wrote one.
+	// Brain is the path of the .bto brain that joins the code with the running system, when the run wrote one.
 	Brain string
 	// BrainHTML is the path of the HTML page of the brain, when the run was asked for it.
 	BrainHTML string
@@ -228,29 +230,27 @@ func (g *LocalGenerator) Generate(ctx context.Context, req GenerateRequest) (Gen
 	}
 	st, err := orch.Run(ctx)
 	res := GenerateResult{Identity: id, Workspace: ws.Root(), Status: st,
-		CodeBrain: codeBrainPath(ws.Root(), codeBrainFile)}
+		CodeBrain: brainPath(ws.Root(), readStageName, codeBrainFile),
+		Brain:     brainPath(ws.Root(), brainStageName, brainFile)}
 	if req.HTML {
-		res.CodeBrainHTML = codeBrainPath(ws.Root(), codeBrainFile+codeBrainPageExt)
+		res.BrainHTML = brainPath(ws.Root(), brainStageName, brainFile+brainPageExt)
+		res.CodeBrainHTML = brainPath(ws.Root(), readStageName, codeBrainFile+brainPageExt)
 	}
 	if err != nil {
 		return res, fmt.Errorf("cli: run pipeline: %w", err)
 	}
-	if req.ReadOnly {
+	if req.ReadOnly || req.App != nil {
 		return res, nil // there is no published model to compare or to record
 	}
 	g.record(id)
 	res.Changes = readChanges(ws.Root())
-	res.Brain = brainPath(ws.Root(), brain.FileName)
-	if req.HTML {
-		res.BrainHTML = brainPath(ws.Root(), brain.HTMLFileName)
-	}
 	return res, nil
 }
 
 // wired returns the generator with what depends on the configuration of the run. A run that only reads the code needs
 // nothing of it.
 func (g *LocalGenerator) wired(ctx context.Context, req GenerateRequest, with WireRequest) (*LocalGenerator, error) {
-	if g.deps.Wire == nil || req.ReadOnly {
+	if g.deps.Wire == nil || req.ReadOnly || req.App != nil {
 		return g, nil
 	}
 	w, err := g.deps.Wire(ctx, with)
@@ -265,9 +265,11 @@ func (g *LocalGenerator) wired(ctx context.Context, req GenerateRequest, with Wi
 func (g *LocalGenerator) stages(req GenerateRequest, src ingest.Source, id ingest.Identity) (
 	[]pipeline.Stage, *execution.Stage) {
 	stages := []pipeline.Stage{ingest.NewStage(g.deps.Ingestor, src, id)}
-	read := readStage{name: projectName(id.RepoID), lang: req.Config.Language, html: req.HTML,
-		exclude: req.Config.ExcludePaths}
-	if req.ReadOnly {
+	read, visit, whole := brainStages(req, projectName(id.RepoID))
+	switch {
+	case req.App != nil:
+		return append(stages, read, visit, whole), nil
+	case req.ReadOnly:
 		return append(stages, read), nil
 	}
 	if g.deps.Runner == nil {
@@ -311,12 +313,13 @@ func (g *LocalGenerator) stages(req GenerateRequest, src ingest.Source, id inges
 			}
 			stages = append(stages, ready.NewStage(free, explore.NewLoginCheck(opts), data).WithAsker(req.Asker))
 			opts.Users = ready.UsersArtifact()
+			visit.users = opts.Users
 		}
-		stages = append(stages, g.regenStage(req, id), explore.NewStage(opts),
+		// The brain goes before the replica, so a failure of the replica does not take it away.
+		stages = append(stages, visit, whole, g.regenStage(req, id), explore.NewStage(opts),
 			modelStage{static: static, introspect: static, regen: true},
 			reviewStage{decisions: decisionsPath(req), lang: req.Config.Language, standalone: !req.KeepRunning,
-				regen: true},
-			brainStage{html: req.HTML, lang: req.Config.Language, exclude: req.Config.ExcludePaths})
+				regen: true})
 	}
 	return stages, exec
 }
@@ -398,13 +401,4 @@ func (g *LocalGenerator) synthetic(cfg config.Config) *seed.Synthetic {
 		syn.Lang = cfg.Language
 	}
 	return &syn
-}
-
-// brainPath is the path of a file of the brain stage in the workspace, or empty when the run did not write it.
-func brainPath(workspace, name string) string {
-	p := filepath.Join(workspace, brainStageName, name)
-	if _, err := os.Stat(p); err != nil {
-		return ""
-	}
-	return p
 }

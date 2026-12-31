@@ -166,9 +166,24 @@ func closing(s string, i int) int {
 			}
 		case '\'', '"', '`':
 			j += stringLen(s, j) - 1
+		case '/':
+			j += patternLen(s, j) - 1
 		}
 	}
 	return -1
+}
+
+// patternLen is the length of the regular expression that starts at i, or 1 when it is another thing. A quote or a
+// bracket inside one, as in replace(/"/g, ”), opens nothing.
+func patternLen(s string, i int) int {
+	if i == 0 || i+1 >= len(s) || s[i+1] == '/' || s[i+1] == '*' {
+		return 1
+	}
+	b := strings.TrimRight(s[max(0, i-20):i], " \t")
+	if b == "" || !strings.ContainsRune("(,=:[!&|?", rune(b[len(b)-1])) {
+		return 1
+	}
+	return max(1, regexLen(s, i))
 }
 
 // inside returns the text between the bracket at i and the one that closes it.

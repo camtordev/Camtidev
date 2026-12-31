@@ -18,6 +18,10 @@ cli.flag.lang: "`idioma` de los mensajes (%s)"
 cli.flag.keep_running: deja el sistema en ejecución al terminar, para servirlo con bunji-replica
 cli.flag.force: ignora la caché de ejecuciones anteriores y genera todo de nuevo
 cli.flag.html: escribe también una página HTML del cerebro, con la ficha de cada pantalla y una guía entre pantallas
+cli.flag.app: "dirección de tu aplicación ya encendida, como http://localhost:3000: Bunji la recorre sin escribir y no arranca nada"
+cli.flag.users: "archivo JSON con los usuarios de prueba de --app; sin él se usan los de config.yml"
+cli.flag.login: ruta del login de --app, cuando no se encuentra sola
+cli.flag.chrome: "ruta de Chrome, cuando no se encuentra solo"
 cli.flag.json: salida en JSON legible por máquina
 cli.flag.help: muestra esta ayuda
 cli.help.usage: "Uso:"
@@ -64,6 +68,10 @@ cli.flag.url: "repositorio remoto a analizar (requiere --ref; excluye --path); g
 cli.error.url_needs_ref: "--url requiere --ref: indica el commit, la rama o el tag a analizar"
 cli.error.url_path_exclusive: "--url y --path no pueden usarse juntos"
 cli.error.remote_network: "no se puede llegar a %s; revisa la red y la dirección"
+cli.error.app_address: "%q no es una dirección como http://localhost:3000"
+cli.error.app_users: "%s no se puede leer: debe ser un JSON como [{\"role\":\"admin\",\"user\":\"a@b.c\",\"password\":\"...\"}]"
+cli.error.app_unreachable: "no se pudo recorrer la aplicación: %s. Comprueba que esté encendida y que la dirección sea correcta"
+cli.error.no_browser: "no se encontró Chrome, Chromium, Edge ni Brave: instala uno o indica su ruta con --chrome"
 cli.error.remote_auth: "%s rechazó las credenciales; revisa tu helper de credenciales de git o tu llave SSH"
 cli.error.config_invalid: "%s tiene errores; no se inició ninguna etapa: %s"
 cli.error.llm_rejected: "el proveedor %s rechazó la API key; no se inició ninguna etapa"

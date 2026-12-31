@@ -5,134 +5,152 @@ import (
 	"fmt"
 	"os"
 	"path"
-	"slices"
+	"path/filepath"
 	"strings"
+	"time"
 
-	"github.com/camtordev/bunji/internal/brain"
-	"github.com/camtordev/bunji/internal/explore"
+	"github.com/camtordev/bunji/internal/brainmap"
+	"github.com/camtordev/bunji/internal/bto"
+	"github.com/camtordev/bunji/internal/codemap"
+	"github.com/camtordev/bunji/internal/guide"
 	"github.com/camtordev/bunji/internal/ingest"
-	"github.com/camtordev/bunji/internal/model"
+	"github.com/camtordev/bunji/internal/live"
 	"github.com/camtordev/bunji/internal/pipeline"
+	"github.com/camtordev/bunji/internal/seed"
 )
 
-// brainStageName is the stage that packs the brain of the system after the review.
-const brainStageName = "brain"
+// The stages that write a brain and their files.
+const (
+	readStageName  = "read"
+	codeBrainFile  = "code.bto"
+	brainStageName = "brain"
+	brainFile      = "brain.bto"
+	brainPageExt   = ".html"
+)
 
-// brainArtifact is brain/brain.bto, the brain of the published model.
-func brainArtifact() pipeline.ArtifactRef {
-	return pipeline.ArtifactRef{Stage: brainStageName, Name: brain.FileName, FormatVersion: 1}
-}
-
-// brainHTMLArtifact is brain/brain.html, the HTML page of the brain.
-func brainHTMLArtifact() pipeline.ArtifactRef {
-	return pipeline.ArtifactRef{Stage: brainStageName, Name: brain.HTMLFileName, FormatVersion: 1}
-}
-
-// brainStage packs the published model and the access found by the exploration into a .bto file that any
-// LLM or chatbot can query and, when asked, into an HTML page. It reads only saved artifacts, so it never starts
-// the system. Asking for the page or not changes its outputs, so the pipeline runs the stage again.
+// brainStage writes the brain of the system in the format bto/2 (ADR-033), and its page when asked. It only reads
+// saved artifacts, so it never starts the system.
+//
+// It runs twice: before everything that can fail, with the code alone, so that there is a brain even if the system
+// does not start (ADR-034), and after the visit to the running system, joining the two.
 type brainStage struct {
-	// html also writes brain/brain.html.
-	html bool
-	// lang is the language of the texts of the page.
-	lang string
-	// exclude are the exclude_paths of config.yml: the brain does not name them.
-	exclude []string
+	// stage and file are the name of the stage and of the brain that it writes.
+	stage, file string
+	// seen says that the visit to the running system goes in.
+	seen bool
+	// name and lang are the name of the project and the language of the brain.
+	name, lang string
+	// html also writes the page of the brain.
+	html   bool
+	hidden hider
 }
 
 var (
 	_ pipeline.Stage      = brainStage{}
 	_ pipeline.Standalone = brainStage{}
+	_ pipeline.Refresher  = brainStage{}
 )
 
-func (brainStage) Name() string { return brainStageName }
+func (s brainStage) Name() string { return s.stage }
 
 // Standalone keeps a run whose only work is the brain from starting the system.
 func (brainStage) Standalone() bool { return true }
 
-func (brainStage) Inputs() []pipeline.ArtifactRef {
-	return []pipeline.ArtifactRef{publishedArtifact(), reviewReportArtifact(), modelArtifact(model.ManifestFileName),
-		explore.ReportArtifact(), ingest.IdentityArtifact()}
+// Refresh makes the brain again in every run: the dev may have hidden a screen since the last one.
+func (brainStage) Refresh() bool { return true }
+
+func (s brainStage) Inputs() []pipeline.ArtifactRef {
+	if s.seen {
+		return []pipeline.ArtifactRef{ingest.SourceArtifact(), lookArtifact()}
+	}
+	return []pipeline.ArtifactRef{ingest.SourceArtifact()}
 }
 
 func (s brainStage) Outputs() []pipeline.ArtifactRef {
+	out := []pipeline.ArtifactRef{{Stage: s.stage, Name: s.file, FormatVersion: 2}}
 	if s.html {
-		return []pipeline.ArtifactRef{brainArtifact(), brainHTMLArtifact()}
+		out = append(out, pipeline.ArtifactRef{Stage: s.stage, Name: s.file + brainPageExt, FormatVersion: 2})
 	}
-	return []pipeline.ArtifactRef{brainArtifact()}
+	return out
 }
 
-// Run builds the brain and writes brain/brain.bto, and brain/brain.html when asked.
+// Run builds and writes the brain. A code that the reader does not understand gives a brain that says so, and does not
+// stop the run.
 func (s brainStage) Run(ctx context.Context, env pipeline.StageEnv) error {
-	m, private, err := brainModel(ctx, env, s.exclude)
+	in := brainmap.Input{Name: s.name, Lang: s.lang}
+	m, err := codemap.Read(env.InputPath(ingest.SourceArtifact()))
 	if err != nil {
-		return err
+		env.Logger.WarnContext(ctx, "the code could not be read", "error", err)
+		m = &codemap.Map{Missing: []string{"the code could not be read"}}
 	}
-	var id ingest.Identity
-	if err := readJSONFile(env.InputPath(ingest.IdentityArtifact()), &id); err != nil {
-		return err
+	if err := s.hidden.hide(m); err != nil {
+		return fmt.Errorf("cli: brain: %w", err)
 	}
-	var rep explore.Report
-	if err := readJSONFile(env.InputPath(explore.ReportArtifact()), &rep); err != nil {
-		return err
-	}
-	// The report of the exploration names every route that it knew, the private ones too.
-	rep.Routes = slices.DeleteFunc(rep.Routes, func(r explore.RouteReport) bool {
-		return private[brain.NormalizeRoute(r.Route)]
-	})
-	g := brain.Build(brainInput(m, id, rep))
-	data, err := brain.Encode(g)
-	if err != nil {
-		return err
-	}
-	if err := os.WriteFile(env.OutputPath(brain.FileName), data, 0o600); err != nil {
-		return fmt.Errorf("cli: brain: write: %w", err)
-	}
-	if s.html {
-		page, err := brain.HTML(g, s.lang)
-		if err != nil {
+	in.Code = m
+	if s.seen {
+		if in.App, err = s.visit(env); err != nil {
 			return err
 		}
-		if err := os.WriteFile(env.OutputPath(brain.HTMLFileName), page, 0o600); err != nil {
-			return fmt.Errorf("cli: brain: write page: %w", err)
-		}
 	}
-	env.Logger.InfoContext(ctx, "brain written", "bytes", len(data), "screens", len(m.Screens))
+	b := brainmap.Build(in)
+	if s.seen && in.App == nil {
+		b.Manifest.Missing = append(b.Manifest.Missing, "the system started but could not be visited")
+	}
+	if wrong := bto.Validate(b); len(wrong) > 0 {
+		return fmt.Errorf("cli: the brain is not valid: %s", strings.Join(wrong[:min(5, len(wrong))], "; "))
+	}
+	c := b.Manifest.Coverage
+	env.Logger.InfoContext(ctx, "brain written", "screens", c.Screens, "both", c.Both, "only_code", c.OnlyCode,
+		"only_app", c.OnlyApp)
+	return s.write(env, b)
+}
+
+func (s brainStage) visit(env pipeline.StageEnv) (*live.Result, error) {
+	var l look
+	if err := readJSONFile(env.InputPath(lookArtifact()), &l); err != nil {
+		return nil, err
+	}
+	if l.App == nil {
+		return nil, nil
+	}
+	if err := s.hidden.hideSeen(l.App); err != nil {
+		return nil, fmt.Errorf("cli: brain: %w", err)
+	}
+	return l.App, nil
+}
+
+func (s brainStage) write(env pipeline.StageEnv, b *bto.Brain) error {
+	data, err := bto.Encode(b)
+	if err != nil {
+		return fmt.Errorf("cli: brain: %w", err)
+	}
+	if err := os.WriteFile(env.OutputPath(s.file), data, 0o600); err != nil {
+		return fmt.Errorf("cli: brain: write: %w", err)
+	}
+	if !s.html {
+		return nil
+	}
+	page, err := guide.HTML(b)
+	if err != nil {
+		return fmt.Errorf("cli: brain: page: %w", err)
+	}
+	if err := os.WriteFile(env.OutputPath(s.file+brainPageExt), page, 0o600); err != nil {
+		return fmt.Errorf("cli: brain: write page: %w", err)
+	}
 	return nil
 }
 
-// brainInput gathers what the brain is built from.
-func brainInput(m *model.Model, id ingest.Identity, rep explore.Report) brain.Input {
-	in := brain.Input{Model: m, Project: brain.Project{Name: projectName(id.RepoID), Commit: id.SHA,
-		AnalysisKey: id.Key, Tool: id.ToolVersion}}
-	for _, c := range m.Components {
-		in.Project.Languages = addLanguage(in.Project.Languages, c.Language)
-	}
-	for _, r := range rep.Routes {
-		access := make(map[string]string, len(r.Access))
-		for role, a := range r.Access {
-			access[role] = string(a)
-		}
-		in.Routes = append(in.Routes, brain.RouteAccess{Route: r.Route, Status: string(r.Status), Linked: r.Linked,
-			Access: access, External: r.External, LoginRequired: r.LoginRequired})
-	}
-	for _, c := range rep.Coverage {
-		in.Coverage = append(in.Coverage, brain.Coverage{Role: c.Role, Known: c.Known, Reached: c.Reached,
-			Percent: c.Percent})
-	}
-	for _, c := range rep.Content {
-		in.Untrusted = append(in.Untrusted, brain.Untrusted{Route: c.Route, Text: c.Text})
-	}
-	return in
-}
-
-func addLanguage(list []string, lang string) []string {
-	for _, l := range list {
-		if l == lang {
-			return list
-		}
-	}
-	return append(list, lang)
+// brainStages returns the stages of the brain: the reading of the code, the visit to the running system and the brain
+// that joins them.
+func brainStages(req GenerateRequest, name string) (read brainStage, visit lookStage, whole brainStage) {
+	hidden := hider{exclude: req.Config.ExcludePaths, decisions: decisionsPath(req)}
+	whole = brainStage{stage: brainStageName, file: brainFile, seen: true, name: name, lang: req.Config.Language,
+		html: req.HTML, hidden: hidden}
+	read = whole
+	read.stage, read.file, read.seen = readStageName, codeBrainFile, false
+	visit = lookStage{app: req.App, users: seed.UsersArtifact(), hidden: hidden, chrome: req.Chrome,
+		limit: time.Duration(req.Config.Explore.TimeoutMinutes) * time.Minute}
+	return read, visit, whole
 }
 
 // projectName is the last segment of the repository, without ".git": the brain names the project without
@@ -143,4 +161,13 @@ func projectName(repo string) string {
 		return ""
 	}
 	return name
+}
+
+// brainPath is the path of a file of a brain stage in the workspace, or empty when the run did not write it.
+func brainPath(workspace, stage, name string) string {
+	p := filepath.Join(workspace, stage, name)
+	if _, err := os.Stat(p); err != nil {
+		return ""
+	}
+	return p
 }

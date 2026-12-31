@@ -101,6 +101,4 @@ mismo texto que antes de la limpieza.
 
 ## Pendiente
 
-1. Que el arranque aislado confirme lo leído: hoy `bunji generate` escribe dos cerebros, el del código (`bto/2`) y el de siempre, y no
-   los une.
-2. Laravel, Express y Next.js, lo más flojo de la lectura.
+Sigue en `plan-bto2.md`.

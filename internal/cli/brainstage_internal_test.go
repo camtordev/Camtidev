@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"testing"
@@ -8,104 +9,84 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/camtordev/bunji/internal/brain"
+	"github.com/camtordev/bunji/internal/bto"
 	"github.com/camtordev/bunji/internal/ingest"
+	"github.com/camtordev/bunji/internal/live"
 	"github.com/camtordev/bunji/internal/model"
-	"github.com/camtordev/bunji/internal/model/modeltest"
 	"github.com/camtordev/bunji/internal/review"
 )
 
-// The brain stage packs the published model, not the raw one: a screen the dev hid is not in the brain, and
-// the brain names the commit and the exploration of the run.
-func TestBrainStagePacksThePublishedModel(t *testing.T) {
+func seenShop() *live.Result {
+	page := func(p string, es ...live.Element) *live.Page {
+		return &live.Page{Path: p, Title: p, Capture: p[1:] + ".png", Elements: es}
+	}
+	link := func(to string) live.Element {
+		return live.Element{Role: "link", Name: "to " + to, GoesTo: to, Roles: []string{"admin"}}
+	}
+	return &live.Result{Roles: []string{live.Public, "admin"}, Home: map[string]string{"admin": "/customers"},
+		Pages: map[string]*live.Page{"/customers": page("/customers", link("/payroll"), link("/help")),
+			"/payroll": page("/payroll"), "/help": page("/help"), "/vault": page("/vault")},
+		Access:   map[string]map[string]int{"/customers": {"admin": 200}, "/payroll": {"admin": 200}},
+		Captures: map[string][]byte{"customers.png": {1}, "payroll.png": {2}, "help.png": {3}, "vault.png": {4}},
+		Avoided:  []string{"/customers/{id}/drop"}}
+}
+
+// The brain joins the code with the visit, and what the dev hid or excluded is in no part of it.
+func TestBrainStageJoinsTheCodeWithTheVisit(t *testing.T) {
 	ws := reviewWorkspace(t)
-	writeJSONFile(t, ws.ArtifactPath(ingest.IdentityArtifact()), ingest.Identity{FormatVersion: 1, Key: "k",
-		RepoID: "https://user:secret@example.com/acme/shop.git", SHA: "deadbeef", ToolVersion: "test"})
-	m := modeltest.FLAR(t)
+	src := ws.ArtifactPath(ingest.SourceArtifact())
+	require.NoError(t, os.MkdirAll(filepath.Join(src, "templates"), 0o750))
+	require.NoError(t, os.WriteFile(filepath.Join(src, "templates", "customers.html"),
+		[]byte("<h1>Customers</h1>"), 0o600))
+	require.NoError(t, os.WriteFile(filepath.Join(src, "app.py"), []byte("from flask import Flask, render_template\n"+
+		"app = Flask(__name__)\n@app.route('/customers')\ndef c():\n    "+
+		"return render_template('customers.html')\n"), 0o600))
+	writeJSONFile(t, ws.ArtifactPath(lookArtifact()), look{App: seenShop()})
 	d := review.New()
-	require.NoError(t, d.SetVisibility(modeltest.ScreenID(t, m, "/users"), model.VisibilityHidden))
+	require.NoError(t, d.SetVisibility(model.ScreenID("/payroll", "GET"), model.VisibilityHidden))
 	decisions := review.Path(t.TempDir())
 	require.NoError(t, review.Save(decisions, d))
-	require.NoError(t, runStage(t, ws, reviewStage{decisions: decisions, lang: "es"}))
 
-	require.NoError(t, runStage(t, ws, brainStage{}))
+	s := brainStage{stage: brainStageName, file: brainFile, seen: true, name: "shop", lang: "es", html: true,
+		hidden: hider{exclude: []string{"/vault"}, decisions: decisions}}
+	require.NoError(t, runStage(t, ws, s))
 
-	data, err := os.ReadFile(filepath.Join(ws.StageDir(brainStageName), brain.FileName))
+	data, err := os.ReadFile(filepath.Join(ws.StageDir(brainStageName), brainFile))
 	require.NoError(t, err)
-	f, err := brain.Decode(data)
+	b, err := bto.Decode(data)
 	require.NoError(t, err)
-	project := f.Meta["project"].(map[string]any)
-	assert.Equal(t, "deadbeef", project["commit"])
-	assert.Equal(t, "shop", project["name"], "the name carries neither the URL nor its credentials")
-	assert.NotContains(t, string(data), "secret")
-	ids := map[string]bool{}
-	for _, n := range f.Nodes {
-		ids[n.ID] = true
+	assert.Equal(t, bto.Both, b.ByID()["screen:/customers"].Status)
+	assert.Equal(t, bto.App, b.ByID()["screen:/help"].Status)
+	all, err := json.Marshal(b)
+	require.NoError(t, err)
+	page, err := os.ReadFile(filepath.Join(ws.StageDir(brainStageName), brainFile+brainPageExt))
+	require.NoError(t, err)
+	for _, private := range []string{"payroll", "vault"} {
+		assert.NotContains(t, string(all), private)
+		assert.NotContains(t, string(page), private)
 	}
-	assert.True(t, ids["screen:/customers"])
-	assert.False(t, ids["screen:/users"], "a hidden screen never reaches the brain")
-	assert.True(t, ids["screen:/oculta"], "a route no link reaches is in the brain, marked")
+	assert.Contains(t, string(all), "/customers/{id}/drop", "what was not opened is said")
+}
+
+// A system that started and could not be visited gives the brain of its code, and it says so.
+func TestBrainStageSaysThatTheSystemWasNotVisited(t *testing.T) {
+	ws := reviewWorkspace(t)
+	require.NoError(t, os.MkdirAll(ws.ArtifactPath(ingest.SourceArtifact()), 0o750))
+	writeJSONFile(t, ws.ArtifactPath(lookArtifact()), look{})
+	require.NoError(t, runStage(t, ws, brainStage{stage: brainStageName, file: brainFile, seen: true, name: "x"}))
+	data, err := os.ReadFile(filepath.Join(ws.StageDir(brainStageName), brainFile))
+	require.NoError(t, err)
+	b, err := bto.Decode(data)
+	require.NoError(t, err)
+	assert.Contains(t, b.Manifest.Missing, "the system started but could not be visited")
+	assert.False(t, b.Manifest.Sources["app"])
 }
 
 func TestBrainProjectName(t *testing.T) {
 	for repo, want := range map[string]string{
 		"https://github.com/acme/shop.git": "shop", "file:///tmp/runs/f-demo": "f-demo", "/srv/app/": "app", "": "",
+		"https://user:secret@example.com/acme/shop.git": "shop",
 	} {
 		assert.Equal(t, want, projectName(repo), repo)
 	}
-}
-
-// With --html the brain stage also writes the page of the brain, in the language of config.yml; without it the page
-// is neither declared nor written, so asking for it later runs the stage again.
-func TestBrainStageWritesThePageWhenAsked(t *testing.T) {
-	ws := reviewWorkspace(t)
-	writeJSONFile(t, ws.ArtifactPath(ingest.IdentityArtifact()), ingest.Identity{FormatVersion: 1, Key: "k",
-		RepoID: "file:///srv/shop", SHA: "deadbeef"})
-	require.NoError(t, runStage(t, ws, reviewStage{decisions: review.Path(t.TempDir()), lang: "es"}))
-
-	require.NoError(t, runStage(t, ws, brainStage{html: true, lang: "es"}))
-
-	page, err := os.ReadFile(filepath.Join(ws.StageDir(brainStageName), brain.HTMLFileName))
-	require.NoError(t, err)
-	assert.Contains(t, string(page), "<title>Cerebro de shop</title>")
-	assert.Contains(t, string(page), `"route":"/customers"`)
-	assert.Len(t, brainStage{}.Outputs(), 1)
-	assert.Len(t, brainStage{html: true}.Outputs(), 2)
-}
-
-// The brain knows the routes that only the code declares, marked as not explored; a screen that the dev hid, or that
-// failed, stays out whatever its method. An API has no pages, so all its endpoints are in.
-func TestBrainKnowsTheRoutesOfTheCode(t *testing.T) {
-	code := func(id, method, route string) model.Screen {
-		return model.Screen{ID: id, Method: method, Route: route, Visibility: model.VisibilityHidden,
-			Facts: []string{"fct_" + id}}
-	}
-	full := &model.Model{Screens: []model.Screen{code("reset", "GET", "/reset/{id}"), code("secret", "GET", "/secret"),
-		code("send", "POST", "/send"), code("drop", "POST", "/drop"), code("save", "POST", "/secret"),
-		code("danger", "GET", "/admin/danger"),
-		{ID: "checkout", Method: "GET", Route: "/checkout", Visibility: model.VisibilityVisible}},
-		Facts: []model.Fact{{ID: "fct_reset", Evidence: []string{"evd_1"}},
-			{ID: "fct_secret", Evidence: []string{"evd_2"}}},
-		Fields:   []model.Field{{ID: "fld_new", Screen: "reset", Name: "password"}, {ID: "fld_pay", Screen: "secret"}},
-		Rules:    []model.Rule{{ID: "rul_new", Field: "fld_new"}, {ID: "rul_pay", Field: "fld_pay"}},
-		Evidence: []model.Evidence{{ID: "evd_1"}, {ID: "evd_2"}}}
-	private := privateRoutes(full, []string{"secret", "drop"}, []string{"/admin/*"})
-	failed := []string{"checkout"}
-	routes := func(m *model.Model) []string {
-		var out []string
-		for _, s := range m.Screens {
-			out = append(out, s.Method+" "+s.Route)
-		}
-		return out
-	}
-
-	web := withCodeRoutes(&model.Model{Elements: []model.Element{{ID: "elm"}}}, full, failed, private)
-	api := withCodeRoutes(&model.Model{}, full, failed, private)
-
-	assert.Equal(t, []string{"GET /reset/{id}", "GET /checkout"}, routes(web))
-	assert.Equal(t, []model.Fact{full.Facts[0]}, web.Facts)
-	assert.Equal(t, []model.Field{full.Fields[0]}, web.Fields)
-	assert.Equal(t, []model.Rule{full.Rules[0]}, web.Rules)
-	assert.Equal(t, []model.Evidence{{ID: "evd_1"}}, web.Evidence)
-	assert.Equal(t, []string{"GET /reset/{id}", "POST /send", "GET /checkout"}, routes(api))
 }

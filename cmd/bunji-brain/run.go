@@ -138,11 +138,6 @@ func run(args []string, out io.Writer) error {
 		}
 	}
 	b := brainmap.Build(in)
-	if in.App != nil && len(in.App.Avoided) > 0 {
-		b.Manifest.Missing = append(b.Manifest.Missing, fmt.Sprintf(
-			"%d paths were not opened, because the code does not prove that they only show a screen: %s",
-			len(in.App.Avoided), strings.Join(in.App.Avoided[:min(5, len(in.App.Avoided))], ", ")))
-	}
 	if err := improve(ctx, o, in, b, out); err != nil {
 		return err
 	}

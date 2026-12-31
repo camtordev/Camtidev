@@ -1,0 +1,35 @@
+# Plan desde el pivote a `bto/2` (2026-12-31)
+
+Lo acordado por el dueño con otra IA y confirmado el 2026-12-31: el producto es el cerebro, no la réplica. Sustituye como guía de trabajo a
+`plan-por-modulos.md`, que queda como historia de las mediciones.
+
+## Flujo de `bunji generate`
+
+1. **Leer el código** (`read/code.bto`). No instala ni ejecuta nada, y no necesita clave ni Docker.
+2. **Visitar la aplicación** como visitante y con cada rol (`look/app.json`):
+   - la que el dev tiene encendida, con `--app http://localhost:3000`. No usa Docker ni modelo;
+   - o la que Bunji enciende en el sandbox.
+3. **Un solo cerebro** (`brain/brain.bto`), con cada dato marcado `both`, `code`, `app` o `conflict`.
+4. La réplica, para quien la use, viene después: si falla, el cerebro ya está.
+
+## Estado
+
+| Paso acordado | Estado |
+| --- | --- |
+| 1. Compilar y probar el repositorio entero | Hecho |
+| 2. Dividir funciones largas; `golangci-lint` limpio | Hecho |
+| 3. Encender la aplicación cuando no se da una dirección | Conectado; ver la bitácora para lo comprobado |
+| 4. `bunji generate` escribe `bto/2`; borrar `internal/brain` | Hecho |
+| 5. Que el asistente (`internal/agent`) lea el `.bto` y no el modelo interno | Pendiente |
+| 6. Más pruebas encendidas: Spring, Rails, Vue, Angular y un LLM real | Pendiente |
+| 7. Otra prueba ciega, con proyectos nuevos | Pendiente |
+
+## Reglas
+
+Las de `CLAUDE.md` siguen. Además, del acuerdo:
+
+1. Lo que no se entiende se deja fuera o va a `manifest.missing`. Nunca se adivina.
+2. Todo dato lleva su origen y su estado.
+3. El navegador no escribe, y solo abre lo que el código demuestra inofensivo.
+4. La IA es opcional; lo que propone queda como `ai`, y solo si su línea lo prueba.
+5. Se corrige por causa general. Antes de aceptar un cambio del lector se comparan los cerebros de los proyectos con inventario.

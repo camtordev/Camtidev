@@ -8,6 +8,11 @@ Dos programas en Go: la CLI `bunji` (máquina del dev) y el servidor `bunji-repl
 La especificación completa está en `docs/spec/` y es la **fuente de verdad**. Este archivo solo
 resume cómo trabajar; ante cualquier duda, manda la especificación.
 
+**Rumbo desde el 2026-12-31 (D-27, ADR-033 a ADR-036).** El producto es el cerebro `.bto` (`bto/2`, `docs/bto2/ESPECIFICACION.md`), en este
+orden: leer el código sin ejecutarlo → visitar la aplicación que el dev ya tiene encendida (`generate --app`) → si no la da, encenderla
+en el sandbox → un solo cerebro que dice qué se leyó y qué se vio. Que la aplicación no arranque ya no deja sin resultado. El orden de lo
+que falta está en `docs/plan-bto2.md`; donde contradiga a los planes anteriores, manda este.
+
 **Para continuar el trabajo, lee primero `docs/estado-del-proyecto.md`** (qué está hecho, qué falló y qué falta).
 Los errores vistos al evaluar proyectos reales se anotan al momento en `docs/bitacora/registro-de-errores.md`, con su causa y
 una solución para toda la clase de problema; léelo antes de seguir corrigiendo.

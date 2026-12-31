@@ -49,6 +49,17 @@ git init -q && git add -A && git commit -qm demo
 Antes de seguir, elige el modelo en `.bunji/config.yml` (ver la sección siguiente) y define su clave si la necesita.
 Sin clave, `bunji generate` solo lee el código: deja un cerebro con las pantallas y los campos que encuentra, sin arrancar la aplicación.
 
+**Si ya tienes tu aplicación encendida**, es lo más rápido y lo que da el mejor cerebro. No usa Docker ni clave; necesita Chrome, Chromium,
+Edge o Brave:
+
+```sh
+bunji generate --app http://localhost:3000 --html
+```
+
+Entra con el primer usuario de cada rol de `.bunji/config.yml`, o con los de `--users usuarios.json`
+(`[{"role":"admin","user":"a@b.c","password":"…"}]`). Bunji no envía formularios, salvo el del login, y solo abre las páginas cuyo código
+demuestra que no escriben. Aun así, usa datos de prueba: ninguna comprobación del código es perfecta.
+
 1. **Generar** la réplica, dejando el sistema en marcha para empaquetarlo después:
 
    ```sh
@@ -57,7 +68,7 @@ Sin clave, `bunji generate` solo lee el código: deja un cerebro con las pantall
 
    Se ve una línea por etapa (`▶ etapa…`, `✓ etapa (… ms)` o `↷ etapa (en caché)`) y al final el análisis y su commit,
    la carpeta de trabajo (`Espacio de trabajo: …`), el cerebro (`Cerebro: …`) y cómo detener el sistema
-   (`docker compose -p … down`). Con `--html` escribe además una página del cerebro.
+   (`docker compose -p … down`). El cerebro es un archivo `.bto` que une lo leído en el código con lo visto en la aplicación. Con `--html` escribe además una página del cerebro.
 
 2. **Revisar** lo que verá el cliente:
 

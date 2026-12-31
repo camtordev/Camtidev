@@ -9,6 +9,7 @@ import (
 var (
 	jsSend     = regexp.MustCompile(`\.(?:send|html|end)\(`)
 	jsFailure  = regexp.MustCompile(`status\(\s*[45]\d\d\s*\)$`)
+	jsTag      = regexp.MustCompile(`<[a-z][a-z0-9-]*(?:\s+[\w$]|\s*/?>)`)
 	jsMarkup   = regexp.MustCompile(`<(?:h1|h2|form|body|main|table|section|div)\b`)
 	jsJoin     = regexp.MustCompile("['\"`]\\s*\\+\\s*['\"`]")
 	jsDestruct = regexp.MustCompile(`\{([^{}]+)\}\s*=\s*(\w+)\b`)
@@ -29,7 +30,7 @@ func (p *jsProject) jsHTML(r *Route, f *file, body string) {
 			if g, html = p.t.jsFunc(f, name); html == "" {
 				continue
 			}
-			html = expand(g, fillParams(html, args), 0)
+			html = expand(g, fillParams(html, args), []string{name[strings.LastIndexByte(name, '.')+1:]})
 		}
 		if !jsMarkup.MatchString(html) {
 			continue
@@ -92,9 +93,10 @@ func put(fn, name, value string) string {
 	return re.ReplaceAllLiteralString(fn, value)
 }
 
-// expand writes the functions of the file that a function calls in the place of the call.
-func expand(f *file, fn string, depth int) string {
-	if depth > 3 || len(fn) > 1<<18 {
+// expand writes the functions of the file that a function calls in the place of the call. within are the functions that
+// it is already inside of: one is never written inside itself.
+func expand(f *file, fn string, within []string) string {
+	if len(within) > 4 || len(fn) > 1<<18 {
 		return fn
 	}
 	open := strings.IndexByte(fn, '{')
@@ -111,16 +113,17 @@ func expand(f *file, fn string, depth int) string {
 		}
 		name, end := fn[at+m[2]:at+m[3]], closing(fn, at+m[1]-1)
 		inner := ""
-		if end > 0 && strings.Contains(f.text, "function "+name+"(") && name != "layout" {
+		if end > 0 && name != "layout" && !slices.Contains(within, name) &&
+			strings.Contains(f.text, "function "+name+"(") {
 			inner = jsFuncIn(f, name)
 		}
-		if inner == "" || !strings.Contains(inner, "<") {
+		if !jsTag.MatchString(inner) { // esc() has a "<" to replace it, and draws nothing
 			out.WriteString(fn[at : at+m[1]])
 			at += m[1]
 			continue
 		}
 		out.WriteString(fn[at:at+m[2]] + "``+`" + markupOf(expand(f, fillParams(inner, split(inside(fn, at+m[1]-1))),
-			depth+1)) + "`+``")
+			append(slices.Clip(within), name))) + "`+``")
 		at = end + 1
 	}
 	out.WriteString(fn[at:])

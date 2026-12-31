@@ -189,3 +189,27 @@ func TestCopyIsVisitedWhole(t *testing.T) {
 		}
 	}
 }
+
+// The time of the visit ends, and what was seen until then is kept.
+func TestLimitKeepsWhatWasSeen(t *testing.T) {
+	reads, links := map[string]bool{}, ""
+	for i := range 200 {
+		reads[fmt.Sprintf("/p%d", i)] = true
+		links += fmt.Sprintf("<a href=/p%d>p%d</a> ", i, i)
+	}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = fmt.Fprint(w, "<h1>Page</h1>"+links)
+	}))
+	defer srv.Close()
+	res, err := Explore(t.Context(), Options{URL: srv.URL, Reads: reads, Limit: 4 * time.Second})
+	if errors.Is(err, ErrNoBrowser) {
+		t.Skip(err)
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res.Pages) == 0 || len(res.Pages) >= 200 || len(res.Notes) != 1 ||
+		!strings.Contains(res.Notes[0], "time for the visit") {
+		t.Errorf("pages = %d, notes = %v", len(res.Pages), res.Notes)
+	}
+}

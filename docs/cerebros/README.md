@@ -1,3 +1,5 @@
+> **Histórico.** El formato actual es `bto/2`: `docs/bto2/ESPECIFICACION.md`. Los inventarios de `herramientas/` siguen en uso.
+
 # Cerebros de sistemas analizados
 
 > `bunji generate --html` escribe además `brain/brain.html`, una página autocontenida del cerebro (búsqueda, ficha de

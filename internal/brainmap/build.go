@@ -6,6 +6,7 @@ package brainmap
 
 import (
 	"cmp"
+	"fmt"
 	"slices"
 	"strconv"
 	"strings"
@@ -43,6 +44,11 @@ func Build(in Input) *bto.Brain {
 	if in.App != nil {
 		out.Captures = in.App.Captures
 		out.Manifest.Missing = append(out.Manifest.Missing, in.App.Notes...)
+		if n := len(in.App.Avoided); n > 0 {
+			out.Manifest.Missing = append(out.Manifest.Missing, fmt.Sprintf(
+				"%d paths were not opened, because the code does not prove that they only show a screen: %s", n,
+				strings.Join(in.App.Avoided[:min(5, n)], ", ")))
+		}
 		for _, r := range in.App.Roles {
 			b.add(bto.Record{ID: "role:" + r, Kind: "role", Status: bto.App, Src: []bto.Source{{From: "app"}}, Name: r})
 		}

@@ -1,3 +1,5 @@
+> **Histórico.** Este formato se sustituyó por `bto/2` el 2026-12-31 (D-27) y `internal/brain` se borró. Ver `bto2.md`.
+
 # Módulo `brain` — cerebro del sistema en `.bto`
 
 Fecha: 2026-12-23. No es una historia de la especificación: es un objetivo de `docs/vision.md` (formato portable del

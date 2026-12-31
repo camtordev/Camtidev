@@ -7,7 +7,7 @@ Reemplaza al formato actual. No hay compatibilidad con él.
 ## Ejecución
 
 1. El usuario enciende su sistema y entrega la dirección, los usuarios de prueba y la carpeta del código.
-2. Si no puede encenderlo, Bunji lo intenta con sus recetas y, cuando fallan, con el LLM. **Este paso sigue en `bunji generate`; `bunji-brain` todavía no lo usa.**
+2. Si no puede encenderlo, Bunji lo intenta con sus recetas y, cuando fallan, con el LLM. Lo hace `bunji generate`; `bunji-brain` no.
 3. Si tampoco arranca, el cerebro sale solo del código y `coverage` lo indica.
 4. Bunji escribe el `.bto`. Con `--html` genera además la guía, leyendo solo el `.bto`.
 

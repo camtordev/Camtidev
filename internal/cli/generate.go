@@ -14,6 +14,7 @@ import (
 	"github.com/camtordev/bunji/internal/execution"
 	"github.com/camtordev/bunji/internal/explore"
 	"github.com/camtordev/bunji/internal/ingest"
+	"github.com/camtordev/bunji/internal/live"
 	"github.com/camtordev/bunji/internal/llm"
 	"github.com/camtordev/bunji/internal/pipeline"
 )
@@ -41,6 +42,7 @@ func (a *App) generateCommand(lang string) *cobra.Command {
 	cmd.Flags().BoolVar(&opts.keepRunning, keepFlag, false, a.tr.T(lang, keyFlagKeepRunning))
 	cmd.Flags().BoolVar(&opts.force, forceFlag, false, a.tr.T(lang, keyFlagForce))
 	cmd.Flags().BoolVar(&opts.html, htmlFlag, false, a.tr.T(lang, keyFlagHTML))
+	a.appFlags(cmd, lang, &opts.app)
 	return cmd
 }
 
@@ -53,6 +55,7 @@ type generateOptions struct {
 	keepRunning bool
 	force       bool
 	html        bool
+	app         appOptions
 }
 
 // runGenerate loads config.yml before anything else, so an invalid file starts no stage
@@ -67,9 +70,15 @@ func (a *App) runGenerate(ctx context.Context, out io.Writer, lang string, opts 
 	if err != nil {
 		return err
 	}
-	readOnly, err := a.checkLLM(ctx, lang, loaded.Config)
+	app, err := opts.app.running(loaded.Config)
 	if err != nil {
 		return err
+	}
+	readOnly := false
+	if app == nil { // a visit to a running system needs no model
+		if readOnly, err = a.checkLLM(ctx, lang, loaded.Config); err != nil {
+			return err
+		}
 	}
 	progress := NewProgress(a.deps.Err, a.deps.Interactive && !opts.json, a.tr, lang)
 	if opts.url != "" {
@@ -77,7 +86,7 @@ func (a *App) runGenerate(ctx context.Context, out io.Writer, lang string, opts 
 	}
 	req := GenerateRequest{Path: opts.path, URL: opts.url, Ref: opts.ref, Config: loaded.Config,
 		Events: pipeline.EventFunc(progress.Handle), KeepRunning: opts.keepRunning, Force: opts.force,
-		HTML: opts.html, ReadOnly: readOnly}
+		HTML: opts.html, ReadOnly: readOnly, App: app, Chrome: opts.app.chrome}
 	if a.deps.Prompt && !opts.json {
 		req.Asker = a.newTerminalAsker(lang)
 	}
@@ -252,6 +261,10 @@ func generateError(path, ref, workspace string, err error) error {
 		return tooLargeError(err)
 	case errors.Is(err, ingest.ErrChanged):
 		return &UserError{Key: keySourceChanged, Err: err}
+	case errors.Is(err, live.ErrNoBrowser):
+		return usageError(keyNoBrowser, err)
+	case errors.Is(err, ErrAppUnreachable):
+		return &UserError{Key: keyAppUnreachable, Args: []any{err.Error()}, Err: err}
 	case errors.Is(err, explore.ErrBrowser):
 		return &UserError{Key: keyBrowserFailed, Args: []any{err.Error()}, Err: err}
 	default:

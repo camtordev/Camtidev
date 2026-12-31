@@ -1,6 +1,7 @@
 package live
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -24,6 +25,7 @@ type visitor struct {
 	router router
 	res    *Result
 	role   string
+	login  string // login is the path where the user of the visit enters; empty looks for it.
 	tab    *tab
 	// records are the addresses of two records by route, and checked the routes whose title was compared.
 	records map[string][]string
@@ -49,29 +51,52 @@ func Explore(ctx context.Context, opt Options) (*Result, error) {
 		records: map[string][]string{}, checked: map[string]bool{}, res: &Result{Home: map[string]string{},
 			Pages:  map[string]*Page{},
 			Access: map[string]map[string]int{}, Captures: map[string][]byte{}}}
+	visit := ctx
+	if opt.Limit > 0 {
+		var cancel context.CancelFunc
+		visit, cancel = context.WithTimeout(ctx, opt.Limit)
+		defer cancel()
+	}
 	for _, user := range append([]User{{Role: Public}}, opt.Users...) {
-		v.role = user.Role
-		if v.tab, err = b.tab(ctx, u.Hostname()); err != nil {
+		err := v.as(visit, b, user, u.Hostname())
+		if err != nil && visit.Err() != nil && ctx.Err() == nil {
+			v.res.Notes = append(v.res.Notes, "the time for the visit ended with the role "+user.Role+
+				": there can be screens that were not seen")
+			break
+		}
+		if err != nil {
 			return nil, err
 		}
-		v.tab.proven = v.proven()
-		if user.Role != Public {
-			if err := v.enter(ctx, user); err != nil {
-				v.res.Notes = append(v.res.Notes, "the role "+user.Role+" could not enter: "+err.Error())
-				continue
-			}
-		}
-		v.res.Roles = append(v.res.Roles, user.Role)
-		if err := v.walk(ctx); err != nil {
-			return nil, err
-		}
-		v.res.Blocked += int(v.tab.blocked.Load())
-		v.avoid()
 	}
 	if len(v.res.Pages) == 0 {
 		return nil, fmt.Errorf("live: nothing answered in %s", opt.URL)
 	}
 	return v.res, nil
+}
+
+// as visits the system with a session of its own as one user. A user who cannot enter is noted.
+func (v *visitor) as(ctx context.Context, b *browser, user User, host string) error {
+	tab, err := b.tab(ctx, host)
+	if err != nil {
+		return err
+	}
+	v.role, v.login, v.tab = user.Role, cmp.Or(user.Login, v.opt.Login), tab
+	tab.proven = v.proven()
+	defer func() {
+		v.res.Blocked += int(tab.blocked.Load())
+		v.avoid()
+	}()
+	if user.Role != Public {
+		if err := v.enter(ctx, user); err != nil {
+			if ctx.Err() != nil {
+				return err
+			}
+			v.res.Notes = append(v.res.Notes, "the role "+user.Role+" could not enter: "+err.Error())
+			return nil
+		}
+	}
+	v.res.Roles = append(v.res.Roles, user.Role)
+	return v.walk(ctx)
 }
 
 // proven returns what says whether an address can be opened. The entry of the system and its login always can: whoever
@@ -81,8 +106,9 @@ func (v *visitor) proven() func(string) bool {
 		return nil
 	}
 	all := router{slices.Sorted(maps.Keys(v.opt.Reads))}
+	login := v.login
 	return func(p string) bool {
-		if p == "" || p == "/" || v.opt.Login != "" && p == v.opt.Login ||
+		if p == "" || p == "/" || login != "" && p == login ||
 			slices.Contains(logins, strings.TrimSuffix(p, "/")) {
 			return true
 		}
@@ -133,8 +159,8 @@ setTimeout(() => b ? b.click() : p.form && p.form.requestSubmit(), 0); return tr
 const asksPassword = `!![...document.querySelectorAll("input[type=password]")].find(e => e.offsetParent)`
 
 func (v *visitor) enter(ctx context.Context, u User) error {
-	places := []string{v.opt.Login}
-	if v.opt.Login == "" {
+	places := []string{v.login}
+	if v.login == "" {
 		places = append([]string{"/"}, logins...)
 		for _, r := range v.opt.Routes {
 			if loginLink.MatchString(r) && !strings.Contains(r, "{") && !slices.Contains(places, r) {

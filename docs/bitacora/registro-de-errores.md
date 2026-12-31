@@ -240,6 +240,8 @@ dueño en `bloqueos.md`.
 | E-221 | `kuro-wiki` e `invenstock`: «no responde», y sí respondían | seguir una redirección lleva siempre a la aplicación | una que da vueltas sin datos, o que manda a una dirección fija, ya ha respondido; solo se siguen las que quedan dentro (`sandbox/health.go`) | nuevos 3 | midiendo |
 | E-222 | `bto/2`: el recorrido borraba registros | un enlace que cambia datos se reconoce por su nombre | la prueba es al revés: solo se abre lo que el código demuestra que muestra una pantalla y no escribe (`codemap/opening.go`, `live/tab.go`) | revisión de `bto/2` | visto en una aplicación de prueba: antes borraba 1 de 3 registros, ahora ninguno |
 | E-223 | Con Docker apagado, `bunji generate` pregunta al dev por las variables de Railpack | si falla la construcción, la culpa es del proyecto | abierto: es un fallo de la máquina, como los de `cascade/machine.go`, y debería decirlo | prueba con el programa real, 2026-12-31 | — |
+| E-224 | F-DEMO: leer 12 archivos tardaba más de 40 s | una comilla abre siempre un texto; en `replace(/"/g, …)` no, y la función parecía abarcar todo el archivo | las expresiones regulares se saltan, y una función nunca se escribe dentro de sí misma (`codemap/scan.go`, `jshtml.go`) | primera corrida de `generate --app` | visto en F-DEMO: 0,07 s y 7 enlaces falsos menos; los otros 100 cerebros salen iguales |
+| E-225 | F-DEMO: faltaban 7 de 10 campos | una función con un «<» dibuja HTML | hace falta una etiqueta de verdad: `esc()` solo sustituye el signo (`codemap/jshtml.go`) | la misma | visto en F-DEMO: 10 campos |
 
 ## Trampas de las herramientas
 
