@@ -203,7 +203,7 @@ func (v *visitor) screen(ctx context.Context, p, route string) ([]string, error)
 	}
 	pg := v.res.Pages[route]
 	if pg == nil {
-		pg = &Page{Path: route, Title: s.Title, Capture: v.name(route, "")}
+		pg = &Page{Path: route, Title: v.ownTitle(s.Title), Capture: v.name(route, "")}
 		v.res.Pages[route] = pg
 		if err := v.shoot(ctx, pg.Capture); err != nil {
 			return nil, err
@@ -269,7 +269,7 @@ func (v *visitor) checkTitle(ctx context.Context, route string) {
 	}
 	v.checked[route] = true
 	if len(v.records[route]) < 2 {
-		if !v.fixed(pg.Title) {
+		if v.opt.Fixed == nil { // with the code, ownTitle already left only what is written there
 			pg.Title = ""
 		}
 		return
@@ -279,7 +279,7 @@ func (v *visitor) checkTitle(ctx context.Context, route string) {
 		if err != nil {
 			return
 		}
-		if s, err := v.tab.look(ctx); err != nil || s.Title != pg.Title {
+		if s, err := v.tab.look(ctx); err != nil || v.ownTitle(s.Title) != pg.Title {
 			pg.Title = ""
 			return
 		}

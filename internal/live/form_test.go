@@ -51,3 +51,21 @@ func TestWhatAScreenShows(t *testing.T) {
 		t.Errorf("shows = %v", got)
 	}
 }
+
+// Nothing of a person stays in the names of the map, also in a screen without a record in its address.
+func TestNamesOfAPersonStayOut(t *testing.T) {
+	own := map[string]bool{"Shop": true, "Profile - Shop": true, "Step 2": true, "Clients": true}
+	v := &visitor{opt: Options{Fixed: func(s string) bool { return own[s] }}}
+	for title, want := range map[string]string{"Ana Rojas - Shop": "Shop", "Profile - Shop": "Profile - Shop",
+		"Ana Rojas": "", "Clients | Shop": "Clients - Shop"} {
+		if got := v.ownTitle(title); got != want {
+			t.Errorf("%q gives %q, want %q", title, got, want)
+		}
+	}
+	if !v.changes("Choose date, Nov 6, 2023") || v.changes("Step 2") || v.changes("Save") {
+		t.Error("only a name with a number that the code does not have changes")
+	}
+	if (&visitor{}).ownTitle("Ana") != "Ana" {
+		t.Error("without the code nobody can compare")
+	}
+}

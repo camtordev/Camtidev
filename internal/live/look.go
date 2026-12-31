@@ -122,15 +122,19 @@ func (v *visitor) elements(s seen, state, capture string) []Element {
 		if data && (len(byTarget[target[i]]) > 1 || !v.fixed(e.Name)) {
 			x.Name = "(each record)"
 		}
-		if x.Name == "" || slices.ContainsFunc(out, func(o Element) bool {
-			return o.Role == x.Role &&
-				o.Name == x.Name && o.GoesTo == x.GoesTo
-		}) {
+		if v.changes(x.Name) || repeated(out, x) {
 			continue
 		}
 		out = append(out, x)
 	}
 	return out
+}
+
+// repeated reports whether an element says nothing new: it has no name, or there is one that is the same.
+func repeated(list []Element, x Element) bool {
+	return x.Name == "" || slices.ContainsFunc(list, func(o Element) bool {
+		return o.Role == x.Role && o.Name == x.Name && o.GoesTo == x.GoesTo
+	})
 }
 
 func fieldsOf(s seen, state, capture string) []Field {
