@@ -10,6 +10,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/camtordev/bunji/internal/assist"
 	"github.com/camtordev/bunji/internal/config"
 	"github.com/camtordev/bunji/internal/execution"
 	"github.com/camtordev/bunji/internal/explore"
@@ -43,6 +44,7 @@ func (a *App) generateCommand(lang string) *cobra.Command {
 	cmd.Flags().BoolVar(&opts.force, forceFlag, false, a.tr.T(lang, keyFlagForce))
 	cmd.Flags().BoolVar(&opts.html, htmlFlag, false, a.tr.T(lang, keyFlagHTML))
 	cmd.Flags().BoolVar(&opts.replica, "replica", false, a.tr.T(lang, keyFlagReplica))
+	cmd.Flags().StringVar(&opts.level, "llm", assist.Code, a.tr.T(lang, keyFlagLLM))
 	a.appFlags(cmd, lang, &opts.app)
 	return cmd
 }
@@ -57,6 +59,7 @@ type generateOptions struct {
 	force       bool
 	html        bool
 	replica     bool
+	level       string
 	app         appOptions
 }
 
@@ -72,7 +75,7 @@ func (a *App) runGenerate(ctx context.Context, out io.Writer, lang string, opts 
 	if err != nil {
 		return err
 	}
-	app, readOnly, err := a.reach(ctx, lang, opts, loaded.Config)
+	app, readOnly, err := a.reach(ctx, lang, &opts, loaded.Config)
 	if err != nil {
 		return err
 	}
@@ -82,7 +85,7 @@ func (a *App) runGenerate(ctx context.Context, out io.Writer, lang string, opts 
 	}
 	req := GenerateRequest{Path: opts.path, URL: opts.url, Ref: opts.ref, Config: loaded.Config,
 		Events: pipeline.EventFunc(progress.Handle), KeepRunning: opts.keepRunning, Force: opts.force,
-		HTML: opts.html, ReadOnly: readOnly, App: app,
+		HTML: opts.html, ReadOnly: readOnly, App: app, LLMLevel: opts.level,
 		Replica: opts.replica && app == nil && !readOnly, Chrome: opts.app.chrome}
 	if a.deps.Prompt && !opts.json {
 		req.Asker = a.newTerminalAsker(lang)
@@ -105,29 +108,29 @@ func (a *App) runGenerate(ctx context.Context, out io.Writer, lang string, opts 
 	return a.printGenerated(out, lang, opts, res)
 }
 
-// reach says how far the run can go: to the system that the dev has running, which needs no model; only to the code,
-// without a key; or to a system that Bunji starts.
-func (a *App) reach(ctx context.Context, lang string, opts generateOptions, cfg config.Config) (
+// reach says how far the run can go: to the system that the dev has running, to one that Bunji starts or, without a
+// key, only to the code (CA-CLI-01.6, D-26). A visit to a running system goes on without a key, and without the
+// model. A key that the provider rejects ends the run before any stage (HU-CLI-01).
+func (a *App) reach(ctx context.Context, lang string, opts *generateOptions, cfg config.Config) (
 	app *RunningApp, readOnly bool, err error) {
-	if app, err = opts.app.running(cfg); app != nil || err != nil {
+	if opts.level != assist.None && opts.level != assist.Map && opts.level != assist.Code {
+		return nil, false, usageError(keyLLMLevel, ErrUsage, opts.level)
+	}
+	if app, err = opts.app.running(cfg); err != nil {
+		return nil, false, err
+	}
+	if app != nil && opts.level == assist.None || a.deps.CheckLLM == nil {
+		return app, false, nil
+	}
+	if err = a.deps.CheckLLM(ctx, cfg); !errors.Is(err, llm.ErrMissingAPIKey) {
 		return app, false, err
 	}
-	readOnly, err = a.checkLLM(ctx, lang, cfg)
-	return nil, readOnly, err
-}
-
-// checkLLM validates the model before any stage (HU-CLI-01). Without a key the run only reads the code, which needs no
-// model, and the warning names the variable (CA-CLI-01.6, D-26); a key that the provider rejects still ends it.
-func (a *App) checkLLM(ctx context.Context, lang string, cfg config.Config) (readOnly bool, err error) {
-	if a.deps.CheckLLM == nil {
-		return false, nil
+	warning := keyLLMMissingKey
+	if app != nil {
+		warning, opts.level = keyLLMAbsent, assist.None
 	}
-	err = a.deps.CheckLLM(ctx, cfg)
-	if errors.Is(err, llm.ErrMissingAPIKey) {
-		_, _ = fmt.Fprintln(a.deps.Err, a.tr.T(lang, keyLLMMissingKey, cfg.LLM.APIKeyEnv))
-		return true, nil
-	}
-	return false, err
+	_, _ = fmt.Fprintln(a.deps.Err, a.tr.T(lang, warning, cfg.LLM.APIKeyEnv))
+	return app, app == nil, nil
 }
 
 // printCodeBrain says, in a run that failed, where the brain of the code is: the failure did not take it away.

@@ -18,6 +18,7 @@ cli.flag.lang: "language `code` of the messages (%s)"
 cli.flag.keep_running: leaves the system running at the end, to serve it with bunji-replica
 cli.flag.force: ignores the cache of earlier runs and generates everything again
 cli.flag.html: also writes an HTML page of the brain, with the sheet of every screen and a guide between screens
+cli.flag.llm: "what the model sees to complete the brain: code (pieces of code), map (only names) or none"
 cli.flag.replica: "besides the brain, makes the navigable replica that review, package and deploy use; it takes longer"
 cli.flag.app: "address of your application, already running, such as http://localhost:3000: Bunji visits it without writing and starts nothing"
 cli.flag.users: "JSON file with the test users of --app; without it, the ones of config.yml are used"
@@ -70,6 +71,7 @@ cli.flag.url: "remote repository to analyze (needs --ref; excludes --path); git 
 cli.error.url_needs_ref: "--url needs --ref: say the commit, branch or tag to analyze"
 cli.error.url_path_exclusive: "--url and --path cannot be used together"
 cli.error.remote_network: "cannot reach %s; check the network and the address"
+cli.error.llm_level: "--llm %q is not code, map or none"
 cli.error.app_address: "%q is not an address such as http://localhost:3000"
 cli.error.app_users: "%s cannot be read: it must be a JSON such as [{\"role\":\"admin\",\"user\":\"a@b.c\",\"password\":\"...\"}]"
 cli.error.app_unreachable: "the application could not be visited: %s. Check that it is running and that the address is right"
@@ -90,6 +92,7 @@ cli.generate.done_dirty: "Analysis %s · commit %s · not reproducible: includes
 cli.generate.running: "The system keeps running at %s; stop it with: docker compose -p %s down"
 cli.generate.workspace: "Workspace: %s"
 cli.generate.brain: "Brain: %s"
+cli.generate.no_model: "The LLM API key is missing (environment variable %s): the brain is made without the help of the model"
 cli.generate.read_only: "The LLM API key is missing (environment variable %s): Bunji will only read the code, without starting the system"
 cli.generate.code_brain: "Brain read from the code, without starting the system: %s"
 cli.generate.html: "Brain page: %s"

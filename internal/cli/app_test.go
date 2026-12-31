@@ -40,8 +40,8 @@ func TestAppOfTheDev(t *testing.T) {
 	require.NoError(t, err)
 	gen := cli.NewGenerator(cli.GeneratorDeps{Ingestor: ing, Runner: neverStarts{},
 		CacheDir: func() (string, error) { return cache, nil },
-		Wire: func(context.Context, cli.WireRequest) (cli.Wiring, error) {
-			t.Error("the run prepared the sandbox")
+		Wire: func(_ context.Context, req cli.WireRequest) (cli.Wiring, error) {
+			assert.True(t, req.OnlyLLM, "the run prepared the sandbox")
 			return cli.Wiring{}, nil
 		}})
 
@@ -62,7 +62,8 @@ func TestAppOfTheDev(t *testing.T) {
 	assert.Contains(t, strings.Join(b.Manifest.Missing, " "), "/clients/hapus")
 }
 
-// TestAppFlags: --app needs no model, and its users are the ones of config.yml or of the file of --users.
+// TestAppFlags: with --llm none, --app needs no model, and its users are the ones of config.yml
+// or of the file of --users.
 func TestAppFlags(t *testing.T) {
 	root := projectWithConfig(t, "version: 1\nllm: {provider: openai, model: m}\nroles:\n"+
 		"  - name: admin\n    users:\n      - {login: a@b.c, password: pw}\n")
@@ -74,7 +75,7 @@ func TestAppFlags(t *testing.T) {
 			t.Error("the model was checked")
 			return llm.ErrUnauthorized
 		}
-		return h, stub, h.run(append([]string{"generate", "--path", root}, args...)...)
+		return h, stub, h.run(append([]string{"generate", "--path", root, "--llm", "none"}, args...)...)
 	}
 	_, stub, code := run("--app", "http://localhost:3000", "--login", "/entrar")
 	require.Equal(t, cli.ExitOK, code)

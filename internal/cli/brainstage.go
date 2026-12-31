@@ -43,6 +43,8 @@ type brainStage struct {
 	// html also writes the page of the brain.
 	html   bool
 	hidden hider
+	// help completes the brain; its zero value asks nothing.
+	help helper
 }
 
 var (
@@ -86,6 +88,7 @@ func (s brainStage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	if err := s.hidden.hide(m); err != nil {
 		return fmt.Errorf("cli: brain: %w", err)
 	}
+	s.help.fill(ctx, env, m)
 	in.Code = m
 	why := ""
 	if s.seen {
@@ -98,6 +101,7 @@ func (s brainStage) Run(ctx context.Context, env pipeline.StageEnv) error {
 		b.Manifest.Missing = append(b.Manifest.Missing,
 			strings.TrimSuffix("the system started but could not be visited: "+why, ": "))
 	}
+	s.help.explain(ctx, env, b, brainmap.Functions(m))
 	if wrong := bto.Validate(b); len(wrong) > 0 {
 		return fmt.Errorf("cli: the brain is not valid: %s", strings.Join(wrong[:min(5, len(wrong))], "; "))
 	}

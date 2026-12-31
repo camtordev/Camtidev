@@ -34,6 +34,9 @@ func newWire(logger *slog.Logger) cli.WireFunc {
 			}
 			gateway = gw
 		}
+		if req.OnlyLLM {
+			return cli.Wiring{LLM: gateway}, nil
+		}
 		memory, cpus, pids := req.Config.ContainerLimits()
 		iso := &sandbox.Isolation{Limits: sandbox.Limits{MemoryMB: memory, CPUs: cpus, PIDs: pids}}
 		prepare := withSimulators(ctx, iso, req.Workspace, logger)

@@ -30,18 +30,24 @@ Answer only with a JSON object {"answers": [...]}. Leave out anything that the c
 
 // Fill asks for each gap and keeps only the answers that the map can prove.
 func Fill(ctx context.Context, m *codemap.Map, llm Model) (use Filled, err error) {
-	for _, g := range m.Gaps() {
+	gaps := m.Gaps()
+	asked := make([]string, len(gaps))
+	for i, g := range gaps {
 		data, e := compact(g)
 		if e != nil {
 			return use, fmt.Errorf("assist: gap: %w", e)
 		}
-		use.Asked++
+		asked[i] = string(data)
 		use.Sent += len(data)
-		text, e := llm.Ask(ctx, gapInstructions, string(data))
-		if e != nil {
-			err = errors.Join(err, e)
+	}
+	use.Asked = len(gaps)
+	answers := askAll(ctx, llm, gapInstructions, asked)
+	for n, g := range gaps {
+		if answers[n].err != nil {
+			err = errors.Join(err, answers[n].err)
 			continue
 		}
+		text := answers[n].text
 		var out struct {
 			Answers []codemap.Answer `json:"answers"`
 		}

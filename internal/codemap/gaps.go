@@ -10,8 +10,8 @@ import (
 	"strings"
 )
 
-// maxGap is how much code goes with one gap, in bytes.
-const maxGap = 2600
+// maxGap is how much code goes with one gap, in bytes: the screen, what receives it and what checks it.
+const maxGap = 9000
 
 // Gap is something that the readers saw and could not explain, with the few lines of code where the answer can be.
 type Gap struct {
@@ -42,8 +42,8 @@ type place struct {
 	off int
 }
 
-// Gaps returns what is worth asking: the requests with a complaint that no rule explains or with fields without any
-// rule, and the middlewares that decide the access of screens without a guard.
+// Gaps returns what is worth asking: the requests with a complaint that no rule explains or with a field that has no
+// check of its own, and the middlewares that decide the access of screens without a guard.
 func (m *Map) Gaps() []Gap {
 	index := m.tree.definitions()
 	var out []Gap
@@ -97,22 +97,26 @@ func (m *Map) sender(r Route) *Route {
 
 func (m *Map) rulesGap(i int, index map[string][]place) (Gap, bool) {
 	r := m.Routes[i]
-	to := m.sender(r)
-	if to == nil || len(r.Fields) == 0 {
+	if len(r.Fields) == 0 {
 		return Gap{}, false
 	}
+	to := m.sender(r)
+	if to == nil {
+		to = &r // A client application checks the form where it draws it.
+	}
 	g := Gap{ID: r.Path, Kind: "rules", screen: []int{i}}
-	bare := true
+	thin := false // thin tells that a field where people write has no check, or only that it is required
 	said := ""
 	for _, f := range r.Fields {
 		g.Fields = append(g.Fields, f.Name)
-		bare = bare && (len(f.Rules) == 0 || slices.Contains(noAsk, f.Type))
+		thin = thin || !slices.Contains(noAsk, f.Type) &&
+			!slices.ContainsFunc(f.Rules, func(q Rule) bool { return q.Type != "required" })
 		for _, q := range f.Rules {
 			g.Known = append(g.Known, strings.TrimSpace(baseName(f.Name)+" "+q.Type+" "+q.Value))
 			said += q.Message + "\n"
 		}
 	}
-	code := m.tree.around(to.Ref, index)
+	code := m.tree.around(m.tree.seedsOf(r, *to, index), index)
 	if code == "" {
 		return g, false
 	}
@@ -121,43 +125,7 @@ func (m *Map) rulesGap(i int, index map[string][]place) (Gap, bool) {
 		open = open || (!strings.Contains(said, x[1]) && !praise.MatchString(x[0]))
 	}
 	g.Code = code
-	return g, bare || open
-}
-
-// around returns the function of a reference and the definitions of the project that it names, up to maxGap.
-func (t *tree) around(ref string, index map[string][]place) string {
-	name, line, _ := strings.Cut(ref, ":")
-	f := t.files[name]
-	n, _ := strconv.Atoi(line)
-	if f == nil || n == 0 {
-		return ""
-	}
-	off := 0
-	for range n - 1 {
-		off += strings.IndexByte(f.text[off:], '\n') + 1
-	}
-	var out strings.Builder
-	seen := map[place]bool{}
-	for todo := []place{{f, off}}; len(todo) > 0 && out.Len() < maxGap; todo = todo[1:] {
-		p := todo[0]
-		p.off = strings.LastIndexByte(p.f.text[:p.off], '\n') + 1
-		if seen[p] {
-			continue
-		}
-		seen[p] = true
-		body := p.f.block(p.off)
-		if line, _, _ := strings.Cut(body, "\n"); !imported.MatchString(line) {
-			numbered(&out, p, body, maxGap-out.Len())
-		}
-		for _, w := range identity.FindAllString(body, -1) {
-			if ds := index[w]; len(ds) > 0 && len(ds) < 8 {
-				todo = append(todo, slices.MaxFunc(ds, func(a, b place) int {
-					return common(a.f.path, p.f.path) - common(b.f.path, p.f.path)
-				}))
-			}
-		}
-	}
-	return out.String()
+	return g, thin || open
 }
 
 // block is the text of the definition or the statement that starts in a line.

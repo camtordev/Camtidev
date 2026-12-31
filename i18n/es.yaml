@@ -18,6 +18,7 @@ cli.flag.lang: "`idioma` de los mensajes (%s)"
 cli.flag.keep_running: deja el sistema en ejecución al terminar, para servirlo con bunji-replica
 cli.flag.force: ignora la caché de ejecuciones anteriores y genera todo de nuevo
 cli.flag.html: escribe también una página HTML del cerebro, con la ficha de cada pantalla y una guía entre pantallas
+cli.flag.llm: "qué ve el modelo para completar el cerebro: code (fragmentos de código), map (solo nombres) o none (nada)"
 cli.flag.replica: "además del cerebro, hace la réplica navegable que usan review, package y deploy; tarda más"
 cli.flag.app: "dirección de tu aplicación ya encendida, como http://localhost:3000: Bunji la recorre sin escribir y no arranca nada"
 cli.flag.users: "archivo JSON con los usuarios de prueba de --app; sin él se usan los de config.yml"
@@ -70,6 +71,7 @@ cli.flag.url: "repositorio remoto a analizar (requiere --ref; excluye --path); g
 cli.error.url_needs_ref: "--url requiere --ref: indica el commit, la rama o el tag a analizar"
 cli.error.url_path_exclusive: "--url y --path no pueden usarse juntos"
 cli.error.remote_network: "no se puede llegar a %s; revisa la red y la dirección"
+cli.error.llm_level: "--llm %q no es code, map ni none"
 cli.error.app_address: "%q no es una dirección como http://localhost:3000"
 cli.error.app_users: "%s no se puede leer: debe ser un JSON como [{\"role\":\"admin\",\"user\":\"a@b.c\",\"password\":\"...\"}]"
 cli.error.app_unreachable: "no se pudo recorrer la aplicación: %s. Comprueba que esté encendida y que la dirección sea correcta"
@@ -90,6 +92,7 @@ cli.generate.done_dirty: "Análisis %s · commit %s · no reproducible: incluye 
 cli.generate.running: "El sistema sigue en ejecución en %s; detenlo con: docker compose -p %s down"
 cli.generate.workspace: "Espacio de trabajo: %s"
 cli.generate.brain: "Cerebro: %s"
+cli.generate.no_model: "Falta la API key del LLM (variable de entorno %s): el cerebro sale sin la ayuda del modelo"
 cli.generate.read_only: "Falta la API key del LLM (variable de entorno %s): Bunji solo leerá el código, sin arrancar el sistema"
 cli.generate.code_brain: "Cerebro leído del código, sin arrancar el sistema: %s"
 cli.generate.html: "Página del cerebro: %s"

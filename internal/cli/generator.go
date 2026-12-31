@@ -17,6 +17,7 @@ import (
 	"github.com/camtordev/bunji/internal/analysis/openapi"
 	"github.com/camtordev/bunji/internal/analysis/stack"
 	"github.com/camtordev/bunji/internal/analysis/treesitter"
+	"github.com/camtordev/bunji/internal/assist"
 
 	"github.com/camtordev/bunji/internal/config"
 	"github.com/camtordev/bunji/internal/execution"
@@ -65,6 +66,8 @@ type GenerateRequest struct {
 	App *RunningApp
 	// Chrome is the path of the browser that visits the system; empty looks for it.
 	Chrome string
+	// LLMLevel is what the LLM can see to complete the brain: assist.None, assist.Map or assist.Code.
+	LLMLevel string
 	// ReadOnly only reads the code: nothing is built or started, and no model is needed (D-26).
 	ReadOnly bool
 }
@@ -255,7 +258,11 @@ func (g *LocalGenerator) Generate(ctx context.Context, req GenerateRequest) (Gen
 // wired returns the generator with what depends on the configuration of the run. A run that only reads the code needs
 // nothing of it.
 func (g *LocalGenerator) wired(ctx context.Context, req GenerateRequest, with WireRequest) (*LocalGenerator, error) {
-	if g.deps.Wire == nil || req.ReadOnly || req.App != nil {
+	if g.deps.Wire == nil || req.ReadOnly {
+		return g, nil
+	}
+	with.OnlyLLM = req.App != nil
+	if with.OnlyLLM && req.LLMLevel == assist.None {
 		return g, nil
 	}
 	w, err := g.deps.Wire(ctx, with)
@@ -271,6 +278,7 @@ func (g *LocalGenerator) stages(req GenerateRequest, src ingest.Source, id inges
 	[]pipeline.Stage, *execution.Stage) {
 	stages := []pipeline.Stage{ingest.NewStage(g.deps.Ingestor, src, id)}
 	read, visit, whole := brainStages(req, projectName(id.RepoID))
+	whole.help = helper{gateway: g.deps.LLM, level: req.LLMLevel, name: req.Config.LLM.Model}
 	switch {
 	case req.App != nil:
 		return append(stages, read, visit, whole), nil

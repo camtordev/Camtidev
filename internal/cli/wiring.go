@@ -20,6 +20,8 @@ type WireRequest struct {
 	Workspace string
 	// RepoID identifies the repository; it is stable across versions of the tool.
 	RepoID string
+	// OnlyLLM asks only for the gateway: the run visits a system that is already running and starts nothing.
+	OnlyLLM bool
 }
 
 // Wiring are the pieces of one run that depend on config.yml. A nil field keeps what GeneratorDeps has.

@@ -131,14 +131,15 @@ func Improve(ctx context.Context, b *bto.Brain, m Model, level string, code map[
 	b.Manifest.LLM = bto.LLMUse{Level: level, Model: m.Name()}
 	ids := b.ByID()
 	var failed error
-	for _, q := range Requests(b, level, code) {
+	asked := Requests(b, level, code)
+	answers := askAll(ctx, m, fmt.Sprintf(instructions, language(b.Manifest.Lang)), asked)
+	for i, q := range asked {
 		b.Manifest.LLM.Sent += len(q)
-		answer, err := m.Ask(ctx, fmt.Sprintf(instructions, language(b.Manifest.Lang)), q)
-		if err != nil {
-			failed = errors.Join(failed, err)
+		if answers[i].err != nil {
+			failed = errors.Join(failed, answers[i].err)
 			continue
 		}
-		texts, err := parse(answer)
+		texts, err := parse(answers[i].text)
 		if err != nil {
 			failed = errors.Join(failed, err)
 			continue
