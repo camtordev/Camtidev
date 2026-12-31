@@ -61,6 +61,8 @@ type GenerateRequest struct {
 	Force bool
 	// HTML also writes the HTML page of the brain, brain/brain.html.
 	HTML bool
+	// ReadOnly only reads the code: nothing is built or started, and no model is needed (D-26).
+	ReadOnly bool
 }
 
 // GenerateResult describes a finished run.
@@ -205,14 +207,9 @@ func (g *LocalGenerator) Generate(ctx context.Context, req GenerateRequest) (Gen
 			return GenerateResult{}, fmt.Errorf("cli: forced regeneration: %w", err)
 		}
 	}
-	run := g
-	if g.deps.Wire != nil {
-		w, err := g.deps.Wire(ctx, WireRequest{Config: req.Config, Workspace: ws.Root(), RepoID: id.RepoID})
-		if err != nil {
-			return GenerateResult{}, fmt.Errorf("cli: prepare run: %w", err)
-		}
-		g.sweep(ctx, w)
-		run = g.withWiring(w)
+	run, err := g.wired(ctx, req, WireRequest{Config: req.Config, Workspace: ws.Root(), RepoID: id.RepoID})
+	if err != nil {
+		return GenerateResult{}, err
 	}
 	stages, exec := run.stages(req, src, id)
 	if exec != nil && !req.KeepRunning {
@@ -238,6 +235,9 @@ func (g *LocalGenerator) Generate(ctx context.Context, req GenerateRequest) (Gen
 	if err != nil {
 		return res, fmt.Errorf("cli: run pipeline: %w", err)
 	}
+	if req.ReadOnly {
+		return res, nil // there is no published model to compare or to record
+	}
 	g.record(id)
 	res.Changes = readChanges(ws.Root())
 	res.Brain = brainPath(ws.Root(), brain.FileName)
@@ -247,15 +247,33 @@ func (g *LocalGenerator) Generate(ctx context.Context, req GenerateRequest) (Gen
 	return res, nil
 }
 
+// wired returns the generator with what depends on the configuration of the run. A run that only reads the code needs
+// nothing of it.
+func (g *LocalGenerator) wired(ctx context.Context, req GenerateRequest, with WireRequest) (*LocalGenerator, error) {
+	if g.deps.Wire == nil || req.ReadOnly {
+		return g, nil
+	}
+	w, err := g.deps.Wire(ctx, with)
+	if err != nil {
+		return nil, fmt.Errorf("cli: prepare run: %w", err)
+	}
+	g.sweep(ctx, w)
+	return g.withWiring(w), nil
+}
+
 // stages returns the stages of the run and the execution stage, when there is one.
 func (g *LocalGenerator) stages(req GenerateRequest, src ingest.Source, id ingest.Identity) (
 	[]pipeline.Stage, *execution.Stage) {
 	stages := []pipeline.Stage{ingest.NewStage(g.deps.Ingestor, src, id)}
+	read := readStage{name: projectName(id.RepoID), lang: req.Config.Language, html: req.HTML,
+		exclude: req.Config.ExcludePaths}
+	if req.ReadOnly {
+		return append(stages, read), nil
+	}
 	if g.deps.Runner == nil {
 		return stages, nil
 	}
-	stages = append(stages, readStage{name: projectName(id.RepoID), lang: req.Config.Language, html: req.HTML,
-		exclude: req.Config.ExcludePaths})
+	stages = append(stages, read)
 	if g.deps.Detector != nil {
 		stages = append(stages, analysis.NewStage(g.deps.Detector, g.deps.Extractors...))
 	}

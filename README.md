@@ -47,6 +47,7 @@ git init -q && git add -A && git commit -qm demo
 ```
 
 Antes de seguir, elige el modelo en `.bunji/config.yml` (ver la sección siguiente) y define su clave si la necesita.
+Sin clave, `bunji generate` solo lee el código: deja un cerebro con las pantallas y los campos que encuentra, sin arrancar la aplicación.
 
 1. **Generar** la réplica, dejando el sistema en marcha para empaquetarlo después:
 

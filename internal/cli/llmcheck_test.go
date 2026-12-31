@@ -132,16 +132,17 @@ func TestCLI01_AnthropicServerIsInterpreted(t *testing.T) {
 }
 
 func TestCLI01_MissingKeyNamesTheVariable(t *testing.T) {
-	t.Run("T-CLI-01.6 without the variable the message names it", func(t *testing.T) {
+	t.Run("T-CLI-01.6 without the variable the warning names it and the run only reads the code", func(t *testing.T) {
 		srv := newProviderServer(t, http.StatusOK, anthropicOK)
 		t.Setenv("CAMTI_TEST_KEY", "")
 		root := llmConfigProject(t, llm.ProviderAnthropic, srv.URL, "CAMTI_TEST_KEY")
 		h, stub := checkedHarness(t)
 
-		assert.Equal(t, cli.ExitUsage, h.run("generate", "--path", root))
+		assert.Equal(t, cli.ExitOK, h.run("generate", "--path", root), h.stderr.String())
 
 		assert.Contains(t, h.stderr.String(), "CAMTI_TEST_KEY")
-		assert.Empty(t, stub.Requests)
+		require.Len(t, stub.Requests, 1)
+		assert.True(t, stub.Requests[0].ReadOnly, "nothing is built or started")
 		assert.Empty(t, srv.requests(), "nothing is sent without a key")
 	})
 }

@@ -30,6 +30,8 @@ type generateJSON struct {
 	Logs         string               `json:"logs,omitempty"`
 	// Changes are the changes since the previous analysis (HU-REG-04).
 	Changes *regen.Changes `json:"changes,omitempty"`
+	// ReadOnly says that the run only read the code, because there is no API key.
+	ReadOnly bool `json:"read_only,omitempty"`
 	// CodeBrain is the path of the brain that the code alone gives; a failed run also has it.
 	CodeBrain string `json:"code_brain,omitempty"`
 	// CodeBrainHTML is the path of its page (--html).
@@ -41,10 +43,10 @@ type generateJSON struct {
 }
 
 // generateReport describes the result of generate for --json.
-func generateReport(res GenerateResult, err error) generateJSON {
+func generateReport(res GenerateResult, readOnly bool, err error) generateJSON {
 	out := generateJSON{Status: statusOK, Key: res.Identity.Key, SHA: res.Identity.SHA,
 		Reproducible: res.Identity.Reproducible, Workspace: res.Workspace, Changes: res.Changes, Brain: res.Brain,
-		BrainHTML: res.BrainHTML, CodeBrain: res.CodeBrain, CodeBrainHTML: res.CodeBrainHTML}
+		BrainHTML: res.BrainHTML, CodeBrain: res.CodeBrain, CodeBrainHTML: res.CodeBrainHTML, ReadOnly: readOnly}
 	if err == nil {
 		return out
 	}

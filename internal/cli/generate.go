@@ -14,6 +14,7 @@ import (
 	"github.com/camtordev/bunji/internal/execution"
 	"github.com/camtordev/bunji/internal/explore"
 	"github.com/camtordev/bunji/internal/ingest"
+	"github.com/camtordev/bunji/internal/llm"
 	"github.com/camtordev/bunji/internal/pipeline"
 )
 
@@ -66,10 +67,9 @@ func (a *App) runGenerate(ctx context.Context, out io.Writer, lang string, opts 
 	if err != nil {
 		return err
 	}
-	if a.deps.CheckLLM != nil {
-		if err := a.deps.CheckLLM(ctx, loaded.Config); err != nil {
-			return err
-		}
+	readOnly, err := a.checkLLM(ctx, lang, loaded.Config)
+	if err != nil {
+		return err
 	}
 	progress := NewProgress(a.deps.Err, a.deps.Interactive && !opts.json, a.tr, lang)
 	if opts.url != "" {
@@ -77,13 +77,13 @@ func (a *App) runGenerate(ctx context.Context, out io.Writer, lang string, opts 
 	}
 	req := GenerateRequest{Path: opts.path, URL: opts.url, Ref: opts.ref, Config: loaded.Config,
 		Events: pipeline.EventFunc(progress.Handle), KeepRunning: opts.keepRunning, Force: opts.force,
-		HTML: opts.html}
+		HTML: opts.html, ReadOnly: readOnly}
 	if a.deps.Prompt && !opts.json {
 		req.Asker = a.newTerminalAsker(lang)
 	}
 	res, err := a.deps.Generator.Generate(ctx, req)
 	if opts.json {
-		if jerr := writeJSON(out, generateReport(res, err)); jerr != nil {
+		if jerr := writeJSON(out, generateReport(res, readOnly, err)); jerr != nil {
 			return errors.Join(err, jerr)
 		}
 	}
@@ -99,13 +99,37 @@ func (a *App) runGenerate(ctx context.Context, out io.Writer, lang string, opts 
 	return a.printGenerated(out, lang, opts, res)
 }
 
+// checkLLM validates the model before any stage (HU-CLI-01). Without a key the run only reads the code, which needs no
+// model, and the warning names the variable (CA-CLI-01.6, D-26); a key that the provider rejects still ends it.
+func (a *App) checkLLM(ctx context.Context, lang string, cfg config.Config) (readOnly bool, err error) {
+	if a.deps.CheckLLM == nil {
+		return false, nil
+	}
+	err = a.deps.CheckLLM(ctx, cfg)
+	if errors.Is(err, llm.ErrMissingAPIKey) {
+		_, _ = fmt.Fprintln(a.deps.Err, a.tr.T(lang, keyLLMMissingKey, cfg.LLM.APIKeyEnv))
+		return true, nil
+	}
+	return false, err
+}
+
 // printCodeBrain says, in a run that failed, where the brain of the code is: the failure did not take it away.
 func (a *App) printCodeBrain(lang string, res GenerateResult) {
-	for _, p := range []string{res.CodeBrain, res.CodeBrainHTML} {
-		if p != "" {
-			_, _ = fmt.Fprintln(a.deps.Err, a.tr.T(lang, keyGenerateCodeBrain, p))
-		}
+	for _, line := range a.codeBrainLines(lang, res) {
+		_, _ = fmt.Fprintln(a.deps.Err, line)
 	}
+}
+
+// codeBrainLines name the brain that the code alone gives and its page, when the run wrote them.
+func (a *App) codeBrainLines(lang string, res GenerateResult) []string {
+	var out []string
+	if res.CodeBrain != "" {
+		out = append(out, a.tr.T(lang, keyGenerateCodeBrain, res.CodeBrain))
+	}
+	if res.CodeBrainHTML != "" {
+		out = append(out, a.tr.T(lang, keyGenerateHTML, res.CodeBrainHTML))
+	}
+	return out
 }
 
 // printGenerated writes the summary of a finished run.
@@ -117,8 +141,10 @@ func (a *App) printGenerated(out io.Writer, lang string, opts generateOptions, r
 	}
 	text.add("%s", a.tr.T(lang, key, res.Identity.Key, res.Identity.SHA))
 	text.add("%s", a.tr.T(lang, keyGenerateWS, res.Workspace))
-	if res.Brain == "" && res.CodeBrain != "" {
-		text.add("%s", a.tr.T(lang, keyGenerateCodeBrain, res.CodeBrain))
+	if res.Brain == "" {
+		for _, line := range a.codeBrainLines(lang, res) {
+			text.add("%s", line)
+		}
 	}
 	if res.Brain != "" {
 		text.add("%s", a.tr.T(lang, keyGenerateBrain, res.Brain))

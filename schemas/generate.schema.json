@@ -14,6 +14,7 @@
     "workspace": { "type": "string" },
     "brain": { "type": "string", "description": "Path of the .bto brain of the published model, when the run wrote one." },
     "brain_html": { "type": "string", "description": "Path of the HTML page of the brain, with --html." },
+    "read_only": { "type": "boolean", "description": "The run only read the code, because there is no API key." },
     "code_brain": { "type": "string", "description": "Path of the brain that the code alone gives. A run that failed also has it." },
     "code_brain_html": { "type": "string", "description": "Path of the HTML page of the brain of the code, with --html." },
     "error": { "type": "string" },

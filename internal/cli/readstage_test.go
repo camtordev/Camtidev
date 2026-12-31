@@ -90,6 +90,25 @@ func TestReadStage_AFailedRunKeepsTheBrainOfTheCode(t *testing.T) {
 	assert.NotContains(t, string(page), "/secret")
 }
 
+// TestReadOnly_ReadsWithoutPreparingAnything: without a key nothing is wired, built or started (D-26).
+func TestReadOnly_ReadsWithoutPreparingAnything(t *testing.T) {
+	cache := t.TempDir()
+	ing, err := ingest.New(ingest.Options{ToolVersion: "test"})
+	require.NoError(t, err)
+	gen := cli.NewGenerator(cli.GeneratorDeps{Ingestor: ing, Runner: neverStarts{},
+		CacheDir: func() (string, error) { return cache, nil },
+		Wire: func(context.Context, cli.WireRequest) (cli.Wiring, error) {
+			t.Error("the run prepared the sandbox")
+			return cli.Wiring{}, nil
+		}})
+	res, err := gen.Generate(t.Context(), cli.GenerateRequest{Path: flaskRepo(t), Config: config.Default(),
+		ReadOnly: true})
+	require.NoError(t, err)
+	assert.FileExists(t, res.CodeBrain)
+	assert.Empty(t, res.CodeBrainHTML)
+	assert.Len(t, res.Status.Stages, 2)
+}
+
 // TestGenerateSaysWhereTheBrainOfTheCodeIs: the message of a failed run names it.
 func TestGenerateSaysWhereTheBrainOfTheCodeIs(t *testing.T) {
 	h := newHarness(t)
@@ -97,6 +116,14 @@ func TestGenerateSaysWhereTheBrainOfTheCodeIs(t *testing.T) {
 		Result: cli.GenerateResult{Workspace: "/ws", CodeBrain: "/ws/read/code.bto"}}
 	h.run("generate", "--path", t.TempDir())
 	assert.Contains(t, h.stderr.String(), "/ws/read/code.bto")
+	h.deps.Generator = &clitest.GeneratorStub{Result: cli.GenerateResult{Workspace: "/ws",
+		CodeBrain: "/ws/read/code.bto", CodeBrainHTML: "/ws/read/code.bto.html"}}
+	h.run("generate", "--path", t.TempDir(), "--html")
+	assert.Contains(t, h.stdout.String(), "/ws/read/code.bto\n")
+	assert.Contains(t, h.stdout.String(), "/ws/read/code.bto.html\n")
+	h = newHarness(t)
+	h.deps.Generator = &clitest.GeneratorStub{Err: execution.ErrNotStarted,
+		Result: cli.GenerateResult{Workspace: "/ws", CodeBrain: "/ws/read/code.bto"}}
 	h.run("generate", "--path", t.TempDir(), "--json")
 	assert.Contains(t, h.stdout.String(), `"code_brain": "/ws/read/code.bto"`)
 	validateAgainstSchema(t, "generate.schema.json", h.stdout.Bytes())

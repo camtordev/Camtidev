@@ -45,7 +45,7 @@
     "tipo": "U",
     "resultado": "pasa",
     "duracion_ms": 0,
-    "evidencia": "TestCLI01_MissingKeyNamesTheVariable: el mensaje nombra la variable y no se envía nada"
+    "evidencia": "TestCLI01_MissingKeyNamesTheVariable: el aviso nombra la variable, no se envía nada y la corrida solo lee el código (D-26)"
   },
   {
     "id": "T-CLI-01.7",

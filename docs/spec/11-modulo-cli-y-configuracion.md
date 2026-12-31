@@ -22,7 +22,7 @@ Como dev, quiero configurar el proveedor, el modelo potente, opcionalmente un mo
 - **CA-CLI-01.3** Dado un modelo inexistente, cuando valido la configuración, entonces ocurre lo mismo que en CA-CLI-01.2.
 - **CA-CLI-01.4** Dado un proveedor compatible con la API de OpenAI y su URL base, cuando ejecuto, entonces funciona sin adaptador adicional.
 - **CA-CLI-01.5** Dado el proveedor Anthropic, cuando ejecuto, entonces funciona con su adaptador.
-- **CA-CLI-01.6** Dado que no hay key configurada, cuando ejecuto, entonces el error nombra la variable de entorno esperada.
+- **CA-CLI-01.6** Dado que no hay key configurada, cuando ejecuto, entonces un aviso nombra la variable de entorno esperada y `generate` solo lee el código: no construye ni arranca nada, y termina con código 0 (D-26).
 - **CA-CLI-01.7** Dado que `fast_model` no está definido, cuando una etapa pide el modelo barato, entonces se usa `llm.model`.
 
 | Prueba | CA | Tipo | Preparación | Resultado esperado |
@@ -32,7 +32,7 @@ Como dev, quiero configurar el proveedor, el modelo potente, opcionalmente un mo
 | T-CLI-01.3 | 01.3 | U | LLM simulado que responde "modelo no encontrado" | Igual que T-CLI-01.2 |
 | T-CLI-01.4 | 01.4 | U | Servidor simulado compatible con OpenAI en una URL local | La petición llega a esa URL con el modelo configurado |
 | T-CLI-01.5 | 01.5 | U | Servidor simulado con formato Anthropic | Respuesta interpretada sin error |
-| T-CLI-01.6 | 01.6 | U | Entorno sin la variable | Mensaje nombra la variable; código de salida ≠ 0 |
+| T-CLI-01.6 | 01.6 | U | Entorno sin la variable | El aviso nombra la variable; la petición es de solo lectura; código de salida 0 |
 | T-CLI-01.7 | 01.7 | U | `config.yml` sin `fast_model` | La etapa de exploración usa `llm.model` |
 
 ### HU-CLI-02 · Proyecto remoto en un commit, rama o tag (MVP)

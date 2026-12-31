@@ -9,8 +9,9 @@ import (
 )
 
 // LLMCheck returns the check that generate runs before any stage: it builds the gateway of the configuration
-// and makes one minimal call per configured model (HU-CLI-01). A missing key, a key the provider rejects or a
-// model it does not know end the command with a message that names the provider, before any stage starts. deps
+// and makes one minimal call per configured model (HU-CLI-01). A key the provider rejects or a
+// model it does not know end the command with a message that names the provider, before any stage starts. A missing
+// key is returned as llm.ErrMissingAPIKey: with it generate only reads the code. deps
 // holds the injectable parts of the gateway; a zero value uses the environment and the network. Without a
 // configured provider there is nothing to validate.
 func LLMCheck(deps llm.Deps) func(ctx context.Context, cfg config.Config) error {
@@ -32,8 +33,6 @@ func LLMCheck(deps llm.Deps) func(ctx context.Context, cfg config.Config) error 
 // llmError gives a translated message to a failed validation. The messages never include the key.
 func llmError(c config.LLM, err error) error {
 	switch {
-	case errors.Is(err, llm.ErrMissingAPIKey):
-		return usageError(keyLLMMissingKey, err, c.APIKeyEnv)
 	case errors.Is(err, llm.ErrUnauthorized):
 		return usageError(keyLLMRejected, err, c.Provider)
 	case errors.Is(err, llm.ErrModelNotFound):
