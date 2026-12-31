@@ -60,10 +60,15 @@ Entra con el primer usuario de cada rol de `.bunji/config.yml`, o con los de `--
 (`[{"role":"admin","user":"a@b.c","password":"…"}]`). Bunji no envía formularios, salvo el del login, y solo abre las páginas cuyo código
 demuestra que no escriben. Aun así, usa datos de prueba: ninguna comprobación del código es perfecta.
 
-1. **Generar** la réplica, dejando el sistema en marcha para empaquetarlo después:
+**Si no la tienes encendida**, `bunji generate` la enciende en Docker y hace el mismo cerebro. Para visitarla usa el navegador de esta
+máquina; sin él, el cerebro sale solo del código.
+
+La réplica navegable es una opción aparte, y tarda más. Estos son sus pasos:
+
+1. **Generar** el cerebro y la réplica, dejando el sistema en marcha para empaquetarlo después:
 
    ```sh
-   bunji generate --keep-running
+   bunji generate --replica --keep-running
    ```
 
    Se ve una línea por etapa (`▶ etapa…`, `✓ etapa (… ms)` o `↷ etapa (en caché)`) y al final el análisis y su commit,
@@ -78,7 +83,7 @@ demuestra que no escriben. Aun así, usa datos de prueba: ninguna comprobación 
    ```
 
    Muestra `Pendientes de revisión: N (sin decidir: M)`. Con `--write` guarda las decisiones en `.bunji/review.yml`;
-   `bunji generate` las publica.
+   `bunji generate --replica` las publica.
 
 3. **Empaquetar** el sistema que quedó en marcha:
 

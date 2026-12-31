@@ -10,7 +10,7 @@ Lo acordado por el dueño con otra IA y confirmado el 2026-12-31: el producto es
    - la que el dev tiene encendida, con `--app http://localhost:3000`. No usa Docker ni modelo;
    - o la que Bunji enciende en el sandbox.
 3. **Un solo cerebro** (`brain/brain.bto`), con cada dato marcado `both`, `code`, `app` o `conflict`.
-4. La réplica, para quien la use, viene después: si falla, el cerebro ya está.
+4. La réplica navegable es una opción (`--replica`, D-28) y va después: si falla, el cerebro ya está.
 
 ## Estado
 

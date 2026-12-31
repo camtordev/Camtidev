@@ -143,6 +143,9 @@ func (p WorkspacePackager) source(ctx context.Context, ws pipeline.Workspace, re
 	if rc.Method != recipe.MethodRailpack || len(sys.Compose.Files) != 1 {
 		return pack.Source{}, 0, &UserError{Key: keyPackageMethod, Err: ErrUnsupportedMethod}
 	}
+	if _, err := os.Stat(ws.ArtifactPath(modelArtifact(model.ManifestFileName))); err != nil {
+		return pack.Source{}, 0, &UserError{Key: keyNoReplica, Err: errNoReplica}
+	}
 	published, undecided, err := publishAgain(ctx, ws, req.Root, req.Lang)
 	if err != nil {
 		return pack.Source{}, 0, err

@@ -87,6 +87,7 @@ func (s lookStage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	if err := s.target(env, &opt); err != nil {
 		return err
 	}
+	why := ""
 	res, err := live.Explore(ctx, opt)
 	switch {
 	case err != nil && ctx.Err() != nil:
@@ -95,12 +96,12 @@ func (s lookStage) Run(ctx context.Context, env pipeline.StageEnv) error {
 		return fmt.Errorf("%w: %w", ErrAppUnreachable, err)
 	case err != nil:
 		env.Logger.WarnContext(ctx, "the system started but could not be visited", "error", err)
-		res = nil
+		res, why = nil, err.Error()
 	default:
 		env.Logger.InfoContext(ctx, "visited", "screens", len(res.Pages), "roles", res.Roles, "blocked", res.Blocked,
 			"avoided", len(res.Avoided))
 	}
-	data, err := json.Marshal(look{App: res})
+	data, err := json.Marshal(look{App: res, Why: why})
 	if err != nil {
 		return fmt.Errorf("cli: look: %w", err)
 	}
@@ -113,6 +114,21 @@ func (s lookStage) Run(ctx context.Context, env pipeline.StageEnv) error {
 // look is the content of look/app.json; App is nil when the system could not be visited.
 type look struct {
 	App *live.Result `json:"app"`
+	// Why says what stopped the visit.
+	Why string `json:"why,omitempty"`
+}
+
+// forgetFailedVisit removes the result of a visit that could not be done, so the next run tries it again: what stopped
+// it, such as a missing browser, is outside what the pipeline compares.
+func forgetFailedVisit(ws pipeline.Workspace) error {
+	var l look
+	if err := readJSONFile(ws.ArtifactPath(lookArtifact()), &l); err != nil || l.App != nil {
+		return nil // there is no visit, or it was done
+	}
+	if err := os.RemoveAll(ws.StageDir(lookStageName)); err != nil {
+		return fmt.Errorf("cli: forget the failed visit: %w", err)
+	}
+	return nil
 }
 
 // target says in opt where the system is and who enters it.

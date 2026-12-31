@@ -76,7 +76,7 @@ func generated(t *testing.T) (string, string) {
 			Seeder:   seed.New(seed.Deps{}),
 			Launcher: chrometest.Launcher(chrome.Options{}),
 		})})
-	code := app.Run(context.Background(), []string{"generate", "--path", demoRepo(t), "--json", "--keep-running"})
+	code := app.Run(context.Background(), []string{"generate", "--path", demoRepo(t), "--json", "--keep-running", "--replica"})
 	var out struct{ Key, Workspace string }
 	require.NoError(t, json.Unmarshal([]byte(stdout.String()), &out), stdout.String()+stderr.String())
 	executiontest.RemoveProject(t, execution.ProjectName(out.Key))

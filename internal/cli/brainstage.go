@@ -87,14 +87,16 @@ func (s brainStage) Run(ctx context.Context, env pipeline.StageEnv) error {
 		return fmt.Errorf("cli: brain: %w", err)
 	}
 	in.Code = m
+	why := ""
 	if s.seen {
-		if in.App, err = s.visit(env); err != nil {
+		if in.App, why, err = s.visit(env); err != nil {
 			return err
 		}
 	}
 	b := brainmap.Build(in)
 	if s.seen && in.App == nil {
-		b.Manifest.Missing = append(b.Manifest.Missing, "the system started but could not be visited")
+		b.Manifest.Missing = append(b.Manifest.Missing,
+			strings.TrimSuffix("the system started but could not be visited: "+why, ": "))
 	}
 	if wrong := bto.Validate(b); len(wrong) > 0 {
 		return fmt.Errorf("cli: the brain is not valid: %s", strings.Join(wrong[:min(5, len(wrong))], "; "))
@@ -105,18 +107,19 @@ func (s brainStage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	return s.write(env, b)
 }
 
-func (s brainStage) visit(env pipeline.StageEnv) (*live.Result, error) {
+// visit returns what was seen in the running system or, when it is nil, why.
+func (s brainStage) visit(env pipeline.StageEnv) (*live.Result, string, error) {
 	var l look
 	if err := readJSONFile(env.InputPath(lookArtifact()), &l); err != nil {
-		return nil, err
+		return nil, "", err
 	}
 	if l.App == nil {
-		return nil, nil
+		return nil, l.Why, nil
 	}
 	if err := s.hidden.hideSeen(l.App); err != nil {
-		return nil, fmt.Errorf("cli: brain: %w", err)
+		return nil, "", fmt.Errorf("cli: brain: %w", err)
 	}
-	return l.App, nil
+	return l.App, "", nil
 }
 
 func (s brainStage) write(env pipeline.StageEnv, b *bto.Brain) error {

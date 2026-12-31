@@ -42,6 +42,7 @@ func (a *App) generateCommand(lang string) *cobra.Command {
 	cmd.Flags().BoolVar(&opts.keepRunning, keepFlag, false, a.tr.T(lang, keyFlagKeepRunning))
 	cmd.Flags().BoolVar(&opts.force, forceFlag, false, a.tr.T(lang, keyFlagForce))
 	cmd.Flags().BoolVar(&opts.html, htmlFlag, false, a.tr.T(lang, keyFlagHTML))
+	cmd.Flags().BoolVar(&opts.replica, "replica", false, a.tr.T(lang, keyFlagReplica))
 	a.appFlags(cmd, lang, &opts.app)
 	return cmd
 }
@@ -55,6 +56,7 @@ type generateOptions struct {
 	keepRunning bool
 	force       bool
 	html        bool
+	replica     bool
 	app         appOptions
 }
 
@@ -70,15 +72,9 @@ func (a *App) runGenerate(ctx context.Context, out io.Writer, lang string, opts 
 	if err != nil {
 		return err
 	}
-	app, err := opts.app.running(loaded.Config)
+	app, readOnly, err := a.reach(ctx, lang, opts, loaded.Config)
 	if err != nil {
 		return err
-	}
-	readOnly := false
-	if app == nil { // a visit to a running system needs no model
-		if readOnly, err = a.checkLLM(ctx, lang, loaded.Config); err != nil {
-			return err
-		}
 	}
 	progress := NewProgress(a.deps.Err, a.deps.Interactive && !opts.json, a.tr, lang)
 	if opts.url != "" {
@@ -86,7 +82,8 @@ func (a *App) runGenerate(ctx context.Context, out io.Writer, lang string, opts 
 	}
 	req := GenerateRequest{Path: opts.path, URL: opts.url, Ref: opts.ref, Config: loaded.Config,
 		Events: pipeline.EventFunc(progress.Handle), KeepRunning: opts.keepRunning, Force: opts.force,
-		HTML: opts.html, ReadOnly: readOnly, App: app, Chrome: opts.app.chrome}
+		HTML: opts.html, ReadOnly: readOnly, App: app,
+		Replica: opts.replica && app == nil && !readOnly, Chrome: opts.app.chrome}
 	if a.deps.Prompt && !opts.json {
 		req.Asker = a.newTerminalAsker(lang)
 	}
@@ -106,6 +103,17 @@ func (a *App) runGenerate(ctx context.Context, out io.Writer, lang string, opts 
 		return nil
 	}
 	return a.printGenerated(out, lang, opts, res)
+}
+
+// reach says how far the run can go: to the system that the dev has running, which needs no model; only to the code,
+// without a key; or to a system that Bunji starts.
+func (a *App) reach(ctx context.Context, lang string, opts generateOptions, cfg config.Config) (
+	app *RunningApp, readOnly bool, err error) {
+	if app, err = opts.app.running(cfg); app != nil || err != nil {
+		return app, false, err
+	}
+	readOnly, err = a.checkLLM(ctx, lang, cfg)
+	return nil, readOnly, err
 }
 
 // checkLLM validates the model before any stage (HU-CLI-01). Without a key the run only reads the code, which needs no

@@ -59,6 +59,8 @@ type GenerateRequest struct {
 	Force bool
 	// HTML also writes the HTML page of the brain, brain/brain.html.
 	HTML bool
+	// Replica also explores the system to make the navigable replica, after the brain (D-28).
+	Replica bool
 	// App is a system that the dev already has running: the run visits it and starts nothing (ADR-035).
 	App *RunningApp
 	// Chrome is the path of the browser that visits the system; empty looks for it.
@@ -213,6 +215,9 @@ func (g *LocalGenerator) Generate(ctx context.Context, req GenerateRequest) (Gen
 	if err != nil {
 		return GenerateResult{}, err
 	}
+	if err := forgetFailedVisit(ws); err != nil {
+		return GenerateResult{}, err
+	}
 	stages, exec := run.stages(req, src, id)
 	if exec != nil && !req.KeepRunning {
 		defer run.stop(ctx, exec)
@@ -239,7 +244,7 @@ func (g *LocalGenerator) Generate(ctx context.Context, req GenerateRequest) (Gen
 	if err != nil {
 		return res, fmt.Errorf("cli: run pipeline: %w", err)
 	}
-	if req.ReadOnly || req.App != nil {
+	if !req.Replica {
 		return res, nil // there is no published model to compare or to record
 	}
 	g.record(id)
@@ -305,7 +310,7 @@ func (g *LocalGenerator) stages(req GenerateRequest, src ingest.Source, id inges
 			Exclude: req.Config.ExcludePaths, Limits: exploreLimits(req.Config.Explore),
 			Granularity: explore.Granularity(req.Config.Explore.Granularity), LLM: g.deps.LLM,
 			RouteFacts: routeFacts, Regen: true, Authority: authorityOf(g.deps.Prepare)}
-		// With nobody to ask and no model, the stage could only check, which the exploration does.
+		// With nobody to ask and no model, the stage could only check, which the visit does.
 		if agent || req.Asker != nil && len(req.Config.Roles) > 0 {
 			free := g.deps.LLM
 			if !req.Config.LLMConfig().FreeAgent() {
@@ -316,12 +321,21 @@ func (g *LocalGenerator) stages(req GenerateRequest, src ingest.Source, id inges
 			visit.users = opts.Users
 		}
 		// The brain goes before the replica, so a failure of the replica does not take it away.
-		stages = append(stages, visit, whole, g.regenStage(req, id), explore.NewStage(opts),
-			modelStage{static: static, introspect: static, regen: true},
-			reviewStage{decisions: decisionsPath(req), lang: req.Config.Language, standalone: !req.KeepRunning,
-				regen: true})
+		stages = append(append(stages, visit, whole), g.replicaStages(req, id, opts, static)...)
 	}
 	return stages, exec
+}
+
+// replicaStages are the stages that make the navigable replica, only when the run asks for it (D-28).
+func (g *LocalGenerator) replicaStages(req GenerateRequest, id ingest.Identity, opts explore.StageOptions,
+	static bool) []pipeline.Stage {
+	if !req.Replica {
+		return nil
+	}
+	return []pipeline.Stage{g.regenStage(req, id), explore.NewStage(opts),
+		modelStage{static: static, introspect: static, regen: true},
+		reviewStage{decisions: decisionsPath(req), lang: req.Config.Language, standalone: !req.KeepRunning,
+			regen: true}}
 }
 
 // authorityOf is the certificate of the simulators when a stage of the run creates it.

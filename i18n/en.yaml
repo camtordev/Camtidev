@@ -18,6 +18,7 @@ cli.flag.lang: "language `code` of the messages (%s)"
 cli.flag.keep_running: leaves the system running at the end, to serve it with bunji-replica
 cli.flag.force: ignores the cache of earlier runs and generates everything again
 cli.flag.html: also writes an HTML page of the brain, with the sheet of every screen and a guide between screens
+cli.flag.replica: "besides the brain, makes the navigable replica that review, package and deploy use; it takes longer"
 cli.flag.app: "address of your application, already running, such as http://localhost:3000: Bunji visits it without writing and starts nothing"
 cli.flag.users: "JSON file with the test users of --app; without it, the ones of config.yml are used"
 cli.flag.login: path of the login of --app, when it is not found by itself
@@ -39,6 +40,7 @@ cli.error.unknown_command: "unknown command %q"
 cli.error.unknown_command_suggest: "unknown command %q; did you mean %s?"
 cli.error.unexpected_args: "unexpected arguments: %s"
 cli.error.unknown_language: "unknown language %q; available: %s"
+cli.error.no_replica: "the last run made the brain, but not the replica, which is what this command uses: run bunji generate --replica (with --keep-running to package)"
 cli.error.no_run: no run has been recorded
 cli.error.no_cost: no usage has been recorded
 cli.state.pending: pending
@@ -119,10 +121,10 @@ cli.question.users: "The role %[1]s does not sign in. With which user does it en
 cli.question.password: "What is the password of that user of the role %[1]s? It is not kept in the recipe; so as not to type it again, set it in the environment variable below."
 cli.error.review_invalid: "invalid decisions file: %s"
 cli.review.header: "Pending review: %d (undecided: %d)"
-cli.review.written: "Decisions saved to %s. Run bunji generate to publish them."
+cli.review.written: "Decisions saved to %s. Run bunji generate --replica to publish them."
 cli.review.not_written: "Nothing was written: add --write to save the decisions."
 cli.error.package_method: "only systems built with Railpack can be packaged; this one ran with the compose file of the project"
-cli.error.package_not_running: "the system of the last run is no longer up, so its database cannot be dumped: run bunji generate --keep-running, then bunji package (%s)"
+cli.error.package_not_running: "the system of the last run is no longer up, so its database cannot be dumped: run bunji generate --replica --keep-running, then bunji package (%s)"
 cli.package.undecided: "Warning: %d pending review items are undecided (bunji review)."
 cli.package.shared_mongo: "Warning: all the links of this package share one MongoDB: what a visitor changes there the others see, and an application with the address of MongoDB written in its code cannot reach it."
 cli.package.shared_redis: "Warning: all the links of this package share one Redis: sessions are apart, but what the application keeps there for everybody, such as a cache, is shared."

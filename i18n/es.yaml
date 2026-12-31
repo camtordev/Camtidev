@@ -18,6 +18,7 @@ cli.flag.lang: "`idioma` de los mensajes (%s)"
 cli.flag.keep_running: deja el sistema en ejecución al terminar, para servirlo con bunji-replica
 cli.flag.force: ignora la caché de ejecuciones anteriores y genera todo de nuevo
 cli.flag.html: escribe también una página HTML del cerebro, con la ficha de cada pantalla y una guía entre pantallas
+cli.flag.replica: "además del cerebro, hace la réplica navegable que usan review, package y deploy; tarda más"
 cli.flag.app: "dirección de tu aplicación ya encendida, como http://localhost:3000: Bunji la recorre sin escribir y no arranca nada"
 cli.flag.users: "archivo JSON con los usuarios de prueba de --app; sin él se usan los de config.yml"
 cli.flag.login: ruta del login de --app, cuando no se encuentra sola
@@ -39,6 +40,7 @@ cli.error.unknown_command: "comando desconocido %q"
 cli.error.unknown_command_suggest: "comando desconocido %q; ¿quisiste decir %s?"
 cli.error.unexpected_args: "argumentos inesperados: %s"
 cli.error.unknown_language: "idioma desconocido %q; disponibles: %s"
+cli.error.no_replica: "la última ejecución hizo el cerebro, pero no la réplica, que es lo que usa esta orden: ejecuta bunji generate --replica (con --keep-running si vas a empaquetar)"
 cli.error.no_run: no hay ninguna ejecución registrada
 cli.error.no_cost: no hay consumo registrado
 cli.state.pending: pendiente
@@ -119,10 +121,10 @@ cli.question.users: "El rol %[1]s no entra. ¿Con qué usuario entra? Escribe so
 cli.question.password: "¿Cuál es la contraseña de ese usuario del rol %[1]s? No se guarda en la receta; para no escribirla otra vez, defínela en la variable de entorno de abajo."
 cli.error.review_invalid: "archivo de decisiones no válido: %s"
 cli.review.header: "Pendientes de revisión: %d (sin decidir: %d)"
-cli.review.written: "Decisiones guardadas en %s. Ejecuta bunji generate para publicarlas."
+cli.review.written: "Decisiones guardadas en %s. Ejecuta bunji generate --replica para publicarlas."
 cli.review.not_written: "No se escribió nada: agrega --write para guardar las decisiones."
 cli.error.package_method: "solo se pueden empaquetar sistemas construidos con Railpack; este se levantó con el compose del proyecto"
-cli.error.package_not_running: "el sistema de la última ejecución ya no está levantado, así que no se puede volcar su base: ejecuta bunji generate --keep-running y luego bunji package (%s)"
+cli.error.package_not_running: "el sistema de la última ejecución ya no está levantado, así que no se puede volcar su base: ejecuta bunji generate --replica --keep-running y luego bunji package (%s)"
 cli.package.undecided: "Aviso: quedan %d pendientes de revisión sin decidir (bunji review)."
 cli.package.shared_mongo: "Aviso: todos los enlaces de este paquete comparten un MongoDB: lo que un visitante cambia ahí lo ven los demás, y una aplicación con la dirección de MongoDB escrita en su código no llega a él."
 cli.package.shared_redis: "Aviso: todos los enlaces de este paquete comparten un Redis: las sesiones van separadas, pero lo que la aplicación guarda ahí para todos, como una caché, se comparte."

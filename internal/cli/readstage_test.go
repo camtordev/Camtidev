@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -127,4 +128,16 @@ func TestGenerateSaysWhereTheBrainOfTheCodeIs(t *testing.T) {
 	h.run("generate", "--path", t.TempDir(), "--json")
 	assert.Contains(t, h.stdout.String(), `"code_brain": "/ws/read/code.bto"`)
 	validateAgainstSchema(t, "generate.schema.json", h.stdout.Bytes())
+}
+
+// TestReplicaIsAnOption: generate makes the replica only when it is asked for (D-28).
+func TestReplicaIsAnOption(t *testing.T) {
+	for args, want := range map[string]bool{"": false, "--replica": true, "--replica --app=http://localhost:1": false} {
+		h := newHarness(t)
+		stub := &clitest.GeneratorStub{Result: generated(true)}
+		h.deps.Generator = stub
+		h.run(append([]string{"generate", "--path", t.TempDir()}, strings.Fields(args)...)...)
+		require.Len(t, stub.Requests, 1, args)
+		assert.Equal(t, want, stub.Requests[0].Replica, args)
+	}
 }

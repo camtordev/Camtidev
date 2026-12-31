@@ -37,6 +37,9 @@ type WorkspaceReview struct {
 	CacheDir func() (string, error)
 }
 
+// errNoReplica is returned when the last run made its brain and not the replica, which is what review and package use.
+var errNoReplica = fmt.Errorf("%w: the last run made no replica", ErrNoData)
+
 // Review loads the model and the pending items of the workspace of the last run.
 func (s WorkspaceReview) Review(ctx context.Context) (ReviewInput, error) {
 	cacheDir := s.CacheDir
@@ -62,7 +65,7 @@ func (s WorkspaceReview) Review(ctx context.Context) (ReviewInput, error) {
 	}
 	m, err := store.Load(ctx, modelDir)
 	if errors.Is(err, fs.ErrNotExist) {
-		return ReviewInput{}, ErrNoData
+		return ReviewInput{}, errNoReplica
 	}
 	if err != nil {
 		return ReviewInput{}, err
@@ -154,6 +157,9 @@ func (a *App) loadReview(ctx context.Context) (ReviewInput, error) {
 		return ReviewInput{}, &UserError{Key: keyNoRun, Err: ErrNoData}
 	}
 	in, err := a.deps.Review.Review(ctx)
+	if errors.Is(err, errNoReplica) {
+		return ReviewInput{}, &UserError{Key: keyNoReplica, Err: err}
+	}
 	if errors.Is(err, ErrNoData) {
 		return ReviewInput{}, &UserError{Key: keyNoRun, Err: err}
 	}

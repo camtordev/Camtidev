@@ -66,7 +66,7 @@ func TestGenerateExploresAndSavesModel(t *testing.T) {
 		Runner: execution.New(execution.Deps{Patcher: executiontest.SessionPatcher()}), Seeder: seed.New(seed.Deps{}),
 		Launcher: chrometest.Launcher(chrome.Options{}),
 	})
-	code := h.run("generate", "--path", demoRepo(t), "--json")
+	code := h.run("generate", "--path", demoRepo(t), "--json", "--replica")
 	var out struct{ Key, Workspace string }
 	require.NoError(t, json.Unmarshal(h.stdout.Bytes(), &out), h.stdout.String()+h.stderr.String())
 	executiontest.RemoveProject(t, execution.ProjectName(out.Key))
