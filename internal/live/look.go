@@ -29,7 +29,7 @@ type seen struct {
 	Elements                        []seenElement
 	Fields                          []struct {
 		Name, Label, Type, Pattern string
-		Required                   bool
+		Named, Required            bool
 		MinLength, MaxLength       int
 		Options                    []string
 		Box                        []int
@@ -141,7 +141,7 @@ func fieldsOf(s seen, state, capture string) []Field {
 			}
 			continue
 		}
-		x := Field{Name: f.Name, Label: f.Label, Type: f.Type, State: state, Required: f.Required,
+		x := Field{Name: f.Name, Named: f.Named, Label: f.Label, Type: f.Type, State: state, Required: f.Required,
 			MinLength: f.MinLength, MaxLength: f.MaxLength,
 			Pattern: f.Pattern, Options: f.Options, Capture: capture, Box: f.Box}
 		if f.Type == "radio" {

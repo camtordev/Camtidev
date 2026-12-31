@@ -120,6 +120,9 @@ func (b *builder) allScreens() bto.Coverage {
 	}
 	for _, p := range paths {
 		r, page := routes[shape(p)], pages[shape(p)]
+		if page != nil {
+			page = sameFields(page, r)
+		}
 		b.screen(p, r, page)
 		cover.Screens++
 		switch status(r != nil, page != nil) {

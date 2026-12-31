@@ -19,7 +19,7 @@ func (m *Map) Reads() map[string]bool {
 		if r.Method != "" && r.Method != "GET" && !r.Page {
 			continue
 		}
-		reads := r.Page && (slices.Contains(drawnByClient, r.stack) || onlyReads(opening(r.body)))
+		reads := r.Page && (slices.Contains(drawnByClient, r.stack) || m.tree.onlyReads(opening(r.body)))
 		if before, seen := out[r.Path]; seen {
 			reads = reads && before // two functions answer the same path, and nobody knows which one
 		}
@@ -31,8 +31,6 @@ func (m *Map) Reads() map[string]bool {
 // ownOrder matches a call to a function of the project whose name says that it changes something: updateLastSeen().
 var ownOrder = regexp.MustCompile(`(?i:\b(?:save|delete|remove|update|insert|mark|increment|decrement|approve|cancel|` +
 	`restore|destroy|expire|archive))(?:[A-Z]|_)\w*\(`)
-
-func onlyReads(body string) bool { return len(effects(body)) == 0 && !ownOrder.MatchString(body) }
 
 var (
 	// sentBlock matches the beginning of what only runs when a form is sent.
@@ -47,8 +45,36 @@ var (
 	ifLine = regexp.MustCompile(`^\s*(?:\}\s*)?(?:el(?:se )?)?if\b`)
 )
 
+var (
+	classMethod = regexp.MustCompile(`(?m)^[ \t]*(?:(?:public|protected|private|static|final)\s+)+` +
+		`function\s+(\w+)\s*\(`)
+	// liveStart are the methods of a Livewire component that run when its page is opened; the others wait for a click.
+	liveStart = regexp.MustCompile(`^(?:mount|render|boot\w*|with|hydrate\w*|__construct)$`)
+)
+
+// whenMounted leaves out of a Livewire component the methods that the page calls later.
+func whenMounted(body string) string {
+	if !strings.Contains(body, "extends Component") && !strings.Contains(body, "Livewire") {
+		return body
+	}
+	var out strings.Builder
+	at := 0
+	for _, m := range classMethod.FindAllStringSubmatchIndex(body, -1) {
+		open := strings.IndexByte(body[m[1]:], '{')
+		if m[0] < at || open < 0 || liveStart.MatchString(body[m[2]:m[3]]) {
+			continue
+		}
+		if end := closing(body, m[1]+open); end > 0 {
+			out.WriteString(body[at:m[0]])
+			at = end + 1
+		}
+	}
+	return out.String() + body[at:]
+}
+
 // opening returns the part of a function that runs when its path is opened, without what waits for a form.
 func opening(body string) string {
+	body = whenMounted(body)
 	lines := strings.Split(body, "\n")
 	var out []string
 	for i := 0; i < len(lines); i++ {

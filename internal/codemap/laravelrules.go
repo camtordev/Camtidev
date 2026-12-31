@@ -132,6 +132,8 @@ func laravelRule(name, value, field string, number, file bool) []Rule {
 
 var (
 	plainForm  = regexp.MustCompile(`(?i)<html|<body|<form|<!doctype`)
+	pageStart  = regexp.MustCompile(`(?i)<html|<body|<!doctype`)
+	phpSends   = regexp.MustCompile(`(?i)header\(\s*["']location|\bredirect\w*\(`)
 	phpSession = regexp.MustCompile(`(?s)if\s*\(\s*!\s*isset\(\s*\$_SESSION\[[^{;]*[{;]?\s*header\(`)
 	phpInclude = regexp.MustCompile(`(?:include|require)(?:_once)?\s*\(?\s*(?:__DIR__\s*\.\s*)?['"]([^'"]+\.php)['"]`)
 	phpPost    = regexp.MustCompile(`\$_(POST|REQUEST)\[\s*['"](\w+)['"]\s*\]`)
@@ -150,7 +152,7 @@ func readPlainPHP(t *tree) ([]Route, bool) {
 	var out []Route
 	for _, f := range files {
 		if !included[f.path] {
-			out = append(out, plainRoutes(f)...)
+			out = append(out, t.plainRoutes(f)...)
 		}
 	}
 	return out, len(out) > 0
@@ -169,16 +171,46 @@ func (t *tree) phpIncluded(files []*file) map[string]bool {
 	return included
 }
 
+// drawsPage reports whether a file is a screen: it has the beginning of a page or a form, or it includes a part that
+// has the beginning, such as layouts/header.php.
+func (t *tree) drawsPage(f *file) bool {
+	if plainForm.MatchString(f.text) {
+		return true
+	}
+	for _, m := range phpInclude.FindAllStringSubmatch(f.text, -1) {
+		if g := t.find(f.path, strings.TrimLeft(m[1], "./")); g != nil && pageStart.MatchString(g.text) {
+			return true
+		}
+	}
+	return false
+}
+
+// phpGuard is what decides who sees a file: its own check of the session or a function of the project, called at the
+// beginning, that looks at the session and sends away whoever cannot see it.
+func (t *tree) phpGuard(f *file) []string {
+	if phpSession.MatchString(f.text) {
+		return []string{"session"}
+	}
+	for _, m := range calledName.FindAllStringSubmatchIndex(f.text[:min(len(f.text), 600)], -1) {
+		for _, body := range t.functions()[f.text[m[2]:m[3]]] {
+			if phpSends.MatchString(body) && strings.Contains(strings.ToLower(body), "session") {
+				if end := closing(f.text, m[1]-1); end > 0 {
+					return []string{f.text[m[2] : end+1]}
+				}
+			}
+		}
+	}
+	return nil
+}
+
 // plainRoutes are the screen of a file and what it receives, when it has one or the other.
-func plainRoutes(f *file) []Route {
-	page, post := plainForm.MatchString(f.text), phpPost.MatchString(f.text)
+func (t *tree) plainRoutes(f *file) []Route {
+	page, post := t.drawsPage(f), phpPost.MatchString(f.text)
 	if !page && !post {
 		return nil
 	}
 	r := Route{Method: "GET", Path: "/" + f.path, Page: true, Ref: f.ref(0), views: []string{f.path}, body: f.text}
-	if phpSession.MatchString(f.text) {
-		r.Guards = []string{"session"}
-	}
+	r.Guards = t.phpGuard(f)
 	var out []Route
 	if page {
 		out = append(out, r)

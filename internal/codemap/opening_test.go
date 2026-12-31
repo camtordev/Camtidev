@@ -23,14 +23,14 @@ func TestOpening(t *testing.T) {
 		"writes after": {"def f():\n    if request.method == 'POST':\n        a.save()\n    b.save()\n" +
 			"    return render_template('a')", false},
 	} {
-		if got := onlyReads(opening(c.body)); got != c.want {
+		if got := (&tree{}).onlyReads(opening(c.body)); got != c.want {
 			t.Errorf("%s: %v\n%s", name, got, opening(c.body))
 		}
 	}
 }
 
 func TestReadsOfTheRoutes(t *testing.T) {
-	m := &Map{Routes: []Route{{Method: "GET", Path: "/a", Page: true, body: "return view('a')"},
+	m := &Map{tree: &tree{}, Routes: []Route{{Method: "GET", Path: "/a", Page: true, body: "return view('a')"},
 		{Method: "GET", Path: "/a/{id}/hapus", body: "return redirect('/a')"},
 		{Method: "POST", Path: "/b", body: "x.save()"},
 		{Path: "/c", Page: true, stack: "client router", body: "onClick={() => item.delete()}"}}}

@@ -23,6 +23,7 @@ type Element struct {
 // Field is an input of a screen.
 type Field struct {
 	Name, Label, Type, State string
+	Named                    bool // Named is false when the input has no name and Name is its identifier or its label.
 	Required                 bool
 	MinLength, MaxLength     int
 	Pattern                  string

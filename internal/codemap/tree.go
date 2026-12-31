@@ -27,8 +27,9 @@ type tree struct {
 	paths   []string
 	skipped int
 	py      map[string][]*pyDef
-	where   map[string]string // where are the places of the messages already looked for.
-	conf    map[string]string // conf are the constants of the settings of Python.
+	where   map[string]string   // where are the places of the messages already looked for.
+	funcs   map[string][]string // funcs are the functions of the code by name, once somebody asks for them.
+	conf    map[string]string   // conf are the constants of the settings of Python.
 }
 
 var skipDirs = map[string]bool{"node_modules": true, "vendor": true, "dist": true, "build": true, "target": true,
