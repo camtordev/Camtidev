@@ -135,6 +135,15 @@ Nueve proyectos con inventario, encendidos en el sandbox: `microblog`, `hotelhub
 Solo código, en los 100 proyectos con inventario, antes y después: pantallas 84 → 85 %, campos 66 → 67 %, reglas 43 → 43 %, permisos
 82 → 91 %. Ningún proyecto pierde pantallas, campos ni permisos. Lo más flojo es Laravel (21 proyectos: 48 % de campos) y Next.js (44 %).
 
+### Lo confirmado (`both`), en los once proyectos
+
+| | Pantallas | Campos | Reglas | Total |
+| --- | --- | --- | --- | --- |
+| Confirmado que es cierto | 241/242 | 379/386 | 193/194 | **813/822 (98,9 %)** |
+| Visto solo en el código | 31/39 | 109/122 | 227/277 | 367/438 (84 %) |
+
+Se repite con `herramientas/confirmado.py`. Los proyectos ya se habían usado para corregir, así que no demuestra el 98 % en uno nuevo.
+
 ### Pendiente
 
 - Reglas: 53 %. Las que faltan son sobre todo de Rails, PHP sin framework y Next.js.
