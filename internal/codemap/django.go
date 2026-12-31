@@ -243,7 +243,8 @@ func (t *tree) djangoClass(f *file, base Route, class string, opts map[string]st
 	t.classFields(&base, c, kind, opts)
 	body := ""
 	for _, k := range slices.Sorted(maps(methods)) {
-		body += methods[k].body + "\n"
+		// With its first line, whoever reads the body knows what waits for a form, such as post and form_valid.
+		body += "    def " + k + "(self):\n" + strings.TrimLeft(methods[k].body, "\n") + "\n"
 	}
 	fields := base.Fields
 	t.pyBody(&base, c.file, body)

@@ -30,7 +30,7 @@ var verbs = []struct{ part, say string }{{"delet", "delete"}, {"destroy", "delet
 var notData = map[string]bool{"session": true, "cache": true, "fs": true, "logger": true, "form": true, "res": true,
 	"req": true, "db": true,
 	"localstorage": true, "classlist": true, "crypto": true, "hash": true, "object": true, "axios": true, "api": true,
-	"router": true}
+	"router": true, "context": true, "ctx": true, "kwargs": true, "params": true, "initial": true}
 
 // effects says what a function changes, from the calls that it makes. It reads names only: what a call does inside is
 // not followed, so an empty list does not mean that nothing changes.

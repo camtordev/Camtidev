@@ -100,7 +100,7 @@ func (t *tree) reads(body string, depth int, within map[string]bool) bool {
 	funcs := t.functions()
 	for _, m := range calledName.FindAllStringSubmatchIndex(body, -1) {
 		name, before := body[m[2]:m[3]], body[max(0, m[2]-12):m[2]]
-		if within[name] || declares.MatchString(before) {
+		if within[name] || declares.MatchString(before) || isMethod(body, m[1]-1) {
 			continue
 		}
 		found := funcs[name]
@@ -119,6 +119,13 @@ func (t *tree) reads(body string, depth int, within map[string]bool) bool {
 		}
 	}
 	return true
+}
+
+// isMethod reports whether the name before the bracket at i is the one of a method that is being
+// written, as store() {}.
+func isMethod(s string, i int) bool {
+	end := closing(s, i)
+	return end > 0 && strings.HasPrefix(strings.TrimLeft(s[end+1:], " \t\n"), "{")
 }
 
 // harmless reports whether functions with the name of an order only work with what they are given,

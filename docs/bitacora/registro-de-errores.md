@@ -248,7 +248,8 @@ dueño en `bloqueos.md`.
 | E-229 | `shopline`: ningún campo leído del código | una plantilla de Rails es ERB | Slim y Haml se convierten a ERB línea por línea y las lee el mismo lector (`codemap/indented.go`) | proyectos reales encendidos | visto en `shopline` (0 → 60 % de campos) y `todo-rails-angular` (29 → 47 %) |
 | E-230 | `PhoneCareHub`: ningún permiso | cada página dice quién entra | en Next lo dice la lista `matcher` del `middleware`; si la lista es de excepciones, va a `missing` (`codemap/nextguard.go`) | la misma | visto en `PhoneCareHub`, `Health-Care` y `Gas-Agency-System`: de 0-5 % a 92-100 % de permisos |
 | E-231 | `PhoneCareHub`: reglas de Yup sin su formulario | el esquema solo lo usa el servidor | el formulario nombra el suyo: `validationSchema`, `zodResolver`… (`codemap/formschema.go`) | la misma | visto en `PhoneCareHub`: 19 → 42 % de reglas |
-| E-232 | `school-management`: 9 minutos de visita | cada botón se prueba en cada página y con cada rol | el que no abre nada se recuerda, y si no cambió la pantalla no se vuelve a cargar (`live/click.go`) | la misma | falta medirlo |
+| E-232 | `school-management`: 9 minutos de visita | cada botón se prueba en cada página y con cada rol | el que no abre nada se recuerda, y si no cambió la pantalla no se vuelve a cargar (`live/click.go`) | la misma | visto: `school-management` 533 → 370 s, `shopline` 366 → 137 s |
+| E-233 | `pingcrm`: dejaron de abrirse tres páginas al seguir las funciones | lo que está en el cuerpo de una ruta lo hace el servidor al abrirla | el componente que muestra corre en el navegador, y una definición no es una llamada; en Django cada método conserva su cabecera (`codemap/opening.go`, `django.go`) | segunda pasada encendida | 2014 de 2060 pantallas demostradas en 100 proyectos |
 
 ## Trampas de las herramientas
 

@@ -68,3 +68,15 @@ func TestOpeningOfAComponent(t *testing.T) {
 		t.Error("only the functions of the project are followed")
 	}
 }
+
+// The component that a route shows runs in the browser: its method store() is not the function store of the server.
+func TestReadsLeaveOutTheComponent(t *testing.T) {
+	m := &Map{tree: &tree{funcs: map[string][]string{"store": {"function store() { Contact::create($x); }"}}},
+		Routes: []Route{{Method: "GET", Path: "/new", Page: true, stack: "laravel",
+			body: "return Inertia::render('New');\n" +
+				"<template><form @submit.prevent=\"store\"></form></template>\n<script>\nexport default { methods: {\n" +
+				"  store() { this.form.post('/contacts') } } }\n</script>"}}}
+	if !m.Reads()["/new"] {
+		t.Error("the screen only shows a form")
+	}
+}

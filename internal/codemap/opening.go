@@ -19,7 +19,7 @@ func (m *Map) Reads() map[string]bool {
 		if r.Method != "" && r.Method != "GET" && !r.Page {
 			continue
 		}
-		reads := r.Page && (slices.Contains(drawnByClient, r.stack) || m.tree.onlyReads(opening(r.body)))
+		reads := r.Page && (slices.Contains(drawnByClient, r.stack) || m.tree.onlyReads(opening(atServer(r))))
 		if before, seen := out[r.Path]; seen {
 			reads = reads && before // two functions answer the same path, and nobody knows which one
 		}
@@ -44,6 +44,22 @@ var (
 		`perform_\w+)\s*\(`)
 	ifLine = regexp.MustCompile(`^\s*(?:\}\s*)?(?:el(?:se )?)?if\b`)
 )
+
+// ofBrowser matches the beginning of a component of a client application, which a route of the server can show.
+var ofBrowser = regexp.MustCompile(
+	`(?m)^\s*(?:<template>|<script\b|import\s[^\n]*\sfrom\s+['"]|['"]use client['"])`)
+
+// atServer is the code of a route without the component that it shows: what the component does when somebody uses it is
+// not what the server does when the screen is opened. A file of plain PHP is a whole, with its scripts in the middle.
+func atServer(r Route) string {
+	if r.stack == "php" {
+		return r.body
+	}
+	if m := ofBrowser.FindStringIndex(r.body); m != nil {
+		return r.body[:m[0]]
+	}
+	return r.body
+}
 
 var (
 	classMethod = regexp.MustCompile(`(?m)^[ \t]*(?:(?:public|protected|private|static|final)\s+)+` +
