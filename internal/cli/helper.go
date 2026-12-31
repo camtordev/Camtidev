@@ -118,7 +118,8 @@ func (h helper) fill(ctx context.Context, env pipeline.StageEnv, m *codemap.Map)
 }
 
 // explain asks what each screen, task and action is for. The brain says all that was sent, with the bytes of before.
-func (h helper) explain(ctx context.Context, env pipeline.StageEnv, b *bto.Brain, code map[string]string, sent int) {
+func (h helper) explain(ctx context.Context, env pipeline.StageEnv, b *bto.Brain, code map[string]string,
+	sent int) {
 	if h.gateway == nil || h.level == assist.None {
 		return
 	}
