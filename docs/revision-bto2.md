@@ -83,9 +83,16 @@ El navegador lo aplica en la puerta de la red (`internal/live/tab.go`), así que
 Límites: no se sigue lo que hace por dentro cada función que llama una pantalla, salvo que su nombre diga que cambia algo. Los WebSocket
 no se bloquean.
 
+## `bunji generate` siempre deja un cerebro
+
+La etapa `read` (`internal/cli/readstage.go`) va justo después de copiar el proyecto y antes de todo lo que puede fallar. Escribe
+`read/code.bto`, y su página con `--html`. Si la aplicación no arranca, el mensaje de error dice dónde está; en `--json` es `code_brain`.
+Respeta `exclude_paths` y nunca detiene la corrida. Pruebas en `internal/cli/readstage_test.go`.
+
 ## Pendiente
 
 1. `golangci-lint` en los paquetes nuevos: funciones complejas y líneas largas. Se limpia comprobando que los cerebros de los proyectos
    con inventario salen idénticos.
-2. Unir la lectura con `bunji generate`: que siempre haya cerebro, y que el arranque aislado lo confirme.
+2. Que el arranque aislado confirme lo leído: hoy `bunji generate` escribe dos cerebros, el del código (`bto/2`) y el de siempre, y no
+   los une.
 3. Laravel, Express y Next.js, lo más flojo de la lectura.

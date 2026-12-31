@@ -81,6 +81,7 @@ cli.generate.done_dirty: "Analysis %s · commit %s · not reproducible: includes
 cli.generate.running: "The system keeps running at %s; stop it with: docker compose -p %s down"
 cli.generate.workspace: "Workspace: %s"
 cli.generate.brain: "Brain: %s"
+cli.generate.code_brain: "Brain read from the code, without starting the system: %s"
 cli.generate.html: "Brain page: %s"
 cli.generate.changes: "Changes since analysis %s: %d (pending review: bunji review)"
 cli.generate.changes_none: "No changes in screens, fields, validations or flows since analysis %s"

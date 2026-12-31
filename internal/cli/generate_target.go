@@ -30,6 +30,10 @@ type generateJSON struct {
 	Logs         string               `json:"logs,omitempty"`
 	// Changes are the changes since the previous analysis (HU-REG-04).
 	Changes *regen.Changes `json:"changes,omitempty"`
+	// CodeBrain is the path of the brain that the code alone gives; a failed run also has it.
+	CodeBrain string `json:"code_brain,omitempty"`
+	// CodeBrainHTML is the path of its page (--html).
+	CodeBrainHTML string `json:"code_brain_html,omitempty"`
 	// Brain is the path of the .bto brain of the published model.
 	Brain string `json:"brain,omitempty"`
 	// BrainHTML is the path of the HTML page of the brain (--html).
@@ -40,7 +44,7 @@ type generateJSON struct {
 func generateReport(res GenerateResult, err error) generateJSON {
 	out := generateJSON{Status: statusOK, Key: res.Identity.Key, SHA: res.Identity.SHA,
 		Reproducible: res.Identity.Reproducible, Workspace: res.Workspace, Changes: res.Changes, Brain: res.Brain,
-		BrainHTML: res.BrainHTML}
+		BrainHTML: res.BrainHTML, CodeBrain: res.CodeBrain, CodeBrainHTML: res.CodeBrainHTML}
 	if err == nil {
 		return out
 	}

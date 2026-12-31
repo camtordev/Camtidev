@@ -95,6 +95,7 @@ const (
 	keyGenerateDirty     = "cli.generate.done_dirty"
 	keyGenerateWS        = "cli.generate.workspace"
 	keyGenerateBrain     = "cli.generate.brain"
+	keyGenerateCodeBrain = "cli.generate.code_brain"
 	keyGenerateHTML      = "cli.generate.html"
 	keyChangesNone       = "cli.generate.changes_none"
 	keyChangesTitle      = "cli.generate.changes"

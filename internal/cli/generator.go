@@ -74,6 +74,10 @@ type GenerateResult struct {
 	// Changes are the changes since the previous analysis of the repository, when the run compared them
 	// (HU-REG-04).
 	Changes *regen.Changes
+	// CodeBrain is the path of the brain that the code alone gives. A run that failed later also has it (ADR-034).
+	CodeBrain string
+	// CodeBrainHTML is the path of its page, when the run was asked for it.
+	CodeBrainHTML string
 	// Brain is the path of the .bto brain of the published model, when the run wrote one.
 	Brain string
 	// BrainHTML is the path of the HTML page of the brain, when the run was asked for it.
@@ -226,7 +230,11 @@ func (g *LocalGenerator) Generate(ctx context.Context, req GenerateRequest) (Gen
 		return GenerateResult{}, fmt.Errorf("cli: pipeline: %w", err)
 	}
 	st, err := orch.Run(ctx)
-	res := GenerateResult{Identity: id, Workspace: ws.Root(), Status: st}
+	res := GenerateResult{Identity: id, Workspace: ws.Root(), Status: st,
+		CodeBrain: codeBrainPath(ws.Root(), codeBrainFile)}
+	if req.HTML {
+		res.CodeBrainHTML = codeBrainPath(ws.Root(), codeBrainFile+codeBrainPageExt)
+	}
 	if err != nil {
 		return res, fmt.Errorf("cli: run pipeline: %w", err)
 	}
@@ -246,6 +254,8 @@ func (g *LocalGenerator) stages(req GenerateRequest, src ingest.Source, id inges
 	if g.deps.Runner == nil {
 		return stages, nil
 	}
+	stages = append(stages, readStage{name: projectName(id.RepoID), lang: req.Config.Language, html: req.HTML,
+		exclude: req.Config.ExcludePaths})
 	if g.deps.Detector != nil {
 		stages = append(stages, analysis.NewStage(g.deps.Detector, g.deps.Extractors...))
 	}

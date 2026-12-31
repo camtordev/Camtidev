@@ -88,12 +88,24 @@ func (a *App) runGenerate(ctx context.Context, out io.Writer, lang string, opts 
 		}
 	}
 	if err != nil {
+		if !opts.json {
+			a.printCodeBrain(lang, res)
+		}
 		return generateError(opts.target(), opts.ref, res.Workspace, err)
 	}
 	if opts.json {
 		return nil
 	}
 	return a.printGenerated(out, lang, opts, res)
+}
+
+// printCodeBrain says, in a run that failed, where the brain of the code is: the failure did not take it away.
+func (a *App) printCodeBrain(lang string, res GenerateResult) {
+	for _, p := range []string{res.CodeBrain, res.CodeBrainHTML} {
+		if p != "" {
+			_, _ = fmt.Fprintln(a.deps.Err, a.tr.T(lang, keyGenerateCodeBrain, p))
+		}
+	}
 }
 
 // printGenerated writes the summary of a finished run.
@@ -105,6 +117,9 @@ func (a *App) printGenerated(out io.Writer, lang string, opts generateOptions, r
 	}
 	text.add("%s", a.tr.T(lang, key, res.Identity.Key, res.Identity.SHA))
 	text.add("%s", a.tr.T(lang, keyGenerateWS, res.Workspace))
+	if res.Brain == "" && res.CodeBrain != "" {
+		text.add("%s", a.tr.T(lang, keyGenerateCodeBrain, res.CodeBrain))
+	}
 	if res.Brain != "" {
 		text.add("%s", a.tr.T(lang, keyGenerateBrain, res.Brain))
 	}
