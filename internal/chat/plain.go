@@ -40,7 +40,8 @@ func (a *Assistant) plain(q Question) Answer {
 var asksHow = regexp.MustCompile(`(?i)\b(?:c[oó]mo|how|pasos|steps|d[oó]nde|where)\b`)
 
 // closest is the topic that has at least half of the words of the question. To somebody who asks how to do something, a
-// task that is almost as close says more than a screen.
+// task that is almost as close says more than a screen, but only one that has all the words: the steps to delete a
+// client are not an answer to how to add one.
 func (a *Assistant) closest(text string, who bool) *bto.Record {
 	asked := words(text)
 	var first *bto.Record
@@ -51,7 +52,7 @@ func (a *Assistant) closest(text string, who bool) *bto.Record {
 			continue
 		}
 		switch {
-		case f.has*2 < len(asked):
+		case f.has*2 < len(asked), r.Kind == "task" && f.has < len(asked):
 		case first == nil && (r.Kind == "task" || who || !asksHow.MatchString(text)):
 			return r
 		case first == nil:
@@ -89,7 +90,9 @@ func (a *Assistant) describe(s *bto.Record, asked string, who bool) string {
 			text += " (" + rules + ")"
 		}
 		all = append(all, text)
-		if slices.ContainsFunc(words(f.Label+" "+f.Name), func(w string) bool { return slices.Contains(about, w) }) {
+		if slices.ContainsFunc(words(f.Label+" "+f.Name), func(w string) bool {
+			return slices.ContainsFunc(about, func(v string) bool { return sameRoot(v, w) })
+		}) {
 			named = append(named, text)
 		}
 	}

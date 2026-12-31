@@ -118,18 +118,32 @@ type found struct {
 // find returns the topics that share words with a text, the closest first (BM25).
 func (x *index) find(text string) []found {
 	const k, b = 1.4, 0.6
-	asked := words(text)
+	var asked []map[string]bool // asked are the forms that the system uses of each word of the question
+	var rare []float64
+	for _, w := range words(text) {
+		forms, in := map[string]bool{}, 0.0
+		for v, n := range x.in {
+			if sameRoot(w, v) {
+				forms[v] = true
+				in = max(in, n)
+			}
+		}
+		asked = append(asked, forms)
+		rare = append(rare, math.Log(1+(float64(len(x.topics))-in+0.5)/(in+0.5)))
+	}
 	var out []found
 	for _, t := range x.topics {
 		score, has := 0.0, 0
-		for _, w := range asked {
-			n := t.words[w]
+		for i, forms := range asked {
+			n := 0.0
+			for v := range forms {
+				n = max(n, t.words[v])
+			}
 			if n == 0 {
 				continue
 			}
 			has++
-			rare := math.Log(1 + (float64(len(x.topics))-x.in[w]+0.5)/(x.in[w]+0.5))
-			score += rare * n * (k + 1) / (n + k*(1-b+b*t.size/x.mean))
+			score += rare[i] * n * (k + 1) / (n + k*(1-b+b*t.size/x.mean))
 		}
 		if score > 0 {
 			out = append(out, found{t.id, score, has})
@@ -150,16 +164,27 @@ const emptyWords = "como para que los las una uno del por con quien quienes pued
 
 func says(w string) bool { return len(w) > 1 && !strings.Contains(" "+emptyWords+" ", " "+w+" ") }
 
-// words are the words of a text without accents and cut to their root, so clientes and cliente are the same.
+// sameRoot reports whether two words are forms of the same one, as creo and crear or cliente and clientes: they begin
+// with the same letters, all but the end.
+func sameRoot(a, b string) bool {
+	if a == b {
+		return true
+	}
+	least := min(len(a), len(b))
+	need, same := max(3, (3*least+3)/4), 0
+	for same < least && a[same] == b[same] {
+		same++
+	}
+	return same >= need
+}
+
+// words are the words of a text without accents.
 func words(s string) []string {
 	var out []string
 	other := func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) }
 	for _, w := range strings.FieldsFunc(split(s), other) {
 		if w = strings.ToLower(w); !says(w) {
 			continue
-		}
-		if r := []rune(w); len(r) > 5 {
-			w = string(r[:5])
 		}
 		out = append(out, w)
 	}

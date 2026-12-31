@@ -96,6 +96,9 @@ func TestAnswersWithoutAModel(t *testing.T) {
 	near := a.Ask(t.Context(), Question{Text: "¿Cómo creo un cliente?", Screen: "/clients"})
 	assert.Equal(t, "Pulsa «Agregar»", near.Steps[0].Text, "the guide begins where the person is")
 
+	other := a.Ask(t.Context(), Question{Text: "¿Cómo elimino un cliente?"})
+	assert.Empty(t, other.Steps, "the steps of another task are worse than none")
+
 	who := a.Ask(t.Context(), Question{Text: "¿quién puede entrar a nuevo cliente?"})
 	assert.Contains(t, who.Text, "Pueden entrar: admin.")
 	rule := a.Ask(t.Context(), Question{Text: "qué formato debe tener el correo"})
