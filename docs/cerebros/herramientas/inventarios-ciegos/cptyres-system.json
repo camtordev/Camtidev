@@ -1,0 +1,925 @@
+{
+ "project": "cptyres-system",
+ "framework": "laravel",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/register",
+   "auth": "public",
+   "source": "routes/auth.php:15 (guest only: a logged-in user is redirected)"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "routes/auth.php:20 (guest only)"
+  },
+  {
+   "route": "/forgot-password",
+   "auth": "public",
+   "source": "routes/auth.php:25 (guest only)"
+  },
+  {
+   "route": "/reset-password/{token}",
+   "auth": "public",
+   "source": "routes/auth.php:31 (guest only)"
+  },
+  {
+   "route": "/verify-email",
+   "auth": "login",
+   "source": "routes/auth.php:39 (a user with a verified mail is redirected)"
+  },
+  {
+   "route": "/confirm-password",
+   "auth": "login",
+   "source": "routes/auth.php:50"
+  },
+  {
+   "route": "/dashboard",
+   "auth": "role:admin",
+   "source": "routes/web.php:22 (the route only asks for a login; the controller answers 403 to other roles)"
+  },
+  {
+   "route": "/profile",
+   "auth": "login",
+   "source": "routes/web.php:27"
+  },
+  {
+   "route": "/customers",
+   "auth": "login",
+   "source": "routes/web.php:32"
+  },
+  {
+   "route": "/customers/create",
+   "auth": "login",
+   "source": "routes/web.php:33"
+  },
+  {
+   "route": "/customers/{customer}/show",
+   "auth": "login",
+   "source": "routes/web.php:35"
+  },
+  {
+   "route": "/customers/{customer}/edit",
+   "auth": "login",
+   "source": "routes/web.php:36"
+  },
+  {
+   "route": "/vehicles",
+   "auth": "login",
+   "source": "routes/web.php:42"
+  },
+  {
+   "route": "/vehicles/create",
+   "auth": "login",
+   "source": "routes/web.php:43"
+  },
+  {
+   "route": "/vehicles/{vehicle}/show",
+   "auth": "login",
+   "source": "routes/web.php:45"
+  },
+  {
+   "route": "/vehicles/{vehicle}/edit",
+   "auth": "login",
+   "source": "routes/web.php:46"
+  },
+  {
+   "route": "/services",
+   "auth": "login",
+   "source": "routes/web.php:52"
+  },
+  {
+   "route": "/services/{service}/show",
+   "auth": "login",
+   "source": "routes/web.php:55"
+  },
+  {
+   "route": "/service-records",
+   "auth": "login",
+   "source": "routes/web.php:62"
+  },
+  {
+   "route": "/service-records/create",
+   "auth": "login",
+   "source": "routes/web.php:63"
+  },
+  {
+   "route": "/service-records/{serviceRecord}/show",
+   "auth": "login",
+   "source": "routes/web.php:65"
+  },
+  {
+   "route": "/service-records/{serviceRecord}/edit",
+   "auth": "login",
+   "source": "routes/web.php:66"
+  },
+  {
+   "route": "/services/create",
+   "auth": "role:admin",
+   "source": "routes/web.php:53 (403 in the controller)"
+  },
+  {
+   "route": "/services/{service}/edit",
+   "auth": "role:admin",
+   "source": "routes/web.php:56 (403 in the controller)"
+  },
+  {
+   "route": "/staff",
+   "auth": "role:admin",
+   "source": "routes/web.php:80"
+  },
+  {
+   "route": "/staff/create",
+   "auth": "role:admin",
+   "source": "routes/web.php:80"
+  },
+  {
+   "route": "/staff/{staff}/edit",
+   "auth": "role:admin",
+   "source": "routes/web.php:80"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/register",
+   "action": "POST /register",
+   "source": "resources/views/auth/register.blade.php:21; app/Http/Controllers/Auth/RegisteredUserController.php:33",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "lowercase",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "equalTo(password_confirmation)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/login",
+   "action": "POST /login",
+   "source": "resources/views/auth/login.blade.php:24; app/Http/Requests/Auth/LoginRequest.php",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "remember",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/forgot-password",
+   "action": "POST /forgot-password",
+   "source": "resources/views/auth/forgot-password.blade.php:47; app/Http/Controllers/Auth/PasswordResetLinkController.php:29",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/reset-password/{token}",
+   "action": "POST /reset-password",
+   "source": "resources/views/auth/reset-password.blade.php:44; app/Http/Controllers/Auth/NewPasswordController.php:34",
+   "fields": [
+    {
+     "name": "token",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "equalTo(password_confirmation)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/confirm-password",
+   "action": "POST /confirm-password",
+   "source": "resources/views/auth/confirm-password.blade.php:46; app/Http/Controllers/Auth/ConfirmablePasswordController.php:27",
+   "fields": [
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/profile",
+   "action": "PATCH /profile (POST with _method)",
+   "source": "resources/views/profile/partials/update-profile-information-form.blade.php:22; app/Http/Requests/ProfileUpdateRequest.php",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "lowercase",
+      "unique"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/profile",
+   "action": "PUT /password (POST with _method)",
+   "source": "resources/views/profile/partials/update-password-form.blade.php:19; app/Http/Controllers/Auth/PasswordController.php:18",
+   "fields": [
+    {
+     "name": "current_password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "equalTo(password_confirmation)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/profile",
+   "action": "DELETE /profile (POST with _method)",
+   "source": "resources/views/profile/partials/delete-user-form.blade.php:55; app/Http/Controllers/ProfileController.php",
+   "fields": [
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/dashboard",
+   "action": "PATCH /service-records/{serviceRecord}/status (POST with _method, one per row)",
+   "source": "resources/views/dashboard.blade.php:559; app/Http/Requests/ServiceRecordStatusRequest.php",
+   "fields": [
+    {
+     "name": "status",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(pending,in_progress,completed)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/customers",
+   "action": "GET /customers",
+   "source": "resources/views/customers/index.blade.php:44; app/Http/Controllers/CustomerController.php",
+   "fields": [
+    {
+     "name": "search",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/vehicles",
+   "action": "GET /vehicles",
+   "source": "resources/views/vehicles/index.blade.php:44; app/Http/Controllers/VehicleController.php",
+   "fields": [
+    {
+     "name": "search",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/services",
+   "action": "GET /services",
+   "source": "resources/views/services/index.blade.php:44; app/Http/Controllers/ServiceController.php",
+   "fields": [
+    {
+     "name": "search",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/service-records",
+   "action": "GET /service-records",
+   "source": "resources/views/service-records/index.blade.php:41; app/Http/Controllers/ServiceRecordController.php",
+   "fields": [
+    {
+     "name": "search",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/staff",
+   "action": "GET /staff",
+   "source": "resources/views/staff/index.blade.php:43; app/Http/Controllers/StaffController.php",
+   "fields": [
+    {
+     "name": "search",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/service-records",
+   "action": "PATCH /service-records/{serviceRecord}/status (POST with _method, one per row)",
+   "source": "resources/views/service-records/index.blade.php:271; app/Http/Requests/ServiceRecordStatusRequest.php",
+   "fields": [
+    {
+     "name": "status",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(pending,in_progress,completed)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/customers/create",
+   "action": "POST /customers/store",
+   "source": "resources/views/customers/create.blade.php:47; app/Http/Requests/CustomerRequest.php",
+   "fields": [
+    {
+     "name": "full_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "phone",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": false,
+     "rules": [
+      "email",
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "address",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/customers/{customer}/edit",
+   "action": "PUT /customers/{customer}/update (POST with _method)",
+   "source": "resources/views/customers/edit.blade.php:50; app/Http/Requests/CustomerRequest.php",
+   "fields": [
+    {
+     "name": "full_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "phone",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": false,
+     "rules": [
+      "email",
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "address",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/vehicles/create",
+   "action": "POST /vehicles/store",
+   "source": "resources/views/vehicles/create.blade.php:49; app/Http/Requests/VehicleRequest.php",
+   "fields": [
+    {
+     "name": "customer_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(customers.id)"
+     ]
+    },
+    {
+     "name": "plate_number",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(50)",
+      "unique"
+     ]
+    },
+    {
+     "name": "brand",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "model",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "year",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "integer",
+      "digits(4)",
+      "maxLength(4)"
+     ]
+    },
+    {
+     "name": "color",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(100)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/vehicles/{vehicle}/edit",
+   "action": "PUT /vehicles/{vehicle}/update (POST with _method)",
+   "source": "resources/views/vehicles/edit.blade.php:49; app/Http/Requests/VehicleRequest.php",
+   "fields": [
+    {
+     "name": "customer_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(customers.id)"
+     ]
+    },
+    {
+     "name": "plate_number",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(50)",
+      "unique"
+     ]
+    },
+    {
+     "name": "brand",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "model",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "year",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "integer",
+      "digits(4)",
+      "maxLength(4)"
+     ]
+    },
+    {
+     "name": "color",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(100)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/services/create",
+   "action": "POST /services/store",
+   "source": "resources/views/services/create.blade.php:50; app/Http/Requests/ServiceRequest.php",
+   "fields": [
+    {
+     "name": "service_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "price",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "step(0.01)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/services/{service}/edit",
+   "action": "PUT /services/{service}/update (POST with _method)",
+   "source": "resources/views/services/edit.blade.php:50; app/Http/Requests/ServiceRequest.php",
+   "fields": [
+    {
+     "name": "service_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "price",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "step(0.01)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/service-records/create",
+   "action": "POST /service-records/store",
+   "source": "resources/views/service-records/create.blade.php:42; app/Http/Requests/ServiceRecordRequest.php",
+   "fields": [
+    {
+     "name": "vehicle_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(vehicles.id)"
+     ]
+    },
+    {
+     "name": "service_date",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "mileage",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "integer",
+      "min(0)"
+     ]
+    },
+    {
+     "name": "services[{i}][service_id]",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(services.id)"
+     ]
+    },
+    {
+     "name": "services[{i}][quantity]",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "integer",
+      "min(1)"
+     ]
+    },
+    {
+     "name": "notes",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(pending,in_progress,completed)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/service-records/{serviceRecord}/edit",
+   "action": "PUT /service-records/{serviceRecord}/update (POST with _method)",
+   "source": "resources/views/service-records/edit.blade.php:41; app/Http/Requests/ServiceRecordRequest.php",
+   "fields": [
+    {
+     "name": "vehicle_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(vehicles.id)"
+     ]
+    },
+    {
+     "name": "service_date",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "mileage",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "integer",
+      "min(0)"
+     ]
+    },
+    {
+     "name": "services[{i}][service_id]",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(services.id)"
+     ]
+    },
+    {
+     "name": "services[{i}][quantity]",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "integer",
+      "min(1)"
+     ]
+    },
+    {
+     "name": "notes",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(pending,in_progress,completed)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/staff/create",
+   "action": "POST /staff",
+   "source": "resources/views/staff/create.blade.php:45; app/Http/Requests/StaffRequest.php",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)"
+     ]
+    },
+    {
+     "name": "role",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(admin,staff)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/staff/{staff}/edit",
+   "action": "PUT /staff/{staff} (POST with _method)",
+   "source": "resources/views/staff/edit.blade.php:45; app/Http/Requests/StaffRequest.php",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": false,
+     "rules": [
+      "minLength(6)"
+     ]
+    },
+    {
+     "name": "role",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(admin,staff)"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "admin",
+  "staff"
+ ],
+ "test_user": {
+  "role": "admin",
+  "login": "test@example.com",
+  "password": "password",
+  "login_path": "/login",
+  "seed_command": "php artisan migrate --seed"
+ },
+ "build_notes": "Laravel 13, PHP 8.3 or later, Breeze (Blade), Vite and Tailwind, DomPDF. MySQL by default in .env.example (database cptyres_system), SQLite possible. README: composer install, npm install, copy .env.example, php artisan key:generate, php artisan migrate --seed, npm run build.",
+ "notes": "Roles in users.role: staff (default of the column) and admin. The seeder creates test@example.com / password with the role staff; the README promotes it to admin with php artisan tinker. Without that step /dashboard, /services/create, /services/{service}/edit and /staff answer 403. staff can see everything else; the deletes are for admin only (abort(403) in the controllers). After login an admin goes to /dashboard and others to /service-records; / only redirects (login or dashboard). /staff/{staff} has a route from the resource but its controller has no show method, so it is not listed. /service-records/{serviceRecord}/invoice answers a PDF. verified is not used and User does not implement MustVerifyEmail. The forms have almost no HTML validation: the rules are of the server. The service lines are added by script (services[0], services[1], ...), at least one is needed; price and subtotal inputs have no name. Forms without fields (delete, logout, notifications, resend verification) are not listed. minLength(8) is the default of Password::defaults()."
+}

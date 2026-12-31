@@ -1,0 +1,402 @@
+{
+ "project": "budget_app",
+ "framework": "rails",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "config/routes.rb:9"
+  },
+  {
+   "route": "/users/sign_in",
+   "auth": "public",
+   "source": "config/routes.rb:2 (Devise; a logged-in user is redirected)"
+  },
+  {
+   "route": "/users/sign_up",
+   "auth": "public",
+   "source": "config/routes.rb:2 (Devise; a logged-in user is redirected)"
+  },
+  {
+   "route": "/users/password/new",
+   "auth": "public",
+   "source": "config/routes.rb:2 (Devise; a logged-in user is redirected)"
+  },
+  {
+   "route": "/users/password/edit",
+   "auth": "public",
+   "source": "config/routes.rb:2 (Devise; needs ?reset_password_token=)"
+  },
+  {
+   "route": "/users/edit",
+   "auth": "login",
+   "source": "config/routes.rb:2 (Devise)"
+  },
+  {
+   "route": "/items",
+   "auth": "login",
+   "source": "config/routes.rb:3"
+  },
+  {
+   "route": "/items/new",
+   "auth": "login",
+   "source": "config/routes.rb:3"
+  },
+  {
+   "route": "/items/{id}",
+   "auth": "login",
+   "source": "config/routes.rb:3"
+  },
+  {
+   "route": "/items/{id}/edit",
+   "auth": "login",
+   "source": "config/routes.rb:3"
+  },
+  {
+   "route": "/bills",
+   "auth": "login",
+   "source": "config/routes.rb:4"
+  },
+  {
+   "route": "/bills/new",
+   "auth": "login",
+   "source": "config/routes.rb:4"
+  },
+  {
+   "route": "/bills/{id}",
+   "auth": "login",
+   "source": "config/routes.rb:4"
+  },
+  {
+   "route": "/bills/{id}/edit",
+   "auth": "login",
+   "source": "config/routes.rb:4"
+  },
+  {
+   "route": "/users",
+   "auth": "public",
+   "source": "config/routes.rb:5 (authenticate_user! is commented out in the controller)"
+  },
+  {
+   "route": "/users/new",
+   "auth": "public",
+   "source": "config/routes.rb:5"
+  },
+  {
+   "route": "/users/{id}",
+   "auth": "public",
+   "source": "config/routes.rb:5"
+  },
+  {
+   "route": "/users/{id}/edit",
+   "auth": "public",
+   "source": "config/routes.rb:5"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/users/sign_in",
+   "action": "POST /users/sign_in",
+   "source": "app/views/devise/sessions/new.html.erb:1; app/models/user.rb",
+   "fields": [
+    {
+     "name": "user[email]",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "user[password]",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/users/sign_up",
+   "action": "POST /users",
+   "source": "app/views/devise/registrations/new.html.erb:1; app/models/user.rb",
+   "fields": [
+    {
+     "name": "user[name]",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "user[email]",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "user[password]",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "maxLength(128)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/users/password/new",
+   "action": "POST /users/password",
+   "source": "app/views/devise/passwords/new.html.erb:3; app/models/user.rb",
+   "fields": [
+    {
+     "name": "user[email]",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "exists"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/users/password/edit",
+   "action": "PUT /users/password (POST with _method)",
+   "source": "app/views/devise/passwords/edit.html.erb:3; app/models/user.rb",
+   "fields": [
+    {
+     "name": "user[reset_password_token]",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "user[password]",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "maxLength(128)"
+     ]
+    },
+    {
+     "name": "user[password_confirmation]",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(user[password])"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/users/edit",
+   "action": "PUT /users (POST with _method)",
+   "source": "app/views/devise/registrations/edit.html.erb:3; app/models/user.rb",
+   "fields": [
+    {
+     "name": "user[email]",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "user[password]",
+     "type": "password",
+     "required": false,
+     "rules": [
+      "minLength(6)",
+      "maxLength(128)"
+     ]
+    },
+    {
+     "name": "user[password_confirmation]",
+     "type": "password",
+     "required": false,
+     "rules": [
+      "equalTo(user[password])"
+     ]
+    },
+    {
+     "name": "user[current_password]",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/items/new",
+   "action": "POST /items",
+   "source": "app/views/items/_form.html.erb:1; app/models/item.rb; db/schema.rb",
+   "fields": [
+    {
+     "name": "item[name]",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "item[amount]",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "numeric",
+      "integer"
+     ]
+    },
+    {
+     "name": "item[author_id]",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "item[bill_id]",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(bills.id)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/items/{id}/edit",
+   "action": "PATCH /items/{id} (POST with _method)",
+   "source": "app/views/items/_form.html.erb:1; app/models/item.rb; db/schema.rb",
+   "fields": [
+    {
+     "name": "item[name]",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "item[amount]",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "numeric",
+      "integer"
+     ]
+    },
+    {
+     "name": "item[author_id]",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "item[bill_id]",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(bills.id)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/bills/new",
+   "action": "POST /bills",
+   "source": "app/views/bills/_form.html.erb:1; app/models/bill.rb",
+   "fields": [
+    {
+     "name": "bill[name]",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "bill[icon]",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options(default_icon,food,games,home,school,transportation)"
+     ]
+    },
+    {
+     "name": "bill[author_id]",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/bills/{id}/edit",
+   "action": "PATCH /bills/{id} (POST with _method)",
+   "source": "app/views/bills/_form.html.erb:1; app/models/bill.rb",
+   "fields": [
+    {
+     "name": "bill[name]",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "bill[icon]",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options(default_icon,food,games,home,school,transportation)"
+     ]
+    },
+    {
+     "name": "bill[author_id]",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/users/new",
+   "action": "POST /users",
+   "source": "app/views/users/_form.html.erb:1; app/controllers/users_controller.rb",
+   "fields": [
+    {
+     "name": "user[name]",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/users/{id}/edit",
+   "action": "PATCH /users/{id} (POST with _method)",
+   "source": "app/views/users/_form.html.erb:1; app/controllers/users_controller.rb",
+   "fields": [
+    {
+     "name": "user[name]",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "user"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "demo@example.com",
+  "password": "Demo-pass-2026",
+  "login_path": "/users/sign_in",
+  "seed_command": null
+ },
+ "build_notes": "Ruby 3.2.2, Rails 7.0.4, PostgreSQL (config/database.yml has the user postgres and a fixed password for development), Sprockets, import maps, font-awesome-sass. README: bundle install, rails db:create, rails db:migrate, rails s. db/seeds.rb is empty.",
+ "notes": "One kind of user (no role column); the project creates none, so the user of the config is invented and can be made at /users/sign_up. required follows the server; no input has the attribute required in the HTML. The pages of UsersController have no guard (the before_action is a comment): anybody can list, see and edit users. POST /users belongs to Devise (devise_for comes first), so the form of /users/new, which has only a name, is refused by the registration of Devise (mail and password are missing). In that page and in /users/{id}/edit the name has no rule; the model validates the mail and the password. bill_id is needed by the database (not null, foreign key), the model does not validate it. The owner check exists only in the list of bills: any user can open the bill or the item of another. Not listed: delete and logout buttons, /users/cancel (redirect), the JSON answers."
+}

@@ -1,0 +1,1411 @@
+{
+ "project": "fredbet",
+ "framework": "spring-boot",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "login",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/HomeController.java:11 (forwards to /matches)"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/login/LoginController.java:31"
+  },
+  {
+   "route": "/registration",
+   "auth": "public",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/registration/RegistrationController.java:30 (redirects to / unless self registration is enabled)"
+  },
+  {
+   "route": "/matches",
+   "auth": "login",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/matches/MatchController.java:63"
+  },
+  {
+   "route": "/matches/past",
+   "auth": "login",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/matches/MatchController.java:72"
+  },
+  {
+   "route": "/matches/upcoming",
+   "auth": "login",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/matches/MatchController.java:81"
+  },
+  {
+   "route": "/matches/joker",
+   "auth": "login",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/matches/MatchController.java:100"
+  },
+  {
+   "route": "/matches/today",
+   "auth": "login",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/matches/MatchController.java:109"
+  },
+  {
+   "route": "/matches/yesterday",
+   "auth": "login",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/matches/MatchController.java:118"
+  },
+  {
+   "route": "/matches/finishednoresult",
+   "auth": "login",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/matches/MatchController.java:127"
+  },
+  {
+   "route": "/matches/group/{groupName}",
+   "auth": "login",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/matches/MatchController.java:90"
+  },
+  {
+   "route": "/match/create",
+   "auth": "role:admin",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/matches/CreateEditMatchController.java:54 PERM_CREATE_MATCH"
+  },
+  {
+   "route": "/match/{id}",
+   "auth": "role:sub_admin",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/matches/CreateEditMatchController.java:64 PERM_EDIT_MATCH: sub_admin and admin"
+  },
+  {
+   "route": "/matchresult/{id}",
+   "auth": "role:user_enter_results",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/matches/MatchResultController.java:27 PERM_EDIT_MATCH_RESULT: every role but user"
+  },
+  {
+   "route": "/bet/open",
+   "auth": "login",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/bet/BetController.java:60"
+  },
+  {
+   "route": "/bet/createOrUpdate/{matchId}",
+   "auth": "login",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/bet/BetController.java:76"
+  },
+  {
+   "route": "/bet/others/match/{matchId}",
+   "auth": "login",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/bet/BetController.java:152"
+  },
+  {
+   "route": "/extrabets",
+   "auth": "login",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/bet/ExtraBetController.java:60"
+  },
+  {
+   "route": "/extrabets/others",
+   "auth": "login",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/bet/ExtraBetController.java:81"
+  },
+  {
+   "route": "/ranking",
+   "auth": "login",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/ranking/RankingController.java:44"
+  },
+  {
+   "route": "/standings",
+   "auth": "login",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/info/StandingsController.java:22"
+  },
+  {
+   "route": "/pointcourse/show",
+   "auth": "login",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/info/pointcourse/PointCourseController.java:37"
+  },
+  {
+   "route": "/info/connection",
+   "auth": "login",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/info/ConnectionInfoController.java:18"
+  },
+  {
+   "route": "/info/pointsfrequency",
+   "auth": "login",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/info/PointsFrequencyController.java:30"
+  },
+  {
+   "route": "/info/rules",
+   "auth": "login",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/info/InfoController.java:60"
+  },
+  {
+   "route": "/info/prices",
+   "auth": "login",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/info/InfoController.java:65"
+  },
+  {
+   "route": "/info/misc",
+   "auth": "login",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/info/InfoController.java:70"
+  },
+  {
+   "route": "/info/statistic",
+   "auth": "login",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/info/InfoController.java:168"
+  },
+  {
+   "route": "/info/editinfo/rules",
+   "auth": "role:sub_admin",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/info/InfoController.java:122 PERM_EDIT_INFOS_RULES: sub_admin and admin"
+  },
+  {
+   "route": "/info/editinfo/prices",
+   "auth": "role:sub_admin",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/info/InfoController.java:128 PERM_EDIT_INFOS_PRICES: sub_admin and admin"
+  },
+  {
+   "route": "/info/editinfo/misc",
+   "auth": "login",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/info/InfoController.java:133"
+  },
+  {
+   "route": "/gallery/show",
+   "auth": "login",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/image/ImageGalleryController.java:53"
+  },
+  {
+   "route": "/image/show",
+   "auth": "login",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/image/ImageUploadController.java:71"
+  },
+  {
+   "route": "/imagegroup/show",
+   "auth": "role:admin",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/image/ImageGroupController.java:55 PERM_EDIT_IMAGE_GROUP"
+  },
+  {
+   "route": "/setting",
+   "auth": "login",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/user/setting/UserSettingController.java:52"
+  },
+  {
+   "route": "/setting/default",
+   "auth": "login",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/user/setting/UserSettingController.java:75"
+  },
+  {
+   "route": "/profile/changePassword",
+   "auth": "login",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/profile/UserProfileController.java:42"
+  },
+  {
+   "route": "/profile/changeUsername",
+   "auth": "login",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/profile/UserProfileController.java:70"
+  },
+  {
+   "route": "/cropping/show",
+   "auth": "login",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/profile/ImageCroppingController.java:41"
+  },
+  {
+   "route": "/user",
+   "auth": "role:sub_admin",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/user/UserController.java:68 /user/** PERM_USER_ADMINISTRATION: sub_admin and admin (SecurityConfig)"
+  },
+  {
+   "route": "/user/create",
+   "auth": "role:sub_admin",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/user/UserController.java:148 /user/** PERM_USER_ADMINISTRATION: sub_admin and admin (SecurityConfig)"
+  },
+  {
+   "route": "/user/{id}",
+   "auth": "role:sub_admin",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/user/UserController.java:83 /user/** PERM_USER_ADMINISTRATION: sub_admin and admin (SecurityConfig)"
+  },
+  {
+   "route": "/teams",
+   "auth": "role:admin",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/team/TeamController.java:65 PERM_ADMINISTRATION"
+  },
+  {
+   "route": "/teams/create",
+   "auth": "role:admin",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/team/TeamController.java:86 PERM_ADMINISTRATION"
+  },
+  {
+   "route": "/teams/{teamId}",
+   "auth": "role:admin",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/team/TeamController.java:92 PERM_ADMINISTRATION"
+  },
+  {
+   "route": "/config/show",
+   "auth": "role:admin",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/admin/ConfigurationController.java:47 PERM_ADMINISTRATION"
+  },
+  {
+   "route": "/config/points",
+   "auth": "login",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/points/PointsConfigController.java:29 (no permission check; the menu shows it only to admin)"
+  },
+  {
+   "route": "/config/points/reset",
+   "auth": "login",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/points/PointsConfigController.java:36 (same page with the default values)"
+  },
+  {
+   "route": "/administration",
+   "auth": "role:admin",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/admin/AdminController.java:95 PERM_ADMINISTRATION"
+  },
+  {
+   "route": "/administration/active/users",
+   "auth": "role:admin",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/admin/ActiveUsersController.java:24"
+  },
+  {
+   "route": "/administration/lastlogins",
+   "auth": "role:admin",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/admin/LastLoginsController.java:24"
+  },
+  {
+   "route": "/runtimesettings/show",
+   "auth": "role:admin",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/admin/RuntimeSettingsController.java:33 PERM_ADMINISTRATION"
+  },
+  {
+   "route": "/systeminfo",
+   "auth": "role:admin",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/admin/SystemInfoController.java:24 PERM_ADMINISTRATION"
+  },
+  {
+   "route": "/export/show",
+   "auth": "role:admin",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/admin/ExportController.java:32 PERM_ADMINISTRATION"
+  },
+  {
+   "route": "/csvimport",
+   "auth": "role:admin",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/csvimport/MatchCsvImportController.java:87 PERM_ADMINISTRATION"
+  },
+  {
+   "route": "/footballdata",
+   "auth": "role:admin",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/integration/FootballDataController.java:64 PERM_ADMINISTRATION"
+  },
+  {
+   "route": "/loginlogo",
+   "auth": "login",
+   "source": "src/main/java/de/fred4jupiter/fredbet/web/login/LoginLogoController.java:44 (no permission check; the menu shows it only to admin)"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/login",
+   "action": "POST /login",
+   "source": "src/main/resources/templates/login.html:20",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "remember-me",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/registration",
+   "action": "POST /registration",
+   "source": "src/main/resources/templates/registration/registration.html:12; src/main/java/de/fred4jupiter/fredbet/web/registration/RegistrationCommand.java",
+   "fields": [
+    {
+     "name": "token",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(12)",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(4)",
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "passwordRepeat",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(4)",
+      "maxLength(100)",
+      "equalTo(password)"
+     ]
+    },
+    {
+     "name": "child",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/bet/createOrUpdate/{matchId}",
+   "action": "POST /bet",
+   "source": "src/main/resources/templates/bet/edit.html:10; src/main/java/de/fred4jupiter/fredbet/web/bet/BetCommand.java",
+   "fields": [
+    {
+     "name": "betId",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "matchId",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "match",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "redirectViewName",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "groupMatch",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "numberOfJokersUsed",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "maxJokers",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "jokerEditable",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "goalsTeamOne",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "min(0)"
+     ]
+    },
+    {
+     "name": "goalsTeamTwo",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "min(0)"
+     ]
+    },
+    {
+     "name": "penaltyWinnerOne",
+     "type": "radio",
+     "required": false,
+     "rules": [
+      "in(true,false)"
+     ]
+    },
+    {
+     "name": "useJoker",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/extrabets",
+   "action": "POST /extrabets",
+   "source": "src/main/resources/templates/bet/extra_bets.html:14",
+   "fields": [
+    {
+     "name": "extraBetId",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "finalWinner",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "semiFinalWinner",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "thirdFinalWinner",
+     "type": "select",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/match/create",
+   "action": "POST /match",
+   "source": "src/main/resources/templates/matches/edit.html:11; src/main/java/de/fred4jupiter/fredbet/web/matches/CreateEditMatchCommand.java; src/main/java/de/fred4jupiter/fredbet/web/validation/ValidMatchValidator.java",
+   "fields": [
+    {
+     "name": "matchId",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "teamOne",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "different(teamTwo)"
+     ]
+    },
+    {
+     "name": "teamTwo",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "kickOffDate",
+     "type": "datetime-local",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "venue",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(20)"
+     ]
+    },
+    {
+     "name": "group",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(GROUP_A,GROUP_B,GROUP_C,GROUP_D,GROUP_E,GROUP_F,GROUP_G,GROUP_H,GROUP_I,GROUP_J,GROUP_K,GROUP_L,ROUND_OF_THIRTY_TWO,ROUND_OF_SIXTEEN,QUARTER_FINAL,SEMI_FINAL,FINAL,GAME_FOR_THIRD)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/match/{id}",
+   "action": "POST /match",
+   "source": "src/main/resources/templates/matches/edit.html:11; src/main/java/de/fred4jupiter/fredbet/web/matches/CreateEditMatchCommand.java; src/main/java/de/fred4jupiter/fredbet/web/validation/ValidMatchValidator.java",
+   "fields": [
+    {
+     "name": "matchId",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "teamOne",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "different(teamTwo)"
+     ]
+    },
+    {
+     "name": "teamTwo",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "kickOffDate",
+     "type": "datetime-local",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "venue",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(20)"
+     ]
+    },
+    {
+     "name": "group",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(GROUP_A,GROUP_B,GROUP_C,GROUP_D,GROUP_E,GROUP_F,GROUP_G,GROUP_H,GROUP_I,GROUP_J,GROUP_K,GROUP_L,ROUND_OF_THIRTY_TWO,ROUND_OF_SIXTEEN,QUARTER_FINAL,SEMI_FINAL,FINAL,GAME_FOR_THIRD)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/matchresult/{id}",
+   "action": "POST /matchresult",
+   "source": "src/main/resources/templates/matches/matchresult.html:10; src/main/java/de/fred4jupiter/fredbet/web/validation/TeamResultValidator.java",
+   "fields": [
+    {
+     "name": "matchId",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "match",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "redirectViewName",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "knockoutMatch",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "teamResultOne",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "min(0)"
+     ]
+    },
+    {
+     "name": "teamResultTwo",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "min(0)"
+     ]
+    },
+    {
+     "name": "penaltyWinnerOne",
+     "type": "radio",
+     "required": false,
+     "rules": [
+      "in(true,false)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/info/editinfo/rules",
+   "action": "POST /info/editinfo",
+   "source": "src/main/resources/templates/info/edit_info.html:9",
+   "fields": [
+    {
+     "name": "name",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "textContent",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/info/editinfo/prices",
+   "action": "POST /info/editinfo",
+   "source": "src/main/resources/templates/info/edit_info.html:9",
+   "fields": [
+    {
+     "name": "name",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "textContent",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/info/editinfo/misc",
+   "action": "POST /info/editinfo",
+   "source": "src/main/resources/templates/info/edit_info.html:9",
+   "fields": [
+    {
+     "name": "name",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "textContent",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/image/show",
+   "action": "POST /image/upload (multipart)",
+   "source": "src/main/resources/templates/image/image_upload.html:18; src/main/java/de/fred4jupiter/fredbet/web/image/ImageUploadController.java:77",
+   "fields": [
+    {
+     "name": "galleryGroup",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "description",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "imageFile",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "accept(image/jpeg)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/imagegroup/show",
+   "action": "POST /imagegroup/save (new)",
+   "source": "src/main/resources/templates/image/image_group.html:31; src/main/java/de/fred4jupiter/fredbet/web/image/ImageGroupCommand.java",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/imagegroup/show",
+   "action": "POST /imagegroup/save (rename, one per group)",
+   "source": "src/main/resources/templates/image/image_group.html:55; src/main/java/de/fred4jupiter/fredbet/web/image/ImageGroupCommand.java",
+   "fields": [
+    {
+     "name": "id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/imagegroup/show",
+   "action": "POST /imagegroup/delete (confirm modal)",
+   "source": "src/main/resources/templates/image/image_group.html:11",
+   "fields": [
+    {
+     "name": "id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/setting",
+   "action": "POST /setting",
+   "source": "src/main/resources/templates/user/user_settings.html:11; src/main/java/de/fred4jupiter/fredbet/domain/BootswatchTheme.java",
+   "fields": [
+    {
+     "name": "darkMode",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "bootswatchTheme",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(DEFAULT,CERULEAN,COSMO,CYBORG,DARKLY,FLATLY,JOURNAL,LUMEN,MATERIA,MINTY,PULSE,SANDSTONE,SIMPLEX,SLATE,SOLAR,SPACELAB,SUPERHERO,UNITED,VAPOR,ZEPHYR)"
+     ]
+    },
+    {
+     "name": "navbarLayout",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(DARK,LIGHT)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/profile/changePassword",
+   "action": "POST /profile/changePassword",
+   "source": "src/main/resources/templates/profile/change_password.html:11; src/main/java/de/fred4jupiter/fredbet/web/profile/ChangePasswordCommand.java; src/main/java/de/fred4jupiter/fredbet/web/validation/ChangePasswordCommandValidator.java",
+   "fields": [
+    {
+     "name": "oldPassword",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    },
+    {
+     "name": "newPassword",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(4)",
+      "maxLength(100)",
+      "different(oldPassword)"
+     ]
+    },
+    {
+     "name": "newPasswordRepeat",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(4)",
+      "maxLength(100)",
+      "equalTo(newPassword)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/profile/changeUsername",
+   "action": "POST /profile/changeUsername",
+   "source": "src/main/resources/templates/profile/change_username.html:11; src/main/java/de/fred4jupiter/fredbet/web/profile/ChangeUsernameCommand.java",
+   "fields": [
+    {
+     "name": "newUsername",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(12)",
+      "unique"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/cropping/show",
+   "action": "POST /cropping/upload (multipart)",
+   "source": "src/main/resources/templates/profile/crop_image.html:55; src/main/java/de/fred4jupiter/fredbet/web/profile/ImageCroppingController.java:47",
+   "fields": [
+    {
+     "name": "croppedFile",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "accept(image/jpeg)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/user/create",
+   "action": "POST /user",
+   "source": "src/main/resources/templates/user/create.html:12; src/main/resources/templates/user/user_form.html; src/main/java/de/fred4jupiter/fredbet/web/user/CreateUserCommand.java",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(12)",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(4)",
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "roles",
+     "type": "radio",
+     "required": true,
+     "rules": [
+      "in(ROLE_USER,ROLE_USER_ENTER_RESULTS,ROLE_SUB_ADMIN,ROLE_ADMIN)"
+     ]
+    },
+    {
+     "name": "child",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/user/{id}",
+   "action": "POST /user/edit",
+   "source": "src/main/resources/templates/user/edit.html:14; src/main/resources/templates/user/user_form.html; src/main/java/de/fred4jupiter/fredbet/web/user/EditUserCommand.java",
+   "fields": [
+    {
+     "name": "userId",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(12)"
+     ]
+    },
+    {
+     "name": "roles",
+     "type": "radio",
+     "required": true,
+     "rules": [
+      "in(ROLE_USER,ROLE_USER_ENTER_RESULTS,ROLE_SUB_ADMIN,ROLE_ADMIN)"
+     ]
+    },
+    {
+     "name": "child",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/teams",
+   "action": "POST /teams/bundle",
+   "source": "src/main/resources/templates/team/list.html:41; src/main/java/de/fred4jupiter/fredbet/web/team/TeamController.java:73",
+   "fields": [
+    {
+     "name": "teamBundle",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(WORLD_CUP,CLUB_WM,EUROPEAN_CHAMPIONSHIP)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/teams/create",
+   "action": "POST /teams (multipart)",
+   "source": "src/main/resources/templates/team/edit.html:11; src/main/java/de/fred4jupiter/fredbet/web/team/TeamCommand.java; src/main/java/de/fred4jupiter/fredbet/web/team/TeamController.java:105-181",
+   "fields": [
+    {
+     "name": "teamId",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "version",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "useTeamBundleEntry",
+     "type": "radio",
+     "required": false,
+     "rules": [
+      "in(true,false)"
+     ]
+    },
+    {
+     "name": "teamBundleEntry",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(100)",
+      "unique"
+     ]
+    },
+    {
+     "name": "favourite",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "crestFile",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(.svg,.jpg,.jpeg,.png)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/teams/{teamId}",
+   "action": "POST /teams (multipart)",
+   "source": "src/main/resources/templates/team/edit.html:11; src/main/java/de/fred4jupiter/fredbet/web/team/TeamCommand.java; src/main/java/de/fred4jupiter/fredbet/web/team/TeamController.java:105-181",
+   "fields": [
+    {
+     "name": "teamId",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "version",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "useTeamBundleEntry",
+     "type": "radio",
+     "required": false,
+     "rules": [
+      "in(true,false)"
+     ]
+    },
+    {
+     "name": "teamBundleEntry",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(100)",
+      "unique"
+     ]
+    },
+    {
+     "name": "favourite",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "crestFile",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(.svg,.jpg,.jpeg,.png)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/config/show",
+   "action": "POST /config/changeLogLevel",
+   "source": "src/main/resources/templates/admin/configuration.html:12",
+   "fields": [
+    {
+     "name": "level",
+     "type": "radio",
+     "required": false,
+     "rules": [
+      "in(DEBUG,INFO,WARN,ERROR)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/config/show",
+   "action": "POST /config/clearCache or /config/clearSelectedCaches (second button)",
+   "source": "src/main/resources/templates/admin/configuration.html:31",
+   "fields": [
+    {
+     "name": "selectedCaches",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/config/points",
+   "action": "POST /config/points",
+   "source": "src/main/resources/templates/config/points_config.html:11; src/main/java/de/fred4jupiter/fredbet/points/PointsConfiguration.java",
+   "fields": [
+    {
+     "name": "pointsCorrectResult",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0)"
+     ]
+    },
+    {
+     "name": "pointsSameGoalDifference",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0)"
+     ]
+    },
+    {
+     "name": "pointsCorrectWinner",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0)"
+     ]
+    },
+    {
+     "name": "pointsCorrectNumberOfGoalsOneTeam",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0)"
+     ]
+    },
+    {
+     "name": "extraPointsConfig.pointsFinalWinner",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0)"
+     ]
+    },
+    {
+     "name": "extraPointsConfig.pointsSemiFinalWinner",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0)"
+     ]
+    },
+    {
+     "name": "extraPointsConfig.pointsThirdFinalWinner",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/administration",
+   "action": "POST /administration/testdata",
+   "source": "src/main/resources/templates/admin/data_creation.html:18; src/main/java/de/fred4jupiter/fredbet/web/admin/TestDataCommand.java",
+   "fields": [
+    {
+     "name": "groupSelection",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(ROUND_OF_THIRTY_TWO,ROUND_OF_SIXTEEN)"
+     ]
+    },
+    {
+     "name": "createGameOfThird",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "includeBets",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "includeResults",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/administration",
+   "action": "POST /administration/save",
+   "source": "src/main/resources/templates/admin/data_creation.html:52; src/main/java/de/fred4jupiter/fredbet/web/admin/AdminFormCommand.java",
+   "fields": [
+    {
+     "name": "numberOfTestUsers",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(1)",
+      "max(100)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/administration",
+   "action": "POST /administration/upload (multipart)",
+   "source": "src/main/resources/templates/admin/data_creation.html:91; src/main/java/de/fred4jupiter/fredbet/web/admin/AdminController.java:153",
+   "fields": [
+    {
+     "name": "jsonFile",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "accept(application/json)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/runtimesettings/show",
+   "action": "POST /runtimesettings/saveRuntimeSettings",
+   "source": "src/main/resources/templates/admin/runtime_settings.html:11; src/main/java/de/fred4jupiter/fredbet/settings/RuntimeSettings.java",
+   "fields": [
+    {
+     "name": "runtimeSettings.enabledParentChildRanking",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "runtimeSettings.enableChangingUsername",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "runtimeSettings.showDemoDataNavigationEntry",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "runtimeSettings.changePasswordOnFirstLogin",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "runtimeSettings.passwordForReset",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "runtimeSettings.selfRegistrationEnabled",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "runtimeSettings.registrationCode",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(4)"
+     ]
+    },
+    {
+     "name": "runtimeSettings.timeZone",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "runtimeSettings.jokerMaxCount",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0)"
+     ]
+    },
+    {
+     "name": "runtimeSettings.imageUploadLimit",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "min(0)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/csvimport",
+   "action": "POST /csvimport/upload (multipart)",
+   "source": "src/main/resources/templates/csvimport/match_csv_import.html:29",
+   "fields": [
+    {
+     "name": "csvFile",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "accept(.csv,text/csv,text/plain)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/csvimport",
+   "action": "POST /csvimport/import (only after an upload)",
+   "source": "src/main/resources/templates/csvimport/match_csv_import.html:55; src/main/java/de/fred4jupiter/fredbet/csvimport/CsvImportField.java",
+   "fields": [
+    {
+     "name": "columnMappings[{i}]",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(TEAM_ONE,TEAM_TWO,GROUP,KICK_OFF_DATE,VENUE,TEAM_ONE_IMAGE,TEAM_TWO_IMAGE,TEAM_ONE_SVG,TEAM_TWO_SVG)"
+     ]
+    },
+    {
+     "name": "dateFormat",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/footballdata",
+   "action": "POST /footballdata/save (settings)",
+   "source": "src/main/resources/templates/integration/footballdata.html:24; src/main/java/de/fred4jupiter/fredbet/web/integration/FootballDataController.java:94",
+   "fields": [
+    {
+     "name": "enabled",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "apiToken",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/footballdata",
+   "action": "POST /footballdata/save (tournament)",
+   "source": "src/main/resources/templates/integration/footballdata.html:50",
+   "fields": [
+    {
+     "name": "competitionId",
+     "type": "select",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/footballdata",
+   "action": "POST /footballdata/sync",
+   "source": "src/main/resources/templates/integration/footballdata.html:79",
+   "fields": [
+    {
+     "name": "forceUpdate",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/loginlogo",
+   "action": "POST /loginlogo (multipart)",
+   "source": "src/main/resources/templates/loginlogo/login_logo.html:25; src/main/java/de/fred4jupiter/fredbet/web/login/LoginLogoController.java:52",
+   "fields": [
+    {
+     "name": "imageFile",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "accept(image/jpeg)"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "admin",
+  "sub_admin",
+  "user_enter_results",
+  "user"
+ ],
+ "test_user": {
+  "role": "admin",
+  "login": "admin",
+  "password": "admin",
+  "login_path": "/login",
+  "seed_command": null
+ },
+ "build_notes": "Spring Boot 4.2.0 with Maven, Java 25 (pom.xml, README: mvn install spring-boot:run). H2 file database in the home folder by default (~/fredbetdb), Liquibase creates the schema. application.yml: admin-username admin, admin-password admin, created at start together with the default image group and the rules text. Port 8080. PostgreSQL is optional (devpostgres profile, docker-compose).",
+ "notes": "Roles are user groups with permissions (application.yml): ROLE_USER (none), ROLE_USER_ENTER_RESULTS, ROLE_SUB_ADMIN, ROLE_ADMIN; names here without the ROLE_ prefix. auth gives the lowest role that has the permission; the source says who else. Other users are created in /user/create (only admin can pick the role; username 2 to 12 characters); at the first login they must change the password only if that runtime setting is on. A new database has no teams or matches: they come from /teams, /administration (demo data, menu entry hidden unless enabled), /csvimport or /footballdata; the pages with a match id need one. /bet/others/match/{matchId} redirects to /matches while the match is still open for bets. Skipped: redirect actions by GET (/user/{id}/delete, /user/{id}/resetPwd, /match/delete/{matchId}, /bet/dice, /image/delete/{imageKey}, /loginlogo/delete, /csvimport/reset, /administration/create*, /administration/delete*, /footballdata/fetch-comp, /login/error), downloads (pdf, Excel, ics, zip, json), images, /actuator, the H2 console (dev profile). /setting/default and /config/points/reset show the form of /setting and /config/points with the default values (form listed once). Forms without fields (logout, delete team, delete all teams) are not listed. The search boxes of /user and /teams and the visible file inputs of the crop pages have no name (script only; the script fills imageFile and croppedFile with a jpeg). penaltyWinnerOne of the bet and result forms is shown only for knockout matches, useJoker only when a joker is available, thirdFinalWinner only when there is a game for the third place. Team results: both or none. For a team either teamBundleEntry or name is required, by useTeamBundleEntry. apiToken is required when enabled is on. _csrf is not listed."
+}

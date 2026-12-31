@@ -1,0 +1,340 @@
+{
+ "project": "ECommerceShopingWebsite",
+ "framework": "django",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "app/urls.py:12"
+  },
+  {
+   "route": "/product-detail/{pk}",
+   "auth": "public",
+   "source": "app/urls.py:13"
+  },
+  {
+   "route": "/buy",
+   "auth": "public",
+   "source": "app/urls.py:19"
+  },
+  {
+   "route": "/mobile",
+   "auth": "public",
+   "source": "app/urls.py:23"
+  },
+  {
+   "route": "/mobile/{data}",
+   "auth": "public",
+   "source": "app/urls.py:24 (only Redmi, Samsung and below work)"
+  },
+  {
+   "route": "/accounts/login",
+   "auth": "public",
+   "source": "app/urls.py:25"
+  },
+  {
+   "route": "/password-reset",
+   "auth": "public",
+   "source": "app/urls.py:29"
+  },
+  {
+   "route": "/passoword-reset/done",
+   "auth": "public",
+   "source": "app/urls.py:30"
+  },
+  {
+   "route": "/passoword-reset-confirm/{uidb64}/{token}",
+   "auth": "public",
+   "source": "app/urls.py:31"
+  },
+  {
+   "route": "/passoword-reset-complete",
+   "auth": "public",
+   "source": "app/urls.py:32"
+  },
+  {
+   "route": "/registration",
+   "auth": "public",
+   "source": "app/urls.py:33"
+  },
+  {
+   "route": "/cart",
+   "auth": "login",
+   "source": "app/urls.py:15 (no decorator, but it fails without a session)"
+  },
+  {
+   "route": "/profile",
+   "auth": "login",
+   "source": "app/urls.py:20"
+  },
+  {
+   "route": "/address",
+   "auth": "login",
+   "source": "app/urls.py:21 (no decorator, but it fails without a session)"
+  },
+  {
+   "route": "/orders",
+   "auth": "login",
+   "source": "app/urls.py:22"
+  },
+  {
+   "route": "/passwordchange",
+   "auth": "login",
+   "source": "app/urls.py:27"
+  },
+  {
+   "route": "/passwordchangedone",
+   "auth": "login",
+   "source": "app/urls.py:28"
+  },
+  {
+   "route": "/checkout",
+   "auth": "login",
+   "source": "app/urls.py:34"
+  },
+  {
+   "route": "/admin",
+   "auth": "role:admin",
+   "source": "ECommerceShopingWebsite/urls.py:21 (Django admin, one page)"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/accounts/login",
+   "action": "POST /accounts/login",
+   "source": "app/templates/app/login.html:10; app/forms.py",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(150)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "passsword",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/registration",
+   "action": "POST /registration",
+   "source": "app/templates/app/customerregistration.html:16; app/forms.py",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(150)",
+      "unique",
+      "pattern(^[\\w.@+-]+$)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(254)"
+     ]
+    },
+    {
+     "name": "password1",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "not only numbers",
+      "not a common password",
+      "not similar to the user data"
+     ]
+    },
+    {
+     "name": "password2",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/passwordchange",
+   "action": "POST /passwordchange",
+   "source": "app/templates/app/passwordchange.html:16; app/forms.py",
+   "fields": [
+    {
+     "name": "old_password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    },
+    {
+     "name": "new_password1",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "not only numbers",
+      "not a common password",
+      "not similar to the user data"
+     ]
+    },
+    {
+     "name": "new_password2",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(new_password1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/password-reset",
+   "action": "POST /password-reset",
+   "source": "app/templates/app/password_reset.html:10; app/forms.py",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(254)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/passoword-reset-confirm/{uidb64}/{token}",
+   "action": "POST /passoword-reset-confirm/{uidb64}/set-password",
+   "source": "app/templates/app/password_reset_confirm.html:10; app/forms.py",
+   "fields": [
+    {
+     "name": "new_password1",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "not only numbers",
+      "not a common password",
+      "not similar to the user data"
+     ]
+    },
+    {
+     "name": "new_password2",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(new_password1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/profile",
+   "action": "POST /profile",
+   "source": "app/templates/app/profile.html:15; app/forms.py; app/models.py",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(200)"
+     ]
+    },
+    {
+     "name": "locality",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(200)"
+     ]
+    },
+    {
+     "name": "city",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "province",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(punjab,sindh,kpk,balochistan)"
+     ]
+    },
+    {
+     "name": "zipcode",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "integer"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/checkout",
+   "action": "GET /paymentdone",
+   "source": "app/templates/app/checkout.html:26; app/views.py",
+   "fields": [
+    {
+     "name": "custid",
+     "type": "radio",
+     "required": false,
+     "rules": [
+      "options of the own addresses"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/product-detail/{pk}",
+   "action": "GET /add-to-cart",
+   "source": "app/templates/app/productdetail.html:20; app/views.py",
+   "fields": [
+    {
+     "name": "prod_id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "admin",
+  "user"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "demo",
+  "password": "Demo-pass-2026",
+  "login_path": "/accounts/login",
+  "seed_command": null
+ },
+ "build_notes": "Django 5.1, SQLite (db.sqlite3, not in the repository). There is no requirements file: the code needs django, pillow (ImageField) and stripe (imported in app/views.py, not used). manage.py migrate, createsuperuser. No environment variables. Mail to the console.",
+ "notes": "No users are created by the project; admin (superuser) and demo are invented. Products are only created in /admin; without them the shop is empty. The login form has a third field passsword (a typing error of the class, with three s): it is required, so the login fails if it is empty, whatever it holds. The class MySetPasswordForm has a tuple in new_password1, so the one of Django is used. The rules are of the forms and models; all the forms are novalidate. The mail is checked by the model (EmailField), the form field is a CharField. /passwordchangedone is a change password view that shows only the text. In the cart without products another template is shown. LOGOUT_REDIRECT_URL and Welcome texts are wrong but harmless. The spelling passoword of three routes is of the project. The search form of the header has an input without name. The status of an order and other tables are only edited in /admin. Not listed: /add-to-cart and /paymentdone (redirects), /pluscart, /minuscart, /removecart (JSON), logout."
+}

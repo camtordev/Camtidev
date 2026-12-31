@@ -1,0 +1,483 @@
+{
+ "project": "hotelhub",
+ "framework": "django",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "main/urls.py:6"
+  },
+  {
+   "route": "/modd",
+   "auth": "public",
+   "source": "main/urls.py:5"
+  },
+  {
+   "route": "/reservations",
+   "auth": "login",
+   "source": "main/urls.py:7"
+  },
+  {
+   "route": "/reservation/create",
+   "auth": "login",
+   "source": "main/urls.py:8"
+  },
+  {
+   "route": "/reservation/{pk}/update",
+   "auth": "login",
+   "source": "main/urls.py:9"
+  },
+  {
+   "route": "/reservation/{pk}",
+   "auth": "login",
+   "source": "main/urls.py:10"
+  },
+  {
+   "route": "/guests/create",
+   "auth": "login",
+   "source": "guest/urls.py:5"
+  },
+  {
+   "route": "/guests",
+   "auth": "login",
+   "source": "guest/urls.py:6"
+  },
+  {
+   "route": "/guests/{pk}",
+   "auth": "login",
+   "source": "guest/urls.py:7"
+  },
+  {
+   "route": "/rooms/create",
+   "auth": "login",
+   "source": "room/urls.py:5"
+  },
+  {
+   "route": "/rooms",
+   "auth": "login",
+   "source": "room/urls.py:6"
+  },
+  {
+   "route": "/rooms/{pk}",
+   "auth": "login",
+   "source": "room/urls.py:7"
+  },
+  {
+   "route": "/accounts/password_update",
+   "auth": "login",
+   "source": "accounts/urls.py:4"
+  },
+  {
+   "route": "/accounts/profile",
+   "auth": "login",
+   "source": "accounts/urls.py:5"
+  },
+  {
+   "route": "/accounts/Profile/update",
+   "auth": "login",
+   "source": "accounts/urls.py:6"
+  },
+  {
+   "route": "/accounts/login",
+   "auth": "public",
+   "source": "hotelmanagement/urls.py:25 (django.contrib.auth login)"
+  },
+  {
+   "route": "/accounts/password_change",
+   "auth": "login",
+   "source": "hotelmanagement/urls.py:25 (django.contrib.auth password_change)"
+  },
+  {
+   "route": "/accounts/password_change/done",
+   "auth": "login",
+   "source": "hotelmanagement/urls.py:25 (django.contrib.auth password_change_done)"
+  },
+  {
+   "route": "/accounts/password_reset",
+   "auth": "public",
+   "source": "hotelmanagement/urls.py:25 (django.contrib.auth password_reset)"
+  },
+  {
+   "route": "/accounts/password_reset/done",
+   "auth": "public",
+   "source": "hotelmanagement/urls.py:25 (django.contrib.auth password_reset_done)"
+  },
+  {
+   "route": "/accounts/reset/{uidb64}/{token}",
+   "auth": "public",
+   "source": "hotelmanagement/urls.py:25 (django.contrib.auth password_reset_confirm)"
+  },
+  {
+   "route": "/accounts/reset/done",
+   "auth": "public",
+   "source": "hotelmanagement/urls.py:25 (django.contrib.auth password_reset_complete)"
+  },
+  {
+   "route": "/admin",
+   "auth": "role:admin",
+   "source": "hotelmanagement/urls.py:20 (Django admin, one page)"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/accounts/login",
+   "action": "POST /accounts/login",
+   "source": "accounts/templates/registration/login.html:8 (AuthenticationForm)",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(150)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/accounts/password_update",
+   "action": "POST /accounts/password_update",
+   "source": "room/templates/form.html:7; accounts/views.py (PasswordChangeForm)",
+   "fields": [
+    {
+     "name": "old_password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    },
+    {
+     "name": "new_password1",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "not only numbers",
+      "not a common password",
+      "not similar to the user data"
+     ]
+    },
+    {
+     "name": "new_password2",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(new_password1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/accounts/password_change",
+   "action": "POST /accounts/password_change",
+   "source": "hotelmanagement/urls.py:25 (django.contrib.auth PasswordChangeForm, template of the admin)",
+   "fields": [
+    {
+     "name": "old_password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    },
+    {
+     "name": "new_password1",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "not only numbers",
+      "not a common password",
+      "not similar to the user data"
+     ]
+    },
+    {
+     "name": "new_password2",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(new_password1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/accounts/password_reset",
+   "action": "POST /accounts/password_reset",
+   "source": "hotelmanagement/urls.py:25 (django.contrib.auth PasswordResetForm, template of the admin)",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(254)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/accounts/reset/{uidb64}/{token}",
+   "action": "POST /accounts/reset/{uidb64}/set-password",
+   "source": "hotelmanagement/urls.py:25 (django.contrib.auth SetPasswordForm, template of the admin)",
+   "fields": [
+    {
+     "name": "new_password1",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "not only numbers",
+      "not a common password",
+      "not similar to the user data"
+     ]
+    },
+    {
+     "name": "new_password2",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(new_password1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/accounts/Profile/update",
+   "action": "POST /accounts/Profile/update",
+   "source": "room/templates/form.html:7; accounts/views.py",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(150)"
+     ]
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(150)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": false,
+     "rules": [
+      "email",
+      "maxLength(254)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/guests/create",
+   "action": "POST /guests/create",
+   "source": "room/templates/form.html:7; guest/models.py",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(254)",
+      "unique"
+     ]
+    },
+    {
+     "name": "phone_number",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(15)"
+     ]
+    },
+    {
+     "name": "government_id",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(15)"
+     ]
+    },
+    {
+     "name": "address",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "maxLength(200)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/rooms/create",
+   "action": "POST /rooms/create",
+   "source": "room/templates/form.html:7; room/models.py",
+   "fields": [
+    {
+     "name": "room_number",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(10)",
+      "unique"
+     ]
+    },
+    {
+     "name": "room_type",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "price_per_night",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "step(0.01)",
+      "maxDigits(8)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/reservation/create",
+   "action": "POST /reservation/create",
+   "source": "room/templates/form.html:7; main/views.py; main/models.py",
+   "fields": [
+    {
+     "name": "room",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists",
+      "not booked in those dates"
+     ]
+    },
+    {
+     "name": "guest",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists"
+     ]
+    },
+    {
+     "name": "additional",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "check_in_date",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "check_out_date",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/reservation/{pk}/update",
+   "action": "POST /reservation/{pk}/update",
+   "source": "room/templates/form.html:7; main/views.py; main/models.py",
+   "fields": [
+    {
+     "name": "room",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists",
+      "not booked in those dates"
+     ]
+    },
+    {
+     "name": "guest",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists"
+     ]
+    },
+    {
+     "name": "additional",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "check_in_date",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "check_out_date",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "admin",
+  "user"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "demo",
+  "password": "Demo-pass-2026",
+  "login_path": "/accounts/login",
+  "seed_command": null
+ },
+ "build_notes": "Django without a version in requirements.txt (made with 3.2; the logout button is a POST form), SQLite (db.sqlite3, not in the repository). README: pip install -r requirements.txt, python manage.py makemigrations, migrate, runserver. No environment variables. STATICFILES_DIRS names a folder static that is not in the repository.",
+ "notes": "No roles of its own: any user with a session sees everything; only a superuser enters /admin (three models registered). There is no registration page and the project creates no users, so admin and demo are invented and must be made with createsuperuser or by other means. The forms are drawn with {{ form }} from the models, all in room/templates/form.html. After changing the password in /accounts/password_update the code looks for a route called index that does not exist. The mail of the password reset needs SMTP (no mail settings). A reservation is refused when the room already has one in those dates (error on room); after a correct one it redirects to its detail, and in /reservation/create ?guest_id= chooses the guest. Nothing checks that the check-out is after the check-in. /reservations takes ?room_number= (link, not a form). room/forms.py (BookingForm) is not used. /accounts/logout only answers POST in the current Django, so it is not listed; with an old one it would show a page."
+}

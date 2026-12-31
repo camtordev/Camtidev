@@ -1,0 +1,577 @@
+{
+ "project": "urlhub",
+ "framework": "laravel",
+ "ui": "server-rendered",
+ "roles": [
+  "user",
+  "admin"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "user@urlhub.test",
+  "password": "user",
+  "login_path": "/login",
+  "seed_command": ""
+ },
+ "build_notes": "Laravel 13, PHP 8.4 or newer, MySQL/MariaDB/SQLite (.env.example), no composer.lock. Vite assets. README: composer install, key:generate, migrate --seed. Settings rows come from database/settings (spatie/laravel-settings).",
+ "notes": "Users come from UserSeeder (published in README): admin / admin and user / user; login field is identity (email or username). auth: 'login' = middleware auth, author or admin where the policy authorOrAdmin applies; DashboardController uses role:admin except view, overviewPerUser and userRestrictedLinkView. Fortify gives /login, /register, /forgot-password, /reset-password/{token} and /user/confirm-password. Email verification is off. Skipped: /{url} (redirect to the destination), /up, logout and delete buttons, field-less forms (hidden redirect_to), PowerGrid search and per-page controls (not forms). /{url}/expired and /{url}/password redirect to the link detail unless the link is expired or protected. The edit page has either the add-password modal or the change-password modal (same fields), listed once; its forward_query checkbox appears only if the setting and the author allow it. custom_key limits are the seeded settings (3 to 20). expires_at is a flatpickr text input. unique on new_password compares with the hash (no effect).",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "routes/web.php:12"
+  },
+  {
+   "route": "/+{url}",
+   "auth": "public",
+   "source": "routes/web.php:14"
+  },
+  {
+   "route": "/{url}/expired",
+   "auth": "public",
+   "source": "routes/web.php:61"
+  },
+  {
+   "route": "/{url}/password",
+   "auth": "public",
+   "source": "routes/web.php:62"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "app/Providers/FortifyServiceProvider.php:64"
+  },
+  {
+   "route": "/register",
+   "auth": "public",
+   "source": "app/Providers/FortifyServiceProvider.php:84"
+  },
+  {
+   "route": "/forgot-password",
+   "auth": "public",
+   "source": "app/Providers/FortifyServiceProvider.php:96"
+  },
+  {
+   "route": "/reset-password/{token}",
+   "auth": "public",
+   "source": "app/Providers/FortifyServiceProvider.php:101"
+  },
+  {
+   "route": "/user/confirm-password",
+   "auth": "login",
+   "source": "app/Providers/FortifyServiceProvider.php:110"
+  },
+  {
+   "route": "/admin",
+   "auth": "login",
+   "source": "routes/web.php:20"
+  },
+  {
+   "route": "/admin/links",
+   "auth": "role:admin",
+   "source": "routes/web.php:24"
+  },
+  {
+   "route": "/admin/links/user/{user}",
+   "auth": "role:admin",
+   "source": "routes/web.php:25"
+  },
+  {
+   "route": "/admin/links/edit/{url}",
+   "auth": "login",
+   "source": "routes/web.php:27"
+  },
+  {
+   "route": "/admin/links/tag/restricted",
+   "auth": "role:admin",
+   "source": "routes/web.php:33"
+  },
+  {
+   "route": "/admin/links/tag/restricted/{user}",
+   "auth": "login",
+   "source": "routes/web.php:34"
+  },
+  {
+   "route": "/admin/user",
+   "auth": "role:admin",
+   "source": "routes/web.php:40"
+  },
+  {
+   "route": "/admin/user/new",
+   "auth": "role:admin",
+   "source": "routes/web.php:41"
+  },
+  {
+   "route": "/admin/user/{user}/edit",
+   "auth": "login",
+   "source": "routes/web.php:43"
+  },
+  {
+   "route": "/admin/user/{user}/delete",
+   "auth": "role:admin",
+   "source": "routes/web.php:46"
+  },
+  {
+   "route": "/admin/user/{user}/changepassword",
+   "auth": "login",
+   "source": "routes/web.php:48"
+  },
+  {
+   "route": "/admin/overview",
+   "auth": "role:admin",
+   "source": "routes/web.php:52"
+  },
+  {
+   "route": "/admin/overview/{user}",
+   "auth": "login",
+   "source": "routes/web.php:53"
+  },
+  {
+   "route": "/admin/settings",
+   "auth": "role:admin",
+   "source": "routes/web.php:54"
+  },
+  {
+   "route": "/admin/about",
+   "auth": "role:admin",
+   "source": "routes/web.php:56"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/",
+   "source": "resources/views/public/homepage.blade.php:84 StoreUrlRequest",
+   "fields": [
+    {
+     "name": "long_url",
+     "type": "url",
+     "required": true,
+     "rules": [
+      "url",
+      "maxLength(7000)"
+     ]
+    },
+    {
+     "name": "custom_key",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "pattern(^[a-zA-Z0-9-]+$)",
+      "minLength(3)",
+      "maxLength(20)",
+      "unique"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/{url}/password",
+   "source": "resources/views/public/link-password.blade.php:89",
+   "fields": [
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/login",
+   "source": "resources/views/auth/login.blade.php:37",
+   "fields": [
+    {
+     "name": "identity",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/register",
+   "source": "resources/views/auth/register.blade.php:35 CreateNewUser, UserRules",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "alphaNum",
+      "lowercase",
+      "minLength(4)",
+      "maxLength(20)",
+      "unique"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(5)",
+      "equalTo(password_confirmation)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/forgot-password",
+   "source": "resources/views/auth/forgot-password.blade.php:29",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/reset-password/{token}",
+   "source": "resources/views/auth/reset-password.blade.php:10",
+   "fields": [
+    {
+     "name": "token",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(5)",
+      "equalTo(password_confirmation)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/user/confirm-password",
+   "source": "resources/views/auth/confirm-password.blade.php:21",
+   "fields": [
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/links/edit/{url}",
+   "source": "resources/views/admin/edit.blade.php:134 StoreUrlRequest",
+   "fields": [
+    {
+     "name": "title",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "long_url",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "url",
+      "maxLength(7000)"
+     ]
+    },
+    {
+     "name": "dest_android",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "url",
+      "maxLength(7000)"
+     ]
+    },
+    {
+     "name": "dest_ios",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "url",
+      "maxLength(7000)"
+     ]
+    },
+    {
+     "name": "expires_at",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "date",
+      "after(now)"
+     ]
+    },
+    {
+     "name": "expired_clicks",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "integer",
+      "min(0)"
+     ]
+    },
+    {
+     "name": "expired_url",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "url",
+      "maxLength(7000)"
+     ]
+    },
+    {
+     "name": "expired_notes",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(200)"
+     ]
+    },
+    {
+     "name": "forward_query",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/links/edit/{url}",
+   "source": "resources/views/admin/linkpassword/create.blade.php:20 (modal)",
+   "fields": [
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(3)",
+      "equalTo(password_confirmation)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/user/new",
+   "source": "resources/views/admin/user/create.blade.php:20",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "alphaNum",
+      "lowercase",
+      "minLength(4)",
+      "maxLength(20)",
+      "unique"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(5)"
+     ]
+    },
+    {
+     "name": "role",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(user,admin)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/user/{user}/edit",
+   "source": "resources/views/admin/user/account.blade.php:39",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": false,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "user_timezone",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "forward_query",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/user/{user}/changepassword",
+   "source": "resources/views/admin/user/changepassword.blade.php:18",
+   "fields": [
+    {
+     "name": "current_password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "new_password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(5)",
+      "equalTo(new_password_confirmation)",
+      "unique",
+      "different(current_password)"
+     ]
+    },
+    {
+     "name": "new_password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/settings",
+   "source": "resources/views/admin/settings.blade.php:17 app/Settings/GeneralSettings.php:43",
+   "fields": [
+    {
+     "name": "public_shortening",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "public_registration",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "keyword_length",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(2)",
+      "max(11)"
+     ]
+    },
+    {
+     "name": "custom_keyword_min_length",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(2)",
+      "max(29)"
+     ]
+    },
+    {
+     "name": "custom_keyword_max_length",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(3)",
+      "max(30)"
+     ]
+    },
+    {
+     "name": "favicon_provider",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(duckduckgo,google)"
+     ]
+    },
+    {
+     "name": "autofill_link_title",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "forward_query",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "track_bot_visits",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  }
+ ]
+}

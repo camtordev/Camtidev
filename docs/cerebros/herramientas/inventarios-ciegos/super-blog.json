@@ -1,0 +1,366 @@
+{
+ "project": "super-blog",
+ "framework": "laravel",
+ "ui": "spa",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "routes/web.php:14 (public/index.blade.php; Vue hash route / PublicHome)"
+  },
+  {
+   "route": "/#/blog",
+   "auth": "public",
+   "source": "resources/js/routes.js BlogPost.vue"
+  },
+  {
+   "route": "/#/blog/{id}",
+   "auth": "public",
+   "source": "resources/js/routes.js SingleBlog.vue"
+  },
+  {
+   "route": "/#/categories/{id}",
+   "auth": "public",
+   "source": "resources/js/routes.js BlogPost.vue"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "routes/web.php:18 Auth::routes"
+  },
+  {
+   "route": "/register",
+   "auth": "public",
+   "source": "routes/web.php:18 Auth::routes"
+  },
+  {
+   "route": "/password/reset",
+   "auth": "public",
+   "source": "routes/web.php:18 Auth::routes"
+  },
+  {
+   "route": "/password/reset/{token}",
+   "auth": "public",
+   "source": "routes/web.php:18 Auth::routes"
+  },
+  {
+   "route": "/home",
+   "auth": "login",
+   "source": "routes/web.php:20 HomeController (middleware auth), admin/adminmaster.blade.php"
+  },
+  {
+   "route": "/home#/home",
+   "auth": "login",
+   "source": "resources/js/routes.js AdminHome.vue"
+  },
+  {
+   "route": "/home#/category-list",
+   "auth": "login",
+   "source": "resources/js/routes.js category/List.vue"
+  },
+  {
+   "route": "/home#/add-category",
+   "auth": "login",
+   "source": "resources/js/routes.js category/New.vue"
+  },
+  {
+   "route": "/home#/edit-category/{categoryid}",
+   "auth": "login",
+   "source": "resources/js/routes.js category/Edit.vue"
+  },
+  {
+   "route": "/home#/post-list",
+   "auth": "login",
+   "source": "resources/js/routes.js post/List.vue"
+  },
+  {
+   "route": "/home#/add-post",
+   "auth": "login",
+   "source": "resources/js/routes.js post/New.vue"
+  },
+  {
+   "route": "/home#/edit-post/{postid}",
+   "auth": "login",
+   "source": "resources/js/routes.js post/Edit.vue"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/login",
+   "action": "POST /login",
+   "source": "resources/views/auth/login.blade.php:11; AuthenticatesUsers",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "remember",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/register",
+   "action": "POST /register",
+   "source": "resources/views/auth/register.blade.php:11; RegisterController validator",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "equalTo(password_confirmation)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/password/reset",
+   "action": "POST /password/email",
+   "source": "resources/views/auth/passwords/email.blade.php:17",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/password/reset/{token}",
+   "action": "POST /password/reset",
+   "source": "resources/views/auth/passwords/reset.blade.php:11; ResetsPasswords rules",
+   "fields": [
+    {
+     "name": "token",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "equalTo(password_confirmation)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/home#/add-category",
+   "action": "POST /add-category",
+   "source": "admin/category/New.vue; CategoryController::add_category",
+   "fields": [
+    {
+     "name": "cat_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(50)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/home#/edit-category/{categoryid}",
+   "action": "POST /update-category/{id}",
+   "source": "admin/category/Edit.vue; CategoryController::update_category",
+   "fields": [
+    {
+     "name": "cat_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(50)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/home#/add-post",
+   "action": "POST /savepost",
+   "source": "admin/post/New.vue; PostController::save_post",
+   "fields": [
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(1000)"
+     ]
+    },
+    {
+     "name": "cat_id",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "photo",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "maxSize(1MB)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/home#/edit-post/{postid}",
+   "action": "POST /update/{id}",
+   "source": "admin/post/Edit.vue; PostController::update_post",
+   "fields": [
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(1000)"
+     ]
+    },
+    {
+     "name": "cat_id",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "photo",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "maxSize(1MB)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/#/blog",
+   "action": "GET /search?s= (axios)",
+   "source": "public/blog/BlogSidebar.vue",
+   "fields": [
+    {
+     "name": "keyword",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/#/blog/{id}",
+   "action": "GET /search?s= (axios)",
+   "source": "public/blog/BlogSidebar.vue",
+   "fields": [
+    {
+     "name": "keyword",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/#/categories/{id}",
+   "action": "GET /search?s= (axios)",
+   "source": "public/blog/BlogSidebar.vue",
+   "fields": [
+    {
+     "name": "keyword",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "user"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "email",
+  "password": "Demo-pass-2026",
+  "login_path": "/login",
+  "seed_command": null
+ },
+ "build_notes": "Laravel 5.7, PHP ^7.1.3; Vue 2 + laravel-mix; MySQL.",
+ "notes": "SPA with vue-router in HASH mode over two blade shells (/ and /home); both shells load the same router. Hash screens are written shell#path. The other GET routes return JSON (/category, /post, /blogpost, /singlepost/{id}, /search...). category/{id}, deletecategory/{id}, delete/{id} are deletes by GET. The modals Sign up / Sign in / Reset on / are template leftovers whose inputs have no name: not listed. Field cat_id has no name attribute (v-model form.cat_id); description is a v-markdown-editor component. The sidebar search input has no name (v-model keyword). maxSize of photo is client-side only (1048576 bytes). Without a photo the server fails (no rule)."
+}

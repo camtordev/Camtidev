@@ -1,0 +1,620 @@
+{
+ "project": "warehouse",
+ "framework": "php",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "index.php (login; logged-in redirected to home.php)"
+  },
+  {
+   "route": "/login_v2.php",
+   "auth": "public",
+   "source": "login_v2.php:4"
+  },
+  {
+   "route": "/home.php",
+   "auth": "login",
+   "source": "home.php:4"
+  },
+  {
+   "route": "/admin.php",
+   "auth": "role:admin",
+   "source": "admin.php:5 page_require_level(1)"
+  },
+  {
+   "route": "/group.php",
+   "auth": "role:admin",
+   "source": "group.php:5"
+  },
+  {
+   "route": "/add_group.php",
+   "auth": "role:admin",
+   "source": "add_group.php:5"
+  },
+  {
+   "route": "/edit_group.php",
+   "auth": "role:admin",
+   "source": "edit_group.php:5 (?id=)"
+  },
+  {
+   "route": "/users.php",
+   "auth": "role:admin",
+   "source": "users.php:7"
+  },
+  {
+   "route": "/add_user.php",
+   "auth": "role:admin",
+   "source": "add_user.php:5"
+  },
+  {
+   "route": "/edit_user.php",
+   "auth": "role:admin",
+   "source": "edit_user.php:5 (?id=)"
+  },
+  {
+   "route": "/categorie.php",
+   "auth": "role:admin",
+   "source": "categorie.php:5"
+  },
+  {
+   "route": "/edit_categorie.php",
+   "auth": "role:admin",
+   "source": "edit_categorie.php:5 (?id=)"
+  },
+  {
+   "route": "/product.php",
+   "auth": "role:special",
+   "source": "product.php:5 page_require_level(2): admin and special"
+  },
+  {
+   "route": "/add_product.php",
+   "auth": "role:special",
+   "source": "add_product.php:5"
+  },
+  {
+   "route": "/edit_product.php",
+   "auth": "role:special",
+   "source": "edit_product.php:5 (?id=)"
+  },
+  {
+   "route": "/media.php",
+   "auth": "role:special",
+   "source": "media.php:5"
+  },
+  {
+   "route": "/sales.php",
+   "auth": "login",
+   "source": "sales.php:5 page_require_level(3): every group"
+  },
+  {
+   "route": "/add_sale.php",
+   "auth": "login",
+   "source": "add_sale.php:5"
+  },
+  {
+   "route": "/edit_sale.php",
+   "auth": "login",
+   "source": "edit_sale.php:5 (?id=)"
+  },
+  {
+   "route": "/sales_report.php",
+   "auth": "login",
+   "source": "sales_report.php:5"
+  },
+  {
+   "route": "/monthly_sales.php",
+   "auth": "login",
+   "source": "monthly_sales.php:5"
+  },
+  {
+   "route": "/daily_sales.php",
+   "auth": "login",
+   "source": "daily_sales.php:5"
+  },
+  {
+   "route": "/profile.php",
+   "auth": "login",
+   "source": "profile.php:5 (?id=)"
+  },
+  {
+   "route": "/edit_account.php",
+   "auth": "login",
+   "source": "edit_account.php:4"
+  },
+  {
+   "route": "/change_password.php",
+   "auth": "login",
+   "source": "change_password.php:5"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/",
+   "action": "POST auth.php",
+   "source": "index.php:14; auth.php:3",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/login_v2.php",
+   "action": "POST auth_v2.php",
+   "source": "login_v2.php:14; auth_v2.php",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/add_group.php",
+   "action": "POST add_group.php",
+   "source": "add_group.php:9-18",
+   "fields": [
+    {
+     "name": "group-name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "group-level",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(1,0)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/edit_group.php",
+   "action": "POST edit_group.php?id=",
+   "source": "edit_group.php:17-19",
+   "fields": [
+    {
+     "name": "group-name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "group-level",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(1,0)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/add_user.php",
+   "action": "POST add_user.php",
+   "source": "add_user.php:9-11",
+   "fields": [
+    {
+     "name": "full-name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "level",
+     "type": "select",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/edit_user.php",
+   "action": "POST edit_user.php?id= (two forms: data and password)",
+   "source": "edit_user.php:18-20,44-46",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "level",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(1,0)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/categorie.php",
+   "action": "POST categorie.php",
+   "source": "categorie.php:11",
+   "fields": [
+    {
+     "name": "categorie-name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/edit_categorie.php",
+   "action": "POST edit_categorie.php?id=",
+   "source": "edit_categorie.php:17",
+   "fields": [
+    {
+     "name": "categorie-name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/add_product.php",
+   "action": "POST add_product.php",
+   "source": "add_product.php:10-12",
+   "fields": [
+    {
+     "name": "product-title",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "product-categorie",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "product-photo",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "product-quantity",
+     "type": "number",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "buying-price",
+     "type": "number",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "saleing-price",
+     "type": "number",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/edit_product.php",
+   "action": "POST edit_product.php?id=",
+   "source": "edit_product.php:17-19",
+   "fields": [
+    {
+     "name": "product-title",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "product-categorie",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "product-photo",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "product-quantity",
+     "type": "number",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "buying-price",
+     "type": "number",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "saleing-price",
+     "type": "number",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/media.php",
+   "action": "POST media.php (multipart)",
+   "source": "media.php:35; includes/upload.php",
+   "fields": [
+    {
+     "name": "file_upload",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "accept(gif,jpg,jpeg,png)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/add_sale.php",
+   "action": "POST ajax.php (search, by script)",
+   "source": "add_sale.php; ajax.php:31",
+   "fields": [
+    {
+     "name": "title",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/add_sale.php",
+   "action": "POST add_sale.php (row inserted by ajax.php:31-54 after the search)",
+   "source": "add_sale.php:9-11; ajax.php",
+   "fields": [
+    {
+     "name": "s_id",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "price",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "quantity",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "total",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "date",
+     "type": "date",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/edit_sale.php",
+   "action": "POST edit_sale.php?id=",
+   "source": "edit_sale.php:17-19",
+   "fields": [
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "quantity",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "price",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "total",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "date",
+     "type": "date",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/sales_report.php",
+   "action": "POST sale_report_process.php",
+   "source": "sales_report.php:20; sale_report_process.php:9-11",
+   "fields": [
+    {
+     "name": "start-date",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "end-date",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/edit_account.php",
+   "action": "POST edit_account.php (photo)",
+   "source": "edit_account.php:8-13; includes/upload.php",
+   "fields": [
+    {
+     "name": "file_upload",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "accept(gif,jpg,jpeg,png)"
+     ]
+    },
+    {
+     "name": "user_id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/edit_account.php",
+   "action": "POST edit_account.php?id= (data)",
+   "source": "edit_account.php:23-25",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/change_password.php",
+   "action": "POST change_password.php",
+   "source": "change_password.php:10-12",
+   "fields": [
+    {
+     "name": "new-password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "old-password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "id",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "admin",
+  "special",
+  "user"
+ ],
+ "test_user": {
+  "role": "admin",
+  "login": "admin",
+  "password": "admin",
+  "login_path": "/",
+  "seed_command": null
+ },
+ "build_notes": "Plain PHP with mysqli, no framework, no composer. Load oswa_inv.sql; includes/config.php holds host/user/password/database constants. uploads/ must be writable.",
+ "notes": "/ and /index.php are the same page. Record pages take ?id= (without it they redirect to the list). Access is by group level: page_require_level(1)=admin, (2)=admin+special, (3)=every group. Redirect-only or action scripts skipped: auth.php, auth_v2.php, logout.php, delete_*.php, ajax.php; sale_report_process.php renders the report only on POST (GET redirects). layouts/ and includes/ are fragments. Required comes from validate_fields() on the server; there are no HTML required attributes. unique comes from the UNIQUE keys of the .sql (categories.name, products.name, user_groups.group_level) and from the code in add_group.php; adding a product with an existing name is not rejected (ON DUPLICATE KEY UPDATE); usernames are not unique. Username/name inputs have type=name (invalid, behaves as text)."
+}

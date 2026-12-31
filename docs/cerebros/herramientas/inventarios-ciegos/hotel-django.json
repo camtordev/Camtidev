@@ -1,0 +1,1270 @@
+{
+ "project": "hotel-django",
+ "framework": "django",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/admin",
+   "auth": "role:staff",
+   "source": "HMS/HMS/urls.py:25"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "HMS/HMS/urls.py:28 accounts/views.py login_page"
+  },
+  {
+   "route": "/register",
+   "auth": "public",
+   "source": "HMS/HMS/urls.py:30 accounts/views.py register_page"
+  },
+  {
+   "route": "/guests",
+   "auth": "login",
+   "source": "HMS/HMS/urls.py:32 (templates: admin, manager, receptionist)"
+  },
+  {
+   "route": "/employees",
+   "auth": "login",
+   "source": "HMS/HMS/urls.py:33 (templates: admin, manager)"
+  },
+  {
+   "route": "/events",
+   "auth": "login",
+   "source": "HMS/HMS/urls.py:34 (templates: admin, manager, receptionist, guest)"
+  },
+  {
+   "route": "/bookings",
+   "auth": "login",
+   "source": "HMS/HMS/urls.py:35 (templates: admin, manager, receptionist)"
+  },
+  {
+   "route": "/rooms",
+   "auth": "login",
+   "source": "HMS/HMS/urls.py:36 (templates: admin, manager, receptionist, guest)"
+  },
+  {
+   "route": "/room-services",
+   "auth": "login",
+   "source": "HMS/HMS/urls.py:37 (templates: admin, manager)"
+  },
+  {
+   "route": "/announcements",
+   "auth": "login",
+   "source": "HMS/HMS/urls.py:38 (templates: every role)"
+  },
+  {
+   "route": "/refunds",
+   "auth": "login",
+   "source": "HMS/HMS/urls.py:39 (templates: admin, manager)"
+  },
+  {
+   "route": "/storage",
+   "auth": "login",
+   "source": "HMS/HMS/urls.py:40 (templates: manager, staff)"
+  },
+  {
+   "route": "/tasks",
+   "auth": "login",
+   "source": "HMS/HMS/urls.py:42 (template: staff)"
+  },
+  {
+   "route": "/current-room-services",
+   "auth": "login",
+   "source": "HMS/HMS/urls.py:43 (template: guest)"
+  },
+  {
+   "route": "/request-refund",
+   "auth": "login",
+   "source": "HMS/HMS/urls.py:45 (template: guest)"
+  },
+  {
+   "route": "/event-profile/{id}",
+   "auth": "login",
+   "source": "HMS/HMS/urls.py:46 (templates: admin, manager, receptionist, guest)"
+  },
+  {
+   "route": "/event-edit/{pk}",
+   "auth": "login",
+   "source": "HMS/HMS/urls.py:47 (templates: admin, manager)"
+  },
+  {
+   "route": "/add-room",
+   "auth": "login",
+   "source": "HMS/HMS/urls.py:48 (templates: admin, manager)"
+  },
+  {
+   "route": "/employee-profile/{pk}",
+   "auth": "login",
+   "source": "HMS/HMS/urls.py:50 (templates: admin, manager, receptionist, staff)"
+  },
+  {
+   "route": "/employee-edit/{pk}",
+   "auth": "login",
+   "source": "HMS/HMS/urls.py:51 (templates: admin, manager)"
+  },
+  {
+   "route": "/employee-add",
+   "auth": "login",
+   "source": "HMS/HMS/urls.py:52 (templates: admin, manager)"
+  },
+  {
+   "route": "/guest-edit/{pk}",
+   "auth": "login",
+   "source": "HMS/HMS/urls.py:54 (templates: admin, manager, receptionist)"
+  },
+  {
+   "route": "/guest-profile/{pk}",
+   "auth": "login",
+   "source": "HMS/HMS/urls.py:55 (templates: admin, manager, receptionist, guest)"
+  },
+  {
+   "route": "/room-profile/{id}",
+   "auth": "login",
+   "source": "HMS/HMS/urls.py:56 (templates: admin, manager, receptionist, guest)"
+  },
+  {
+   "route": "/room-edit/{pk}",
+   "auth": "login",
+   "source": "HMS/HMS/urls.py:57 (templates: admin, manager)"
+  },
+  {
+   "route": "/error",
+   "auth": "login",
+   "source": "HMS/HMS/urls.py:58 (templates: every role)"
+  },
+  {
+   "route": "/payment",
+   "auth": "login",
+   "source": "HMS/HMS/urls.py:61 (templates: receptionist, guest)"
+  },
+  {
+   "route": "/deleteStorage/{pk}",
+   "auth": "login",
+   "source": "HMS/HMS/urls.py:64 (template: manager)"
+  },
+  {
+   "route": "/deleteFoodMenu/{pk}",
+   "auth": "login",
+   "source": "HMS/HMS/urls.py:65 (templates: admin, manager, staff)"
+  },
+  {
+   "route": "/food-menu",
+   "auth": "login",
+   "source": "HMS/HMS/urls.py:66 (template: staff)"
+  },
+  {
+   "route": "/food-menu/{pk}",
+   "auth": "login",
+   "source": "HMS/HMS/urls.py:67 (template: staff)"
+  },
+  {
+   "route": "/createEvent",
+   "auth": "login",
+   "source": "HMS/HMS/urls.py:69 (templates: admin, manager)"
+  },
+  {
+   "route": "/deleteEvent/{pk}",
+   "auth": "login",
+   "source": "HMS/HMS/urls.py:70 (templates: admin, manager)"
+  },
+  {
+   "route": "/deleteAnnouncement/{pk}",
+   "auth": "login",
+   "source": "HMS/HMS/urls.py:71 (templates: admin, manager)"
+  },
+  {
+   "route": "/deleteBooking/{pk}",
+   "auth": "login",
+   "source": "HMS/HMS/urls.py:73 (templates: admin, manager)"
+  },
+  {
+   "route": "/completeTask/{pk}",
+   "auth": "login",
+   "source": "HMS/HMS/urls.py:74 (template: staff)"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/login",
+   "action": "POST /login/",
+   "source": "accounts/templates/accounts/login.html:95 (no Django form)",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/register",
+   "action": "POST /register/",
+   "source": "accounts/templates/accounts/register.html:83; accounts/forms.py CreateUserForm",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(150)",
+      "unique",
+      "pattern(^[\\w.@+-]+$)"
+     ]
+    },
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(150)"
+     ]
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(150)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": false,
+     "rules": [
+      "email",
+      "maxLength(254)",
+      "unique"
+     ]
+    },
+    {
+     "name": "phoneNumber",
+     "type": "tel",
+     "required": true,
+     "rules": [
+      "pattern([0-9]{10})",
+      "maxLength(10)"
+     ]
+    },
+    {
+     "name": "password1",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)"
+     ]
+    },
+    {
+     "name": "password2",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/employee-add",
+   "action": "POST /employee-add/",
+   "source": "Templates/common_pages/add-employee.html; accounts/forms.py CreateUserForm, ROLES, CreateEmployeeForm",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(150)",
+      "unique",
+      "pattern(^[\\w.@+-]+$)"
+     ]
+    },
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(150)"
+     ]
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(150)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": false,
+     "rules": [
+      "email",
+      "maxLength(254)"
+     ]
+    },
+    {
+     "name": "phoneNumber",
+     "type": "tel",
+     "required": true,
+     "rules": [
+      "pattern([0-9]{10})",
+      "maxLength(10)",
+      "unique"
+     ]
+    },
+    {
+     "name": "salary",
+     "type": "number",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password1",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)"
+     ]
+    },
+    {
+     "name": "password2",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password1)"
+     ]
+    },
+    {
+     "name": "ROLES_TYPES",
+     "type": "radio",
+     "required": true,
+     "rules": [
+      "in(manager,receptionist,staff)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/guests",
+   "action": "POST /guests/ (filterDate)",
+   "source": "Templates/common_pages/guests.html:13",
+   "fields": [
+    {
+     "name": "f_day",
+     "type": "date",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "l_day",
+     "type": "date",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/guests",
+   "action": "POST /guests/ (filterGuest)",
+   "source": "Templates/common_pages/guests.html:49",
+   "fields": [
+    {
+     "name": "id",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "min(0)"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "number",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "min(0)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/guests",
+   "action": "POST /guests/ (top)",
+   "source": "Templates/common_pages/guests.html:93",
+   "fields": [
+    {
+     "name": "top",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "min(0)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/employees",
+   "action": "POST /employees/ (filter)",
+   "source": "Templates/common_pages/authorized-employees.html:26",
+   "fields": [
+    {
+     "name": "id",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "number",
+     "type": "number",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "filterRole",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/events",
+   "action": "POST /events/ (filter)",
+   "source": "Templates/common_pages/authorized-events.html:24",
+   "fields": [
+    {
+     "name": "type",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "location",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "fd",
+     "type": "date",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "ed",
+     "type": "date",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/events",
+   "action": "POST /events/ (guest: attend, Save, remove)",
+   "source": "Templates/common_pages/authorized-events.html:53-111",
+   "fields": [
+    {
+     "name": "id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "id-text",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "min(0)"
+     ]
+    },
+    {
+     "name": "id-2",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/bookings",
+   "action": "POST /bookings/ (filter)",
+   "source": "Templates/common_pages/bookings.html:15",
+   "fields": [
+    {
+     "name": "number",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "min(0)"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "rez",
+     "type": "date",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "fd",
+     "type": "date",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "ed",
+     "type": "date",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/rooms",
+   "action": "POST /rooms/ (dateFilter)",
+   "source": "Templates/common_pages/rooms.html:25",
+   "fields": [
+    {
+     "name": "fd",
+     "type": "date",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "ld",
+     "type": "date",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/rooms",
+   "action": "POST /rooms/ (filter)",
+   "source": "Templates/common_pages/rooms.html:57",
+   "fields": [
+    {
+     "name": "number",
+     "type": "number",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "capacity",
+     "type": "number",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "nob",
+     "type": "number",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "type",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "price",
+     "type": "number",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/rooms",
+   "action": "POST /booking-make/ (guest and receptionist, one per room)",
+   "source": "Templates/common_pages/rooms.html:94",
+   "fields": [
+    {
+     "name": "roomid",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "fd",
+     "type": "date",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "ld",
+     "type": "date",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/announcements",
+   "action": "POST /announcements/ (filter)",
+   "source": "Templates/common_pages/authorized-announcements.html:14",
+   "fields": [
+    {
+     "name": "id",
+     "type": "number",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "content",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "date",
+     "type": "date",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/announcements",
+   "action": "POST /announcements/ (sendAnnouncement; admin and manager)",
+   "source": "Templates/common_pages/authorized-announcements.html:59",
+   "fields": [
+    {
+     "name": "textid",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/refunds",
+   "action": "POST /refunds/ (filter)",
+   "source": "Templates/common_pages/refunds.html:18",
+   "fields": [
+    {
+     "name": "gid",
+     "type": "number",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "booking",
+     "type": "number",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "reason",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/refunds",
+   "action": "POST /refunds/ (approve, decline)",
+   "source": "Templates/common_pages/refunds.html:43",
+   "fields": [
+    {
+     "name": "refund",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "guestUserId",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/storage",
+   "action": "POST /storage/ (filter)",
+   "source": "Templates/common_pages/storage.html:13",
+   "fields": [
+    {
+     "name": "id",
+     "type": "number",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "type",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/storage",
+   "action": "POST /storage/ (save, one per item)",
+   "source": "Templates/common_pages/storage.html:35",
+   "fields": [
+    {
+     "name": "quantitiy",
+     "type": "number",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/storage",
+   "action": "POST /storage/ (add)",
+   "source": "Templates/common_pages/storage.html:54",
+   "fields": [
+    {
+     "name": "itemName",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "itemType",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(Kitchen,Cleaning,Electronic,Textile,Other)"
+     ]
+    },
+    {
+     "name": "quantitiy",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/tasks",
+   "action": "POST /tasks/ (filter)",
+   "source": "Templates/staff/tasks.html:17",
+   "fields": [
+    {
+     "name": "id",
+     "type": "number",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "desc",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "fd",
+     "type": "date",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "ed",
+     "type": "date",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/tasks",
+   "action": "POST /tasks/ (markAsComplete)",
+   "source": "Templates/staff/tasks.html:38",
+   "fields": [
+    {
+     "name": "tid",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/request-refund",
+   "action": "POST /request-refund/",
+   "source": "Templates/guest/request-refund.html:16",
+   "fields": [
+    {
+     "name": "reqExp",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "bid",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/event-edit/{pk}",
+   "action": "POST /event-edit/{pk}/",
+   "source": "Templates/common_pages/event-edit.html; hotel/forms.py editEvent",
+   "fields": [
+    {
+     "name": "eventType",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(Movie,Theater,Conference,Concert,Entertainment,Live Music)"
+     ]
+    },
+    {
+     "name": "location",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "startDate",
+     "type": "date",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "endDate",
+     "type": "date",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "explanation",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/createEvent",
+   "action": "POST /createEvent/",
+   "source": "Templates/common_pages/createEvent.html; hotel/forms.py createEventForm",
+   "fields": [
+    {
+     "name": "eventType",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(Movie,Theater,Conference,Concert,Entertainment,Live Music)"
+     ]
+    },
+    {
+     "name": "location",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "startDate",
+     "type": "date",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "endDate",
+     "type": "date",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "explanation",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/add-room",
+   "action": "POST /add-room/",
+   "source": "Templates/common_pages/add-room.html (no Django form)",
+   "fields": [
+    {
+     "name": "number",
+     "type": "number",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "beds",
+     "type": "number",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "price",
+     "type": "number",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "capacity",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "min(0)"
+     ]
+    },
+    {
+     "name": "type",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/employee-profile/{pk}",
+   "action": "POST /employee-profile/{pk}/",
+   "source": "Templates/common_pages/employee-profile.html (own profile only)",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "phoneNumber",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/employee-edit/{pk}",
+   "action": "POST /employee-edit/{pk}/",
+   "source": "Templates/common_pages/employee-edit.html; accounts/forms.py editEmployee, editUser",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(150)"
+     ]
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(150)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": false,
+     "rules": [
+      "email",
+      "maxLength(254)"
+     ]
+    },
+    {
+     "name": "phoneNumber",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(12)",
+      "unique"
+     ]
+    },
+    {
+     "name": "salary",
+     "type": "number",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/guest-edit/{pk}",
+   "action": "POST /guest-edit/{pk}",
+   "source": "Templates/common_pages/guest-edit.html; accounts/forms.py editGuest, editUser",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(150)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "email",
+      "maxLength(254)"
+     ]
+    },
+    {
+     "name": "phoneNumber",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/guest-profile/{pk}",
+   "action": "POST /guest-profile/{pk}",
+   "source": "Templates/common_pages/guest-profile.html:5 (own profile only)",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "phoneNumber",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/guest-profile/{pk}",
+   "action": "POST /request-refund/ (guest)",
+   "source": "Templates/common_pages/guest-profile.html:124",
+   "fields": [
+    {
+     "name": "bookingId",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/room-profile/{id}",
+   "action": "POST /room-profile/{id}/ (lockRoom; admin and manager)",
+   "source": "Templates/common_pages/room-profile.html:43",
+   "fields": [
+    {
+     "name": "bsd",
+     "type": "date",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "bed",
+     "type": "date",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/room-edit/{pk}",
+   "action": "POST /room-edit/{pk}/",
+   "source": "Templates/common_pages/room-edit.html; room/forms.py editRoom",
+   "fields": [
+    {
+     "name": "numberOfBeds",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0)"
+     ]
+    },
+    {
+     "name": "price",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0)"
+     ]
+    },
+    {
+     "name": "capacity",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(1)"
+     ]
+    },
+    {
+     "name": "roomType",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(King,Luxury,Normal,Economic)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/payment",
+   "action": "POST /verify/",
+   "source": "Templates/guest/payment.html:38, Templates/receptionist/payment.html:38",
+   "fields": [
+    {
+     "name": "tempCode",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/food-menu",
+   "action": "POST /food-menu/ (add)",
+   "source": "Templates/staff/food-menu.html:48",
+   "fields": [
+    {
+     "name": "menuItems",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "startDate",
+     "type": "date",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "endDate",
+     "type": "date",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/food-menu/{pk}",
+   "action": "POST /food-menu/{pk}/",
+   "source": "Templates/common_pages/food-menu-edit.html; hotel/forms.py editFoodMenu",
+   "fields": [
+    {
+     "name": "menuItems",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "startDate",
+     "type": "date",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "endDate",
+     "type": "date",
+     "required": true,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "admin",
+  "manager",
+  "receptionist",
+  "staff",
+  "guest"
+ ],
+ "test_user": {
+  "role": "admin",
+  "login": "admin",
+  "password": "admin123",
+  "login_path": "/login",
+  "seed_command": null
+ },
+ "build_notes": "manage.py lives in HMS/. Django 3.1.4 and django-phonenumber-field[phonenumbers] (README; no requirements.txt), sqlite. README creates by hand the five groups and the user admin/admin123 in group admin with an Employee. /payment sends mail with the default SMTP backend (fail_silently=False).",
+ "notes": "Roles are Django groups. The code only asks for login_required; the role chooses the template folder (Templates/<role>/...), so a role without the template gets an error 500 (TemplateDoesNotExist): the roles that have each page are in its source. / only redirects to /employee-profile/{user} or /guest-profile/{user} (skipped); /logout redirects. /booking-make and /verify fail on GET (they need the values of the POST of /rooms and /payment): not listed as GET pages; their forms are booking-make: roomid, fd, ld, depName, name1.., guest (receptionist); verify: tempCode, realCode. The card inputs of /payment and the filter inputs of /room-services have no name. The delete*/completeTask pages have a confirm form without fields. /current-room-services has a form with three buttons and no fields. /admin is the Django admin, for is_staff users: none of the five roles."
+}

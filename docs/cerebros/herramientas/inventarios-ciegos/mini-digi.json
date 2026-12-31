@@ -1,0 +1,581 @@
+{
+ "project": "mini-digi",
+ "framework": "django",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/en",
+   "auth": "public",
+   "source": "shop/urls.py:8"
+  },
+  {
+   "route": "/en/shop",
+   "auth": "public",
+   "source": "shop/urls.py:9"
+  },
+  {
+   "route": "/en/shop/{slug}",
+   "auth": "public",
+   "source": "shop/urls.py:10"
+  },
+  {
+   "route": "/en/contact",
+   "auth": "public",
+   "source": "shop/urls.py:11"
+  },
+  {
+   "route": "/en/about",
+   "auth": "public",
+   "source": "shop/urls.py:18"
+  },
+  {
+   "route": "/en/help",
+   "auth": "public",
+   "source": "shop/urls.py:20"
+  },
+  {
+   "route": "/en/FAQs",
+   "auth": "public",
+   "source": "shop/urls.py:21"
+  },
+  {
+   "route": "/en/cart",
+   "auth": "public",
+   "source": "cart/urls.py:8 (empty for anonymous users)"
+  },
+  {
+   "route": "/en/orders/checkout",
+   "auth": "login",
+   "source": "orders/urls.py:8"
+  },
+  {
+   "route": "/en/orders/confirmation/{pk}",
+   "auth": "login",
+   "source": "orders/urls.py:9 (owner)"
+  },
+  {
+   "route": "/en/support/tickets",
+   "auth": "login",
+   "source": "support/urls.py:8"
+  },
+  {
+   "route": "/en/support/tickets/{pk}",
+   "auth": "login",
+   "source": "support/urls.py:9 (owner)"
+  },
+  {
+   "route": "/en/support/tickets/create",
+   "auth": "login",
+   "source": "support/urls.py:10"
+  },
+  {
+   "route": "/en/dashboard",
+   "auth": "login",
+   "source": "dashboard/urls.py:8"
+  },
+  {
+   "route": "/en/dashboard/profile",
+   "auth": "login",
+   "source": "dashboard/urls.py:9"
+  },
+  {
+   "route": "/en/dashboard/wishlist",
+   "auth": "login",
+   "source": "dashboard/urls.py:12"
+  },
+  {
+   "route": "/en/dashboard/orders",
+   "auth": "login",
+   "source": "dashboard/urls.py:13"
+  },
+  {
+   "route": "/en/dashboard/orders/{pk}",
+   "auth": "login",
+   "source": "dashboard/urls.py:16 (owner)"
+  },
+  {
+   "route": "/en/dashboard/orders/{pk}/payment",
+   "auth": "login",
+   "source": "dashboard/urls.py:17 (owner)"
+  },
+  {
+   "route": "/en/dashboard/orders/{pk}/payment/gateway",
+   "auth": "login",
+   "source": "dashboard/urls.py:18 (owner)"
+  },
+  {
+   "route": "/en/dashboard/notifications",
+   "auth": "login",
+   "source": "dashboard/urls.py:26"
+  },
+  {
+   "route": "/en/accounts/login",
+   "auth": "public",
+   "source": "mini_digi/urls.py:20 (allauth 65.19.4 account_login)"
+  },
+  {
+   "route": "/en/accounts/signup",
+   "auth": "public",
+   "source": "mini_digi/urls.py:20 (allauth 65.19.4 account_signup)"
+  },
+  {
+   "route": "/en/accounts/logout",
+   "auth": "login",
+   "source": "mini_digi/urls.py:20 (allauth 65.19.4 account_logout)"
+  },
+  {
+   "route": "/en/accounts/email",
+   "auth": "login",
+   "source": "mini_digi/urls.py:20 (allauth 65.19.4 account_email)"
+  },
+  {
+   "route": "/en/accounts/3rdparty/login/cancelled",
+   "auth": "public",
+   "source": "mini_digi/urls.py:20 (allauth 65.19.4 socialaccount_login_cancelled)"
+  },
+  {
+   "route": "/en/accounts/3rdparty/login/error",
+   "auth": "public",
+   "source": "mini_digi/urls.py:20 (allauth 65.19.4 socialaccount_login_error)"
+  },
+  {
+   "route": "/en/accounts/3rdparty",
+   "auth": "login",
+   "source": "mini_digi/urls.py:20 (allauth 65.19.4 socialaccount_connections)"
+  },
+  {
+   "route": "/admin",
+   "auth": "role:admin",
+   "source": "mini_digi/urls.py:10"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/en",
+   "action": "GET /en/shop (header search, all pages of base.html)",
+   "source": "templates/base.html:148",
+   "fields": [
+    {
+     "name": "q",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/en",
+   "action": "POST /en/newsletter/subscribe (footer, all pages of base.html, AJAX)",
+   "source": "templates/components/footer.html:74; shop/views/newsletter.py; shop/models/newsletter.py:5",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/en/shop",
+   "action": "GET /en/shop",
+   "source": "templates/shop/product_list.html:21; shop/views/products.py",
+   "fields": [
+    {
+     "name": "price",
+     "type": "radio",
+     "required": false,
+     "rules": [
+      "options(0-100,100-200,200-300)"
+     ]
+    },
+    {
+     "name": "color",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "multiple"
+     ]
+    },
+    {
+     "name": "size",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "multiple"
+     ]
+    },
+    {
+     "name": "q",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "sort",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(latest,popular,price_asc,price_desc)"
+     ]
+    },
+    {
+     "name": "per_page",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(9,15,30)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/en/shop/{slug}",
+   "action": "POST /en/cart/add/{product_id}",
+   "source": "templates/shop/product_detail.html:141; cart/views.py",
+   "fields": [
+    {
+     "name": "variant_id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "quantity",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "min(1)",
+      "max(stock)",
+      "readonly"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/en/shop/{slug}",
+   "action": "POST /en/reviews/product/{product_slug}/post (AJAX)",
+   "source": "templates/shop/product_detail.html:320; reviews/views/comments.py",
+   "fields": [
+    {
+     "name": "body",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/en/cart",
+   "action": "POST /en/cart/update/{item_id}",
+   "source": "templates/cart/cart_detail.html:47; cart/views.py",
+   "fields": [
+    {
+     "name": "quantity",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "min(1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/en/orders/checkout",
+   "action": "POST /en/orders/checkout",
+   "source": "templates/orders/checkout.html:25; orders/views.py",
+   "fields": [
+    {
+     "name": "payment",
+     "type": "radio",
+     "required": false,
+     "rules": [
+      "options(paypal,direct,bank)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/en/support/tickets/create",
+   "action": "POST /en/support/tickets/create (multipart)",
+   "source": "templates/dashboard/ticket_create.html:12; support/views.py; support/models.py",
+   "fields": [
+    {
+     "name": "subject",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "body",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "attachments",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "multiple"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/en/support/tickets",
+   "action": "POST /en/support/tickets/create (multipart, AJAX modal)",
+   "source": "templates/dashboard/ticket_list.html:591; support/views.py; support/models.py",
+   "fields": [
+    {
+     "name": "subject",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "body",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "attachments",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "multiple"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/en/support/tickets/{pk}",
+   "action": "POST /en/support/tickets/{pk} (multipart)",
+   "source": "templates/dashboard/ticket_detail.html:40; support/views.py",
+   "fields": [
+    {
+     "name": "body",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "attachments",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "multiple"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/en/dashboard/profile",
+   "action": "POST /en/dashboard/profile/update (AJAX, JSON)",
+   "source": "templates/dashboard/profile.html:358; dashboard/views.py:53",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "phone",
+     "type": "tel",
+     "required": false,
+     "rules": [
+      "pattern(^\\+?[0-9]{7,15}$)"
+     ]
+    },
+    {
+     "name": "address_line1",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "address_line2",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "city",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "state",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(AZ,CA,NY,TX,FL,IL,WA,MA,PA,OH)"
+     ]
+    },
+    {
+     "name": "zip_code",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/en/dashboard/profile",
+   "action": "POST /en/dashboard/profile/password (AJAX, JSON)",
+   "source": "templates/dashboard/profile.html:451; dashboard/views.py:86 (PasswordChangeForm)",
+   "fields": [
+    {
+     "name": "old_password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    },
+    {
+     "name": "new_password1",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "not only numbers",
+      "not similar to the user data"
+     ]
+    },
+    {
+     "name": "new_password2",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(new_password1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/en/accounts/login",
+   "action": "POST /en/accounts/login",
+   "source": "templates/account/login.html:27 (allauth LoginForm)",
+   "fields": [
+    {
+     "name": "login",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "remember",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "next",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/en/accounts/signup",
+   "action": "POST /en/accounts/signup",
+   "source": "templates/account/signup.html:26 (allauth SignupForm)",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": false,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(150)",
+      "unique",
+      "pattern(^[\\w.@+-]+$)"
+     ]
+    },
+    {
+     "name": "password1",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "not only numbers",
+      "not similar to the user data"
+     ]
+    },
+    {
+     "name": "password2",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/en/accounts/email",
+   "action": "POST /en/accounts/email",
+   "source": "templates/account/email.html:64 (allauth AddEmailForm)",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "not already in the account"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "admin",
+  "user"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "demo",
+  "password": "Demo-pass-2026",
+  "login_path": "/en/accounts/login",
+  "seed_command": "python manage.py seed_products"
+ },
+ "build_notes": "Django 6.1 (Python 3.13, Dockerfile python:3.13-slim), PostgreSQL by DB_* variables (default mini-digi / postgres / 1234 on 127.0.0.1, search_path app,public), Redis at 127.0.0.1:6379 as cache (without it the site works). requirements.txt is a dump of a whole machine and contains Windows packages (pywin32, comtypes, pypiwin32). docker-compose.yml starts MySQL although the settings use PostgreSQL. README: migrate, createsuperuser, seed_products. OPENROUTER_API_KEY and the mail password are optional; the views of the chat have no route.",
+ "notes": "All pages except /admin are under a language prefix (i18n_patterns with prefix_default_language=True): /en is the default one, and fr, ru, de, es give the same pages; they are written here with /en. / redirects to /en/. No users are created by the project; demo is invented. Staff users only have /admin (Django admin, counted as one page). GlobalRateLimitMiddleware answers 429 JSON after 25 requests per minute and address when Redis is up. The templates of these allauth pages have a tag before extends or two extends, which is a template error in Django, so the pages cannot open and are not listed: /en/accounts/password/change, password/set, password/reset, password/reset/done, password/reset/key/..., confirm-email, inactive, reauthenticate. Also not listed: /en/dashboard/orders/{pk}/payment/return (its template payment_return.html does not exist), /en/accounts/3rdparty/signup and /en/accounts/login/code/confirm (redirect without a pending login), JSON routes. Most checkout inputs and the whole contact form have no name attribute and no handler, so they are not listed (the checkout ones with HTML required: first name, last name, email, address); the payment radio is not read by the server. The profile phone pattern is only HTML; the server saves what it receives. Reviews always fail: the server reads the key rate and the script sends rating. Filters of orders, tickets, notifications and wishlist are inputs without name that change the query string by script. The newsletter mail that already exists gives a success answer."
+}

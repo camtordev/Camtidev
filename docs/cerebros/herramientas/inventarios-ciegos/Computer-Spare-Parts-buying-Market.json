@@ -1,0 +1,530 @@
+{
+ "project": "Computer-Spare-Parts-buying-Market",
+ "framework": "spring-boot",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "src/main/java/com/techparts/controller/WebController.java:13"
+  },
+  {
+   "route": "/checkout",
+   "auth": "login",
+   "source": "src/main/java/com/techparts/controller/WebController.java:29"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "src/main/java/com/techparts/controller/AuthController.java:31"
+  },
+  {
+   "route": "/register",
+   "auth": "public",
+   "source": "src/main/java/com/techparts/controller/AuthController.java:36"
+  },
+  {
+   "route": "/products",
+   "auth": "public",
+   "source": "src/main/java/com/techparts/controller/ProductController.java:25"
+  },
+  {
+   "route": "/products/{id}",
+   "auth": "public",
+   "source": "src/main/java/com/techparts/controller/ProductController.java:58"
+  },
+  {
+   "route": "/products/category/{category}",
+   "auth": "public",
+   "source": "src/main/java/com/techparts/controller/ProductController.java:70 (the model lacks inventoryService, which the template uses for each product)"
+  },
+  {
+   "route": "/products/search",
+   "auth": "public",
+   "source": "src/main/java/com/techparts/controller/ProductController.java:79 (needs ?query=)"
+  },
+  {
+   "route": "/cart",
+   "auth": "role:customer",
+   "source": "src/main/java/com/techparts/controller/CartController.java:28 (path of the class; the guard is in SecurityConfig.java)"
+  },
+  {
+   "route": "/admin/dashboard",
+   "auth": "role:admin",
+   "source": "src/main/java/com/techparts/controller/AdminController.java:28"
+  },
+  {
+   "route": "/admin/suppliers",
+   "auth": "role:admin",
+   "source": "src/main/java/com/techparts/controller/AdminController.java:39"
+  },
+  {
+   "route": "/admin/users",
+   "auth": "role:admin",
+   "source": "src/main/java/com/techparts/controller/AdminController.java:96"
+  },
+  {
+   "route": "/admin/orders",
+   "auth": "role:admin",
+   "source": "src/main/java/com/techparts/controller/AdminController.java:103"
+  },
+  {
+   "route": "/admin/inventory",
+   "auth": "role:admin",
+   "source": "src/main/java/com/techparts/controller/AdminController.java:109"
+  },
+  {
+   "route": "/supplier/dashboard",
+   "auth": "role:supplier",
+   "source": "src/main/java/com/techparts/controller/SupplierController.java:27"
+  },
+  {
+   "route": "/supplier/register-part",
+   "auth": "role:supplier",
+   "source": "src/main/java/com/techparts/controller/SupplierController.java:36"
+  },
+  {
+   "route": "/user/profile",
+   "auth": "role:customer",
+   "source": "src/main/java/com/techparts/controller/UserProfileController.java:29"
+  },
+  {
+   "route": "/user/edit-profile",
+   "auth": "role:customer",
+   "source": "src/main/java/com/techparts/controller/UserProfileController.java:39"
+  },
+  {
+   "route": "/user/orders",
+   "auth": "role:customer",
+   "source": "src/main/java/com/techparts/controller/UserProfileController.java:72"
+  },
+  {
+   "route": "/user/orders/{orderId}",
+   "auth": "role:customer",
+   "source": "src/main/java/com/techparts/controller/UserProfileController.java:79"
+  },
+  {
+   "route": "/user/warranty-form/{orderId}/{itemId}",
+   "auth": "role:customer",
+   "source": "src/main/java/com/techparts/controller/UserProfileController.java:87"
+  },
+  {
+   "route": "/user/refunds",
+   "auth": "role:customer",
+   "source": "src/main/java/com/techparts/controller/UserProfileController.java:114"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/",
+   "action": "GET /products/search",
+   "source": "src/main/resources/templates/index.html:57",
+   "fields": [
+    {
+     "name": "query",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/products",
+   "action": "GET /products/search",
+   "source": "src/main/resources/templates/products.html:64",
+   "fields": [
+    {
+     "name": "query",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/products",
+   "action": "GET /products",
+   "source": "src/main/resources/templates/products.html:110; src/main/java/com/techparts/controller/ProductController.java",
+   "fields": [
+    {
+     "name": "category",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of the categories"
+     ]
+    },
+    {
+     "name": "priceRange",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(under-100,100-500,500-1000,over-1000)"
+     ]
+    },
+    {
+     "name": "availability",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(in-stock,out-of-stock)"
+     ]
+    },
+    {
+     "name": "sortBy",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(price-asc,price-desc,name-asc,name-desc)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/products/search",
+   "action": "GET /products/search",
+   "source": "src/main/resources/templates/products.html:64",
+   "fields": [
+    {
+     "name": "query",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/products/search",
+   "action": "GET /products",
+   "source": "src/main/resources/templates/products.html:110; src/main/java/com/techparts/controller/ProductController.java",
+   "fields": [
+    {
+     "name": "category",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of the categories"
+     ]
+    },
+    {
+     "name": "priceRange",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(under-100,100-500,500-1000,over-1000)"
+     ]
+    },
+    {
+     "name": "availability",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(in-stock,out-of-stock)"
+     ]
+    },
+    {
+     "name": "sortBy",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(price-asc,price-desc,name-asc,name-desc)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/products/category/{category}",
+   "action": "GET /products/search",
+   "source": "src/main/resources/templates/products.html:64",
+   "fields": [
+    {
+     "name": "query",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/products/category/{category}",
+   "action": "GET /products",
+   "source": "src/main/resources/templates/products.html:110; src/main/java/com/techparts/controller/ProductController.java",
+   "fields": [
+    {
+     "name": "category",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of the categories"
+     ]
+    },
+    {
+     "name": "priceRange",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(under-100,100-500,500-1000,over-1000)"
+     ]
+    },
+    {
+     "name": "availability",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(in-stock,out-of-stock)"
+     ]
+    },
+    {
+     "name": "sortBy",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(price-asc,price-desc,name-asc,name-desc)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/login",
+   "action": "POST /login",
+   "source": "src/main/resources/templates/login.html:78",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "remember-me",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/register",
+   "action": "POST /register",
+   "source": "src/main/resources/templates/register.html:81; src/main/java/com/techparts/entity/User.java; src/main/java/com/techparts/service/UserService.java",
+   "fields": [
+    {
+     "name": "userType",
+     "type": "radio",
+     "required": false,
+     "rules": [
+      "options(customer,supplier)"
+     ]
+    },
+    {
+     "name": "firstName",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "lastName",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(50)",
+      "unique"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(100)",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "phone",
+     "type": "tel",
+     "required": true,
+     "rules": [
+      "maxLength(20)"
+     ]
+    },
+    {
+     "name": "address",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "company-name",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "company-reg-number",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "owner-contact-name",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "nic",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/user/edit-profile",
+   "action": "POST /user/update-profile",
+   "source": "src/main/resources/templates/edit-user.html:90; src/main/java/com/techparts/entity/User.java",
+   "fields": [
+    {
+     "name": "firstName",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "lastName",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(100)",
+      "unique"
+     ]
+    },
+    {
+     "name": "phone",
+     "type": "tel",
+     "required": false,
+     "rules": [
+      "maxLength(20)"
+     ]
+    },
+    {
+     "name": "address",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/user/orders/{orderId}",
+   "action": "no action (#)",
+   "source": "src/main/resources/templates/user-order-part.html:157",
+   "fields": [
+    {
+     "name": "product_name",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "readonly"
+     ]
+    },
+    {
+     "name": "order_number",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "readonly"
+     ]
+    },
+    {
+     "name": "issue_description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "file-upload",
+     "type": "file",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/user/warranty-form/{orderId}/{itemId}",
+   "action": "no action",
+   "source": "src/main/resources/templates/user-warranty-form.html:80",
+   "fields": [
+    {
+     "name": "part",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "fixed examples"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "file-upload",
+     "type": "file",
+     "required": false,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "admin",
+  "supplier",
+  "customer"
+ ],
+ "test_user": {
+  "role": "admin",
+  "login": "admin",
+  "password": "admin123",
+  "login_path": "/login",
+  "seed_command": null
+ },
+ "build_notes": "Java 17, Spring Boot 3.2.0, Maven (pom.xml, no wrapper), MySQL 8: application.properties has the database SpareInv, the user root and a fixed password, port 8090, ddl-auto=update. H2 is also a dependency (commented settings). There is no README; TEMPLATE_MAPPING_GUIDE.md explains the templates. create_admin.sql, sample_products.sql and database_schema.sql (another database name) are in the root.",
+ "notes": "Two tables of accounts: admin and users (role CUSTOMER or SUPPLIER); one login page by user name. GET /create-admin (public, plain text) creates admin / admin123, the same as create_admin.sql; demo and demo-supplier of the config are invented and can be made at /register (userType). After login: admin to /admin/dashboard, supplier to /supplier/dashboard, customer to /products. The principal of an administrator is of class Admin, so /, /products and their variants fail for a logged-in administrator (cast to User). Templates that do not exist: admin_supplier_order (/admin/supplier-orders) and supplier-orders (/supplier/orders), so these two routes are not listed. The pages of the administrator, the supplier, the checkout and the orders are mostly mock-ups with fixed data; their inputs have no name (new part, submit order, new supplier, checkout, search boxes) and are not listed although their POST routes exist (/supplier/register-part, /supplier/submit-order, /admin/suppliers/register). The warranty form does not send what POST /user/submit-warranty needs. In register phone and address are required only in the HTML, and the last four fields are not read. CSRF is disabled. The cart buttons are forms with only hidden values. Not listed: /check-auth (fragment without layout), /cart/count, /test and /create-admin (text), /dashboard and /logout (redirects)."
+}

@@ -1,0 +1,317 @@
+{
+ "project": "voting-app-node",
+ "framework": "express",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "src/routes/index.ts:45"
+  },
+  {
+   "route": "/terms",
+   "auth": "public",
+   "source": "src/routes/index.ts:47"
+  },
+  {
+   "route": "/privacy",
+   "auth": "public",
+   "source": "src/routes/index.ts:48"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "src/routes/index.ts:50"
+  },
+  {
+   "route": "/register",
+   "auth": "public",
+   "source": "src/routes/index.ts:53"
+  },
+  {
+   "route": "/profile",
+   "auth": "login",
+   "source": "src/routes/index.ts:58"
+  },
+  {
+   "route": "/profile/password",
+   "auth": "login",
+   "source": "src/routes/index.ts:67"
+  },
+  {
+   "route": "/password/request",
+   "auth": "public",
+   "source": "src/routes/index.ts:75"
+  },
+  {
+   "route": "/password/reset/{token}",
+   "auth": "public",
+   "source": "src/routes/index.ts:82"
+  },
+  {
+   "route": "/poll",
+   "auth": "public",
+   "source": "src/routes/index.ts:85"
+  },
+  {
+   "route": "/poll/new",
+   "auth": "login",
+   "source": "src/routes/index.ts:88"
+  },
+  {
+   "route": "/poll/user/{id}",
+   "auth": "public",
+   "source": "src/routes/index.ts:89"
+  },
+  {
+   "route": "/poll/edit/{id}",
+   "auth": "login",
+   "source": "src/routes/index.ts:91 (owner of the poll only)"
+  },
+  {
+   "route": "/poll/{id}",
+   "auth": "public",
+   "source": "src/routes/index.ts:97"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/login",
+   "action": "POST /login",
+   "source": "views/login.pug:17",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/register",
+   "action": "POST /register",
+   "source": "views/register.pug:21; src/routes/user.ts:33; src/models/User.ts",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "pattern(^[a-zA-Z ]+$)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "at least a letter and a character that is not a letter"
+     ]
+    },
+    {
+     "name": "passwordRepeat",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/profile",
+   "action": "PATCH /profile (POST with _method)",
+   "source": "views/profile.pug:20; src/routes/profile.ts:21",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "pattern(^[a-zA-Z ]+$)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": false,
+     "rules": [
+      "email",
+      "disabled"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/profile/password",
+   "action": "PATCH /profile/password (POST with _method)",
+   "source": "views/passwordNew.pug:20; src/routes/profile.ts:81",
+   "fields": [
+    {
+     "name": "passwordOld",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "at least a letter and a character that is not a letter"
+     ]
+    },
+    {
+     "name": "passwordNew",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "at least a letter and a character that is not a letter"
+     ]
+    },
+    {
+     "name": "passwordRepeat",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(passwordNew)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/password/request",
+   "action": "POST /password/request",
+   "source": "views/passwordRequest.pug:18; src/routes/user.ts:100",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "exists"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/password/reset/{token}",
+   "action": "POST /password/reset",
+   "source": "views/passwordReset.pug:19; src/routes/user.ts:169",
+   "fields": [
+    {
+     "name": "token",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "at least a letter and a character that is not a letter"
+     ]
+    },
+    {
+     "name": "passwordRepeat",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/poll/new",
+   "action": "POST /poll",
+   "source": "views/pollNew.pug:17; src/routes/poll.ts:98; src/models/Poll.ts",
+   "fields": [
+    {
+     "name": "pollName",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "pollOptions",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "one option per line"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/poll/edit/{id}",
+   "action": "PUT /poll/{id} (POST with _method)",
+   "source": "views/pollEdit.pug:17; src/routes/poll.ts:155; src/models/Poll.ts",
+   "fields": [
+    {
+     "name": "pollName",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "pollOptions",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "one option per line"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/poll/{id}",
+   "action": "PATCH /poll/{id} (POST with _method)",
+   "source": "views/pollOne.pug:18; src/routes/poll.ts:270",
+   "fields": [
+    {
+     "name": "vote",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of the poll"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "user"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "testing@test.com",
+  "password": "test123",
+  "login_path": "/login",
+  "seed_command": null
+ },
+ "build_notes": "Node 10, TypeScript, Express 4 + Pug + Mongoose 5.3, parcel 1.9 and node-sass (npm run build, then npm start; npm run develop for development). .env from .env.example: DATABASE, PORT 3000, SECRET, PASSWORD_LENGTH, TWITTER_*, MAIL_*. docker-compose.yml has MongoDB only. The README lists db:seed (mock data; user testing@test.com / test123 of cypress.json), but it always writes in mongodb://localhost:27017/voting-app-testing, the database of develop mode (NODE_ENV=test), and drops it first.",
+ "notes": "One kind of user, no roles; only the owner of a poll can edit or delete it. Poll and user ids in the paths are hashids. PASSWORD_LENGTH: the code default is 5 and is what applies when the variable is only in the .env file, because that file is loaded after the routes module has read it; .env.example says 6 (it applies if it is a real environment variable). The password rule is the regular expression ^(?=.*?[A-Za-z])(?=.*?[^a-zA-Z\\s]).{N,}$. The vote select has no HTML required and the server does not use the result of its check; it is shown to everybody, but the button is disabled without login or after voting. /register redirects a logged-in user. Forms without fields (logout, delete poll, delete account, Twitter login) and _csrf are not listed. Skipped: /test (JSON), /auth/twitter (needs Twitter keys). The footer link /error is only a not found page. The reset mail needs an SMTP server."
+}

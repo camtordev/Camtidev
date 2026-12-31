@@ -1,0 +1,1661 @@
+{
+ "project": "fixflow-app",
+ "framework": "laravel",
+ "ui": "spa-inertia-vue",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "routes/web.php:7"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "app/Providers/FortifyServiceProvider.php:50 (Fortify; guest only)"
+  },
+  {
+   "route": "/register",
+   "auth": "public",
+   "source": "app/Providers/FortifyServiceProvider.php:69 (Fortify; guest only)"
+  },
+  {
+   "route": "/forgot-password",
+   "auth": "public",
+   "source": "app/Providers/FortifyServiceProvider.php:61 (Fortify; guest only)"
+  },
+  {
+   "route": "/reset-password/{token}",
+   "auth": "public",
+   "source": "app/Providers/FortifyServiceProvider.php:56 (Fortify; guest only)"
+  },
+  {
+   "route": "/two-factor-challenge",
+   "auth": "public",
+   "source": "app/Providers/FortifyServiceProvider.php:71 (Fortify; only after the password step of a user with 2FA, otherwise it redirects to /login)"
+  },
+  {
+   "route": "/email/verify",
+   "auth": "login",
+   "source": "app/Providers/FortifyServiceProvider.php:65 (Fortify; a verified user is redirected)"
+  },
+  {
+   "route": "/user/confirm-password",
+   "auth": "login",
+   "source": "app/Providers/FortifyServiceProvider.php:73 (Fortify)"
+  },
+  {
+   "route": "/dashboard",
+   "auth": "login",
+   "source": "routes/web.php:13"
+  },
+  {
+   "route": "/settings/profile",
+   "auth": "login",
+   "source": "routes/settings.php:12"
+  },
+  {
+   "route": "/settings/password",
+   "auth": "login",
+   "source": "routes/settings.php:19"
+  },
+  {
+   "route": "/settings/appearance",
+   "auth": "login",
+   "source": "routes/settings.php:25"
+  },
+  {
+   "route": "/settings/two-factor",
+   "auth": "login",
+   "source": "routes/settings.php:29 (asks for the password again at /user/confirm-password)"
+  },
+  {
+   "route": "/users",
+   "auth": "login",
+   "source": "routes/users.php:8"
+  },
+  {
+   "route": "/users/create",
+   "auth": "role:admin",
+   "source": "routes/users.php:12"
+  },
+  {
+   "route": "/users/{user}",
+   "auth": "login",
+   "source": "routes/users.php:20"
+  },
+  {
+   "route": "/users/{user}/edit",
+   "auth": "role:admin",
+   "source": "routes/users.php:24"
+  },
+  {
+   "route": "/customers",
+   "auth": "login",
+   "source": "routes/customers.php:8"
+  },
+  {
+   "route": "/customers/create",
+   "auth": "role:admin,manager",
+   "source": "routes/customers.php:12"
+  },
+  {
+   "route": "/customers/{customer}",
+   "auth": "login",
+   "source": "routes/customers.php:20"
+  },
+  {
+   "route": "/customers/{customer}/edit",
+   "auth": "role:admin,manager",
+   "source": "routes/customers.php:24"
+  },
+  {
+   "route": "/devices",
+   "auth": "login",
+   "source": "routes/devices.php:8"
+  },
+  {
+   "route": "/customers/{customer}/devices/create",
+   "auth": "login",
+   "source": "routes/devices.php:12"
+  },
+  {
+   "route": "/devices/{device}",
+   "auth": "login",
+   "source": "routes/devices.php:20"
+  },
+  {
+   "route": "/devices/{device}/edit",
+   "auth": "login",
+   "source": "routes/devices.php:24"
+  },
+  {
+   "route": "/tickets",
+   "auth": "login",
+   "source": "routes/tickets.php:9"
+  },
+  {
+   "route": "/devices/{device}/tickets/create",
+   "auth": "login",
+   "source": "routes/tickets.php:13"
+  },
+  {
+   "route": "/tickets/{ticket}",
+   "auth": "login",
+   "source": "routes/tickets.php:21"
+  },
+  {
+   "route": "/tickets/{ticket}/edit",
+   "auth": "login",
+   "source": "routes/tickets.php:25"
+  },
+  {
+   "route": "/tasks",
+   "auth": "login",
+   "source": "routes/tasks.php:8"
+  },
+  {
+   "route": "/tickets/{ticket}/tasks/create",
+   "auth": "login",
+   "source": "routes/tasks.php:12"
+  },
+  {
+   "route": "/tasks/{task}",
+   "auth": "login",
+   "source": "routes/tasks.php:20"
+  },
+  {
+   "route": "/tasks/{task}/edit",
+   "auth": "login",
+   "source": "routes/tasks.php:24"
+  },
+  {
+   "route": "/orders",
+   "auth": "login",
+   "source": "routes/orders.php:8"
+  },
+  {
+   "route": "/tickets/{ticket}/orders/create",
+   "auth": "login",
+   "source": "routes/orders.php:12"
+  },
+  {
+   "route": "/orders/{order}",
+   "auth": "login",
+   "source": "routes/orders.php:20"
+  },
+  {
+   "route": "/orders/{order}/edit",
+   "auth": "login",
+   "source": "routes/orders.php:24"
+  },
+  {
+   "route": "/invoices",
+   "auth": "login",
+   "source": "routes/invoices.php:8"
+  },
+  {
+   "route": "/invoices/{invoice}",
+   "auth": "login",
+   "source": "routes/invoices.php:12"
+  },
+  {
+   "route": "/invoices/{invoice}/edit",
+   "auth": "login",
+   "source": "routes/invoices.php:16"
+  },
+  {
+   "route": "/transactions",
+   "auth": "login",
+   "source": "routes/transactions.php:8"
+  },
+  {
+   "route": "/invoices/{invoice}/transactions/create",
+   "auth": "login",
+   "source": "routes/transactions.php:12"
+  },
+  {
+   "route": "/transactions/{transaction}",
+   "auth": "login",
+   "source": "routes/transactions.php:20 (shows the edit form)"
+  },
+  {
+   "route": "/transactions/{transaction}/edit",
+   "auth": "login",
+   "source": "routes/transactions.php:24"
+  },
+  {
+   "route": "/adjustments",
+   "auth": "login",
+   "source": "routes/adjustments.php:8"
+  },
+  {
+   "route": "/invoices/{invoice}/adjustments/create",
+   "auth": "login",
+   "source": "routes/adjustments.php:12"
+  },
+  {
+   "route": "/adjustments/{adjustment}",
+   "auth": "login",
+   "source": "routes/adjustments.php:20 (shows the edit form)"
+  },
+  {
+   "route": "/adjustments/{adjustment}/edit",
+   "auth": "login",
+   "source": "routes/adjustments.php:24"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/login",
+   "action": "POST /login",
+   "source": "resources/js/pages/auth/Login.vue:36",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "remember",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/register",
+   "action": "POST /register",
+   "source": "resources/js/pages/auth/Register.vue:29; app/Actions/Fortify/CreateNewUser.php; app/Http/Requests/Concerns/ProfileRules.php",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": false,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "lowercase",
+      "unique"
+     ]
+    },
+    {
+     "name": "phone",
+     "type": "tel",
+     "required": false,
+     "rules": [
+      "maxLength(20)",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "equalTo(password_confirmation)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/forgot-password",
+   "action": "POST /forgot-password",
+   "source": "resources/js/pages/auth/ForgotPassword.vue:28",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/reset-password/{token}",
+   "action": "POST /reset-password",
+   "source": "resources/js/pages/auth/ResetPassword.vue:28; app/Actions/Fortify/ResetUserPassword.php; app/Http/Requests/Concerns/PasswordRules.php",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "readonly"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "equalTo(password_confirmation)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/two-factor-challenge",
+   "action": "POST /two-factor-challenge",
+   "source": "resources/js/pages/auth/TwoFactorChallenge.vue:66",
+   "fields": [
+    {
+     "name": "code",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(6)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/two-factor-challenge",
+   "action": "POST /two-factor-challenge (second form, shown with a link)",
+   "source": "resources/js/pages/auth/TwoFactorChallenge.vue:115",
+   "fields": [
+    {
+     "name": "recovery_code",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/user/confirm-password",
+   "action": "POST /user/confirm-password",
+   "source": "resources/js/pages/auth/ConfirmPassword.vue:21",
+   "fields": [
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/settings/profile",
+   "action": "PATCH /settings/profile",
+   "source": "resources/js/pages/settings/Profile.vue:42; app/Http/Requests/Settings/ProfileUpdateRequest.php; app/Http/Requests/Concerns/ProfileRules.php",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": false,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "lowercase",
+      "unique"
+     ]
+    },
+    {
+     "name": "phone",
+     "type": "tel",
+     "required": false,
+     "rules": [
+      "maxLength(20)",
+      "unique"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/settings/profile",
+   "action": "DELETE /settings/profile (dialog)",
+   "source": "resources/js/components/settings/DeleteUser.vue:57; app/Http/Requests/Settings/ProfileDeleteRequest.php",
+   "fields": [
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/settings/password",
+   "action": "PUT /settings/password",
+   "source": "resources/js/pages/settings/Password.vue:34; app/Http/Requests/Settings/PasswordUpdateRequest.php",
+   "fields": [
+    {
+     "name": "current_password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "equalTo(password_confirmation)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/settings/two-factor",
+   "action": "POST /user/confirmed-two-factor-authentication (dialog after enabling)",
+   "source": "resources/js/components/settings/TwoFactorSetupModal.vue:231",
+   "fields": [
+    {
+     "name": "code",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(6)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/users/create",
+   "action": "POST /users",
+   "source": "resources/js/components/users/UserForm.vue:53; app/Http/Requests/Concerns/UserRules.php",
+   "fields": [
+    {
+     "name": "role",
+     "type": "radio",
+     "required": false,
+     "rules": [
+      "in(admin,manager,technician)"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "lowercase",
+      "unique"
+     ]
+    },
+    {
+     "name": "phone",
+     "type": "tel",
+     "required": true,
+     "rules": [
+      "maxLength(20)",
+      "unique"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/users/{user}/edit",
+   "action": "PUT /users/{user}",
+   "source": "resources/js/components/users/UserForm.vue:53; app/Http/Requests/Concerns/UserRules.php",
+   "fields": [
+    {
+     "name": "role",
+     "type": "radio",
+     "required": true,
+     "rules": [
+      "in(admin,manager,technician)"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "lowercase",
+      "unique"
+     ]
+    },
+    {
+     "name": "phone",
+     "type": "tel",
+     "required": true,
+     "rules": [
+      "maxLength(20)",
+      "unique"
+     ]
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(active,suspended,terminated)"
+     ]
+    },
+    {
+     "name": "note",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/customers/create",
+   "action": "POST /customers",
+   "source": "resources/js/components/customers/CustomerForm.vue:56; app/Http/Requests/Concerns/CustomerRules.php",
+   "fields": [
+    {
+     "name": "type",
+     "type": "radio",
+     "required": false,
+     "rules": [
+      "in(individual,business)"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "company",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(255)",
+      "unique",
+      "required with type business"
+     ]
+    },
+    {
+     "name": "tax_number",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(50)",
+      "unique",
+      "required with type business"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": false,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "lowercase",
+      "unique"
+     ]
+    },
+    {
+     "name": "phone",
+     "type": "tel",
+     "required": false,
+     "rules": [
+      "maxLength(20)",
+      "unique"
+     ]
+    },
+    {
+     "name": "address",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(500)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/customers/{customer}/edit",
+   "action": "PUT /customers/{customer}",
+   "source": "resources/js/components/customers/CustomerForm.vue:56; app/Http/Requests/Concerns/CustomerRules.php",
+   "fields": [
+    {
+     "name": "type",
+     "type": "radio",
+     "required": true,
+     "rules": [
+      "in(individual,business)"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "company",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(255)",
+      "unique",
+      "required with type business"
+     ]
+    },
+    {
+     "name": "tax_number",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(50)",
+      "unique",
+      "required with type business"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": false,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "lowercase",
+      "unique"
+     ]
+    },
+    {
+     "name": "phone",
+     "type": "tel",
+     "required": false,
+     "rules": [
+      "maxLength(20)",
+      "unique"
+     ]
+    },
+    {
+     "name": "address",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(500)"
+     ]
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(active,suspended,archived)"
+     ]
+    },
+    {
+     "name": "note",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/customers/{customer}/devices/create",
+   "action": "POST /customers/{customer}/devices",
+   "source": "resources/js/components/devices/DeviceForm.vue:131; app/Http/Requests/Concerns/DeviceRules.php",
+   "fields": [
+    {
+     "name": "type",
+     "type": "radio",
+     "required": false,
+     "rules": [
+      "in(phone,tablet,laptop,desktop,wearable,other)"
+     ]
+    },
+    {
+     "name": "model",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "brand",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "color",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "imei",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(15)",
+      "unique"
+     ]
+    },
+    {
+     "name": "serial_number",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "passcode",
+     "type": "password",
+     "required": false,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "purchase_date",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "warranty_expire_date",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "date",
+      "afterOrEqual(purchase_date)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/devices/{device}/edit",
+   "action": "PUT /devices/{device}",
+   "source": "resources/js/components/devices/DeviceForm.vue:131; app/Http/Requests/Concerns/DeviceRules.php",
+   "fields": [
+    {
+     "name": "type",
+     "type": "radio",
+     "required": true,
+     "rules": [
+      "in(phone,tablet,laptop,desktop,wearable,other)"
+     ]
+    },
+    {
+     "name": "model",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "brand",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "color",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "imei",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(15)",
+      "unique"
+     ]
+    },
+    {
+     "name": "serial_number",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "passcode",
+     "type": "password",
+     "required": false,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "purchase_date",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "warranty_expire_date",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "date",
+      "afterOrEqual(purchase_date)"
+     ]
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(received,in_service,ready,delivered)"
+     ]
+    },
+    {
+     "name": "note",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/devices/{device}/tickets/create",
+   "action": "POST /devices/{device}/tickets",
+   "source": "resources/js/components/tickets/TicketForm.vue:78; app/Http/Requests/Concerns/TicketRules.php",
+   "fields": [
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "priority",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(low,medium,high)"
+     ]
+    },
+    {
+     "name": "due_date",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "date",
+      "afterOrEqual(today)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/tickets/{ticket}/edit",
+   "action": "PUT /tickets/{ticket}",
+   "source": "resources/js/components/tickets/TicketForm.vue:78; app/Http/Requests/Concerns/TicketRules.php",
+   "fields": [
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "priority",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(low,medium,high)"
+     ]
+    },
+    {
+     "name": "due_date",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "date",
+      "afterOrEqual(today)"
+     ]
+    },
+    {
+     "name": "assignee_id",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "integer",
+      "exists(users.id)",
+      "readonly (a button assigns the own user)"
+     ]
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(created,in_progress,on_hold,resolved,closed,cancelled)"
+     ]
+    },
+    {
+     "name": "note",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/tickets/{ticket}/tasks/create",
+   "action": "POST /tickets/{ticket}/tasks",
+   "source": "resources/js/components/tasks/TaskForm.vue:91; app/Http/Requests/Concerns/TaskRules.php",
+   "fields": [
+    {
+     "name": "type",
+     "type": "radio",
+     "required": false,
+     "rules": [
+      "in(repair,diagnosis,testing,calibration,installation,upgrade,maintenance,cleaning,other)"
+     ]
+    },
+    {
+     "name": "priority",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(low,medium,high)"
+     ]
+    },
+    {
+     "name": "cost",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "step(0.01)"
+     ]
+    },
+    {
+     "name": "is_billable",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "boolean"
+     ]
+    },
+    {
+     "name": "approved_at",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "date (the box sends the current time)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/tasks/{task}/edit",
+   "action": "PUT /tasks/{task}",
+   "source": "resources/js/components/tasks/TaskForm.vue:91; app/Http/Requests/Concerns/TaskRules.php",
+   "fields": [
+    {
+     "name": "type",
+     "type": "radio",
+     "required": true,
+     "rules": [
+      "in(repair,diagnosis,testing,calibration,installation,upgrade,maintenance,cleaning,other)"
+     ]
+    },
+    {
+     "name": "priority",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(low,medium,high)"
+     ]
+    },
+    {
+     "name": "cost",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "step(0.01)"
+     ]
+    },
+    {
+     "name": "is_billable",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "boolean"
+     ]
+    },
+    {
+     "name": "assignee_id",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "integer",
+      "exists(users.id)",
+      "readonly (a button assigns the own user)"
+     ]
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(created,completed,cancelled)"
+     ]
+    },
+    {
+     "name": "approved_at",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "note",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/tickets/{ticket}/orders/create",
+   "action": "POST /tickets/{ticket}/orders",
+   "source": "resources/js/components/orders/OrderForm.vue:99; app/Http/Requests/Concerns/OrderRules.php",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "supplier",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "url",
+     "type": "url",
+     "required": false,
+     "rules": [
+      "url",
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "quantity",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "integer",
+      "min(1)"
+     ]
+    },
+    {
+     "name": "cost",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "step(0.01)"
+     ]
+    },
+    {
+     "name": "is_billable",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "boolean"
+     ]
+    },
+    {
+     "name": "approved_at",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "date (the box sends the current time)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/orders/{order}/edit",
+   "action": "PUT /orders/{order}",
+   "source": "resources/js/components/orders/OrderForm.vue:99; app/Http/Requests/Concerns/OrderRules.php",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "supplier",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "url",
+     "type": "url",
+     "required": false,
+     "rules": [
+      "url",
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "quantity",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "integer",
+      "min(1)"
+     ]
+    },
+    {
+     "name": "cost",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "step(0.01)"
+     ]
+    },
+    {
+     "name": "is_billable",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "boolean"
+     ]
+    },
+    {
+     "name": "assignee_id",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "integer",
+      "exists(users.id)",
+      "readonly (a button assigns the own user)"
+     ]
+    },
+    {
+     "name": "due_date",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "date",
+      "afterOrEqual(today)"
+     ]
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(created,shipped,received,cancelled)"
+     ]
+    },
+    {
+     "name": "approved_at",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "note",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/invoices/{invoice}/edit",
+   "action": "PUT /invoices/{invoice}",
+   "source": "resources/js/components/invoices/InvoiceForm.vue:49; app/Http/Requests/Concerns/InvoiceRules.php",
+   "fields": [
+    {
+     "name": "total",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "step(0.01)"
+     ]
+    },
+    {
+     "name": "due_date",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "date",
+      "afterOrEqual(today)"
+     ]
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(draft,issued,sent,paid,refunded,cancelled)"
+     ]
+    },
+    {
+     "name": "note",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/invoices/{invoice}/transactions/create",
+   "action": "POST /invoices/{invoice}/transactions",
+   "source": "resources/js/components/transactions/TransactionForm.vue:56; app/Http/Requests/Concerns/TransactionRules.php",
+   "fields": [
+    {
+     "name": "type",
+     "type": "radio",
+     "required": true,
+     "rules": [
+      "in(deposit,payment,refund)"
+     ]
+    },
+    {
+     "name": "amount",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "step(0.01)"
+     ]
+    },
+    {
+     "name": "method",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(cash,card,online)"
+     ]
+    },
+    {
+     "name": "note",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/transactions/{transaction}/edit",
+   "action": "PUT /transactions/{transaction}",
+   "source": "resources/js/components/transactions/TransactionForm.vue:56; app/Http/Requests/Concerns/TransactionRules.php",
+   "fields": [
+    {
+     "name": "type",
+     "type": "radio",
+     "required": true,
+     "rules": [
+      "in(deposit,payment,refund)"
+     ]
+    },
+    {
+     "name": "amount",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "step(0.01)"
+     ]
+    },
+    {
+     "name": "method",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(cash,card,online)"
+     ]
+    },
+    {
+     "name": "note",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/invoices/{invoice}/adjustments/create",
+   "action": "POST /invoices/{invoice}/adjustments",
+   "source": "resources/js/components/adjustments/AdjustmentForm.vue:76; app/Http/Requests/Concerns/AdjustmentRules.php",
+   "fields": [
+    {
+     "name": "type",
+     "type": "radio",
+     "required": false,
+     "rules": [
+      "options(discount,fee)"
+     ]
+    },
+    {
+     "name": "reason",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(bulk_service,promotion,loyalty,welcome,compensation,rush_service,delivery,late_payment,cancellation)"
+     ]
+    },
+    {
+     "name": "amount",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "step(0.01)"
+     ]
+    },
+    {
+     "name": "is_percent",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "boolean"
+     ]
+    },
+    {
+     "name": "note",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/adjustments/{adjustment}/edit",
+   "action": "PUT /adjustments/{adjustment}",
+   "source": "resources/js/components/adjustments/AdjustmentForm.vue:76; app/Http/Requests/Concerns/AdjustmentRules.php",
+   "fields": [
+    {
+     "name": "type",
+     "type": "radio",
+     "required": false,
+     "rules": [
+      "options(discount,fee)"
+     ]
+    },
+    {
+     "name": "reason",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(bulk_service,promotion,loyalty,welcome,compensation,rush_service,delivery,late_payment,cancellation)"
+     ]
+    },
+    {
+     "name": "amount",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "step(0.01)"
+     ]
+    },
+    {
+     "name": "is_percent",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "boolean"
+     ]
+    },
+    {
+     "name": "note",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/users/{user}",
+   "action": "PUT /users/{user} (note box; the other values are sent unchanged)",
+   "source": "resources/js/components/NoteCard.vue:25; resources/js/pages/users/Show.vue:38",
+   "fields": [
+    {
+     "name": "note",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/customers/{customer}",
+   "action": "PUT /customers/{customer} (note box; the other values are sent unchanged)",
+   "source": "resources/js/components/NoteCard.vue:25; resources/js/pages/customers/Show.vue:40",
+   "fields": [
+    {
+     "name": "note",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/devices/{device}",
+   "action": "PUT /devices/{device} (note box; the other values are sent unchanged)",
+   "source": "resources/js/components/NoteCard.vue:25; resources/js/pages/devices/Show.vue:40",
+   "fields": [
+    {
+     "name": "note",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/tickets/{ticket}",
+   "action": "PUT /tickets/{ticket} (note box; the other values are sent unchanged)",
+   "source": "resources/js/components/NoteCard.vue:25; resources/js/pages/tickets/Show.vue:45",
+   "fields": [
+    {
+     "name": "note",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/tasks/{task}",
+   "action": "PUT /tasks/{task} (note box; the other values are sent unchanged)",
+   "source": "resources/js/components/NoteCard.vue:25; resources/js/pages/tasks/Show.vue:37",
+   "fields": [
+    {
+     "name": "note",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/orders/{order}",
+   "action": "PUT /orders/{order} (note box; the other values are sent unchanged)",
+   "source": "resources/js/components/NoteCard.vue:25; resources/js/pages/orders/Show.vue:37",
+   "fields": [
+    {
+     "name": "note",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/invoices/{invoice}",
+   "action": "PUT /invoices/{invoice} (note box; the other values are sent unchanged)",
+   "source": "resources/js/components/NoteCard.vue:25; resources/js/pages/invoices/Show.vue:41",
+   "fields": [
+    {
+     "name": "note",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/tickets/{ticket}",
+   "action": "POST /tickets/{ticket}/attachments (AJAX, one per file)",
+   "source": "resources/js/components/attachments/AttachmentUploader.vue:47; app/Http/Requests/TicketAttachments/TicketAttachmentStoreRequest.php",
+   "fields": [
+    {
+     "name": "file",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "accept(jpg,jpeg,png,webp,pdf,txt,doc,docx,xls,xlsx)",
+      "maxSize(10240KB)",
+      "multiple"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "admin",
+  "manager",
+  "technician"
+ ],
+ "test_user": {
+  "role": "admin",
+  "login": "admin@demo.com",
+  "password": "password",
+  "login_path": "/login",
+  "seed_command": null
+ },
+ "build_notes": "Laravel 12 with Fortify, Inertia 2 and Vue 3 (TypeScript, Vite, Tailwind 4). SQLite by default in .env.example, queue and session in the database, mail to the log. There is no README; composer setup is the script of composer.json. DatabaseSeeder makes demo data. The Vue files import @/routes and @/actions made by the Wayfinder plugin, which needs PHP during the build.",
+ "notes": "Roles in users.role: admin, manager, technician (default). UserSeeder makes one user per role (admin@demo.com, manager@demo.com, technician@demo.com) with the password of the factory, \"password\". Policies: only admin creates and edits users; admin and manager create and edit customers; everything else is open to any user with a verified mail (verified middleware; User implements MustVerifyEmail; the settings profile does not need it). The forms are Vue components: the entity forms use useForm with v-model, so their inputs have no name attribute; the names here are the keys that are sent. No input is required in the HTML except recovery_code; the rules are of the server. type and priority are optional when creating and required when editing; the models give them a default, which the screen shows. phone is nullable in the validation of the register and profile forms, but the column users.phone is not nullable, so an empty phone is a database error. In adjustments type is not validated and not saved: it filters the reasons, and the server takes the type from the reason. company and tax_number are shown only with type business, imei only with phone or tablet. warranty_expire_date is computed in the browser from a select of months. Password::defaults() is 8 characters outside production and 12 with mixed case, numbers and symbols in production. /transactions/{transaction} and /adjustments/{adjustment} show the same form as their edit page (listed only there). Not listed: the search box and filters of the lists (inputs without name that change the query string by script), the status and assignee menus (links with PUT), delete buttons, resend mail, appearance selector, attachments download, preview and thumbnail (files), /settings (redirect), /two-factor routes of Fortify that answer JSON."
+}

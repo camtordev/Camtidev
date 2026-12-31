@@ -1,0 +1,298 @@
+{
+ "project": "wde-online-shop",
+ "framework": "express",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/products",
+   "auth": "public",
+   "source": "routes/products.routes.js:7 (/ redirects here)"
+  },
+  {
+   "route": "/products/{id}",
+   "auth": "public",
+   "source": "routes/products.routes.js:9"
+  },
+  {
+   "route": "/auth/signup",
+   "auth": "public",
+   "source": "routes/auth.routes.js:8"
+  },
+  {
+   "route": "/auth/login",
+   "auth": "public",
+   "source": "routes/auth.routes.js:12"
+  },
+  {
+   "route": "/cart",
+   "auth": "public",
+   "source": "routes/cart.routes.js:7"
+  },
+  {
+   "route": "/401",
+   "auth": "public",
+   "source": "routes/base.routes.js:9"
+  },
+  {
+   "route": "/403",
+   "auth": "public",
+   "source": "routes/base.routes.js:13"
+  },
+  {
+   "route": "/orders",
+   "auth": "login",
+   "source": "routes/orders.routes.js:8; middleware/protect-routes.js"
+  },
+  {
+   "route": "/orders/success",
+   "auth": "login",
+   "source": "routes/orders.routes.js:12; middleware/protect-routes.js"
+  },
+  {
+   "route": "/orders/failure",
+   "auth": "login",
+   "source": "routes/orders.routes.js:14; middleware/protect-routes.js"
+  },
+  {
+   "route": "/admin/products",
+   "auth": "role:admin",
+   "source": "routes/admin.routes.js:18; middleware/protect-routes.js"
+  },
+  {
+   "route": "/admin/products/new",
+   "auth": "role:admin",
+   "source": "routes/admin.routes.js:9; middleware/protect-routes.js"
+  },
+  {
+   "route": "/admin/products/{id}",
+   "auth": "role:admin",
+   "source": "routes/admin.routes.js:12; middleware/protect-routes.js"
+  },
+  {
+   "route": "/admin/orders",
+   "auth": "role:admin",
+   "source": "routes/admin.routes.js:22; middleware/protect-routes.js"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/auth/login",
+   "action": "POST /auth/login",
+   "source": "views/customer/auth/login.ejs:15",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/auth/signup",
+   "action": "POST /auth/signup",
+   "source": "views/customer/auth/signup.ejs:15; util/validation.js; controllers/auth.controller.js:18",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "confirm-email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "equalTo(email)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)"
+     ]
+    },
+    {
+     "name": "fullname",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "street",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "postal",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(4)"
+     ]
+    },
+    {
+     "name": "city",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/cart",
+   "action": "PATCH /cart/items (by script, one per item; the input has no name, the script sends productId and quantity)",
+   "source": "views/customer/cart/includes/cart-item.ejs:13; public/scripts/cart-item-management.js",
+   "fields": [
+    {
+     "name": "quantity",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/products/new",
+   "action": "POST /admin/products (multipart)",
+   "source": "views/admin/products/includes/product-form.ejs:1; config/cloudinary.js",
+   "fields": [
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "image",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "accept(image/png,image/jpg,image/jpeg)"
+     ]
+    },
+    {
+     "name": "summary",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(250)"
+     ]
+    },
+    {
+     "name": "price",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0.01)",
+      "step(0.01)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/products/{id}",
+   "action": "POST /admin/products/{id} (multipart)",
+   "source": "views/admin/products/includes/product-form.ejs:1; models/product.model.js",
+   "fields": [
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "image",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(image/png,image/jpg,image/jpeg)"
+     ]
+    },
+    {
+     "name": "summary",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(250)"
+     ]
+    },
+    {
+     "name": "price",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0.01)",
+      "step(0.01)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/orders",
+   "action": "PATCH /admin/orders/{id} (by script, one per order; status is sent as newStatus)",
+   "source": "views/shared/includes/order-item.ejs:23; public/scripts/order-management.js",
+   "fields": [
+    {
+     "name": "orderid",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(pending,fulfilled,cancelled)"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "admin",
+  "customer"
+ ],
+ "test_user": {
+  "role": "admin",
+  "login": "admin.user@wde.com",
+  "password": "Demo-pass-2026",
+  "login_path": "/auth/login",
+  "seed_command": null
+ },
+ "build_notes": "Node 14 Dockerfile, Express 4 + EJS + mysql2. docker-compose.yaml: server and MySQL (service and host name database, fixed in data/database.js and config/session.js), env files env/server.env and env/mysql.env not in the repository (MYSQL_USER, MYSQL_PASSWORD, SESSION_SECRET, STRIPE_API_KEY, CLOUDINARY_*). Tables by hand from data/sql/01..11 (mixed with SELECT statements); the sessions table is made by express-mysql-session. No products or users in the scripts; 06 makes admin the account admin.user@wde.com, which has to sign up first.",
+ "notes": "Two kinds of user by users.is_admin; protect-routes sends anonymous users to /401 and non admins of /admin to /403. /401 and /403 render error pages. The nav shows Shop and Cart to customers and Manage Products / Manage Orders to the admin. Skipped: / (redirect to /products), logout form and Buy Items form of /cart (only _csrf), Add to Cart and Delete buttons (scripts, no form). _csrf is not listed. Checkout (POST /orders) saves the order and then needs Stripe; saving a product uploads its image to Cloudinary. image is required in the edit form only when the product has none. summary accepts 250 in the HTML but the column is VARCHAR(128). email on the server only checks that it has @."
+}

@@ -1,0 +1,278 @@
+{
+ "project": "build-an-ecommerce-app-in-laravel",
+ "framework": "laravel",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "final-source/app/routes.php:14 StoreController@getIndex"
+  },
+  {
+   "route": "/store",
+   "auth": "public",
+   "source": "final-source/app/routes.php:18 StoreController@getIndex (same page as /)"
+  },
+  {
+   "route": "/store/view/{id}",
+   "auth": "public",
+   "source": "final-source/app/controllers/StoreController.php:16"
+  },
+  {
+   "route": "/store/category/{id}",
+   "auth": "public",
+   "source": "final-source/app/controllers/StoreController.php:20"
+  },
+  {
+   "route": "/store/search",
+   "auth": "public",
+   "source": "final-source/app/controllers/StoreController.php:26 (?keyword=)"
+  },
+  {
+   "route": "/store/contact",
+   "auth": "public",
+   "source": "final-source/app/controllers/StoreController.php:59"
+  },
+  {
+   "route": "/store/cart",
+   "auth": "login",
+   "source": "final-source/app/controllers/StoreController.php:49"
+  },
+  {
+   "route": "/users/newaccount",
+   "auth": "public",
+   "source": "final-source/app/controllers/UsersController.php:10"
+  },
+  {
+   "route": "/users/signin",
+   "auth": "public",
+   "source": "final-source/app/controllers/UsersController.php:36"
+  },
+  {
+   "route": "/admin/categories",
+   "auth": "role:admin",
+   "source": "final-source/app/controllers/CategoriesController.php:11"
+  },
+  {
+   "route": "/admin/products",
+   "auth": "role:admin",
+   "source": "final-source/app/controllers/ProductsController.php:11"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/",
+   "action": "GET /store/search (header of every page)",
+   "source": "final-source/app/views/layouts/main.blade.php:48",
+   "fields": [
+    {
+     "name": "keyword",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/store/view/{id}",
+   "action": "POST /store/addtocart",
+   "source": "final-source/app/views/store/view.blade.php:14",
+   "fields": [
+    {
+     "name": "quantity",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(2)"
+     ]
+    },
+    {
+     "name": "id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/users/newaccount",
+   "action": "POST /users/create",
+   "source": "final-source/app/views/users/newaccount.blade.php:21; final-source/app/models/User.php:24",
+   "fields": [
+    {
+     "name": "firstname",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "alpha"
+     ]
+    },
+    {
+     "name": "lastname",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "alpha"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "alphaNumeric",
+      "minLength(8)",
+      "maxLength(12)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "alphaNumeric",
+      "minLength(8)",
+      "maxLength(12)",
+      "equalTo(password)"
+     ]
+    },
+    {
+     "name": "telephone",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(10)",
+      "maxLength(12)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/users/signin",
+   "action": "POST /users/signin",
+   "source": "final-source/app/views/users/signin.blade.php:7",
+   "fields": [
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/categories",
+   "action": "POST /admin/categories/create",
+   "source": "final-source/app/views/categories/index.blade.php:39; final-source/app/models/Category.php:7",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(3)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/products",
+   "action": "POST /admin/products/create (multipart)",
+   "source": "final-source/app/views/products/index.blade.php:46; final-source/app/models/Product.php:7",
+   "fields": [
+    {
+     "name": "category_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "integer"
+     ]
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "minLength(20)"
+     ]
+    },
+    {
+     "name": "price",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "numeric"
+     ]
+    },
+    {
+     "name": "image",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "image",
+      "accept(jpeg,jpg,bmp,png,gif)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/products",
+   "action": "POST /admin/products/toggle-availability (one per product)",
+   "source": "final-source/app/views/products/index.blade.php:23",
+   "fields": [
+    {
+     "name": "id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "availability",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(1,0)"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "admin",
+  "user"
+ ],
+ "test_user": {
+  "role": "admin",
+  "login": "jon@doe.com",
+  "password": "mypassword",
+  "login_path": "/users/signin",
+  "seed_command": null
+ },
+ "build_notes": "Laravel 4.0 application in the subfolder final-source/ (composer.lock included; needs mcrypt, so an old PHP 5; intervention/image and moltin/laravel-cart from dev-master, fixed by the lock). starting-resources/ is a static HTML template, not part of the app. MySQL in app/config/database.php: 127.0.0.1, database ecomm, root, no password. php artisan migrate; DatabaseSeeder creates jon@doe.com / mypassword (admin). The README does not explain how to run it.",
+ "notes": "Two kinds of user by users.admin: the filter admin sends everybody else to /; the filter auth sends to /users/signin. New accounts are not admin. No categories or products in the seed: the admin has to create them. Route::controller also answers at the /index paths (/store/index, /admin/categories/index, /admin/products/index) with the same pages. The search form is in the header of every page and is listed once. All rules are server side (no HTML required). Forms with only hidden fields are not listed (add to cart of /, category and search; delete of categories and products; PayPal checkout of /store/cart). Skipped, redirects: /users/signout, /store/removeitem/{identifier}. The email of /users/signin has no format rule."
+}

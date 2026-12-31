@@ -1,0 +1,748 @@
+{
+ "project": "Health-Care",
+ "framework": "nextjs",
+ "ui": "react-ssr",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "app/page.tsx"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "app/login/page.tsx"
+  },
+  {
+   "route": "/signup",
+   "auth": "public",
+   "source": "app/signup/page.tsx"
+  },
+  {
+   "route": "/forgot-password",
+   "auth": "public",
+   "source": "app/forgot-password/page.tsx"
+  },
+  {
+   "route": "/dashboard/patient",
+   "auth": "role:patient",
+   "source": "app/dashboard/patient/page.tsx (middleware.ts: another role is sent to its own dashboard)"
+  },
+  {
+   "route": "/dashboard/patient/appointments",
+   "auth": "role:patient",
+   "source": "app/dashboard/patient/appointments/page.tsx (middleware.ts: another role is sent to its own dashboard)"
+  },
+  {
+   "route": "/dashboard/patient/book-appointment",
+   "auth": "role:patient",
+   "source": "app/dashboard/patient/book-appointment/page.tsx (middleware.ts: another role is sent to its own dashboard)"
+  },
+  {
+   "route": "/dashboard/patient/doctors",
+   "auth": "role:patient",
+   "source": "app/dashboard/patient/doctors/page.tsx (middleware.ts: another role is sent to its own dashboard)"
+  },
+  {
+   "route": "/dashboard/patient/help",
+   "auth": "role:patient",
+   "source": "app/dashboard/patient/help/page.tsx (middleware.ts: another role is sent to its own dashboard)"
+  },
+  {
+   "route": "/dashboard/patient/notifications",
+   "auth": "role:patient",
+   "source": "app/dashboard/patient/notifications/page.tsx (middleware.ts: another role is sent to its own dashboard)"
+  },
+  {
+   "route": "/dashboard/patient/prescriptions",
+   "auth": "role:patient",
+   "source": "app/dashboard/patient/prescriptions/page.tsx (middleware.ts: another role is sent to its own dashboard)"
+  },
+  {
+   "route": "/dashboard/patient/profile",
+   "auth": "role:patient",
+   "source": "app/dashboard/patient/profile/page.tsx (middleware.ts: another role is sent to its own dashboard)"
+  },
+  {
+   "route": "/dashboard/patient/records",
+   "auth": "role:patient",
+   "source": "app/dashboard/patient/records/page.tsx (middleware.ts: another role is sent to its own dashboard)"
+  },
+  {
+   "route": "/dashboard/patient/settings",
+   "auth": "role:patient",
+   "source": "app/dashboard/patient/settings/page.tsx (middleware.ts: another role is sent to its own dashboard)"
+  },
+  {
+   "route": "/dashboard/patient/test-results",
+   "auth": "role:patient",
+   "source": "app/dashboard/patient/test-results/page.tsx (middleware.ts: another role is sent to its own dashboard)"
+  },
+  {
+   "route": "/dashboard/doctor",
+   "auth": "role:doctor",
+   "source": "app/dashboard/doctor/page.tsx (middleware.ts: another role is sent to its own dashboard)"
+  },
+  {
+   "route": "/dashboard/doctor/add-appointment",
+   "auth": "role:doctor",
+   "source": "app/dashboard/doctor/add-appointment/page.tsx (middleware.ts: another role is sent to its own dashboard)"
+  },
+  {
+   "route": "/dashboard/doctor/appointments",
+   "auth": "role:doctor",
+   "source": "app/dashboard/doctor/appointments/page.tsx (middleware.ts: another role is sent to its own dashboard)"
+  },
+  {
+   "route": "/dashboard/doctor/availability",
+   "auth": "role:doctor",
+   "source": "app/dashboard/doctor/availability/page.tsx (middleware.ts: another role is sent to its own dashboard)"
+  },
+  {
+   "route": "/dashboard/doctor/help",
+   "auth": "role:doctor",
+   "source": "app/dashboard/doctor/help/page.tsx (middleware.ts: another role is sent to its own dashboard)"
+  },
+  {
+   "route": "/dashboard/doctor/notifications",
+   "auth": "role:doctor",
+   "source": "app/dashboard/doctor/notifications/page.tsx (middleware.ts: another role is sent to its own dashboard)"
+  },
+  {
+   "route": "/dashboard/doctor/patient-records",
+   "auth": "role:doctor",
+   "source": "app/dashboard/doctor/patient-records/page.tsx (middleware.ts: another role is sent to its own dashboard)"
+  },
+  {
+   "route": "/dashboard/doctor/patients",
+   "auth": "role:doctor",
+   "source": "app/dashboard/doctor/patients/page.tsx (middleware.ts: another role is sent to its own dashboard)"
+  },
+  {
+   "route": "/dashboard/doctor/prescriptions",
+   "auth": "role:doctor",
+   "source": "app/dashboard/doctor/prescriptions/page.tsx (middleware.ts: another role is sent to its own dashboard)"
+  },
+  {
+   "route": "/dashboard/doctor/profile",
+   "auth": "role:doctor",
+   "source": "app/dashboard/doctor/profile/page.tsx (middleware.ts: another role is sent to its own dashboard)"
+  },
+  {
+   "route": "/dashboard/doctor/reports",
+   "auth": "role:doctor",
+   "source": "app/dashboard/doctor/reports/page.tsx (middleware.ts: another role is sent to its own dashboard)"
+  },
+  {
+   "route": "/dashboard/doctor/schedule",
+   "auth": "role:doctor",
+   "source": "app/dashboard/doctor/schedule/page.tsx (middleware.ts: another role is sent to its own dashboard)"
+  },
+  {
+   "route": "/dashboard/doctor/settings",
+   "auth": "role:doctor",
+   "source": "app/dashboard/doctor/settings/page.tsx (middleware.ts: another role is sent to its own dashboard)"
+  },
+  {
+   "route": "/dashboard/admin",
+   "auth": "role:admin",
+   "source": "app/dashboard/admin/page.tsx (middleware.ts: another role is sent to its own dashboard)"
+  },
+  {
+   "route": "/dashboard/admin/accounts",
+   "auth": "role:admin",
+   "source": "app/dashboard/admin/accounts/page.tsx (middleware.ts: another role is sent to its own dashboard)"
+  },
+  {
+   "route": "/dashboard/admin/appointments",
+   "auth": "role:admin",
+   "source": "app/dashboard/admin/appointments/page.tsx (middleware.ts: another role is sent to its own dashboard)"
+  },
+  {
+   "route": "/dashboard/admin/audit-logs",
+   "auth": "role:admin",
+   "source": "app/dashboard/admin/audit-logs/page.tsx (middleware.ts: another role is sent to its own dashboard)"
+  },
+  {
+   "route": "/dashboard/admin/compliance",
+   "auth": "role:admin",
+   "source": "app/dashboard/admin/compliance/page.tsx (middleware.ts: another role is sent to its own dashboard)"
+  },
+  {
+   "route": "/dashboard/admin/doctors",
+   "auth": "role:admin",
+   "source": "app/dashboard/admin/doctors/page.tsx (middleware.ts: another role is sent to its own dashboard)"
+  },
+  {
+   "route": "/dashboard/admin/help",
+   "auth": "role:admin",
+   "source": "app/dashboard/admin/help/page.tsx (middleware.ts: another role is sent to its own dashboard)"
+  },
+  {
+   "route": "/dashboard/admin/missed-appointments",
+   "auth": "role:admin",
+   "source": "app/dashboard/admin/missed-appointments/page.tsx (middleware.ts: another role is sent to its own dashboard)"
+  },
+  {
+   "route": "/dashboard/admin/notifications",
+   "auth": "role:admin",
+   "source": "app/dashboard/admin/notifications/page.tsx (middleware.ts: another role is sent to its own dashboard)"
+  },
+  {
+   "route": "/dashboard/admin/patients",
+   "auth": "role:admin",
+   "source": "app/dashboard/admin/patients/page.tsx (middleware.ts: another role is sent to its own dashboard)"
+  },
+  {
+   "route": "/dashboard/admin/reports",
+   "auth": "role:admin",
+   "source": "app/dashboard/admin/reports/page.tsx (middleware.ts: another role is sent to its own dashboard)"
+  },
+  {
+   "route": "/dashboard/admin/settings",
+   "auth": "role:admin",
+   "source": "app/dashboard/admin/settings/page.tsx (middleware.ts: another role is sent to its own dashboard)"
+  },
+  {
+   "route": "/dashboard/admin/staff",
+   "auth": "role:admin",
+   "source": "app/dashboard/admin/staff/page.tsx (middleware.ts: another role is sent to its own dashboard)"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/login",
+   "action": "authClient signIn.email or a code by mail (by script)",
+   "source": "components/auth/login-form.tsx:346; lib/validations/auth.ts",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/signup",
+   "action": "authClient signUp.email (by script)",
+   "source": "components/auth/signup-form.tsx:247; lib/validations/auth.ts",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "maxLength(100)",
+      "pattern(^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d))"
+     ]
+    },
+    {
+     "name": "confirmPassword",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/forgot-password",
+   "action": "authClient forgetPassword.emailOtp (first step, by script)",
+   "source": "components/auth/forgot-password-form.tsx:353",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "exists"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/forgot-password",
+   "action": "authClient emailOtp.resetPassword (last step, by script)",
+   "source": "components/auth/forgot-password-form.tsx:225",
+   "fields": [
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)"
+     ]
+    },
+    {
+     "name": "confirmPassword",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/patient/book-appointment",
+   "action": "POST /api/appointments (JSON)",
+   "source": "app/dashboard/patient/book-appointment/page.tsx:151; app/api/appointments/route.ts",
+   "fields": [
+    {
+     "name": "appointmentType",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(CONSULTATION,FOLLOW_UP,CHECKUP,EMERGENCY,SURGERY,TEST,OTHER)"
+     ]
+    },
+    {
+     "name": "duration",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "integer",
+      "options(15,30,45,60,90,120)"
+     ]
+    },
+    {
+     "name": "urgencyLevel",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(ROUTINE,URGENT,EMERGENCY)"
+     ]
+    },
+    {
+     "name": "isFollowUp",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "reason",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "symptoms",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "patientPhone",
+     "type": "tel",
+     "required": true,
+     "rules": [
+      "maxLength(13)"
+     ]
+    },
+    {
+     "name": "patientEmail",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "insuranceProvider",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "insurancePolicyNumber",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "emergencyContactName",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "emergencyContactPhone",
+     "type": "tel",
+     "required": false,
+     "rules": [
+      "maxLength(13)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/patient/profile",
+   "action": "PATCH /api/user/profile (JSON)",
+   "source": "app/dashboard/patient/profile/page.tsx:112; app/api/user/profile/route.ts",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": false,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "phone",
+     "type": "tel",
+     "required": false,
+     "rules": [
+      "maxLength(13)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/doctor/profile",
+   "action": "PATCH /api/user/profile and PATCH /api/doctors/{id} (JSON)",
+   "source": "app/dashboard/doctor/profile/page.tsx:166; app/api/doctors/[id]/route.ts",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": false,
+     "rules": [
+      "disabled"
+     ]
+    },
+    {
+     "name": "specialization",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "licenseNumber",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "phone",
+     "type": "tel",
+     "required": false,
+     "rules": [
+      "maxLength(13)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/patient/records",
+   "action": "POST /api/medical-history (JSON)",
+   "source": "components/medical-history/medical-history-form.tsx:112; lib/validations/medical-history.ts",
+   "fields": [
+    {
+     "name": "bloodType",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(A_POSITIVE,A_NEGATIVE,B_POSITIVE,B_NEGATIVE,O_POSITIVE,O_NEGATIVE,AB_POSITIVE,AB_NEGATIVE,UNKNOWN)"
+     ]
+    },
+    {
+     "name": "height",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "max(300)",
+      "step(0.1)"
+     ]
+    },
+    {
+     "name": "weight",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "max(500)",
+      "step(0.1)"
+     ]
+    },
+    {
+     "name": "currentMedications",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(2000)"
+     ]
+    },
+    {
+     "name": "surgicalHistory",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(2000)"
+     ]
+    },
+    {
+     "name": "familyHistory",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(2000)"
+     ]
+    },
+    {
+     "name": "lifestyle",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(1000)"
+     ]
+    },
+    {
+     "name": "notes",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(2000)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/patient/records",
+   "action": "POST /api/medical-history/allergies (dialog, JSON)",
+   "source": "components/medical-history/allergy-list.tsx:126; lib/validations/medical-history.ts",
+   "fields": [
+    {
+     "name": "allergen",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(200)"
+     ]
+    },
+    {
+     "name": "reaction",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(500)"
+     ]
+    },
+    {
+     "name": "severity",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(MILD,MODERATE,SEVERE,LIFE_THREATENING)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/patient/records",
+   "action": "POST /api/medical-history/conditions (dialog, JSON)",
+   "source": "components/medical-history/chronic-conditions-list.tsx:123; lib/validations/medical-history.ts",
+   "fields": [
+    {
+     "name": "condition",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(200)"
+     ]
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(ACTIVE,MANAGED,RESOLVED)"
+     ]
+    },
+    {
+     "name": "treatment",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(1000)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/doctor/add-appointment",
+   "action": "POST /api/appointments (JSON)",
+   "source": "app/dashboard/doctor/add-appointment/page.tsx:244; app/api/appointments/route.ts",
+   "fields": [
+    {
+     "name": "reason",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/admin/doctors",
+   "action": "POST /api/doctors (dialog, JSON)",
+   "source": "app/dashboard/admin/doctors/page.tsx:311; app/api/doctors/route.ts",
+   "fields": [
+    {
+     "name": "specialization",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "licenseNumber",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "experience",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "integer",
+      "min(0)"
+     ]
+    },
+    {
+     "name": "consultationFee",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "step(0.01)"
+     ]
+    },
+    {
+     "name": "bio",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/admin/accounts",
+   "action": "POST /api/admin/users or PATCH /api/admin/users/{id} (dialog, JSON)",
+   "source": "app/dashboard/admin/accounts/page.tsx:397; app/api/admin/users/route.ts",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "role",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options(PATIENT,DOCTOR,ADMIN)"
+     ]
+    },
+    {
+     "name": "phone",
+     "type": "tel",
+     "required": false,
+     "rules": [
+      "maxLength(13)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)"
+     ]
+    },
+    {
+     "name": "confirmPassword",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "patient",
+  "doctor",
+  "admin"
+ ],
+ "test_user": {
+  "role": "patient",
+  "login": "demo@example.com",
+  "password": "Demo-pass-2026",
+  "login_path": "/login",
+  "seed_command": null
+ },
+ "build_notes": "Next.js 15.5 (app router, Turbopack), Prisma 6 with PostgreSQL (DATABASE_URL), Better Auth with mail and password and codes by mail, zod, shadcn/ui, npm. There are no migrations in the repository: the README says npx prisma migrate dev --name init. It also names .env.example and npx prisma db seed (optional), but neither the file nor a seed exist. The postinstall script is prisma generate --no-engine. Variables: BETTER_AUTH_URL, NEXT_PUBLIC_API_URL, RESEND_API_KEY and EMAIL_FROM (lib/email.ts creates the client at load), optional GEMINI_API_KEY and CRON_*.",
+ "notes": "Three roles in user.role: PATIENT (default at sign up), DOCTOR and ADMIN; the middleware sends each one to its own dashboard, and /dashboard is only a redirect. The project creates no users: a patient can be made at /signup (the mail code is asked but not needed to log in); doctor and admin of the config are invented, and their role must be set in the database (an administrator can do it in /dashboard/admin/accounts); a doctor also needs a profile (table Doctor). No input has a name attribute: the names of the inventory are the id of the inputs, and only where the id is the key that the page sends. For that reason these are not listed: username and bio of the settings pages (only username is sent, as name; bio is not sent), the doctor, specialization, date and time of the booking (select without native input, calendar and buttons; all but the specialization are needed), patientEmail and time of the doctor form, allergyNotes and conditionNotes, the text of a cancellation, the notes of missed appointments, the hours of /dashboard/doctor/availability (Switch and time inputs per day), the notification switches, search boxes, filters and the chat of the assistant. The selects are of Radix, without a native select. In the accounts dialog the password is only asked for a new user. Several pages (help, reports, prescriptions, compliance, audit-logs, test-results, patient-records) only show a text that says they are coming."
+}

@@ -1,0 +1,927 @@
+{
+ "project": "DigiTechHealth",
+ "framework": "flask",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "app/main/routes.py:13"
+  },
+  {
+   "route": "/home",
+   "auth": "login",
+   "source": "app/main/routes.py:17"
+  },
+  {
+   "route": "/account",
+   "auth": "login",
+   "source": "app/main/routes.py:195"
+  },
+  {
+   "route": "/dashboard",
+   "auth": "role:admin,doctor,receptionist",
+   "source": "app/main/routes.py:40 (patients are redirected to /home)"
+  },
+  {
+   "route": "/register",
+   "auth": "public",
+   "source": "app/auth/routes.py:8 (a logged-in user is redirected)"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "app/auth/routes.py:35 (a logged-in user is redirected)"
+  },
+  {
+   "route": "/doctors",
+   "auth": "login",
+   "source": "app/doctor/routes.py:10"
+  },
+  {
+   "route": "/doctor/profile",
+   "auth": "role:doctor",
+   "source": "app/doctor/routes.py:16 (others are redirected)"
+  },
+  {
+   "route": "/doctor/add",
+   "auth": "role:admin",
+   "source": "app/doctor/routes.py:44 (others are redirected)"
+  },
+  {
+   "route": "/doctor/{doctor_id}/update",
+   "auth": "role:admin",
+   "source": "app/doctor/routes.py:70 (others are redirected)"
+  },
+  {
+   "route": "/doctor/import",
+   "auth": "role:admin",
+   "source": "app/doctor/routes.py:137 (403 for others)"
+  },
+  {
+   "route": "/patients",
+   "auth": "role:admin,doctor,receptionist",
+   "source": "app/patient/routes.py:13 (a patient is redirected to the own record)"
+  },
+  {
+   "route": "/patient/{patient_id}",
+   "auth": "login",
+   "source": "app/patient/routes.py:28 (a patient only sees the own record, 403)"
+  },
+  {
+   "route": "/patient/new",
+   "auth": "login",
+   "source": "app/patient/routes.py:38 (no role check)"
+  },
+  {
+   "route": "/patient/{patient_id}/update",
+   "auth": "login",
+   "source": "app/patient/routes.py:58 (no role check)"
+  },
+  {
+   "route": "/patient/import",
+   "auth": "role:admin,doctor,receptionist",
+   "source": "app/patient/routes.py:123 (403 for others)"
+  },
+  {
+   "route": "/visit/import",
+   "auth": "role:admin,doctor,receptionist",
+   "source": "app/patient/routes.py:236 (403 for others)"
+  },
+  {
+   "route": "/visit/new",
+   "auth": "role:admin,doctor,receptionist",
+   "source": "app/patient/routes.py:345 (403 for others)"
+  },
+  {
+   "route": "/patient/{patient_id}/visit/new",
+   "auth": "role:admin,doctor,receptionist",
+   "source": "app/patient/routes.py:371 (403 for others)"
+  },
+  {
+   "route": "/visit/{visit_id}/update",
+   "auth": "role:admin,doctor,receptionist",
+   "source": "app/patient/routes.py:413 (403 for others)"
+  },
+  {
+   "route": "/visits",
+   "auth": "login",
+   "source": "app/patient/routes.py:401 (a patient sees the own visits)"
+  },
+  {
+   "route": "/appointments",
+   "auth": "login",
+   "source": "app/appointment/routes.py:8 (each role sees its own)"
+  },
+  {
+   "route": "/appointment/book",
+   "auth": "login",
+   "source": "app/appointment/routes.py:29"
+  },
+  {
+   "route": "/appointment/{appointment_id}/update",
+   "auth": "login",
+   "source": "app/appointment/routes.py:76 (the own appointments, 403)"
+  },
+  {
+   "route": "/invoices",
+   "auth": "login",
+   "source": "app/billing/routes.py:12 (a patient sees the own invoices)"
+  },
+  {
+   "route": "/invoice/{invoice_id}",
+   "auth": "login",
+   "source": "app/billing/routes.py:49 (a patient only sees the own invoices, 403)"
+  },
+  {
+   "route": "/invoice/new",
+   "auth": "role:admin,doctor,receptionist",
+   "source": "app/billing/routes.py:29 (403 for others)"
+  },
+  {
+   "route": "/billing/report",
+   "auth": "role:admin,doctor,receptionist",
+   "source": "app/billing/routes.py:62 (403 for others)"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/login",
+   "action": "POST /login",
+   "source": "app/templates/auth/login.html:19; app/auth/forms.py",
+   "fields": [
+    {
+     "name": "login_id",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "remember",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/register",
+   "action": "POST /register",
+   "source": "app/templates/auth/register.html:11; app/auth/forms.py",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(20)",
+      "unique"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "confirm_password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/account",
+   "action": "POST /account (multipart)",
+   "source": "app/templates/main/account.html:17; app/main/forms.py",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(20)",
+      "unique"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "contact",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(10)",
+      "maxLength(15)",
+      "unique"
+     ]
+    },
+    {
+     "name": "picture",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(jpg,png)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/doctor/profile",
+   "action": "POST /doctor/profile",
+   "source": "app/templates/doctor/profile.html:14; app/doctor/forms.py",
+   "fields": [
+    {
+     "name": "specialization",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "availability",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/doctor/add",
+   "action": "POST /doctor/add",
+   "source": "app/templates/doctor/add.html:10; app/doctor/forms.py",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(20)",
+      "unique"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "contact",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(10)",
+      "maxLength(15)",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "confirm_password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    },
+    {
+     "name": "specialization",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "availability",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/doctor/{doctor_id}/update",
+   "action": "POST /doctor/{doctor_id}/update",
+   "source": "app/templates/doctor/add.html:10; app/doctor/forms.py",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(20)",
+      "unique"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "contact",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(10)",
+      "maxLength(15)",
+      "unique"
+     ]
+    },
+    {
+     "name": "specialization",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "availability",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/doctor/import",
+   "action": "POST /doctor/import (multipart)",
+   "source": "app/templates/doctor/import.html:32; app/doctor/routes.py",
+   "fields": [
+    {
+     "name": "file",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "accept(.xlsx)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/patient/import",
+   "action": "POST /patient/import (multipart)",
+   "source": "app/templates/patient/import.html:32; app/patient/routes.py",
+   "fields": [
+    {
+     "name": "file",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "accept(.xlsx)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/visit/import",
+   "action": "POST /visit/import (multipart)",
+   "source": "app/templates/patient/import_visits.html:32; app/patient/routes.py",
+   "fields": [
+    {
+     "name": "file",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "accept(.xlsx)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/patient/new",
+   "action": "POST /patient/new (multipart)",
+   "source": "app/templates/patient/add.html:10; app/patient/forms.py",
+   "fields": [
+    {
+     "name": "picture",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(jpg,png)"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "age",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "integer",
+      "min(0)",
+      "max(150)"
+     ]
+    },
+    {
+     "name": "gender",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(Male,Female,Other)"
+     ]
+    },
+    {
+     "name": "contact",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(10)",
+      "maxLength(15)",
+      "unique"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "blood_group",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(,A+,A-,B+,B-,AB+,AB-,O+,O-)"
+     ]
+    },
+    {
+     "name": "emergency_contact",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(15)"
+     ]
+    },
+    {
+     "name": "medical_flags",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "address",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "medical_history",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/patient/{patient_id}/update",
+   "action": "POST /patient/{patient_id}/update (multipart)",
+   "source": "app/templates/patient/add.html:10; app/patient/forms.py",
+   "fields": [
+    {
+     "name": "picture",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(jpg,png)"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "age",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "integer",
+      "min(0)",
+      "max(150)"
+     ]
+    },
+    {
+     "name": "gender",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(Male,Female,Other)"
+     ]
+    },
+    {
+     "name": "contact",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(10)",
+      "maxLength(15)",
+      "unique"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "blood_group",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(,A+,A-,B+,B-,AB+,AB-,O+,O-)"
+     ]
+    },
+    {
+     "name": "emergency_contact",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(15)"
+     ]
+    },
+    {
+     "name": "medical_flags",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "address",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "medical_history",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/visit/new",
+   "action": "POST /visit/new",
+   "source": "app/templates/patient/add_visit.html:10; app/patient/visit_forms.py",
+   "fields": [
+    {
+     "name": "patient_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(patient.id)"
+     ]
+    },
+    {
+     "name": "doctor",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(doctor.id)"
+     ]
+    },
+    {
+     "name": "visit_date",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "reason",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "in_time",
+     "type": "time",
+     "required": true,
+     "rules": [
+      "time"
+     ]
+    },
+    {
+     "name": "out_time",
+     "type": "time",
+     "required": true,
+     "rules": [
+      "time"
+     ]
+    },
+    {
+     "name": "remarks",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/patient/{patient_id}/visit/new",
+   "action": "POST /patient/{patient_id}/visit/new",
+   "source": "app/templates/patient/add_visit.html:10; app/patient/visit_forms.py",
+   "fields": [
+    {
+     "name": "patient_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(patient.id)"
+     ]
+    },
+    {
+     "name": "doctor",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(doctor.id)"
+     ]
+    },
+    {
+     "name": "visit_date",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "reason",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "in_time",
+     "type": "time",
+     "required": true,
+     "rules": [
+      "time"
+     ]
+    },
+    {
+     "name": "out_time",
+     "type": "time",
+     "required": true,
+     "rules": [
+      "time"
+     ]
+    },
+    {
+     "name": "remarks",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/visit/{visit_id}/update",
+   "action": "POST /visit/{visit_id}/update",
+   "source": "app/templates/patient/add_visit.html:10; app/patient/visit_forms.py",
+   "fields": [
+    {
+     "name": "patient_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(patient.id)"
+     ]
+    },
+    {
+     "name": "doctor",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(doctor.id)"
+     ]
+    },
+    {
+     "name": "visit_date",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "reason",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "in_time",
+     "type": "time",
+     "required": true,
+     "rules": [
+      "time"
+     ]
+    },
+    {
+     "name": "out_time",
+     "type": "time",
+     "required": true,
+     "rules": [
+      "time"
+     ]
+    },
+    {
+     "name": "remarks",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/appointment/book",
+   "action": "POST /appointment/book",
+   "source": "app/templates/appointment/book.html:15; app/appointment/forms.py",
+   "fields": [
+    {
+     "name": "doctor",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(doctor.id)"
+     ]
+    },
+    {
+     "name": "patient",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(patient.id)"
+     ]
+    },
+    {
+     "name": "date_time",
+     "type": "datetime-local",
+     "required": true,
+     "rules": [
+      "dateTime",
+      "the doctor is free at that time"
+     ]
+    },
+    {
+     "name": "reason",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/appointment/{appointment_id}/update",
+   "action": "POST /appointment/{appointment_id}/update",
+   "source": "app/templates/appointment/book.html:15; app/appointment/forms.py",
+   "fields": [
+    {
+     "name": "doctor",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(doctor.id)"
+     ]
+    },
+    {
+     "name": "patient",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(patient.id)"
+     ]
+    },
+    {
+     "name": "date_time",
+     "type": "datetime-local",
+     "required": true,
+     "rules": [
+      "dateTime",
+      "the doctor is free at that time"
+     ]
+    },
+    {
+     "name": "reason",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/invoice/new",
+   "action": "POST /invoice/new",
+   "source": "app/templates/billing/create.html:10; app/billing/forms.py",
+   "fields": [
+    {
+     "name": "patient",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(patient.id)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "amount",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "numeric"
+     ]
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(Pending,Paid)"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "admin",
+  "doctor",
+  "receptionist",
+  "patient"
+ ],
+ "test_user": {
+  "role": "admin",
+  "login": "admin",
+  "password": "admin123",
+  "login_path": "/login",
+  "seed_command": null
+ },
+ "build_notes": "Python 3.8 or later, Flask 3.0.3, Flask-WTF 1.1.1, WTForms 3.0.1, pandas 2.2. SQLite by default (sqlite:///hms.db in instance/), DATABASE_URL and SECRET_KEY optional. README: pip install -r requirements.txt, flask db upgrade (the migrations folder exists), python run.py (port 5000, PORT to change it). create_admin.py (not in the README) creates admin / admin123.",
+ "notes": "Roles in user.role: patient (the only one of /register), doctor (made by an admin in /doctor/add), admin, receptionist; nothing in the interface creates a receptionist. The repository also carries a database (instance/hms.db) with a few users, where admin / admin123 already works. create_admin.py makes or resets the admin; the other users of the config are invented. The login takes the mail or the user name. unique of mail, user name and contact is checked by the forms and by the database. exists(...) are the choices of the selects, filled from the database; a patient only has the own record in the patient select. A patient can open /patient/new and update any patient, because there is no role check. out_time has no required validator nor HTML required, but WTForms refuses an empty time, so it is needed in practice (marked required). DataRequired also refuses 0 in age and amount. Without a session every page goes to /login. The import routes read the columns of an Excel template. Not listed: templates and exports (Excel and PDF files), /api/dashboard/stats (JSON), delete and pay (POST without fields), /logout."
+}

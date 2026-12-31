@@ -1,0 +1,188 @@
+{
+ "project": "spring-realworld",
+ "framework": "spring-boot",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "main-app/main-webapp/src/main/java/gt/app/web/mvc/IndexController.java:24"
+  },
+  {
+   "route": "/admin",
+   "auth": "role:admin",
+   "source": "IndexController.java:34; SecurityConfig.java (/admin/**)"
+  },
+  {
+   "route": "/admin/review/{id}",
+   "auth": "role:admin",
+   "source": "ReviewController.java:27"
+  },
+  {
+   "route": "/article",
+   "auth": "login",
+   "source": "ArticleController.java:31"
+  },
+  {
+   "route": "/article/new",
+   "auth": "login",
+   "source": "ArticleController.java:39"
+  },
+  {
+   "route": "/article/edit/{id}",
+   "auth": "login",
+   "source": "ArticleController.java:68 (@permEvaluator: owner or admin)"
+  },
+  {
+   "route": "/article/read/{id}",
+   "auth": "public",
+   "source": "ArticleController.java:103"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/",
+   "action": "POST /article/add (multipart)",
+   "source": "templates/article/_articles.html:8 article-editor (on / only when logged in); ArticleCreateDto; Article entity @NotEmpty",
+   "fields": [
+    {
+     "name": "id",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "content",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "files",
+     "type": "file",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/article/new",
+   "action": "POST /article/add (multipart)",
+   "source": "templates/article/_articles.html:8 article-editor (on / only when logged in); ArticleCreateDto; Article entity @NotEmpty",
+   "fields": [
+    {
+     "name": "id",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "content",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "files",
+     "type": "file",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/article/edit/{id}",
+   "action": "POST /article/edit (multipart)",
+   "source": "templates/article/edit-article.html:21; article-editor; ArticleEditDto (files is shown but not in the DTO)",
+   "fields": [
+    {
+     "name": "id",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "content",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "files",
+     "type": "file",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/article/read/{id}",
+   "action": "POST /article/addComment (multipart)",
+   "source": "templates/article/_articles.html:70 add-article-comment (logged in; one form per comment to answer)",
+   "fields": [
+    {
+     "name": "articleId",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "parentCommentId",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "content",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/review/{id}",
+   "action": "POST /admin/review",
+   "source": "templates/admin/review-article.html:19",
+   "fields": [
+    {
+     "name": "id",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "user",
+  "admin"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "user1",
+  "password": "pass",
+  "login_path": "/auth/login",
+  "seed_command": null
+ },
+ "build_notes": "Maven multi-module; the web application is main-app/main-webapp (port 8081). Needs MySQL (seedapp, liquibase), Artemis/ActiveMQ, Keycloak with the realm of resources/keycloak/realm-export.json, report-service and email-service (docker/docker-compose.yml). wro4j builds the css/js.",
+ "notes": "Login is Keycloak (OIDC): /auth/login, /auth/logout, /auth/settings, /auth/account and /auth/change-password only redirect to it; the login page itself is not of this application. Users of README: system/pass (admin), user1/pass, user2/pass. The templates user/signup.html, user/password.html and user/profile.html have no controller (dead): /signup, /password and /profile do not exist. /account/user/{id} returns an HTML fragment (tooltip), skipped. /article/delete/{id} deletes by GET and redirects; /download/file/{id} is a file; /api/** and /public/hello are REST. Links /account/followers, /account/mefollowing and /account/subscriptions have no handler. The review form sends verdict with its two submit buttons (PUBLISHED, BLOCKED)."
+}

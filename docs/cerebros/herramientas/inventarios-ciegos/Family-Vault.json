@@ -1,0 +1,214 @@
+{
+ "project": "Family-Vault",
+ "framework": "express",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "login",
+   "source": "controllers/home.js:51 (redirect to /login)"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "controllers/home.js:157"
+  },
+  {
+   "route": "/signup",
+   "auth": "public",
+   "source": "controllers/signup.js:9"
+  },
+  {
+   "route": "/api/user/{id}",
+   "auth": "public",
+   "source": "controllers/api/createUser.js:29 (page with the add relative form)"
+  },
+  {
+   "route": "/api/user/card/{id}",
+   "auth": "public",
+   "source": "controllers/api/displayCard.js:7"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/login",
+   "action": "POST /login",
+   "source": "views/partials/login_form.hbs:13; controllers/home.js:161",
+   "fields": [
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "labelled Password but named email"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/signup",
+   "action": "POST /signup",
+   "source": "views/signup.hbs:5; controllers/signup.js:13; models/User.js",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "date_of_birth",
+     "type": "date",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "sex",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(0,1)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)"
+     ]
+    },
+    {
+     "name": "biography",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/api/user/{id}",
+   "action": "POST /test",
+   "source": "views/partials/form_test.hbs:3; controllers/api/createUser.js:13; models/User.js",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "date_of_birth",
+     "type": "date",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "sex",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(0,1)"
+     ]
+    },
+    {
+     "name": "side_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(1,2,3,4,5)"
+     ]
+    },
+    {
+     "name": "biography",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "at most 100 words (script)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "req_params_id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "user_id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "who_related_id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "source_id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "side_from_sex",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "user"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "snooki@example.com",
+  "password": "snookipassword",
+  "login_path": "/login",
+  "seed_command": null
+ },
+ "build_notes": "Node 14.6 or later, Express 4 + express-handlebars + Sequelize 6 + MySQL (host localhost fixed in config/connection.js unless JAWSDB_URL is set; DB_NAME, DB_USER, DB_PASSWORD). db/schema.sql creates family_vault_db; server.js creates the tables with sequelize.sync. PORT 3001 by default. npm run seed (users, sides, relationships) exists in package.json; the README does not mention it.",
+ "notes": "One kind of user, no roles. The login has two inputs with the same name email (the second is labelled Password), and the server does not check the password (the check is commented out). The two inputs with the same name reach the server as a list. Without the seed data the sides table is empty, so /signup creates the user but fails to create its relationship and shows an error. / shows the family tree of the user with a form (no fields) per person that opens /api/user/{id}. Adding a relative (POST /test) asks the OpenAI API for a text first and fails without OPEN_AI_KEY and network; its hidden password and email are filled by a script from the name. POST /upload (Cloudinary) has no form. views/addnew.handlebars is not used."
+}

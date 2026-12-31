@@ -1,0 +1,257 @@
+{
+ "project": "simple-node-blog",
+ "framework": "express",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "routes/blog-routes.js:4"
+  },
+  {
+   "route": "/page/{page_id}",
+   "auth": "public",
+   "source": "routes/blog-routes.js:7 (optional second parameter :sort)"
+  },
+  {
+   "route": "/tag/{tag_id}",
+   "auth": "public",
+   "source": "routes/blog-routes.js:10 (optional :page_id and :sort)"
+  },
+  {
+   "route": "/post/{post_id}",
+   "auth": "public",
+   "source": "routes/blog-routes.js:13"
+  },
+  {
+   "route": "/full-list",
+   "auth": "public",
+   "source": "routes/blog-routes.js:16"
+  },
+  {
+   "route": "/full-list/{tag_id}",
+   "auth": "public",
+   "source": "routes/blog-routes.js:16"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "routes/auth-routes.js:7"
+  },
+  {
+   "route": "/my/profile",
+   "auth": "login",
+   "source": "routes/my-routes.js:7 (app.all /my/* access)"
+  },
+  {
+   "route": "/adm/posts",
+   "auth": "role:admin",
+   "source": "routes/admin/admin-routes.js:5 (app.all /adm/* access)"
+  },
+  {
+   "route": "/adm/posts/{tag_id}",
+   "auth": "role:admin",
+   "source": "routes/admin/admin-routes.js:5"
+  },
+  {
+   "route": "/adm/tags",
+   "auth": "role:admin",
+   "source": "routes/admin/admin-routes.js:7"
+  },
+  {
+   "route": "/adm/edit-post/{post_id}",
+   "auth": "role:admin",
+   "source": "routes/admin/admin-routes.js:11"
+  },
+  {
+   "route": "/adm/settings",
+   "auth": "role:admin",
+   "source": "routes/admin/settings-routes.js:3"
+  },
+  {
+   "route": "/adm/edit-param/{param_id}",
+   "auth": "role:admin",
+   "source": "routes/admin/settings-routes.js:5"
+  },
+  {
+   "route": "/adm/users",
+   "auth": "role:admin",
+   "source": "routes/admin/users-routes.js:3 (optional :page_id, unused by the handler)"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/login",
+   "action": "POST /auth/local",
+   "source": "views/login_form.pug:8; config/pass-local-conf.js",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/post/{post_id}",
+   "action": "POST /comment",
+   "source": "views/blog_post.pug (logged in only)",
+   "fields": [
+    {
+     "name": "post_id",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "text",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/my/profile",
+   "action": "POST /my/saveProfile",
+   "source": "views/profile.pug:6; routes/my.js:21-45",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "pattern(^[a-z0-9а-я\\ \\_\\-]+$)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/adm/tags",
+   "action": "POST /adm/add-tag/",
+   "source": "views/admin/tags_list.pug; routes/admin/admin.js addTag",
+   "fields": [
+    {
+     "name": "tagName",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/adm/edit-post/{post_id}",
+   "action": "POST /adm/save-post/",
+   "source": "views/admin/edit_post.pug",
+   "fields": [
+    {
+     "name": "post_id",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "header",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "text",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "up_date",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/adm/settings",
+   "action": "POST /adm/add-settings-param",
+   "source": "views/admin/settings_list.pug",
+   "fields": [
+    {
+     "name": "type",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(s_short,s_long,flag)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/adm/edit-param/{param_id}",
+   "action": "POST /adm/save-settings-param",
+   "source": "views/admin/edit_param.pug; routes/admin/settings.js saveParamm (fields depend on the type of the parameter)",
+   "fields": [
+    {
+     "name": "id",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "key",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "pattern(^[a-z][a-z0-9_]+$)"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "s_short",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "s_long",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "flag",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "user",
+  "writer",
+  "admin"
+ ],
+ "test_user": {
+  "role": "admin",
+  "login": "admin",
+  "password": "admin",
+  "login_path": "/login",
+  "seed_command": null
+ },
+ "build_notes": "Node, Express 4.17, pug 3, mysql 2.18, passport; .env committed (DB_USER, DB_PASSWORD, DB_DATABASE, sessions in MySQL with connect-mysql, APP_PORT=3737). Load sql/simple_node_blog.sql (README). The .env has DH_HOST instead of DB_HOST.",
+ "notes": "Local login (users.pass is md5) plus Facebook/Twitter/GitHub OAuth. No sign-up form: users come from OAuth or from the .sql (admin/admin). Role writer exists only in the list of roles: no page asks for it. Optional parameters of Express are listed once without and, when linked, once with the parameter. Actions by GET that redirect or answer JSON skipped: /logout, /auth-off/:type, /delcomment/:id, /adm/del-tag, /adm/del-post, /adm/post-visible, /adm/post-new, /adm/change-tag, /adm/toggle-tag, /adm/delete-settings-param, /adm/set-user-role, /adm/delete-user; also /rss/main.rss, /sitemap.txt, /robots.txt. An invalid key is ignored without a message; both patterns are case-insensitive."
+}

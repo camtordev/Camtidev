@@ -1,0 +1,839 @@
+{
+ "project": "wareshouse-management-system",
+ "framework": "laravel",
+ "ui": "livewire",
+ "pages": [
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "routes/web.php:17"
+  },
+  {
+   "route": "/",
+   "auth": "login",
+   "source": "routes/web.php:23"
+  },
+  {
+   "route": "/users",
+   "auth": "role:Super Admin",
+   "source": "routes/web.php:27 (permission user.view, which only Super Admin has after the seeders)"
+  },
+  {
+   "route": "/users/add",
+   "auth": "role:Super Admin",
+   "source": "routes/web.php:30 (permission user.create, which only Super Admin has after the seeders)"
+  },
+  {
+   "route": "/users/{id}/edit",
+   "auth": "role:Super Admin",
+   "source": "routes/web.php:33 (permission user.update, which only Super Admin has after the seeders)"
+  },
+  {
+   "route": "/goods",
+   "auth": "role:Super Admin",
+   "source": "routes/web.php:39 (permission goods.view, which only Super Admin has after the seeders)"
+  },
+  {
+   "route": "/goods/add",
+   "auth": "role:Super Admin",
+   "source": "routes/web.php:42 (permission goods.create, which only Super Admin has after the seeders)"
+  },
+  {
+   "route": "/goods/{id}/edit",
+   "auth": "role:Super Admin",
+   "source": "routes/web.php:45 (permission goods.update, which only Super Admin has after the seeders)"
+  },
+  {
+   "route": "/goods/{id}/detail",
+   "auth": "login",
+   "source": "routes/web.php:48"
+  },
+  {
+   "route": "/goods-categories",
+   "auth": "role:Super Admin",
+   "source": "routes/web.php:53 (permission goods-category.view, which only Super Admin has after the seeders)"
+  },
+  {
+   "route": "/goods-categories/add",
+   "auth": "role:Super Admin",
+   "source": "routes/web.php:56 (permission goods-category.create, which only Super Admin has after the seeders)"
+  },
+  {
+   "route": "/suppliers",
+   "auth": "role:Super Admin",
+   "source": "routes/web.php:65 (permission supplier.view, which only Super Admin has after the seeders)"
+  },
+  {
+   "route": "/suppliers/add",
+   "auth": "login",
+   "source": "routes/web.php:68"
+  },
+  {
+   "route": "/suppliers/{id}/edit",
+   "auth": "login",
+   "source": "routes/web.php:70"
+  },
+  {
+   "route": "/shippers",
+   "auth": "login",
+   "source": "routes/web.php:75"
+  },
+  {
+   "route": "/shippers/add",
+   "auth": "role:Super Admin",
+   "source": "routes/web.php:77 (permission shipper.create, which only Super Admin has after the seeders)"
+  },
+  {
+   "route": "/shippers/{id}/edit",
+   "auth": "role:Super Admin",
+   "source": "routes/web.php:80 (permission shipper.update, which only Super Admin has after the seeders)"
+  },
+  {
+   "route": "/receiving",
+   "auth": "login",
+   "source": "routes/web.php:86"
+  },
+  {
+   "route": "/receiving/{id}/detail",
+   "auth": "login",
+   "source": "routes/web.php:88"
+  },
+  {
+   "route": "/receiving/add",
+   "auth": "role:Super Admin",
+   "source": "routes/web.php:90 (permission goods-transaction.create, which only Super Admin has after the seeders)"
+  },
+  {
+   "route": "/dispatching",
+   "auth": "login",
+   "source": "routes/web.php:96"
+  },
+  {
+   "route": "/dispatching/add",
+   "auth": "role:Super Admin",
+   "source": "routes/web.php:98 (permission goods-transaction.create, which only Super Admin has after the seeders)"
+  },
+  {
+   "route": "/dispatching/{id}/detail",
+   "auth": "login",
+   "source": "routes/web.php:101"
+  },
+  {
+   "route": "/stock-opname",
+   "auth": "login",
+   "source": "routes/web.php:106"
+  },
+  {
+   "route": "/stock-opname/add",
+   "auth": "role:Super Admin",
+   "source": "routes/web.php:108 (permission goods-transaction.create, which only Super Admin has after the seeders)"
+  },
+  {
+   "route": "/stock-opname/{id}/detail",
+   "auth": "login",
+   "source": "routes/web.php:111"
+  },
+  {
+   "route": "/transaction-categories",
+   "auth": "role:Super Admin",
+   "source": "routes/web.php:116 (permission goods-transaction-category.view, which only Super Admin has after the seeders)"
+  },
+  {
+   "route": "/transaction-categories/add",
+   "auth": "role:Super Admin",
+   "source": "routes/web.php:119 (permission goods-transaction-category.create, which only Super Admin has after the seeders)"
+  },
+  {
+   "route": "/transaction-categories/{id}/edit",
+   "auth": "role:Super Admin",
+   "source": "routes/web.php:122 (permission goods-transaction-category.update, which only Super Admin has after the seeders)"
+  },
+  {
+   "route": "/roles",
+   "auth": "login",
+   "source": "routes/web.php:137 (the middleware role:Super Admin is written after group(), so it has no effect)"
+  },
+  {
+   "route": "/roles/add",
+   "auth": "login",
+   "source": "routes/web.php:139 (the middleware role:Super Admin is written after group(), so it has no effect)"
+  },
+  {
+   "route": "/roles/{id}/edit",
+   "auth": "login",
+   "source": "routes/web.php:141 (the middleware role:Super Admin is written after group(), so it has no effect)"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/login",
+   "action": "Livewire login",
+   "source": "resources/views/livewire/user/pages/login-page.blade.php:11; app/Http/Livewire/User/Pages/LoginPage.php:15",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/users/add",
+   "action": "Livewire submit",
+   "source": "resources/views/livewire/user/pages/user-add-page.blade.php:16; app/Http/Livewire/User/Pages/UserAddPage.php:20; database/migrations/2014_10_12_000000_create_users_table.php",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(60)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "email",
+      "unique",
+      "maxLength(60)"
+     ]
+    },
+    {
+     "name": "role",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options of the roles"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "confirmPassword",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/users/{id}/edit",
+   "action": "Livewire submit",
+   "source": "resources/views/livewire/user/pages/user-edit-page.blade.php:16; app/Http/Livewire/User/Pages/UserEditPage.php:40; database/migrations/2014_10_12_000000_create_users_table.php",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(60)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "email",
+      "unique",
+      "maxLength(60)"
+     ]
+    },
+    {
+     "name": "role",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options of the roles"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "confirmPassword",
+     "type": "password",
+     "required": false,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/goods/add",
+   "action": "Livewire submit",
+   "source": "resources/views/livewire/goods/pages/add-goods-page.blade.php:14; app/Http/Livewire/Goods/Pages/AddGoodsPage.php:23; database/migrations/2023_01_07_012838_create_wms_goods_table.php",
+   "fields": [
+    {
+     "name": "code",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(25)"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(80)"
+     ]
+    },
+    {
+     "name": "unitId",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options of the units"
+     ]
+    },
+    {
+     "name": "categoryIds",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "multiple",
+      "options of the categories"
+     ]
+    },
+    {
+     "name": "price",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)"
+     ]
+    },
+    {
+     "name": "stockLimit",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(200)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/goods/{id}/edit",
+   "action": "Livewire submit",
+   "source": "resources/views/livewire/goods/pages/edit-goods-page.blade.php:14; app/Http/Livewire/Goods/Pages/EditGoodsPage.php:26; database/migrations/2023_01_07_012838_create_wms_goods_table.php",
+   "fields": [
+    {
+     "name": "code",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(25)"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(80)"
+     ]
+    },
+    {
+     "name": "unitId",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options of the units"
+     ]
+    },
+    {
+     "name": "categoryIds",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "multiple",
+      "options of the categories"
+     ]
+    },
+    {
+     "name": "price",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)"
+     ]
+    },
+    {
+     "name": "stockLimit",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(200)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/goods-categories/add",
+   "action": "Livewire submit",
+   "source": "resources/views/livewire/goods-category/pages/add-category-page.blade.php:16; app/Http/Livewire/GoodsCategory/Pages/AddCategoryPage.php:13",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(60)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(200)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/suppliers/add",
+   "action": "Livewire submit",
+   "source": "resources/views/livewire/supplier/pages/add-supplier-page.blade.php:14; app/Http/Livewire/Supplier/Pages/AddSupplierPage.php:15",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(60)"
+     ]
+    },
+    {
+     "name": "address",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(200)"
+     ]
+    },
+    {
+     "name": "cp_name",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(60)"
+     ]
+    },
+    {
+     "name": "cp_phone",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "minLength(9)",
+      "maxLength(15)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/suppliers/{id}/edit",
+   "action": "Livewire submit",
+   "source": "resources/views/livewire/supplier/pages/edit-supplier-page.blade.php:14; app/Http/Livewire/Supplier/Pages/EditSupplierPage.php:18",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(60)"
+     ]
+    },
+    {
+     "name": "address",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(200)"
+     ]
+    },
+    {
+     "name": "cp_name",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(60)"
+     ]
+    },
+    {
+     "name": "cp_phone",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "minLength(9)",
+      "maxLength(15)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/shippers/add",
+   "action": "Livewire submit",
+   "source": "resources/views/livewire/shipper/pages/add-shipper-page.blade.php:14; app/Http/Livewire/Shipper/Pages/AddShipperPage.php:13",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(60)"
+     ]
+    },
+    {
+     "name": "cp_phone",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "minLength(9)",
+      "maxLength(15)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/shippers/{id}/edit",
+   "action": "Livewire submit",
+   "source": "resources/views/livewire/shipper/pages/edit-shipper-page.blade.php:14; app/Http/Livewire/Shipper/Pages/EditShipperPage.php:16",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(60)"
+     ]
+    },
+    {
+     "name": "cp_phone",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "minLength(9)",
+      "maxLength(15)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/receiving/add",
+   "action": "Livewire submit",
+   "source": "resources/views/livewire/receiving/pages/add-receiving-page.blade.php:15; app/Http/Livewire/Receiving/Pages/AddReceivingPage.php:27; resources/views/livewire/components/goods-selection.blade.php",
+   "fields": [
+    {
+     "name": "supplierId",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options of the suppliers"
+     ]
+    },
+    {
+     "name": "receiveAt",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(200)"
+     ]
+    },
+    {
+     "name": "goodsItems.{i}.goodsId",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options of the goods"
+     ]
+    },
+    {
+     "name": "goodsItems.{i}.quantity",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/dispatching/add",
+   "action": "Livewire submit",
+   "source": "resources/views/livewire/dispatching/pages/add-dispatching-page.blade.php:15; app/Http/Livewire/Dispatching/Pages/AddDispatchingPage.php:31; resources/views/livewire/components/goods-selection.blade.php",
+   "fields": [
+    {
+     "name": "shipperId",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options of the shippers"
+     ]
+    },
+    {
+     "name": "dispatchAt",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(200)"
+     ]
+    },
+    {
+     "name": "goodsItems.{i}.goodsId",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options of the goods"
+     ]
+    },
+    {
+     "name": "goodsItems.{i}.quantity",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(1)",
+      "not more than the stock"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/stock-opname/add",
+   "action": "Livewire submit",
+   "source": "resources/views/livewire/stock-opname/pages/add-stock-opname-page.blade.php:15; app/Http/Livewire/StockOpname/Pages/AddStockOpnamePage.php:28; resources/views/livewire/components/goods-selection.blade.php",
+   "fields": [
+    {
+     "name": "categoryId",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options of the transaction categories that are not receiving or dispatching"
+     ]
+    },
+    {
+     "name": "stockOpnameAt",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(200)"
+     ]
+    },
+    {
+     "name": "goodsItems.{i}.goodsId",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options of the goods"
+     ]
+    },
+    {
+     "name": "goodsItems.{i}.quantity",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(1)",
+      "not more than the stock when the category subtracts"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/transaction-categories/add",
+   "action": "Livewire submit",
+   "source": "resources/views/livewire/transaction-category/pages/add-transaction-category.blade.php:18; app/Http/Livewire/TransactionCategory/Pages/AddTransactionCategory.php:27; database/migrations/2023_01_07_012852_create_wms_goods_transaction_category_table.php:18",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(60)",
+      "maxLength(40)",
+      "unique"
+     ]
+    },
+    {
+     "name": "operation",
+     "type": "radio",
+     "required": true,
+     "rules": [
+      "options(addition,subtraction,change)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(200)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/transaction-categories/{id}/edit",
+   "action": "Livewire submit",
+   "source": "resources/views/livewire/transaction-category/pages/add-transaction-category.blade.php:18; app/Http/Livewire/TransactionCategory/Pages/AddTransactionCategory.php:27; database/migrations/2023_01_07_012852_create_wms_goods_transaction_category_table.php:18",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(60)",
+      "maxLength(40)",
+      "unique"
+     ]
+    },
+    {
+     "name": "operation",
+     "type": "radio",
+     "required": true,
+     "rules": [
+      "options(addition,subtraction,change)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(200)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/roles/add",
+   "action": "Livewire submit",
+   "source": "resources/views/livewire/user/pages/role-add-page.blade.php:21; app/Http/Livewire/User/Pages/RoleAddPage.php:44; database/migrations/2023_01_23_144107_create_permission_tables.php",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique",
+      "maxLength(125)"
+     ]
+    },
+    {
+     "name": "permissions",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "multiple",
+      "options of the permissions"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/roles/{id}/edit",
+   "action": "Livewire submit",
+   "source": "resources/views/livewire/user/pages/role-add-page.blade.php:21; app/Http/Livewire/User/Pages/RoleAddPage.php:44",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "permissions",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "multiple",
+      "options of the permissions"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "Super Admin",
+  "Warehouse Admin"
+ ],
+ "test_user": {
+  "role": "Super Admin",
+  "login": "superadmin@example.com",
+  "password": "password",
+  "login_path": "/login",
+  "seed_command": "php artisan db:seed --class=SuperAdminUserSeeder"
+ },
+ "build_notes": "Laravel 9.46, PHP 8.0.2 or later, Livewire 2.10, rappasoft tables, spatie permissions, dompdf, MySQL (.env.example: database laravel, user root, no password); RoleSeeder and PermissionSeeder use SET FOREIGN_KEY_CHECKS, so only MySQL or MariaDB. Vite and Tailwind. README: composer install, .env, php artisan migrate, db:seed, then the classes RoleSeeder, PermissionSeeder and SuperAdminUserSeeder in this order, serve (npm is not mentioned).",
+ "notes": "SuperAdminUserSeeder makes superadmin@example.com / password. RoleSeeder makes also Warehouse Admin, without any permission; no user of that role is made, so the one of the config is invented. Users have no registration page. Fields are the names of the Livewire properties (wire:model); goodsItems.{i} repeats per row. Required of price and stockLimit: the rule is only numeric|min:0, but the value starts as null, which numeric refuses, and an empty one does not fit the column (not null). The name of a transaction category may have 60 characters for the validator, the column has 40. The name of a role is not validated (the rules of RoleAddPage are never used): only the package and the table refuse a repeated or empty one, and in the edition the name is not saved. The password of the user edition is used only when written. The date fields are read-only texts with their own calendar. Not listed: /goods-categories/{id}/edit always fails (the query is never executed, and the view asks for a route goods.category.index that does not exist); /print-pdf/... (PDF); /logout (redirect). The lists have the search box of the table package (tableName.search), which is not a form; the box \"remember me\" of the login has no name and no use; \"forgot password\" goes nowhere."
+}

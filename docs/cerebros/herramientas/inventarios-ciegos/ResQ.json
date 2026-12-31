@@ -1,0 +1,467 @@
+{
+ "project": "ResQ",
+ "framework": "express",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "index.js:79"
+  },
+  {
+   "route": "/about",
+   "auth": "public",
+   "source": "index.js:86"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "index.js:93"
+  },
+  {
+   "route": "/sign-up",
+   "auth": "public",
+   "source": "index.js:100"
+  },
+  {
+   "route": "/med-reminder",
+   "auth": "public",
+   "source": "index.js:107"
+  },
+  {
+   "route": "/appointment",
+   "auth": "public",
+   "source": "index.js:114"
+  },
+  {
+   "route": "/ambulance",
+   "auth": "public",
+   "source": "index.js:121"
+  },
+  {
+   "route": "/track-ambulance",
+   "auth": "public",
+   "source": "index.js:128"
+  },
+  {
+   "route": "/shop",
+   "auth": "public",
+   "source": "index.js:135"
+  },
+  {
+   "route": "/cart",
+   "auth": "public",
+   "source": "index.js:142"
+  },
+  {
+   "route": "/checkout",
+   "auth": "public",
+   "source": "index.js:149"
+  },
+  {
+   "route": "/wishlist",
+   "auth": "public",
+   "source": "index.js:156"
+  },
+  {
+   "route": "/contact",
+   "auth": "public",
+   "source": "index.js:163"
+  },
+  {
+   "route": "/doctors",
+   "auth": "public",
+   "source": "index.js:174"
+  },
+  {
+   "route": "/hospitals",
+   "auth": "public",
+   "source": "index.js:181"
+  },
+  {
+   "route": "/services",
+   "auth": "public",
+   "source": "index.js:189"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/",
+   "action": "POST https://html.themehealer.com/careon/assets/inc/sendemail.php (by script, another site)",
+   "source": "views/index.ejs:798; public/assets/js/script.js:923",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "Email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "number",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "message",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/contact",
+   "action": "POST https://html.themehealer.com/careon/assets/inc/sendemail.php (by script, another site)",
+   "source": "views/contact.ejs:73; public/assets/js/script.js:923",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "Email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "number",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "date",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "message",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/login",
+   "action": "POST /api/auth/login (by script)",
+   "source": "views/login.ejs:31; server/routes/authRoutes.js",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/sign-up",
+   "action": "POST /api/auth/register (by script)",
+   "source": "views/sign-up.ejs:31; server/routes/authRoutes.js; server/models/User.js",
+   "fields": [
+    {
+     "name": "firstName",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "lastName",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "confirmPassword",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/med-reminder",
+   "action": "POST /api/medications (by script)",
+   "source": "views/med-reminder.ejs:16; server/routes/medicationRoutes.js; server/models/Medication.js",
+   "fields": [
+    {
+     "name": "medicationName",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "dosage",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "frequency",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options(Once daily,Twice daily,Three times daily,Four times daily,Every other day,Weekly,As needed,Custom)"
+     ]
+    },
+    {
+     "name": "medicationTimes[]",
+     "type": "time",
+     "required": true,
+     "rules": [
+      "multiple"
+     ]
+    },
+    {
+     "name": "startDate",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "endDate",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "prescribedBy",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "instructions",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "reminderAtTime",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "reminderBefore",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/appointment",
+   "action": "POST /api/appointments (by script)",
+   "source": "views/appointment.ejs:57; server/routes/appointmentRoutes.js; server/models/Appointment.js",
+   "fields": [
+    {
+     "name": "doctorName",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "speciality",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options(General Physician,Cardiologist,Dermatologist,Orthopedic,Neurologist,Pediatrician,Gynecologist,Ophthalmologist,Dentist,Other)"
+     ]
+    },
+    {
+     "name": "appointmentDate",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "appointmentTime",
+     "type": "time",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "location",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "notes",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "reminderDay",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "reminderHour",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "reminderAtTime",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/ambulance",
+   "action": "POST /api/ambulance/book (by script)",
+   "source": "views/ambulance.ejs:16; server/routes/ambulanceRoutes.js; server/models/ambulanceModel.js",
+   "fields": [
+    {
+     "name": "ambulanceType",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(Basic,Advanced,Cardiac,Neonatal)"
+     ]
+    },
+    {
+     "name": "emergencyType",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(Cardiac,Accident,Breathing,Pregnancy,Other)"
+     ]
+    },
+    {
+     "name": "patientName",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "contactNumber",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "pickupAddress",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "pickupLatitude",
+     "type": "hidden",
+     "required": true,
+     "rules": [
+      "numeric"
+     ]
+    },
+    {
+     "name": "pickupLongitude",
+     "type": "hidden",
+     "required": true,
+     "rules": [
+      "numeric"
+     ]
+    },
+    {
+     "name": "landmark",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "destinationAddress",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "destinationLatitude",
+     "type": "hidden",
+     "required": false,
+     "rules": [
+      "numeric"
+     ]
+    },
+    {
+     "name": "destinationLongitude",
+     "type": "hidden",
+     "required": false,
+     "rules": [
+      "numeric"
+     ]
+    },
+    {
+     "name": "additionalInfo",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "user"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "demo@example.com",
+  "password": "Demo-pass-2026",
+  "login_path": "/login",
+  "seed_command": null
+ },
+ "build_notes": "Node with Express 5, EJS with express-ejs-layouts, MongoDB through mongoose 8; package.json has only start and dev. MONGODB_URI is mandatory (the process fails without it, and listens only after connecting). Other variables: PORT (3000), JWT_SECRET (has a default value), NODE_ENV (with production the cookie of the session needs HTTPS). README: npm install, .env, npm start; it names EMAIL_USER and EMAIL_PASS, the code reads SENDGRID_API_KEY and FROM_EMAIL, both optional. test-db.js only tries the connection.",
+ "notes": "One kind of user; the project creates none, demo can be made at /sign-up. Every page opens without a login: only /api/appointments, /api/medications and /api/reminders ask for the session, so without it the forms of /appointment and /med-reminder show an error. Login, sign up and the three own forms are sent as JSON by script. The ambulance needs the coordinates, which come from a map or from the location of the browser (hidden fields, no attribute required; the script shows a success message even when the server refuses). The forms of / and /contact go to the server of the author of the theme and are checked by jquery.validate (name and message by its rules, Email and number by their attribute). Dates are texts with a datepicker (month/day/year). The boxes of remember me, accept terms, search and newsletter have no name and are not listed; the terms box is required. shop, cart, checkout, wishlist, doctors, hospitals and services are fixed pages; checkout has no inputs. /track-ambulance takes ?id= but shows a simulation. Not listed: /logout (redirect) and the JSON API."
+}

@@ -1,0 +1,569 @@
+{
+ "project": "Fleure-Flower",
+ "framework": "laravel",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "routes/web.php:15"
+  },
+  {
+   "route": "/koleksi",
+   "auth": "public",
+   "source": "routes/web.php:16"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "routes/web.php:25 (guest only: a logged-in user is redirected)"
+  },
+  {
+   "route": "/register",
+   "auth": "public",
+   "source": "routes/web.php:27 (guest only)"
+  },
+  {
+   "route": "/forgot-password",
+   "auth": "public",
+   "source": "routes/web.php:35 (guest only)"
+  },
+  {
+   "route": "/reset-password/{token}",
+   "auth": "public",
+   "source": "routes/web.php:37 (guest only)"
+  },
+  {
+   "route": "/cart",
+   "auth": "public",
+   "source": "routes/web.php:58"
+  },
+  {
+   "route": "/checkout",
+   "auth": "public",
+   "source": "routes/web.php:61 (with an empty cart it redirects to /cart)"
+  },
+  {
+   "route": "/order/success/{code}",
+   "auth": "public",
+   "source": "routes/web.php:66"
+  },
+  {
+   "route": "/fleure-portal-mgmt/login",
+   "auth": "public",
+   "source": "routes/web.php:72 (redirects to the dashboard with an admin session)"
+  },
+  {
+   "route": "/profile",
+   "auth": "login",
+   "source": "routes/web.php:45"
+  },
+  {
+   "route": "/fleure-portal-mgmt",
+   "auth": "role:admin",
+   "source": "routes/web.php:77"
+  },
+  {
+   "route": "/fleure-portal-mgmt/products",
+   "auth": "role:admin",
+   "source": "routes/web.php:78"
+  },
+  {
+   "route": "/fleure-portal-mgmt/products/create",
+   "auth": "role:admin",
+   "source": "routes/web.php:78"
+  },
+  {
+   "route": "/fleure-portal-mgmt/products/{product}/edit",
+   "auth": "role:admin",
+   "source": "routes/web.php:78"
+  },
+  {
+   "route": "/fleure-portal-mgmt/orders",
+   "auth": "role:admin",
+   "source": "routes/web.php:79"
+  },
+  {
+   "route": "/fleure-portal-mgmt/orders/{order}",
+   "auth": "role:admin",
+   "source": "routes/web.php:80"
+  },
+  {
+   "route": "/fleure-portal-mgmt/settings",
+   "auth": "role:admin",
+   "source": "routes/web.php:82"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/login",
+   "action": "POST /login",
+   "source": "resources/views/auth/login.blade.php:17; app/Http/Controllers/Auth/LoginController.php:21",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "remember",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/register",
+   "action": "POST /register",
+   "source": "resources/views/auth/register.blade.php:10; app/Http/Controllers/Auth/RegisterController.php",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "equalTo(password_confirmation)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/forgot-password",
+   "action": "POST /forgot-password",
+   "source": "resources/views/auth/forgot-password.blade.php:14; app/Http/Controllers/Auth/PasswordResetController.php",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/reset-password/{token}",
+   "action": "POST /reset-password",
+   "source": "resources/views/auth/reset-password.blade.php:10; app/Http/Controllers/Auth/PasswordResetController.php",
+   "fields": [
+    {
+     "name": "token",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "readonly"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "equalTo(password_confirmation)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/profile",
+   "action": "POST /profile",
+   "source": "resources/views/profile.blade.php:29; app/Http/Controllers/ProfileController.php",
+   "fields": [
+    {
+     "name": "avatar",
+     "type": "radio",
+     "required": false,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "bio",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(150)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/cart",
+   "action": "PATCH /cart/update/{id}",
+   "source": "resources/views/cart.blade.php:27; app/Http/Controllers/CartController.php",
+   "fields": [
+    {
+     "name": "qty",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "min(0)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/checkout",
+   "action": "POST /checkout",
+   "source": "resources/views/checkout.blade.php:9; app/Http/Controllers/CheckoutController.php",
+   "fields": [
+    {
+     "name": "customer_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "customer_phone",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(20)"
+     ]
+    },
+    {
+     "name": "customer_email",
+     "type": "email",
+     "required": false,
+     "rules": [
+      "email",
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "city",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(100)",
+      "readonly"
+     ]
+    },
+    {
+     "name": "shipping_address",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "notes",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(500)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/fleure-portal-mgmt/login",
+   "action": "POST /fleure-portal-mgmt/login",
+   "source": "resources/views/admin/login.blade.php:87; app/Http/Controllers/Admin/AuthController.php",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/fleure-portal-mgmt/products",
+   "action": "GET /fleure-portal-mgmt/products",
+   "source": "resources/views/admin/products/index.blade.php:23; app/Http/Controllers/Admin/ProductController.php",
+   "fields": [
+    {
+     "name": "q",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "category",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(buket,fresh_flower,amplop)"
+     ]
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(available,sold_out)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/fleure-portal-mgmt/products/create",
+   "action": "POST /fleure-portal-mgmt/products (multipart)",
+   "source": "resources/views/admin/products/create.blade.php:24; app/Http/Controllers/Admin/ProductController.php",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "category",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(buket,fresh_flower,amplop)"
+     ]
+    },
+    {
+     "name": "price",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "image",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "image",
+      "accept(jpg,jpeg,png,webp)",
+      "maxSize(3072KB)"
+     ]
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(available,sold_out)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/fleure-portal-mgmt/products/{product}/edit",
+   "action": "PUT /fleure-portal-mgmt/products/{product} (POST with _method) (multipart)",
+   "source": "resources/views/admin/products/edit.blade.php:24; app/Http/Controllers/Admin/ProductController.php",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "category",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(buket,fresh_flower,amplop)"
+     ]
+    },
+    {
+     "name": "price",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "image",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "image",
+      "accept(jpg,jpeg,png,webp)",
+      "maxSize(3072KB)"
+     ]
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(available,sold_out)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/fleure-portal-mgmt/orders",
+   "action": "GET /fleure-portal-mgmt/orders",
+   "source": "resources/views/admin/orders/index.blade.php:17",
+   "fields": [
+    {
+     "name": "status",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of the order status"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/fleure-portal-mgmt/orders/{order}",
+   "action": "PATCH /fleure-portal-mgmt/orders/{order}/status (POST with _method)",
+   "source": "resources/views/admin/orders/show.blade.php:79; app/Http/Controllers/Admin/OrderController.php",
+   "fields": [
+    {
+     "name": "status",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(pending,paid,processing,shipped,completed,cancelled)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/fleure-portal-mgmt/settings",
+   "action": "PUT /fleure-portal-mgmt/settings (POST with _method)",
+   "source": "resources/views/admin/settings.blade.php:12; app/Http/Controllers/Admin/SettingController.php",
+   "fields": [
+    {
+     "name": "store_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "whatsapp",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(20)"
+     ]
+    },
+    {
+     "name": "instagram",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "address",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "maps_embed",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "admin",
+  "user"
+ ],
+ "test_user": {
+  "role": "admin",
+  "login": "admin",
+  "password": "admin123",
+  "login_path": "/fleure-portal-mgmt/login",
+  "seed_command": "php artisan migrate --seed"
+ },
+ "build_notes": "Laravel 13 (PHP 8.3), Tailwind 4 with Vite (npm run build). .env.example uses SQLite; the README uses MySQL. README: composer install, npm install, .env, key:generate, migrate --seed, storage:link, npm run build. Midtrans (payment) and Google login keys are optional to start; mail goes to the log.",
+ "notes": "Two separate logins: customers in users (guard web, /login) and administrators in the table admins with a session key (middleware AdminAuthenticated, others go to the admin login). The admin prefix is ADMIN_PREFIX of .env, by default fleure-portal-mgmt; the README says that the administration is in /login, the code does not do that. The seeder creates admin / admin123 and no customer. Both logins allow 5 attempts. On /profile the name is read-only and is not checked for 24 hours after a change (required otherwise). The filter field q of the product list is not read by the controller, which reads search. instagram has no HTML required but the server requires it. The category and status filters are not validated. After POST /checkout the server calls Midtrans; without network the order is cancelled and the user returns to /cart. Skipped: /auth/google (external), /up, the payment page (only answers POST /checkout) and forms without fields (add to cart, remove, clear, delete product, logout)."
+}

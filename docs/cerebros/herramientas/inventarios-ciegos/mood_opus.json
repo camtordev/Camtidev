@@ -1,0 +1,426 @@
+{
+ "project": "mood_opus",
+ "framework": "rails",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "config/routes.rb:12"
+  },
+  {
+   "route": "/users/sign_in",
+   "auth": "public",
+   "source": "config/routes.rb:4 (Devise; a logged-in user is redirected)"
+  },
+  {
+   "route": "/users/sign_up",
+   "auth": "public",
+   "source": "config/routes.rb:4 (Devise; a logged-in user is redirected)"
+  },
+  {
+   "route": "/users/password/new",
+   "auth": "public",
+   "source": "config/routes.rb:4 (Devise; a logged-in user is redirected)"
+  },
+  {
+   "route": "/users/password/edit",
+   "auth": "public",
+   "source": "config/routes.rb:4 (Devise; needs ?reset_password_token=)"
+  },
+  {
+   "route": "/users/confirmation/new",
+   "auth": "public",
+   "source": "config/routes.rb:4 (Devise)"
+  },
+  {
+   "route": "/boards/{id}",
+   "auth": "public",
+   "source": "config/routes.rb:5 (a private board redirects to / for people that are not members)"
+  },
+  {
+   "route": "/users/edit",
+   "auth": "login",
+   "source": "config/routes.rb:4 (Devise)"
+  },
+  {
+   "route": "/users/profile/edit",
+   "auth": "login",
+   "source": "config/routes.rb:15"
+  },
+  {
+   "route": "/boards",
+   "auth": "login",
+   "source": "config/routes.rb:5"
+  },
+  {
+   "route": "/boards/new",
+   "auth": "login",
+   "source": "config/routes.rb:5"
+  },
+  {
+   "route": "/boards/{id}/edit",
+   "auth": "login",
+   "source": "config/routes.rb:5"
+  },
+  {
+   "route": "/boards/{board_id}/embeds/new",
+   "auth": "login",
+   "source": "config/routes.rb:6"
+  },
+  {
+   "route": "/boards/{board_id}/embeds/{id}",
+   "auth": "login",
+   "source": "config/routes.rb:6"
+  },
+  {
+   "route": "/boards/{board_id}/embeds/{id}/edit",
+   "auth": "login",
+   "source": "config/routes.rb:6"
+  },
+  {
+   "route": "/boards/{board_id}/memberships",
+   "auth": "login",
+   "source": "config/routes.rb:7"
+  },
+  {
+   "route": "/boards/{board_id}/memberships/new",
+   "auth": "login",
+   "source": "config/routes.rb:7"
+  },
+  {
+   "route": "/notifications",
+   "auth": "login",
+   "source": "config/routes.rb:18"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/users/sign_in",
+   "action": "POST /users/sign_in",
+   "source": "app/views/devise/sessions/new.html.erb:4; app/models/user.rb",
+   "fields": [
+    {
+     "name": "user[email]",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "user[password]",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "user[remember_me]",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/users/sign_up",
+   "action": "POST /users",
+   "source": "app/views/devise/registrations/new.html.erb:4; app/models/user.rb",
+   "fields": [
+    {
+     "name": "user[email]",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "user[password]",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "maxLength(128)"
+     ]
+    },
+    {
+     "name": "user[password_confirmation]",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(user[password])"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/users/password/new",
+   "action": "POST /users/password",
+   "source": "app/views/devise/passwords/new.html.erb:3; app/models/user.rb",
+   "fields": [
+    {
+     "name": "user[email]",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "exists"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/users/password/edit",
+   "action": "PUT /users/password",
+   "source": "app/views/devise/passwords/edit.html.erb:3; app/models/user.rb",
+   "fields": [
+    {
+     "name": "user[reset_password_token]",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "user[password]",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "maxLength(128)"
+     ]
+    },
+    {
+     "name": "user[password_confirmation]",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(user[password])"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/users/confirmation/new",
+   "action": "POST /users/confirmation",
+   "source": "app/views/devise/confirmations/new.html.erb:3; app/models/user.rb",
+   "fields": [
+    {
+     "name": "user[email]",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "exists"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/users/edit",
+   "action": "PUT /users",
+   "source": "app/views/devise/registrations/edit.html.erb:11; app/models/user.rb",
+   "fields": [
+    {
+     "name": "user[password]",
+     "type": "password",
+     "required": false,
+     "rules": [
+      "minLength(6)",
+      "maxLength(128)"
+     ]
+    },
+    {
+     "name": "user[password_confirmation]",
+     "type": "password",
+     "required": false,
+     "rules": [
+      "equalTo(user[password])"
+     ]
+    },
+    {
+     "name": "user[current_password]",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/users/profile/edit",
+   "action": "PATCH /users/profile (multipart)",
+   "source": "app/views/profiles/edit.html.erb:11; app/models/user.rb",
+   "fields": [
+    {
+     "name": "user[email]",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "user[name]",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "user[avatar]",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(image/png,image/jpeg,image/jpg)",
+      "maxSize(2MB)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/boards/new",
+   "action": "POST /boards",
+   "source": "app/views/boards/_form.html.erb:1; app/models/board.rb; app/models/embed.rb",
+   "fields": [
+    {
+     "name": "board[title]",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "board[public]",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "board[embeds_attributes][{i}][title]",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "board[embeds_attributes][{i}][input]",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "a YouTube or Bilibili video address"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/boards/{id}/edit",
+   "action": "PATCH /boards/{id}",
+   "source": "app/views/boards/_form.html.erb:1; app/models/board.rb",
+   "fields": [
+    {
+     "name": "board[title]",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "board[public]",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/boards/{board_id}/embeds/new",
+   "action": "POST /boards/{board_id}/embeds (tab Link)",
+   "source": "app/views/embeds/_embed_form.html.erb:1; app/models/embed_link.rb",
+   "fields": [
+    {
+     "name": "embed[title]",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "embed[input]",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "startsWith(http)",
+      "a YouTube or Bilibili video address"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/boards/{board_id}/embeds/new",
+   "action": "POST /boards/{board_id}/embeds (tab upload, multipart)",
+   "source": "app/views/embeds/_upload_form.html.erb:1; app/models/media_asset.rb",
+   "fields": [
+    {
+     "name": "embed[media_file]",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "accept(image/png,image/jpeg,image/jpg)",
+      "maxSize(4MB)"
+     ]
+    },
+    {
+     "name": "embed[title]",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/boards/{board_id}/embeds/{id}/edit",
+   "action": "PATCH /boards/{board_id}/embeds/{id}",
+   "source": "app/views/embeds/_embed_form.html.erb:1; app/controllers/embeds_controller.rb",
+   "fields": [
+    {
+     "name": "embed[title]",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "embed[input]",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "only when the embed is a link"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/boards/{board_id}/memberships/new",
+   "action": "POST /boards/{board_id}/memberships",
+   "source": "app/views/memberships/_form.html.erb:1; app/controllers/memberships_controller.rb",
+   "fields": [
+    {
+     "name": "board_membership[write_access]",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "user"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "skywalker@email.com",
+  "password": "anakin66",
+  "login_path": "/users/sign_in",
+  "seed_command": "bin/rails db:seed"
+ },
+ "build_notes": "Ruby 3 and Rails 7.0.8, Hotwire, esbuild and Tailwind (yarn), PostgreSQL (PGHOST, PGUSER, PGPASSWORD), Redis for Action Cable, libvips for images. README: bundle install, yarn install, rails db:create, rails db:migrate, ./bin/dev; with Docker also db:seed.",
+ "notes": "One kind of user (no role column); a board has members, with owner and write_access. The seed creates skywalker@email.com / anakin66, already confirmed, and one public board without embeds. A new user must confirm the mail; in development the mails are in /letter_opener (engine letter_opener_web, not listed). Many pages are made to open in a Turbo Frame (embeds and memberships new, edit and index), but they also answer alone with the layout. required follows the server: in sign_in the inputs have required: false, but both are needed. In the embed forms title is optional; the address or the file is needed because the model behind it (EmbedLink or MediaAsset) refuses an empty one; when it is refused the page goes back to the board with an alert. In the edit page of an embed only the title is saved, and the file input is shown only when there is no file. The embed lines of the new board are added by script. The person to invite is chosen with a button of the search results (board_membership[user_id]); the search box has no name. Not listed: /boards/{board_id}/memberships/search (HTML fragment without layout), /boards/{board_id}/embeds, /boards/{board_id}/memberships/{id}/edit (routes without an action), /users/confirmation (needs a token). Any user with a session can open the edit page of any board: there is no membership check."
+}

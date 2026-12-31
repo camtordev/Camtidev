@@ -1,0 +1,507 @@
+{
+ "project": "Vesture",
+ "framework": "django",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/signup",
+   "auth": "public",
+   "source": "ecommerce/urls.py:26"
+  },
+  {
+   "route": "/verify/email",
+   "auth": "public",
+   "source": "ecommerce/urls.py:27"
+  },
+  {
+   "route": "/signin",
+   "auth": "public",
+   "source": "ecommerce/urls.py:28"
+  },
+  {
+   "route": "/product-list",
+   "auth": "public",
+   "source": "ecommerce/urls.py:30"
+  },
+  {
+   "route": "/product/detail/{pk}",
+   "auth": "public",
+   "source": "ecommerce/urls.py:31"
+  },
+  {
+   "route": "/contact",
+   "auth": "public",
+   "source": "ecommerce/urls.py:35"
+  },
+  {
+   "route": "/cart/summary",
+   "auth": "login",
+   "source": "ecommerce/urls.py:33 (its decorator has no effect: without a session it fails instead of redirecting)"
+  },
+  {
+   "route": "/wishlist",
+   "auth": "login",
+   "source": "ecommerce/urls.py:36 (its decorator has no effect: without a session it fails instead of redirecting)"
+  },
+  {
+   "route": "/place/order",
+   "auth": "login",
+   "source": "ecommerce/urls.py:39"
+  },
+  {
+   "route": "/order/summary",
+   "auth": "login",
+   "source": "ecommerce/urls.py:40"
+  },
+  {
+   "route": "/accounts/login",
+   "auth": "public",
+   "source": "ecommerce/urls.py:25 (allauth 65.3.0 account_login; a logged-in user is redirected)"
+  },
+  {
+   "route": "/accounts/logout",
+   "auth": "login",
+   "source": "ecommerce/urls.py:25 (allauth 65.3.0 account_logout; asks to confirm)"
+  },
+  {
+   "route": "/accounts/signup",
+   "auth": "public",
+   "source": "ecommerce/urls.py:25 (allauth 65.3.0 account_signup; a logged-in user is redirected)"
+  },
+  {
+   "route": "/accounts/inactive",
+   "auth": "public",
+   "source": "ecommerce/urls.py:25 (allauth 65.3.0 account_inactive)"
+  },
+  {
+   "route": "/accounts/reauthenticate",
+   "auth": "login",
+   "source": "ecommerce/urls.py:25 (allauth 65.3.0 account_reauthenticate)"
+  },
+  {
+   "route": "/accounts/email",
+   "auth": "login",
+   "source": "ecommerce/urls.py:25 (allauth 65.3.0 account_email)"
+  },
+  {
+   "route": "/accounts/confirm-email",
+   "auth": "public",
+   "source": "ecommerce/urls.py:25 (allauth 65.3.0 account_email_verification_sent)"
+  },
+  {
+   "route": "/accounts/confirm-email/{key}",
+   "auth": "public",
+   "source": "ecommerce/urls.py:25 (allauth 65.3.0 account_confirm_email)"
+  },
+  {
+   "route": "/accounts/password/change",
+   "auth": "login",
+   "source": "ecommerce/urls.py:25 (allauth 65.3.0 account_change_password)"
+  },
+  {
+   "route": "/accounts/password/set",
+   "auth": "login",
+   "source": "ecommerce/urls.py:25 (allauth 65.3.0 account_set_password; a user with a password is redirected)"
+  },
+  {
+   "route": "/accounts/password/reset",
+   "auth": "public",
+   "source": "ecommerce/urls.py:25 (allauth 65.3.0 account_reset_password)"
+  },
+  {
+   "route": "/accounts/password/reset/done",
+   "auth": "public",
+   "source": "ecommerce/urls.py:25 (allauth 65.3.0 account_reset_password_done)"
+  },
+  {
+   "route": "/accounts/password/reset/key/{uidb36}-{key}",
+   "auth": "public",
+   "source": "ecommerce/urls.py:25 (allauth 65.3.0 account_reset_password_from_key)"
+  },
+  {
+   "route": "/accounts/password/reset/key/done",
+   "auth": "public",
+   "source": "ecommerce/urls.py:25 (allauth 65.3.0 account_reset_password_from_key_done)"
+  },
+  {
+   "route": "/accounts/3rdparty/login/cancelled",
+   "auth": "public",
+   "source": "ecommerce/urls.py:25 (allauth 65.3.0 socialaccount_login_cancelled)"
+  },
+  {
+   "route": "/accounts/3rdparty/login/error",
+   "auth": "public",
+   "source": "ecommerce/urls.py:25 (allauth 65.3.0 socialaccount_login_error)"
+  },
+  {
+   "route": "/accounts/3rdparty",
+   "auth": "login",
+   "source": "ecommerce/urls.py:25 (allauth 65.3.0 socialaccount_connections)"
+  },
+  {
+   "route": "/admin",
+   "auth": "role:admin",
+   "source": "ecommerce/urls.py:24 (Django admin, one page)"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/signup",
+   "action": "POST /signup",
+   "source": "store/templates/register.html:25; store/forms.py; store/models.py",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(150)",
+      "unique",
+      "pattern(^[\\w.@+-]+$)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": false,
+     "rules": [
+      "email",
+      "maxLength(254)"
+     ]
+    },
+    {
+     "name": "password1",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "not only numbers",
+      "not a common password",
+      "not similar to the user data"
+     ]
+    },
+    {
+     "name": "password2",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password1)"
+     ]
+    },
+    {
+     "name": "phone",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(10)",
+      "unique"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/signin",
+   "action": "POST /signin",
+   "source": "store/templates/signin.html:26; store/forms.py",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/verify/email",
+   "action": "POST /verify/email",
+   "source": "store/templates/verify_email.html:18; store/views.py",
+   "fields": [
+    {
+     "name": "otp",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "exists"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/product/detail/{pk}",
+   "action": "POST /product/cart/add/{pk}",
+   "source": "store/templates/product_detail.html:150; store/views.py",
+   "fields": [
+    {
+     "name": "size",
+     "type": "radio",
+     "required": true,
+     "rules": [
+      "exists"
+     ]
+    },
+    {
+     "name": "quantity",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/place/order",
+   "action": "POST /place/order",
+   "source": "store/templates/place_order.html:70; store/forms.py; store/models.py",
+   "fields": [
+    {
+     "name": "address",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "phone",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "maxLength(20)"
+     ]
+    },
+    {
+     "name": "payment_method",
+     "type": "radio",
+     "required": true,
+     "rules": [
+      "in(COD,ONLINE)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/accounts/login",
+   "action": "POST /accounts/login",
+   "source": "ecommerce/urls.py:25 (allauth 65.3.0 LoginForm)",
+   "fields": [
+    {
+     "name": "login",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(150)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "remember",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/accounts/signup",
+   "action": "POST /accounts/signup",
+   "source": "ecommerce/urls.py:25 (allauth 65.3.0 SignupForm)",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": false,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(150)",
+      "unique",
+      "pattern(^[\\w.@+-]+$)"
+     ]
+    },
+    {
+     "name": "password1",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "not only numbers",
+      "not a common password",
+      "not similar to the user data"
+     ]
+    },
+    {
+     "name": "password2",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/accounts/reauthenticate",
+   "action": "POST /accounts/reauthenticate",
+   "source": "ecommerce/urls.py:25 (allauth 65.3.0 ReauthenticateForm)",
+   "fields": [
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/accounts/email",
+   "action": "POST /accounts/email",
+   "source": "ecommerce/urls.py:25 (allauth 65.3.0 AddEmailForm)",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "not already in the account"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/accounts/password/change",
+   "action": "POST /accounts/password/change",
+   "source": "ecommerce/urls.py:25 (allauth 65.3.0 ChangePasswordForm)",
+   "fields": [
+    {
+     "name": "oldpassword",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    },
+    {
+     "name": "password1",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "not only numbers",
+      "not a common password",
+      "not similar to the user data"
+     ]
+    },
+    {
+     "name": "password2",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/accounts/password/set",
+   "action": "POST /accounts/password/set",
+   "source": "ecommerce/urls.py:25 (allauth 65.3.0 SetPasswordForm)",
+   "fields": [
+    {
+     "name": "password1",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "not only numbers",
+      "not a common password",
+      "not similar to the user data"
+     ]
+    },
+    {
+     "name": "password2",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/accounts/password/reset",
+   "action": "POST /accounts/password/reset",
+   "source": "ecommerce/urls.py:25 (allauth 65.3.0 ResetPasswordForm)",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/accounts/password/reset/key/{uidb36}-{key}",
+   "action": "POST /accounts/password/reset/key/{uidb36}-{key}",
+   "source": "ecommerce/urls.py:25 (allauth 65.3.0 ResetPasswordKeyForm)",
+   "fields": [
+    {
+     "name": "password1",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "not only numbers",
+      "not a common password",
+      "not similar to the user data"
+     ]
+    },
+    {
+     "name": "password2",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password1)"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "admin",
+  "user"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "demo",
+  "password": "Demo-pass-2026",
+  "login_path": "/signin",
+  "seed_command": null
+ },
+ "build_notes": "Django 5.1.3, django-allauth 65.3.0 (requirements.txt is UTF-16), SQLite: db.sqlite3 is in the repository, with 13 products, 5 sizes and 5 users. README: pip install -r requirements.txt, python manage.py makemigrations, migrate, runserver, and a .env with SECRET_KEY, DEBUG, RZP_KEY_ID, RZP_KEY_SECRET, the TWILIO_* ones, ACCOUNT_SID, AUTH_TOKEN, TWILIO_FROM_NUMBER, TO_NUMBER and EMAIL_HOST_PASSWORD (python-decouple, without defaults). settings.py also reads GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET, which the README does not name.",
+ "notes": "Two logins: the own one (/signin, takes the user name, the mail or the phone) and the one of allauth (/accounts/login, where login_required sends visitors). There is no page at / (404); the home is /product-list. The database of the repository has the users rebin, najin and admin (superuser) with unknown passwords; admin and demo of the config are invented (admin exists, so its password would have to be set). /signup makes an inactive user and sends the code by SMS (Twilio) and mail, so without network it fails after saving the user; /accounts/signup makes an active one without phone. The sign up template draws the inputs by hand: no required and no maxlength in the HTML, the rules are of the server. In /place/order the phone is a number input with a pattern, which browsers ignore for that type; the server takes any text of 20 characters or less. A POST with an error in that form returns nothing (500). ONLINE calls Razorpay; without network it redirects to a route name that does not exist (order_summary). Not listed: /contact form, the coupon form of the cart, the sort select and the page number of the list (inputs without name or without effect), cart and wishlist links (redirects), /payment/verify (POST only), /signout, the Google login (external), /accounts/3rdparty/signup and /accounts/login/code/confirm (redirects). The logout page of allauth has a form without fields."
+}

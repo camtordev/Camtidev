@@ -1,0 +1,2918 @@
+{
+ "project": "internara",
+ "framework": "laravel",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "routes/web/user.php:22"
+  },
+  {
+   "route": "/about",
+   "auth": "public",
+   "source": "routes/web/user.php:23"
+  },
+  {
+   "route": "/forgot-password",
+   "auth": "public",
+   "source": "routes/web/user.php:56 (guest only)"
+  },
+  {
+   "route": "/reset-password/{token}",
+   "auth": "public",
+   "source": "routes/web/user.php:57 (guest only)"
+  },
+  {
+   "route": "/recover-account",
+   "auth": "public",
+   "source": "routes/web/user.php:58 (guest only)"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "routes/web/auth.php:9 (guest only)"
+  },
+  {
+   "route": "/activate",
+   "auth": "public",
+   "source": "routes/web/auth.php:10 (guest only)"
+  },
+  {
+   "route": "/apply",
+   "auth": "public",
+   "source": "routes/web/enrollment.php:16 (guest only)"
+  },
+  {
+   "route": "/setup",
+   "auth": "public",
+   "source": "routes/web/setup.php:10 (needs the setup token, ?setup_token= or its code; 404 when the system is installed)"
+  },
+  {
+   "route": "/partner-assessment/{token}",
+   "auth": "public",
+   "source": "routes/web/assessment.php:10"
+  },
+  {
+   "route": "/verify/{qr_hash}",
+   "auth": "public",
+   "source": "routes/web/certification.php:11"
+  },
+  {
+   "route": "/profile",
+   "auth": "login",
+   "source": "routes/web/user.php:27"
+  },
+  {
+   "route": "/profile/recovery",
+   "auth": "login",
+   "source": "routes/web/user.php:28"
+  },
+  {
+   "route": "/notifications",
+   "auth": "login",
+   "source": "routes/web/user.php:29"
+  },
+  {
+   "route": "/user/confirm-password",
+   "auth": "login",
+   "source": "routes/web/user.php:62"
+  },
+  {
+   "route": "/assessments",
+   "auth": "login",
+   "source": "routes/web/assessment.php:13"
+  },
+  {
+   "route": "/student/preparation",
+   "auth": "login",
+   "source": "routes/web/enrollment.php:20"
+  },
+  {
+   "route": "/registration",
+   "auth": "login",
+   "source": "routes/web/enrollment.php:21"
+  },
+  {
+   "route": "/register",
+   "auth": "login",
+   "source": "routes/web/enrollment.php:22 (the component refuses teachers and supervisors)"
+  },
+  {
+   "route": "/registration/documents",
+   "auth": "login",
+   "source": "routes/web/enrollment.php:23 (the component refuses who is not a student)"
+  },
+  {
+   "route": "/admin/dashboard",
+   "auth": "role:super_admin,admin",
+   "source": "routes/web/user.php:38"
+  },
+  {
+   "route": "/admin/accounts",
+   "auth": "role:super_admin,admin",
+   "source": "routes/web/user.php:69"
+  },
+  {
+   "route": "/admin/recovery-slips",
+   "auth": "role:super_admin,admin",
+   "source": "routes/web/user.php:70"
+  },
+  {
+   "route": "/admin/school",
+   "auth": "role:super_admin,admin",
+   "source": "routes/web/academic.php:13"
+  },
+  {
+   "route": "/admin/departments",
+   "auth": "role:super_admin,admin",
+   "source": "routes/web/academic.php:14"
+  },
+  {
+   "route": "/admin/academic-years",
+   "auth": "role:super_admin,admin",
+   "source": "routes/web/academic.php:15"
+  },
+  {
+   "route": "/admin/assessments/rubrics",
+   "auth": "role:super_admin,admin",
+   "source": "routes/web/assessment.php:20"
+  },
+  {
+   "route": "/admin/assessments/{registration}/grade",
+   "auth": "role:super_admin,admin",
+   "source": "routes/web/assessment.php:21"
+  },
+  {
+   "route": "/admin/assignments",
+   "auth": "role:super_admin,admin",
+   "source": "routes/web/assignment.php:21"
+  },
+  {
+   "route": "/admin/submissions/grading",
+   "auth": "role:super_admin,admin",
+   "source": "routes/web/assignment.php:22"
+  },
+  {
+   "route": "/admin/certificates/templates",
+   "auth": "role:super_admin,admin",
+   "source": "routes/web/certification.php:33"
+  },
+  {
+   "route": "/admin/certificates",
+   "auth": "role:super_admin,admin",
+   "source": "routes/web/certification.php:36"
+  },
+  {
+   "route": "/admin/reports",
+   "auth": "role:super_admin,admin",
+   "source": "routes/web/document.php:15"
+  },
+  {
+   "route": "/admin/handbooks",
+   "auth": "role:super_admin,admin",
+   "source": "routes/web/document.php:26"
+  },
+  {
+   "route": "/admin/internships/registrations/pending",
+   "auth": "role:super_admin,admin",
+   "source": "routes/web/enrollment.php:32"
+  },
+  {
+   "route": "/admin/internships/placements",
+   "auth": "role:super_admin,admin",
+   "source": "routes/web/enrollment.php:36"
+  },
+  {
+   "route": "/admin/internships/placements/direct",
+   "auth": "role:super_admin,admin",
+   "source": "routes/web/enrollment.php:39"
+  },
+  {
+   "route": "/admin/internships/placements/changes",
+   "auth": "role:super_admin,admin",
+   "source": "routes/web/enrollment.php:42"
+  },
+  {
+   "route": "/admin/attendance",
+   "auth": "role:super_admin,admin",
+   "source": "routes/web/journal.php:33"
+  },
+  {
+   "route": "/admin/companies",
+   "auth": "role:super_admin,admin",
+   "source": "routes/web/partner.php:11"
+  },
+  {
+   "route": "/admin/internships",
+   "auth": "role:super_admin,admin",
+   "source": "routes/web/program.php:12"
+  },
+  {
+   "route": "/admin/internships/groups",
+   "auth": "role:super_admin,admin",
+   "source": "routes/web/program.php:13"
+  },
+  {
+   "route": "/admin/student-report",
+   "auth": "role:super_admin,admin",
+   "source": "routes/web/report.php:12"
+  },
+  {
+   "route": "/admin/settings",
+   "auth": "role:super_admin,admin",
+   "source": "routes/web/setting.php:7"
+  },
+  {
+   "route": "/admin/users",
+   "auth": "role:super_admin,admin",
+   "source": "routes/web/sysadmin.php:25"
+  },
+  {
+   "route": "/admin/users/admins",
+   "auth": "role:super_admin,admin",
+   "source": "routes/web/sysadmin.php:26"
+  },
+  {
+   "route": "/admin/users/students",
+   "auth": "role:super_admin,admin",
+   "source": "routes/web/sysadmin.php:27"
+  },
+  {
+   "route": "/admin/users/teachers",
+   "auth": "role:super_admin,admin",
+   "source": "routes/web/sysadmin.php:28"
+  },
+  {
+   "route": "/admin/gdpr-logs",
+   "auth": "role:super_admin,admin",
+   "source": "routes/web/sysadmin.php:35"
+  },
+  {
+   "route": "/admin/audit-log",
+   "auth": "role:super_admin,admin",
+   "source": "routes/web/sysadmin.php:36"
+  },
+  {
+   "route": "/admin/accounts/clones",
+   "auth": "role:super_admin,admin",
+   "source": "routes/web/sysadmin.php:37"
+  },
+  {
+   "route": "/admin/backups",
+   "auth": "role:super_admin,admin",
+   "source": "routes/web/sysadmin.php:39"
+  },
+  {
+   "route": "/admin/applications",
+   "auth": "role:super_admin,admin",
+   "source": "routes/web/sysadmin.php:42"
+  },
+  {
+   "route": "/admin/announcements",
+   "auth": "role:super_admin,admin",
+   "source": "routes/web/sysadmin.php:46"
+  },
+  {
+   "route": "/admin/logbook",
+   "auth": "role:super_admin,admin,teacher,supervisor",
+   "source": "routes/web/journal.php:36"
+  },
+  {
+   "route": "/supervision/submissions/grading",
+   "auth": "role:teacher,supervisor",
+   "source": "routes/web/assignment.php:38"
+  },
+  {
+   "route": "/supervision/logs",
+   "auth": "role:teacher,supervisor",
+   "source": "routes/web/journal.php:50"
+  },
+  {
+   "route": "/monitoring-visits",
+   "auth": "role:teacher,super_admin,admin",
+   "source": "routes/web/journal.php:57"
+  },
+  {
+   "route": "/teacher/dashboard",
+   "auth": "role:teacher",
+   "source": "routes/web/user.php:52"
+  },
+  {
+   "route": "/teacher/submissions/grading",
+   "auth": "role:teacher",
+   "source": "routes/web/assignment.php:47"
+  },
+  {
+   "route": "/teacher/handbooks",
+   "auth": "role:teacher",
+   "source": "routes/web/document.php:33"
+  },
+  {
+   "route": "/student/dashboard",
+   "auth": "role:student",
+   "source": "routes/web/user.php:45"
+  },
+  {
+   "route": "/student/assignments",
+   "auth": "role:student",
+   "source": "routes/web/assignment.php:14"
+  },
+  {
+   "route": "/student/certificates",
+   "auth": "role:student",
+   "source": "routes/web/certification.php:26"
+  },
+  {
+   "route": "/student/handbooks",
+   "auth": "role:student",
+   "source": "routes/web/document.php:40"
+  },
+  {
+   "route": "/student/logbook",
+   "auth": "role:student",
+   "source": "routes/web/journal.php:20"
+  },
+  {
+   "route": "/student/attendance",
+   "auth": "role:student",
+   "source": "routes/web/journal.php:21"
+  },
+  {
+   "route": "/student/attendance/absence",
+   "auth": "role:student",
+   "source": "routes/web/journal.php:22"
+  },
+  {
+   "route": "/student/supervision-logs",
+   "auth": "role:student",
+   "source": "routes/web/journal.php:25"
+  },
+  {
+   "route": "/student/monitoring-visits",
+   "auth": "role:student",
+   "source": "routes/web/journal.php:26"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/login",
+   "action": "Livewire login",
+   "source": "resources/views/auth/login.blade.php:8; app/Modules/Auth/Domain/Login/Livewire/Forms/LoginForm.php",
+   "fields": [
+    {
+     "name": "form.identifier",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "form.password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "form.remember",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/activate",
+   "action": "Livewire activate",
+   "source": "resources/views/auth/activation-token/activate-account.blade.php:8; app/Modules/Auth/Domain/Account/Livewire/ActivateAccount.php",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "exists(users.email)"
+     ]
+    },
+    {
+     "name": "code",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(16)",
+      "maxLength(64)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "equalTo(password_confirmation)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/forgot-password",
+   "action": "Livewire sendResetLink",
+   "source": "resources/views/auth/password/forgot-password.blade.php:26; app/Modules/Auth/Domain/Password/Livewire/Forms/ForgotPasswordForm.php",
+   "fields": [
+    {
+     "name": "form.email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/reset-password/{token}",
+   "action": "Livewire resetPassword",
+   "source": "resources/views/auth/password/reset-password.blade.php:8; app/Modules/Auth/Domain/Password/Livewire/Forms/ResetPasswordForm.php",
+   "fields": [
+    {
+     "name": "form.email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "readonly"
+     ]
+    },
+    {
+     "name": "form.password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "equalTo(form.password_confirmation)"
+     ]
+    },
+    {
+     "name": "form.password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(form.password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/recover-account",
+   "action": "Livewire redeem",
+   "source": "resources/views/auth/account-recovery/account-recovery.blade.php:8; app/Modules/Auth/Domain/AccountRecovery/Livewire/Forms/AccountRecoveryForm.php",
+   "fields": [
+    {
+     "name": "form.username",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "form.recoveryCode",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "maxLength(8)"
+     ]
+    },
+    {
+     "name": "form.password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "equalTo(form.password_confirmation)"
+     ]
+    },
+    {
+     "name": "form.password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(form.password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/user/confirm-password",
+   "action": "Livewire confirm",
+   "source": "resources/views/auth/password/confirm-password.blade.php:8; app/Modules/Auth/Domain/Password/Livewire/Forms/ConfirmPasswordForm.php",
+   "fields": [
+    {
+     "name": "form.password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/apply",
+   "action": "Livewire submit",
+   "source": "resources/views/enrollment/account-application/apply-page.blade.php:29; app/Modules/Enrollment/Domain/AccountApplication/Livewire/Forms/AccountApplicationForm.php",
+   "fields": [
+    {
+     "name": "form.name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "form.email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "form.phone",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "form.address",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "form.national_id_number",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "form.student_id_number",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "form.class_name",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "form.entry_year",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "form.internship_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(internships.id)",
+      "open for registration"
+     ]
+    },
+    {
+     "name": "form.academic_year",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(20)"
+     ]
+    },
+    {
+     "name": "form.use_placement",
+     "type": "radio",
+     "required": false,
+     "rules": [
+      "options(true,false)"
+     ]
+    },
+    {
+     "name": "form.placement_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(placements.id)",
+      "only with use_placement"
+     ]
+    },
+    {
+     "name": "form.proposed_company_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)",
+      "only without use_placement"
+     ]
+    },
+    {
+     "name": "form.proposed_company_address",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "maxLength(1000)",
+      "only without use_placement"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/setup",
+   "action": "POST /setup (page of the code)",
+   "source": "resources/views/setup/enter-code.blade.php:95",
+   "fields": [
+    {
+     "name": "setup_token",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/setup",
+   "action": "Livewire nextStep (account)",
+   "source": "resources/views/setup/components/admin-step.blade.php:43; app/Modules/Setup/Domain/SetupWizard/Livewire/Forms/SuperAdminForm.php",
+   "fields": [
+    {
+     "name": "superAdminForm.email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "superAdminForm.password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "upper and lower case and numbers",
+      "equalTo(superAdminForm.password_confirmation)"
+     ]
+    },
+    {
+     "name": "superAdminForm.password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(superAdminForm.password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/setup",
+   "action": "Livewire nextStep (school)",
+   "source": "resources/views/setup/components/school-step.blade.php:21; app/Modules/Setup/Domain/SetupWizard/Livewire/Forms/SchoolForm.php",
+   "fields": [
+    {
+     "name": "schoolForm.name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "schoolForm.institutional_code",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "schoolForm.email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "schoolForm.phone",
+     "type": "tel",
+     "required": false,
+     "rules": [
+      "maxLength(20)"
+     ]
+    },
+    {
+     "name": "schoolForm.website",
+     "type": "url",
+     "required": false,
+     "rules": [
+      "url",
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "schoolForm.principal_name",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "schoolForm.address",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/setup",
+   "action": "Livewire nextStep (department)",
+   "source": "resources/views/setup/components/department-step.blade.php:21; app/Modules/Setup/Domain/SetupWizard/Livewire/Forms/DepartmentForm.php",
+   "fields": [
+    {
+     "name": "departmentForm.name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "departmentForm.description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/setup",
+   "action": "Livewire finish",
+   "source": "resources/views/setup/components/finalize-step.blade.php:16; app/Modules/Setup/Domain/SetupWizard/Livewire/SetupWizard.php",
+   "fields": [
+    {
+     "name": "dataVerified",
+     "type": "checkbox",
+     "required": true,
+     "rules": [
+      "accepted"
+     ]
+    },
+    {
+     "name": "securityAware",
+     "type": "checkbox",
+     "required": true,
+     "rules": [
+      "accepted"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/partner-assessment/{token}",
+   "action": "Livewire submit",
+   "source": "resources/views/assessment/partner-assessment-page.blade.php:119; app/Modules/Assessment/Livewire/PartnerAssessmentPage.php",
+   "fields": [
+    {
+     "name": "evaluatorName",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(3)",
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "evaluatorPhone",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(30)"
+     ]
+    },
+    {
+     "name": "scores.{i}.{i}",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "min(0)",
+      "max of the indicator"
+     ]
+    },
+    {
+     "name": "feedback",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(1000)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/profile",
+   "action": "Livewire save",
+   "source": "resources/views/user/profile/profile-editor.blade.php:25; app/Modules/User/Domain/Profile/Livewire/ProfileEditor.php",
+   "fields": [
+    {
+     "name": "profileForm.name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "profileForm.username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(50)",
+      "unique",
+      "alpha_num",
+      "lowercase"
+     ]
+    },
+    {
+     "name": "profileForm.email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "profileForm.phone",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(20)"
+     ]
+    },
+    {
+     "name": "profileForm.address",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(500)"
+     ]
+    },
+    {
+     "name": "profileForm.bio",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(1000)"
+     ]
+    },
+    {
+     "name": "profileForm.employment_status",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(full_time,part_time,contract,temporary,volunteer)",
+      "only staff"
+     ]
+    },
+    {
+     "name": "profileForm.job_title",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "only staff"
+     ]
+    },
+    {
+     "name": "profileForm.id_number",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(30)",
+      "unique",
+      "only staff"
+     ]
+    },
+    {
+     "name": "profileForm.competence_field",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(255)",
+      "only staff"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/profile",
+   "action": "Livewire updatePassword",
+   "source": "resources/views/user/profile/profile-editor.blade.php:150; app/Modules/User/Domain/Profile/Livewire/Forms/PasswordForm.php",
+   "fields": [
+    {
+     "name": "passwordForm.current_password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    },
+    {
+     "name": "passwordForm.password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "upper and lower case and numbers",
+      "equalTo(passwordForm.password_confirmation)"
+     ]
+    },
+    {
+     "name": "passwordForm.password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(passwordForm.password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/profile",
+   "action": "Livewire upload",
+   "source": "resources/views/user/profile/profile-editor.blade.php:195; app/Modules/User/Domain/Profile/Livewire/ProfileEditor.php",
+   "fields": [
+    {
+     "name": "avatar",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(jpeg,jpg,png,webp)",
+      "image",
+      "maxSize(2048KB)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/student/preparation",
+   "action": "Livewire save of the placement",
+   "source": "resources/views/enrollment/registration/pkl-preparation.blade.php:145; app/Modules/Enrollment/Domain/Registration/Livewire/PklPreparation.php",
+   "fields": [
+    {
+     "name": "placementId",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(placements.id)",
+      "only with a partner company"
+     ]
+    },
+    {
+     "name": "proposedCompanyName",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(3)",
+      "maxLength(255)",
+      "only with an own company"
+     ]
+    },
+    {
+     "name": "proposedCompanyAddress",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "minLength(5)",
+      "maxLength(500)",
+      "only with an own company"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/student/preparation",
+   "action": "Livewire upload of documents",
+   "source": "resources/views/enrollment/registration/pkl-preparation.blade.php:207; app/Modules/Enrollment/Domain/Registration/Livewire/PklPreparation.php",
+   "fields": [
+    {
+     "name": "uploads.{i}",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "accept(pdf,jpg,jpeg,png)",
+      "maxSize(5120KB)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/registration/documents",
+   "action": "Livewire upload",
+   "source": "resources/views/enrollment/registration/registration-document-upload.blade.php:19; app/Modules/Enrollment/Domain/Registration/Livewire/RegistrationDocumentUpload.php",
+   "fields": [
+    {
+     "name": "uploads.{i}",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "accept(pdf,jpg,jpeg,png)",
+      "maxSize(5120KB)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/register",
+   "action": "Livewire steps of the wizard",
+   "source": "resources/views/enrollment/registration/registration-wizard.blade.php:16; app/Modules/Enrollment/Domain/Registration/Livewire/Forms/RegistrationWizardForm.php",
+   "fields": [
+    {
+     "name": "form.internship_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "open for registration"
+     ]
+    },
+    {
+     "name": "form.academic_year",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "form.placement_id",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of the placements"
+     ]
+    },
+    {
+     "name": "form.proposed_company_name",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "form.proposed_company_address",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/school",
+   "action": "Livewire save",
+   "source": "resources/views/academic/school/school-editor.blade.php:16; app/Modules/Academic/Domain/School/Livewire/SchoolEditor.php",
+   "fields": [
+    {
+     "name": "form.name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "form.institutional_code",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "form.email",
+     "type": "email",
+     "required": false,
+     "rules": [
+      "email",
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "form.phone",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "form.fax",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "form.address",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(500)"
+     ]
+    },
+    {
+     "name": "form.website",
+     "type": "url",
+     "required": false,
+     "rules": [
+      "url",
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "form.principal_name",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(255)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/school",
+   "action": "Livewire upload",
+   "source": "resources/views/academic/school/school-editor.blade.php:128; app/Modules/Academic/Domain/School/Livewire/SchoolEditor.php",
+   "fields": [
+    {
+     "name": "logo_file",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(jpeg,jpg,png,webp)",
+      "image",
+      "maxSize(2048KB)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/departments",
+   "action": "Livewire save (dialog)",
+   "source": "resources/views/academic/department/department-manager.blade.php:115; app/Modules/Academic/Domain/Department/Livewire/DepartmentManager.php",
+   "fields": [
+    {
+     "name": "form.name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "form.description",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(1000)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/departments",
+   "action": "Livewire import",
+   "source": "resources/views/academic/department/department-manager.blade.php:13; app/Modules/Academic/Domain/Department/Livewire/DepartmentManager.php",
+   "fields": [
+    {
+     "name": "importFile",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "accept(csv,txt)",
+      "maxSize(2048KB)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/academic-years",
+   "action": "Livewire save (dialog)",
+   "source": "resources/views/academic/academic-year/academic-year-manager.blade.php:96; app/Modules/Academic/Domain/AcademicYear/Livewire/Forms/AcademicYearForm.php",
+   "fields": [
+    {
+     "name": "form.name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(50)",
+      "unique"
+     ]
+    },
+    {
+     "name": "form.start_date",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "form.end_date",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date",
+      "after(form.start_date)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/assessments/rubrics",
+   "action": "Livewire saveRubric (dialog)",
+   "source": "resources/views/assessment/rubric/rubric-manager.blade.php:141; app/Modules/Assessment/Domain/Rubric/Livewire/RubricManager.php",
+   "fields": [
+    {
+     "name": "rubricForm.name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "rubricForm.description",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(5000)"
+     ]
+    },
+    {
+     "name": "rubricForm.is_active",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "boolean"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/assessments/rubrics",
+   "action": "Livewire saveCompetency (dialog)",
+   "source": "resources/views/assessment/rubric/rubric-manager.blade.php:164; app/Modules/Assessment/Domain/Rubric/Livewire/RubricManager.php",
+   "fields": [
+    {
+     "name": "competencyForm.name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "competencyForm.description",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(5000)"
+     ]
+    },
+    {
+     "name": "competencyForm.weight",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "integer",
+      "min(0)",
+      "max(100)"
+     ]
+    },
+    {
+     "name": "competencyForm.order",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "integer",
+      "min(0)"
+     ]
+    },
+    {
+     "name": "competencyForm.evaluator_role",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(admin,teacher,supervisor,system)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/assessments/rubrics",
+   "action": "Livewire saveIndicator (dialog)",
+   "source": "resources/views/assessment/rubric/rubric-manager.blade.php:209; app/Modules/Assessment/Domain/Rubric/Livewire/RubricManager.php",
+   "fields": [
+    {
+     "name": "indicatorForm.name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "indicatorForm.description",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(5000)"
+     ]
+    },
+    {
+     "name": "indicatorForm.max_score",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(1)",
+      "max(999)"
+     ]
+    },
+    {
+     "name": "indicatorForm.weight",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "integer",
+      "min(0)",
+      "max(100)"
+     ]
+    },
+    {
+     "name": "indicatorForm.order",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "integer",
+      "min(0)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/assessments/{registration}/grade",
+   "action": "Livewire saved while typing",
+   "source": "resources/views/assessment/assessment-grading.blade.php:104; app/Modules/Assessment/Livewire/AssessmentGrading.php",
+   "fields": [
+    {
+     "name": "scores.{i}.{i}",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "min(0)",
+      "max(100)",
+      "step(0.1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/assignments",
+   "action": "Livewire save (dialog)",
+   "source": "resources/views/assignment/assignment-manager.blade.php:103; app/Modules/Assignment/Livewire/AssignmentManager.php",
+   "fields": [
+    {
+     "name": "formData.title",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "formData.assignment_type",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(project,report,essay)"
+     ]
+    },
+    {
+     "name": "formData.internship_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(internships.id)"
+     ]
+    },
+    {
+     "name": "formData.due_date",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "formData.description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "formData.is_mandatory",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/submissions/grading",
+   "action": "Livewire grade (dialog)",
+   "source": "resources/views/assignment/submission/submission-grading.blade.php:177; app/Modules/Assignment/Domain/Submission/Livewire/SubmissionGrading.php",
+   "fields": [
+    {
+     "name": "score",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "max(100)",
+      "only with graded"
+     ]
+    },
+    {
+     "name": "gradeStatus",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(graded,revision_required)"
+     ]
+    },
+    {
+     "name": "feedback",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "minLength(10)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/supervision/submissions/grading",
+   "action": "Livewire grade (dialog)",
+   "source": "resources/views/assignment/submission/submission-grading.blade.php:177; app/Modules/Assignment/Domain/Submission/Livewire/SubmissionGrading.php",
+   "fields": [
+    {
+     "name": "score",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "max(100)",
+      "only with graded"
+     ]
+    },
+    {
+     "name": "gradeStatus",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(graded,revision_required)"
+     ]
+    },
+    {
+     "name": "feedback",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "minLength(10)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/teacher/submissions/grading",
+   "action": "Livewire grade (dialog)",
+   "source": "resources/views/assignment/submission/submission-grading.blade.php:177; app/Modules/Assignment/Domain/Submission/Livewire/SubmissionGrading.php",
+   "fields": [
+    {
+     "name": "score",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "max(100)",
+      "only with graded"
+     ]
+    },
+    {
+     "name": "gradeStatus",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(graded,revision_required)"
+     ]
+    },
+    {
+     "name": "feedback",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "minLength(10)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/certificates/templates",
+   "action": "Livewire saveTemplate (dialog)",
+   "source": "resources/views/certification/certificate/certificate-template-manager.blade.php:35; app/Modules/Certification/Domain/Certificate/Livewire/CertificateTemplateManager.php",
+   "fields": [
+    {
+     "name": "formData.name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "formData.layout",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(portrait,landscape)"
+     ]
+    },
+    {
+     "name": "formData.content_template",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "formData.is_active",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "boolean"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/certificates",
+   "action": "Livewire saveIssue (dialog)",
+   "source": "resources/views/certification/certificate/certificate-list.blade.php:57; app/Modules/Certification/Domain/Certificate/Livewire/CertificateList.php",
+   "fields": [
+    {
+     "name": "issueRegistrationId",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(registrations.id)"
+     ]
+    },
+    {
+     "name": "issueTemplateId",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(certificate_templates.id)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/certificates",
+   "action": "Livewire saveBatchIssue (dialog)",
+   "source": "resources/views/certification/certificate/certificate-list.blade.php:84; app/Modules/Certification/Domain/Certificate/Livewire/CertificateList.php",
+   "fields": [
+    {
+     "name": "batchIssueTemplateId",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(certificate_templates.id)"
+     ]
+    },
+    {
+     "name": "batchIssueFilter",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(active,completed)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/handbooks",
+   "action": "Livewire save (dialog)",
+   "source": "resources/views/document/handbook/handbook-manager.blade.php:309; app/Modules/Document/Domain/Handbook/Livewire/HandbookManager.php",
+   "fields": [
+    {
+     "name": "form.title",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "form.audience",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(all,student,teacher,supervisor)"
+     ]
+    },
+    {
+     "name": "form.description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "form.isActive",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "uploadFile",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "accept(pdf)",
+      "maxSize(10240KB)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/internships/registrations/pending",
+   "action": "Livewire confirmProcess (dialog)",
+   "source": "resources/views/enrollment/registration/registration-verification.blade.php:102; app/Modules/Enrollment/Domain/Registration/Livewire/RegistrationVerification.php",
+   "fields": [
+    {
+     "name": "placement_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(placements.id)"
+     ]
+    },
+    {
+     "name": "mentor_ids",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "exists(users.id)",
+      "multiple"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/internships/registrations/pending",
+   "action": "Livewire confirmReject (dialog)",
+   "source": "resources/views/enrollment/registration/registration-verification.blade.php:140; app/Modules/Enrollment/Domain/Registration/Livewire/RegistrationVerification.php",
+   "fields": [
+    {
+     "name": "rejectionReason",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "maxLength(500)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/internships/placements",
+   "action": "Livewire save (dialog)",
+   "source": "resources/views/enrollment/placement/placement-index.blade.php:121; app/Modules/Enrollment/Domain/Placement/Livewire/Forms/PlacementForm.php",
+   "fields": [
+    {
+     "name": "form.name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "form.company_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(companies.id)"
+     ]
+    },
+    {
+     "name": "form.internship_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(internships.id)"
+     ]
+    },
+    {
+     "name": "form.quota",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "integer",
+      "min(1)"
+     ]
+    },
+    {
+     "name": "form.address",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "form.description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/internships/placements/direct",
+   "action": "Livewire submit",
+   "source": "resources/views/enrollment/placement/direct-placement-manager.blade.php:8; app/Modules/Enrollment/Domain/Placement/Livewire/Forms/DirectPlacementForm.php",
+   "fields": [
+    {
+     "name": "form.student_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(users.id)"
+     ]
+    },
+    {
+     "name": "form.academic_year",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "form.placement_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(placements.id)"
+     ]
+    },
+    {
+     "name": "form.mentor_ids",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "exists(users.id)",
+      "multiple"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/internships/placements/changes",
+   "action": "Livewire relocate (dialog)",
+   "source": "resources/views/enrollment/placement/placement-change-manager.blade.php:86; app/Modules/Enrollment/Domain/Placement/Livewire/Forms/PlacementChangeForm.php",
+   "fields": [
+    {
+     "name": "form.registration_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(registrations.id)"
+     ]
+    },
+    {
+     "name": "form.to_placement_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(placements.id)"
+     ]
+    },
+    {
+     "name": "form.reason",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "minLength(5)",
+      "maxLength(2000)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/internships/placements/changes",
+   "action": "Livewire reject (dialog)",
+   "source": "resources/views/enrollment/placement/placement-change-manager.blade.php:149; app/Modules/Enrollment/Domain/Placement/Livewire/PlacementChangeManager.php",
+   "fields": [
+    {
+     "name": "rejectionReason",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "maxLength(2000)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/attendance",
+   "action": "Livewire save",
+   "source": "resources/views/journal/attendance/attendance-manager.blade.php:8; app/Modules/Journal/Domain/Attendance/Livewire/AttendanceManager.php",
+   "fields": [
+    {
+     "name": "date",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "records.{i}.status",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(present,late,early_out,absent,permission,sick)"
+     ]
+    },
+    {
+     "name": "records.{i}.notes",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/companies",
+   "action": "Livewire save (dialog)",
+   "source": "resources/views/partner/company/company-manager.blade.php:146; app/Modules/Partner/Domain/Company/Livewire/Forms/CompanyForm.php",
+   "fields": [
+    {
+     "name": "form.name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "form.industry_sector",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "form.description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "form.email",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "email",
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "form.phone",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(20)"
+     ]
+    },
+    {
+     "name": "form.website",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "url",
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "form.address",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/companies",
+   "action": "Livewire import",
+   "source": "resources/views/partner/company/company-manager.blade.php:8; app/Modules/Partner/Domain/Company/Livewire/CompanyManager.php",
+   "fields": [
+    {
+     "name": "importFile",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "accept(csv,txt)",
+      "maxSize(2048KB)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/internships",
+   "action": "Livewire save (dialog)",
+   "source": "resources/views/program/internship/internship-manager.blade.php:166; app/Modules/Program/Domain/Internship/Livewire/Forms/InternshipForm.php",
+   "fields": [
+    {
+     "name": "form.name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "form.academic_year_id",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of the academic years"
+     ]
+    },
+    {
+     "name": "form.description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "form.start_date",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "form.end_date",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date",
+      "after(form.start_date)"
+     ]
+    },
+    {
+     "name": "form.registration_start_date",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "form.registration_end_date",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "date",
+      "after_or_equal(form.registration_start_date)"
+     ]
+    },
+    {
+     "name": "form.status",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(draft,published,active,completed,cancelled,archived)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/internships",
+   "action": "Livewire import",
+   "source": "resources/views/program/internship/internship-manager.blade.php:11; app/Modules/Program/Domain/Internship/Livewire/InternshipManager.php",
+   "fields": [
+    {
+     "name": "importFile",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "accept(csv,txt)",
+      "maxSize(2048KB)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/internships/groups",
+   "action": "Livewire save (dialog)",
+   "source": "resources/views/program/internship-group/internship-group-manager.blade.php:49; app/Modules/Program/Domain/InternshipGroup/Livewire/Forms/InternshipGroupForm.php",
+   "fields": [
+    {
+     "name": "form.name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "form.internship_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(internships.id)"
+     ]
+    },
+    {
+     "name": "form.description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/internships/groups",
+   "action": "Livewire saveMembers (dialog)",
+   "source": "resources/views/program/internship-group/internship-group-manager.blade.php:204; app/Modules/Program/Domain/InternshipGroup/Livewire/InternshipGroupManager.php",
+   "fields": [
+    {
+     "name": "memberFormData.{i}.role",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(student,school_teacher,industry_supervisor)"
+     ]
+    },
+    {
+     "name": "memberFormData.{i}.registration_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(registrations.id)",
+      "only for a student"
+     ]
+    },
+    {
+     "name": "memberFormData.{i}.mentor_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(users.id)",
+      "only for a teacher or supervisor"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/student-report",
+   "action": "Livewire generate (dialog)",
+   "source": "resources/views/report/student-report/reports-manager.blade.php:88; app/Modules/Report/Domain/StudentReport/Livewire/StudentReportsManager.php",
+   "fields": [
+    {
+     "name": "selectedRegistrationId",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(registrations.id)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/settings",
+   "action": "Livewire save",
+   "source": "resources/views/setting/system-setting.blade.php:24; app/Modules/Setting/Livewire/Forms/GeneralSettingsForm.php; app/Modules/Setting/Domain/Branding/Livewire/Forms/BrandingForm.php; app/Modules/Setting/Livewire/Forms/MailSettingsForm.php",
+   "fields": [
+    {
+     "name": "generalForm.brand_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "generalForm.default_locale",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(id,en)"
+     ]
+    },
+    {
+     "name": "generalForm.default_theme",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(system,light,dark)"
+     ]
+    },
+    {
+     "name": "generalForm.active_academic_year",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "pattern(^\\d{4}\\/\\d{4}$)"
+     ]
+    },
+    {
+     "name": "generalForm.site_title",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "generalForm.support_email",
+     "type": "email",
+     "required": false,
+     "rules": [
+      "email",
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "brandingForm.primary_color",
+     "type": "color",
+     "required": false,
+     "rules": [
+      "pattern(^#[0-9A-Fa-f]{6}$)"
+     ]
+    },
+    {
+     "name": "brandingForm.secondary_color",
+     "type": "color",
+     "required": false,
+     "rules": [
+      "pattern(^#[0-9A-Fa-f]{6}$)"
+     ]
+    },
+    {
+     "name": "brandingForm.accent_color",
+     "type": "color",
+     "required": false,
+     "rules": [
+      "pattern(^#[0-9A-Fa-f]{6}$)"
+     ]
+    },
+    {
+     "name": "brandingForm.base_color",
+     "type": "color",
+     "required": false,
+     "rules": [
+      "pattern(^#[0-9A-Fa-f]{6}$)"
+     ]
+    },
+    {
+     "name": "mailSettingsForm.mail_from_address",
+     "type": "email",
+     "required": false,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "mailSettingsForm.mail_from_name",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "mailSettingsForm.mail_host",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "mailSettingsForm.mail_port",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "numeric"
+     ]
+    },
+    {
+     "name": "mailSettingsForm.mail_encryption",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(tls,ssl,none)"
+     ]
+    },
+    {
+     "name": "mailSettingsForm.mail_username",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "mailSettingsForm.mail_password",
+     "type": "password",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/settings",
+   "action": "Livewire uploads of the brand",
+   "source": "resources/views/setting/system-setting.blade.php:267; app/Modules/Setting/Livewire/SystemSetting.php",
+   "fields": [
+    {
+     "name": "brand_logo",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "image",
+      "maxSize(1024KB)"
+     ]
+    },
+    {
+     "name": "site_favicon",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(ico,png,jpg,jpeg,svg,webp)",
+      "maxSize(512KB)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/users",
+   "action": "Livewire saveUser (dialog)",
+   "source": "resources/views/user/user-management/user-manager.blade.php:290; app/Modules/User/Domain/UserManagement/Livewire/Forms/UserForm.php",
+   "fields": [
+    {
+     "name": "form.name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "form.email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "form.phone",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(20)"
+     ]
+    },
+    {
+     "name": "form.gender",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(L,P)"
+     ]
+    },
+    {
+     "name": "form.pob",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "form.dob",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "form.address",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(500)"
+     ]
+    },
+    {
+     "name": "form.bio",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(1000)"
+     ]
+    },
+    {
+     "name": "form.emergency_contact_name",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "form.emergency_contact_phone",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(20)"
+     ]
+    },
+    {
+     "name": "form.emergency_contact_address",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(500)"
+     ]
+    },
+    {
+     "name": "form.roles",
+     "type": "checkbox",
+     "required": true,
+     "rules": [
+      "options of the roles that the user can assign"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/users",
+   "action": "Livewire changeStatus (dialog)",
+   "source": "resources/views/user/user-management/user-manager.blade.php:247; app/Modules/User/Domain/UserManagement/Livewire/UserManager.php",
+   "fields": [
+    {
+     "name": "selectedStatus",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options of the possible statuses"
+     ]
+    },
+    {
+     "name": "statusReason",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(500)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/users",
+   "action": "Livewire import",
+   "source": "resources/views/user/user-management/user-manager.blade.php:11; app/Modules/User/Domain/UserManagement/Livewire/UserManager.php",
+   "fields": [
+    {
+     "name": "importFile",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "accept(csv,txt)",
+      "maxSize(2048KB)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/users/admins",
+   "action": "Livewire save (dialog)",
+   "source": "resources/views/user/user-management/admin-manager.blade.php:74; app/Modules/User/Domain/UserManagement/Livewire/Forms/AdminUserForm.php",
+   "fields": [
+    {
+     "name": "form.name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "form.email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/users/teachers",
+   "action": "Livewire save (dialog)",
+   "source": "resources/views/user/user-management/teacher-manager.blade.php:90; app/Modules/User/Domain/UserManagement/Livewire/Forms/TeacherForm.php",
+   "fields": [
+    {
+     "name": "form.name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "form.email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "form.id_number",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/users/students",
+   "action": "Livewire save (dialog)",
+   "source": "resources/views/user/user-management/student-manager.blade.php:116; app/Modules/User/Domain/UserManagement/Livewire/Forms/StudentForm.php",
+   "fields": [
+    {
+     "name": "form.name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "form.email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "form.national_id_number",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(20)"
+     ]
+    },
+    {
+     "name": "form.id_number",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "form.department_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(departments.id)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/applications",
+   "action": "Livewire reject (dialog)",
+   "source": "resources/views/sysadmin/livewire/application-review.blade.php:69; app/Modules/SysAdmin/Livewire/ApplicationReview.php",
+   "fields": [
+    {
+     "name": "rejectionReason",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "maxLength(1000)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/announcements",
+   "action": "Livewire save (dialog)",
+   "source": "resources/views/sysadmin/announcement/announcement-manager.blade.php:65; app/Modules/SysAdmin/Domain/Announcement/Livewire/Forms/AnnouncementForm.php",
+   "fields": [
+    {
+     "name": "form.title",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "form.message",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "maxLength(5000)"
+     ]
+    },
+    {
+     "name": "form.type",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(info,success,warning,error)"
+     ]
+    },
+    {
+     "name": "form.link",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(500)"
+     ]
+    },
+    {
+     "name": "form.status",
+     "type": "radio",
+     "required": true,
+     "rules": [
+      "in(draft,scheduled,published)"
+     ]
+    },
+    {
+     "name": "form.scheduled_at",
+     "type": "datetime-local",
+     "required": false,
+     "rules": [
+      "date",
+      "now or later",
+      "required with scheduled"
+     ]
+    },
+    {
+     "name": "form.sendToAll",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "form.target_roles",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "exists(roles.name)",
+      "multiple"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/logbook",
+   "action": "Livewire save (dialog)",
+   "source": "resources/views/journal/logbook/logbook-manager.blade.php:153; app/Modules/Journal/Domain/Logbook/Livewire/LogbookManager.php",
+   "fields": [
+    {
+     "name": "form.user_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(users.id)"
+     ]
+    },
+    {
+     "name": "form.date",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "form.content",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "minLength(10)"
+     ]
+    },
+    {
+     "name": "form.learning_outcomes",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "form.mentor_feedback",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/logbook",
+   "action": "Livewire saveNote (dialog)",
+   "source": "resources/views/journal/logbook/logbook-manager.blade.php:123; app/Modules/Journal/Domain/Logbook/Livewire/LogbookManager.php",
+   "fields": [
+    {
+     "name": "supervisorNote",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(5000)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/supervision/logs",
+   "action": "Livewire confirmReview (dialog)",
+   "source": "resources/views/journal/supervision-log/supervisor-review-manager.blade.php:37; app/Modules/Journal/Domain/SupervisionLog/Livewire/SupervisorReviewManager.php",
+   "fields": [
+    {
+     "name": "feedback",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/monitoring-visits",
+   "action": "Livewire save (dialog)",
+   "source": "resources/views/journal/monitoring-visit/visit-manager.blade.php:48; app/Modules/Journal/Domain/MonitoringVisit/Livewire/VisitManager.php",
+   "fields": [
+    {
+     "name": "registrationId",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(registrations.id)"
+     ]
+    },
+    {
+     "name": "visitDate",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "method",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(site_visit,virtual_meeting,phone_call)"
+     ]
+    },
+    {
+     "name": "location",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(512)"
+     ]
+    },
+    {
+     "name": "durationMinutes",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "integer",
+      "min(1)",
+      "max(1440)"
+     ]
+    },
+    {
+     "name": "notes",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "studentCondition",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "companyFeedback",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "followUpActions",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/student/assignments",
+   "action": "Livewire submit",
+   "source": "resources/views/assignment/submission/submit-assignment.blade.php:163; app/Modules/Assignment/Domain/Submission/Livewire/SubmitAssignment.php",
+   "fields": [
+    {
+     "name": "content",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "minLength(20)"
+     ]
+    },
+    {
+     "name": "file",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(pdf,doc,docx,zip,ppt,pptx)",
+      "maxSize(10240KB)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/student/logbook",
+   "action": "Livewire save",
+   "source": "resources/views/journal/logbook/logbook-entry.blade.php:68; app/Modules/Journal/Domain/Logbook/Livewire/LogbookEntry.php",
+   "fields": [
+    {
+     "name": "date",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "content",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "minLength(10)"
+     ]
+    },
+    {
+     "name": "learning_outcomes",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "photos",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "image",
+      "accept(image/*)",
+      "maxSize(10240KB)",
+      "multiple"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/student/attendance/absence",
+   "action": "Livewire submit",
+   "source": "resources/views/journal/absence-request/absence-request-form.blade.php:11; app/Modules/Journal/Domain/AbsenceRequest/Livewire/AbsenceRequestForm.php",
+   "fields": [
+    {
+     "name": "startDate",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date",
+      "inside the internship"
+     ]
+    },
+    {
+     "name": "reasonType",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(sick,permission,emergency,other)"
+     ]
+    },
+    {
+     "name": "reasonDescription",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "minLength(10)",
+      "maxLength(1000)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/student/supervision-logs",
+   "action": "Livewire save (dialog)",
+   "source": "resources/views/journal/supervision-log/student-log-manager.blade.php:41; app/Modules/Journal/Domain/SupervisionLog/Livewire/StudentLogManager.php",
+   "fields": [
+    {
+     "name": "supervisorId",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(users.id)"
+     ]
+    },
+    {
+     "name": "date",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "topic",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "notes",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "super_admin",
+  "admin",
+  "teacher",
+  "supervisor",
+  "student"
+ ],
+ "test_user": {
+  "role": "admin",
+  "login": "admin@example.com",
+  "password": "password",
+  "login_path": "/login",
+  "seed_command": "php artisan setup:install"
+ },
+ "build_notes": "Laravel 13 with Livewire 4 and TallStackUI 4 (PHP 8.5 in composer.json), Vite and Tailwind; SQLite, MySQL, MariaDB or PostgreSQL. README, manual way: composer install, npm install and npm run build, copy .env.example, php artisan key:generate, for SQLite DB_CONNECTION=sqlite and touch database/database.sqlite, php artisan setup:install (checks, migrations, base data; prints a signed address of the setup wizard), composer run dev. Until the wizard of six steps is finished, every address redirects to /setup. .env.example is made for production (APP_ENV, SESSION_SECURE_COOKIE=true).",
+ "notes": "Roles: super_admin (stored as superadmin), admin, teacher, supervisor, student; the super administrator is made in the setup wizard. Demo data: Database\\Seeders\\DummySeeder (documented in docs/, not in the README; also dummy:seed) with admin@example.com, teacher@example.com, student@example.com, supervisor1@example.com and others, all with the password \"password\"; those are the users of the config. /dashboard only redirects by role; it sends a supervisor to /teacher/dashboard, whose route only takes teachers. The policies of the components also apply. All the forms are Livewire components: the inputs have no name of their own and are listed by their wire:model ({i} is an id or an index); almost nothing is required in the HTML, the rules are of the server. Not listed: search boxes, filters and selections of the tables (wire:model.live outside a form), the length of the assessment link, buttons without fields (clock in, backups, publish, approve). Components without a route, not listed: supervisors, partnerships, presentation schedule, official document templates. Not pages: PDF and file routes (/admin/documents/{document}/render/{registration}, /admin/logbook/report/{registration}, certificates, account slips, student report), /cron/{secret}, /assignments/{assignment} (redirect)."
+}

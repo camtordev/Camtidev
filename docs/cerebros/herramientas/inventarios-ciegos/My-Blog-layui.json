@@ -1,0 +1,549 @@
+{
+ "project": "My-Blog-layui",
+ "framework": "spring-boot",
+ "ui": "server-rendered",
+ "roles": [
+  "admin"
+ ],
+ "test_user": {
+  "role": "admin",
+  "login": "admin",
+  "password": "000000",
+  "login_path": "/admin/v1/login",
+  "seed_command": ""
+ },
+ "build_notes": "Spring Boot 2.1.0.RELEASE, Java 8, Maven (no wrapper), MySQL my_blog_db root/root at localhost:3306 hard-coded in application.yml; schema and data only in static-files/my_blog_db.sql. Uploads under /tmp/myblog in application-prod.yml, D:/tmp in application.yml.",
+ "notes": "Admin account published in README (admin / 000000). AdminLoginInterceptor protects /admin/** except /admin/v1/login and /admin/v1/reload. All admin forms are layui: lay-verify is the client validation and they post by AJAX; entities other than BlogComment have no server validation. The login has a slider captcha (client only). Aliases: / is also /index (linked in the menu, listed) and /index.html; /blog/{id} is also /article/{id} (not linked, not listed). Skipped: /admin/v1/logout (ends the session and shows the login template), /error, /druid (monitoring console of the library), JSON GETs (/admin/v1/*/list, /paging, /select, /password, /reload, /blog/listComment). Table cells edited in place, the add-tag prompt and the upload dialog of the Markdown editor have no named control in the page (not listed). Row switches of the tables are listed. The side search box goes to /search/{keyword} on every list page, listed once on /. The comment form controls have id but no name.",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "src/main/java/com/site/blog/controller/blog/MyBlogController.java:72"
+  },
+  {
+   "route": "/index",
+   "auth": "public",
+   "source": "src/main/java/com/site/blog/controller/blog/MyBlogController.java:72"
+  },
+  {
+   "route": "/category/{categoryName}",
+   "auth": "public",
+   "source": "src/main/java/com/site/blog/controller/blog/MyBlogController.java:88"
+  },
+  {
+   "route": "/search/{keyword}",
+   "auth": "public",
+   "source": "src/main/java/com/site/blog/controller/blog/MyBlogController.java:104"
+  },
+  {
+   "route": "/tag/{tagId}",
+   "auth": "public",
+   "source": "src/main/java/com/site/blog/controller/blog/MyBlogController.java:121"
+  },
+  {
+   "route": "/page",
+   "auth": "public",
+   "source": "src/main/java/com/site/blog/controller/blog/MyBlogController.java:138"
+  },
+  {
+   "route": "/blog/{blogId}",
+   "auth": "public",
+   "source": "src/main/java/com/site/blog/controller/blog/MyBlogController.java:188"
+  },
+  {
+   "route": "/link",
+   "auth": "public",
+   "source": "src/main/java/com/site/blog/controller/blog/MyBlogController.java:256"
+  },
+  {
+   "route": "/admin/v1/login",
+   "auth": "public",
+   "source": "src/main/java/com/site/blog/controller/admin/AdminController.java:55"
+  },
+  {
+   "route": "/admin/v1/index",
+   "auth": "login",
+   "source": "src/main/java/com/site/blog/controller/admin/AdminController.java:147"
+  },
+  {
+   "route": "/admin/v1/welcome",
+   "auth": "login",
+   "source": "src/main/java/com/site/blog/controller/admin/AdminController.java:66"
+  },
+  {
+   "route": "/admin/v1/userInfo",
+   "auth": "login",
+   "source": "src/main/java/com/site/blog/controller/admin/AdminController.java:89"
+  },
+  {
+   "route": "/admin/v1/blog",
+   "auth": "login",
+   "source": "src/main/java/com/site/blog/controller/admin/BlogController.java:84"
+  },
+  {
+   "route": "/admin/v1/blog/edit",
+   "auth": "login",
+   "source": "src/main/java/com/site/blog/controller/admin/BlogController.java:57"
+  },
+  {
+   "route": "/admin/v1/category",
+   "auth": "login",
+   "source": "src/main/java/com/site/blog/controller/admin/CategoryController.java:62"
+  },
+  {
+   "route": "/admin/v1/category/add",
+   "auth": "login",
+   "source": "src/main/java/com/site/blog/controller/admin/CategoryController.java:146"
+  },
+  {
+   "route": "/admin/v1/comment",
+   "auth": "login",
+   "source": "src/main/java/com/site/blog/controller/admin/CommentController.java:32"
+  },
+  {
+   "route": "/admin/v1/blogConfig",
+   "auth": "login",
+   "source": "src/main/java/com/site/blog/controller/admin/ConfigController.java:35"
+  },
+  {
+   "route": "/admin/v1/blogConfig/add",
+   "auth": "login",
+   "source": "src/main/java/com/site/blog/controller/admin/ConfigController.java:78"
+  },
+  {
+   "route": "/admin/v1/linkType",
+   "auth": "login",
+   "source": "src/main/java/com/site/blog/controller/admin/LinkController.java:38"
+  },
+  {
+   "route": "/admin/v1/link/edit",
+   "auth": "login",
+   "source": "src/main/java/com/site/blog/controller/admin/LinkController.java:90"
+  },
+  {
+   "route": "/admin/v1/tags",
+   "auth": "login",
+   "source": "src/main/java/com/site/blog/controller/admin/TagController.java:38"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/",
+   "source": "src/main/resources/templates/blog/amaze/side.html:12",
+   "fields": [
+    {
+     "name": "keyword",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/blog/{blogId}",
+   "source": "src/main/resources/templates/blog/amaze/detail.html:88 BlogComment.java, valid.js",
+   "fields": [
+    {
+     "name": "blogId",
+     "type": "hidden",
+     "required": true,
+     "rules": [
+      "min(0)"
+     ]
+    },
+    {
+     "name": "commentator",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(6)",
+      "pattern(^[a-zA-Z0-9-\\u4E00-\\u9FA5_,， ]{2,100}$)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "websiteUrl",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "url"
+     ]
+    },
+    {
+     "name": "commentBody",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(200)",
+      "pattern(^[a-zA-Z0-9-\\u4E00-\\u9FA5_,， ]{2,100}$)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/v1/login",
+   "source": "src/main/resources/templates/adminLayui/login.html:27",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/v1/userInfo",
+   "source": "src/main/resources/templates/adminLayui/userInfo-edit.html:31 (file is the input that layui upload adds)",
+   "fields": [
+    {
+     "name": "file",
+     "type": "file",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "userName",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "nickName",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)"
+     ]
+    },
+    {
+     "name": "oldPwd",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "current password"
+     ]
+    },
+    {
+     "name": "newPwd",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "pattern((.+){6,12}$)"
+     ]
+    },
+    {
+     "name": "confirmPwd",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(newPwd)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/v1/blog/edit",
+   "source": "src/main/resources/templates/adminLayui/blog-edit.html:43",
+   "fields": [
+    {
+     "name": "blogId",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "blogTitle",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "blogSubUrl",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "tagId",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "blogCategoryId",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "blogStatus",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "blogPreface",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(200)"
+     ]
+    },
+    {
+     "name": "enableComment",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "blogContent",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/v1/blog",
+   "source": "src/main/resources/templates/adminLayui/blog-list.html:31 (filter)",
+   "fields": [
+    {
+     "name": "blogCategoryId",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "blogTitle",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/v1/blog",
+   "source": "src/main/resources/templates/adminLayui/blog-list.html:56 (row switches, AJAX)",
+   "fields": [
+    {
+     "name": "blogStatus",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "enableComment",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/v1/category",
+   "source": "src/main/resources/templates/adminLayui/category-list.html:29 (filter)",
+   "fields": [
+    {
+     "name": "categoryName",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/v1/category",
+   "source": "src/main/resources/templates/adminLayui/category-list.html:49 (row switch, AJAX)",
+   "fields": [
+    {
+     "name": "isDeleted",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/v1/category/add",
+   "source": "src/main/resources/templates/adminLayui/category-add.html:24",
+   "fields": [
+    {
+     "name": "categoryName",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "categoryRank",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/v1/comment",
+   "source": "src/main/resources/templates/adminLayui/comment-list.html:31 (filter)",
+   "fields": [
+    {
+     "name": "blogId",
+     "type": "select",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/v1/comment",
+   "source": "src/main/resources/templates/adminLayui/comment-list.html:53 (row switches, AJAX)",
+   "fields": [
+    {
+     "name": "commentStatus",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "isDeleted",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/v1/tags",
+   "source": "src/main/resources/templates/adminLayui/tag-list.html (filter)",
+   "fields": [
+    {
+     "name": "tagName",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/v1/tags",
+   "source": "src/main/resources/templates/adminLayui/tag-list.html (row switch, AJAX)",
+   "fields": [
+    {
+     "name": "isDeleted",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/v1/linkType",
+   "source": "src/main/resources/templates/adminLayui/link-list.html:31 (filter)",
+   "fields": [
+    {
+     "name": "linkType",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(0,1,2)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/v1/linkType",
+   "source": "src/main/resources/templates/adminLayui/link-list.html:53 (row switch, AJAX)",
+   "fields": [
+    {
+     "name": "isDeleted",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/v1/link/edit",
+   "source": "src/main/resources/templates/adminLayui/link-edit.html:26",
+   "fields": [
+    {
+     "name": "linkId",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "linkType",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(0,1,2)"
+     ]
+    },
+    {
+     "name": "linkName",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "linkUrl",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "linkDescription",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "linkRank",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/v1/blogConfig/add",
+   "source": "src/main/resources/templates/adminLayui/sys-add.html:24",
+   "fields": [
+    {
+     "name": "configField",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "configName",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "configValue",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  }
+ ]
+}

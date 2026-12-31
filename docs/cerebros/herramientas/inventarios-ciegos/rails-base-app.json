@@ -1,0 +1,103 @@
+{
+ "project": "rails-base-app",
+ "framework": "rails",
+ "ui": "spa",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "config/routes.rb:3; app/javascript/routes/website.ts IndexPage.vue"
+  },
+  {
+   "route": "/about",
+   "auth": "public",
+   "source": "config/routes.rb:17 catch-all; app/javascript/routes/website.ts AboutPage.vue"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "config/routes.rb:17 catch-all; app/javascript/routes/website.ts LoginPage.vue"
+  },
+  {
+   "route": "/signup",
+   "auth": "public",
+   "source": "config/routes.rb:17 catch-all; app/javascript/routes/website.ts SignupPage.vue"
+  },
+  {
+   "route": "/panel",
+   "auth": "login",
+   "source": "config/routes.rb:16; application_controller.rb panel (redirect unless user_signed_in?); app/javascript/routes/panel.ts"
+  },
+  {
+   "route": "/sidekiq",
+   "auth": "role:sidekiq",
+   "source": "config/routes.rb:2 Sidekiq::Web; config/application.rb:47 HTTP Basic"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/login",
+   "action": "POST /users/login (JSON)",
+   "source": "app/javascript/pages/website/LoginPage.vue",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/signup",
+   "action": "POST /users/signup (JSON)",
+   "source": "app/javascript/pages/website/SignupPage.vue; app/models/user.rb devise :validatable; config/initializers/devise.rb",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "maxLength(128)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "user"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "email",
+  "password": "Demo-pass-2026",
+  "login_path": "/login",
+  "seed_command": null
+ },
+ "build_notes": "Ruby 3.2.2, Rails 7.0.4.3 (README), Vite + Vue 3 + TypeScript, PostgreSQL, Redis, Sidekiq; env DEVISE_JWT_SECRET_KEY and others in .env.example; docker compose.",
+ "notes": "Two Vue applications with history routing behind two catch-all routes: every other path renders the website shell without a matching page. The inputs have no name attribute (v-model user.email, user.password, user.password_confirmation; sent inside user). /sidekiq is the dashboard of the gem, counted as one page like a framework admin panel, behind HTTP Basic (SIDEKIQ_WEB_USERNAME / SIDEKIQ_WEB_PASSWORD), not a user of the application. No reset-password or profile page."
+}

@@ -1,0 +1,696 @@
+{
+ "project": "WorkHub-AI",
+ "framework": "flask",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "app.py:182"
+  },
+  {
+   "route": "/setup",
+   "auth": "public",
+   "source": "app.py:187 (only while there is no administrator, then it answers 403)"
+  },
+  {
+   "route": "/test_admin_dashboard",
+   "auth": "public",
+   "source": "app.py:225 (test page left in the application; it opens a session as test_admin)"
+  },
+  {
+   "route": "/test_employee_dashboard",
+   "auth": "public",
+   "source": "app.py:237 (test page left in the application; it opens a session as test_employee)"
+  },
+  {
+   "route": "/admin_login",
+   "auth": "public",
+   "source": "app.py:244"
+  },
+  {
+   "route": "/employee_login",
+   "auth": "public",
+   "source": "app.py:388"
+  },
+  {
+   "route": "/live_attendance",
+   "auth": "public",
+   "source": "camera_api.py:280 (no guard)"
+  },
+  {
+   "route": "/admin_dashboard",
+   "auth": "role:admin",
+   "source": "app.py:272"
+  },
+  {
+   "route": "/admin_messages",
+   "auth": "role:admin",
+   "source": "app.py:285"
+  },
+  {
+   "route": "/live_attendance_admin",
+   "auth": "role:admin",
+   "source": "app.py:293"
+  },
+  {
+   "route": "/employee_performance/{employee_id}",
+   "auth": "role:admin",
+   "source": "app.py:524"
+  },
+  {
+   "route": "/payroll",
+   "auth": "role:admin",
+   "source": "app.py:953"
+  },
+  {
+   "route": "/admin_projects",
+   "auth": "role:admin",
+   "source": "app.py:1156"
+  },
+  {
+   "route": "/project_details/{project_id}",
+   "auth": "role:admin",
+   "source": "app.py:1369"
+  },
+  {
+   "route": "/project_reports",
+   "auth": "role:admin",
+   "source": "app.py:1510"
+  },
+  {
+   "route": "/performance_reviews",
+   "auth": "role:admin",
+   "source": "app.py:1587"
+  },
+  {
+   "route": "/leave_management",
+   "auth": "role:admin",
+   "source": "app.py:1723"
+  },
+  {
+   "route": "/email_settings",
+   "auth": "role:admin",
+   "source": "app.py:2041"
+  },
+  {
+   "route": "/admin_announcements",
+   "auth": "role:admin",
+   "source": "app.py:2667"
+  },
+  {
+   "route": "/employee_dashboard",
+   "auth": "role:employee",
+   "source": "app.py:416"
+  },
+  {
+   "route": "/employee_messages",
+   "auth": "role:employee",
+   "source": "app.py:477"
+  },
+  {
+   "route": "/employee_projects",
+   "auth": "role:employee",
+   "source": "app.py:1425"
+  },
+  {
+   "route": "/employee_request_leave",
+   "auth": "role:employee",
+   "source": "app.py:1684"
+  },
+  {
+   "route": "/employee_reviews/{employee_id}",
+   "auth": "login",
+   "source": "app.py:1652 (an administrator or the same employee)"
+  },
+  {
+   "route": "/employee_leave_history/{employee_id}",
+   "auth": "login",
+   "source": "app.py:1932 (an administrator or the same employee)"
+  },
+  {
+   "route": "/notifications",
+   "auth": "login",
+   "source": "app.py:1968 (an administrator or an employee)"
+  },
+  {
+   "route": "/user_preferences",
+   "auth": "login",
+   "source": "app.py:2107 (an administrator or an employee)"
+  },
+  {
+   "route": "/announcements",
+   "auth": "login",
+   "source": "app.py:2631 (an administrator or an employee)"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/setup",
+   "action": "POST /setup",
+   "source": "templates/setup.html:195; app.py:187",
+   "fields": [
+    {
+     "name": "admin_id",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(3)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)"
+     ]
+    },
+    {
+     "name": "confirm_password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin_login",
+   "action": "POST /admin_login",
+   "source": "templates/admin_login.html:93; app.py:244",
+   "fields": [
+    {
+     "name": "admin_id",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/employee_login",
+   "action": "POST /employee_login",
+   "source": "templates/employee_login.html:81; app.py:388",
+   "fields": [
+    {
+     "name": "employee_id",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin_dashboard",
+   "action": "POST /add_employee (dialog, multipart)",
+   "source": "templates/admin_dashboard.html:720; app.py:301",
+   "fields": [
+    {
+     "name": "employee_id",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "contact_number",
+     "type": "tel",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "joining_date",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "photo",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "must show a face"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/test_admin_dashboard",
+   "action": "POST /add_employee (dialog, multipart)",
+   "source": "templates/admin_dashboard.html:720; app.py:301",
+   "fields": [
+    {
+     "name": "employee_id",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "contact_number",
+     "type": "tel",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "joining_date",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "photo",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "must show a face"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/employee_dashboard",
+   "action": "POST /update_work",
+   "source": "templates/employee_dashboard.html:724; app.py:485",
+   "fields": [
+    {
+     "name": "work_description",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/test_employee_dashboard",
+   "action": "POST /update_work",
+   "source": "templates/employee_dashboard.html:724; app.py:485",
+   "fields": [
+    {
+     "name": "work_description",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/payroll",
+   "action": "POST /add_payroll or /edit_payroll/{payroll_id} (by script)",
+   "source": "templates/payroll.html:409; app.py:983",
+   "fields": [
+    {
+     "name": "payroll_id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "employee_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options of the employees"
+     ]
+    },
+    {
+     "name": "month",
+     "type": "month",
+     "required": true,
+     "rules": [
+      "unique with the employee"
+     ]
+    },
+    {
+     "name": "base_salary",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "step(0.01)"
+     ]
+    },
+    {
+     "name": "attendance_bonus",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "step(0.01)"
+     ]
+    },
+    {
+     "name": "deductions",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "step(0.01)"
+     ]
+    },
+    {
+     "name": "net_salary",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "min(0)",
+      "step(0.01)",
+      "readonly"
+     ]
+    },
+    {
+     "name": "payment_status",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(Pending,Paid,Partial)"
+     ]
+    },
+    {
+     "name": "payment_date",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "notes",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/performance_reviews",
+   "action": "POST /add_performance_review (by script)",
+   "source": "templates/performance_reviews.html:129; app.py:1612",
+   "fields": [
+    {
+     "name": "employee_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options of the employees"
+     ]
+    },
+    {
+     "name": "rating",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "integer",
+      "min(1)",
+      "max(5)",
+      "options(1,2,3,4,5)"
+     ]
+    },
+    {
+     "name": "review_type",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options(Monthly,Quarterly,Annual,360-Degree)"
+     ]
+    },
+    {
+     "name": "feedback",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "goals",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/employee_request_leave",
+   "action": "POST /request_leave (by script)",
+   "source": "templates/employee_request_leave.html:228; app.py:1750",
+   "fields": [
+    {
+     "name": "leave_type",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options of the leave types"
+     ]
+    },
+    {
+     "name": "start_date",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date",
+      "today or later"
+     ]
+    },
+    {
+     "name": "end_date",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date",
+      "not before start_date"
+     ]
+    },
+    {
+     "name": "reason",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/leave_management",
+   "action": "POST /request_leave (by script)",
+   "source": "templates/leave_management.html:148; app.py:1750",
+   "fields": [
+    {
+     "name": "leave_type",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options(Sick Leave,Casual Leave,Earned Leave,Unpaid Leave,Maternity Leave)"
+     ]
+    },
+    {
+     "name": "start_date",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date",
+      "today or later"
+     ]
+    },
+    {
+     "name": "end_date",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date",
+      "not before start_date"
+     ]
+    },
+    {
+     "name": "reason",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/email_settings",
+   "action": "POST /save_email_config (by script)",
+   "source": "templates/email_settings.html:217; app.py:2055",
+   "fields": [
+    {
+     "name": "smtp_server",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "smtp_port",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "integer"
+     ]
+    },
+    {
+     "name": "sender_email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "sender_password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/email_settings",
+   "action": "no action of its own",
+   "source": "templates/email_settings.html:263",
+   "fields": [
+    {
+     "name": "enable_notifications",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "enable_reports",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "enable_leave_emails",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "enable_payroll_emails",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/user_preferences",
+   "action": "POST /save_preferences (by script)",
+   "source": "templates/user_preferences.html:229; app.py:2132",
+   "fields": [
+    {
+     "name": "dark_mode",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "language",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(en,hi,es,fr)"
+     ]
+    },
+    {
+     "name": "timezone",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(Asia/Kolkata,UTC,America/New_York,Europe/London,Asia/Singapore)"
+     ]
+    },
+    {
+     "name": "email_digest",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "notification_frequency",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(instant,hourly,daily,weekly,none)"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "admin",
+  "employee"
+ ],
+ "test_user": {
+  "role": "admin",
+  "login": "demo-admin",
+  "password": "Demo-pass-2026",
+  "login_path": "/admin_login",
+  "seed_command": "python init_db.py"
+ },
+ "build_notes": "Flask 2.3.3, SQLite (database.db, made at start by init_db()), deepface 0.0.79, tensorflow 2.10.1, opencv-python, numpy 1.23.5, pandas (requirements.txt); app.py imports cv2 and face_utils at start. README: Python 3.10+, pip install -r requirements.txt, a .env (.env.example), python init_db.py, python app.py (port 5000). Optional: GOOGLE_API_KEY (chat bot), Fast2SMS, a camera.",
+ "notes": "Two kinds of account, each with its own table, login page and session key: admin (admin_id) and employee (employee_id). The project creates none: the first administrator is made at /setup, employees in the dialog of /admin_dashboard with a photo in which DeepFace finds a face (without a face it is refused; the model weights are downloaded the first time). Both users of the config are invented. The guards are redirects to /admin_login or /employee_login. An error of a login is a plain text with status 400 or 401. The test pages write the session of the visitor. Not listed because the inputs have an id and no name (the script reads them): create, assign and edit project (/admin_projects), the two update forms of /employee_projects, the new announcement (/admin_announcements), the messages and the groups, the manual attendance with its password, the search boxes. The request form of /leave_management is for employees: with only an administrator session the server refuses it. The approve button of a leave request is a form without fields. Not pages: /chatbot (its template chatbot.html is not in the repository), /video_feed (camera stream), /camera_status and the /api routes (JSON), the CSV downloads, /logout. There is a template intern_login.html without a route."
+}

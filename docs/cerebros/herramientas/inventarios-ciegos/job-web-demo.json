@@ -1,0 +1,578 @@
+{
+ "project": "job-web-demo",
+ "framework": "flask",
+ "ui": "server-rendered",
+ "roles": [
+  "user",
+  "company",
+  "admin"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "ana@example.com",
+  "password": "Demo-pass-2026",
+  "login_path": "/login",
+  "seed_command": "python -c 'import time; from manage import app; from job_web.models import db, User, Company; app.app_context().push(); t=int(time.time() * 100000000); User.query.filter_by(email=\"ana@example.com\").first() or db.session.add(User(id=t, name=\"ana\", email=\"ana@example.com\", password=\"Demo-pass-2026\", role=User.ROLE_USER)); User.query.filter_by(email=\"admin@example.com\").first() or db.session.add(User(id=t + 1, name=\"admin\", email=\"admin@example.com\", password=\"Demo-pass-2026\", role=User.ROLE_ADMIN)); Company.query.filter_by(email=\"company@example.com\").first() or db.session.add(Company(name=\"Demo Company\", email=\"company@example.com\", password=\"Demo-pass-2026\", finance_stage=\"A轮\", field=\"金融\", description=\"Demo\", details=\"Demo\")); db.session.commit(); print(\"seed-ok\")'"
+ },
+ "build_notes": "Python 3, Werkzeug==0.16.1 pinned and the other requirements unpinned (>=); MySQL only: URI hard-coded in job_web/config.py (root:123456@localhost:3306/job_web, mysqlclient). manage.py uses create_app('development'). No migrations directory in the repo (README: flask db init, migrate, upgrade); data/test_data.py optional.",
+ "notes": "Roles are numbers: 10 user, 20 company, 30 admin; company_required / admin_required answer 404 (abort) when the role is lower, so admin also passes company_required. /user/* pages (except register) need login and send any other role to /. Users and companies are two tables, one login. /admin/* pages render empty HTML skeletons. Skipped: /logout, /search (redirect), /job/{id}/apply, /delete, /disable, /enable, /company/resume/accept, /company/resume/reject (actions with redirect), templates/detail.html and admin/resume.html (not used). The search form is in base.html, on every page (GET /search), listed once on /. website on /company/account has only the URL validator, which rejects an empty value, so it is required in practice. The logo is not marked required but the handler always saves it. maxSize is patch_request_class on the whole request.",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "job_web/handlers/front.py:12"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "job_web/handlers/front.py:25"
+  },
+  {
+   "route": "/job",
+   "auth": "public",
+   "source": "job_web/handlers/job.py:13"
+  },
+  {
+   "route": "/job/{job_id}",
+   "auth": "public",
+   "source": "job_web/handlers/job.py:30"
+  },
+  {
+   "route": "/job/create",
+   "auth": "role:company",
+   "source": "job_web/handlers/job.py:62"
+  },
+  {
+   "route": "/job/{job_id}/edit",
+   "auth": "role:company",
+   "source": "job_web/handlers/job.py:74"
+  },
+  {
+   "route": "/company",
+   "auth": "public",
+   "source": "job_web/handlers/company.py:26"
+  },
+  {
+   "route": "/company/{company_id}",
+   "auth": "public",
+   "source": "job_web/handlers/company.py:38"
+  },
+  {
+   "route": "/company/register",
+   "auth": "public",
+   "source": "job_web/handlers/company.py:14"
+  },
+  {
+   "route": "/company/account",
+   "auth": "role:company",
+   "source": "job_web/handlers/company.py:51"
+  },
+  {
+   "route": "/company/jobs",
+   "auth": "role:company",
+   "source": "job_web/handlers/company.py:63"
+  },
+  {
+   "route": "/company/resumes",
+   "auth": "role:company",
+   "source": "job_web/handlers/company.py:72"
+  },
+  {
+   "route": "/user/register",
+   "auth": "public",
+   "source": "job_web/handlers/user.py:12"
+  },
+  {
+   "route": "/user/account",
+   "auth": "role:user",
+   "source": "job_web/handlers/user.py:24"
+  },
+  {
+   "route": "/user/resume",
+   "auth": "role:user",
+   "source": "job_web/handlers/user.py:37"
+  },
+  {
+   "route": "/user/delivery",
+   "auth": "role:user",
+   "source": "job_web/handlers/user.py:49"
+  },
+  {
+   "route": "/admin",
+   "auth": "role:admin",
+   "source": "job_web/handlers/admin.py:13"
+  },
+  {
+   "route": "/admin/user",
+   "auth": "role:admin",
+   "source": "job_web/handlers/admin.py:19"
+  },
+  {
+   "route": "/admin/company",
+   "auth": "role:admin",
+   "source": "job_web/handlers/admin.py:31"
+  },
+  {
+   "route": "/admin/job",
+   "auth": "role:admin",
+   "source": "job_web/handlers/admin.py:43"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/",
+   "source": "job_web/templates/base.html:43 (header of every page)",
+   "fields": [
+    {
+     "name": "type",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(job,company)"
+     ]
+    },
+    {
+     "name": "kw",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/login",
+   "source": "job_web/forms.py:75",
+   "fields": [
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "maxLength(24)"
+     ]
+    },
+    {
+     "name": "remember_me",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/user/register",
+   "source": "job_web/forms.py:15",
+   "fields": [
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "maxLength(24)",
+      "pattern(^[a-zA-Z]+\\w+)"
+     ]
+    },
+    {
+     "name": "repeat_password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(8)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/user/account",
+   "source": "job_web/forms.py:85",
+   "fields": [
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "maxLength(24)",
+      "pattern(^[a-zA-Z]+\\w+)"
+     ]
+    },
+    {
+     "name": "repeat_password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(8)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/user/resume",
+   "source": "job_web/forms.py:101",
+   "fields": [
+    {
+     "name": "resume",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "accept(jpg,jpe,jpeg,png,gif,svg,bmp)",
+      "maxSize(300KB)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/company/register",
+   "source": "job_web/forms.py:44",
+   "fields": [
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "maxLength(24)",
+      "pattern(^[a-zA-Z]+\\w+)"
+     ]
+    },
+    {
+     "name": "repeat_password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(32)"
+     ]
+    },
+    {
+     "name": "finance_stage",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(未融资,天使轮,A轮,B轮,C轮,D轮及以上,上市公司,不需要融资)"
+     ]
+    },
+    {
+     "name": "field",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(移动互联网,电子商务,金融,企业服务,教育,文化娱乐,游戏,O2O,硬件)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(50)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/company/account",
+   "source": "job_web/forms.py:117",
+   "fields": [
+    {
+     "name": "address",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(128)"
+     ]
+    },
+    {
+     "name": "logo",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(jpg,jpe,jpeg,png,gif,svg,bmp)",
+      "maxSize(300KB)"
+     ]
+    },
+    {
+     "name": "finance_stage",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(未融资,天使轮,A轮,B轮,C轮,D轮及以上,上市公司,不需要融资)"
+     ]
+    },
+    {
+     "name": "field",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(移动互联网,电子商务,金融,企业服务,教育,文化娱乐,游戏,O2O,硬件)"
+     ]
+    },
+    {
+     "name": "website",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "url"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "details",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(1000)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/job/create",
+   "source": "job_web/forms.py:139",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(4)",
+      "maxLength(64)"
+     ]
+    },
+    {
+     "name": "salary_min",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(1)",
+      "max(100)",
+      "lessThan(salary_max)"
+     ]
+    },
+    {
+     "name": "salary_max",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(1)",
+      "max(100)",
+      "greaterThan(salary_min)"
+     ]
+    },
+    {
+     "name": "city",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(16)"
+     ]
+    },
+    {
+     "name": "tags",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(64)"
+     ]
+    },
+    {
+     "name": "exp",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(不限,1年,1-3年,3-5年,5-10年,10年以上)"
+     ]
+    },
+    {
+     "name": "education",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(不限学历,专科,本科,硕士,博士)"
+     ]
+    },
+    {
+     "name": "treatment",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(256)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "is_enable",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(True,False)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/job/{job_id}/edit",
+   "source": "job_web/forms.py:139",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(4)",
+      "maxLength(64)"
+     ]
+    },
+    {
+     "name": "salary_min",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(1)",
+      "max(100)",
+      "lessThan(salary_max)"
+     ]
+    },
+    {
+     "name": "salary_max",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(1)",
+      "max(100)",
+      "greaterThan(salary_min)"
+     ]
+    },
+    {
+     "name": "city",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(16)"
+     ]
+    },
+    {
+     "name": "tags",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(64)"
+     ]
+    },
+    {
+     "name": "exp",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(不限,1年,1-3年,3-5年,5-10年,10年以上)"
+     ]
+    },
+    {
+     "name": "education",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(不限学历,专科,本科,硕士,博士)"
+     ]
+    },
+    {
+     "name": "treatment",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(256)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "is_enable",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(True,False)"
+     ]
+    }
+   ]
+  }
+ ]
+}

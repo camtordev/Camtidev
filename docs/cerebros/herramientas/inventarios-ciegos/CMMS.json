@@ -1,0 +1,176 @@
+{
+ "project": "CMMS",
+ "framework": "express",
+ "ui": "server-rendered",
+ "roles": [
+  "user"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "ana",
+  "password": "Demo-pass-2026",
+  "login_path": "/login",
+  "seed_command": "node -e 'const m=require(\"mongoose\");const U=require(\"./models/user\");(async()=>{await m.connect(process.env.DBURL||\"mongodb://localhost:27017/CMMS\",{useNewUrlParser:true,useCreateIndex:true});if(!await U.findByUsername(\"ana\"))await U.register(new U({username:\"ana\"}),\"Demo-pass-2026\");console.log(\"seed-ok\");await m.disconnect()})().catch(e=>{console.error(e);process.exit(1)})'"
+ },
+ "build_notes": "Node, express 4, mongoose 5, passport 0.4, passport-local-mongoose 6. npm start = node index.js, PORT default 3000, DBURL default mongodb://localhost:27017/CMMS. MongoDB. seeds.js is not called.",
+ "notes": "One implicit role. /assets/{id}/edit and /assets/{id}/comments/{comment_id}/edit also need to be the owner (middleware/index.js), otherwise redirect back. No HTML validation; username and password are required by passport-local-mongoose / passport-local, username unique. The search box of the header has neither name nor id and does nothing (not listed). Skipped: /logout, PUT/DELETE/POST actions, delete buttons.",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "routes/index.js:7"
+  },
+  {
+   "route": "/register",
+   "auth": "public",
+   "source": "routes/index.js:16"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "routes/index.js:35"
+  },
+  {
+   "route": "/assets",
+   "auth": "public",
+   "source": "routes/assets.js:12"
+  },
+  {
+   "route": "/assets/new",
+   "auth": "login",
+   "source": "routes/assets.js:24"
+  },
+  {
+   "route": "/assets/{id}",
+   "auth": "public",
+   "source": "routes/assets.js:48"
+  },
+  {
+   "route": "/assets/{id}/edit",
+   "auth": "login",
+   "source": "routes/assets.js:62"
+  },
+  {
+   "route": "/assets/{id}/comments/new",
+   "auth": "login",
+   "source": "routes/comments.js:12"
+  },
+  {
+   "route": "/assets/{id}/comments/{comment_id}/edit",
+   "auth": "login",
+   "source": "routes/comments.js:55"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/login",
+   "source": "views/login.ejs:7",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/register",
+   "source": "views/register.ejs:6",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/assets/new",
+   "source": "views/assets/newAsset.ejs:9",
+   "fields": [
+    {
+     "name": "fc",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "img",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "description",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/assets/{id}/edit",
+   "source": "views/assets/edit.ejs:9",
+   "fields": [
+    {
+     "name": "asset[fc]",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "asset[img]",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "asset[description]",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/assets/{id}/comments/new",
+   "source": "views/comments/new.ejs:9",
+   "fields": [
+    {
+     "name": "comment[text]",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/assets/{id}/comments/{comment_id}/edit",
+   "source": "views/comments/edit.ejs:9",
+   "fields": [
+    {
+     "name": "comment[text]",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  }
+ ]
+}

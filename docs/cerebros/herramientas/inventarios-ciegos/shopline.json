@@ -1,0 +1,874 @@
+{
+ "project": "shopline",
+ "framework": "rails",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "config/routes.rb:11"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "config/routes.rb:13 (Devise; a logged-in user is redirected)"
+  },
+  {
+   "route": "/sign_up",
+   "auth": "public",
+   "source": "config/routes.rb:13 (Devise; a logged-in user is redirected)"
+  },
+  {
+   "route": "/password/new",
+   "auth": "public",
+   "source": "config/routes.rb:13 (Devise; a logged-in user is redirected)"
+  },
+  {
+   "route": "/password/edit",
+   "auth": "public",
+   "source": "config/routes.rb:13 (Devise; needs ?reset_password_token=)"
+  },
+  {
+   "route": "/profile/edit",
+   "auth": "login",
+   "source": "config/routes.rb:13 (Devise)"
+  },
+  {
+   "route": "/admin/dashboard",
+   "auth": "role:Administrator",
+   "source": "config/routes.rb:28"
+  },
+  {
+   "route": "/admin/categories",
+   "auth": "role:Administrator",
+   "source": "config/routes.rb:29"
+  },
+  {
+   "route": "/admin/categories/new",
+   "auth": "role:Administrator",
+   "source": "config/routes.rb:29"
+  },
+  {
+   "route": "/admin/categories/{slug}",
+   "auth": "role:Administrator",
+   "source": "config/routes.rb:29"
+  },
+  {
+   "route": "/admin/categories/{slug}/edit",
+   "auth": "role:Administrator",
+   "source": "config/routes.rb:29"
+  },
+  {
+   "route": "/admin/products",
+   "auth": "role:Administrator",
+   "source": "config/routes.rb:30"
+  },
+  {
+   "route": "/admin/products/new",
+   "auth": "role:Administrator",
+   "source": "config/routes.rb:30"
+  },
+  {
+   "route": "/admin/products/{slug}",
+   "auth": "role:Administrator",
+   "source": "config/routes.rb:30"
+  },
+  {
+   "route": "/admin/products/{slug}/edit",
+   "auth": "role:Administrator",
+   "source": "config/routes.rb:30"
+  },
+  {
+   "route": "/admin/products/{product_slug}/stocks",
+   "auth": "role:Administrator",
+   "source": "config/routes.rb:31"
+  },
+  {
+   "route": "/admin/products/{product_slug}/stocks/new",
+   "auth": "role:Administrator",
+   "source": "config/routes.rb:31"
+  },
+  {
+   "route": "/admin/products/{product_slug}/stocks/{id}",
+   "auth": "role:Administrator",
+   "source": "config/routes.rb:31"
+  },
+  {
+   "route": "/admin/products/{product_slug}/stocks/{id}/edit",
+   "auth": "role:Administrator",
+   "source": "config/routes.rb:31"
+  },
+  {
+   "route": "/admin/orders",
+   "auth": "role:Administrator",
+   "source": "config/routes.rb:33"
+  },
+  {
+   "route": "/admin/orders/{order_code}",
+   "auth": "role:Administrator",
+   "source": "config/routes.rb:33"
+  },
+  {
+   "route": "/admin/customers",
+   "auth": "role:Administrator",
+   "source": "config/routes.rb:36"
+  },
+  {
+   "route": "/admin/subscribers",
+   "auth": "role:Administrator",
+   "source": "config/routes.rb:37"
+  },
+  {
+   "route": "/cart",
+   "auth": "public",
+   "source": "config/routes.rb:41"
+  },
+  {
+   "route": "/order/cancel",
+   "auth": "role:Customer",
+   "source": "config/routes.rb:43"
+  },
+  {
+   "route": "/categories",
+   "auth": "public",
+   "source": "config/routes.rb:45"
+  },
+  {
+   "route": "/categories/{slug}",
+   "auth": "public",
+   "source": "config/routes.rb:45"
+  },
+  {
+   "route": "/products",
+   "auth": "public",
+   "source": "config/routes.rb:46"
+  },
+  {
+   "route": "/products/{slug}",
+   "auth": "public",
+   "source": "config/routes.rb:46"
+  },
+  {
+   "route": "/subscribers/new",
+   "auth": "public",
+   "source": "config/routes.rb:47"
+  },
+  {
+   "route": "/orders",
+   "auth": "role:Customer",
+   "source": "config/routes.rb:48"
+  },
+  {
+   "route": "/orders/{order_code}",
+   "auth": "role:Customer",
+   "source": "config/routes.rb:48"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/login",
+   "action": "POST /login",
+   "source": "app/views/users/sessions/new.html.slim:11; app/models/user.rb",
+   "fields": [
+    {
+     "name": "user[email]",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "user[password]",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "user[remember_me]",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/sign_up",
+   "action": "POST /",
+   "source": "app/views/users/registrations/new.html.erb:13; app/models/user.rb; config/initializers/devise.rb",
+   "fields": [
+    {
+     "name": "user[first_name]",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(100)",
+      "pattern(^([^\\d\\W]|-|\\s)*$)"
+     ]
+    },
+    {
+     "name": "user[last_name]",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(100)",
+      "pattern(^([^\\d\\W]|-|\\s)*$)"
+     ]
+    },
+    {
+     "name": "user[email]",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "user[gender]",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(male,female)"
+     ]
+    },
+    {
+     "name": "user[password]",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "maxLength(128)"
+     ]
+    },
+    {
+     "name": "user[password_confirmation]",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(user[password])"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/profile/edit",
+   "action": "PUT / (POST with _method)",
+   "source": "app/views/users/registrations/edit.html.erb:13; app/models/user.rb",
+   "fields": [
+    {
+     "name": "user[first_name]",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(100)",
+      "pattern(^([^\\d\\W]|-|\\s)*$)"
+     ]
+    },
+    {
+     "name": "user[last_name]",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(100)",
+      "pattern(^([^\\d\\W]|-|\\s)*$)"
+     ]
+    },
+    {
+     "name": "user[email]",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "user[gender]",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(male,female)"
+     ]
+    },
+    {
+     "name": "user[password]",
+     "type": "password",
+     "required": false,
+     "rules": [
+      "minLength(8)",
+      "maxLength(20)",
+      "different from the old one"
+     ]
+    },
+    {
+     "name": "user[password_confirmation]",
+     "type": "password",
+     "required": false,
+     "rules": [
+      "equalTo(user[password])"
+     ]
+    },
+    {
+     "name": "user[current_password]",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/password/new",
+   "action": "POST /password",
+   "source": "config/routes.rb:13 (Devise 5.0.4, template of the gem); app/models/user.rb",
+   "fields": [
+    {
+     "name": "user[email]",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "exists"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/password/edit",
+   "action": "PUT /password (POST with _method)",
+   "source": "config/routes.rb:13 (Devise 5.0.4, template of the gem); app/models/user.rb",
+   "fields": [
+    {
+     "name": "user[reset_password_token]",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "user[password]",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "maxLength(20)",
+      "different from the old one"
+     ]
+    },
+    {
+     "name": "user[password_confirmation]",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(user[password])"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/categories/new",
+   "action": "POST /admin/categories (multipart)",
+   "source": "app/views/admin/categories/_form.html.slim:6; app/models/category.rb; db/schema.rb",
+   "fields": [
+    {
+     "name": "category[active]",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "category[name]",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "category[description]",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "category[image]",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(jpeg,jpg,png,webp)",
+      "maxSize(3MB)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/categories/{slug}/edit",
+   "action": "PATCH /admin/categories/{slug} (POST with _method) (multipart)",
+   "source": "app/views/admin/categories/_form.html.slim:6; app/models/category.rb; db/schema.rb",
+   "fields": [
+    {
+     "name": "category[active]",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "category[name]",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "category[description]",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "category[image]",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(jpeg,jpg,png,webp)",
+      "maxSize(3MB)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/products/new",
+   "action": "POST /admin/products (multipart)",
+   "source": "app/views/admin/products/_form.html.slim:6; app/models/product.rb; db/schema.rb",
+   "fields": [
+    {
+     "name": "product[active]",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "product[name]",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "product[category_id]",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(categories.id)"
+     ]
+    },
+    {
+     "name": "product[price]",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "max(999999999)",
+      "step(0.01)"
+     ]
+    },
+    {
+     "name": "product[images][]",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "multiple",
+      "accept(jpeg,jpg,png,webp)",
+      "maxSize(3MB)"
+     ]
+    },
+    {
+     "name": "product[description]",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/products/{slug}/edit",
+   "action": "PATCH /admin/products/{slug} (POST with _method) (multipart)",
+   "source": "app/views/admin/products/_form.html.slim:6; app/models/product.rb; db/schema.rb",
+   "fields": [
+    {
+     "name": "product[active]",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "product[name]",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "product[category_id]",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(categories.id)"
+     ]
+    },
+    {
+     "name": "product[price]",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "max(999999999)",
+      "step(0.01)"
+     ]
+    },
+    {
+     "name": "product[images][]",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "multiple",
+      "accept(jpeg,jpg,png,webp)",
+      "maxSize(3MB)"
+     ]
+    },
+    {
+     "name": "product[description]",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/products/{product_slug}/stocks/new",
+   "action": "POST /admin/products/{product_slug}/stocks",
+   "source": "app/views/admin/stocks/_form.html.slim:7; app/models/stock.rb; db/schema.rb",
+   "fields": [
+    {
+     "name": "stock[size]",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique with the product"
+     ]
+    },
+    {
+     "name": "stock[quantity]",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "integer",
+      "min(0)",
+      "max(999999999)",
+      "step(1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/products/{product_slug}/stocks/{id}/edit",
+   "action": "PATCH /admin/products/{product_slug}/stocks/{id} (POST with _method)",
+   "source": "app/views/admin/stocks/_form.html.slim:7; app/models/stock.rb; db/schema.rb",
+   "fields": [
+    {
+     "name": "stock[size]",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique with the product"
+     ]
+    },
+    {
+     "name": "stock[quantity]",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "integer",
+      "min(0)",
+      "max(999999999)",
+      "step(1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/categories",
+   "action": "GET /admin/categories",
+   "source": "app/views/admin/categories/_content.html.slim:1",
+   "fields": [
+    {
+     "name": "name",
+     "type": "search",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "count_per_page",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(10,25,50,100)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/products",
+   "action": "GET /admin/products",
+   "source": "app/views/admin/products/_content.html.slim:1",
+   "fields": [
+    {
+     "name": "name",
+     "type": "search",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "count_per_page",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(10,25,50,100)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/customers",
+   "action": "GET /admin/customers",
+   "source": "app/views/admin/customers/_content.html.slim:1",
+   "fields": [
+    {
+     "name": "name",
+     "type": "search",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "count_per_page",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(10,25,50,100)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/subscribers",
+   "action": "GET /admin/subscribers",
+   "source": "app/views/admin/subscribers/_content.html.slim:1",
+   "fields": [
+    {
+     "name": "email",
+     "type": "search",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "count_per_page",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(10,25,50,100)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/orders",
+   "action": "GET /admin/orders",
+   "source": "app/views/admin/orders/_content.html.slim:1",
+   "fields": [
+    {
+     "name": "order_code",
+     "type": "search",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "customer",
+     "type": "search",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "count_per_page",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(10,25,50,100)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/orders",
+   "action": "GET /orders",
+   "source": "app/views/site/orders/_content.html.slim:1",
+   "fields": [
+    {
+     "name": "order_code",
+     "type": "search",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "count_per_page",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(10,25,50,100)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/categories",
+   "action": "GET /categories",
+   "source": "app/views/site/categories/index.html.slim:3",
+   "fields": [
+    {
+     "name": "name",
+     "type": "search",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/categories/{slug}",
+   "action": "GET /categories/{slug}",
+   "source": "app/views/site/categories/_product_filter.html.slim:2",
+   "fields": [
+    {
+     "name": "name",
+     "type": "search",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "min",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "max(999999999)",
+      "step(0.01)"
+     ]
+    },
+    {
+     "name": "max",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "max(999999999)",
+      "step(0.01)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/products",
+   "action": "GET /products",
+   "source": "app/views/site/products/_filter.html.slim:2",
+   "fields": [
+    {
+     "name": "name",
+     "type": "search",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "min",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "max(999999999)",
+      "step(0.01)"
+     ]
+    },
+    {
+     "name": "max",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "max(999999999)",
+      "step(0.01)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/",
+   "action": "POST /subscribers",
+   "source": "app/views/site/subscribers/_form.html.slim:1; app/models/subscriber.rb",
+   "fields": [
+    {
+     "name": "subscriber[email]",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "unique"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/subscribers/new",
+   "action": "POST /subscribers",
+   "source": "app/views/site/subscribers/_form.html.slim:1; app/models/subscriber.rb",
+   "fields": [
+    {
+     "name": "subscriber[email]",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "unique"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "Administrator",
+  "Customer"
+ ],
+ "test_user": {
+  "role": "Customer",
+  "login": "demo@example.com",
+  "password": "Demo-pass-2026",
+  "login_path": "/login",
+  "seed_command": null
+ },
+ "build_notes": "Ruby 3.3.5, Rails 8.1, PostgreSQL by DATABASE_URL, Redis for Action Cable (localhost by default), Node (yarn, esbuild), Tailwind, Devise 5, Active Storage, Action Text. README: copy .env.template.erb to .env (DATABASE_URL, keys of Stripe, Cloudinary and Honeybadger), bin/setup (bundle, lefthook, corepack, yarn install, db:prepare, which also runs the seeds, then bin/dev).",
+ "notes": "The seeds make 100 categories and 100 products with sizes, no users. /sign_up makes customers (role Customer, made on the way); no page and no seed makes an Administrator: it needs a role with that name and a user made in the console, so both accounts of the config are invented. A user of another role is sent to / with a warning. The password needs 6 to 128 characters in the registration and 8 to 20 when it is changed. /password/new and /password/edit use the templates of the Devise gem (there is no own copy). The form of the newsletter of / comes in a turbo frame from /subscribers/new; sending it asks for a customer. The description of categories and products is a rich text editor (hidden input). In the edition of a product each picture kept has a hidden product[images][]. The search forms send themselves while typing. The size in /products/{slug} and the cart are buttons (the cart lives in the browser). Not listed: /order/success (asks Stripe for the session, so it cannot be opened without it), /admin (redirect), /up (health), /rails/mailers (development), buttons for fulfil, delete, logout and cancel the account, and the JSON answers."
+}

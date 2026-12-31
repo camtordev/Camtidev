@@ -1,0 +1,806 @@
+{
+ "project": "srmXhealthsync",
+ "framework": "nextjs",
+ "ui": "react-ssr",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "app/page.tsx"
+  },
+  {
+   "route": "/about-us",
+   "auth": "public",
+   "source": "app/about-us/page.tsx"
+  },
+  {
+   "route": "/about-us/curoAi",
+   "auth": "public",
+   "source": "app/about-us/curoAi/page.tsx"
+  },
+  {
+   "route": "/contact-us",
+   "auth": "public",
+   "source": "app/contact-us/page.tsx"
+  },
+  {
+   "route": "/curoAi",
+   "auth": "public",
+   "source": "app/curoAi/page.tsx"
+  },
+  {
+   "route": "/discuss",
+   "auth": "public",
+   "source": "app/discuss/page.tsx"
+  },
+  {
+   "route": "/pricing",
+   "auth": "public",
+   "source": "app/pricing/page.tsx"
+  },
+  {
+   "route": "/rooms",
+   "auth": "public",
+   "source": "app/rooms/page.tsx"
+  },
+  {
+   "route": "/patient-auth",
+   "auth": "public",
+   "source": "app/(main)/patient-auth/page.tsx"
+  },
+  {
+   "route": "/doctor-auth",
+   "auth": "public",
+   "source": "app/(main)/doctor-auth/page.tsx"
+  },
+  {
+   "route": "/hospital-auth",
+   "auth": "public",
+   "source": "app/(main)/hospital-auth/page.tsx"
+  },
+  {
+   "route": "/rooms/{roomName}",
+   "auth": "public",
+   "source": "app/rooms/[roomName]/page.tsx (the video call needs a LiveKit server)"
+  },
+  {
+   "route": "/search",
+   "auth": "public",
+   "source": "app/search/page.tsx (needs ?q=, without it the script goes to /)"
+  },
+  {
+   "route": "/searched-doctors/{id}",
+   "auth": "public",
+   "source": "app/searched-doctors/[id]/page.tsx"
+  },
+  {
+   "route": "/searched-doctors/{id}/onlineBilling",
+   "auth": "public",
+   "source": "app/searched-doctors/[id]/onlineBilling/page.tsx (without a patient session it shows a message with a login button)"
+  },
+  {
+   "route": "/searched-doctors/{id}/offlineBilling",
+   "auth": "public",
+   "source": "app/searched-doctors/[id]/offlineBilling/page.tsx (without a patient session it shows a message with a login button)"
+  },
+  {
+   "route": "/test",
+   "auth": "public",
+   "source": "app/test/page.tsx (test page of the developers)"
+  },
+  {
+   "route": "/test/test",
+   "auth": "public",
+   "source": "app/test/test/page.tsx (test page of the developers)"
+  },
+  {
+   "route": "/test/testS",
+   "auth": "public",
+   "source": "app/test/testS/page.tsx (test page of the developers)"
+  },
+  {
+   "route": "/patient-dash/{id}",
+   "auth": "role:patient",
+   "source": "app/patient-dash/[id]/page.tsx (middleware.ts, cookie of the patient)"
+  },
+  {
+   "route": "/patient-dash/{id}/profile",
+   "auth": "role:patient",
+   "source": "app/patient-dash/[id]/profile/page.tsx (middleware.ts, cookie of the patient)"
+  },
+  {
+   "route": "/patient-dash/{id}/appointments",
+   "auth": "role:patient",
+   "source": "app/patient-dash/[id]/appointments/page.tsx (middleware.ts, cookie of the patient)"
+  },
+  {
+   "route": "/patient-dash/{id}/documents",
+   "auth": "role:patient",
+   "source": "app/patient-dash/[id]/documents/page.tsx (middleware.ts, cookie of the patient)"
+  },
+  {
+   "route": "/patient-dash/{id}/healthrecords",
+   "auth": "role:patient",
+   "source": "app/patient-dash/[id]/healthrecords/page.tsx (middleware.ts, cookie of the patient)"
+  },
+  {
+   "route": "/patient-dash/{id}/settings",
+   "auth": "role:patient",
+   "source": "app/patient-dash/[id]/settings/page.tsx (middleware.ts, cookie of the patient)"
+  },
+  {
+   "route": "/doctor-dash/{id}",
+   "auth": "public",
+   "source": "app/doctor-dash/[id]/page.tsx (no guard; without a doctor session the data do not load)"
+  },
+  {
+   "route": "/doctor-dash/{id}/profile",
+   "auth": "public",
+   "source": "app/doctor-dash/[id]/profile/page.tsx (no guard; without a doctor session the data do not load)"
+  },
+  {
+   "route": "/doctor-dash/{id}/patient-report",
+   "auth": "public",
+   "source": "app/doctor-dash/[id]/patient-report/page.tsx (no guard; without a doctor session the data do not load)"
+  },
+  {
+   "route": "/hospital-dash/{id}",
+   "auth": "role:hospital",
+   "source": "app/hospital-dash/[id]/page.tsx (the script goes to /hospital-auth when the API refuses)"
+  },
+  {
+   "route": "/hospital-dash/{id}/rooms/manage",
+   "auth": "role:hospital",
+   "source": "app/hospital-dash/[id]/rooms/manage/page.tsx (the script goes to /hospital-auth when the API refuses)"
+  },
+  {
+   "route": "/hospital-dash/{id}/rooms/bookinghistory",
+   "auth": "role:hospital",
+   "source": "app/hospital-dash/[id]/rooms/bookinghistory/page.tsx (the script goes to /hospital-auth when the API refuses)"
+  },
+  {
+   "route": "/hospital-dash/{id}/profile",
+   "auth": "public",
+   "source": "app/hospital-dash/[id]/profile/page.tsx (no guard; without a hospital session only a spinner)"
+  },
+  {
+   "route": "/hospital-dash/{id}/rooms",
+   "auth": "public",
+   "source": "app/hospital-dash/[id]/rooms/(create)/page.tsx (no guard in the page; the API asks for the hospital session)"
+  },
+  {
+   "route": "/hospital-dash/{id}/rooms/search",
+   "auth": "public",
+   "source": "app/hospital-dash/[id]/rooms/search/page.tsx (no guard)"
+  },
+  {
+   "route": "/hospital-dash/{id}/departments",
+   "auth": "public",
+   "source": "app/hospital-dash/[id]/departments/page.tsx (no guard)"
+  },
+  {
+   "route": "/hospital-dash/{id}/departments/department/{did}",
+   "auth": "public",
+   "source": "app/hospital-dash/[id]/departments/department/[did]/page.tsx (no guard)"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/patient-auth",
+   "action": "server action signIn (tab)",
+   "source": "components/Signin.tsx:80; app/(main)/patient-auth/auth.actions.ts",
+   "fields": [
+    {
+     "name": "aadharno",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(12)",
+      "maxLength(12)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/patient-auth",
+   "action": "server action signup (tab, three steps)",
+   "source": "components/Signup.tsx:185; app/(main)/patient-auth/auth.actions.ts",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "gender",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options(Male,Female,Others)"
+     ]
+    },
+    {
+     "name": "dob",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "aadharno",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(12)",
+      "maxLength(12)",
+      "unique"
+     ]
+    },
+    {
+     "name": "bloodgroup",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options(A+,A-,B+,B-,O+,O-,AB+,AB-)"
+     ]
+    },
+    {
+     "name": "prevHis",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "contactno",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(10)",
+      "maxLength(10)"
+     ]
+    },
+    {
+     "name": "alternatecontactno",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "emregencycontact",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(10)"
+     ]
+    },
+    {
+     "name": "address",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)"
+     ]
+    },
+    {
+     "name": "confirmPassword",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/doctor-auth",
+   "action": "server action doctorSignIn (tab)",
+   "source": "components/Doctorsignin.tsx:80; app/(main)/doctor-auth/authdoc.action.ts",
+   "fields": [
+    {
+     "name": "userId",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/doctor-auth",
+   "action": "server action doctorsignup (tab, three steps)",
+   "source": "components/Doctorsignup.tsx:161; app/(main)/doctor-auth/authdoc.action.ts",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "userId",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(50)",
+      "unique"
+     ]
+    },
+    {
+     "name": "dob",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "aadharNo",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(12)",
+      "maxLength(12)"
+     ]
+    },
+    {
+     "name": "licenceNo",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "unique"
+     ]
+    },
+    {
+     "name": "contactno",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(10)",
+      "maxLength(10)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)"
+     ]
+    },
+    {
+     "name": "confirmPassword",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/hospital-auth",
+   "action": "server action hospitalSignIn (tab)",
+   "source": "components/Hospitalsignin.tsx:80; app/(main)/hospital-auth/authhos.actions.ts",
+   "fields": [
+    {
+     "name": "uniqueIdToLogin",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/hospital-auth",
+   "action": "server action hospitalsignup (tab, three steps)",
+   "source": "components/HospitalSignup.tsx:161; app/(main)/hospital-auth/authhos.actions.ts",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "licence",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)"
+     ]
+    },
+    {
+     "name": "estyear",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(1800)"
+     ]
+    },
+    {
+     "name": "website",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)"
+     ]
+    },
+    {
+     "name": "contactNo",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(10)"
+     ]
+    },
+    {
+     "name": "alternateContactNo",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(10)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "address",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(5)"
+     ]
+    },
+    {
+     "name": "city",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)"
+     ]
+    },
+    {
+     "name": "state",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)"
+     ]
+    },
+    {
+     "name": "zipcode",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(5)"
+     ]
+    },
+    {
+     "name": "idToLogin",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(3)",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)"
+     ]
+    },
+    {
+     "name": "confirmPassword",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/contact-us",
+   "action": "POST /api/contact/feedback (JSON)",
+   "source": "app/contact-us/page.tsx:214; app/contact-us/page.tsx:46",
+   "fields": [
+    {
+     "name": "type",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(Message Support,Public Feedback)"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "subject",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(5)"
+     ]
+    },
+    {
+     "name": "message",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "minLength(10)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/discuss",
+   "action": "POST /api/contact/feedback (JSON)",
+   "source": "app/discuss/page.tsx:237; app/discuss/page.tsx:62",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "subject",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)"
+     ]
+    },
+    {
+     "name": "message",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "minLength(2)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/hospital-dash/{id}/rooms",
+   "action": "POST /api/createroom/{id} (JSON)",
+   "source": "app/hospital-dash/[id]/rooms/(create)/page.tsx:91; app/api/createroom/[id]/route.ts",
+   "fields": [
+    {
+     "name": "roomno",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "unique"
+     ]
+    },
+    {
+     "name": "typeof",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options(ICU,General Ward,Single Room,Shared Room)"
+     ]
+    },
+    {
+     "name": "isavailabel",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "boolean"
+     ]
+    },
+    {
+     "name": "bookedby",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "aadhar",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "minLength(12)",
+      "maxLength(12)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/hospital-dash/{id}/rooms/manage",
+   "action": "POST /api/editroom/{id} (JSON, dialog of a row)",
+   "source": "app/hospital-dash/[id]/rooms/manage/columns.tsx:737; app/api/editroom/[id]/route.ts",
+   "fields": [
+    {
+     "name": "roomno",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "typeof",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options(ICU,General Ward,Single Room,Shared Room)",
+      "disabled"
+     ]
+    },
+    {
+     "name": "isavailabel",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "boolean"
+     ]
+    },
+    {
+     "name": "bookedby",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "aadhar",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "minLength(12)",
+      "maxLength(12)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/hospital-dash/{id}/departments",
+   "action": "POST /api/dept (JSON, dialog)",
+   "source": "app/hospital-dash/[id]/departments/page.tsx:131; app/api/dept/route.ts",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)"
+     ]
+    },
+    {
+     "name": "hod",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/hospital-dash/{id}/departments/department/{did}",
+   "action": "POST /api/doctodept/{did} (JSON, dialog)",
+   "source": "app/hospital-dash/[id]/departments/department/[did]/page.tsx:119; app/api/doctodept/[did]/route.ts",
+   "fields": [
+    {
+     "name": "licenceNo",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "exists(doctor.licenceNo)"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "patient",
+  "doctor",
+  "hospital"
+ ],
+ "test_user": {
+  "role": "patient",
+  "login": "123456789012",
+  "password": "Demo-pass-2026",
+  "login_path": "/patient-auth",
+  "seed_command": null
+ },
+ "build_notes": "Next.js 14.2.5 (app router), Prisma 5 with PostgreSQL (DATABASE_URL), Lucia 3 sessions, argon2, zod with react-hook-form, shadcn/ui, npm. There are no migrations in the repository (prisma db push) and the .env.example that the README names is not there. Other variables, needed only by their own functions: NEXT_PUBLIC_PUSHER_APP_ID, NEXT_PUBLIC_PUSHER_PUBLISHABLE_KEY, PUSHER_SECRET_KEY and NEXT_PUBLIC_PUSHER_CLUSTER (Pusher; the browser library asks for a key, any text), LIVEKIT_*, NEXT_PUBLIC_RAZORPAY_*, NEXT_PUBLIC_GEMINI_API_KEY, EDGE_STORE_*. The fonts come from Google at build time.",
+ "notes": "Three kinds of account, each with its own table, login page, cookie and Lucia instance: patient (login with the Aadhaar number of 12 digits), doctor (userId) and hospital (idToLogin). The project creates none; all the users of the config are invented and can be made in the sign up tab of each login page. Only /patient-dash is protected by the middleware, which looks at the cookie; the patient pages also check with /api/patient/{id} that the id is the own one. The fields are of react-hook-form, so the name is in the DOM; all the rules are of zod in the browser: the server actions and API routes do not validate, except the uniqueness. dob is a calendar in a dialog. bookedby and aadhar are disabled while isavailabel is on; in the dialog of manage aadhar also takes the text null. In doctor signup an existing licenceNo gives a general error (unique in the database). Creating or editing a room calls Pusher, so without network it is saved but answers an error. Not listed because the inputs have no name (React state only): search boxes, filters and sort selects, the calendars and slots of the billing pages, the answer box of /discuss, the chat of /curoAi, the options of /rooms, the profile editor of the hospital, the settings switches and the report of /doctor-dash/{id}/patient-report (14 inputs with id, sent to an external service that makes a PDF). /emergency, /services, /dashboard, /appointments and other links go to pages that do not exist."
+}

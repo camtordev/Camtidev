@@ -1,0 +1,843 @@
+{
+ "project": "valoria-parfume-ecommerce",
+ "framework": "laravel",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "routes/web.php:19"
+  },
+  {
+   "route": "/shop",
+   "auth": "public",
+   "source": "routes/web.php:22"
+  },
+  {
+   "route": "/shop/{product}",
+   "auth": "public",
+   "source": "routes/web.php:23"
+  },
+  {
+   "route": "/custom-perfume",
+   "auth": "public",
+   "source": "routes/web.php:26"
+  },
+  {
+   "route": "/cart",
+   "auth": "public",
+   "source": "routes/web.php:30"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "routes/web.php:37 (Auth::routes; guest only)"
+  },
+  {
+   "route": "/register",
+   "auth": "public",
+   "source": "routes/web.php:37 (Auth::routes; guest only)"
+  },
+  {
+   "route": "/password/reset",
+   "auth": "public",
+   "source": "routes/web.php:37 (Auth::routes)"
+  },
+  {
+   "route": "/password/reset/{token}",
+   "auth": "public",
+   "source": "routes/web.php:37 (Auth::routes)"
+  },
+  {
+   "route": "/password/confirm",
+   "auth": "login",
+   "source": "routes/web.php:37 (Auth::routes)"
+  },
+  {
+   "route": "/checkout",
+   "auth": "login",
+   "source": "routes/web.php:42 (with an empty cart it redirects to /cart)"
+  },
+  {
+   "route": "/orders",
+   "auth": "login",
+   "source": "routes/web.php:46"
+  },
+  {
+   "route": "/orders/{order}",
+   "auth": "login",
+   "source": "routes/web.php:47 (own orders, 403 for others)"
+  },
+  {
+   "route": "/admin",
+   "auth": "role:admin",
+   "source": "routes/web.php:53"
+  },
+  {
+   "route": "/admin/products",
+   "auth": "role:admin",
+   "source": "routes/web.php:56"
+  },
+  {
+   "route": "/admin/products/create",
+   "auth": "role:admin",
+   "source": "routes/web.php:56"
+  },
+  {
+   "route": "/admin/products/{product}/edit",
+   "auth": "role:admin",
+   "source": "routes/web.php:56"
+  },
+  {
+   "route": "/admin/aromas",
+   "auth": "role:admin",
+   "source": "routes/web.php:59"
+  },
+  {
+   "route": "/admin/aromas/create",
+   "auth": "role:admin",
+   "source": "routes/web.php:59"
+  },
+  {
+   "route": "/admin/aromas/{aroma}/edit",
+   "auth": "role:admin",
+   "source": "routes/web.php:59"
+  },
+  {
+   "route": "/admin/bottle-sizes",
+   "auth": "role:admin",
+   "source": "routes/web.php:62"
+  },
+  {
+   "route": "/admin/bottle-sizes/create",
+   "auth": "role:admin",
+   "source": "routes/web.php:62"
+  },
+  {
+   "route": "/admin/bottle-sizes/{bottle_size}/edit",
+   "auth": "role:admin",
+   "source": "routes/web.php:62"
+  },
+  {
+   "route": "/admin/banners",
+   "auth": "role:admin",
+   "source": "routes/web.php:65"
+  },
+  {
+   "route": "/admin/banners/create",
+   "auth": "role:admin",
+   "source": "routes/web.php:65"
+  },
+  {
+   "route": "/admin/banners/{banner}/edit",
+   "auth": "role:admin",
+   "source": "routes/web.php:65"
+  },
+  {
+   "route": "/admin/orders",
+   "auth": "role:admin",
+   "source": "routes/web.php:69"
+  },
+  {
+   "route": "/admin/orders/{order}",
+   "auth": "role:admin",
+   "source": "routes/web.php:70"
+  },
+  {
+   "route": "/admin/reports",
+   "auth": "role:admin",
+   "source": "routes/web.php:74"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/login",
+   "action": "POST /login",
+   "source": "resources/views/auth/login.blade.php:21; app/Http/Controllers/Auth/LoginController.php",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "remember",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/register",
+   "action": "POST /register",
+   "source": "resources/views/auth/register.blade.php:21; app/Http/Controllers/Auth/RegisterController.php:51",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "equalTo(password_confirmation)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/password/reset",
+   "action": "POST /password/email",
+   "source": "resources/views/auth/passwords/email.blade.php:17; app/Http/Controllers/Auth/ForgotPasswordController.php",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/password/reset/{token}",
+   "action": "POST /password/reset",
+   "source": "resources/views/auth/passwords/reset.blade.php:11; app/Http/Controllers/Auth/ResetPasswordController.php",
+   "fields": [
+    {
+     "name": "token",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "equalTo(password_confirmation)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/password/confirm",
+   "action": "POST /password/confirm",
+   "source": "resources/views/auth/passwords/confirm.blade.php:13; app/Http/Controllers/Auth/ConfirmPasswordController.php",
+   "fields": [
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/shop/{product}",
+   "action": "POST /cart/add",
+   "source": "resources/views/shop/show.blade.php:35; app/Http/Controllers/CartController.php:21",
+   "fields": [
+    {
+     "name": "product_id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "product_name",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "price",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "is_custom",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "quantity",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "min(1)",
+      "max(stock)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/custom-perfume",
+   "action": "POST /cart/add",
+   "source": "resources/views/custom/index.blade.php:15; app/Http/Controllers/CartController.php:21",
+   "fields": [
+    {
+     "name": "is_custom",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "product_name",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "price",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "quantity",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "selected_aromas",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "custom_notes[top][]",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "options of aromas",
+      "multiple"
+     ]
+    },
+    {
+     "name": "custom_notes[middle][]",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "options of aromas",
+      "multiple"
+     ]
+    },
+    {
+     "name": "custom_notes[base][]",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "options of aromas",
+      "multiple"
+     ]
+    },
+    {
+     "name": "bottle_size_id",
+     "type": "radio",
+     "required": false,
+     "rules": [
+      "options of bottle sizes"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/cart",
+   "action": "POST /cart/update/{id} (one per line)",
+   "source": "resources/views/cart/index.blade.php:30; app/Http/Controllers/CartController.php:43",
+   "fields": [
+    {
+     "name": "quantity",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "min(1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/checkout",
+   "action": "POST /checkout/process (multipart)",
+   "source": "resources/views/checkout/index.blade.php:15; app/Http/Controllers/CheckoutController.php:30",
+   "fields": [
+    {
+     "name": "customer_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "customer_email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "customer_phone",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(20)"
+     ]
+    },
+    {
+     "name": "customer_address",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "payment_proof",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "image",
+      "accept(jpeg,png,jpg)",
+      "maxSize(2048KB)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/products/create",
+   "action": "POST /admin/products (multipart)",
+   "source": "resources/views/admin/products/create.blade.php:8; app/Http/Controllers/Admin/ProductController.php:24",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "image",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "image",
+      "accept(jpeg,jpg,png)",
+      "maxSize(2048KB)"
+     ]
+    },
+    {
+     "name": "price",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)"
+     ]
+    },
+    {
+     "name": "stock",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "integer",
+      "min(0)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/products/{product}/edit",
+   "action": "PUT /admin/products/{product} (POST with _method) (multipart)",
+   "source": "resources/views/admin/products/edit.blade.php:8; app/Http/Controllers/Admin/ProductController.php:59",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "image",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "image",
+      "accept(jpeg,jpg,png)",
+      "maxSize(2048KB)"
+     ]
+    },
+    {
+     "name": "price",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)"
+     ]
+    },
+    {
+     "name": "stock",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "integer",
+      "min(0)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/aromas/create",
+   "action": "POST /admin/aromas",
+   "source": "resources/views/admin/aromas/create.blade.php:8; app/Http/Controllers/Admin/AromaController.php:24",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "category",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(top,middle,base)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/aromas/{aroma}/edit",
+   "action": "PUT /admin/aromas/{aroma} (POST with _method)",
+   "source": "resources/views/admin/aromas/edit.blade.php:8; app/Http/Controllers/Admin/AromaController.php:47",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "category",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(top,middle,base)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/bottle-sizes/create",
+   "action": "POST /admin/bottle-sizes",
+   "source": "resources/views/admin/bottle-sizes/create.blade.php:8; app/Http/Controllers/Admin/BottleSizeController.php:24",
+   "fields": [
+    {
+     "name": "size_ml",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "integer",
+      "min(1)"
+     ]
+    },
+    {
+     "name": "base_price",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/bottle-sizes/{bottle_size}/edit",
+   "action": "PUT /admin/bottle-sizes/{bottle_size} (POST with _method)",
+   "source": "resources/views/admin/bottle-sizes/edit.blade.php:8; app/Http/Controllers/Admin/BottleSizeController.php:46",
+   "fields": [
+    {
+     "name": "size_ml",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "integer",
+      "min(1)"
+     ]
+    },
+    {
+     "name": "base_price",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/banners/create",
+   "action": "POST /admin/banners (multipart)",
+   "source": "resources/views/admin/banners/create.blade.php:8; app/Http/Controllers/Admin/BannerController.php:34",
+   "fields": [
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "subtitle",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "image",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "image",
+      "accept(jpeg,jpg,png)",
+      "maxSize(2048KB)"
+     ]
+    },
+    {
+     "name": "link",
+     "type": "url",
+     "required": false,
+     "rules": [
+      "url"
+     ]
+    },
+    {
+     "name": "order",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "integer",
+      "min(0)"
+     ]
+    },
+    {
+     "name": "is_active",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "boolean"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/banners/{banner}/edit",
+   "action": "PUT /admin/banners/{banner} (POST with _method) (multipart)",
+   "source": "resources/views/admin/banners/edit.blade.php:8; app/Http/Controllers/Admin/BannerController.php:72",
+   "fields": [
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "subtitle",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "image",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "image",
+      "accept(jpeg,jpg,png)",
+      "maxSize(2048KB)"
+     ]
+    },
+    {
+     "name": "link",
+     "type": "url",
+     "required": false,
+     "rules": [
+      "url"
+     ]
+    },
+    {
+     "name": "order",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "integer",
+      "min(0)"
+     ]
+    },
+    {
+     "name": "is_active",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "boolean"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/orders/{order}",
+   "action": "PATCH /admin/orders/{order}/status (POST with _method)",
+   "source": "resources/views/admin/orders/show.blade.php:59; app/Http/Controllers/Admin/OrderController.php:25",
+   "fields": [
+    {
+     "name": "status",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(pending,processing,completed,cancelled)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/reports",
+   "action": "GET /admin/reports",
+   "source": "resources/views/admin/reports/index.blade.php:10; app/Http/Controllers/Admin/ReportController.php:16",
+   "fields": [
+    {
+     "name": "filter",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(daily,monthly,yearly,custom)"
+     ]
+    },
+    {
+     "name": "start_date",
+     "type": "date",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "end_date",
+     "type": "date",
+     "required": false,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "admin",
+  "customer"
+ ],
+ "test_user": {
+  "role": "admin",
+  "login": "admin@valoria.com",
+  "password": "admin123",
+  "login_path": "/login",
+  "seed_command": "php artisan migrate --seed"
+ },
+ "build_notes": "Laravel 11, PHP 8.2, laravel/ui, Bootstrap from CDN (no npm build), DomPDF and Maatwebsite Excel. SQLite by default in .env.example, the README says MySQL 8. README: composer install, copy .env.example, php artisan key:generate, php artisan migrate --seed, php artisan storage:link.",
+ "notes": "Roles by users.is_admin (boolean): the admin middleware redirects others to / and visitors to /login. AdminSeeder creates admin@valoria.com / admin123 (in the README too); no customer is seeded. The resources of products, aromas and bottle-sizes have a show method, but their views do not exist, and banners has no show method: these four routes cannot open and are not listed. Auth::routes() without verify, so /email/verify does not exist. The rules of the forgotten password, reset and confirm forms are those of laravel/ui (Password::defaults(), 8 characters). The cart is in the session and add/update validate nothing on the server: min(1) and max(stock) are only HTML. is_active is a checkbox without value, so the browser sends \"on\", which the rule boolean refuses: a banner can only be saved with it off. The checkbox of the terms in the register form is required but has no name, so it is not listed. The custom perfume form is sent by script. Not listed: /admin/reports/export-pdf and export-excel (files), /admin/reports/data (JSON), /home (does not exist; / is home)."
+}

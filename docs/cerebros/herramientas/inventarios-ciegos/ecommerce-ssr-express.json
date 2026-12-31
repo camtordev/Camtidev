@@ -1,0 +1,622 @@
+{
+ "project": "ecommerce-ssr-express",
+ "framework": "express",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "src/routes/index.routes.js:11"
+  },
+  {
+   "route": "/about",
+   "auth": "public",
+   "source": "src/routes/index.routes.js:17"
+  },
+  {
+   "route": "/products",
+   "auth": "public",
+   "source": "src/routes/public.routes.js:19"
+  },
+  {
+   "route": "/products/{slug}",
+   "auth": "public",
+   "source": "src/routes/public.routes.js:25"
+  },
+  {
+   "route": "/categories/{slug}",
+   "auth": "public",
+   "source": "src/routes/public.routes.js:31"
+  },
+  {
+   "route": "/contact",
+   "auth": "public",
+   "source": "src/routes/contact.routes.js:11"
+  },
+  {
+   "route": "/auth/register",
+   "auth": "public",
+   "source": "src/routes/auth.routes.js:22 (a logged-in user is redirected)"
+  },
+  {
+   "route": "/auth/login",
+   "auth": "public",
+   "source": "src/routes/auth.routes.js:32 (a logged-in user is redirected)"
+  },
+  {
+   "route": "/dashboard",
+   "auth": "login",
+   "source": "src/routes/user.routes.js:11"
+  },
+  {
+   "route": "/account/security",
+   "auth": "login",
+   "source": "src/routes/user.routes.js:16"
+  },
+  {
+   "route": "/cart",
+   "auth": "login",
+   "source": "src/routes/cart.routes.js:12"
+  },
+  {
+   "route": "/checkout",
+   "auth": "login",
+   "source": "src/routes/order.routes.js:12 (with an empty cart it redirects to /cart)"
+  },
+  {
+   "route": "/orders",
+   "auth": "login",
+   "source": "src/routes/order.routes.js:16"
+  },
+  {
+   "route": "/orders/{id}",
+   "auth": "login",
+   "source": "src/routes/order.routes.js:17"
+  },
+  {
+   "route": "/admin/dashboard",
+   "auth": "role:admin",
+   "source": "src/routes/admin.routes.js:13"
+  },
+  {
+   "route": "/admin/contacts",
+   "auth": "role:admin",
+   "source": "src/routes/admin.routes.js:18"
+  },
+  {
+   "route": "/admin/categories",
+   "auth": "role:admin",
+   "source": "src/routes/category.routes.js:16"
+  },
+  {
+   "route": "/admin/categories/new",
+   "auth": "role:admin",
+   "source": "src/routes/category.routes.js:22"
+  },
+  {
+   "route": "/admin/categories/{id}/edit",
+   "auth": "role:admin",
+   "source": "src/routes/category.routes.js:34"
+  },
+  {
+   "route": "/admin/products",
+   "auth": "role:admin",
+   "source": "src/routes/product.routes.js:17"
+  },
+  {
+   "route": "/admin/products/new",
+   "auth": "role:admin",
+   "source": "src/routes/product.routes.js:23"
+  },
+  {
+   "route": "/admin/products/{id}/edit",
+   "auth": "role:admin",
+   "source": "src/routes/product.routes.js:35"
+  },
+  {
+   "route": "/admin/orders",
+   "auth": "role:admin",
+   "source": "src/routes/adminOrder.routes.js:14"
+  },
+  {
+   "route": "/admin/orders/{id}",
+   "auth": "role:admin",
+   "source": "src/routes/adminOrder.routes.js:15"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/auth/register",
+   "action": "POST /auth/register",
+   "source": "src/views/auth/register.ejs:20; src/controllers/auth.controller.js",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)"
+     ]
+    },
+    {
+     "name": "confirmPassword",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/auth/login",
+   "action": "POST /auth/login",
+   "source": "src/views/auth/login.ejs:22; src/controllers/auth.controller.js",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/contact",
+   "action": "POST /contact",
+   "source": "src/views/contact.ejs:48; src/controllers/contact.controller.js",
+   "fields": [
+    {
+     "name": "fullName",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "pattern(^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$)"
+     ]
+    },
+    {
+     "name": "subject",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "message",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/products",
+   "action": "GET /products",
+   "source": "src/views/public/products/list.ejs:19; src/controllers/public.controller.js",
+   "fields": [
+    {
+     "name": "search",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "category",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of categories"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/products/{slug}",
+   "action": "POST /cart/add",
+   "source": "src/views/public/products/detail.ejs:88; src/controllers/cart.controller.js",
+   "fields": [
+    {
+     "name": "productId",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "quantity",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/checkout",
+   "action": "POST /checkout",
+   "source": "src/views/checkout/index.ejs:16; src/controllers/order.controller.js; src/models/Order.model.js",
+   "fields": [
+    {
+     "name": "fullName",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "phone",
+     "type": "tel",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "address",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "city",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "postalCode",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "notes",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(500)"
+     ]
+    },
+    {
+     "name": "paymentMethod",
+     "type": "radio",
+     "required": false,
+     "rules": [
+      "options(COD)",
+      "disabled"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/categories/new",
+   "action": "POST /admin/categories",
+   "source": "src/views/admin/categories/form.ejs:18; src/controllers/category.controller.js; src/models/Category.model.js",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(50)",
+      "unique"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(500)"
+     ]
+    },
+    {
+     "name": "isActive",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/categories/{id}/edit",
+   "action": "POST /admin/categories/{id}",
+   "source": "src/views/admin/categories/form.ejs:18; src/controllers/category.controller.js; src/models/Category.model.js",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(50)",
+      "unique"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(500)"
+     ]
+    },
+    {
+     "name": "isActive",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/products",
+   "action": "GET /admin/products",
+   "source": "src/views/admin/products/list.ejs:27; src/controllers/product.controller.js",
+   "fields": [
+    {
+     "name": "search",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "category",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of categories"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/products/new",
+   "action": "POST /admin/products (multipart)",
+   "source": "src/views/admin/products/form.ejs:24; src/config/upload.js; src/models/Product.model.js",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(3)",
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "minLength(10)",
+      "maxLength(2000)"
+     ]
+    },
+    {
+     "name": "price",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "step(0.01)"
+     ]
+    },
+    {
+     "name": "comparePrice",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "step(0.01)"
+     ]
+    },
+    {
+     "name": "category",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options of categories"
+     ]
+    },
+    {
+     "name": "stock",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "integer",
+      "min(0)"
+     ]
+    },
+    {
+     "name": "images",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(image/jpeg,image/jpg,image/png,image/webp)",
+      "maxSize(5MB)",
+      "maxFiles(5)",
+      "multiple"
+     ]
+    },
+    {
+     "name": "isActive",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "isFeatured",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/products/{id}/edit",
+   "action": "POST /admin/products/{id} (multipart)",
+   "source": "src/views/admin/products/form.ejs:24; src/config/upload.js; src/models/Product.model.js",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(3)",
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "minLength(10)",
+      "maxLength(2000)"
+     ]
+    },
+    {
+     "name": "price",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "step(0.01)"
+     ]
+    },
+    {
+     "name": "comparePrice",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "step(0.01)"
+     ]
+    },
+    {
+     "name": "category",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options of categories"
+     ]
+    },
+    {
+     "name": "stock",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "integer",
+      "min(0)"
+     ]
+    },
+    {
+     "name": "images",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(image/jpeg,image/jpg,image/png,image/webp)",
+      "maxSize(5MB)",
+      "maxFiles(5)",
+      "multiple"
+     ]
+    },
+    {
+     "name": "isActive",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "isFeatured",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/orders",
+   "action": "GET /admin/orders",
+   "source": "src/views/admin/orders/list.ejs:70; src/controllers/adminOrder.controller.js",
+   "fields": [
+    {
+     "name": "status",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(pending,approved,shipped,delivered,rejected,cancelled)"
+     ]
+    },
+    {
+     "name": "search",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/orders/{id}",
+   "action": "POST /admin/orders/{id}/status",
+   "source": "src/views/admin/orders/detail.ejs:89; src/controllers/adminOrder.controller.js; src/services/order.service.js",
+   "fields": [
+    {
+     "name": "status",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(approved,rejected,shipped,delivered,cancelled)",
+      "only the states that follow the current one"
+     ]
+    },
+    {
+     "name": "comment",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "required with status rejected"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "admin",
+  "user"
+ ],
+ "test_user": {
+  "role": "admin",
+  "login": "admin@example.com",
+  "password": "Demo-pass-2026",
+  "login_path": "/auth/login",
+  "seed_command": null
+ },
+ "build_notes": "Node (ES modules), Express 5, EJS with express-ejs-layouts, MongoDB with mongoose 9, sessions in MongoDB (connect-mongo). npm install, npm start (src/server.js, port 3000). Variables: DATABASE_URL and SESSION_SECRET needed; UPLOADTHING_TOKEN is called required by the README but it is only used when images are uploaded or deleted.",
+ "notes": "Roles in users.role: user (the only one of /auth/register) and admin; nothing in the project creates an administrator or a seed, so both users of the config are invented and the role of the admin must be changed in the database (then a new login). Guards: requireAuth sends to /auth/login; requireRole answers 403. The login is limited to 5 tries per address in 15 minutes. All the POST have a csurf token (_csrf, hidden, not listed as a field). HTML is the only check of the mail format in register and login. unique of the mail and of the category name; the slug of the category is unique too. category must be an ObjectId of the model, chosen in a select; its existence is not checked. The files are sent to UploadThing (external), so saving a product with images needs network. The payment radio is disabled and the server always uses COD. The cart has buttons that call /cart/update and /cart/remove with AJAX, without named fields. /about is defined twice. / of the orders router asks for a login, so an unknown address sends a visitor to /auth/login instead of the 404 page. Not listed: /health (JSON), /api/uploadthing, forms without fields (toggle, delete, mark read, cancel order, revoke session, logout)."
+}

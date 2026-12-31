@@ -1,0 +1,148 @@
+{
+ "project": "simple-e-commerce-website-with-php-mysqli",
+ "framework": "php",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "index.php:6 (logged-in redirected to profile.php)"
+  },
+  {
+   "route": "/customer_registration.php",
+   "auth": "public",
+   "source": "customer_registration.php"
+  },
+  {
+   "route": "/profile.php",
+   "auth": "login",
+   "source": "profile.php:8"
+  },
+  {
+   "route": "/cart.php",
+   "auth": "login",
+   "source": "cart.php:8"
+  },
+  {
+   "route": "/customer_order.php",
+   "auth": "login",
+   "source": "customer_order.php:8 (static sample)"
+  },
+  {
+   "route": "/payment_success.php",
+   "auth": "login",
+   "source": "payment_success.php:8 (?tx=&st=&amt=&cc=&cm=)"
+  },
+  {
+   "route": "/cancel.php",
+   "auth": "public",
+   "source": "cancel.php"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/",
+   "action": "POST login.php (by script, sent as userEmail and userPassword)",
+   "source": "index.php:69; main.js:107; login.php:7",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/customer_registration.php",
+   "action": "POST register.php (by script, answer shown in #signup_msg)",
+   "source": "customer_registration.php:46; main.js:93; register.php:17-114",
+   "fields": [
+    {
+     "name": "f_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "pattern(^[a-zA-Z ]+$)"
+     ]
+    },
+    {
+     "name": "l_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "pattern(^[a-zA-Z ]+$)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(9)"
+     ]
+    },
+    {
+     "name": "repassword",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(9)",
+      "shows an error if different from password, but still registers (register.php:75)"
+     ]
+    },
+    {
+     "name": "mobile",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "pattern(^[0-9]+$)",
+      "minLength(10)",
+      "maxLength(10)"
+     ]
+    },
+    {
+     "name": "address1",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "address2",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "user"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "test@test.com",
+  "password": "123456789",
+  "login_path": "/",
+  "seed_command": null
+ },
+ "build_notes": "Plain PHP with mysqli, no composer. sql/onlinestore.sql has the tables and data (it does not create the database); db.php fixes localhost, root, password and database rkown. The README gives test@test.com / 123456789.",
+ "notes": "One kind of user. The login form is a dropdown of the navigation bar of / (submit is handled by jQuery, which then goes to /profile.php). /index.php is the same page as /. Products, categories, brands and the cart are loaded by script from action.php (POST). Controls outside of a form and without a name attribute, not listed as fields: the search box of / and /profile.php (id search, sent as keyword) and, in /cart.php, one quantity box per product (id qty-{id}, sent as qty) next to disabled price and total boxes. The PayPal form of /cart.php has only hidden fields (goes to the PayPal sandbox). email of the registration must match ^[_a-z0-9-]+(\\.[_a-z0-9-]+)*@[a-z0-9]+(\\.[a-z]{2,4})$ (lowercase only). The registration inputs have no HTML attributes: all its rules are server side. /payment_success.php is the return page of PayPal and reads the query parameters without checks. Skipped: logout.php (redirect), login.php, register.php and action.php (answers for the scripts), db.php."
+}

@@ -1,0 +1,818 @@
+{
+ "project": "Anime-WebSite",
+ "framework": "express",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/main",
+   "auth": "public",
+   "source": "routes/indexRoutes.js:9"
+  },
+  {
+   "route": "/main/catalog",
+   "auth": "public",
+   "source": "routes/indexRoutes.js:10"
+  },
+  {
+   "route": "/main/resultsFound",
+   "auth": "public",
+   "source": "routes/indexRoutes.js:11 (needs ?searchAnime=)"
+  },
+  {
+   "route": "/main/filter/resultsFound",
+   "auth": "public",
+   "source": "routes/indexRoutes.js:12 (filter in the query)"
+  },
+  {
+   "route": "/main/topAnime",
+   "auth": "public",
+   "source": "routes/indexRoutes.js:14"
+  },
+  {
+   "route": "/anime/description/{anime_id}",
+   "auth": "public",
+   "source": "routes/crudRoutes.js:10"
+  },
+  {
+   "route": "/anime/create",
+   "auth": "public",
+   "source": "routes/crudRoutes.js:16 (no guard, although it belongs to the administration)"
+  },
+  {
+   "route": "/anime/update/{anime_id}",
+   "auth": "public",
+   "source": "routes/crudRoutes.js:19 (no guard)"
+  },
+  {
+   "route": "/anime/delete/{anime_id}",
+   "auth": "public",
+   "source": "routes/crudRoutes.js:22 (no guard)"
+  },
+  {
+   "route": "/anime/create/animeDirector",
+   "auth": "public",
+   "source": "routes/crudRoutes.js:25 (no guard)"
+  },
+  {
+   "route": "/admin",
+   "auth": "role:admin",
+   "source": "admin/adminRoutes.js:11"
+  },
+  {
+   "route": "/admin/animehandle",
+   "auth": "role:admin",
+   "source": "admin/adminRoutes.js:12"
+  },
+  {
+   "route": "/admin/usershandle",
+   "auth": "role:admin",
+   "source": "admin/adminRoutes.js:13"
+  },
+  {
+   "route": "/users/login",
+   "auth": "public",
+   "source": "usersAPI/userRoutes.js:11"
+  },
+  {
+   "route": "/users/create",
+   "auth": "public",
+   "source": "usersAPI/userRoutes.js:14"
+  },
+  {
+   "route": "/users/info/{user_id}",
+   "auth": "login",
+   "source": "usersAPI/userRoutes.js:17"
+  },
+  {
+   "route": "/users/update/{user_id}",
+   "auth": "login",
+   "source": "usersAPI/userRoutes.js:19"
+  },
+  {
+   "route": "/users/delete/{user_id}",
+   "auth": "login",
+   "source": "usersAPI/userRoutes.js:22"
+  },
+  {
+   "route": "/users/logout",
+   "auth": "login",
+   "source": "usersAPI/userRoutes.js:25"
+  },
+  {
+   "route": "/users/{user_id}/favorites",
+   "auth": "login",
+   "source": "usersAPI/userRoutes.js:28"
+  },
+  {
+   "route": "/users/{user_id}/comments",
+   "auth": "login",
+   "source": "usersAPI/userRoutes.js:30"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/main",
+   "action": "GET /main/resultsFound (header, all public pages)",
+   "source": "views/partials/header.hbs:44; controllers/mainControllers.js",
+   "fields": [
+    {
+     "name": "searchAnime",
+     "type": "search",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/main",
+   "action": "GET /main/filter/resultsFound (also in the catalog, results, top and favorites pages)",
+   "source": "views/partials/filter.hbs:5; controllers/mainControllers.js",
+   "fields": [
+    {
+     "name": "anime_genre",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of genres"
+     ]
+    },
+    {
+     "name": "anime_type",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of types"
+     ]
+    },
+    {
+     "name": "age_permission",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(0+,13+,17+)"
+     ]
+    },
+    {
+     "name": "sound_name",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of voice teams"
+     ]
+    },
+    {
+     "name": "anime_status",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(Онгоинг,Вышло)"
+     ]
+    },
+    {
+     "name": "date_start",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "date_end",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/users/login",
+   "action": "POST /users/login",
+   "source": "views/usersAPIViews/userLogin.hbs:21; usersAPI/usersController.js",
+   "fields": [
+    {
+     "name": "user_email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "user_password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "maxLength(20)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/users/create",
+   "action": "POST /users/create (multipart)",
+   "source": "views/usersAPIViews/createUser.hbs:9; usersAPI/usersController.js",
+   "fields": [
+    {
+     "name": "user_email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(100)",
+      "unique"
+     ]
+    },
+    {
+     "name": "user_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(45)",
+      "unique"
+     ]
+    },
+    {
+     "name": "user_password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "maxLength(20)"
+     ]
+    },
+    {
+     "name": "user_sex",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(муж,жен)"
+     ]
+    },
+    {
+     "name": "user_age",
+     "type": "number",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "userAvatar",
+     "type": "file",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/users/update/{user_id}",
+   "action": "POST /users/update/{user_id}",
+   "source": "views/usersAPIViews/updateUser.hbs:8; usersAPI/usersController.js",
+   "fields": [
+    {
+     "name": "user_email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(100)",
+      "unique"
+     ]
+    },
+    {
+     "name": "user_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(45)",
+      "unique"
+     ]
+    },
+    {
+     "name": "user_password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "maxLength(20)"
+     ]
+    },
+    {
+     "name": "user_sex",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(муж,жен)"
+     ]
+    },
+    {
+     "name": "user_age",
+     "type": "number",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/anime/description/{anime_id}",
+   "action": "POST /anime/description/rateAnime/{anime_id}",
+   "source": "views/animeViews/animeDescription.hbs:39; usersAPI/usersController.js",
+   "fields": [
+    {
+     "name": "rating",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(1,2,3,4,5,6,7,8,9,10)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/anime/description/{anime_id}",
+   "action": "POST /anime/{anime_id}/createComment",
+   "source": "views/animeViews/animeDescription.hbs:230; usersAPI/usersController.js",
+   "fields": [
+    {
+     "name": "user_comment",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/users/{user_id}/comments",
+   "action": "POST /users/{user_id}/comments (one form per comment, delete)",
+   "source": "views/usersAPIViews/allComments.hbs:6",
+   "fields": [
+    {
+     "name": "user_id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "anime_id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "date_added",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/anime/create",
+   "action": "POST /anime/create (multipart)",
+   "source": "views/crudViews/createAnime.hbs:25; controllers/crudController.js; models/crudModel.js",
+   "fields": [
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(100)",
+      "unique"
+     ]
+    },
+    {
+     "name": "raiting",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "studio",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(25)"
+     ]
+    },
+    {
+     "name": "director_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options of the directors"
+     ]
+    },
+    {
+     "name": "anime_type",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options of types"
+     ]
+    },
+    {
+     "name": "age_permission",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(10)"
+     ]
+    },
+    {
+     "name": "anime_status",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of states"
+     ]
+    },
+    {
+     "name": "episodes",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "min(1)",
+      "max(1000)"
+     ]
+    },
+    {
+     "name": "duration",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(20)"
+     ]
+    },
+    {
+     "name": "season_of_the_year",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options of seasons"
+     ]
+    },
+    {
+     "name": "date_start",
+     "type": "date",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "date_end",
+     "type": "date",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "genre_id_1",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "genre_id_2",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "genre_id_3",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "sound_id_1",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "sound_id_2",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "AnimePoster",
+     "type": "file",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "anime_trailer",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "animeIMG",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "eight inputs with the same name"
+     ]
+    },
+    {
+     "name": "video_link",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "char_name_1",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "char_name_2",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "char_name_3",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "views",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "anime_description",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(1500)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/anime/update/{anime_id}",
+   "action": "POST /anime/update/{anime_id}",
+   "source": "views/crudViews/updateAnime.hbs:25; controllers/crudController.js; models/crudModel.js",
+   "fields": [
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(100)",
+      "unique"
+     ]
+    },
+    {
+     "name": "rating",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "studio",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(25)"
+     ]
+    },
+    {
+     "name": "director_id_old",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "director_id",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "anime_type",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of types"
+     ]
+    },
+    {
+     "name": "age_permission",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(10)"
+     ]
+    },
+    {
+     "name": "anime_status",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of states"
+     ]
+    },
+    {
+     "name": "episodes",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "min(1)",
+      "max(1000)"
+     ]
+    },
+    {
+     "name": "duration",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(20)"
+     ]
+    },
+    {
+     "name": "date_start",
+     "type": "date",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "date_end",
+     "type": "date",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "genre_id_1_old",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "genre_id_1",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "genre_id_2_old",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "genre_id_2",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "genre_id_3_old",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "genre_id_3",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "sound_id_1_old",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "sound_id_1",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "sound_id_2_old",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "sound_id_2",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "anime_poster",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(100)",
+      "disabled"
+     ]
+    },
+    {
+     "name": "anime_trailer",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "video_link",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "character_id_1_old",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "char_name_1",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "character_id_2_old",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "char_name_2",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "character_id_3_old",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "char_name_3",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "views",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "anime_description",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(1000)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/anime/create/animeDirector",
+   "action": "POST /anime/create/animeDirector",
+   "source": "views/crudViews/createDirector.hbs:23; controllers/crudController.js",
+   "fields": [
+    {
+     "name": "director_name",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "director_description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "admin",
+  "user"
+ ],
+ "test_user": {
+  "role": "admin",
+  "login": "admin@example.com",
+  "password": "Demo-pass-2026",
+  "login_path": "/users/login",
+  "seed_command": null
+ },
+ "build_notes": "Node 16.4.2 in engines, node 20 in the Dockerfile; Express 4.16, Handlebars, mysql2 without ORM, bcrypt, multer. npm start runs bin/www (the file is bin/www.js). MySQL: import DB_backup/Backup/AnimeSiteDB_Backup.sql (schema and data). There is no .env.example; the code reads DB_HOST, DB_USER, DB_PASS, DB_NAME, DB_LIMIT, SECRET_ACCESS, SECRET_REFRESH, SECRET_COOKIE and PORT (3000 by default, 7002 in the Dockerfile).",
+ "notes": "The interface is in Russian. Roles in users.user_role: user (default) and admin. The dump has an administrator and two users, but their passwords are not documented anywhere, so the users of the config are invented; /users/create makes users of role user. Guards: checkToken (cookie accessToken, renewed with the token of the database) and isAdmin; without permission they go to /users/login. The pages /anime/create, /anime/update, /anime/delete and /anime/create/animeDirector have no guard. The pages of a user do not check that the id is the own one. / redirects to /main. All the rules are HTML attributes; the server validates nothing. unique is a key of the database. In the user and anime creation the server reads the first file (and nine files in the anime) without checking, so it fails without them, although the inputs have no required. The option labels of the selects are Russian words; the first option of several of them is disabled. The input of the create form is called raiting, and the server reads rating. Skipped: /main/randomAnime (redirect) and forms without fields (favorite, viewed, delete, logout). The filter form is in a partial used by six pages and is listed only once; favorites has another copy for small screens."
+}

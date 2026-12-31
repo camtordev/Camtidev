@@ -1,0 +1,558 @@
+{
+ "project": "school-management",
+ "framework": "laravel",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "routes/web.php:11"
+  },
+  {
+   "route": "/search-welcome",
+   "auth": "public",
+   "source": "routes/web.php:16 (the same view as /)"
+  },
+  {
+   "route": "/academics",
+   "auth": "public",
+   "source": "routes/web.php:26"
+  },
+  {
+   "route": "/admissions",
+   "auth": "public",
+   "source": "routes/web.php:27"
+  },
+  {
+   "route": "/virtual-tour",
+   "auth": "public",
+   "source": "routes/web.php:28"
+  },
+  {
+   "route": "/privacy-policy",
+   "auth": "public",
+   "source": "routes/web.php:29"
+  },
+  {
+   "route": "/terms-of-service",
+   "auth": "public",
+   "source": "routes/web.php:30"
+  },
+  {
+   "route": "/contact-support",
+   "auth": "public",
+   "source": "routes/web.php:31"
+  },
+  {
+   "route": "/gymkhana",
+   "auth": "public",
+   "source": "routes/web.php:33"
+  },
+  {
+   "route": "/wellness",
+   "auth": "public",
+   "source": "routes/web.php:34"
+  },
+  {
+   "route": "/gender-cell",
+   "auth": "public",
+   "source": "routes/web.php:35"
+  },
+  {
+   "route": "/sc-st-cell",
+   "auth": "public",
+   "source": "routes/web.php:36"
+  },
+  {
+   "route": "/irbs",
+   "auth": "public",
+   "source": "routes/web.php:37"
+  },
+  {
+   "route": "/asc",
+   "auth": "public",
+   "source": "routes/web.php:38"
+  },
+  {
+   "route": "/moodle",
+   "auth": "public",
+   "source": "routes/web.php:39"
+  },
+  {
+   "route": "/library",
+   "auth": "public",
+   "source": "routes/web.php:40"
+  },
+  {
+   "route": "/feedback",
+   "auth": "public",
+   "source": "routes/web.php:41"
+  },
+  {
+   "route": "/news-events",
+   "auth": "public",
+   "source": "routes/web.php:42"
+  },
+  {
+   "route": "/tenders",
+   "auth": "public",
+   "source": "routes/web.php:44"
+  },
+  {
+   "route": "/careers",
+   "auth": "public",
+   "source": "routes/web.php:45"
+  },
+  {
+   "route": "/coe-robotics",
+   "auth": "public",
+   "source": "routes/web.php:46"
+  },
+  {
+   "route": "/coe-ai",
+   "auth": "public",
+   "source": "routes/web.php:47"
+  },
+  {
+   "route": "/coe-smart-cities",
+   "auth": "public",
+   "source": "routes/web.php:48"
+  },
+  {
+   "route": "/incubation",
+   "auth": "public",
+   "source": "routes/web.php:49"
+  },
+  {
+   "route": "/placement-cell",
+   "auth": "public",
+   "source": "routes/web.php:50"
+  },
+  {
+   "route": "/director-desk",
+   "auth": "public",
+   "source": "routes/web.php:51"
+  },
+  {
+   "route": "/admin/dashboard",
+   "auth": "role:admin",
+   "source": "routes/web.php:64"
+  },
+  {
+   "route": "/add-student",
+   "auth": "role:admin",
+   "source": "routes/web.php:68"
+  },
+  {
+   "route": "/student/{id}/view",
+   "auth": "role:admin",
+   "source": "routes/web.php:72"
+  },
+  {
+   "route": "/teacher/dashboard",
+   "auth": "role:teacher",
+   "source": "routes/web.php:78"
+  },
+  {
+   "route": "/student/dashboard",
+   "auth": "role:student",
+   "source": "routes/web.php:83"
+  },
+  {
+   "route": "/profile",
+   "auth": "login",
+   "source": "routes/web.php:87"
+  },
+  {
+   "route": "/register",
+   "auth": "public",
+   "source": "routes/auth.php:15 (a logged-in user is redirected)"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "routes/auth.php:20 (a logged-in user is redirected)"
+  },
+  {
+   "route": "/forgot-password",
+   "auth": "public",
+   "source": "routes/auth.php:25 (a logged-in user is redirected)"
+  },
+  {
+   "route": "/reset-password/{token}",
+   "auth": "public",
+   "source": "routes/auth.php:31 (a logged-in user is redirected)"
+  },
+  {
+   "route": "/verify-email",
+   "auth": "login",
+   "source": "routes/auth.php:39"
+  },
+  {
+   "route": "/confirm-password",
+   "auth": "login",
+   "source": "routes/auth.php:50"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/",
+   "action": "GET /search-welcome",
+   "source": "resources/views/welcome.blade.php:739",
+   "fields": [
+    {
+     "name": "search",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/search-welcome",
+   "action": "GET /search-welcome",
+   "source": "resources/views/welcome.blade.php:739",
+   "fields": [
+    {
+     "name": "search",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/register",
+   "action": "POST /register",
+   "source": "resources/views/auth/register.blade.php:2; app/Http/Controllers/Auth/RegisteredUserController.php:33",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "equalTo(password_confirmation)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/login",
+   "action": "POST /login",
+   "source": "resources/views/auth/login.blade.php:5; app/Http/Requests/Auth/LoginRequest.php:27",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "remember",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/forgot-password",
+   "action": "POST /forgot-password",
+   "source": "resources/views/auth/forgot-password.blade.php:14; app/Http/Controllers/Auth/PasswordResetLinkController.php:28",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "exists"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/reset-password/{token}",
+   "action": "POST /reset-password",
+   "source": "resources/views/auth/reset-password.blade.php:7; app/Http/Controllers/Auth/NewPasswordController.php:32",
+   "fields": [
+    {
+     "name": "token",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "equalTo(password_confirmation)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/confirm-password",
+   "action": "POST /confirm-password",
+   "source": "resources/views/auth/confirm-password.blade.php:11; app/Http/Controllers/Auth/ConfirmablePasswordController.php:28",
+   "fields": [
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/profile",
+   "action": "PATCH /profile (POST with _method)",
+   "source": "resources/views/profile/partials/update-profile-information-form.blade.php:16; app/Http/Requests/ProfileUpdateRequest.php:16",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "unique"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/profile",
+   "action": "PUT /password (POST with _method)",
+   "source": "resources/views/profile/partials/update-password-form.blade.php:12; app/Http/Controllers/Auth/PasswordController.php:18",
+   "fields": [
+    {
+     "name": "current_password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "equalTo(password_confirmation)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/profile",
+   "action": "DELETE /profile (POST with _method, dialog)",
+   "source": "resources/views/profile/partials/delete-user-form.blade.php:20; app/Http/Controllers/ProfileController.php:45",
+   "fields": [
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/add-student",
+   "action": "POST /add-student (multipart)",
+   "source": "resources/views/layouts/addstudent.blade.php:17; app/Http/Controllers/AddstudentController.php:24",
+   "fields": [
+    {
+     "name": "student_image_upload",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "image",
+      "maxSize(2048KB)"
+     ]
+    },
+    {
+     "name": "fName",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "mName",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "lName",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "studentId",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "unique"
+     ]
+    },
+    {
+     "name": "course",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "pNumber",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "maxLength(11)"
+     ]
+    },
+    {
+     "name": "age",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "maxLength(3)"
+     ]
+    },
+    {
+     "name": "gender",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options(Male,Female,non-binary)"
+     ]
+    },
+    {
+     "name": "enrolled",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options(Enrolled,Not Enrolled,Pending)"
+     ]
+    },
+    {
+     "name": "brgy",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "city",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "province",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "admin",
+  "teacher",
+  "student"
+ ],
+ "test_user": {
+  "role": "admin",
+  "login": "admin@demo.com",
+  "password": "admin123",
+  "login_path": "/login",
+  "seed_command": "php artisan db:seed"
+ },
+ "build_notes": "Laravel 10.8, PHP 8.1 or later (Dockerfile: PHP with Apache), Vite, Tailwind and Alpine, SQLite in .env.example (database/database.sqlite must exist). README gives only docker build and docker run; the start script (start.sh) runs migrate --force and db:seed --force. config/database.php also has MySQL and PostgreSQL.",
+ "notes": "Seeded accounts, shown in the README: admin@demo.com / admin123, teacher1@demo.com to teacher10@demo.com / teacher123, student@demo.com / student123. The role is a column of users; another role gets a 403. /dashboard is a redirect to the page of the role. Not listed: /student/{id}/edit, because its view asks for a route called edit-student that does not exist, so it always fails (POST /student/{id}/update exists and validates nothing). The seeded students have studentId values with letters, the form takes only numbers. The length limits of phone (11) and age (3) come from a script of the form, not from the server. SQLite does not apply the 255 characters of the text columns. The forms of /contact-support, /library, /irbs, /gender-cell, /feedback, the second one of / (admissions) and the grades dialog of the teacher have inputs without a name and only show an alert, so they are not listed. The user does not implement MustVerifyEmail: /verify-email can be opened, nothing requires it. The mail of the reset needs SMTP (mailpit in .env.example). register makes students only. Buttons for logout and resend are not listed. There is a JSON API in /api."
+}

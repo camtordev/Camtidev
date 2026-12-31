@@ -1,0 +1,139 @@
+{
+ "project": "tech-blog",
+ "framework": "django",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "apps/website/urls.py:15 index"
+  },
+  {
+   "route": "/view/contact-us",
+   "auth": "public",
+   "source": "apps/website/urls.py:18 contact_us"
+  },
+  {
+   "route": "/view/privacy-policy",
+   "auth": "public",
+   "source": "apps/website/urls.py:21 privacy_policy"
+  },
+  {
+   "route": "/view/terms-of-service",
+   "auth": "public",
+   "source": "apps/website/urls.py:24 terms_of_service"
+  },
+  {
+   "route": "/article/{article_id}/{page_name}",
+   "auth": "public",
+   "source": "apps/website/urls.py:27 article_base"
+  },
+  {
+   "route": "/author/{author_id}/{author_name}",
+   "auth": "public",
+   "source": "apps/website/urls.py:30 author"
+  },
+  {
+   "route": "/article/search",
+   "auth": "public",
+   "source": "apps/website/urls.py:33 search (?query=)"
+  },
+  {
+   "route": "/admin",
+   "auth": "role:staff",
+   "source": "tech_blog/urls.py:27"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/",
+   "action": "GET /article/search (navbar of every page)",
+   "source": "apps/website/templates/website/base.html:119; apps/website/views.py:58",
+   "fields": [
+    {
+     "name": "query",
+     "type": "search",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/view/contact-us",
+   "action": "POST /view/contact-us",
+   "source": "apps/website/templates/website/contact_us.html:12; apps/website/views.py:78-98",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "message",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "minLength(20)",
+      "maxLength(1000)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/article/{article_id}/{page_name}",
+   "action": "POST /article/{article_id}/{page_name}#comments_form",
+   "source": "apps/website/templates/website/article_base.html:127; apps/website/views.py:144-159",
+   "fields": [
+    {
+     "name": "comments",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "maxLength(2500)"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(50)"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "staff"
+ ],
+ "test_user": {
+  "role": "staff",
+  "login": "admin",
+  "password": "Demo-pass-2026",
+  "login_path": "/admin/login",
+  "seed_command": null
+ },
+ "build_notes": "Django 2.2.28 with PostgreSQL (django.contrib.postgres search, so sqlite does not work), pandas 1.0.0 / psycopg2-binary 2.8.4 (README: Python 3.7). Settings read .env with environs (.env.template: DJANGO_SECRET_KEY, ADMIN_ENABLED, POSTGRES_*, CKEDITOR_*, EMAIL_*). README: makemigrations, migrate, collectstatic, createsuperuser. No seed data.",
+ "notes": "The public site has no accounts; the only login is the Django admin (is_staff; Article, Authors, Comments, Inbox and WebsiteSettings are managed there). Without data / shows an empty list. An article page renders website/articles/{page_name}.html, a file the admin writes when an article is saved: the repository has none. The page_name and author_name in the path must match the record, any error gives 404. Rules of the two forms are server side (views.py) plus maxlength in HTML; email only checks that it has @ and a dot (inputs are type=text). /article/search without query fails (MultiValueDictKeyError). Skipped: /view/sitemap.xml, /feeds/rss.xml, /robots.txt, /media, /static, /admin/upload and /admin/browse (CKEditor uploader, staff only)."
+}

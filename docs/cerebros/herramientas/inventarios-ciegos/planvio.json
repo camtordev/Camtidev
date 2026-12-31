@@ -1,0 +1,4227 @@
+{
+ "project": "planvio",
+ "framework": "laravel",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "routes/web.php:100 (guest only)"
+  },
+  {
+   "route": "/register",
+   "auth": "public",
+   "source": "routes/web.php:103 (guest only; 404 while the setting auth.registration_enabled is off, its default)"
+  },
+  {
+   "route": "/forgot-password",
+   "auth": "public",
+   "source": "routes/web.php:106 (guest only)"
+  },
+  {
+   "route": "/reset-password/{token}",
+   "auth": "public",
+   "source": "routes/web.php:109 (guest only)"
+  },
+  {
+   "route": "/two-factor-challenge",
+   "auth": "public",
+   "source": "routes/web.php:114 (guest only; only after the password step)"
+  },
+  {
+   "route": "/install",
+   "auth": "public",
+   "source": "routes/install.php:46 (not installed yet)"
+  },
+  {
+   "route": "/install/requirements",
+   "auth": "public",
+   "source": "routes/install.php:52 (not installed yet)"
+  },
+  {
+   "route": "/install/database",
+   "auth": "public",
+   "source": "routes/install.php:55 (not installed yet)"
+  },
+  {
+   "route": "/install/application",
+   "auth": "public",
+   "source": "routes/install.php:56 (not installed yet)"
+  },
+  {
+   "route": "/install/administrator",
+   "auth": "public",
+   "source": "routes/install.php:57 (not installed yet)"
+  },
+  {
+   "route": "/install/email",
+   "auth": "public",
+   "source": "routes/install.php:58 (not installed yet)"
+  },
+  {
+   "route": "/install/ai",
+   "auth": "public",
+   "source": "routes/install.php:59 (not installed yet)"
+  },
+  {
+   "route": "/install/run",
+   "auth": "public",
+   "source": "routes/install.php:60 (not installed yet)"
+  },
+  {
+   "route": "/install/finish",
+   "auth": "public",
+   "source": "routes/install.php:63"
+  },
+  {
+   "route": "/verify-email",
+   "auth": "login",
+   "source": "routes/web.php:122"
+  },
+  {
+   "route": "/security/two-factor",
+   "auth": "login",
+   "source": "routes/web.php:136"
+  },
+  {
+   "route": "/workspaces/new",
+   "auth": "login",
+   "source": "routes/web.php:218"
+  },
+  {
+   "route": "/profile",
+   "auth": "login",
+   "source": "routes/web.php:221"
+  },
+  {
+   "route": "/profile/notifications",
+   "auth": "login",
+   "source": "routes/web.php:222"
+  },
+  {
+   "route": "/profile/security",
+   "auth": "login",
+   "source": "routes/web.php:223"
+  },
+  {
+   "route": "/w/{workspace}",
+   "auth": "login",
+   "source": "routes/web.php:244"
+  },
+  {
+   "route": "/w/{workspace}/welcome",
+   "auth": "login",
+   "source": "routes/web.php:251"
+  },
+  {
+   "route": "/w/{workspace}/inbox",
+   "auth": "login",
+   "source": "routes/web.php:253"
+  },
+  {
+   "route": "/w/{workspace}/my-tasks",
+   "auth": "login",
+   "source": "routes/web.php:254"
+  },
+  {
+   "route": "/w/{workspace}/calendar",
+   "auth": "login",
+   "source": "routes/web.php:255"
+  },
+  {
+   "route": "/w/{workspace}/reports",
+   "auth": "login",
+   "source": "routes/web.php:256"
+  },
+  {
+   "route": "/w/{workspace}/time",
+   "auth": "login",
+   "source": "routes/web.php:263"
+  },
+  {
+   "route": "/w/{workspace}/ai",
+   "auth": "login",
+   "source": "routes/web.php:272"
+  },
+  {
+   "route": "/w/{workspace}/ai/approvals",
+   "auth": "login",
+   "source": "routes/web.php:273"
+  },
+  {
+   "route": "/w/{workspace}/ai/runs/{run}",
+   "auth": "login",
+   "source": "routes/web.php:274"
+  },
+  {
+   "route": "/w/{workspace}/teams",
+   "auth": "login",
+   "source": "routes/web.php:276"
+  },
+  {
+   "route": "/w/{workspace}/settings",
+   "auth": "login",
+   "source": "routes/web.php:277 (the sections depend on the role; ?section=)"
+  },
+  {
+   "route": "/w/{workspace}/export",
+   "auth": "login",
+   "source": "routes/web.php:286"
+  },
+  {
+   "route": "/w/{workspace}/projects",
+   "auth": "login",
+   "source": "routes/web.php:298"
+  },
+  {
+   "route": "/w/{workspace}/projects/new",
+   "auth": "login",
+   "source": "routes/web.php:301 (needs the permission to create projects)"
+  },
+  {
+   "route": "/w/{workspace}/projects/{project}",
+   "auth": "login",
+   "source": "routes/web.php:304"
+  },
+  {
+   "route": "/w/{workspace}/projects/{project}/tasks",
+   "auth": "login",
+   "source": "routes/web.php:305"
+  },
+  {
+   "route": "/w/{workspace}/projects/{project}/board",
+   "auth": "login",
+   "source": "routes/web.php:306"
+  },
+  {
+   "route": "/w/{workspace}/projects/{project}/calendar",
+   "auth": "login",
+   "source": "routes/web.php:307"
+  },
+  {
+   "route": "/w/{workspace}/projects/{project}/timeline",
+   "auth": "login",
+   "source": "routes/web.php:308"
+  },
+  {
+   "route": "/w/{workspace}/projects/{project}/time",
+   "auth": "login",
+   "source": "routes/web.php:309"
+  },
+  {
+   "route": "/w/{workspace}/projects/{project}/report",
+   "auth": "login",
+   "source": "routes/web.php:321"
+  },
+  {
+   "route": "/w/{workspace}/projects/{project}/import",
+   "auth": "login",
+   "source": "routes/web.php:331 (needs the permission to create tasks)"
+  },
+  {
+   "route": "/w/{workspace}/projects/{project}/recurring",
+   "auth": "login",
+   "source": "routes/web.php:332"
+  },
+  {
+   "route": "/w/{workspace}/projects/{project}/files",
+   "auth": "login",
+   "source": "routes/web.php:334"
+  },
+  {
+   "route": "/w/{workspace}/projects/{project}/wiki",
+   "auth": "login",
+   "source": "routes/web.php:335"
+  },
+  {
+   "route": "/w/{workspace}/projects/{project}/wiki/{page}",
+   "auth": "login",
+   "source": "routes/web.php:336"
+  },
+  {
+   "route": "/w/{workspace}/projects/{project}/activity",
+   "auth": "login",
+   "source": "routes/web.php:337"
+  },
+  {
+   "route": "/w/{workspace}/projects/{project}/settings",
+   "auth": "login",
+   "source": "routes/web.php:338 (needs the permission to update the project)"
+  },
+  {
+   "route": "/w/{workspace}/projects/{project}/ai",
+   "auth": "login",
+   "source": "routes/web.php:339"
+  },
+  {
+   "route": "/w/{workspace}/tasks/{task}",
+   "auth": "login",
+   "source": "routes/web.php:348"
+  },
+  {
+   "route": "/admin",
+   "auth": "role:platform_admin",
+   "source": "app/Filament/Pages/Dashboard.php:24 (Filament panel, app/Providers/Filament/AdminPanelProvider.php)"
+  },
+  {
+   "route": "/admin/translations",
+   "auth": "role:platform_admin",
+   "source": "app/Filament/Pages/Translations.php:68"
+  },
+  {
+   "route": "/admin/system-information",
+   "auth": "role:platform_admin",
+   "source": "app/Filament/Pages/SystemInformation.php:31"
+  },
+  {
+   "route": "/admin/maintenance-mode",
+   "auth": "role:platform_admin",
+   "source": "app/Filament/Pages/MaintenanceMode.php:32"
+  },
+  {
+   "route": "/admin/system-health",
+   "auth": "role:platform_admin",
+   "source": "app/Filament/Pages/SystemHealth.php:28"
+  },
+  {
+   "route": "/admin/ai-usage",
+   "auth": "role:platform_admin",
+   "source": "app/Filament/Pages/AiUsage.php:35"
+  },
+  {
+   "route": "/admin/users",
+   "auth": "role:platform_admin",
+   "source": "app/Filament/Resources/Users/UserResource.php:283"
+  },
+  {
+   "route": "/admin/users/create",
+   "auth": "role:platform_admin",
+   "source": "app/Filament/Resources/Users/UserResource.php:284"
+  },
+  {
+   "route": "/admin/users/{record}/edit",
+   "auth": "role:platform_admin",
+   "source": "app/Filament/Resources/Users/UserResource.php:285"
+  },
+  {
+   "route": "/admin/workspaces",
+   "auth": "role:platform_admin",
+   "source": "app/Filament/Resources/Workspaces/WorkspaceResource.php:214"
+  },
+  {
+   "route": "/admin/workspaces/{record}/edit",
+   "auth": "role:platform_admin",
+   "source": "app/Filament/Resources/Workspaces/WorkspaceResource.php:215"
+  },
+  {
+   "route": "/admin/settings",
+   "auth": "role:platform_admin",
+   "source": "app/Filament/Resources/Settings/SettingResource.php:186"
+  },
+  {
+   "route": "/admin/settings/create",
+   "auth": "role:platform_admin",
+   "source": "app/Filament/Resources/Settings/SettingResource.php:187"
+  },
+  {
+   "route": "/admin/settings/{record}/edit",
+   "auth": "role:platform_admin",
+   "source": "app/Filament/Resources/Settings/SettingResource.php:188"
+  },
+  {
+   "route": "/admin/locales",
+   "auth": "role:platform_admin",
+   "source": "app/Filament/Resources/Locales/LocaleResource.php:291"
+  },
+  {
+   "route": "/admin/locales/create",
+   "auth": "role:platform_admin",
+   "source": "app/Filament/Resources/Locales/LocaleResource.php:292"
+  },
+  {
+   "route": "/admin/locales/{record}/edit",
+   "auth": "role:platform_admin",
+   "source": "app/Filament/Resources/Locales/LocaleResource.php:293"
+  },
+  {
+   "route": "/admin/project-templates",
+   "auth": "role:platform_admin",
+   "source": "app/Filament/Resources/ProjectTemplates/ProjectTemplateResource.php:212"
+  },
+  {
+   "route": "/admin/project-templates/create",
+   "auth": "role:platform_admin",
+   "source": "app/Filament/Resources/ProjectTemplates/ProjectTemplateResource.php:213"
+  },
+  {
+   "route": "/admin/project-templates/{record}/edit",
+   "auth": "role:platform_admin",
+   "source": "app/Filament/Resources/ProjectTemplates/ProjectTemplateResource.php:214"
+  },
+  {
+   "route": "/admin/ai-providers",
+   "auth": "role:platform_admin",
+   "source": "app/Filament/Resources/AiProviders/AiProviderResource.php:273"
+  },
+  {
+   "route": "/admin/ai-providers/create",
+   "auth": "role:platform_admin",
+   "source": "app/Filament/Resources/AiProviders/AiProviderResource.php:274"
+  },
+  {
+   "route": "/admin/ai-providers/{record}/edit",
+   "auth": "role:platform_admin",
+   "source": "app/Filament/Resources/AiProviders/AiProviderResource.php:275"
+  },
+  {
+   "route": "/admin/ai-policies",
+   "auth": "role:platform_admin",
+   "source": "app/Filament/Resources/AiPolicies/AiPolicyResource.php:236"
+  },
+  {
+   "route": "/admin/ai-policies/create",
+   "auth": "role:platform_admin",
+   "source": "app/Filament/Resources/AiPolicies/AiPolicyResource.php:237"
+  },
+  {
+   "route": "/admin/ai-policies/{record}/edit",
+   "auth": "role:platform_admin",
+   "source": "app/Filament/Resources/AiPolicies/AiPolicyResource.php:238"
+  },
+  {
+   "route": "/admin/ai-automations",
+   "auth": "role:platform_admin",
+   "source": "app/Filament/Resources/AiAutomations/AiAutomationResource.php:267"
+  },
+  {
+   "route": "/admin/ai-automations/create",
+   "auth": "role:platform_admin",
+   "source": "app/Filament/Resources/AiAutomations/AiAutomationResource.php:268"
+  },
+  {
+   "route": "/admin/ai-automations/{record}/edit",
+   "auth": "role:platform_admin",
+   "source": "app/Filament/Resources/AiAutomations/AiAutomationResource.php:269"
+  },
+  {
+   "route": "/admin/ai-runs",
+   "auth": "role:platform_admin",
+   "source": "app/Filament/Resources/AiRuns/AiRunResource.php:302"
+  },
+  {
+   "route": "/admin/ai-runs/{record}",
+   "auth": "role:platform_admin",
+   "source": "app/Filament/Resources/AiRuns/AiRunResource.php:303"
+  },
+  {
+   "route": "/admin/ai-tool-runs",
+   "auth": "role:platform_admin",
+   "source": "app/Filament/Resources/AiToolRuns/AiToolRunResource.php:152"
+  },
+  {
+   "route": "/admin/audit-logs",
+   "auth": "role:platform_admin",
+   "source": "app/Filament/Resources/AuditLogs/AuditLogResource.php:176"
+  },
+  {
+   "route": "/admin/audit-logs/{record}",
+   "auth": "role:platform_admin",
+   "source": "app/Filament/Resources/AuditLogs/AuditLogResource.php:177"
+  },
+  {
+   "route": "/admin/webhook-deliveries",
+   "auth": "role:platform_admin",
+   "source": "app/Filament/Resources/WebhookDeliveries/WebhookDeliveryResource.php:190"
+  },
+  {
+   "route": "/admin/webhook-deliveries/{record}",
+   "auth": "role:platform_admin",
+   "source": "app/Filament/Resources/WebhookDeliveries/WebhookDeliveryResource.php:191"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/login",
+   "action": "POST /login",
+   "source": "resources/views/auth/login.blade.php:8; app/Http/Requests/Auth/LoginRequest.php",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "remember",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "boolean"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/register",
+   "action": "POST /register",
+   "source": "resources/views/auth/register.blade.php:7; app/Http/Requests/Auth/RegisterRequest.php",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(10)",
+      "upper and lower case and numbers",
+      "equalTo(password_confirmation)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/forgot-password",
+   "action": "POST /forgot-password",
+   "source": "resources/views/auth/forgot-password.blade.php:8; app/Http/Requests/Auth/PasswordResetLinkRequest.php",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/reset-password/{token}",
+   "action": "POST /reset-password",
+   "source": "resources/views/auth/reset-password.blade.php:7; app/Http/Requests/Auth/ResetPasswordRequest.php",
+   "fields": [
+    {
+     "name": "token",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(10)",
+      "upper and lower case and numbers",
+      "equalTo(password_confirmation)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/two-factor-challenge",
+   "action": "POST /two-factor-challenge",
+   "source": "resources/views/auth/two-factor-challenge.blade.php:10; app/Http/Requests/Auth/TwoFactorChallengeRequest.php",
+   "fields": [
+    {
+     "name": "code",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(6)",
+      "pattern([0-9]*)",
+      "needed without recovery_code"
+     ]
+    },
+    {
+     "name": "recovery_code",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(64)",
+      "needed without code"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/security/two-factor",
+   "action": "POST /security/two-factor/confirm (while it is being set)",
+   "source": "resources/views/auth/two-factor-setup.blade.php:81; app/Http/Requests/Auth/ConfirmTwoFactorRequest.php",
+   "fields": [
+    {
+     "name": "code",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(6)",
+      "pattern([0-9]*)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/security/two-factor",
+   "action": "POST /security/two-factor/recovery-codes (when it is on)",
+   "source": "resources/views/auth/two-factor-setup.blade.php:34; app/Http/Requests/Auth/DisableTwoFactorRequest.php",
+   "fields": [
+    {
+     "name": "current_password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/security/two-factor",
+   "action": "DELETE /security/two-factor (POST with _method, when it is on)",
+   "source": "resources/views/auth/two-factor-setup.blade.php:48; app/Http/Requests/Auth/DisableTwoFactorRequest.php",
+   "fields": [
+    {
+     "name": "current_password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/install/database",
+   "action": "Livewire save",
+   "source": "resources/views/installer/steps/database.blade.php:5; app/Livewire/Installer/Database.php",
+   "fields": [
+    {
+     "name": "database",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(64)"
+     ]
+    },
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(64)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": false,
+     "rules": [
+      "maxLength(191)"
+     ]
+    },
+    {
+     "name": "host",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(191)"
+     ]
+    },
+    {
+     "name": "port",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "integer",
+      "min(1)",
+      "max(65535)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/install/application",
+   "action": "Livewire save",
+   "source": "resources/views/installer/steps/application.blade.php:5; app/Livewire/Installer/Application.php",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(60)"
+     ]
+    },
+    {
+     "name": "url",
+     "type": "url",
+     "required": true,
+     "rules": [
+      "url",
+      "maxLength(191)"
+     ]
+    },
+    {
+     "name": "timezone",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in the list of time zones"
+     ]
+    },
+    {
+     "name": "dateFormat",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in the list of formats"
+     ]
+    },
+    {
+     "name": "locale",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(8)",
+      "pattern(^[a-z]{2}(_[A-Za-z]{2,4})?$)"
+     ]
+    },
+    {
+     "name": "currency",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(3)",
+      "maxLength(3)",
+      "alpha"
+     ]
+    },
+    {
+     "name": "environment",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(production,local)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/install/administrator",
+   "action": "Livewire save",
+   "source": "resources/views/installer/steps/administrator.blade.php:5; app/Livewire/Installer/Administrator.php",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(80)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(191)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(10)",
+      "upper and lower case and numbers",
+      "equalTo(passwordConfirmation)"
+     ]
+    },
+    {
+     "name": "passwordConfirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/install/email",
+   "action": "Livewire save",
+   "source": "resources/views/installer/steps/email.blade.php:5; app/Livewire/Installer/Email.php",
+   "fields": [
+    {
+     "name": "configured",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "host",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(191)",
+      "only with configured"
+     ]
+    },
+    {
+     "name": "encryption",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(tls,ssl,none)"
+     ]
+    },
+    {
+     "name": "port",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "integer",
+      "min(1)",
+      "max(65535)",
+      "only with configured"
+     ]
+    },
+    {
+     "name": "username",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(191)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": false,
+     "rules": [
+      "maxLength(191)"
+     ]
+    },
+    {
+     "name": "fromAddress",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(191)",
+      "only with configured"
+     ]
+    },
+    {
+     "name": "fromName",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(80)",
+      "only with configured"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/install/ai",
+   "action": "Livewire save",
+   "source": "resources/views/installer/steps/ai.blade.php:5; app/Livewire/Installer/Ai.php",
+   "fields": [
+    {
+     "name": "enabled",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "driver",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(openai,anthropic,openai_compatible,custom_http)"
+     ]
+    },
+    {
+     "name": "model",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(191)",
+      "only with enabled"
+     ]
+    },
+    {
+     "name": "baseUrl",
+     "type": "url",
+     "required": false,
+     "rules": [
+      "url",
+      "maxLength(191)",
+      "required for some drivers"
+     ]
+    },
+    {
+     "name": "apiKey",
+     "type": "password",
+     "required": false,
+     "rules": [
+      "maxLength(400)"
+     ]
+    },
+    {
+     "name": "mode",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(assistant,copilot,autonomous)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/workspaces/new",
+   "action": "Livewire save",
+   "source": "resources/views/livewire/app/workspaces/create.blade.php:2; app/Livewire/App/Workspaces/Create.php",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(80)"
+     ]
+    },
+    {
+     "name": "timezone",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in the list of time zones"
+     ]
+    },
+    {
+     "name": "currency",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(3)",
+      "maxLength(3)",
+      "alpha"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/profile",
+   "action": "Livewire save",
+   "source": "resources/views/livewire/app/profile/edit.blade.php:11; app/Livewire/App/Profile/Edit.php",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(120)"
+     ]
+    },
+    {
+     "name": "jobTitle",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(120)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "timezone",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in the list of time zones"
+     ]
+    },
+    {
+     "name": "locale",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in the enabled languages"
+     ]
+    },
+    {
+     "name": "avatar",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(png,jpg,jpeg,webp)",
+      "maxSize(2048KB)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/profile/notifications",
+   "action": "Livewire save",
+   "source": "resources/views/livewire/app/profile/notifications.blade.php:5; app/Livewire/App/Profile/Notifications.php",
+   "fields": [
+    {
+     "name": "muteAll",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "categories.{i}.database",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "categories.{i}.mail",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/profile/security",
+   "action": "Livewire updatePassword",
+   "source": "resources/views/livewire/app/profile/security.blade.php:127; app/Livewire/App/Profile/Security.php",
+   "fields": [
+    {
+     "name": "currentPassword",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    },
+    {
+     "name": "newPassword",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(10)",
+      "upper and lower case and numbers",
+      "equalTo(newPasswordConfirmation)"
+     ]
+    },
+    {
+     "name": "newPasswordConfirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(newPassword)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/profile/security",
+   "action": "Livewire create a token (dialog)",
+   "source": "resources/views/livewire/app/profile/security.blade.php:319; app/Livewire/App/Profile/Security.php",
+   "fields": [
+    {
+     "name": "tokenName",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(80)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/profile/security",
+   "action": "Livewire create an MCP token (dialog)",
+   "source": "resources/views/livewire/app/profile/security.blade.php:335; app/Livewire/App/Profile/Security.php",
+   "fields": [
+    {
+     "name": "mcpClient",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(claude,chatgpt,cursor,other)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}",
+   "action": "Livewire create (quick task dialog of the layout, all the pages of a workspace)",
+   "source": "resources/views/livewire/app/tasks/quick-create.blade.php:56; app/Livewire/App/Tasks/QuickCreate.php",
+   "fields": [
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "projectId",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options of the projects"
+     ]
+    },
+    {
+     "name": "statusId",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of the columns"
+     ]
+    },
+    {
+     "name": "assigneeId",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of the members"
+     ]
+    },
+    {
+     "name": "priority",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(none,low,medium,high,urgent)"
+     ]
+    },
+    {
+     "name": "dueDate",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "date"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}",
+   "action": "Livewire describe (quick task dialog, only with AI)",
+   "source": "resources/views/livewire/app/tasks/quick-create.blade.php:38; app/Livewire/App/Tasks/QuickCreate.php",
+   "fields": [
+    {
+     "name": "sentence",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "maxLength(2000)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/welcome",
+   "action": "Livewire saveWorkspace",
+   "source": "resources/views/livewire/app/onboarding/index.blade.php:95; app/Livewire/App/Onboarding/Index.php",
+   "fields": [
+    {
+     "name": "workspaceName",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(80)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/welcome",
+   "action": "Livewire sendInvitations",
+   "source": "resources/views/livewire/app/onboarding/index.blade.php:119; app/Livewire/App/Onboarding/Index.php",
+   "fields": [
+    {
+     "name": "inviteEmails.{i}",
+     "type": "email",
+     "required": false,
+     "rules": [
+      "email",
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "inviteRole",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options of the roles that can be given"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/welcome",
+   "action": "Livewire createProject",
+   "source": "resources/views/livewire/app/onboarding/index.blade.php:169; app/Livewire/App/Onboarding/Index.php",
+   "fields": [
+    {
+     "name": "projectName",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(120)"
+     ]
+    },
+    {
+     "name": "templateId",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of the templates"
+     ]
+    },
+    {
+     "name": "aiBrief",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(2000)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/welcome",
+   "action": "Livewire createTasks",
+   "source": "resources/views/livewire/app/onboarding/index.blade.php:273; app/Livewire/App/Onboarding/Index.php",
+   "fields": [
+    {
+     "name": "taskTitles",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "maxLength(2000)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/my-tasks",
+   "action": "Livewire quickAdd",
+   "source": "resources/views/livewire/app/my-tasks/index.blade.php:104; app/Livewire/App/MyTasks/Index.php",
+   "fields": [
+    {
+     "name": "newTitle",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "newProjectId",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options of the projects"
+     ]
+    },
+    {
+     "name": "newDueDate",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "newPriority",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(none,low,medium,high,urgent)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/calendar",
+   "action": "Livewire reschedule (drawer)",
+   "source": "resources/views/livewire/app/calendar/_drawer.blade.php:88; app/Livewire/App/Calendar/Concerns/BuildsCalendar.php",
+   "fields": [
+    {
+     "name": "rescheduleTo",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/projects/{project}/calendar",
+   "action": "Livewire reschedule (drawer)",
+   "source": "resources/views/livewire/app/calendar/_drawer.blade.php:88; app/Livewire/App/Calendar/Concerns/BuildsCalendar.php",
+   "fields": [
+    {
+     "name": "rescheduleTo",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/time",
+   "action": "Livewire startTimer",
+   "source": "resources/views/livewire/app/time/_timer-bar.blade.php:72; app/Livewire/App/Time/Concerns/ManagesTime.php",
+   "fields": [
+    {
+     "name": "formProject",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options of the projects"
+     ]
+    },
+    {
+     "name": "formTask",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of the tasks"
+     ]
+    },
+    {
+     "name": "formDescription",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "formBillable",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/time",
+   "action": "Livewire saveEntry (dialog)",
+   "source": "resources/views/livewire/app/time/_entry-form.blade.php:17; app/Livewire/App/Time/Concerns/ManagesTime.php",
+   "fields": [
+    {
+     "name": "formDate",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date",
+      "not after today"
+     ]
+    },
+    {
+     "name": "formDuration",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "a duration between 1 minute and 24 hours"
+     ]
+    },
+    {
+     "name": "formProject",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options of the projects"
+     ]
+    },
+    {
+     "name": "formTask",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of the tasks"
+     ]
+    },
+    {
+     "name": "formDescription",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "formBillable",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/projects/{project}/time",
+   "action": "Livewire startTimer",
+   "source": "resources/views/livewire/app/time/_timer-bar.blade.php:72; app/Livewire/App/Time/Concerns/ManagesTime.php",
+   "fields": [
+    {
+     "name": "formTask",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of the tasks"
+     ]
+    },
+    {
+     "name": "formDescription",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "formBillable",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/projects/{project}/time",
+   "action": "Livewire saveEntry (dialog)",
+   "source": "resources/views/livewire/app/time/_entry-form.blade.php:17; app/Livewire/App/Time/Concerns/ManagesTime.php",
+   "fields": [
+    {
+     "name": "formDate",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date",
+      "not after today"
+     ]
+    },
+    {
+     "name": "formDuration",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "a duration between 1 minute and 24 hours"
+     ]
+    },
+    {
+     "name": "formTask",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of the tasks"
+     ]
+    },
+    {
+     "name": "formDescription",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "formBillable",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/ai",
+   "action": "Livewire send",
+   "source": "resources/views/livewire/app/ai/_composer.blade.php:58; app/Livewire/App/Ai/Concerns/ConductsConversation.php",
+   "fields": [
+    {
+     "name": "draft",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "maxLength(4000)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/projects/{project}/ai",
+   "action": "Livewire send",
+   "source": "resources/views/livewire/app/ai/_composer.blade.php:58; app/Livewire/App/Ai/Concerns/ConductsConversation.php",
+   "fields": [
+    {
+     "name": "draft",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "maxLength(4000)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/ai",
+   "action": "Livewire approve or reject (one per request)",
+   "source": "resources/views/livewire/app/ai/_approval-card.blade.php:188; app/Livewire/App/Ai/Concerns/DecidesApprovals.php",
+   "fields": [
+    {
+     "name": "approvalConfirmations.{i}",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "the name of the tool, for the destructive ones"
+     ]
+    },
+    {
+     "name": "rejectionReasons.{i}",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(240)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/ai/approvals",
+   "action": "Livewire approve or reject (one per request)",
+   "source": "resources/views/livewire/app/ai/_approval-card.blade.php:188; app/Livewire/App/Ai/Concerns/DecidesApprovals.php",
+   "fields": [
+    {
+     "name": "approvalConfirmations.{i}",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "the name of the tool, for the destructive ones"
+     ]
+    },
+    {
+     "name": "rejectionReasons.{i}",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(240)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/teams",
+   "action": "Livewire invite (dialog)",
+   "source": "resources/views/livewire/app/teams/index.blade.php:351; app/Livewire/App/Teams/Index.php",
+   "fields": [
+    {
+     "name": "inviteEmail",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "inviteRole",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in the roles that can be given"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/teams",
+   "action": "Livewire save a team (dialog)",
+   "source": "resources/views/livewire/app/teams/index.blade.php:380; app/Livewire/App/Teams/Index.php",
+   "fields": [
+    {
+     "name": "teamName",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(80)"
+     ]
+    },
+    {
+     "name": "teamDescription",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(500)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/settings",
+   "action": "Livewire save (section general)",
+   "source": "resources/views/livewire/app/settings/general.blade.php:12; app/Livewire/App/Settings/General.php",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(80)"
+     ]
+    },
+    {
+     "name": "slug",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(60)",
+      "pattern(^[a-z0-9]+(?:-[a-z0-9]+)*$)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(500)"
+     ]
+    },
+    {
+     "name": "logo",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(png,jpg,jpeg,webp)",
+      "maxSize(2048KB)"
+     ]
+    },
+    {
+     "name": "accentColor",
+     "type": "color",
+     "required": true,
+     "rules": [
+      "pattern(^#[0-9A-Fa-f]{6}$)"
+     ]
+    },
+    {
+     "name": "timezone",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in the list of time zones"
+     ]
+    },
+    {
+     "name": "locale",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in the enabled languages"
+     ]
+    },
+    {
+     "name": "currency",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(3)",
+      "maxLength(3)",
+      "alpha"
+     ]
+    },
+    {
+     "name": "dateFormat",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in the list of formats"
+     ]
+    },
+    {
+     "name": "weekStartsOn",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "integer",
+      "min(0)",
+      "max(6)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/settings",
+   "action": "Livewire save (section statuses, dialog)",
+   "source": "resources/views/livewire/app/settings/statuses.blade.php:100; app/Livewire/App/Settings/Statuses.php",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(60)"
+     ]
+    },
+    {
+     "name": "category",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(backlog,todo,in_progress,review,blocked,done,cancelled)"
+     ]
+    },
+    {
+     "name": "isDefault",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "boolean"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/settings",
+   "action": "Livewire delete a status (section statuses, dialog)",
+   "source": "resources/views/livewire/app/settings/statuses.blade.php:152; app/Livewire/App/Settings/Statuses.php",
+   "fields": [
+    {
+     "name": "reassignTo",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of the other statuses"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/settings",
+   "action": "Livewire save (section fields, dialog)",
+   "source": "resources/views/livewire/app/settings/fields.blade.php:128; app/Livewire/App/Settings/Fields.php",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(80)"
+     ]
+    },
+    {
+     "name": "key",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(64)",
+      "pattern(^[a-z0-9_]+$)"
+     ]
+    },
+    {
+     "name": "type",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(text,number,date,select,multi_select,checkbox,url)"
+     ]
+    },
+    {
+     "name": "options",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(4000)"
+     ]
+    },
+    {
+     "name": "isRequired",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "boolean"
+     ]
+    },
+    {
+     "name": "isActive",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "boolean"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/settings",
+   "action": "Livewire save (section tags, dialog)",
+   "source": "resources/views/livewire/app/settings/tags.blade.php:91; app/Livewire/App/Settings/Tags.php",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(60)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(255)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/settings",
+   "action": "Livewire save (section templates, dialog)",
+   "source": "resources/views/livewire/app/settings/templates.blade.php:152; app/Livewire/App/Settings/Templates.php",
+   "fields": [
+    {
+     "name": "icon",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(8)"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(80)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(500)"
+     ]
+    },
+    {
+     "name": "type",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(general,software,marketing,operations,construction,event,product_launch,hr,sales,finance,research,creative,client)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/settings",
+   "action": "Livewire save (section webhooks, dialog)",
+   "source": "resources/views/livewire/app/settings/webhooks.blade.php:250; app/Livewire/App/Settings/Webhooks.php",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(80)"
+     ]
+    },
+    {
+     "name": "url",
+     "type": "url",
+     "required": true,
+     "rules": [
+      "url",
+      "maxLength(2048)"
+     ]
+    },
+    {
+     "name": "allEvents",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "boolean"
+     ]
+    },
+    {
+     "name": "events",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "options of the events"
+     ]
+    },
+    {
+     "name": "isActive",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "boolean"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/settings",
+   "action": "Livewire save (section security)",
+   "source": "resources/views/livewire/app/settings/security.blade.php:8; app/Livewire/App/Settings/Security.php",
+   "fields": [
+    {
+     "name": "roles",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "in(owner,admin,manager,member,guest)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/settings",
+   "action": "Livewire save (section ai)",
+   "source": "resources/views/livewire/app/settings/ai.blade.php:66; app/Livewire/App/Settings/Ai.php",
+   "fields": [
+    {
+     "name": "isEnabled",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "boolean"
+     ]
+    },
+    {
+     "name": "providerId",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of the providers"
+     ]
+    },
+    {
+     "name": "autonomousEnabled",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "boolean"
+     ]
+    },
+    {
+     "name": "restrictTools",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "allowedTools",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "options of the tools"
+     ]
+    },
+    {
+     "name": "approvalTools",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "options of the tools"
+     ]
+    },
+    {
+     "name": "maxToolCallsPerRun",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "integer",
+      "min(1)",
+      "max(200)"
+     ]
+    },
+    {
+     "name": "maxRunSeconds",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "integer",
+      "min(10)",
+      "max(900)"
+     ]
+    },
+    {
+     "name": "maxRunsPerDay",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "integer",
+      "min(1)",
+      "max(100000)"
+     ]
+    },
+    {
+     "name": "errorThreshold",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "integer",
+      "min(1)",
+      "max(20)"
+     ]
+    },
+    {
+     "name": "retentionDays",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "integer",
+      "min(1)",
+      "max(3650)"
+     ]
+    },
+    {
+     "name": "notifyOnAction",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "boolean"
+     ]
+    },
+    {
+     "name": "systemInstructions",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(4000)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/settings",
+   "action": "Livewire engage the kill switch (section ai, dialog)",
+   "source": "resources/views/livewire/app/settings/ai.blade.php:352; app/Livewire/App/Settings/Ai.php",
+   "fields": [
+    {
+     "name": "killSwitchReason",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(255)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/projects/new",
+   "action": "Livewire save",
+   "source": "resources/views/livewire/app/projects/create.blade.php:160; app/Livewire/App/Projects/Create.php",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "key",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(12)",
+      "unique",
+      "pattern(^[A-Z][A-Z0-9]*$)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(20000)"
+     ]
+    },
+    {
+     "name": "type",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(general,software,marketing,operations,construction,event,product_launch,hr,sales,finance,research,creative,client)"
+     ]
+    },
+    {
+     "name": "managerId",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in the members"
+     ]
+    },
+    {
+     "name": "startDate",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "targetDate",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "date",
+      "after_or_equal(startDate)"
+     ]
+    },
+    {
+     "name": "budget",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "max(9999999999999)",
+      "step(0.01)"
+     ]
+    },
+    {
+     "name": "currency",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(3)",
+      "maxLength(3)",
+      "alpha"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/projects/{project}/tasks",
+   "action": "Livewire saveCurrentView",
+   "source": "resources/views/livewire/app/tasks/_saved-views.blade.php:69; app/Livewire/App/Concerns/FiltersTasks.php",
+   "fields": [
+    {
+     "name": "newViewName",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "newViewShared",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/projects/{project}/board",
+   "action": "Livewire saveCurrentView",
+   "source": "resources/views/livewire/app/tasks/_saved-views.blade.php:69; app/Livewire/App/Concerns/FiltersTasks.php",
+   "fields": [
+    {
+     "name": "newViewName",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "newViewShared",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/projects/{project}/timeline",
+   "action": "Livewire reschedule (drawer)",
+   "source": "resources/views/livewire/app/projects/timeline.blade.php:389; app/Livewire/App/Projects/Timeline.php",
+   "fields": [
+    {
+     "name": "rescheduleStart",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "rescheduleDue",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "date"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/projects/{project}/import",
+   "action": "Livewire read the file",
+   "source": "resources/views/livewire/app/import/wizard.blade.php:118; app/Livewire/App/Import/Wizard.php",
+   "fields": [
+    {
+     "name": "file",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "accept(csv,txt,tsv)",
+      "maxSize(8192KB)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/projects/{project}/import",
+   "action": "Livewire map the columns",
+   "source": "resources/views/livewire/app/import/wizard.blade.php:192; app/Livewire/App/Import/Wizard.php",
+   "fields": [
+    {
+     "name": "mapping.{i}",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of the columns of the file"
+     ]
+    },
+    {
+     "name": "createMissingTags",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/projects/{project}/import",
+   "action": "Livewire run",
+   "source": "resources/views/livewire/app/import/wizard.blade.php:457; app/Livewire/App/Import/Wizard.php",
+   "fields": [
+    {
+     "name": "acknowledged",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/projects/{project}/recurring",
+   "action": "Livewire save (dialog)",
+   "source": "resources/views/livewire/app/recurring/index.blade.php:194; app/Livewire/App/Recurring/Index.php",
+   "fields": [
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(5000)"
+     ]
+    },
+    {
+     "name": "priority",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options(none,low,medium,high,urgent)"
+     ]
+    },
+    {
+     "name": "statusId",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of the columns"
+     ]
+    },
+    {
+     "name": "assigneeId",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of the members"
+     ]
+    },
+    {
+     "name": "milestoneId",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of the milestones"
+     ]
+    },
+    {
+     "name": "estimate",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "max(1000)",
+      "step(0.25)"
+     ]
+    },
+    {
+     "name": "dueDayOffset",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "integer",
+      "min(0)",
+      "max(365)"
+     ]
+    },
+    {
+     "name": "frequency",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(daily,weekly,monthly,yearly,custom)"
+     ]
+    },
+    {
+     "name": "interval",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "integer",
+      "min(1)",
+      "max(365)"
+     ]
+    },
+    {
+     "name": "startsOn",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "endsOn",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "date",
+      "after_or_equal(startsOn)"
+     ]
+    },
+    {
+     "name": "maxOccurrences",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "integer",
+      "min(1)",
+      "max(10000)"
+     ]
+    },
+    {
+     "name": "isActive",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/projects/{project}/files",
+   "action": "Livewire upload",
+   "source": "resources/views/livewire/app/projects/files.blade.php:63; app/Livewire/App/Projects/Files.php",
+   "fields": [
+    {
+     "name": "uploads",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "multiple"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/projects/{project}/wiki",
+   "action": "Livewire createPage (dialog)",
+   "source": "resources/views/livewire/app/projects/_wiki-rail.blade.php:70; app/Livewire/App/Projects/Concerns/ManagesWikiTree.php",
+   "fields": [
+    {
+     "name": "newTitle",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "newParentId",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of the pages"
+     ]
+    },
+    {
+     "name": "newVisibility",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(project,workspace,private)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/projects/{project}/wiki/{page}",
+   "action": "Livewire createPage (dialog)",
+   "source": "resources/views/livewire/app/projects/_wiki-rail.blade.php:70; app/Livewire/App/Projects/Concerns/ManagesWikiTree.php",
+   "fields": [
+    {
+     "name": "newTitle",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "newParentId",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of the pages"
+     ]
+    },
+    {
+     "name": "newVisibility",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(project,workspace,private)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/projects/{project}/wiki/{page}",
+   "action": "Livewire save (edit mode)",
+   "source": "resources/views/livewire/app/projects/wiki-page.blade.php:136; app/Livewire/App/Projects/WikiPage.php",
+   "fields": [
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "visibility",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(project,workspace,private)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/projects/{project}/wiki/{page}",
+   "action": "Livewire upload",
+   "source": "resources/views/livewire/app/projects/wiki-page.blade.php:309; app/Livewire/App/Projects/WikiPage.php",
+   "fields": [
+    {
+     "name": "upload",
+     "type": "file",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/projects/{project}/settings",
+   "action": "Livewire saveGeneral",
+   "source": "resources/views/livewire/app/projects/settings.blade.php:64; app/Livewire/App/Projects/Settings.php",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "key",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(12)",
+      "unique",
+      "pattern(^[A-Za-z][A-Za-z0-9]*$)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(20000)"
+     ]
+    },
+    {
+     "name": "type",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(general,software,marketing,operations,construction,event,product_launch,hr,sales,finance,research,creative,client)"
+     ]
+    },
+    {
+     "name": "priority",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(none,low,medium,high,urgent)"
+     ]
+    },
+    {
+     "name": "statusId",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in the statuses"
+     ]
+    },
+    {
+     "name": "managerId",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in the members"
+     ]
+    },
+    {
+     "name": "startDate",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "targetDate",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "date",
+      "after_or_equal(startDate)"
+     ]
+    },
+    {
+     "name": "budget",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "max(9999999999999)",
+      "step(0.01)"
+     ]
+    },
+    {
+     "name": "currency",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(3)",
+      "maxLength(3)",
+      "alpha"
+     ]
+    },
+    {
+     "name": "clientName",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "department",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "healthMode",
+     "type": "radio",
+     "required": true,
+     "rules": [
+      "in(auto,manual)"
+     ]
+    },
+    {
+     "name": "health",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(on_track,at_risk,off_track)"
+     ]
+    },
+    {
+     "name": "healthNote",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(2000)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/projects/{project}/settings",
+   "action": "Livewire addStatus (the edit of a column has the same fields)",
+   "source": "resources/views/livewire/app/projects/settings.blade.php:364; app/Livewire/App/Projects/Settings.php",
+   "fields": [
+    {
+     "name": "statusName",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "statusCategory",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(backlog,todo,in_progress,review,blocked,done,cancelled)"
+     ]
+    },
+    {
+     "name": "statusColor",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in the list of colours"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/projects/{project}/settings",
+   "action": "Livewire addMember",
+   "source": "resources/views/livewire/app/projects/settings.blade.php:468; app/Livewire/App/Projects/Settings.php",
+   "fields": [
+    {
+     "name": "addMemberId",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in the people of the workspace"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/projects/{project}/settings",
+   "action": "Livewire invite",
+   "source": "resources/views/livewire/app/projects/settings.blade.php:495; app/Livewire/App/Projects/Settings.php",
+   "fields": [
+    {
+     "name": "inviteEmail",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "inviteRole",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(manager,member,guest)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/projects/{project}/settings",
+   "action": "Livewire addTag (the edit of a tag has the same fields)",
+   "source": "resources/views/livewire/app/projects/settings.blade.php:625; app/Livewire/App/Projects/Settings.php",
+   "fields": [
+    {
+     "name": "tagName",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "tagColor",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in the list of colours"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/projects/{project}/settings",
+   "action": "Livewire addField (the edit of a field has the same fields)",
+   "source": "resources/views/livewire/app/projects/settings.blade.php:736; app/Livewire/App/Projects/Settings.php",
+   "fields": [
+    {
+     "name": "fieldName",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "fieldType",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(text,number,date,select,multi_select,checkbox,url)"
+     ]
+    },
+    {
+     "name": "fieldOptions",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(5000)"
+     ]
+    },
+    {
+     "name": "fieldRequired",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "boolean"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/projects/{project}/settings",
+   "action": "Livewire delete the project",
+   "source": "resources/views/livewire/app/projects/settings.blade.php:850; app/Livewire/App/Projects/Settings.php",
+   "fields": [
+    {
+     "name": "deleteConfirmation",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "the key of the project"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/tasks/{task}",
+   "action": "Livewire saved field by field",
+   "source": "resources/views/livewire/app/tasks/_body.blade.php:75; app/Livewire/App/Concerns/EditsTask.php",
+   "fields": [
+    {
+     "name": "title",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "startDate",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "dueDate",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "estimateHours",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "min(0)",
+      "step(0.25)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/tasks/{task}",
+   "action": "Livewire addChecklistItem",
+   "source": "resources/views/livewire/app/tasks/_body.blade.php:545; app/Livewire/App/Concerns/EditsTask.php",
+   "fields": [
+    {
+     "name": "newChecklistTitle",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/tasks/{task}",
+   "action": "Livewire addSubtask",
+   "source": "resources/views/livewire/app/tasks/_body.blade.php:591; app/Livewire/App/Concerns/EditsTask.php",
+   "fields": [
+    {
+     "name": "newSubtaskTitle",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/tasks/{task}",
+   "action": "Livewire add a dependency",
+   "source": "resources/views/livewire/app/tasks/_body.blade.php:660; app/Livewire/App/Concerns/EditsTask.php",
+   "fields": [
+    {
+     "name": "dependencyType",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(finish_to_start,blocks,relates_to)"
+     ]
+    },
+    {
+     "name": "dependencySearch",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/tasks/{task}",
+   "action": "Livewire attach files",
+   "source": "resources/views/livewire/app/tasks/_body.blade.php:763; app/Livewire/App/Concerns/EditsTask.php",
+   "fields": [
+    {
+     "name": "newFiles",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "multiple"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/w/{workspace}/tasks/{task}",
+   "action": "Livewire postComment",
+   "source": "resources/views/livewire/app/tasks/_comments.blade.php:16; app/Livewire/App/Concerns/EditsTask.php",
+   "fields": [
+    {
+     "name": "commentDraft",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "maxLength(10000)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/users/create",
+   "action": "Livewire create",
+   "source": "app/Filament/Resources/Users/UserResource.php:105",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "job_title",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(10)",
+      "upper and lower case and numbers"
+     ]
+    },
+    {
+     "name": "is_active",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "is_admin",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "timezone",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in the list of time zones"
+     ]
+    },
+    {
+     "name": "locale",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in the languages"
+     ]
+    },
+    {
+     "name": "theme",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(light,dark,system)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/users/{record}/edit",
+   "action": "Livewire save",
+   "source": "app/Filament/Resources/Users/UserResource.php:105",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "job_title",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": false,
+     "rules": [
+      "minLength(10)",
+      "upper and lower case and numbers"
+     ]
+    },
+    {
+     "name": "is_active",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "is_admin",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "timezone",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in the list of time zones"
+     ]
+    },
+    {
+     "name": "locale",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in the languages"
+     ]
+    },
+    {
+     "name": "theme",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(light,dark,system)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/workspaces/{record}/edit",
+   "action": "Livewire save",
+   "source": "app/Filament/Resources/Workspaces/WorkspaceResource.php:91",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "slug",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(1000)"
+     ]
+    },
+    {
+     "name": "timezone",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in the list of time zones"
+     ]
+    },
+    {
+     "name": "locale",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(8)"
+     ]
+    },
+    {
+     "name": "currency",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(3)",
+      "maxLength(3)"
+     ]
+    },
+    {
+     "name": "date_format",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(32)"
+     ]
+    },
+    {
+     "name": "week_starts_on",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(0,1,6)"
+     ]
+    },
+    {
+     "name": "accent_color",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/settings/create",
+   "action": "Livewire create",
+   "source": "app/Filament/Resources/Settings/SettingResource.php:104",
+   "fields": [
+    {
+     "name": "key",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(191)",
+      "unique"
+     ]
+    },
+    {
+     "name": "is_encrypted",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "value",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "JSON"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/settings/{record}/edit",
+   "action": "Livewire save",
+   "source": "app/Filament/Resources/Settings/SettingResource.php:104",
+   "fields": [
+    {
+     "name": "key",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(191)",
+      "unique",
+      "disabled"
+     ]
+    },
+    {
+     "name": "is_encrypted",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "value",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "JSON"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/locales/create",
+   "action": "Livewire create",
+   "source": "app/Filament/Resources/Locales/LocaleResource.php:123",
+   "fields": [
+    {
+     "name": "code",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(12)",
+      "unique",
+      "pattern(^[A-Za-z]{2,3}(-[A-Za-z]{4})?(-([A-Za-z]{2}|[0-9]{3}))?$)"
+     ]
+    },
+    {
+     "name": "direction",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(ltr,rtl)"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(191)"
+     ]
+    },
+    {
+     "name": "native_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(191)"
+     ]
+    },
+    {
+     "name": "is_enabled",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "is_default",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "position",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric"
+     ]
+    },
+    {
+     "name": "seed_from",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in the catalogues"
+     ]
+    },
+    {
+     "name": "date_format",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(32)"
+     ]
+    },
+    {
+     "name": "first_day_of_week",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in the days of the week"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/locales/{record}/edit",
+   "action": "Livewire save",
+   "source": "app/Filament/Resources/Locales/LocaleResource.php:123",
+   "fields": [
+    {
+     "name": "code",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(12)",
+      "unique",
+      "pattern(^[A-Za-z]{2,3}(-[A-Za-z]{4})?(-([A-Za-z]{2}|[0-9]{3}))?$)",
+      "disabled"
+     ]
+    },
+    {
+     "name": "direction",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(ltr,rtl)"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(191)"
+     ]
+    },
+    {
+     "name": "native_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(191)"
+     ]
+    },
+    {
+     "name": "is_enabled",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "is_default",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "position",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric"
+     ]
+    },
+    {
+     "name": "date_format",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(32)"
+     ]
+    },
+    {
+     "name": "first_day_of_week",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in the days of the week"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/project-templates/create",
+   "action": "Livewire create",
+   "source": "app/Filament/Resources/ProjectTemplates/ProjectTemplateResource.php:90",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "slug",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)",
+      "alpha_dash"
+     ]
+    },
+    {
+     "name": "type",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(general,software,marketing,operations,construction,event,product_launch,hr,sales,finance,research,creative,client)"
+     ]
+    },
+    {
+     "name": "workspace_id",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in the workspaces"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(1000)"
+     ]
+    },
+    {
+     "name": "icon",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(8)"
+     ]
+    },
+    {
+     "name": "color",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(32)"
+     ]
+    },
+    {
+     "name": "is_active",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "is_system",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "definition",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "JSON object"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/project-templates/{record}/edit",
+   "action": "Livewire save",
+   "source": "app/Filament/Resources/ProjectTemplates/ProjectTemplateResource.php:90",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "slug",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)",
+      "alpha_dash"
+     ]
+    },
+    {
+     "name": "type",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(general,software,marketing,operations,construction,event,product_launch,hr,sales,finance,research,creative,client)"
+     ]
+    },
+    {
+     "name": "workspace_id",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in the workspaces"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(1000)"
+     ]
+    },
+    {
+     "name": "icon",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(8)"
+     ]
+    },
+    {
+     "name": "color",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(32)"
+     ]
+    },
+    {
+     "name": "is_active",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "is_system",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "definition",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "JSON object"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/ai-providers/create",
+   "action": "Livewire create",
+   "source": "app/Filament/Resources/AiProviders/AiProviderResource.php:99",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(191)"
+     ]
+    },
+    {
+     "name": "driver",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(openai,anthropic,openai_compatible,custom_http)"
+     ]
+    },
+    {
+     "name": "base_url",
+     "type": "url",
+     "required": false,
+     "rules": [
+      "url",
+      "maxLength(255)",
+      "required for some drivers"
+     ]
+    },
+    {
+     "name": "model",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(191)"
+     ]
+    },
+    {
+     "name": "fallback_model",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(191)"
+     ]
+    },
+    {
+     "name": "api_key",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "maxLength(500)"
+     ]
+    },
+    {
+     "name": "temperature",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "max(2)",
+      "step(0.01)"
+     ]
+    },
+    {
+     "name": "max_tokens",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "numeric",
+      "min(1)",
+      "max(200000)"
+     ]
+    },
+    {
+     "name": "timeout_seconds",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(1)",
+      "max(60)"
+     ]
+    },
+    {
+     "name": "is_active",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "is_default",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/ai-providers/{record}/edit",
+   "action": "Livewire save",
+   "source": "app/Filament/Resources/AiProviders/AiProviderResource.php:99",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(191)"
+     ]
+    },
+    {
+     "name": "driver",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(openai,anthropic,openai_compatible,custom_http)"
+     ]
+    },
+    {
+     "name": "base_url",
+     "type": "url",
+     "required": false,
+     "rules": [
+      "url",
+      "maxLength(255)",
+      "required for some drivers"
+     ]
+    },
+    {
+     "name": "model",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(191)"
+     ]
+    },
+    {
+     "name": "fallback_model",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(191)"
+     ]
+    },
+    {
+     "name": "api_key",
+     "type": "password",
+     "required": false,
+     "rules": [
+      "maxLength(500)"
+     ]
+    },
+    {
+     "name": "temperature",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "max(2)",
+      "step(0.01)"
+     ]
+    },
+    {
+     "name": "max_tokens",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "numeric",
+      "min(1)",
+      "max(200000)"
+     ]
+    },
+    {
+     "name": "timeout_seconds",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(1)",
+      "max(60)"
+     ]
+    },
+    {
+     "name": "is_active",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "is_default",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/ai-policies/create",
+   "action": "Livewire create",
+   "source": "app/Filament/Resources/AiPolicies/AiPolicyResource.php:89",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "workspace_id",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in the workspaces"
+     ]
+    },
+    {
+     "name": "project_id",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in the projects of the workspace"
+     ]
+    },
+    {
+     "name": "priority",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric"
+     ]
+    },
+    {
+     "name": "is_active",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "mode",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(assistant,copilot,autonomous)"
+     ]
+    },
+    {
+     "name": "max_risk",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(read,low,medium,high,destructive)"
+     ]
+    },
+    {
+     "name": "allowed_roles",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in the roles",
+      "multiple"
+     ]
+    },
+    {
+     "name": "allowed_tools",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in the tools",
+      "multiple"
+     ]
+    },
+    {
+     "name": "denied_tools",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in the tools",
+      "multiple"
+     ]
+    },
+    {
+     "name": "approval_required_tools",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in the tools",
+      "multiple"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/ai-policies/{record}/edit",
+   "action": "Livewire save",
+   "source": "app/Filament/Resources/AiPolicies/AiPolicyResource.php:89",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "workspace_id",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in the workspaces"
+     ]
+    },
+    {
+     "name": "project_id",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in the projects of the workspace"
+     ]
+    },
+    {
+     "name": "priority",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric"
+     ]
+    },
+    {
+     "name": "is_active",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "mode",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(assistant,copilot,autonomous)"
+     ]
+    },
+    {
+     "name": "max_risk",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(read,low,medium,high,destructive)"
+     ]
+    },
+    {
+     "name": "allowed_roles",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in the roles",
+      "multiple"
+     ]
+    },
+    {
+     "name": "allowed_tools",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in the tools",
+      "multiple"
+     ]
+    },
+    {
+     "name": "denied_tools",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in the tools",
+      "multiple"
+     ]
+    },
+    {
+     "name": "approval_required_tools",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in the tools",
+      "multiple"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/ai-automations/create",
+   "action": "Livewire create",
+   "source": "app/Filament/Resources/AiAutomations/AiAutomationResource.php:106",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "mode",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(assistant,copilot,autonomous)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(1000)"
+     ]
+    },
+    {
+     "name": "objective",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "workspace_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in the workspaces"
+     ]
+    },
+    {
+     "name": "project_id",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in the projects of the workspace"
+     ]
+    },
+    {
+     "name": "created_by",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in the members of the workspace"
+     ]
+    },
+    {
+     "name": "trigger_type",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(schedule,event)"
+     ]
+    },
+    {
+     "name": "schedule_cron",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(64)",
+      "cron expression",
+      "only with schedule"
+     ]
+    },
+    {
+     "name": "event",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(64)",
+      "only with event"
+     ]
+    },
+    {
+     "name": "is_active",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/ai-automations/{record}/edit",
+   "action": "Livewire save",
+   "source": "app/Filament/Resources/AiAutomations/AiAutomationResource.php:106",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "mode",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(assistant,copilot,autonomous)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(1000)"
+     ]
+    },
+    {
+     "name": "objective",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "workspace_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in the workspaces"
+     ]
+    },
+    {
+     "name": "project_id",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in the projects of the workspace"
+     ]
+    },
+    {
+     "name": "created_by",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in the members of the workspace"
+     ]
+    },
+    {
+     "name": "trigger_type",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(schedule,event)"
+     ]
+    },
+    {
+     "name": "schedule_cron",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(64)",
+      "cron expression",
+      "only with schedule"
+     ]
+    },
+    {
+     "name": "event",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(64)",
+      "only with event"
+     ]
+    },
+    {
+     "name": "is_active",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/translations",
+   "action": "Livewire import",
+   "source": "resources/views/filament/pages/translations.blade.php:190; app/Filament/Pages/Translations.php",
+   "fields": [
+    {
+     "name": "upload",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "accept(json)",
+      "maxSize(5120KB)"
+     ]
+    },
+    {
+     "name": "importReviewed",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/translations",
+   "action": "Livewire save (one per text)",
+   "source": "resources/views/filament/pages/translations.blade.php:342; app/Filament/Pages/Translations.php",
+   "fields": [
+    {
+     "name": "values.{i}",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "keeps the placeholders"
+     ]
+    },
+    {
+     "name": "reviewed.{i}",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "platform_admin",
+  "owner",
+  "admin",
+  "manager",
+  "member",
+  "guest"
+ ],
+ "test_user": {
+  "role": "owner",
+  "login": "admin@planvio.test",
+  "password": "PlanvioDemo123",
+  "login_path": "/login",
+  "seed_command": "php artisan migrate --seed; php artisan planvio:demo"
+ },
+ "build_notes": "Laravel 13 with Livewire 4 and Filament 5, PHP 8.3 or 8.4, MySQL or MariaDB in the README, Vite and Tailwind. README, from source: composer install, npm ci, npm run build, copy .env.example, php artisan key:generate, php artisan migrate --seed, php artisan planvio:demo (optional sample workspace), php artisan serve. Every address redirects to /install until a lock file exists or APP_INSTALLED is true (app/Http/Middleware/EnsureInstalled.php). AI, mail and webhooks are optional.",
+ "notes": "Accounts of the demo command (README): admin@planvio.test (owner of the workspace and platform administrator), manager@planvio.test and member@planvio.test, all PlanvioDemo123. Roles are per workspace (owner, admin, manager, member, guest) and per project (manager, member, guest); users.is_admin opens /admin, a Filament panel without a login page of its own. The routes only ask for a session and membership (a non-member is refused); what a role may do comes from policies inside the components. {workspace}, {project} and {page} are slugs. The authentication forms have names; all the others are Livewire or Filament components whose inputs have no name and are listed by their wire:model or state key ({i} is an id or an index). /install answers only before the installation, /register only when an administrator turns registration on. Not listed: search boxes, filters, sorts and selections of the lists, buttons and menus that change a value (colours, icons, theme, members of a project, weekdays), the rich text editors (content of a wiki page, description of a task), replies and renames of a task, the KeyValue inputs headers and options of an AI provider, language buttons of the installer, the assistant panel and the task drawer that the layout repeats in every page, table filters of the panel. Not pages: / and /verify-email/{id}/{hash} (redirects), attachments, export downloads, /site.webmanifest, /api and the MCP server."
+}

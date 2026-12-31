@@ -1,0 +1,1341 @@
+{
+ "project": "Martoquinz_Bank_web",
+ "framework": "flask",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "app/routes.py:141"
+  },
+  {
+   "route": "/contact",
+   "auth": "public",
+   "source": "app/routes.py:163"
+  },
+  {
+   "route": "/register",
+   "auth": "public",
+   "source": "app/routes.py:179"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "app/routes.py:320"
+  },
+  {
+   "route": "/dashboard",
+   "auth": "role:customer",
+   "source": "app/routes.py:387"
+  },
+  {
+   "route": "/precious-metals",
+   "auth": "role:customer",
+   "source": "app/routes.py:509"
+  },
+  {
+   "route": "/cards/apply",
+   "auth": "role:customer",
+   "source": "app/routes.py:973"
+  },
+  {
+   "route": "/cards",
+   "auth": "role:customer",
+   "source": "app/routes.py:1083"
+  },
+  {
+   "route": "/notifications",
+   "auth": "role:customer",
+   "source": "app/routes.py:1762"
+  },
+  {
+   "route": "/notifications/{notification_id}",
+   "auth": "role:customer",
+   "source": "app/routes.py:1788"
+  },
+  {
+   "route": "/mobile-wallet",
+   "auth": "role:customer",
+   "source": "app/routes.py:2194"
+  },
+  {
+   "route": "/mobile-wallet/transactions",
+   "auth": "role:customer",
+   "source": "app/routes.py:2231"
+  },
+  {
+   "route": "/accounts",
+   "auth": "role:customer",
+   "source": "app/routes.py:2331"
+  },
+  {
+   "route": "/bank-transfers",
+   "auth": "role:customer",
+   "source": "app/routes.py:2349"
+  },
+  {
+   "route": "/accounts/apply",
+   "auth": "role:customer",
+   "source": "app/routes.py:2563"
+  },
+  {
+   "route": "/accounts/{account_id}/opening-deposit",
+   "auth": "role:customer",
+   "source": "app/routes.py:3157"
+  },
+  {
+   "route": "/accounts/{account_id}",
+   "auth": "role:customer",
+   "source": "app/routes.py:3350"
+  },
+  {
+   "route": "/accounts/{account_id}/closure-request",
+   "auth": "role:customer",
+   "source": "app/routes.py:3389"
+  },
+  {
+   "route": "/profile-deactivation",
+   "auth": "role:customer",
+   "source": "app/routes.py:4665"
+  },
+  {
+   "route": "/transactions",
+   "auth": "role:customer",
+   "source": "app/routes.py:5537"
+  },
+  {
+   "route": "/bank-statements",
+   "auth": "role:customer",
+   "source": "app/routes.py:5693"
+  },
+  {
+   "route": "/transactions/{transaction_id}/evidence",
+   "auth": "role:customer",
+   "source": "app/routes.py:6738"
+  },
+  {
+   "route": "/loans",
+   "auth": "role:customer",
+   "source": "app/routes.py:6972"
+  },
+  {
+   "route": "/forex",
+   "auth": "role:customer",
+   "source": "app/routes.py:7971"
+  },
+  {
+   "route": "/forex/buy",
+   "auth": "role:customer",
+   "source": "app/routes.py:8020"
+  },
+  {
+   "route": "/forex/sell",
+   "auth": "role:customer",
+   "source": "app/routes.py:8248"
+  },
+  {
+   "route": "/forex/history",
+   "auth": "role:customer",
+   "source": "app/routes.py:8470"
+  },
+  {
+   "route": "/forex/receipt/{transaction_id}",
+   "auth": "role:customer",
+   "source": "app/routes.py:8497"
+  },
+  {
+   "route": "/support/new",
+   "auth": "role:customer",
+   "source": "app/routes.py:8966"
+  },
+  {
+   "route": "/support/my-cases",
+   "auth": "role:customer",
+   "source": "app/routes.py:9008"
+  },
+  {
+   "route": "/support/my-cases/{ticket_id}",
+   "auth": "role:customer",
+   "source": "app/routes.py:9026"
+  },
+  {
+   "route": "/admin",
+   "auth": "role:admin",
+   "source": "app/routes.py:4109"
+  },
+  {
+   "route": "/admin/account-closures",
+   "auth": "role:admin",
+   "source": "app/routes.py:3560"
+  },
+  {
+   "route": "/admin/account-closures/{request_id}",
+   "auth": "role:admin",
+   "source": "app/routes.py:3583"
+  },
+  {
+   "route": "/admin/loans",
+   "auth": "role:admin",
+   "source": "app/routes.py:4182"
+  },
+  {
+   "route": "/admin/customer-deactivations",
+   "auth": "role:admin",
+   "source": "app/routes.py:4773"
+  },
+  {
+   "route": "/admin/customer-deactivations/{request_id}",
+   "auth": "role:admin",
+   "source": "app/routes.py:4797"
+  },
+  {
+   "route": "/admin/customers",
+   "auth": "role:admin",
+   "source": "app/routes.py:4954"
+  },
+  {
+   "route": "/admin/customers/{customer_id}",
+   "auth": "role:admin",
+   "source": "app/routes.py:4995"
+  },
+  {
+   "route": "/admin/pending-accounts",
+   "auth": "role:admin",
+   "source": "app/routes.py:5238"
+  },
+  {
+   "route": "/admin/transactions",
+   "auth": "role:admin",
+   "source": "app/routes.py:5492"
+  },
+  {
+   "route": "/admin/transaction-reviews",
+   "auth": "role:admin",
+   "source": "app/routes.py:6340"
+  },
+  {
+   "route": "/admin/transaction-reviews/{review_id}",
+   "auth": "role:admin",
+   "source": "app/routes.py:6367"
+  },
+  {
+   "route": "/admin/cards",
+   "auth": "role:admin",
+   "source": "app/routes.py:7084"
+  },
+  {
+   "route": "/admin/precious-metals",
+   "auth": "role:admin",
+   "source": "app/routes.py:7216"
+  },
+  {
+   "route": "/admin/forex",
+   "auth": "role:admin",
+   "source": "app/routes.py:7542"
+  },
+  {
+   "route": "/admin/wallets",
+   "auth": "role:admin",
+   "source": "app/routes.py:8523"
+  },
+  {
+   "route": "/admin/support-cases",
+   "auth": "role:admin",
+   "source": "app/routes.py:9093"
+  },
+  {
+   "route": "/admin/support-cases/{ticket_id}",
+   "auth": "role:admin",
+   "source": "app/routes.py:9115"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/login",
+   "action": "POST /login",
+   "source": "app/templates/login.html:22; app/forms.py:106",
+   "fields": [
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/register",
+   "action": "POST /register",
+   "source": "app/templates/register.html:22; app/forms.py:10; app/routes.py:179",
+   "fields": [
+    {
+     "name": "full_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(3)",
+      "maxLength(150)"
+     ]
+    },
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(4)",
+      "maxLength(80)",
+      "unique"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)"
+     ]
+    },
+    {
+     "name": "national_id",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(5)",
+      "maxLength(30)",
+      "pattern(^[A-Z0-9-]{5,30}$)",
+      "unique"
+     ]
+    },
+    {
+     "name": "phone",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(10)",
+      "maxLength(13)",
+      "pattern(^(?:\\+254|254|0)7\\d{8}$)",
+      "unique"
+     ]
+    },
+    {
+     "name": "confirm_password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/dashboard",
+   "action": "POST /accounts/{account_id}/deposit (one per account)",
+   "source": "app/templates/customer/dashboard.html:424; app/routes.py:3782",
+   "fields": [
+    {
+     "name": "amount",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0.01)",
+      "step(0.01)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/dashboard",
+   "action": "POST /accounts/{account_id}/withdraw (one per account)",
+   "source": "app/templates/customer/dashboard.html:444; app/routes.py:3782",
+   "fields": [
+    {
+     "name": "amount",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0.01)",
+      "step(0.01)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/precious-metals",
+   "action": "POST /precious-metals/buy",
+   "source": "app/templates/customer/precious_metals.html:146; app/routes.py:579",
+   "fields": [
+    {
+     "name": "metal_id",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "account_id",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "quantity",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0.000001)",
+      "step(0.000001)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/precious-metals",
+   "action": "POST /precious-metals/sell (one per holding)",
+   "source": "app/templates/customer/precious_metals.html:360; app/routes.py:776",
+   "fields": [
+    {
+     "name": "metal_id",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "account_id",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "quantity",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0.000001)",
+      "step(0.000001)",
+      "max is the quantity held"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/cards/apply",
+   "action": "POST /cards/apply",
+   "source": "app/templates/customer/apply_card.html:86; app/forms.py:254",
+   "fields": [
+    {
+     "name": "account_id",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "card_type",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(DEBIT,CREDIT)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/mobile-wallet",
+   "action": "POST /mobile-wallet/transfer-from-bank",
+   "source": "app/templates/customer/mobile_wallet.html:113; app/routes.py:1815",
+   "fields": [
+    {
+     "name": "account_id",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "amount",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0.01)",
+      "step(0.01)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/mobile-wallet",
+   "action": "POST /mobile-wallet/transfer-to-bank",
+   "source": "app/templates/customer/mobile_wallet.html:219; app/routes.py:1936",
+   "fields": [
+    {
+     "name": "account_id",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "amount",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0.01)",
+      "step(0.01)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/mobile-wallet",
+   "action": "POST /mobile-wallet/send-money",
+   "source": "app/templates/customer/mobile_wallet.html:323; app/routes.py:2055",
+   "fields": [
+    {
+     "name": "recipient_number",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "exists"
+     ]
+    },
+    {
+     "name": "amount",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0.01)",
+      "step(0.01)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/bank-transfers",
+   "action": "POST /bank-transfers",
+   "source": "app/templates/customer/bank_transfers.html:57; app/routes.py:2349",
+   "fields": [
+    {
+     "name": "source_account_id",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "recipient_account_number",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(30)",
+      "exists"
+     ]
+    },
+    {
+     "name": "amount",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0.01)",
+      "step(0.01)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/accounts/apply",
+   "action": "POST /accounts/apply",
+   "source": "app/templates/customer/apply_account.html:32; app/forms.py:128; app/routes.py:2563",
+   "fields": [
+    {
+     "name": "account_ownership",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(personal,joint)"
+     ]
+    },
+    {
+     "name": "account_type",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(savings,current,normal)"
+     ]
+    },
+    {
+     "name": "joint_member_details",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "required when account_ownership is joint",
+      "one holder per line: name | national id | phone | email"
+     ]
+    },
+    {
+     "name": "approval_rule",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(ONE,TWO,ALL)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/accounts/{account_id}/opening-deposit",
+   "action": "POST /accounts/{account_id}/opening-deposit",
+   "source": "app/templates/customer/opening_deposit.html:83; app/routes.py:3221",
+   "fields": [
+    {
+     "name": "amount",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0.01)",
+      "step(0.01)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/accounts/{account_id}/closure-request",
+   "action": "POST /accounts/{account_id}/closure-request",
+   "source": "app/templates/customer/account_closure_request.html:58; app/routes.py:3458",
+   "fields": [
+    {
+     "name": "reason",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "minLength(10)",
+      "maxLength(1000)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/profile-deactivation",
+   "action": "POST /profile-deactivation",
+   "source": "app/templates/customer/profile_deactivation.html:101; app/routes.py:4702",
+   "fields": [
+    {
+     "name": "reason",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "minLength(10)",
+      "maxLength(1000)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/transactions",
+   "action": "GET /transactions (filter)",
+   "source": "app/templates/customer/transactions.html:35; app/routes.py:5537",
+   "fields": [
+    {
+     "name": "type",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(DEPOSIT,WITHDRAWAL,TRANSFER)"
+     ]
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(COMPLETED,PENDING,UNDER_REVIEW,FAILED)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/bank-statements",
+   "action": "POST /bank-statements/download",
+   "source": "app/templates/customer/bank_statements.html:40; app/routes.py:5714",
+   "fields": [
+    {
+     "name": "account_id",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "start_date",
+     "type": "date",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "end_date",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "afterOrEqual(start_date)",
+      "not in the future",
+      "at most 366 days after start_date"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/transactions/{transaction_id}/evidence",
+   "action": "POST /transactions/{transaction_id}/evidence (multipart)",
+   "source": "app/templates/customer/upload_transaction_evidence.html:119; app/routes.py:6789; config.py",
+   "fields": [
+    {
+     "name": "evidence",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "accept(.pdf,.jpg,.jpeg,.png)",
+      "maxSize(5MB)"
+     ]
+    },
+    {
+     "name": "customer_note",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(2000)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/loans",
+   "action": "POST /loans",
+   "source": "app/templates/customer/loans.html:36; app/forms.py:179",
+   "fields": [
+    {
+     "name": "account_id",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "principal",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(1)",
+      "step(0.01)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/loans",
+   "action": "POST /loans/{loan_id}/repay (one per approved loan)",
+   "source": "app/templates/customer/loans.html:233; app/routes.py:8824",
+   "fields": [
+    {
+     "name": "amount",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0.01)",
+      "step(0.01)",
+      "max is the outstanding balance"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/forex/buy",
+   "action": "POST /forex/buy",
+   "source": "app/templates/customer/forex_buy.html:27; app/routes.py:8020",
+   "fields": [
+    {
+     "name": "currency_id",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "account_id",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "foreign_amount",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0.000001)",
+      "step(0.000001)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/forex/sell",
+   "action": "POST /forex/sell",
+   "source": "app/templates/customer/forex_sell.html:27; app/routes.py:8248",
+   "fields": [
+    {
+     "name": "currency_id",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "account_id",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "foreign_amount",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0.000001)",
+      "step(0.000001)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/support/new",
+   "action": "POST /support/new",
+   "source": "app/templates/customer/support_new.html:30; app/forms.py:206",
+   "fields": [
+    {
+     "name": "category",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(ACCOUNT,DEPOSIT,WITHDRAWAL,TRANSFER,MOBILE_WALLET,LOAN,CARD,PERSONAL_DETAILS,OTHER)"
+     ]
+    },
+    {
+     "name": "subject",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(5)",
+      "maxLength(200)"
+     ]
+    },
+    {
+     "name": "transaction_reference",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "message",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "minLength(10)",
+      "maxLength(3000)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/support/my-cases/{ticket_id}",
+   "action": "POST /support/my-cases/{ticket_id}",
+   "source": "app/templates/customer/support_ticket_detail.html:135; app/routes.py:9037",
+   "fields": [
+    {
+     "name": "message",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "maxLength(5000)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/account-closures/{request_id}",
+   "action": "POST /admin/account-closures/{request_id}",
+   "source": "app/templates/admin/account_closure_detail.html:123; app/routes.py:3639",
+   "fields": [
+    {
+     "name": "admin_comment",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "minLength(5)",
+      "maxLength(1000)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/customer-deactivations/{request_id}",
+   "action": "POST /admin/customer-deactivations/{request_id}",
+   "source": "app/templates/admin/customer_deactivation_detail.html:117; app/routes.py:4825",
+   "fields": [
+    {
+     "name": "admin_comment",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "minLength(5)",
+      "maxLength(1000)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/loans",
+   "action": "GET /admin/loans (filter)",
+   "source": "app/templates/admin/loans.html:92; app/routes.py:4182",
+   "fields": [
+    {
+     "name": "search",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(PENDING,APPROVED,REJECTED,ACTIVE,COMPLETED)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/customers",
+   "action": "GET /admin/customers (search)",
+   "source": "app/templates/admin/customer.html:42; app/routes.py:4954",
+   "fields": [
+    {
+     "name": "search",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/customers/{customer_id}",
+   "action": "POST /admin/accounts/{account_id}/suspend (one per account)",
+   "source": "app/templates/admin/customer_profile.html:382; app/routes.py:5053",
+   "fields": [
+    {
+     "name": "reason",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "maxLength(500)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/customers/{customer_id}",
+   "action": "POST /admin/accounts/{account_id}/reactivate (one per account)",
+   "source": "app/templates/admin/customer_profile.html:512; app/routes.py:5053",
+   "fields": [
+    {
+     "name": "reason",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "maxLength(500)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/pending-accounts",
+   "action": "POST /admin/accounts/{account_id}/reject (one per application)",
+   "source": "app/templates/admin/pending_accounts.html:191; app/routes.py:5417",
+   "fields": [
+    {
+     "name": "rejection_reason",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "maxLength(500)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/transactions",
+   "action": "GET /admin/transactions (filter)",
+   "source": "app/templates/admin/transactions.html:76; app/routes.py:5492",
+   "fields": [
+    {
+     "name": "search",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "type",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(DEPOSIT,WITHDRAWAL,TRANSFER)"
+     ]
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(COMPLETED,PENDING,UNDER_REVIEW,PENDING_APPROVAL,APPROVED,REJECTED,FAILED)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/transaction-reviews/{review_id}",
+   "action": "POST /admin/transaction-reviews/{review_id}/decision",
+   "source": "app/templates/admin/transaction_review_detail.html:260; app/routes.py:6453",
+   "fields": [
+    {
+     "name": "admin_comment",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(2000)",
+      "required when decision is REJECT"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/cards",
+   "action": "GET /admin/cards (filter)",
+   "source": "app/templates/admin/cards.html:122; app/routes.py:7084",
+   "fields": [
+    {
+     "name": "search",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(PENDING,ACTIVE,SUSPENDED,REJECTED)"
+     ]
+    },
+    {
+     "name": "card_type",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(DEBIT,CREDIT)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/cards",
+   "action": "POST /admin/cards/{card_id}/reject (one per card)",
+   "source": "app/templates/admin/cards.html:456; app/routes.py:1461",
+   "fields": [
+    {
+     "name": "reason",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "maxLength(500)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/cards",
+   "action": "POST /admin/cards/{card_id}/suspend (one per card)",
+   "source": "app/templates/admin/cards.html:544; app/routes.py:1556",
+   "fields": [
+    {
+     "name": "reason",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "maxLength(500)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/cards",
+   "action": "POST /admin/cards/{card_id}/reactivate (one per card)",
+   "source": "app/templates/admin/cards.html:632; app/routes.py:1649",
+   "fields": [
+    {
+     "name": "reason",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "maxLength(500)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/precious-metals",
+   "action": "POST /admin/precious-metals/add",
+   "source": "app/templates/admin/precious_metals.html:89; app/routes.py:7265",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(50)",
+      "unique"
+     ]
+    },
+    {
+     "name": "symbol",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(10)",
+      "pattern(^[A-Z0-9]+$)",
+      "unique"
+     ]
+    },
+    {
+     "name": "unit",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(20)",
+      "pattern(^[A-Z]+$)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/precious-metals",
+   "action": "POST /admin/precious-metals/{metal_id}/price (one per metal)",
+   "source": "app/templates/admin/precious_metals.html:223; app/routes.py:7415",
+   "fields": [
+    {
+     "name": "customer_buy_price",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0.0001)",
+      "step(0.0001)"
+     ]
+    },
+    {
+     "name": "bank_buyback_price",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0.0001)",
+      "step(0.0001)",
+      "at most customer_buy_price"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/forex",
+   "action": "POST /admin/forex/currencies/add",
+   "source": "app/templates/admin/forex.html:98; app/routes.py:7665",
+   "fields": [
+    {
+     "name": "currency_code",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(3)",
+      "maxLength(3)",
+      "pattern(^[A-Z]{3}$)",
+      "unique"
+     ]
+    },
+    {
+     "name": "currency_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "symbol",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(10)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/forex",
+   "action": "POST /admin/forex/currencies/{currency_id}/rate (one per currency)",
+   "source": "app/templates/admin/forex.html:231; app/routes.py:7803",
+   "fields": [
+    {
+     "name": "customer_buy_rate",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0.0001)",
+      "step(0.0001)"
+     ]
+    },
+    {
+     "name": "bank_buyback_rate",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0.0001)",
+      "step(0.0001)",
+      "at most customer_buy_rate"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/wallets",
+   "action": "GET /admin/wallets (filter)",
+   "source": "app/templates/admin/wallets.html:114; app/routes.py:8523",
+   "fields": [
+    {
+     "name": "search",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(ACTIVE,SUSPENDED,CLOSED)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/wallets",
+   "action": "POST /admin/wallets/{wallet_id}/suspend (one per wallet)",
+   "source": "app/templates/admin/wallets.html:321; app/routes.py:8775",
+   "fields": [
+    {
+     "name": "reason",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(500)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/wallets",
+   "action": "POST /admin/wallets/{wallet_id}/close (one per wallet)",
+   "source": "app/templates/admin/wallets.html:348; app/routes.py:8809",
+   "fields": [
+    {
+     "name": "reason",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(500)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/wallets",
+   "action": "POST /admin/wallets/{wallet_id}/reactivate (one per wallet)",
+   "source": "app/templates/admin/wallets.html:381; app/routes.py:8792",
+   "fields": [
+    {
+     "name": "reason",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(500)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/support-cases/{ticket_id}",
+   "action": "POST /admin/support-cases/{ticket_id}",
+   "source": "app/templates/admin/support_ticket_detail.html:670; app/routes.py:9115",
+   "fields": [
+    {
+     "name": "status",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(OPEN,IN_PROGRESS,AWAITING_CUSTOMER,RESOLVED,CLOSED)"
+     ]
+    },
+    {
+     "name": "admin_response",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(5000)"
+     ]
+    },
+    {
+     "name": "internal_note",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(5000)"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "admin",
+  "customer"
+ ],
+ "test_user": {
+  "role": "customer",
+  "login": "demo@example.com",
+  "password": "Demo-pass-2026",
+  "login_path": "/login",
+  "seed_command": null
+ },
+ "build_notes": "Flask 3.1, Flask-SQLAlchemy 3.1, Flask-Login, Flask-WTF, SQLAlchemy 2.1, Pillow, openpyxl (the file is requirement.txt, singular). run.py serves port 5000 (Procfile: gunicorn run:app). Without TIDB_* or DATABASE_URL, config.py uses sqlite (instance/martoquinz_bank.db) and create_app() creates the tables. No README and no migrations.",
+ "notes": "Two roles in users.role: customer (default at registration) and admin (made only with the interactive command flask create-admin, password of 12 characters or more; the project ships no admin). customer_required sends an admin to /admin; admin_required answers 403 to a customer. / redirects a logged-in user to /dashboard or /admin; /login and /register redirect logged-in users. Login is by email. No seed data: the lists are empty at first, and an account has to get its opening deposit and an admin approval before the dashboard shows deposit and withdraw forms; metals, currencies and prices are created by the admin. Rules come from WTForms (app/forms.py) or from the checks in app/routes.py plus HTML attributes. step(...) is the number of decimals, also checked by the server. Amounts are limited by the balances. The two-button forms send decision=APPROVE or REJECT with the button. Forms without visible fields (approve and toggle buttons, close forex wallet, csrf) are not listed; /admin/wallets shows the close form for active and suspended wallets (listed once). Skipped: /logout, /admin/transaction-reviews/{review_id}/document (file download). /cards has no link that differs by role. The simulated national id accepts letters, digits and hyphens."
+}

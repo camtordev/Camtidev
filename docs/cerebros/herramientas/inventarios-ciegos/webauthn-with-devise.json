@@ -1,0 +1,240 @@
+{
+ "project": "webauthn-with-devise",
+ "framework": "rails",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "login",
+   "source": "config/routes.rb:2 dashboard#index; app/controllers/application_controller.rb:3"
+  },
+  {
+   "route": "/users/sign_in",
+   "auth": "public",
+   "source": "config/routes.rb:4 devise_for"
+  },
+  {
+   "route": "/users/sign_up",
+   "auth": "public",
+   "source": "config/routes.rb:4 devise_for"
+  },
+  {
+   "route": "/users/password/new",
+   "auth": "public",
+   "source": "config/routes.rb:4 devise_for"
+  },
+  {
+   "route": "/users/password/edit",
+   "auth": "public",
+   "source": "config/routes.rb:4 devise_for"
+  },
+  {
+   "route": "/users/confirmation/new",
+   "auth": "public",
+   "source": "config/routes.rb:4 devise_for"
+  },
+  {
+   "route": "/users/unlock/new",
+   "auth": "public",
+   "source": "config/routes.rb:4 devise_for"
+  },
+  {
+   "route": "/users/edit",
+   "auth": "login",
+   "source": "config/routes.rb:4 devise_for"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/users/sign_in",
+   "action": "POST /users/sign_in",
+   "source": "app/views/devise/sessions/new.html.erb:5",
+   "fields": [
+    {
+     "name": "user[email]",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "user[password]",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "user[remember_me]",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/users/sign_up",
+   "action": "POST /users",
+   "source": "app/views/devise/registrations/new.html.erb:5; app/models/user.rb:3 validatable; config/initializers/devise.rb",
+   "fields": [
+    {
+     "name": "user[email]",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "user[password]",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "maxLength(128)"
+     ]
+    },
+    {
+     "name": "user[password_confirmation]",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(user[password])"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/users/password/new",
+   "action": "POST /users/password",
+   "source": "app/views/devise/passwords/new.html.erb:5",
+   "fields": [
+    {
+     "name": "user[email]",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "exists"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/users/password/edit",
+   "action": "PUT /users/password",
+   "source": "app/views/devise/passwords/edit.html.erb:5; app/models/user.rb:3 validatable; config/initializers/devise.rb",
+   "fields": [
+    {
+     "name": "user[reset_password_token]",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "user[password]",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "maxLength(128)"
+     ]
+    },
+    {
+     "name": "user[password_confirmation]",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(user[password])"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/users/confirmation/new",
+   "action": "POST /users/confirmation",
+   "source": "app/views/devise/confirmations/new.html.erb:5",
+   "fields": [
+    {
+     "name": "user[email]",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "exists"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/users/unlock/new",
+   "action": "POST /users/unlock",
+   "source": "app/views/devise/unlocks/new.html.erb:5",
+   "fields": [
+    {
+     "name": "user[email]",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "exists"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/users/edit",
+   "action": "PUT /users",
+   "source": "app/views/devise/registrations/edit.html.erb:5; app/models/user.rb:3 validatable; config/initializers/devise.rb",
+   "fields": [
+    {
+     "name": "user[email]",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "user[password]",
+     "type": "password",
+     "required": false,
+     "rules": [
+      "minLength(6)",
+      "maxLength(128)"
+     ]
+    },
+    {
+     "name": "user[password_confirmation]",
+     "type": "password",
+     "required": false,
+     "rules": [
+      "equalTo(user[password])"
+     ]
+    },
+    {
+     "name": "user[current_password]",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "user"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "demo@example.com",
+  "password": "Demo-pass-2026",
+  "login_path": "/users/sign_in",
+  "seed_command": null
+ },
+ "build_notes": "Ruby 3.0.1, Rails 6.1, Devise, vite_rails + Tailwind + Turbo, PostgreSQL (extension pgcrypto, uuid keys), Redis for Action Cable in production. DATABASE_URL in .env.development. README: bin/setup, then bin/run (overmind with Procfile.dev: puma and bin/vite dev). db/seeds.rb is empty.",
+ "notes": "One kind of user, no roles. Every page but the Devise ones needs login (authenticate_user!). The model is confirmable: a new account must open the link of the confirmation mail (letter_opener in development) before it can log in; no seed data. The repository has no WebAuthn code yet, only the starting point of the article. The inputs have no HTML required: required comes from the server (validatable, or can't be blank). /users/password/edit without a token redirects to /users/sign_in. In /users/edit the password is changed only if it is filled in. The public Devise pages (sign in, sign up, password) redirect a logged-in user to /. Skipped: /users/confirmation and /users/unlock with a token (links of the mails; with a wrong token they show the same forms as /new), /users/cancel (redirect), the Sign out and Cancel my account buttons (forms without fields)."
+}

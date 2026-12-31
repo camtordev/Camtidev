@@ -1,0 +1,596 @@
+{
+ "project": "crud-springboot-thymeleaf",
+ "framework": "spring-boot",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "src/main/java/com/boot/crudmvc/web/controller/HomeController.java:9"
+  },
+  {
+   "route": "/departamentos/cadastrar",
+   "auth": "public",
+   "source": "src/main/java/com/boot/crudmvc/web/controller/DepartamentoController.java:34"
+  },
+  {
+   "route": "/departamentos/listar",
+   "auth": "public",
+   "source": "src/main/java/com/boot/crudmvc/web/controller/DepartamentoController.java:39"
+  },
+  {
+   "route": "/departamentos/editar/{id}",
+   "auth": "public",
+   "source": "src/main/java/com/boot/crudmvc/web/controller/DepartamentoController.java:57"
+  },
+  {
+   "route": "/cargos/cadastrar",
+   "auth": "public",
+   "source": "src/main/java/com/boot/crudmvc/web/controller/CargoController.java:40"
+  },
+  {
+   "route": "/cargos/listar",
+   "auth": "public",
+   "source": "src/main/java/com/boot/crudmvc/web/controller/CargoController.java:45"
+  },
+  {
+   "route": "/cargos/editar/{id}",
+   "auth": "public",
+   "source": "src/main/java/com/boot/crudmvc/web/controller/CargoController.java:87"
+  },
+  {
+   "route": "/funcionarios/cadastrar",
+   "auth": "public",
+   "source": "src/main/java/com/boot/crudmvc/web/controller/FuncionarioController.java:50"
+  },
+  {
+   "route": "/funcionarios/listar",
+   "auth": "public",
+   "source": "src/main/java/com/boot/crudmvc/web/controller/FuncionarioController.java:55"
+  },
+  {
+   "route": "/funcionarios/editar/{id}",
+   "auth": "public",
+   "source": "src/main/java/com/boot/crudmvc/web/controller/FuncionarioController.java:74"
+  },
+  {
+   "route": "/funcionarios/buscar/nome",
+   "auth": "public",
+   "source": "src/main/java/com/boot/crudmvc/web/controller/FuncionarioController.java:104 (?nome=)"
+  },
+  {
+   "route": "/funcionarios/buscar/cargo",
+   "auth": "public",
+   "source": "src/main/java/com/boot/crudmvc/web/controller/FuncionarioController.java:111 (?id=)"
+  },
+  {
+   "route": "/funcionarios/buscar/data",
+   "auth": "public",
+   "source": "src/main/java/com/boot/crudmvc/web/controller/FuncionarioController.java:117 (?entrada=&saida=)"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/departamentos/cadastrar",
+   "action": "POST /departamentos/salvar",
+   "source": "src/main/resources/templates/departamento/cadastro.html:32; src/main/java/com/boot/crudmvc/domain/Departamento.java",
+   "fields": [
+    {
+     "name": "nome",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(3)",
+      "maxLength(60)",
+      "unique"
+     ]
+    },
+    {
+     "name": "id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/departamentos/editar/{id}",
+   "action": "POST /departamentos/editar",
+   "source": "src/main/resources/templates/departamento/cadastro.html:32; src/main/java/com/boot/crudmvc/domain/Departamento.java",
+   "fields": [
+    {
+     "name": "nome",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(3)",
+      "maxLength(60)",
+      "unique"
+     ]
+    },
+    {
+     "name": "id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/cargos/cadastrar",
+   "action": "POST /cargos/salvar",
+   "source": "src/main/resources/templates/cargo/cadastro.html:31; src/main/java/com/boot/crudmvc/domain/Cargo.java",
+   "fields": [
+    {
+     "name": "nome",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(60)",
+      "unique"
+     ]
+    },
+    {
+     "name": "departamento",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/cargos/editar/{id}",
+   "action": "POST /cargos/editar",
+   "source": "src/main/resources/templates/cargo/cadastro.html:31; src/main/java/com/boot/crudmvc/domain/Cargo.java",
+   "fields": [
+    {
+     "name": "nome",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(60)",
+      "unique"
+     ]
+    },
+    {
+     "name": "departamento",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/funcionarios/cadastrar",
+   "action": "POST /funcionarios/salvar",
+   "source": "src/main/resources/templates/funcionario/cadastro.html:33; src/main/java/com/boot/crudmvc/domain/Funcionario.java; src/main/java/com/boot/crudmvc/domain/Endereco.java; src/main/java/com/boot/crudmvc/web/validator/FuncionarioValidator.java",
+   "fields": [
+    {
+     "name": "nome",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "salario",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "number, mask #.##0,00"
+     ]
+    },
+    {
+     "name": "dataEntrada",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "today or before"
+     ]
+    },
+    {
+     "name": "dataSaida",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "afterOrEqual(dataEntrada)"
+     ]
+    },
+    {
+     "name": "cargo",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "endereco.cidade",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(3)",
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "endereco.logradouro",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(3)",
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "endereco.numero",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "digits(5)"
+     ]
+    },
+    {
+     "name": "endereco.complemento",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "endereco.bairro",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(3)",
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "endereco.uf",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(AC,AL,AM,BA,CE,DF,ES,GO,MA,MT,MS,MG,PA,PB,PR,PE,PI,RJ,RN,RS,RO,RR,SC,SP,SE,TO)"
+     ]
+    },
+    {
+     "name": "endereco.cep",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(9)",
+      "maxLength(9)",
+      "mask 00000-000"
+     ]
+    },
+    {
+     "name": "id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "endereco.id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/funcionarios/editar/{id}",
+   "action": "POST /funcionarios/editar",
+   "source": "src/main/resources/templates/funcionario/cadastro.html:33; src/main/java/com/boot/crudmvc/domain/Funcionario.java; src/main/java/com/boot/crudmvc/domain/Endereco.java; src/main/java/com/boot/crudmvc/web/validator/FuncionarioValidator.java",
+   "fields": [
+    {
+     "name": "nome",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "salario",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "number, mask #.##0,00"
+     ]
+    },
+    {
+     "name": "dataEntrada",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "today or before"
+     ]
+    },
+    {
+     "name": "dataSaida",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "afterOrEqual(dataEntrada)"
+     ]
+    },
+    {
+     "name": "cargo",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "endereco.cidade",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(3)",
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "endereco.logradouro",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(3)",
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "endereco.numero",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "digits(5)"
+     ]
+    },
+    {
+     "name": "endereco.complemento",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "endereco.bairro",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(3)",
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "endereco.uf",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(AC,AL,AM,BA,CE,DF,ES,GO,MA,MT,MS,MG,PA,PB,PR,PE,PI,RJ,RN,RS,RO,RR,SC,SP,SE,TO)"
+     ]
+    },
+    {
+     "name": "endereco.cep",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(9)",
+      "maxLength(9)",
+      "mask 00000-000"
+     ]
+    },
+    {
+     "name": "id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "endereco.id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/funcionarios/listar",
+   "action": "GET /funcionarios/buscar/nome",
+   "source": "src/main/resources/templates/funcionario/lista.html:44",
+   "fields": [
+    {
+     "name": "nome",
+     "type": "search",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/funcionarios/listar",
+   "action": "GET /funcionarios/buscar/cargo",
+   "source": "src/main/resources/templates/funcionario/lista.html:59",
+   "fields": [
+    {
+     "name": "id",
+     "type": "select",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/funcionarios/listar",
+   "action": "GET /funcionarios/buscar/data",
+   "source": "src/main/resources/templates/funcionario/lista.html:77",
+   "fields": [
+    {
+     "name": "entrada",
+     "type": "date",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "saida",
+     "type": "date",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/funcionarios/buscar/nome",
+   "action": "GET /funcionarios/buscar/nome",
+   "source": "src/main/resources/templates/funcionario/lista.html:44",
+   "fields": [
+    {
+     "name": "nome",
+     "type": "search",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/funcionarios/buscar/nome",
+   "action": "GET /funcionarios/buscar/cargo",
+   "source": "src/main/resources/templates/funcionario/lista.html:59",
+   "fields": [
+    {
+     "name": "id",
+     "type": "select",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/funcionarios/buscar/nome",
+   "action": "GET /funcionarios/buscar/data",
+   "source": "src/main/resources/templates/funcionario/lista.html:77",
+   "fields": [
+    {
+     "name": "entrada",
+     "type": "date",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "saida",
+     "type": "date",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/funcionarios/buscar/cargo",
+   "action": "GET /funcionarios/buscar/nome",
+   "source": "src/main/resources/templates/funcionario/lista.html:44",
+   "fields": [
+    {
+     "name": "nome",
+     "type": "search",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/funcionarios/buscar/cargo",
+   "action": "GET /funcionarios/buscar/cargo",
+   "source": "src/main/resources/templates/funcionario/lista.html:59",
+   "fields": [
+    {
+     "name": "id",
+     "type": "select",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/funcionarios/buscar/cargo",
+   "action": "GET /funcionarios/buscar/data",
+   "source": "src/main/resources/templates/funcionario/lista.html:77",
+   "fields": [
+    {
+     "name": "entrada",
+     "type": "date",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "saida",
+     "type": "date",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/funcionarios/buscar/data",
+   "action": "GET /funcionarios/buscar/nome",
+   "source": "src/main/resources/templates/funcionario/lista.html:44",
+   "fields": [
+    {
+     "name": "nome",
+     "type": "search",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/funcionarios/buscar/data",
+   "action": "GET /funcionarios/buscar/cargo",
+   "source": "src/main/resources/templates/funcionario/lista.html:59",
+   "fields": [
+    {
+     "name": "id",
+     "type": "select",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/funcionarios/buscar/data",
+   "action": "GET /funcionarios/buscar/data",
+   "source": "src/main/resources/templates/funcionario/lista.html:77",
+   "fields": [
+    {
+     "name": "entrada",
+     "type": "date",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "saida",
+     "type": "date",
+     "required": true,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "test_user": null,
+ "roles": [],
+ "build_notes": "Spring Boot 2.2.7, Java 8, Maven wrapper, Thymeleaf with the layout dialect, webjars, Spring Data JPA (Hibernate ddl-auto=update). MySQL: application.properties fixes localhost:3306/demo_mvc2 (createDatabaseIfNotExist), user root, password tinho. application-prod.properties points to a remote database. README: mvn spring-boot:run.",
+ "notes": "No users or login; no seed data (an empty database: first a departamento, then a cargo, then a funcionario). The three buscar pages show the same list as /funcionarios/listar, with the same three search forms. The forms have no HTML required: rules are Bean Validation plus FuncionarioValidator; unique is only a database constraint (a repeated name gives an error page). Skipped, GET actions: /cargos/excluir/{id} and /funcionarios/excluir/{id} (redirect) and /departamentos/excluir/{id} (deletes and shows the list). /cargos/listar takes ?page= and ?dir=asc|desc. endereco.numero is a whole number of up to 5 digits. In the search by dates both parameters are required by the server; an empty nome lists everybody, an empty cargo is not valid."
+}

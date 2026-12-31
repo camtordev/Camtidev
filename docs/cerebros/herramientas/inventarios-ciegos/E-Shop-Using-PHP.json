@@ -1,0 +1,293 @@
+{
+ "project": "E-Shop-Using-PHP",
+ "framework": "php",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "index.php"
+  },
+  {
+   "route": "/login.php",
+   "auth": "public",
+   "source": "login.php:5 (logged-in redirected to index.php)"
+  },
+  {
+   "route": "/signin.php",
+   "auth": "public",
+   "source": "signin.php:5 (sign up; logged-in redirected to index.php)"
+  },
+  {
+   "route": "/forgetpass.php",
+   "auth": "public",
+   "source": "forgetpass.php"
+  },
+  {
+   "route": "/search.php",
+   "auth": "public",
+   "source": "search.php:18 (?keywords=)"
+  },
+  {
+   "route": "/women/saree.php",
+   "auth": "public",
+   "source": "women/saree.php"
+  },
+  {
+   "route": "/women/ornament.php",
+   "auth": "public",
+   "source": "women/ornament.php"
+  },
+  {
+   "route": "/women/watch.php",
+   "auth": "public",
+   "source": "women/watch.php"
+  },
+  {
+   "route": "/women/perfume.php",
+   "auth": "public",
+   "source": "women/perfume.php"
+  },
+  {
+   "route": "/women/hijab.php",
+   "auth": "public",
+   "source": "women/hijab.php"
+  },
+  {
+   "route": "/women/tshirt.php",
+   "auth": "public",
+   "source": "women/tshirt.php"
+  },
+  {
+   "route": "/women/footwear.php",
+   "auth": "public",
+   "source": "women/footwear.php"
+  },
+  {
+   "route": "/women/toilatry.php",
+   "auth": "public",
+   "source": "women/toilatry.php"
+  },
+  {
+   "route": "/women/view_product.php",
+   "auth": "public",
+   "source": "women/view_product.php:27 (?pid=)"
+  },
+  {
+   "route": "/orderform.php",
+   "auth": "login",
+   "source": "orderform.php:12 (?poid=)"
+  },
+  {
+   "route": "/profile.php",
+   "auth": "login",
+   "source": "profile.php:7 (?uid= own id)"
+  },
+  {
+   "route": "/settings.php",
+   "auth": "login",
+   "source": "settings.php:7 (?uid= own id)"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/",
+   "action": "GET search.php (header of almost every page)",
+   "source": "index.php:75; inc/mainheader.inc.php:36; search.php:17-26",
+   "fields": [
+    {
+     "name": "keywords",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(120)",
+      "pattern(^[A-Za-z0-9]+$)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/login.php",
+   "action": "POST login.php (login)",
+   "source": "login.php:154,183-192; login.php:12",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/login.php",
+   "action": "POST login.php (activate; shown in place of the login fields after a login with a non-activated account)",
+   "source": "login.php:154,167-176; login.php:61",
+   "fields": [
+    {
+     "name": "acemail",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "actcode",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/signin.php",
+   "action": "POST signin.php",
+   "source": "signin.php:179-212; signin.php:18-120",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(3)",
+      "maxLength(15)",
+      "pattern(^[^0-9])"
+     ]
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "pattern(^[^0-9])"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "mobile",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "signupaddress",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(2)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/forgetpass.php",
+   "action": "POST forgetpass.php (no code handles it)",
+   "source": "forgetpass.php:43-51",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/orderform.php",
+   "action": "POST orderform.php?poid=",
+   "source": "orderform.php:182-211; orderform.php:46-63",
+   "fields": [
+    {
+     "name": "mobile",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "address",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "quantity",
+     "type": "select",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/settings.php",
+   "action": "POST settings.php?uid=",
+   "source": "settings.php:177-198; settings.php:36-90",
+   "fields": [
+    {
+     "name": "opass",
+     "type": "password",
+     "required": false,
+     "rules": [
+      "currentPassword"
+     ]
+    },
+    {
+     "name": "npass",
+     "type": "password",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "npass1",
+     "type": "password",
+     "required": false,
+     "rules": [
+      "equalTo(npass)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "user"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "arash@website.com",
+  "password": "123456789",
+  "login_path": "/login.php",
+  "seed_command": null
+ },
+ "build_notes": "Plain PHP with mysqli, no composer. Load sql/commerce1.sql in a database commerce1; inc/connect.inc.php holds host, database, user zcoding and password as variables. Mail sending is commented out.",
+ "notes": "One kind of user; the admin table and dashboard are not in the code. Users come from the .sql (md5 passwords: arash@website.com = 123456789, kourosh@website.com = 987654321, both activated); a new account must be activated with the code shown after sign up. /index.php is the same page as /. Pages with an id: without it (or with the uid of another user) they redirect to index.php. The search form is in the header of almost every page and is listed once on /; signin.php, forgetpass.php and settings.php have in its place a form that goes to google.com (not listed). The Order Now button of view_product.php is a form without fields (POST orderform.php?poid=). Skipped: logout.php (redirect), inc/* (fragments), women/index.php and inc/index.php (\"Nothing Found\" stubs), women/toiletry.php (not linked, calls the removed mysql_query). quantity options go from 1 to the available stock. The three password fields of settings.php have no HTML required; leaving one empty shows an error message and does not change the password. Column sizes of the .sql (firstName 25, mobile 20, address 120...) are not checked by the code."
+}

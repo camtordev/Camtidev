@@ -1,0 +1,870 @@
+{
+ "project": "Gamezone---ecommerce",
+ "framework": "express",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "routes/user_route.js:16"
+  },
+  {
+   "route": "/userlogin",
+   "auth": "public",
+   "source": "routes/user_route.js:19 (a logged-in user is redirected)"
+  },
+  {
+   "route": "/usersignup",
+   "auth": "public",
+   "source": "routes/user_route.js:25 (a logged-in user is redirected)"
+  },
+  {
+   "route": "/products",
+   "auth": "public",
+   "source": "routes/user_route.js:34"
+  },
+  {
+   "route": "/filter",
+   "auth": "public",
+   "source": "routes/user_route.js:37 (?brand=, the same page as /products)"
+  },
+  {
+   "route": "/singleproductpage/{id}",
+   "auth": "public",
+   "source": "routes/user_route.js:40"
+  },
+  {
+   "route": "/cart",
+   "auth": "role:user",
+   "source": "routes/user_route.js:43"
+  },
+  {
+   "route": "/wishlist",
+   "auth": "role:user",
+   "source": "routes/user_route.js:55 (redirect in the controller)"
+  },
+  {
+   "route": "/userprofile",
+   "auth": "role:user",
+   "source": "routes/user_route.js:64 (redirect in the controller)"
+  },
+  {
+   "route": "/manageaddress",
+   "auth": "role:user",
+   "source": "routes/user_route.js:73 (redirect in the controller)"
+  },
+  {
+   "route": "/gotocheckoutpage",
+   "auth": "role:user",
+   "source": "routes/user_route.js:91 (with an empty cart it redirects to /cart)"
+  },
+  {
+   "route": "/orderconfirmation",
+   "auth": "role:user",
+   "source": "routes/user_route.js:103 (shows the last order)"
+  },
+  {
+   "route": "/orders",
+   "auth": "role:user",
+   "source": "routes/user_route.js:106"
+  },
+  {
+   "route": "/viweorder/{id}",
+   "auth": "role:user",
+   "source": "routes/user_route.js:109"
+  },
+  {
+   "route": "/admin",
+   "auth": "public",
+   "source": "routes/admin_route.js:16 (a logged-in administrator is redirected)"
+  },
+  {
+   "route": "/admin/adminhome",
+   "auth": "role:admin",
+   "source": "routes/admin_route.js:22"
+  },
+  {
+   "route": "/admin/viewproducts",
+   "auth": "role:admin",
+   "source": "routes/admin_route.js:25"
+  },
+  {
+   "route": "/admin/addproducts",
+   "auth": "role:admin",
+   "source": "routes/admin_route.js:28"
+  },
+  {
+   "route": "/admin/editProductPage/{id}",
+   "auth": "role:admin",
+   "source": "routes/admin_route.js:43"
+  },
+  {
+   "route": "/admin/category",
+   "auth": "role:admin",
+   "source": "routes/admin_route.js:55"
+  },
+  {
+   "route": "/admin/addcategory",
+   "auth": "role:admin",
+   "source": "routes/admin_route.js:58"
+  },
+  {
+   "route": "/admin/editcategory/{id}",
+   "auth": "role:admin",
+   "source": "routes/admin_route.js:67"
+  },
+  {
+   "route": "/admin/allusers",
+   "auth": "role:admin",
+   "source": "routes/admin_route.js:73"
+  },
+  {
+   "route": "/admin/vieweorders",
+   "auth": "role:admin",
+   "source": "routes/admin_route.js:82"
+  },
+  {
+   "route": "/admin/viewcoupon",
+   "auth": "role:admin",
+   "source": "routes/admin_route.js:88"
+  },
+  {
+   "route": "/admin/addcoupon",
+   "auth": "role:admin",
+   "source": "routes/admin_route.js:91"
+  },
+  {
+   "route": "/admin/editcoupon/{id}",
+   "auth": "role:admin",
+   "source": "routes/admin_route.js:97"
+  },
+  {
+   "route": "/admin/banner",
+   "auth": "role:admin",
+   "source": "routes/admin_route.js:106"
+  },
+  {
+   "route": "/admin/sales_report",
+   "auth": "role:admin",
+   "source": "routes/admin_route.js:116"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/userlogin",
+   "action": "POST /userlogin",
+   "source": "views/user/user_login.ejs:17; controllers/user_controller.js",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/usersignup",
+   "action": "POST /usersignup",
+   "source": "views/user/usersignup.ejs:18; model/user_data.js; controllers/user_controller.js",
+   "fields": [
+    {
+     "name": "firstName",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "lname",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "phone",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "numeric"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/userprofile",
+   "action": "POST /edituserprofile (dialog)",
+   "source": "views/user/userprofile.ejs:115; controllers/user_controller.js",
+   "fields": [
+    {
+     "name": "firstname",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "lastname",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "phone",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "numeric"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/userprofile",
+   "action": "POST /change-password (dialog, by script)",
+   "source": "views/user/userprofile.ejs:162; controllers/user_controller.js",
+   "fields": [
+    {
+     "name": "oldPassword",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    },
+    {
+     "name": "newPassword",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "confirmPassword",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(newPassword)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/manageaddress",
+   "action": "POST /add-address (dialog, by script)",
+   "source": "views/user/manageaddress.ejs:149; controllers/user_controller.js",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "phoneNumber",
+     "type": "number",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "houseName",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "street",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "district",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "state",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "pincode",
+     "type": "number",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/manageaddress",
+   "action": "POST /post-edit-address (dialog, one per address)",
+   "source": "views/user/manageaddress.ejs:53; controllers/user_controller.js",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "phoneNumber",
+     "type": "number",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "houseName",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "street",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "district",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "state",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "pincode",
+     "type": "number",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "addressId",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/gotocheckoutpage",
+   "action": "POST /postcheckout (by script)",
+   "source": "views/user/checkoutpage.ejs:7; controllers/order_controller.js",
+   "fields": [
+    {
+     "name": "productId",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "quantity",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "productTotal",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "discountAmount",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "couponCode",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "total",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "address",
+     "type": "radio",
+     "required": true,
+     "rules": [
+      "options of the own addresses"
+     ]
+    },
+    {
+     "name": "paymentMethod",
+     "type": "radio",
+     "required": true,
+     "rules": [
+      "options(cod,razorpay,wallet)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/gotocheckoutpage",
+   "action": "POST /add-address-checkoutpage (dialog, by script)",
+   "source": "views/user/checkoutpage.ejs:147; controllers/user_controller.js",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "phoneNumber",
+     "type": "number",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "houseName",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "street",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "district",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "state",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "pincode",
+     "type": "number",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/",
+   "action": "no action (search dialog of the header, all the pages)",
+   "source": "views/layout/user/user_navbar.ejs:147",
+   "fields": [
+    {
+     "name": "search",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin",
+   "action": "POST /admin",
+   "source": "views/admin/admin_login.ejs:6; controllers/admin_controller.js",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/addproducts",
+   "action": "POST /admin/addproducts (multipart)",
+   "source": "views/admin/addproducts.ejs:23; model/products_data.js; middlewares/multer.js",
+   "fields": [
+    {
+     "name": "productName",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "brand",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options(ASUS,MSI,RAZER,LENOVO,DELL,ACER)"
+     ]
+    },
+    {
+     "name": "category",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options of the categories"
+     ]
+    },
+    {
+     "name": "price",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)"
+     ]
+    },
+    {
+     "name": "stock",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "productImage",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "accept(image/*)",
+      "maxFiles(3)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/editProductPage/{id}",
+   "action": "POST /admin/editProduct/{id}",
+   "source": "views/admin/edit_product.ejs:22; controllers/product_controller.js",
+   "fields": [
+    {
+     "name": "productName",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "brand",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(ASUS,MSI,RAZER,LENOVO,DELL,ACER)"
+     ]
+    },
+    {
+     "name": "category",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of the categories"
+     ]
+    },
+    {
+     "name": "price",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "numeric"
+     ]
+    },
+    {
+     "name": "stock",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "numeric"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/editProductPage/{id}",
+   "action": "POST /admin/editImage/{id} (multipart)",
+   "source": "views/admin/edit_product.ejs:131; routes/admin_route.js",
+   "fields": [
+    {
+     "name": "productImage",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "maxFiles(3)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/addcategory",
+   "action": "POST /admin/addcategory (multipart)",
+   "source": "views/admin/addcategory.ejs:19; controllers/admin_controller.js",
+   "fields": [
+    {
+     "name": "categoryName",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "categoryImage",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "accept(image/*)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/editcategory/{id}",
+   "action": "POST /admin/posteditcategory/{id}",
+   "source": "views/admin/editcategory.ejs:22; controllers/admin_controller.js",
+   "fields": [
+    {
+     "name": "categoryName",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "description",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/addcoupon",
+   "action": "POST /admin/add-coupon",
+   "source": "views/admin/addcoupon.ejs:19; model/coupon_data.js",
+   "fields": [
+    {
+     "name": "code",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "percentageOff",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "max(100)"
+     ]
+    },
+    {
+     "name": "maxDiscount",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)"
+     ]
+    },
+    {
+     "name": "expiryDate",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "minimumPurchseAmount",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/editcoupon/{id}",
+   "action": "POST /admin/edit-coupon/{id}",
+   "source": "views/admin/editcoupon.ejs:19; controllers/coupon_controller.js",
+   "fields": [
+    {
+     "name": "code",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "percentageOff",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "numeric",
+      "min(0)"
+     ]
+    },
+    {
+     "name": "maxDiscount",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "numeric",
+      "min(0)"
+     ]
+    },
+    {
+     "name": "expiryDate",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "minimumPurchseAmount",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "numeric",
+      "min(0)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/banner",
+   "action": "POST /admin/add-banner (dialog, multipart)",
+   "source": "views/admin/banner.ejs:67; model/banner_data.js",
+   "fields": [
+    {
+     "name": "heading",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "subheading",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "bannerImage",
+     "type": "file",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/sales_report",
+   "action": "POST /admin/date-wise-report",
+   "source": "views/admin/sales_report.ejs:21; controllers/admin_controller.js",
+   "fields": [
+    {
+     "name": "date",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "enddate",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "admin",
+  "user"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "demo",
+  "password": "Demo-pass-2026",
+  "login_path": "/userlogin",
+  "seed_command": null
+ },
+ "build_notes": "Node (Dockerfile: 22.2.0), Express 4, EJS, Mongoose 6 and MongoDB (MONGOOSE_URL), npm; npm start runs nodemon; port 4000 (PORT). The Twilio client (TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_SERVICE_SID) and the Razorpay client (KEY_ID, KEY_SECRET) are created when the files load. No README except README.Docker.md (docker compose with a .env that is not in the repository). uuid is imported and is not in package.json.",
+ "notes": "Two collections of accounts: admin (login at /admin; the password is compared as plain text) and user (login by user name, bcrypt). The project creates none and has no seed: both users of the config are invented and must be inserted in MongoDB. The sign up asks for a code sent by SMS with Twilio (the page of the code, user_otp.ejs, is only the answer of POST /usersignup, so it is not listed), so without network nobody can register. No input is required in the HTML except otp; required is what the scripts of the pages or the models refuse. The edit forms (product, category, coupon, address) use updateOne without validators, so nothing is required there. The unique of email and categoryName is a search in the controller. The inputs of the checkout named productId, quantity, productTotal, total and couponCode are text or number inputs that are hidden in the page and are filled by the server or by script; the visible coupon box has no name. In the change of password the three fields are only compared. isLogin redirects a visitor but also calls next(). POST /admin/date-wise-report shows the same page as /admin/sales_report. Delete, list, block and cart routes are GET redirects. Any unknown address answers the page error.ejs. Images of the pages come partly from CDN."
+}

@@ -1,0 +1,1038 @@
+{
+ "project": "ordering",
+ "framework": "laravel",
+ "ui": "spa",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "routes/public/index.php PublicController@index (Index.vue)"
+  },
+  {
+   "route": "/about",
+   "auth": "public",
+   "source": "routes/public/index.php"
+  },
+  {
+   "route": "/contact-us",
+   "auth": "public",
+   "source": "routes/public/index.php"
+  },
+  {
+   "route": "/help",
+   "auth": "public",
+   "source": "routes/public/index.php"
+  },
+  {
+   "route": "/categories",
+   "auth": "public",
+   "source": "routes/public/category.php"
+  },
+  {
+   "route": "/categories/{slug}",
+   "auth": "public",
+   "source": "routes/public/category.php"
+  },
+  {
+   "route": "/products",
+   "auth": "public",
+   "source": "routes/public/product.php"
+  },
+  {
+   "route": "/products/{slug}",
+   "auth": "public",
+   "source": "routes/public/product.php"
+  },
+  {
+   "route": "/register",
+   "auth": "public",
+   "source": "routes/auth/index.php (guest)"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "routes/auth/index.php (guest)"
+  },
+  {
+   "route": "/forgot-password",
+   "auth": "public",
+   "source": "routes/auth/index.php (guest)"
+  },
+  {
+   "route": "/reset-password/{token}",
+   "auth": "public",
+   "source": "routes/auth/index.php (guest)"
+  },
+  {
+   "route": "/verify-email",
+   "auth": "login",
+   "source": "routes/auth/index.php (redirects when the email is already verified)"
+  },
+  {
+   "route": "/confirm-password",
+   "auth": "login",
+   "source": "routes/auth/index.php"
+  },
+  {
+   "route": "/settings",
+   "auth": "login",
+   "source": "routes/customer/index.php (auth, customer)"
+  },
+  {
+   "route": "/carts",
+   "auth": "login",
+   "source": "routes/customer/cart.php (auth, customer)"
+  },
+  {
+   "route": "/carts/checkout",
+   "auth": "login",
+   "source": "routes/customer/cart.php (auth, customer)"
+  },
+  {
+   "route": "/orders",
+   "auth": "login",
+   "source": "routes/customer/order.php (auth, customer)"
+  },
+  {
+   "route": "/admin",
+   "auth": "login",
+   "source": "routes/admin/index.php DashboardController@index (auth only)"
+  },
+  {
+   "route": "/admin/settings",
+   "auth": "login",
+   "source": "routes/admin/index.php (auth only)"
+  },
+  {
+   "route": "/admin/users",
+   "auth": "role:Super Admin",
+   "source": "routes/admin/user.php; UserController@index abort_unless Gate user-list"
+  },
+  {
+   "route": "/admin/roles",
+   "auth": "role:Super Admin",
+   "source": "routes/admin/role.php; RoleController@index Gate role-list"
+  },
+  {
+   "route": "/admin/categories",
+   "auth": "role:Super Admin",
+   "source": "routes/admin/category.php; CategoryController@index Gate category-list"
+  },
+  {
+   "route": "/admin/products",
+   "auth": "role:Super Admin",
+   "source": "routes/admin/product.php; ProductController@index Gate product-list"
+  },
+  {
+   "route": "/admin/orders",
+   "auth": "role:Super Admin",
+   "source": "routes/admin/order.php; OrderController@index Gate order-list"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/login",
+   "action": "POST /login",
+   "source": "resources/js/pages/Auth/Login.vue; app/Http/Requests/Auth/LoginRequest.php",
+   "fields": [
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "remember",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/register",
+   "action": "POST /register",
+   "source": "resources/js/pages/Auth/Register.vue; app/Http/Requests/UserRequest.php",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "firstName",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "middleName",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "lastName",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/forgot-password",
+   "action": "POST /forgot-password",
+   "source": "resources/js/pages/Auth/ForgotPassword.vue; PasswordResetLinkController.php",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/reset-password/{token}",
+   "action": "POST /reset-password",
+   "source": "resources/js/pages/Auth/ResetPassword.vue; NewPasswordController.php",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "equalTo(password_confirmation)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/confirm-password",
+   "action": "POST /confirm-password",
+   "source": "resources/js/pages/Auth/ConfirmPassword.vue",
+   "fields": [
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/carts",
+   "action": "PUT /carts/{cart} (while typing)",
+   "source": "resources/js/pages/Customer/Carts/Index.vue:44; Customer/CartController.php update",
+   "fields": [
+    {
+     "name": "quantity",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "integer",
+      "min(1)",
+      "max(stock)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/carts/checkout",
+   "action": "POST /orders",
+   "source": "resources/js/pages/Customer/Carts/Checkout.vue:162; app/Http/Requests/OrderRequest.php",
+   "fields": [
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "phone",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "numeric",
+      "digits(11)",
+      "startsWith(09)"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "address",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "city",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(Tubod,Baroy,Lala,Kapatagan)"
+     ]
+    },
+    {
+     "name": "province",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(Lanao del Norte)"
+     ]
+    },
+    {
+     "name": "postalCode",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/settings",
+   "action": "PUT .../settings/general (slide-over)",
+   "source": "resources/js/components/Form/FormSetting.vue; store/setting.ts; UserRequest.php updateGeneral",
+   "fields": [
+    {
+     "name": "avatar",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(image/*)"
+     ]
+    },
+    {
+     "name": "firstName",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "middleName",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "lastName",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "phone",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique",
+      "numeric",
+      "digits(11)",
+      "startsWith(09)"
+     ]
+    },
+    {
+     "name": "address1",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "city",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(Tubod,Baroy,Lala,Kapatagan)"
+     ]
+    },
+    {
+     "name": "province",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(Lanao del Norte)"
+     ]
+    },
+    {
+     "name": "postalCode",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/settings",
+   "action": "PUT .../settings/general (slide-over)",
+   "source": "resources/js/components/Form/FormSetting.vue; store/setting.ts; UserRequest.php updateGeneral",
+   "fields": [
+    {
+     "name": "avatar",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(image/*)"
+     ]
+    },
+    {
+     "name": "firstName",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "middleName",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "lastName",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "phone",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique",
+      "numeric",
+      "digits(11)",
+      "startsWith(09)"
+     ]
+    },
+    {
+     "name": "address1",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "city",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(Tubod,Baroy,Lala,Kapatagan)"
+     ]
+    },
+    {
+     "name": "province",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(Lanao del Norte)"
+     ]
+    },
+    {
+     "name": "postalCode",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/settings",
+   "action": "PUT .../settings/password (slide-over)",
+   "source": "resources/js/components/Form/FormPassword.vue; UserRequest.php updatePassword",
+   "fields": [
+    {
+     "name": "currentPassword",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "current_password"
+     ]
+    },
+    {
+     "name": "newPassword",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)"
+     ]
+    },
+    {
+     "name": "confirmPassword",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(newPassword)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/settings",
+   "action": "PUT .../settings/password (slide-over)",
+   "source": "resources/js/components/Form/FormPassword.vue; UserRequest.php updatePassword",
+   "fields": [
+    {
+     "name": "currentPassword",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "current_password"
+     ]
+    },
+    {
+     "name": "newPassword",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)"
+     ]
+    },
+    {
+     "name": "confirmPassword",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(newPassword)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/categories",
+   "action": "POST /admin/categories, PUT /admin/categories/{category} (slide-over)",
+   "source": "resources/js/components/Form/FormCategory.vue; store/category.ts; CategoryRequest.php",
+   "fields": [
+    {
+     "name": "image",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(image/*)"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "products",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "multiple"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin",
+   "action": "POST /admin/categories, PUT /admin/categories/{category} (slide-over)",
+   "source": "resources/js/components/Form/FormCategory.vue; store/category.ts; CategoryRequest.php",
+   "fields": [
+    {
+     "name": "image",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(image/*)"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "products",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "multiple"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/products",
+   "action": "POST /admin/products, PUT /admin/products/{product} (slide-over)",
+   "source": "resources/js/components/Form/FormProduct.vue, FormVariant.vue; store/product.ts; ProductRequest.php",
+   "fields": [
+    {
+     "name": "image",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(image/*)"
+     ]
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(active,inactive)"
+     ]
+    },
+    {
+     "name": "categories",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "multiple"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "variants[][name]",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "variants[][stock]",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "variants[][price]",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin",
+   "action": "POST /admin/products, PUT /admin/products/{product} (slide-over)",
+   "source": "resources/js/components/Form/FormProduct.vue, FormVariant.vue; store/product.ts; ProductRequest.php",
+   "fields": [
+    {
+     "name": "image",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(image/*)"
+     ]
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(active,inactive)"
+     ]
+    },
+    {
+     "name": "categories",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "multiple"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "variants[][name]",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "variants[][stock]",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "variants[][price]",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/orders",
+   "action": "PUT /admin/orders/{order} (slide-over, edit only)",
+   "source": "resources/js/components/Form/FormOrder.vue; store/order.ts; OrderRequest.php",
+   "fields": [
+    {
+     "name": "status",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(pending,shipped,delivered,cancelled)"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "phone",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "numeric",
+      "digits(11)",
+      "startsWith(09)"
+     ]
+    },
+    {
+     "name": "address",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "city",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(Tubod,Baroy,Lala,Kapatagan)"
+     ]
+    },
+    {
+     "name": "province",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(Lanao del Norte)"
+     ]
+    },
+    {
+     "name": "postalCode",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin",
+   "action": "PUT /admin/orders/{order} (slide-over, edit only)",
+   "source": "resources/js/components/Form/FormOrder.vue; store/order.ts; OrderRequest.php",
+   "fields": [
+    {
+     "name": "status",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(pending,shipped,delivered,cancelled)"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "phone",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "numeric",
+      "digits(11)",
+      "startsWith(09)"
+     ]
+    },
+    {
+     "name": "address",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "city",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(Tubod,Baroy,Lala,Kapatagan)"
+     ]
+    },
+    {
+     "name": "province",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(Lanao del Norte)"
+     ]
+    },
+    {
+     "name": "postalCode",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/roles",
+   "action": "POST /admin/roles, PUT /admin/roles/{role} (slide-over)",
+   "source": "resources/js/components/Form/FormRole.vue; store/role.ts; RoleRequest.php",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "permissions",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "multiple"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/users",
+   "action": "POST /admin/users, PUT /admin/users/{user} (slide-over)",
+   "source": "resources/js/components/Form/FormUser.vue; store/user.ts; UserRequest.php",
+   "fields": [
+    {
+     "name": "avatar",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(image/*)"
+     ]
+    },
+    {
+     "name": "firstName",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "middleName",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "lastName",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "roles",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "multiple"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "Super Admin",
+  "Admin",
+  "Customer",
+  "Category Manager",
+  "Product Manager",
+  "Order Manager",
+  "User Manager",
+  "Role Manager",
+  "Delivery Manager"
+ ],
+ "test_user": {
+  "role": "Super Admin",
+  "login": "admin@test.com",
+  "password": "password",
+  "login_path": "/login",
+  "seed_command": "php artisan migrate --seed"
+ },
+ "build_notes": "Laravel 10, PHP ^8.1, Inertia + Vue 3 + TypeScript + Vite (yarn). Database designed for PostgreSQL (README; ilike in the queries). SESSION_DRIVER=database, BROADCAST_DRIVER=pusher (keys of .env; pusher is only for live notifications). README: php artisan migrate --seed creates admin@test.com / password with roles Admin, Super Admin and Customer, plus 100 random users.",
+ "notes": "Inertia SPA: every page is a GET route. Admin pages ask only for auth; each list answers 404 without its permission and no seeded role has permissions, so only Super Admin (Gate::before) sees them; the other roles exist by seeder but give nothing until permissions are attached. Customer pages redirect users with role Admin and without Customer to /admin. Fields have no name attribute (v-model form.x): the names are those of the request. The settings slide-over shows the fields of the button pressed. The create/edit forms are slide-overs in the list pages (and in /admin). password of the user form only on create. Broken routes, not listed: /orders/{order} (controller has no show) and /admin/admin/menus (page component does not exist). /components/* return JSON. Live filters (search, rows) are not in a form. The currency selector of the header and the newsletter input of the footer do nothing and are not listed. address1, city, province and postalCode of the settings are required on the client only."
+}

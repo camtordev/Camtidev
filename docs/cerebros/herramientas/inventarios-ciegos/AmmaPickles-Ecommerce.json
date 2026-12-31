@@ -1,0 +1,612 @@
+{
+ "project": "AmmaPickles-Ecommerce",
+ "framework": "spring-boot",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "src/main/java/com/ammapickles/backend/controller/AuthViewController.java:35"
+  },
+  {
+   "route": "/register",
+   "auth": "public",
+   "source": "src/main/java/com/ammapickles/backend/controller/AuthViewController.java:42"
+  },
+  {
+   "route": "/forgot-password",
+   "auth": "public",
+   "source": "src/main/java/com/ammapickles/backend/controller/AuthViewController.java:142"
+  },
+  {
+   "route": "/reset-password",
+   "auth": "public",
+   "source": "src/main/java/com/ammapickles/backend/controller/AuthViewController.java:157 (needs ?token=)"
+  },
+  {
+   "route": "/home",
+   "auth": "public",
+   "source": "src/main/java/com/ammapickles/backend/controller/HomeViewController.java:27"
+  },
+  {
+   "route": "/products/{id}",
+   "auth": "public",
+   "source": "src/main/java/com/ammapickles/backend/controller/ProductViewController.java:20"
+  },
+  {
+   "route": "/cart",
+   "auth": "login",
+   "source": "src/main/java/com/ammapickles/backend/controller/CartViewController.java:21"
+  },
+  {
+   "route": "/orders",
+   "auth": "login",
+   "source": "src/main/java/com/ammapickles/backend/controller/OrderViewController.java:31"
+  },
+  {
+   "route": "/orders/place",
+   "auth": "login",
+   "source": "src/main/java/com/ammapickles/backend/controller/OrderViewController.java:45"
+  },
+  {
+   "route": "/addresses/add",
+   "auth": "login",
+   "source": "src/main/java/com/ammapickles/backend/controller/AddressViewController.java:21"
+  },
+  {
+   "route": "/profile",
+   "auth": "login",
+   "source": "src/main/java/com/ammapickles/backend/controller/ProfileViewController.java:36"
+  },
+  {
+   "route": "/custom-pickle",
+   "auth": "login",
+   "source": "src/main/java/com/ammapickles/backend/controller/CustomPickleChatController.java:38 (a user without an address is redirected to /addresses/add)"
+  },
+  {
+   "route": "/admin",
+   "auth": "role:admin",
+   "source": "src/main/java/com/ammapickles/backend/controller/AdminViewController.java:47 (the same page as /admin/dashboard)"
+  },
+  {
+   "route": "/admin/dashboard",
+   "auth": "role:admin",
+   "source": "src/main/java/com/ammapickles/backend/controller/AdminViewController.java:47"
+  },
+  {
+   "route": "/admin/orders",
+   "auth": "role:admin",
+   "source": "src/main/java/com/ammapickles/backend/controller/AdminViewController.java:97"
+  },
+  {
+   "route": "/admin/orders/{id}",
+   "auth": "role:admin",
+   "source": "src/main/java/com/ammapickles/backend/controller/AdminViewController.java:118"
+  },
+  {
+   "route": "/admin/products",
+   "auth": "role:admin",
+   "source": "src/main/java/com/ammapickles/backend/controller/AdminViewController.java:141"
+  },
+  {
+   "route": "/admin/products/add",
+   "auth": "role:admin",
+   "source": "src/main/java/com/ammapickles/backend/controller/AdminViewController.java:151"
+  },
+  {
+   "route": "/admin/products/edit/{id}",
+   "auth": "role:admin",
+   "source": "src/main/java/com/ammapickles/backend/controller/AdminViewController.java:179"
+  },
+  {
+   "route": "/admin/custom-orders",
+   "auth": "role:admin",
+   "source": "src/main/java/com/ammapickles/backend/controller/AdminCustomOrderViewController.java:40"
+  },
+  {
+   "route": "/admin/custom-orders/{id}",
+   "auth": "role:admin",
+   "source": "src/main/java/com/ammapickles/backend/controller/AdminCustomOrderViewController.java:73"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/login",
+   "action": "POST /login",
+   "source": "src/main/resources/templates/login.html:62; src/main/java/com/ammapickles/backend/security/SecurityConfig.java",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/register",
+   "action": "POST /register",
+   "source": "src/main/resources/templates/register.html:51; src/main/java/com/ammapickles/backend/controller/AuthViewController.java; src/main/java/com/ammapickles/backend/entity/User.java",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)"
+     ]
+    },
+    {
+     "name": "phone",
+     "type": "tel",
+     "required": false,
+     "rules": [
+      "maxLength(10)",
+      "pattern(^[6-9]\\d{9}$)",
+      "unique"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "at least a number and one of !@#$%^&*"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/forgot-password",
+   "action": "POST /forgot-password",
+   "source": "src/main/resources/templates/forgot-password.html:53; src/main/java/com/ammapickles/backend/controller/AuthViewController.java",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/reset-password",
+   "action": "POST /reset-password",
+   "source": "src/main/resources/templates/reset-password.html:52; src/main/java/com/ammapickles/backend/controller/AuthViewController.java",
+   "fields": [
+    {
+     "name": "token",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "newPassword",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equal to the second password (script)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/home",
+   "action": "GET /home",
+   "source": "src/main/resources/templates/home.html:29; src/main/java/com/ammapickles/backend/controller/HomeViewController.java",
+   "fields": [
+    {
+     "name": "search",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/products/{id}",
+   "action": "POST /cart/add/{id}",
+   "source": "src/main/resources/templates/product-detail.html:264; src/main/java/com/ammapickles/backend/controller/CartViewController.java; src/main/java/com/ammapickles/backend/service/impl/CartServiceImpl.java",
+   "fields": [
+    {
+     "name": "quantity",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "min(1)",
+      "max(10)",
+      "readonly"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/addresses/add",
+   "action": "POST /addresses/add",
+   "source": "src/main/resources/templates/add-address.html:40; src/main/java/com/ammapickles/backend/entity/Address.java",
+   "fields": [
+    {
+     "name": "redirect",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "street",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "city",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "district",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "state",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "pincode",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "pattern(^[1-9][0-9]{5}$)"
+     ]
+    },
+    {
+     "name": "mobileNumber",
+     "type": "tel",
+     "required": true,
+     "rules": [
+      "maxLength(10)",
+      "pattern(^[6-9][0-9]{9}$)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/orders/place",
+   "action": "POST /orders/place",
+   "source": "src/main/resources/templates/place-order.html:128; src/main/java/com/ammapickles/backend/controller/OrderViewController.java",
+   "fields": [
+    {
+     "name": "addressId",
+     "type": "radio",
+     "required": true,
+     "rules": [
+      "options of the own addresses"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/orders/place",
+   "action": "POST /addresses/edit/{id} (dialog)",
+   "source": "src/main/resources/templates/place-order.html:259; src/main/java/com/ammapickles/backend/entity/Address.java",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "street",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "city",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "district",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "state",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "pincode",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "pattern(^[1-9][0-9]{5}$)"
+     ]
+    },
+    {
+     "name": "mobileNumber",
+     "type": "tel",
+     "required": true,
+     "rules": [
+      "maxLength(10)",
+      "pattern(^[6-9][0-9]{9}$)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/profile",
+   "action": "POST /profile/update",
+   "source": "src/main/resources/templates/profile.html:147; src/main/java/com/ammapickles/backend/controller/ProfileViewController.java; src/main/java/com/ammapickles/backend/entity/User.java",
+   "fields": [
+    {
+     "name": "fullName",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "phone",
+     "type": "tel",
+     "required": false,
+     "rules": [
+      "maxLength(10)",
+      "pattern(^[6-9][0-9]{9}$)",
+      "unique"
+     ]
+    },
+    {
+     "name": "newPassword",
+     "type": "password",
+     "required": false,
+     "rules": [
+      "minLength(6)",
+      "equalTo(confirmPassword)"
+     ]
+    },
+    {
+     "name": "confirmPassword",
+     "type": "password",
+     "required": false,
+     "rules": [
+      "equalTo(newPassword)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/products/add",
+   "action": "POST /admin/products/add",
+   "source": "src/main/resources/templates/admin/product-form.html:24; src/main/java/com/ammapickles/backend/entity/Product.java",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "categoryId",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(categories.id)"
+     ]
+    },
+    {
+     "name": "price",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "step(0.01)"
+     ]
+    },
+    {
+     "name": "quantity",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "integer",
+      "min(0)"
+     ]
+    },
+    {
+     "name": "size",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(SMALL,MEDIUM,LARGE)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/products/edit/{id}",
+   "action": "POST /admin/products/edit/{id}",
+   "source": "src/main/resources/templates/admin/product-form.html:65; src/main/java/com/ammapickles/backend/entity/Product.java",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "categoryId",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(categories.id)"
+     ]
+    },
+    {
+     "name": "price",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "step(0.01)"
+     ]
+    },
+    {
+     "name": "quantity",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "integer",
+      "min(0)"
+     ]
+    },
+    {
+     "name": "size",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(SMALL,MEDIUM,LARGE)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/orders/{id}",
+   "action": "POST /admin/orders/{id}/status",
+   "source": "src/main/resources/templates/admin/order-detail.html:109; src/main/java/com/ammapickles/backend/service/impl/OrderServiceImpl.java:178",
+   "fields": [
+    {
+     "name": "status",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(PENDING,CONFIRMED,SHIPPED,DELIVERED,CANCELLED)",
+      "only the states that follow the current one"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/custom-orders/{id}",
+   "action": "POST /admin/custom-orders/{id}/notes",
+   "source": "src/main/resources/templates/admin/custom-order-detail.html:351; src/main/java/com/ammapickles/backend/controller/AdminCustomOrderViewController.java:172",
+   "fields": [
+    {
+     "name": "notes",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/custom-orders/{id}",
+   "action": "POST /admin/custom-orders/{id}/confirm",
+   "source": "src/main/resources/templates/admin/custom-order-detail.html:381; src/main/java/com/ammapickles/backend/controller/AdminCustomOrderViewController.java:125",
+   "fields": [
+    {
+     "name": "agreedPrice",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(1)",
+      "step(0.01)"
+     ]
+    },
+    {
+     "name": "advancePaid",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "step(0.01)"
+     ]
+    },
+    {
+     "name": "paymentReference",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "estimatedDelivery",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "deliveryAddress",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "notes",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "admin",
+  "customer"
+ ],
+ "test_user": {
+  "role": "customer",
+  "login": "demo@example.com",
+  "password": "Demo-pass-2026",
+  "login_path": "/login",
+  "seed_command": null
+ },
+ "build_notes": "Java 17, Spring Boot 3.5.6, Maven, MySQL 8. application.properties reads MYSQLHOST, MYSQLPORT, MYSQLDATABASE, MYSQLUSER, MYSQLPASSWORD and MYSQL_SSL (REQUIRED by default), JWT_SECRET (needed, 32 bytes or more), MAIL_FROM and GEMINI_API_KEY (optional: the chat has rules of its own without it). spring.jpa.hibernate.ddl-auto is none, so the tables must be made another way (the README shows a file with ddl-auto=update; the application.properties.example that it names is not in the repository). README: create the database and insert the roles ROLE_CUSTOMER and ROLE_ADMIN.",
+ "notes": "Roles in user_roles: ROLE_CUSTOMER (the one of /register) and ROLE_ADMIN; nothing in the project creates an administrator, a user, a category or a product, so both users of the config are invented. The register form needs a code sent by mail (Brevo) before it can be sent: the inputs of the code have no name, and without mail the registration cannot be finished. The login takes the mail or the phone. Web pages use a session; /api has its own chain with JWT. After login an admin goes to /admin/dashboard and others to /home; / redirects to /home. The DTO classes with Bean Validation are used by the API; in the web forms the rules are HTML, script or the constraints of the entities at save time (Address.pincode and mobileNumber, User.phoneNumber, Product). In register the length of the name and the strength of the password are only checked by script; the reset form only checks that both passwords are the same (its placeholder says more). The second password of the reset form has no name. An empty phone in the profile is refused by the pattern of the entity. confirmPassword is needed when newPassword is filled. The status and reject buttons of a custom order are forms with only hidden values; the quantity of the cart is a value of its buttons. The chat page sends its text by script (input without name) to /api/custom-pickle/chat. The search form is twice in /home. Not listed: /error, delete and cancel buttons, logout, the REST API."
+}

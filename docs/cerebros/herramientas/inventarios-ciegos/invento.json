@@ -1,0 +1,1317 @@
+{
+ "project": "invento",
+ "framework": "laravel",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/register",
+   "auth": "public",
+   "source": "routes/auth.php:15"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "routes/auth.php:20"
+  },
+  {
+   "route": "/forgot-password",
+   "auth": "public",
+   "source": "routes/auth.php:25"
+  },
+  {
+   "route": "/reset-password/{token}",
+   "auth": "public",
+   "source": "routes/auth.php:31"
+  },
+  {
+   "route": "/verify-email",
+   "auth": "login",
+   "source": "routes/auth.php:39 (a user with a verified mail is redirected)"
+  },
+  {
+   "route": "/confirm-password",
+   "auth": "login",
+   "source": "routes/auth.php:50"
+  },
+  {
+   "route": "/dashboard/login",
+   "auth": "public",
+   "source": "config/filament.php (Filament login page; path dashboard)"
+  },
+  {
+   "route": "/dashboard",
+   "auth": "login",
+   "source": "app/Filament/Pages/Dashboard.php:20"
+  },
+  {
+   "route": "/dashboard/stock-level",
+   "auth": "login",
+   "source": "app/Filament/Pages/StockLevel.php:15"
+  },
+  {
+   "route": "/dashboard/b-l-s",
+   "auth": "login",
+   "source": "app/Filament/Resources/BLResource.php:104"
+  },
+  {
+   "route": "/dashboard/b-l-s/create",
+   "auth": "login",
+   "source": "app/Filament/Resources/BLResource.php:105"
+  },
+  {
+   "route": "/dashboard/b-l-s/{record}/edit",
+   "auth": "login",
+   "source": "app/Filament/Resources/BLResource.php:106"
+  },
+  {
+   "route": "/dashboard/categories",
+   "auth": "login",
+   "source": "app/Filament/Resources/CategoryResource.php:83"
+  },
+  {
+   "route": "/dashboard/categories/create",
+   "auth": "login",
+   "source": "app/Filament/Resources/CategoryResource.php:84"
+  },
+  {
+   "route": "/dashboard/categories/{record}/edit",
+   "auth": "login",
+   "source": "app/Filament/Resources/CategoryResource.php:85"
+  },
+  {
+   "route": "/dashboard/clients",
+   "auth": "login",
+   "source": "app/Filament/Resources/ClientResource.php:115"
+  },
+  {
+   "route": "/dashboard/clients/create",
+   "auth": "login",
+   "source": "app/Filament/Resources/ClientResource.php:116"
+  },
+  {
+   "route": "/dashboard/clients/{record}/edit",
+   "auth": "login",
+   "source": "app/Filament/Resources/ClientResource.php:117"
+  },
+  {
+   "route": "/dashboard/invoices",
+   "auth": "login",
+   "source": "app/Filament/Resources/InvoiceResource.php:113"
+  },
+  {
+   "route": "/dashboard/invoices/create",
+   "auth": "login",
+   "source": "app/Filament/Resources/InvoiceResource.php:114"
+  },
+  {
+   "route": "/dashboard/invoices/{record}/edit",
+   "auth": "login",
+   "source": "app/Filament/Resources/InvoiceResource.php:115"
+  },
+  {
+   "route": "/dashboard/orders",
+   "auth": "login",
+   "source": "app/Filament/Resources/OrderResource.php:191"
+  },
+  {
+   "route": "/dashboard/orders/create",
+   "auth": "login",
+   "source": "app/Filament/Resources/OrderResource.php:192"
+  },
+  {
+   "route": "/dashboard/orders/{record}/edit",
+   "auth": "login",
+   "source": "app/Filament/Resources/OrderResource.php:193"
+  },
+  {
+   "route": "/dashboard/products",
+   "auth": "login",
+   "source": "app/Filament/Resources/ProductResource.php:111"
+  },
+  {
+   "route": "/dashboard/products/create",
+   "auth": "login",
+   "source": "app/Filament/Resources/ProductResource.php:112"
+  },
+  {
+   "route": "/dashboard/products/{record}/edit",
+   "auth": "login",
+   "source": "app/Filament/Resources/ProductResource.php:113"
+  },
+  {
+   "route": "/dashboard/sales",
+   "auth": "login",
+   "source": "app/Filament/Resources/SaleResource.php:214"
+  },
+  {
+   "route": "/dashboard/sales/create",
+   "auth": "login",
+   "source": "app/Filament/Resources/SaleResource.php:215"
+  },
+  {
+   "route": "/dashboard/sales/{record}/edit",
+   "auth": "login",
+   "source": "app/Filament/Resources/SaleResource.php:216"
+  },
+  {
+   "route": "/dashboard/suppliers",
+   "auth": "login",
+   "source": "app/Filament/Resources/SupplierResource.php:108"
+  },
+  {
+   "route": "/dashboard/suppliers/create",
+   "auth": "login",
+   "source": "app/Filament/Resources/SupplierResource.php:109"
+  },
+  {
+   "route": "/dashboard/suppliers/{record}/edit",
+   "auth": "login",
+   "source": "app/Filament/Resources/SupplierResource.php:110"
+  },
+  {
+   "route": "/dashboard/users",
+   "auth": "login",
+   "source": "app/Filament/Resources/UserResource.php:83"
+  },
+  {
+   "route": "/dashboard/users/create",
+   "auth": "login",
+   "source": "app/Filament/Resources/UserResource.php:84"
+  },
+  {
+   "route": "/dashboard/users/{record}/edit",
+   "auth": "login",
+   "source": "app/Filament/Resources/UserResource.php:85"
+  },
+  {
+   "route": "/dashboard/client-settlements",
+   "auth": "login",
+   "source": "app/Filament/Resources/ClientSettlementResource.php:91"
+  },
+  {
+   "route": "/dashboard/supplier-settlements",
+   "auth": "login",
+   "source": "app/Filament/Resources/SupplierSettlementResource.php:83"
+  },
+  {
+   "route": "/export/order/{id}",
+   "auth": "login",
+   "source": "routes/web.php:34"
+  },
+  {
+   "route": "/export/sale/{id}",
+   "auth": "login",
+   "source": "routes/web.php:35"
+  },
+  {
+   "route": "/export/invoice/{id}",
+   "auth": "login",
+   "source": "routes/web.php:36"
+  },
+  {
+   "route": "/export/bl/{id}",
+   "auth": "login",
+   "source": "routes/web.php:37"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/register",
+   "action": "POST /register",
+   "source": "resources/views/auth/register.blade.php:2; app/Http/Controllers/Auth/RegisteredUserController.php",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "equalTo(password_confirmation)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/login",
+   "action": "POST /login",
+   "source": "resources/views/auth/login.blade.php:5; app/Http/Requests/Auth/LoginRequest.php",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "remember",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/forgot-password",
+   "action": "POST /forgot-password",
+   "source": "resources/views/auth/forgot-password.blade.php:9; app/Http/Controllers/Auth/PasswordResetLinkController.php",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/reset-password/{token}",
+   "action": "POST /reset-password",
+   "source": "resources/views/auth/reset-password.blade.php:2; app/Http/Controllers/Auth/NewPasswordController.php",
+   "fields": [
+    {
+     "name": "token",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "equalTo(password_confirmation)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/confirm-password",
+   "action": "POST /confirm-password",
+   "source": "resources/views/auth/confirm-password.blade.php:6; app/Http/Controllers/Auth/ConfirmablePasswordController.php",
+   "fields": [
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/login",
+   "action": "Livewire authenticate",
+   "source": "config/filament.php (Filament login component, in vendor)",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "remember",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/b-l-s/create",
+   "action": "Livewire create",
+   "source": "app/Filament/Resources/BLResource.php:30",
+   "fields": [
+    {
+     "name": "supplier_id",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "order_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "delivered orders of the supplier"
+     ]
+    },
+    {
+     "name": "number",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "date",
+     "type": "date",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/b-l-s/{record}/edit",
+   "action": "Livewire save",
+   "source": "app/Filament/Resources/BLResource.php:30",
+   "fields": [
+    {
+     "name": "supplier_id",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "order_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "delivered orders of the supplier"
+     ]
+    },
+    {
+     "name": "number",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "date",
+     "type": "date",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/invoices/create",
+   "action": "Livewire create",
+   "source": "app/Filament/Resources/InvoiceResource.php:37",
+   "fields": [
+    {
+     "name": "supplier_id",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "order_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "delivered orders of the supplier"
+     ]
+    },
+    {
+     "name": "number",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "date",
+     "type": "date",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/invoices/{record}/edit",
+   "action": "Livewire save",
+   "source": "app/Filament/Resources/InvoiceResource.php:37",
+   "fields": [
+    {
+     "name": "supplier_id",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "order_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "delivered orders of the supplier"
+     ]
+    },
+    {
+     "name": "number",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "date",
+     "type": "date",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/categories/create",
+   "action": "Livewire create",
+   "source": "app/Filament/Resources/CategoryResource.php:27",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/categories/{record}/edit",
+   "action": "Livewire save",
+   "source": "app/Filament/Resources/CategoryResource.php:27",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/clients/create",
+   "action": "Livewire create",
+   "source": "app/Filament/Resources/ClientResource.php:33",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "surname",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "phone",
+     "type": "tel",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "balance",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "disabled"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/clients/{record}/edit",
+   "action": "Livewire save",
+   "source": "app/Filament/Resources/ClientResource.php:33",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "surname",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "phone",
+     "type": "tel",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "balance",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "disabled"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/products/create",
+   "action": "Livewire create",
+   "source": "app/Filament/Resources/ProductResource.php:28",
+   "fields": [
+    {
+     "name": "category_id",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "total_quantity",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "disabled"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/products/{record}/edit",
+   "action": "Livewire save",
+   "source": "app/Filament/Resources/ProductResource.php:28",
+   "fields": [
+    {
+     "name": "category_id",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "total_quantity",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "disabled"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/suppliers/create",
+   "action": "Livewire create",
+   "source": "app/Filament/Resources/SupplierResource.php:26",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "surname",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "phone",
+     "type": "tel",
+     "required": true,
+     "rules": [
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "balance",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "numeric",
+      "disabled"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/suppliers/{record}/edit",
+   "action": "Livewire save",
+   "source": "app/Filament/Resources/SupplierResource.php:26",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "surname",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "phone",
+     "type": "tel",
+     "required": true,
+     "rules": [
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "balance",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "numeric",
+      "disabled"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/users/create",
+   "action": "Livewire create",
+   "source": "app/Filament/Resources/UserResource.php:26",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "is_admin",
+     "type": "checkbox",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/users/{record}/edit",
+   "action": "Livewire save",
+   "source": "app/Filament/Resources/UserResource.php:26",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "is_admin",
+     "type": "checkbox",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/orders/create",
+   "action": "Livewire create",
+   "source": "app/Filament/Resources/OrderResource.php:44",
+   "fields": [
+    {
+     "name": "supplier_id",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "date",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "afterOrEqual(today)"
+     ]
+    },
+    {
+     "name": "delivered",
+     "type": "checkbox",
+     "required": true,
+     "rules": [
+      "disabled"
+     ]
+    },
+    {
+     "name": "total_price",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "numeric",
+      "disabled"
+     ]
+    },
+    {
+     "name": "total_paid",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "numeric",
+      "disabled"
+     ]
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(PAID,UNPAID)",
+      "disabled"
+     ]
+    },
+    {
+     "name": "orderProducts[{i}].product_id",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "orderProducts[{i}].quantity",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)"
+     ]
+    },
+    {
+     "name": "orderProducts[{i}].unit_price",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "disabled"
+     ]
+    },
+    {
+     "name": "orderProducts[{i}].sale_price",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "greaterOrEqual(unit_price)",
+      "disabled"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/orders/{record}/edit",
+   "action": "Livewire save",
+   "source": "app/Filament/Resources/OrderResource.php:44",
+   "fields": [
+    {
+     "name": "supplier_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "disabled"
+     ]
+    },
+    {
+     "name": "date",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "afterOrEqual(today)"
+     ]
+    },
+    {
+     "name": "delivered",
+     "type": "checkbox",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "total_price",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "numeric",
+      "disabled"
+     ]
+    },
+    {
+     "name": "total_paid",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "numeric",
+      "disabled"
+     ]
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(PAID,UNPAID)",
+      "disabled"
+     ]
+    },
+    {
+     "name": "orderProducts[{i}].product_id",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "orderProducts[{i}].quantity",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)"
+     ]
+    },
+    {
+     "name": "orderProducts[{i}].unit_price",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)"
+     ]
+    },
+    {
+     "name": "orderProducts[{i}].sale_price",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "greaterOrEqual(unit_price)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/sales/create",
+   "action": "Livewire create",
+   "source": "app/Filament/Resources/SaleResource.php:42",
+   "fields": [
+    {
+     "name": "client_id",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "date",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "afterOrEqual(today)"
+     ]
+    },
+    {
+     "name": "purchased",
+     "type": "checkbox",
+     "required": true,
+     "rules": [
+      "disabled"
+     ]
+    },
+    {
+     "name": "total_price",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "disabled"
+     ]
+    },
+    {
+     "name": "total_paid",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "lessOrEqual(total_price)",
+      "disabled"
+     ]
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(PAID,UNPAID)",
+      "disabled"
+     ]
+    },
+    {
+     "name": "saleProducts[{i}].product_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "products with stock"
+     ]
+    },
+    {
+     "name": "saleProducts[{i}].quantity",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "max(total_quantity)"
+     ]
+    },
+    {
+     "name": "saleProducts[{i}].unit_price",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "disabled"
+     ]
+    },
+    {
+     "name": "saleProducts[{i}].sale_price",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "greaterOrEqual(unit_price)",
+      "disabled"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/sales/{record}/edit",
+   "action": "Livewire save",
+   "source": "app/Filament/Resources/SaleResource.php:42",
+   "fields": [
+    {
+     "name": "client_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "disabled"
+     ]
+    },
+    {
+     "name": "date",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "afterOrEqual(today)"
+     ]
+    },
+    {
+     "name": "purchased",
+     "type": "checkbox",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "total_price",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "disabled"
+     ]
+    },
+    {
+     "name": "total_paid",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "lessOrEqual(total_price)",
+      "disabled"
+     ]
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(PAID,UNPAID)",
+      "disabled"
+     ]
+    },
+    {
+     "name": "saleProducts[{i}].product_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "products with stock"
+     ]
+    },
+    {
+     "name": "saleProducts[{i}].quantity",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "max(total_quantity)"
+     ]
+    },
+    {
+     "name": "saleProducts[{i}].unit_price",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "disabled"
+     ]
+    },
+    {
+     "name": "saleProducts[{i}].sale_price",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "greaterOrEqual(unit_price)",
+      "disabled"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/orders/{record}/edit",
+   "action": "Livewire create settlement (modal)",
+   "source": "app/Filament/Resources/OrderResource/RelationManagers/SettlementsRelationManager.php:18",
+   "fields": [
+    {
+     "name": "amount",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "max(total_price - total_paid)"
+     ]
+    },
+    {
+     "name": "date",
+     "type": "date",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/sales/{record}/edit",
+   "action": "Livewire create settlement (modal)",
+   "source": "app/Filament/Resources/SaleResource/RelationManagers/SettlementsRelationManager.php:20",
+   "fields": [
+    {
+     "name": "amount",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "max(total_price - total_paid)"
+     ]
+    },
+    {
+     "name": "date",
+     "type": "date",
+     "required": true,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "admin"
+ ],
+ "test_user": {
+  "role": "admin",
+  "login": "admin@invento.com",
+  "password": "password",
+  "login_path": "/dashboard/login",
+  "seed_command": "php artisan migrate:fresh --seed"
+ },
+ "build_notes": "Laravel 9 (PHP 8.1), Filament 2.16 (Livewire 2), Breeze, laravel-dompdf, Vite. MySQL per .env.example. README: composer install, npm install, .env, key:generate, migrate:fresh --seed, npm run dev and artisan serve. The seeder creates three users with password \"password\", among them admin@invento.com, and demo suppliers, clients, products, orders and documents.",
+ "notes": "The application is a Filament panel with path dashboard (config/filament.php); its forms are Livewire components, so the input names are the state keys of the schema. / redirects to /dashboard/login. users.is_admin exists but nothing checks it: canAccessFilament always answers true, any user with a session can use everything. The slug of BLResource is b-l-s (Filament rule for the class name). The Breeze pages /login and /register also exist and use the same guard, but after them the user goes to /admin, which does not exist. The unique rules of suppliers and users do not ignore the record being edited, so saving an edit with the same mail fails. The client email is unique in the database only. In a new order delivered, unit_price and sale_price are disabled; in the edit, supplier_id is disabled and, when the order was delivered, also delivered and the products (the same with purchased for sales). The payment section of both is always disabled. The tel() of the phones also adds the pattern of Filament for telephone numbers, and the selects with a relationship an exists check; both come from the library. Table search boxes and table filters (category, payment status, delivered, is_admin, paid) are not listed as forms. Skipped: /profile (its layout calls the route name dashboard, which does not exist, so it fails; its forms are not listed), /query (JSON), verify link. /export/... are printable HTML documents. /export/invoice and /export/bl take the id of the order."
+}

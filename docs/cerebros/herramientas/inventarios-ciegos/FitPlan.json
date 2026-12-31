@@ -1,0 +1,857 @@
+{
+ "project": "FitPlan",
+ "framework": "rails",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/welcome",
+   "auth": "public",
+   "source": "config/routes.rb:5"
+  },
+  {
+   "route": "/sign_in",
+   "auth": "public",
+   "source": "config/routes.rb:6"
+  },
+  {
+   "route": "/sign_up",
+   "auth": "public",
+   "source": "config/routes.rb:8"
+  },
+  {
+   "route": "/identity/password_reset/new",
+   "auth": "public",
+   "source": "config/routes.rb:22"
+  },
+  {
+   "route": "/identity/password_reset/edit",
+   "auth": "public",
+   "source": "config/routes.rb:22 (needs ?sid= with a valid token)"
+  },
+  {
+   "route": "/",
+   "auth": "login",
+   "source": "config/routes.rb:87 (same page as /sheets)"
+  },
+  {
+   "route": "/sheets",
+   "auth": "login",
+   "source": "config/routes.rb:57"
+  },
+  {
+   "route": "/sheets/new",
+   "auth": "login",
+   "source": "config/routes.rb:57"
+  },
+  {
+   "route": "/sheets/{id}/edit",
+   "auth": "login",
+   "source": "config/routes.rb:57"
+  },
+  {
+   "route": "/sheets/{sheet_id}/diets",
+   "auth": "login",
+   "source": "config/routes.rb:66 (a workout sheet redirects to its workouts)"
+  },
+  {
+   "route": "/sheets/{sheet_id}/diets/new",
+   "auth": "login",
+   "source": "config/routes.rb:66"
+  },
+  {
+   "route": "/sheets/{sheet_id}/diets/{id}/edit",
+   "auth": "login",
+   "source": "config/routes.rb:66"
+  },
+  {
+   "route": "/sheets/{sheet_id}/workouts",
+   "auth": "login",
+   "source": "config/routes.rb:71 (a diet sheet redirects to its diets)"
+  },
+  {
+   "route": "/sheets/{sheet_id}/workouts/new",
+   "auth": "login",
+   "source": "config/routes.rb:71"
+  },
+  {
+   "route": "/sheets/{sheet_id}/workouts/{id}/edit",
+   "auth": "login",
+   "source": "config/routes.rb:71"
+  },
+  {
+   "route": "/sheets/shares",
+   "auth": "login",
+   "source": "config/routes.rb:50"
+  },
+  {
+   "route": "/sheets/shares/new",
+   "auth": "login",
+   "source": "config/routes.rb:50"
+  },
+  {
+   "route": "/sheets/shares/{id}",
+   "auth": "login",
+   "source": "config/routes.rb:50"
+  },
+  {
+   "route": "/sheets/requests/{id}/preview_content",
+   "auth": "login",
+   "source": "config/routes.rb:52"
+  },
+  {
+   "route": "/sessions",
+   "auth": "login",
+   "source": "config/routes.rb:16"
+  },
+  {
+   "route": "/password/edit",
+   "auth": "login",
+   "source": "config/routes.rb:17"
+  },
+  {
+   "route": "/identity/settings",
+   "auth": "login",
+   "source": "config/routes.rb:19"
+  },
+  {
+   "route": "/identity/email/edit",
+   "auth": "login",
+   "source": "config/routes.rb:20"
+  },
+  {
+   "route": "/identity/profile",
+   "auth": "login",
+   "source": "config/routes.rb:23"
+  },
+  {
+   "route": "/identity/profile/edit",
+   "auth": "login",
+   "source": "config/routes.rb:23"
+  },
+  {
+   "route": "/identity/healthy_metric",
+   "auth": "login",
+   "source": "config/routes.rb:25"
+  },
+  {
+   "route": "/identity/healthy_metric/new",
+   "auth": "login",
+   "source": "config/routes.rb:25"
+  },
+  {
+   "route": "/identity/healthy_metric/edit",
+   "auth": "login",
+   "source": "config/routes.rb:25"
+  },
+  {
+   "route": "/social/profiles",
+   "auth": "login",
+   "source": "config/routes.rb:29"
+  },
+  {
+   "route": "/social/profiles/{handle}",
+   "auth": "login",
+   "source": "config/routes.rb:29"
+  },
+  {
+   "route": "/social/profiles/{handle}/followers",
+   "auth": "login",
+   "source": "config/routes.rb:33"
+  },
+  {
+   "route": "/social/profiles/{handle}/followings",
+   "auth": "login",
+   "source": "config/routes.rb:34"
+  },
+  {
+   "route": "/recommendation/new",
+   "auth": "login",
+   "source": "config/routes.rb:46"
+  },
+  {
+   "route": "/dashboard",
+   "auth": "login",
+   "source": "config/routes.rb:78"
+  },
+  {
+   "route": "/rankings/global",
+   "auth": "login",
+   "source": "config/routes.rb:83"
+  },
+  {
+   "route": "/rankings/friends",
+   "auth": "login",
+   "source": "config/routes.rb:84"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/sign_in",
+   "action": "POST /sign_in",
+   "source": "app/views/sessions/new.html.erb:22; app/controllers/sessions_controller.rb",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/sign_up",
+   "action": "POST /sign_up",
+   "source": "app/views/registrations/new.html.erb:22; app/models/user.rb",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "no links"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/identity/password_reset/new",
+   "action": "POST /identity/password_reset",
+   "source": "app/views/identity/password_resets/new.html.erb:3; app/controllers/identity/password_resets_controller.rb",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/identity/password_reset/edit",
+   "action": "PATCH /identity/password_reset (POST with _method)",
+   "source": "app/views/identity/password_resets/edit.html.erb:3; app/models/user.rb",
+   "fields": [
+    {
+     "name": "sid",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/password/edit",
+   "action": "PATCH /password (POST with _method)",
+   "source": "app/views/passwords/edit.html.erb:3; app/controllers/passwords_controller.rb; app/models/user.rb",
+   "fields": [
+    {
+     "name": "password_challenge",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/identity/email/edit",
+   "action": "PATCH /identity/email (POST with _method)",
+   "source": "app/views/identity/emails/edit.html.erb:20; app/controllers/identity/emails_controller.rb; app/models/user.rb",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password_challenge",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/identity/profile",
+   "action": "PATCH /identity/avatar (POST with _method, multipart)",
+   "source": "app/views/identity/profiles/_avatar_form.html.erb:1; app/models/user.rb",
+   "fields": [
+    {
+     "name": "avatar",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(image/png,image/jpeg,image/jpg)",
+      "maxSize(4MB)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/identity/profile/edit",
+   "action": "PATCH /identity/profile (POST with _method)",
+   "source": "app/views/identity/profiles/edit.html.erb:3; app/models/user.rb",
+   "fields": [
+    {
+     "name": "user[name]",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "no links"
+     ]
+    },
+    {
+     "name": "user[handle]",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(3)",
+      "unique",
+      "pattern(^[a-z0-9]+(?:-[a-z0-9]+)*$)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/identity/healthy_metric/new",
+   "action": "POST /identity/healthy_metric",
+   "source": "app/views/identity/healthy_metrics/_form.html.erb:1; app/models/healthy_metric.rb",
+   "fields": [
+    {
+     "name": "healthy_metric[height]",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "min(0.5)",
+      "max(2.6)",
+      "step(0.01)",
+      "greaterThan(0)"
+     ]
+    },
+    {
+     "name": "healthy_metric[weight]",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "min(1)",
+      "step(0.1)",
+      "greaterThan(0)"
+     ]
+    },
+    {
+     "name": "healthy_metric[birth_date]",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "beforeOrEqual(today)"
+     ]
+    },
+    {
+     "name": "healthy_metric[gender]",
+     "type": "radio",
+     "required": false,
+     "rules": [
+      "in(male,female)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/identity/healthy_metric/edit",
+   "action": "PATCH /identity/healthy_metric (POST with _method)",
+   "source": "app/views/identity/healthy_metrics/_form.html.erb:1; app/models/healthy_metric.rb",
+   "fields": [
+    {
+     "name": "healthy_metric[height]",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "min(0.5)",
+      "max(2.6)",
+      "step(0.01)",
+      "greaterThan(0)"
+     ]
+    },
+    {
+     "name": "healthy_metric[weight]",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "min(1)",
+      "step(0.1)",
+      "greaterThan(0)"
+     ]
+    },
+    {
+     "name": "healthy_metric[birth_date]",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "beforeOrEqual(today)"
+     ]
+    },
+    {
+     "name": "healthy_metric[gender]",
+     "type": "radio",
+     "required": false,
+     "rules": [
+      "in(male,female)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/sheets",
+   "action": "GET /sheets",
+   "source": "app/views/sheets/_search.html.erb:1",
+   "fields": [
+    {
+     "name": "type",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "completed",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "search",
+     "type": "search",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/sheets/new",
+   "action": "POST /sheets",
+   "source": "app/views/sheets/_form.html.erb:1; app/models/sheet.rb",
+   "fields": [
+    {
+     "name": "sheet[name]",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "sheet[description]",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "sheet[sheet_type]",
+     "type": "radio",
+     "required": true,
+     "rules": [
+      "in(workout,diet)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/sheets/{id}/edit",
+   "action": "PATCH /sheets/{id} (POST with _method)",
+   "source": "app/views/sheets/_form.html.erb:1; app/models/sheet.rb",
+   "fields": [
+    {
+     "name": "sheet[name]",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "sheet[description]",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "sheet[sheet_type]",
+     "type": "radio",
+     "required": true,
+     "rules": [
+      "in(workout,diet)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/sheets/{sheet_id}/diets/new",
+   "action": "POST /sheets/{sheet_id}/diets",
+   "source": "app/views/diets/_form.html.erb:1; app/models/diet.rb",
+   "fields": [
+    {
+     "name": "diet[meal]",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "diet[description]",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "rich text"
+     ]
+    },
+    {
+     "name": "diet[protein_g]",
+     "type": "number",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "diet[carbohydrate_g]",
+     "type": "number",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "diet[fat_g]",
+     "type": "number",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/sheets/{sheet_id}/workouts/new",
+   "action": "POST /sheets/{sheet_id}/workouts (multipart)",
+   "source": "app/views/workouts/_form.html.erb:1; app/models/workout.rb",
+   "fields": [
+    {
+     "name": "workout[exercise]",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "workout[series]",
+     "type": "number",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "workout[repetitions]",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(20)"
+     ]
+    },
+    {
+     "name": "workout[interval]",
+     "type": "number",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "workout[charge]",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(low,medium,high)"
+     ]
+    },
+    {
+     "name": "workout[video]",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(video/mp4,video/mpeg,video/quicktime)",
+      "maxSize(16MB)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/sheets/{sheet_id}/diets/{id}/edit",
+   "action": "PATCH /sheets/{sheet_id}/diets/{id} (POST with _method)",
+   "source": "app/views/diets/_form.html.erb:1; app/models/diet.rb",
+   "fields": [
+    {
+     "name": "diet[meal]",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "diet[description]",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "rich text"
+     ]
+    },
+    {
+     "name": "diet[protein_g]",
+     "type": "number",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "diet[carbohydrate_g]",
+     "type": "number",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "diet[fat_g]",
+     "type": "number",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/sheets/{sheet_id}/workouts/{id}/edit",
+   "action": "PATCH /sheets/{sheet_id}/workouts/{id} (POST with _method) (multipart)",
+   "source": "app/views/workouts/_form.html.erb:1; app/models/workout.rb",
+   "fields": [
+    {
+     "name": "workout[exercise]",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "workout[series]",
+     "type": "number",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "workout[repetitions]",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(20)"
+     ]
+    },
+    {
+     "name": "workout[interval]",
+     "type": "number",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "workout[charge]",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(low,medium,high)"
+     ]
+    },
+    {
+     "name": "workout[video]",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(video/mp4,video/mpeg,video/quicktime)",
+      "maxSize(16MB)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/sheets/shares/new",
+   "action": "GET /sheets/shares/new",
+   "source": "app/views/sheets/shares/new.html.erb:4",
+   "fields": [
+    {
+     "name": "query",
+     "type": "search",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/sheets/shares/new",
+   "action": "POST /sheets/shares?handle= (one form per friend)",
+   "source": "app/views/sheets/shares/_recipient_form.html.erb:2; app/controllers/sheets/shares_controller.rb",
+   "fields": [
+    {
+     "name": "sheet_ids[]",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "multiple",
+      "at most 5"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/social/profiles",
+   "action": "GET /social/profiles",
+   "source": "app/views/social/profiles/index.html.erb:3",
+   "fields": [
+    {
+     "name": "query",
+     "type": "search",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/recommendation/new",
+   "action": "POST /recommendation (AJAX; only with a connected OpenRouter account)",
+   "source": "app/views/recommendations/_form.html.erb:1; lib/open_router/recommendation/restrictions.rb",
+   "fields": [
+    {
+     "name": "recommendation[model]",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "recommendation[kind]",
+     "type": "radio",
+     "required": false,
+     "rules": [
+      "options(workout,diet,both)"
+     ]
+    },
+    {
+     "name": "recommendation[split]",
+     "type": "radio",
+     "required": false,
+     "rules": [
+      "options(1,2,3,4,5)"
+     ]
+    },
+    {
+     "name": "recommendation[mode]",
+     "type": "radio",
+     "required": false,
+     "rules": [
+      "options(add,improve)"
+     ]
+    },
+    {
+     "name": "recommendation[goal]",
+     "type": "radio",
+     "required": false,
+     "rules": [
+      "options(lose_weight,gain_muscle,maintain_weight)"
+     ]
+    },
+    {
+     "name": "recommendation[activity_level]",
+     "type": "radio",
+     "required": false,
+     "rules": [
+      "options(sedentary,lightly_active,moderately_active,very_active)"
+     ]
+    },
+    {
+     "name": "recommendation[dietary_preference]",
+     "type": "radio",
+     "required": false,
+     "rules": [
+      "options(none,vegetarian,vegan,keto,paleo)"
+     ]
+    },
+    {
+     "name": "recommendation[notes]",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(500)"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "user"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "tester@fitplan.dev",
+  "password": "password123",
+  "login_path": "/sign_in",
+  "seed_command": "rails db:prepare"
+ },
+ "build_notes": "Rails 8 (Ruby 4.0.10), PostgreSQL with four databases in development (primary, cache, queue, cable), importmap, Bootstrap built with yarn build:css, libvips for the images. README: bundle install, rails db:prepare, yarn build:css, rails s. db/seeds.rb runs only in development and creates tester@fitplan.dev, ana@fitplan.dev and bruno@fitplan.dev with password123, with sheets, follows, a pending share and completions. The Google and Facebook logins and OpenRouter need keys and network; the application starts without them.",
+ "notes": "One kind of user, no roles; without a session every page redirects to /welcome. The sheets are always looked up in the own user. Languages en and pt with a button (no prefix). The session and the password of the user use has_secure_password: the challenge is the current password. The mail in the email form is stored as unconfirmed until the link of the mail is opened; its uniqueness is checked only then. The recommendation form is drawn only after connecting an OpenRouter account (external); without it /recommendation/new shows the connect button. mode appears only for a sheet that already has items, and kind and split only without a sheet. The sheet, diet and workout forms have no HTML required; the model requires name and sheet_type, meal, and exercise, series and repetitions. The birth date limit and the height limits are only HTML (the server asks for more than 0). The limit of 5 sheets is in a script. Skipped: /open_router/usage (a fragment, empty without the account), /open_router/connection/callback, /auth/{provider}/callback and /handoff (external login), /session_handoff, /identity/email_verification (redirect), /dashboard/charts (turbo stream or redirect), PWA files, /up, and /sessions/{id} (route without an action). Forms without fields (follow, complete, delete, language, logout) are not listed."
+}

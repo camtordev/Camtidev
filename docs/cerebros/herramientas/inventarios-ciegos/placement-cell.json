@@ -1,0 +1,264 @@
+{
+ "project": "placement-cell",
+ "framework": "express",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "routes/home.js:9 homepage (login form when anonymous; dashboard of students and interviews when logged in)"
+  },
+  {
+   "route": "/signup",
+   "auth": "public",
+   "source": "routes/home.js:10"
+  },
+  {
+   "route": "/profile/{id}",
+   "auth": "login",
+   "source": "routes/home.js:26 (checkAuthentication)"
+  },
+  {
+   "route": "/jobs",
+   "auth": "login",
+   "source": "routes/jobs.js (checkAuthentication)"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/",
+   "action": "POST /create-session",
+   "source": "views/home.ejs (anonymous)",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/",
+   "action": "POST /students/add",
+   "source": "views/home.ejs student-form (logged in); models/student.js",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(3)"
+     ]
+    },
+    {
+     "name": "age",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(1)",
+      "max(100)"
+     ]
+    },
+    {
+     "name": "gender",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(male,female,other)"
+     ]
+    },
+    {
+     "name": "college",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)"
+     ]
+    },
+    {
+     "name": "batch",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(A1,A2,A3,B1,B2,B3,C1,C2,C3)"
+     ]
+    },
+    {
+     "name": "status",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "dsa_score",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0)",
+      "max(30)"
+     ]
+    },
+    {
+     "name": "react_score",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0)",
+      "max(30)"
+     ]
+    },
+    {
+     "name": "web_score",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0)",
+      "max(30)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/",
+   "action": "POST /interviews/add",
+   "source": "views/home.ejs interview-form (logged in)",
+   "fields": [
+    {
+     "name": "company",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)"
+     ]
+    },
+    {
+     "name": "date",
+     "type": "date",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/",
+   "action": "POST /interviews/students/add (by script)",
+   "source": "views/_interview-accordion.ejs + views/_student-list.ejs (one per interview slot); models/result.js",
+   "fields": [
+    {
+     "name": "name",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "result",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(pass,fail,on hold,not attended,to be decided)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/signup",
+   "action": "POST /create-user",
+   "source": "views/signup.ejs; config/middleware.js BEValidation; home_controller.js createUser; models/employee.js",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(3)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)"
+     ]
+    },
+    {
+     "name": "confirm_password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/profile/{id}",
+   "action": "POST /update/{id} (multipart)",
+   "source": "views/profile.ejs (own profile only); models/employee.js",
+   "fields": [
+    {
+     "name": "avatar",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(image/png, image/gif, image/jpeg, image/jpg, image/svg)",
+      "maxSize(3MB)"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(3)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "user"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "email",
+  "password": "Demo-pass-2026",
+  "login_path": "/",
+  "seed_command": null
+ },
+ "build_notes": "Node + Express + EJS + MongoDB (mongoose). Env per ENV_FORMAT.json (DEVELOPMENT_DB, DB_NAME, session cookie key, website link, GOOGLE_CLIENT_ID/SECRET/callback: passport-google strategy is always configured). Assets by gulp (public/assets, rev-manifest).",
+ "notes": "One kind of user (Employee). Local login is the form of /; Google login is optional. /report downloads a CSV (skipped); /destroy-session and /auth/google only redirect. status of the student form is disabled/readonly. Student and interview forms are sent by script (AJAX). Slots are added on the client from views/templates.ejs. maxSize 3MB of avatar is checked in the client and in the multer filter."
+}

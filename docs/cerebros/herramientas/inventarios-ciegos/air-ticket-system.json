@@ -1,0 +1,913 @@
+{
+ "project": "air-ticket-system",
+ "framework": "flask",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "flask_app.py:92 (a logged-in user is redirected)"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "flask_app.py:99"
+  },
+  {
+   "route": "/register",
+   "auth": "public",
+   "source": "flask_app.py:104"
+  },
+  {
+   "route": "/about_us",
+   "auth": "public",
+   "source": "flask_app.py:109"
+  },
+  {
+   "route": "/register_customer",
+   "auth": "public",
+   "source": "flask_app.py:114"
+  },
+  {
+   "route": "/register_staff",
+   "auth": "public",
+   "source": "flask_app.py:119"
+  },
+  {
+   "route": "/register_agent",
+   "auth": "public",
+   "source": "flask_app.py:129"
+  },
+  {
+   "route": "/staff_view_customers",
+   "auth": "public",
+   "source": "flask_app.py:1079 (no check of the session; redirects to itself while there are no purchases of the last year)"
+  },
+  {
+   "route": "/staff_view_reports",
+   "auth": "public",
+   "source": "flask_app.py:1256 (no check of the session)"
+  },
+  {
+   "route": "/customer_flight_search",
+   "auth": "public",
+   "source": "flask_app.py:1528 (no check of the session)"
+  },
+  {
+   "route": "/agent_flight_search",
+   "auth": "public",
+   "source": "flask_app.py:1681 (no check of the session)"
+  },
+  {
+   "route": "/home",
+   "auth": "login",
+   "source": "flask_app.py:294"
+  },
+  {
+   "route": "/customer_spending",
+   "auth": "login",
+   "source": "flask_app.py:2378"
+  },
+  {
+   "route": "/agent_view_commission",
+   "auth": "login",
+   "source": "flask_app.py:2044"
+  },
+  {
+   "route": "/logout",
+   "auth": "login",
+   "source": "flask_app.py:2415 (closes the session and shows a page)"
+  },
+  {
+   "route": "/staff_add_airplane",
+   "auth": "role:admin",
+   "source": "flask_app.py:458 (permission admin of the airline staff)"
+  },
+  {
+   "route": "/staff_add_airport",
+   "auth": "role:admin",
+   "source": "flask_app.py:543 (permission admin of the airline staff)"
+  },
+  {
+   "route": "/staff_create_flight",
+   "auth": "role:admin",
+   "source": "flask_app.py:608 (permission admin of the airline staff)"
+  },
+  {
+   "route": "/staff_grant_permissions",
+   "auth": "role:admin",
+   "source": "flask_app.py:767 (permission admin of the airline staff)"
+  },
+  {
+   "route": "/staff_add_agents",
+   "auth": "role:admin",
+   "source": "flask_app.py:845 (permission admin of the airline staff)"
+  },
+  {
+   "route": "/staff_change_flight_status",
+   "auth": "role:admin,operator",
+   "source": "flask_app.py:714"
+  },
+  {
+   "route": "/staff_view_agents",
+   "auth": "role:airline staff",
+   "source": "flask_app.py:932"
+  },
+  {
+   "route": "/staff_view_top_destinations",
+   "auth": "role:airline staff",
+   "source": "flask_app.py:1030"
+  },
+  {
+   "route": "/staff_revenue_report",
+   "auth": "role:airline staff",
+   "source": "flask_app.py:1170"
+  },
+  {
+   "route": "/staff_view_my_flight",
+   "auth": "role:airline staff",
+   "source": "flask_app.py:1390"
+  },
+  {
+   "route": "/agent_top_customer",
+   "auth": "role:booking agent",
+   "source": "flask_app.py:2163 (an agent approved by an airline)"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/",
+   "action": "POST /flightSearchA",
+   "source": "templates/main_page.html:39; flask_app.py",
+   "fields": [
+    {
+     "name": "searchFactorA",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options(Source City/Airport,Destination City/Airport,Date)"
+     ]
+    },
+    {
+     "name": "sourceCityA",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "destinationCityA",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "dateA",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "date"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/",
+   "action": "POST /flightSearchB",
+   "source": "templates/main_page.html:103; flask_app.py",
+   "fields": [
+    {
+     "name": "searchFactorB",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options(Flight Number,Date)"
+     ]
+    },
+    {
+     "name": "flightNumber",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "dateB",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "date"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/login",
+   "action": "POST /loginAuth",
+   "source": "templates/login.html:25; flask_app.py",
+   "fields": [
+    {
+     "name": "user_type",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options(Customer,Airline Staff,Booking Agent)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/register_customer",
+   "action": "POST /registerCustomer",
+   "source": "templates/register_customer.html:28; flask_app.py; sql_scripts/init_db/01_create_tables.sql",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "confirm_password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "building_number",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(20)"
+     ]
+    },
+    {
+     "name": "street",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "city",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "state",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options of the states"
+     ]
+    },
+    {
+     "name": "phone_number",
+     "type": "tel",
+     "required": true,
+     "rules": [
+      "maxLength(20)"
+     ]
+    },
+    {
+     "name": "passport_number",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(20)"
+     ]
+    },
+    {
+     "name": "passport_expiration",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "passport_country",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "date_of_birth",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/register_staff",
+   "action": "POST /registerStaff",
+   "source": "templates/register_staff.html:31; flask_app.py; sql_scripts/init_db/01_create_tables.sql",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "confirm_password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    },
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "date_of_birth",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "airline_name",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(airline.name)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/register_agent",
+   "action": "POST /registerAgent",
+   "source": "templates/register_agent.html:25; flask_app.py; sql_scripts/init_db/01_create_tables.sql",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "confirm_password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/home",
+   "action": "POST /agent_criteria_search (booking agent)",
+   "source": "templates/home.html:91; flask_app.py",
+   "fields": [
+    {
+     "name": "start-date",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "end-date",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "departure_airport",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of the airports"
+     ]
+    },
+    {
+     "name": "arrival_airport",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of the airports"
+     ]
+    },
+    {
+     "name": "customer_email",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/home",
+   "action": "POST /staff_flight_search (airline staff)",
+   "source": "templates/home.html:238; flask_app.py",
+   "fields": [
+    {
+     "name": "start-date",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "end-date",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "departure_airport",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "arrival_airport",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/staff_add_airplane",
+   "action": "POST /addAirplane",
+   "source": "templates/staff_add_airplane.html:20; flask_app.py; sql_scripts/init_db/01_create_tables.sql",
+   "fields": [
+    {
+     "name": "airplane_id",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "integer",
+      "unique"
+     ]
+    },
+    {
+     "name": "seats",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "integer"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/staff_add_airport",
+   "action": "POST /addAirport",
+   "source": "templates/staff_add_airport.html:20; flask_app.py; sql_scripts/init_db/01_create_tables.sql",
+   "fields": [
+    {
+     "name": "airport_code",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "city_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/staff_create_flight",
+   "action": "POST /createFlight",
+   "source": "templates/staff_create_flight.html:34; flask_app.py; sql_scripts/init_db/01_create_tables.sql",
+   "fields": [
+    {
+     "name": "flight_num",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(6)",
+      "unique with the airline"
+     ]
+    },
+    {
+     "name": "departure_airport",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(airport.name)"
+     ]
+    },
+    {
+     "name": "departure_time",
+     "type": "datetime-local",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "arrival_airport",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(airport.name)"
+     ]
+    },
+    {
+     "name": "arrival_time",
+     "type": "datetime-local",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "price",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "maxDigits(10)"
+     ]
+    },
+    {
+     "name": "airplane_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(airplane.id)"
+     ]
+    },
+    {
+     "name": "departure_status",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options(Upcoming,In-progress,Delayed)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/staff_change_flight_status",
+   "action": "POST /changeFlightStatus",
+   "source": "templates/staff_change_flight_status.html:20; flask_app.py",
+   "fields": [
+    {
+     "name": "flight_num",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options of the flights"
+     ]
+    },
+    {
+     "name": "departure_status",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options(Upcoming,In-progress,Delayed,Cancelled,Completed)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/staff_grant_permissions",
+   "action": "POST /grantNewPermission",
+   "source": "templates/staff_grant_permissions.html:32; flask_app.py; sql_scripts/init_db/01_create_tables.sql",
+   "fields": [
+    {
+     "name": "staff_email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "exists",
+      "not the own account"
+     ]
+    },
+    {
+     "name": "permission_level",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options(admin,operator,N/A)",
+      "exists(permission.TYPE)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/staff_add_agents",
+   "action": "POST /addBookingAgent",
+   "source": "templates/staff_add_agents.html:32; flask_app.py",
+   "fields": [
+    {
+     "name": "booking_agent_email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "exists",
+      "not already added"
+     ]
+    },
+    {
+     "name": "booking_agent_id",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "integer",
+      "unique"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/staff_view_customers",
+   "action": "POST /requestCustomerFlights",
+   "source": "templates/staff_view_customers.html:57; flask_app.py",
+   "fields": [
+    {
+     "name": "customer_email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "exists"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/staff_view_my_flight",
+   "action": "POST /staff_display_passenger_info",
+   "source": "templates/staff_view_my_flight.html:48; flask_app.py",
+   "fields": [
+    {
+     "name": "flight_num",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options of the flights"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/staff_view_reports",
+   "action": "POST /staff_customized_view_reports",
+   "source": "templates/staff_view_reports.html:48; flask_app.py",
+   "fields": [
+    {
+     "name": "request_filter",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options(Date Range,Last Year Report,Last Month Report)"
+     ]
+    },
+    {
+     "name": "start-date",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "date",
+      "required with Date Range"
+     ]
+    },
+    {
+     "name": "end-date",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "date",
+      "required with Date Range"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/customer_flight_search",
+   "action": "POST /customer_search",
+   "source": "templates/customer_flight_search.html:20; flask_app.py",
+   "fields": [
+    {
+     "name": "flights",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of the flights"
+     ]
+    },
+    {
+     "name": "departure_airport",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of the airports"
+     ]
+    },
+    {
+     "name": "arrival_airport",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of the airports"
+     ]
+    },
+    {
+     "name": "flight_date",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "date",
+      "min(2022-01-01)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/agent_flight_search",
+   "action": "POST /agent_search",
+   "source": "templates/agent_flight_search.html:21; flask_app.py",
+   "fields": [
+    {
+     "name": "flights",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of the flights"
+     ]
+    },
+    {
+     "name": "departure_airport",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of the airports"
+     ]
+    },
+    {
+     "name": "arrival_airport",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of the airports"
+     ]
+    },
+    {
+     "name": "flight_date",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "date",
+      "min(2022-01-01)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/customer_spending",
+   "action": "POST /customer_customized_spending",
+   "source": "templates/customer_spending.html:35; flask_app.py",
+   "fields": [
+    {
+     "name": "start-date",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "end-date",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/agent_view_commission",
+   "action": "POST /agent_view_customized_commission",
+   "source": "templates/agent_view_commission.html:18; flask_app.py",
+   "fields": [
+    {
+     "name": "start-date",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "end-date",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "customer",
+  "airline staff",
+  "booking agent"
+ ],
+ "test_user": {
+  "role": "airline staff",
+  "login": "hello@nyu.edu",
+  "password": "123",
+  "login_path": "/login",
+  "seed_command": null
+ },
+ "build_notes": "Python 3.11 (Dockerfile), Flask 2.3.2, mysql-connector 8.0.33, matplotlib, MySQL 8.0.32 by docker-compose.yml (only the database). flask_app.py connects when it is loaded, to localhost:3306 with user root (host and port fixed in the code), password and database from MYSQL_ROOT_PASSWORD and MYSQL_DATABASE (.env.example); the script calls the database reservation_system. README: make copy-env, pip install, docker-compose up, then run by hand the SQL that makes the tables (sql_scripts/init_db) and the one with the data (it names insert_data.sql, now the 13 files of sql_scripts/database_snapshot), and run flask_app.py (port 5000). Dockerfile uses port 8000.",
+ "notes": "Three tables of accounts and one login page with the kind of user; the staff has a permission admin, operator or N/A (new ones have N/A until an admin changes it). The accounts of the config are in sql_scripts/database_snapshot, where the password is the MD5 of 123: hello@nyu.edu (staff, admin of China Southern), amy@example.com (customer), traveler@booking.com (agent). Without a permission the staff pages show a page of not authorized with 200. Pages that read the session fail (500) without a login instead of redirecting; the staff pages also fail for another kind of user. The passwords are compared only by script. Limits come from the tables (MySQL in strict mode). Results of the searches are answers to POST, at /flightSearchA, /flightSearchB, /customer_search, /agent_search, /staff_flight_search and others; the purchase (/confirmation_page, /agent_confirmation_page, then /customer_purchase, /agent_purchase) starts from the result of a search and accepts GET only in name (it needs the form), so it is not listed: its forms have read-only fields and, for the agent, the mail of the customer. The accounts and flights of the data are of 2023. The page of agents sees the same search without being an agent. app/routes.py and app/charts.py are not used. The default option of the selects without a value is refused in the login, flight, permission and report forms."
+}

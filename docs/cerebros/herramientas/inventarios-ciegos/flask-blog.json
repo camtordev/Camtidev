@@ -1,0 +1,163 @@
+{
+ "project": "flask-blog",
+ "framework": "flask",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "login",
+   "source": "website/views.py:9 home"
+  },
+  {
+   "route": "/home",
+   "auth": "login",
+   "source": "website/views.py:10 home (same page as /)"
+  },
+  {
+   "route": "/create-post",
+   "auth": "login",
+   "source": "website/views.py:17"
+  },
+  {
+   "route": "/posts/{username}",
+   "auth": "login",
+   "source": "website/views.py:51"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "website/auth.py:10"
+  },
+  {
+   "route": "/sign-up",
+   "auth": "public",
+   "source": "website/auth.py:31"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/login",
+   "action": "POST /login",
+   "source": "website/templates/login.html:4; website/auth.py:11",
+   "fields": [
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/sign-up",
+   "action": "POST /sign-up",
+   "source": "website/templates/signup.html:4; website/auth.py:32-57; website/models.py User",
+   "fields": [
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(4)",
+      "unique"
+     ]
+    },
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "unique"
+     ]
+    },
+    {
+     "name": "password1",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)"
+     ]
+    },
+    {
+     "name": "password2",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/create-post",
+   "action": "POST /create-post",
+   "source": "website/templates/create_post.html:6; website/views.py:20",
+   "fields": [
+    {
+     "name": "text",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/",
+   "action": "POST /create-comment/{post_id} (one per post)",
+   "source": "website/templates/posts_div.html:85; website/views.py:64",
+   "fields": [
+    {
+     "name": "text",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/home",
+   "action": "POST /create-comment/{post_id} (one per post)",
+   "source": "website/templates/posts_div.html:85; website/views.py:64",
+   "fields": [
+    {
+     "name": "text",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/posts/{username}",
+   "action": "POST /create-comment/{post_id} (one per post)",
+   "source": "website/templates/posts_div.html:85; website/views.py:64",
+   "fields": [
+    {
+     "name": "text",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "user"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "demo@example.com",
+  "password": "Demo-pass-2026",
+  "login_path": "/login",
+  "seed_command": null
+ },
+ "build_notes": "Flask 2.2.3, Flask-SQLAlchemy 3.0.3, Flask-Login 0.6.2, Werkzeug 2.2.3 (requirements.txt in UTF-16). sqlite database.db created by create_app(). The Dockerfile runs flask run with FLASK_APP=app.py (the factory website.create_app is imported in app.py).",
+ "notes": "No roles; login by email. No seed data: users come from /sign-up, which logs in. All rules are server side with flash messages (no HTML required); columns are String(150), comment String(200), not enforced by sqlite. Actions by GET that redirect (skipped): /delete-post/{id}, /delete-comment/{comment_id}, /like-post/{post_id}, /logout. /posts/{username} redirects to / if the user does not exist. The comment form is shown under each post on /, /home and /posts/{username}."
+}

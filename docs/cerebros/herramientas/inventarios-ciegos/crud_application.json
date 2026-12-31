@@ -1,0 +1,289 @@
+{
+ "project": "crud_application",
+ "framework": "laravel",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "routes/web.php:14"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "routes/web.php:18 Auth::routes() (guest)"
+  },
+  {
+   "route": "/register",
+   "auth": "public",
+   "source": "routes/web.php:18 Auth::routes() (guest)"
+  },
+  {
+   "route": "/password/reset",
+   "auth": "public",
+   "source": "routes/web.php:18 Auth::routes() (guest)"
+  },
+  {
+   "route": "/password/reset/{token}",
+   "auth": "public",
+   "source": "routes/web.php:18 Auth::routes() (guest)"
+  },
+  {
+   "route": "/crud",
+   "auth": "login",
+   "source": "routes/web.php:22 StudentController@index"
+  },
+  {
+   "route": "/crud/create",
+   "auth": "login",
+   "source": "routes/web.php:22 StudentController@create"
+  },
+  {
+   "route": "/crud/{id}",
+   "auth": "login",
+   "source": "routes/web.php:22 StudentController@show"
+  },
+  {
+   "route": "/crud/{id}/edit",
+   "auth": "login",
+   "source": "routes/web.php:22 StudentController@edit"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/login",
+   "action": "POST /login",
+   "source": "resources/views/auth/login.blade.php:11; app/Http/Controllers/Auth/LoginController.php (email or username)",
+   "fields": [
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "remember",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/register",
+   "action": "POST /register",
+   "source": "resources/views/auth/register.blade.php:11; app/Http/Controllers/Auth/RegisterController.php validator",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/password/reset",
+   "action": "POST /password/email",
+   "source": "resources/views/auth/passwords/email.blade.php:17",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "exists"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/password/reset/{token}",
+   "action": "POST /password/reset",
+   "source": "resources/views/auth/passwords/reset.blade.php:18",
+   "fields": [
+    {
+     "name": "token",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "exists"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/crud/create",
+   "action": "POST /crud (multipart)",
+   "source": "resources/views/student/create.blade.php:24; app/Http/Controllers/StudentController.php store",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "age",
+     "type": "number",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "blood",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(A Positive,B  Positive,O  Positive,AB  Positive,A Negative,B Negative,O Negative,AB Negative)"
+     ]
+    },
+    {
+     "name": "gender",
+     "type": "radio",
+     "required": true,
+     "rules": [
+      "in(male,female)"
+     ]
+    },
+    {
+     "name": "hdavatar",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "file",
+     "type": "file",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/crud/{id}/edit",
+   "action": "PUT /crud/{id} (multipart)",
+   "source": "resources/views/student/edit.blade.php:24; app/Http/Controllers/StudentController.php update",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "age",
+     "type": "number",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "blood",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(A Positive,B  Positive,O  Positive,AB  Positive,A Negative,B Negative,O Negative,AB Negative)"
+     ]
+    },
+    {
+     "name": "gender",
+     "type": "radio",
+     "required": true,
+     "rules": [
+      "in(male,female)"
+     ]
+    },
+    {
+     "name": "hdLogo",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "avatar",
+     "type": "file",
+     "required": false,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "user"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "demo@example.com",
+  "password": "Demo-pass-2026",
+  "login_path": "/login",
+  "seed_command": null
+ },
+ "build_notes": "Laravel 5.3 (PHP >=5.6.4; composer.lock), laravelcollective/html. MySQL per .env.example (homestead). php artisan migrate; DatabaseSeeder is empty, so users come from /register. Uploaded photos go to public/images.",
+ "notes": "One kind of user, no roles. The login field is named email but accepts email or username. /home exists as HomeController but has no route. /crud/activate/{id} and /crud/deactivate/{id} are GET actions that redirect (skipped); the logout form and the delete button of /crud have no fields (not listed). All rules of the student forms are server side (required only, no HTML attributes); avatar in edit is required only when the student has no image (hdLogo empty). The guest pages redirect a logged-in user."
+}

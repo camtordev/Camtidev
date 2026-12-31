@@ -1,0 +1,75 @@
+{
+ "project": "MongoDB-Chat-App",
+ "framework": "express",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/chats",
+   "auth": "public",
+   "source": "index.js:66 index.ejs"
+  },
+  {
+   "route": "/chats/new",
+   "auth": "public",
+   "source": "index.js:78 new.ejs"
+  },
+  {
+   "route": "/chats/{id}",
+   "auth": "public",
+   "source": "index.js:111 show.ejs"
+  },
+  {
+   "route": "/chats/{id}/edit",
+   "auth": "public",
+   "source": "index.js:135 edit.ejs"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/chats/new",
+   "action": "POST /chats",
+   "source": "views/new.ejs:18; models/chat.js",
+   "fields": [
+    {
+     "name": "from",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "msg",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "to",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/chats/{id}/edit",
+   "action": "POST /chats/{id}?_method=PUT",
+   "source": "views/edit.ejs:33; models/chat.js (runValidators)",
+   "fields": [
+    {
+     "name": "msg",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(50)"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [],
+ "test_user": null,
+ "build_notes": "Node + Express 5 + EJS + Mongoose 9. MongoDB fixed at mongodb://127.0.0.1:27017/fakeChatApp in index.js and init.js; port 8080 fixed. package.json has no start script (main index.js). init.js inserts four chats and does not exit (the README does not mention it).",
+ "notes": "No users, login or roles. / answers only the text \"Working\" (not listed as a page). In models/chat.js the option is written require (not required), so mongoose does not enforce it: required comes from the HTML of new.ejs; the message limit of 50 is enforced by mongoose on create and update. The buttons of /chats (New Chat, Edit, Show, Delete) are forms without fields (not listed)."
+}

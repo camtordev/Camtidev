@@ -1,0 +1,783 @@
+{
+ "project": "java-springboot-courier-management-system",
+ "framework": "spring-boot",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/courier/courier-form",
+   "auth": "public",
+   "source": "src/main/java/com/courier/controller/CourierController.java:53"
+  },
+  {
+   "route": "/courier/view-courier",
+   "auth": "public",
+   "source": "src/main/java/com/courier/controller/CourierController.java:171"
+  },
+  {
+   "route": "/courier/searchCourier",
+   "auth": "public",
+   "source": "src/main/java/com/courier/controller/CourierController.java:177 (one of the query fields)"
+  },
+  {
+   "route": "/courier/seeParticular/{id}",
+   "auth": "public",
+   "source": "src/main/java/com/courier/controller/CourierController.java:227"
+  },
+  {
+   "route": "/courier/create-account",
+   "auth": "public",
+   "source": "src/main/java/com/courier/controller/CourierController.java:256"
+  },
+  {
+   "route": "/courier/login",
+   "auth": "public",
+   "source": "src/main/java/com/courier/controller/CourierController.java:281"
+  },
+  {
+   "route": "/Dashboard",
+   "auth": "login",
+   "source": "src/main/java/com/courier/controller/IndexController.java:26 (without the session key user it redirects to /courier/login)"
+  },
+  {
+   "route": "/state/state",
+   "auth": "public",
+   "source": "src/main/java/com/courier/controller/StateController.java:37"
+  },
+  {
+   "route": "/state/update",
+   "auth": "public",
+   "source": "src/main/java/com/courier/controller/StateController.java:75 (needs ?id=)"
+  },
+  {
+   "route": "/district/district",
+   "auth": "public",
+   "source": "src/main/java/com/courier/controller/DistrictController.java:37"
+  },
+  {
+   "route": "/district/update",
+   "auth": "public",
+   "source": "src/main/java/com/courier/controller/DistrictController.java:98 (needs ?id=)"
+  },
+  {
+   "route": "/update",
+   "auth": "public",
+   "source": "src/main/java/com/courier/controller/CountryController.java:56 (country edit, needs ?id=)"
+  },
+  {
+   "route": "/address",
+   "auth": "public",
+   "source": "src/main/java/com/courier/controller/AddressController.java:34"
+  },
+  {
+   "route": "/string-form",
+   "auth": "public",
+   "source": "src/main/java/com/courier/controller/MyStringController.java:15"
+  },
+  {
+   "route": "/addemployee/employee",
+   "auth": "public",
+   "source": "src/main/java/com/courier/controller/EmployeeController.java:25"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/courier/login",
+   "action": "POST /courier/login",
+   "source": "src/main/resources/templates/login.html:21; src/main/java/com/courier/controller/CourierController.java:289",
+   "fields": [
+    {
+     "name": "email",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/courier/create-account",
+   "action": "POST /courier/create-account",
+   "source": "src/main/resources/templates/create-account.html:32; src/main/java/com/courier/controller/CourierController.java:268",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/state/state",
+   "action": "POST /state/saveState",
+   "source": "src/main/resources/templates/State.html:51; src/main/java/com/courier/controller/StateController.java:55; src/main/java/com/courier/model/State.java",
+   "fields": [
+    {
+     "name": "id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "country.id",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "stateName",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/state/update",
+   "action": "POST /state/saveState",
+   "source": "src/main/resources/templates/State.html:51; src/main/java/com/courier/controller/StateController.java:55; src/main/java/com/courier/model/State.java",
+   "fields": [
+    {
+     "name": "id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "country.id",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "stateName",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/district/district",
+   "action": "POST /district/saveDistrict",
+   "source": "src/main/resources/templates/District.html:75; src/main/java/com/courier/controller/DistrictController.java; src/main/java/com/courier/model/District.java",
+   "fields": [
+    {
+     "name": "id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "state.country.id",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "state.id",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "districtName",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/district/update",
+   "action": "POST /district/saveDistrict",
+   "source": "src/main/resources/templates/District.html:75; src/main/java/com/courier/controller/DistrictController.java; src/main/java/com/courier/model/District.java",
+   "fields": [
+    {
+     "name": "id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "state.country.id",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "state.id",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "districtName",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/update",
+   "action": "POST /saveCountry",
+   "source": "src/main/resources/templates/Country.html:50; src/main/java/com/courier/controller/CountryController.java:37; src/main/java/com/courier/model/Country.java",
+   "fields": [
+    {
+     "name": "countryName",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/addemployee/employee",
+   "action": "POST /addemployee/addemployee",
+   "source": "src/main/resources/templates/AddEmployee.html:17; src/main/java/com/courier/controller/EmployeeController.java:32",
+   "fields": [
+    {
+     "name": "empname",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "empemail",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "designation",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "empcontact",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/string-form",
+   "action": "POST /save-string",
+   "source": "src/main/resources/templates/StringForm.html:18; src/main/java/com/courier/controller/MyStringController.java:26",
+   "fields": [
+    {
+     "name": "strings[0]",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/courier/view-courier",
+   "action": "GET /courier/searchCourier",
+   "source": "src/main/resources/templates/view_courier.html:188",
+   "fields": [
+    {
+     "name": "clientName",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/courier/view-courier",
+   "action": "GET /courier/searchCourier",
+   "source": "src/main/resources/templates/view_courier.html:205",
+   "fields": [
+    {
+     "name": "bookingCode",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/courier/view-courier",
+   "action": "GET /courier/searchCourier",
+   "source": "src/main/resources/templates/view_courier.html:218",
+   "fields": [
+    {
+     "name": "trackingCode",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/courier/view-courier",
+   "action": "GET /courier/searchCourier",
+   "source": "src/main/resources/templates/view_courier.html:231",
+   "fields": [
+    {
+     "name": "bookingDate",
+     "type": "date",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/courier/view-courier",
+   "action": "GET /courier/searchCourier",
+   "source": "src/main/resources/templates/view_courier.html:247",
+   "fields": [
+    {
+     "name": "courierStatus",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(Booked)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/courier/view-courier",
+   "action": "GET /courier/searchCourier",
+   "source": "src/main/resources/templates/view_courier.html:261",
+   "fields": [
+    {
+     "name": "startDate",
+     "type": "date",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "endDate",
+     "type": "date",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/courier/courier-form",
+   "action": "POST /courier/saveNewCourier",
+   "source": "src/main/resources/templates/CourierForm.html:122; src/main/java/com/courier/controller/CourierController.java:74; src/main/java/com/courier/model/Courier.java; src/main/java/com/courier/model/CourierItem.java",
+   "fields": [
+    {
+     "name": "id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "date",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "readonly"
+     ]
+    },
+    {
+     "name": "saveReceiver",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options(true,false)"
+     ]
+    },
+    {
+     "name": "senderName",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "senderPhone",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "senderEmailId",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "senderAddressLine1",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "senderAddressLine2",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "senderDistrict.state.country.id",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "senderDistrict.state.id",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "senderDistrict.id",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "senderCity",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "senderPincode",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "senderLandmark",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "receiverName",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "receiverPhone",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "receiverEmailId",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "receiverAddressLine1",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "receiverAddressLine2",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "receiverDistrict.state.country.id",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "receiverDistrict.state.id",
+     "type": "select",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "receiverDistrict.id",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "receiverCity",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "receiverPincode",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "receiverLandmark",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "weightUnit",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options(gm-gram,kg-kilogram,mg-milligram,lb-pound,t-metric ton)"
+     ]
+    },
+    {
+     "name": "lengthUnit",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options(cm,mm)"
+     ]
+    },
+    {
+     "name": "volumeUnit",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options(l,ml)"
+     ]
+    },
+    {
+     "name": "distanceUnit",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options(km,m)"
+     ]
+    },
+    {
+     "name": "courierMode",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options(byRoad,bySea,byAir)"
+     ]
+    },
+    {
+     "name": "ewayBillNo",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "consignmentType",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options(perishableGoods,generalCargo)"
+     ]
+    },
+    {
+     "name": "noOfPieces",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "integer"
+     ]
+    },
+    {
+     "name": "hazardious",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "boolean"
+     ]
+    },
+    {
+     "name": "explanation",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "courierCenter",
+     "type": "select",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "distance",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "numeric"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "dontUseWeights",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "courierItems[0].length",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "numeric",
+      "required without dontUseWeights"
+     ]
+    },
+    {
+     "name": "courierItems[0].width",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "numeric",
+      "required without dontUseWeights"
+     ]
+    },
+    {
+     "name": "courierItems[0].height",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "numeric",
+      "required without dontUseWeights"
+     ]
+    },
+    {
+     "name": "courierItems[0].volumetricWeight",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "numeric",
+      "readonly"
+     ]
+    },
+    {
+     "name": "courierItems[0].weight",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "numeric",
+      "required without dontUseWeights"
+     ]
+    },
+    {
+     "name": "courierItems[0].fragile",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(true,false)"
+     ]
+    },
+    {
+     "name": "totalWeight",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "numeric",
+      "readonly"
+     ]
+    },
+    {
+     "name": "courierService",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options(true,false)"
+     ]
+    },
+    {
+     "name": "expectedDelivery",
+     "type": "date",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "charges",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "numeric"
+     ]
+    },
+    {
+     "name": "finalCharges",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "numeric",
+      "readonly"
+     ]
+    },
+    {
+     "name": "taxType",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options(GST,No)"
+     ]
+    },
+    {
+     "name": "taxPercentage",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "numeric"
+     ]
+    },
+    {
+     "name": "discountType",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options(percentage,amount)"
+     ]
+    },
+    {
+     "name": "discount",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "numeric"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "user"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "demo@example.com",
+  "password": "Demo-pass-2026",
+  "login_path": "/courier/login",
+  "seed_command": null
+ },
+ "build_notes": "Java 17, Spring Boot 3.2.4, Maven wrapper, Spring Data JPA, MySQL. The repository has no application.properties: it must be made from src/main/resources/application-example.properties.txt (port 8096, database pisoft_majorproject, ddl-auto=update, so the tables are created on start). No seed data. The guide is docs/setup-and-installation.md.",
+ "notes": "No Spring Security: an own table of accounts (Registation) with passwords in clear text and a session attribute. Only /Dashboard asks for the session; all the other pages open without login. No roles. No user is created by the project; the account is made in /courier/create-account, which accepts empty values. Bean Validation (NotBlank, NotNull, NotEmpty) makes the fields required; the HTML has no required attribute, and no field checks a format. There is no error for the district country. The names of the item rows continue as courierItems[1].x with a script. /country is not listed: its method returns a list and Spring then looks for the template country, but the file is Country.html, so on Linux it fails (on Windows it opens); it is also the target after saving. /courier/update-form is not listed: it always opens the courier with the fixed id 552. The search page /courier/searchCourier is the same template as /courier/view-courier; its six small forms are listed once. The selects of /address have no name. After saving an employee it redirects to /addemployee, which has no page. The root / has no page. Skipped: /courier/show-complete-courier (text), /courier/courierPdf/{id} (PDF), delete routes (redirects), /district/getStateByCountryId and /address/getValuesById (fragments), logout. Templates without a route (Student, course, purchase, passport, forgot-password) are leftovers."
+}

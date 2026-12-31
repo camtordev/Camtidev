@@ -1,0 +1,953 @@
+{
+ "project": "SafeZone",
+ "framework": "laravel",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "SafeZone/routes/web.php:21 UserDashboard@index"
+  },
+  {
+   "route": "/dashboard",
+   "auth": "login",
+   "source": "SafeZone/routes/web.php:23 (auth, verified: no effect, User is not MustVerifyEmail)"
+  },
+  {
+   "route": "/register",
+   "auth": "public",
+   "source": "SafeZone/routes/auth.php:15 (guest)"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "SafeZone/routes/auth.php:20 (guest)"
+  },
+  {
+   "route": "/forgot-password",
+   "auth": "public",
+   "source": "SafeZone/routes/auth.php:25 (guest)"
+  },
+  {
+   "route": "/reset-password/{token}",
+   "auth": "public",
+   "source": "SafeZone/routes/auth.php:31 (guest)"
+  },
+  {
+   "route": "/verify-email",
+   "auth": "login",
+   "source": "SafeZone/routes/auth.php:39 (verified users are redirected to /dashboard)"
+  },
+  {
+   "route": "/confirm-password",
+   "auth": "login",
+   "source": "SafeZone/routes/auth.php:50"
+  },
+  {
+   "route": "/profile",
+   "auth": "login",
+   "source": "SafeZone/routes/web.php:26"
+  },
+  {
+   "route": "/addresses",
+   "auth": "login",
+   "source": "SafeZone/routes/web.php:30"
+  },
+  {
+   "route": "/addresses/create",
+   "auth": "login",
+   "source": "SafeZone/routes/web.php:31"
+  },
+  {
+   "route": "/alerts",
+   "auth": "login",
+   "source": "SafeZone/routes/web.php:35"
+  },
+  {
+   "route": "/alerts/{id}",
+   "auth": "login",
+   "source": "SafeZone/routes/web.php:37"
+  },
+  {
+   "route": "/emergency-routes",
+   "auth": "login",
+   "source": "SafeZone/routes/web.php:40"
+  },
+  {
+   "route": "/disaster-monitor",
+   "auth": "login",
+   "source": "SafeZone/routes/web.php:44"
+  },
+  {
+   "route": "/admin/dashboard",
+   "auth": "role:admin",
+   "source": "SafeZone/routes/web.php:79"
+  },
+  {
+   "route": "/admin/alerts",
+   "auth": "role:admin",
+   "source": "SafeZone/routes/web.php:81"
+  },
+  {
+   "route": "/admin/alerts/create",
+   "auth": "role:admin",
+   "source": "SafeZone/routes/web.php:82"
+  },
+  {
+   "route": "/admin/alerts/{id}",
+   "auth": "role:admin",
+   "source": "SafeZone/routes/web.php:84"
+  },
+  {
+   "route": "/admin/alerts/{id}/edit",
+   "auth": "role:admin",
+   "source": "SafeZone/routes/web.php:85"
+  },
+  {
+   "route": "/admin/users",
+   "auth": "role:admin",
+   "source": "SafeZone/routes/web.php:90"
+  },
+  {
+   "route": "/admin/users/{id}/edit",
+   "auth": "role:admin",
+   "source": "SafeZone/routes/web.php:91"
+  },
+  {
+   "route": "/admin/statistics",
+   "auth": "role:admin",
+   "source": "SafeZone/routes/web.php:96"
+  },
+  {
+   "route": "/admin/shelters",
+   "auth": "role:admin",
+   "source": "SafeZone/routes/web.php:99"
+  },
+  {
+   "route": "/admin/shelters/create",
+   "auth": "role:admin",
+   "source": "SafeZone/routes/web.php:100"
+  },
+  {
+   "route": "/admin/shelters/{id}/edit",
+   "auth": "role:admin",
+   "source": "SafeZone/routes/web.php:102"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/login",
+   "action": "POST /login",
+   "source": "SafeZone/resources/views/auth/login.blade.php:21; SafeZone/app/Http/Requests/Auth/LoginRequest.php:30",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "remember",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/register",
+   "action": "POST /register",
+   "source": "SafeZone/resources/views/auth/register.blade.php:14; SafeZone/app/Http/Controllers/Auth/RegisteredUserController.php store",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "lowercase",
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/forgot-password",
+   "action": "POST /forgot-password",
+   "source": "SafeZone/resources/views/auth/forgot-password.blade.php:9; SafeZone/app/Http/Controllers/Auth/PasswordResetLinkController.php store",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "exists"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/reset-password/{token}",
+   "action": "POST /reset-password",
+   "source": "SafeZone/resources/views/auth/reset-password.blade.php:2; SafeZone/app/Http/Controllers/Auth/NewPasswordController.php store",
+   "fields": [
+    {
+     "name": "token",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "exists"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/confirm-password",
+   "action": "POST /confirm-password",
+   "source": "SafeZone/resources/views/auth/confirm-password.blade.php:6; SafeZone/app/Http/Controllers/Auth/ConfirmablePasswordController.php store",
+   "fields": [
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/profile",
+   "action": "PATCH /profile",
+   "source": "SafeZone/resources/views/profile/partials/update-profile-information-form.blade.php:19; SafeZone/app/Http/Requests/ProfileUpdateRequest.php:18",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "phone",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(20)",
+      "pattern(^[0-9+\\-\\s()]*$)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "lowercase",
+      "maxLength(255)",
+      "unique"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/profile",
+   "action": "PUT /password",
+   "source": "SafeZone/resources/views/profile/partials/update-password-form.blade.php:15; SafeZone/app/Http/Controllers/Auth/PasswordController.php update",
+   "fields": [
+    {
+     "name": "current_password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/profile",
+   "action": "DELETE /profile (modal)",
+   "source": "SafeZone/resources/views/profile/partials/delete-user-form.blade.php:27; SafeZone/app/Http/Controllers/ProfileController.php:45",
+   "fields": [
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/addresses/create",
+   "action": "POST /addresses",
+   "source": "SafeZone/resources/views/user/addresses/create.blade.php:39; SafeZone/app/Http/Controllers/User/AddressController.php:25 (no validation; hidden fields filled by the map script)",
+   "fields": [
+    {
+     "name": "address_line",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "district",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "city",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "province",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "country",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "postal_code",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "google_place_id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "formatted_address",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "latitude",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "longitude",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/alerts",
+   "action": "GET /alerts (filter)",
+   "source": "SafeZone/resources/views/user/alerts/index.blade.php:106; SafeZone/app/Http/Controllers/User/AlertUserController.php:15",
+   "fields": [
+    {
+     "name": "mode",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "q",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "severity",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(low,medium,high,critical)"
+     ]
+    },
+    {
+     "name": "type",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(storm,flood,fire,earthquake,other)"
+     ]
+    },
+    {
+     "name": "from_date",
+     "type": "date",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/alerts",
+   "action": "GET /admin/alerts (search)",
+   "source": "SafeZone/resources/views/admin/alerts/index.blade.php:52",
+   "fields": [
+    {
+     "name": "search",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/alerts/create",
+   "action": "POST /admin/alerts (multipart)",
+   "source": "SafeZone/resources/views/admin/alerts/create.blade.php:22; SafeZone/app/Http/Controllers/Admin/AlertController.php:66",
+   "fields": [
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "address_line",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "district",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "city",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "province",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "country",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "postal_code",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "google_place_id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "formatted_address",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "latitude",
+     "type": "hidden",
+     "required": true,
+     "rules": [
+      "numeric"
+     ]
+    },
+    {
+     "name": "longitude",
+     "type": "hidden",
+     "required": true,
+     "rules": [
+      "numeric"
+     ]
+    },
+    {
+     "name": "image",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(image/*)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "type",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(1,2,3,4,5)"
+     ]
+    },
+    {
+     "name": "severity",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(1,2,3,4)"
+     ]
+    },
+    {
+     "name": "radius",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "min(0)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/alerts/{id}/edit",
+   "action": "PUT /admin/alerts/{id} (multipart)",
+   "source": "SafeZone/resources/views/admin/alerts/edit.blade.php:23; SafeZone/app/Http/Controllers/Admin/AlertController.php:164",
+   "fields": [
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "address_line",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "district",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "city",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "province",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "country",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "postal_code",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "google_place_id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "formatted_address",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "latitude",
+     "type": "hidden",
+     "required": true,
+     "rules": [
+      "numeric"
+     ]
+    },
+    {
+     "name": "longitude",
+     "type": "hidden",
+     "required": true,
+     "rules": [
+      "numeric"
+     ]
+    },
+    {
+     "name": "image",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(image/*)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "type",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(flood,storm,earthquake,fire,other)"
+     ]
+    },
+    {
+     "name": "severity",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(low,medium,high,critical)"
+     ]
+    },
+    {
+     "name": "radius",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "min(0)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/users/{id}/edit",
+   "action": "PUT /admin/users/{id}",
+   "source": "SafeZone/resources/views/admin/users/edit.blade.php:12; SafeZone/app/Http/Controllers/Admin/UserController.php:26",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "role",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(user,admin)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/shelters/create",
+   "action": "POST /admin/shelters (multipart)",
+   "source": "SafeZone/resources/views/admin/shelters/create.blade.php:33; SafeZone/app/Http/Controllers/Admin/ShelterController.php:24",
+   "fields": [
+    {
+     "name": "address",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "latitude",
+     "type": "hidden",
+     "required": true,
+     "rules": [
+      "numeric"
+     ]
+    },
+    {
+     "name": "longitude",
+     "type": "hidden",
+     "required": true,
+     "rules": [
+      "numeric"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "capacity",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0)"
+     ]
+    },
+    {
+     "name": "type",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(general,medical,temporary)"
+     ]
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(active,full,closed)"
+     ]
+    },
+    {
+     "name": "contact_phone",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "contact_email",
+     "type": "email",
+     "required": false,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "facilities[]",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "in(water,food,medical,electricity)"
+     ]
+    },
+    {
+     "name": "image",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(image/*)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/shelters/{id}/edit",
+   "action": "PUT /admin/shelters/{id} (multipart)",
+   "source": "SafeZone/resources/views/admin/shelters/edit.blade.php:33; SafeZone/app/Http/Controllers/Admin/ShelterController.php:70",
+   "fields": [
+    {
+     "name": "address",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "latitude",
+     "type": "hidden",
+     "required": true,
+     "rules": [
+      "numeric"
+     ]
+    },
+    {
+     "name": "longitude",
+     "type": "hidden",
+     "required": true,
+     "rules": [
+      "numeric"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "capacity",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(0)"
+     ]
+    },
+    {
+     "name": "type",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(general,medical,temporary)"
+     ]
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(active,full,closed)"
+     ]
+    },
+    {
+     "name": "contact_phone",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "contact_email",
+     "type": "email",
+     "required": false,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "facilities[]",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "in(water,food,medical,electricity)"
+     ]
+    },
+    {
+     "name": "image",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(image/*)"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "admin",
+  "user"
+ ],
+ "test_user": {
+  "role": "admin",
+  "login": "admin@example.com",
+  "password": "password",
+  "login_path": "/login",
+  "seed_command": null
+ },
+ "build_notes": "Laravel app in the subfolder SafeZone/ (Laravel 12.33, PHP 8.2+, Vite + Tailwind build needed). .env.example uses sqlite, database sessions/cache/queue; Redis is optional (only /health). DatabaseSeeder creates admin@example.com / password (role admin), five users with random emails (password: password) and six alerts; no shelters. node-server/ is an optional Socket.IO server; map tiles (MapTiler, Windy) need keys but pages render without them.",
+ "notes": "Two roles in users.role: admin (middleware IsAdmin on /admin/*, others get 403) and user (default at registration). After login an admin goes to /admin/dashboard. Skipped: /health and /up, JSON endpoints (/api/*), /alerts/load (its method does not exist), /verify-email/{id}/{hash} and /admin/alerts/{id}/delete (redirects). Forms without fields (logout, resend verification, delete buttons of addresses, users and shelters) are not listed. The visible location box of the map forms is readonly, required and has no name; the hidden address fields are filled by the map script. The create alert form sends numbers for type and severity (index of the MySQL enum). /emergency-routes finds shelters by script (POST /emergency-routes/find-nearest, JSON); /disaster-monitor has a loose range input (radius) with no form. /reset-password/{token} email must be of an existing user (Password broker). The guest pages redirect a logged-in user."
+}

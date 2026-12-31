@@ -1,0 +1,261 @@
+{
+ "project": "todo-rails-angular",
+ "framework": "rails",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "config/routes.rb:12 pages#home"
+  },
+  {
+   "route": "/tasks",
+   "auth": "login",
+   "source": "config/routes.rb:3 tasks#index"
+  },
+  {
+   "route": "/users",
+   "auth": "login",
+   "source": "config/routes.rb:7 users#index"
+  },
+  {
+   "route": "/users/{id}",
+   "auth": "login",
+   "source": "config/routes.rb:7 users#show"
+  },
+  {
+   "route": "/users/sign_in",
+   "auth": "public",
+   "source": "config/routes.rb:2 devise_for :users"
+  },
+  {
+   "route": "/users/sign_up",
+   "auth": "public",
+   "source": "config/routes.rb:2 devise_for :users"
+  },
+  {
+   "route": "/users/password/new",
+   "auth": "public",
+   "source": "config/routes.rb:2 devise_for :users"
+  },
+  {
+   "route": "/users/password/edit",
+   "auth": "public",
+   "source": "config/routes.rb:2 devise_for :users (?reset_password_token=; without it redirects to sign_in)"
+  },
+  {
+   "route": "/users/edit",
+   "auth": "login",
+   "source": "config/routes.rb:2 devise_for :users"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/users/sign_in",
+   "action": "POST /users/sign_in",
+   "source": "app/views/devise/sessions/new.html.haml:5",
+   "fields": [
+    {
+     "name": "user[email]",
+     "type": "email",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "user[password]",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "user[remember_me]",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/users/sign_up",
+   "action": "POST /users",
+   "source": "app/views/devise/registrations/new.html.haml:6; app/models/user.rb (devise validatable, password_length 8..128)",
+   "fields": [
+    {
+     "name": "user[name]",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "user[email]",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "user[password]",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "maxLength(128)"
+     ]
+    },
+    {
+     "name": "user[password_confirmation]",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(user[password])"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/users/edit",
+   "action": "PUT /users",
+   "source": "app/views/devise/registrations/edit.html.haml:6; app/models/user.rb (devise validatable, password_length 8..128)",
+   "fields": [
+    {
+     "name": "user[email]",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "user[password]",
+     "type": "password",
+     "required": false,
+     "rules": [
+      "minLength(8)",
+      "maxLength(128)"
+     ]
+    },
+    {
+     "name": "user[password_confirmation]",
+     "type": "password",
+     "required": false,
+     "rules": [
+      "equalTo(user[password])"
+     ]
+    },
+    {
+     "name": "user[current_password]",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/users/password/new",
+   "action": "POST /users/password",
+   "source": "app/views/devise/passwords/new.html.haml:6",
+   "fields": [
+    {
+     "name": "user[email]",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "exists"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/users/password/edit",
+   "action": "PUT /users/password",
+   "source": "app/views/devise/passwords/edit.html.haml:6; app/models/user.rb (devise validatable, password_length 8..128)",
+   "fields": [
+    {
+     "name": "user[reset_password_token]",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "user[password]",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "maxLength(128)"
+     ]
+    },
+    {
+     "name": "user[password_confirmation]",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(user[password])"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/tasks",
+   "action": "POST /tasks.json (by Angular, sent as task[body])",
+   "source": "app/views/tasks/index.haml:5; app/models/task.rb",
+   "fields": [
+    {
+     "name": "new_task",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(254)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/tasks",
+   "action": "PUT /tasks/{id}.json (modal Manage Subtasks; sent when the modal closes, as body)",
+   "source": "app/assets/javascripts/templates/modal.html.haml:5; app/models/task.rb",
+   "fields": [
+    {
+     "name": "edit_task",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "maxLength(254)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/tasks",
+   "action": "POST /tasks/{task_id}/sub_tasks.json (modal Manage Subtasks; sent as sub_task[body])",
+   "source": "app/assets/javascripts/templates/modal.html.haml:8; app/models/sub_task.rb",
+   "fields": [
+    {
+     "name": "new_subtask",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(254)"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "user"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "demo@example.com",
+  "password": "Demo-pass-2026",
+  "login_path": "/users/sign_in",
+  "seed_command": null
+ },
+ "build_notes": "Rails 4.1.4 (Gemfile.lock), devise 3.2.4, HAML, AngularJS; .travis.yml uses Ruby 2.1.2. PostgreSQL (user postgres, no password, database todo_avenue_development). db/seeds.rb is empty.",
+ "notes": "One kind of user; login by email (demo user created through /users/sign_up). /tasks is drawn by AngularJS (ng-controller TaskCtrl): the list, the inline edits (angular-xeditable, body 1 to 254 characters), the checkboxes (done, public) and the modal are client side and use the JSON of the same controllers. The devise forms have no HTML required attributes: required and the rest come from the models. /users/{id} shows only the public tasks and redirects to /users if the user has none. Skipped: /tasks/new, /tasks/{id} and /tasks/{id}/edit (scaffold templates left over, the controller has no such actions and @task is nil: they fail), sub_tasks routes (JSON, no views), sign out (DELETE). unlocks and confirmations views exist but those devise modules are not on. The Cancel my account link of /users/edit is a DELETE. "
+}

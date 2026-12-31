@@ -1,0 +1,317 @@
+{
+ "project": "PlayChess",
+ "framework": "flask",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "login",
+   "source": "PlayChess/site/routes.py:137 site.index"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "PlayChess/site/routes.py site.login"
+  },
+  {
+   "route": "/verify/{username}",
+   "auth": "public",
+   "source": "PlayChess/site/routes.py site.verify"
+  },
+  {
+   "route": "/admin",
+   "auth": "public",
+   "source": "PlayChess/admin/routes.py admin.login"
+  },
+  {
+   "route": "/admin/dashboard",
+   "auth": "role:admin",
+   "source": "PlayChess/admin/routes.py admin.dashboard (admin session)"
+  },
+  {
+   "route": "/admin/table",
+   "auth": "role:admin",
+   "source": "PlayChess/admin/routes.py admin.table (admin session)"
+  },
+  {
+   "route": "/blog",
+   "auth": "public",
+   "source": "PlayChess/blog/routes.py blog.index (returns a one-line string, no template)"
+  },
+  {
+   "route": "/chat",
+   "auth": "public",
+   "source": "PlayChess/chat/routes.py chat.message"
+  },
+  {
+   "route": "/game/{game_url}",
+   "auth": "login",
+   "source": "PlayChess/game/routes.py game.game (404 unless the game is alive in memory)"
+  },
+  {
+   "route": "/contest/{contest_code}",
+   "auth": "login",
+   "source": "PlayChess/contest/routes.py contest.main"
+  },
+  {
+   "route": "/contest/{contest_code}/start",
+   "auth": "login",
+   "source": "PlayChess/contest/routes.py contest.main_contest"
+  },
+  {
+   "route": "/contest/{contest_code}/leaderboards",
+   "auth": "public",
+   "source": "PlayChess/contest/routes.py contest.get_leaderboards"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/login",
+   "action": "POST /login",
+   "source": "PlayChess/site/templates/login.html:120",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(30)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": false,
+     "rules": [
+      "maxLength(50)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/login",
+   "action": "POST /register",
+   "source": "PlayChess/site/templates/login.html:74; site/routes.py register; config.py regexes",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(30)"
+     ]
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(30)"
+     ]
+    },
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(30)",
+      "pattern(^[a-zA-Z0-9_]{5,30}$)",
+      "unique"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(50)",
+      "pattern(^([a-zA-Z0-9_\\-\\.]+)@((\\[[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\.)|(([a-zA-Z0-9\\-]+\\.)+))([a-zA-Z]{2,4}|[0-9]{1,3})(\\]?)$)",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "confirm_password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "maxLength(50)",
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/verify/{username}",
+   "action": "POST /verify/{username}",
+   "source": "PlayChess/site/templates/verify.html:25",
+   "fields": [
+    {
+     "name": "activation_link",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin",
+   "action": "POST /admin/",
+   "source": "PlayChess/admin/admin_templates/admin_login.html:41",
+   "fields": [
+    {
+     "name": "admin_username",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "admin_password",
+     "type": "password",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/dashboard",
+   "action": "POST /admin/add",
+   "source": "PlayChess/admin/admin_templates/dashboard.html:74; admin/routes.py add",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(30)"
+     ]
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(30)"
+     ]
+    },
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(30)",
+      "pattern(^[a-zA-Z0-9_]{5,30}$)",
+      "unique"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(50)",
+      "pattern(^([a-zA-Z0-9_\\-\\.]+)@((\\[[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\.)|(([a-zA-Z0-9\\-]+\\.)+))([a-zA-Z]{2,4}|[0-9]{1,3})(\\]?)$)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "maxLength(50)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/table",
+   "action": "POST /admin/update",
+   "source": "PlayChess/admin/admin_templates/table.html:28 (one form per row)",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(30)"
+     ]
+    },
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(30)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(30)"
+     ]
+    },
+    {
+     "name": "rating",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(30)"
+     ]
+    },
+    {
+     "name": "image",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(30)"
+     ]
+    },
+    {
+     "name": "authentication",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(True,False)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/table",
+   "action": "POST /admin/delete",
+   "source": "PlayChess/admin/admin_templates/table.html:109 (modal)",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "user",
+  "admin"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "username",
+  "password": "Demo-pass-2026",
+  "login_path": "/login",
+  "seed_command": null
+ },
+ "build_notes": "Python 3, Flask 1.0.2, Werkzeug 0.15.3, Flask-SocketIO 3.3.2, Celery 4.3, pymongo 3.8 (requirements.txt). Needs MongoDB (DATABASE_URL / DATABASE_LOCAL_URI / DATABASE_URL_DEV) and REDIS_URL for celery. PlayChess/__init__.py opens PlayChess/.env unless Production or TRAVIS is set. SENDGRID_APIKEY only for verification mail.",
+ "notes": "Two independent logins: users (session username) and admins (session admin_username); admins are created with python manage.py create_admin. The admin add form does not check that the email is unique. Users must be verified to log in. /register is POST only: its form is in /login (hidden until toggled). JSON routes (/board/..., /find_game, /api/..., /contest/{code}/fetchPuzzle, generateLegalMoves, makemove, end_contest, finish_contest) skipped; /logout, /admin/logout, /game/{url}/end, /contest/{code}/register only redirect. The username input of the update form is disabled. The chat input and the sidebar search of / have no name and no form."
+}

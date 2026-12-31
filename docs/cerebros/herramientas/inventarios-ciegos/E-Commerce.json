@@ -1,0 +1,343 @@
+{
+ "project": "E-Commerce",
+ "framework": "spring-boot",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "src/main/java/live/enkay/ecommerce/controller/ShopController.java:18"
+  },
+  {
+   "route": "/shop",
+   "auth": "public",
+   "source": "src/main/java/live/enkay/ecommerce/controller/ShopController.java:23"
+  },
+  {
+   "route": "/shop/category/{id}",
+   "auth": "public",
+   "source": "src/main/java/live/enkay/ecommerce/controller/ShopController.java:31"
+  },
+  {
+   "route": "/shop/product/{id}",
+   "auth": "public",
+   "source": "src/main/java/live/enkay/ecommerce/controller/ShopController.java:39"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "src/main/java/live/enkay/ecommerce/controller/LoginController.java:28"
+  },
+  {
+   "route": "/register",
+   "auth": "public",
+   "source": "src/main/java/live/enkay/ecommerce/controller/LoginController.java:33"
+  },
+  {
+   "route": "/denied",
+   "auth": "public",
+   "source": "src/main/java/live/enkay/ecommerce/controller/LoginController.java:54"
+  },
+  {
+   "route": "/cart",
+   "auth": "login",
+   "source": "src/main/java/live/enkay/ecommerce/controller/CartController.java:25 (guard in src/main/java/live/enkay/ecommerce/configuration/SecurityConfig.java)"
+  },
+  {
+   "route": "/checkout/success",
+   "auth": "public",
+   "source": "src/main/java/live/enkay/ecommerce/controller/CartController.java:41 (empties the cart)"
+  },
+  {
+   "route": "/admin",
+   "auth": "role:ADMIN",
+   "source": "src/main/java/live/enkay/ecommerce/controller/AdminController.java:31 (guard in src/main/java/live/enkay/ecommerce/configuration/SecurityConfig.java)"
+  },
+  {
+   "route": "/admin/categories",
+   "auth": "role:ADMIN",
+   "source": "src/main/java/live/enkay/ecommerce/controller/AdminController.java:36 (guard in src/main/java/live/enkay/ecommerce/configuration/SecurityConfig.java)"
+  },
+  {
+   "route": "/admin/categories/add",
+   "auth": "role:ADMIN",
+   "source": "src/main/java/live/enkay/ecommerce/controller/AdminController.java:42 (guard in src/main/java/live/enkay/ecommerce/configuration/SecurityConfig.java)"
+  },
+  {
+   "route": "/admin/categories/update/{id}",
+   "auth": "role:ADMIN",
+   "source": "src/main/java/live/enkay/ecommerce/controller/AdminController.java:60 (guard in src/main/java/live/enkay/ecommerce/configuration/SecurityConfig.java)"
+  },
+  {
+   "route": "/admin/products",
+   "auth": "role:ADMIN",
+   "source": "src/main/java/live/enkay/ecommerce/controller/AdminController.java:73 (guard in src/main/java/live/enkay/ecommerce/configuration/SecurityConfig.java)"
+  },
+  {
+   "route": "/admin/products/add",
+   "auth": "role:ADMIN",
+   "source": "src/main/java/live/enkay/ecommerce/controller/AdminController.java:79 (guard in src/main/java/live/enkay/ecommerce/configuration/SecurityConfig.java)"
+  },
+  {
+   "route": "/admin/products/update/{id}",
+   "auth": "role:ADMIN",
+   "source": "src/main/java/live/enkay/ecommerce/controller/AdminController.java:129 (guard in src/main/java/live/enkay/ecommerce/configuration/SecurityConfig.java)"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/login",
+   "action": "POST /login",
+   "source": "src/main/resources/templates/access-login.html:85; src/main/java/live/enkay/ecommerce/configuration/SecurityConfig.java",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/register",
+   "action": "POST /register",
+   "source": "src/main/resources/templates/access-register.html:79; src/main/java/live/enkay/ecommerce/model/User.java",
+   "fields": [
+    {
+     "name": "firstName",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "lastName",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "minLength(6)",
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/categories/add",
+   "action": "POST /admin/categories/add",
+   "source": "src/main/resources/templates/category-add.html:76; src/main/java/live/enkay/ecommerce/model/Category.java",
+   "fields": [
+    {
+     "name": "id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/categories/update/{id}",
+   "action": "POST /admin/categories/add",
+   "source": "src/main/resources/templates/category-add.html:76; src/main/java/live/enkay/ecommerce/model/Category.java",
+   "fields": [
+    {
+     "name": "id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/products/add",
+   "action": "POST /admin/products/add (multipart)",
+   "source": "src/main/resources/templates/product-add.html:74; src/main/java/live/enkay/ecommerce/model/Product.java; src/main/java/live/enkay/ecommerce/dto/ProductDTO.java",
+   "fields": [
+    {
+     "name": "id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "categoryId",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists"
+     ]
+    },
+    {
+     "name": "price",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "numeric"
+     ]
+    },
+    {
+     "name": "weight",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "numeric"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "productImage",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(jpeg,png)",
+      "maxSize(1MB)"
+     ]
+    },
+    {
+     "name": "imageName",
+     "type": "hidden",
+     "required": false,
+     "rules": [
+      "maxLength(255)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/products/update/{id}",
+   "action": "POST /admin/products/add (multipart)",
+   "source": "src/main/resources/templates/product-add.html:74; src/main/java/live/enkay/ecommerce/model/Product.java; src/main/java/live/enkay/ecommerce/dto/ProductDTO.java",
+   "fields": [
+    {
+     "name": "id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "categoryId",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists"
+     ]
+    },
+    {
+     "name": "price",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "numeric"
+     ]
+    },
+    {
+     "name": "weight",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "numeric"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "productImage",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(jpeg,png)",
+      "maxSize(1MB)"
+     ]
+    },
+    {
+     "name": "imageName",
+     "type": "hidden",
+     "required": false,
+     "rules": [
+      "maxLength(255)"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "admin",
+  "user"
+ ],
+ "test_user": {
+  "role": "admin",
+  "login": "admin@enkay.live",
+  "password": "password",
+  "login_path": "/login",
+  "seed_command": null
+ },
+ "build_notes": "Java 17, Spring Boot 3.3.3, Maven with wrapper, MySQL. application.properties takes everything from variables without a default value: DB_URL, DB_USERNAME, DB_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, STRIPE_SECRET_KEY, JWT_SECRET, CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET; there is no example file. compose.yaml gives the app and MySQL and asks for a .env; Dockerfile.dev copies .env. Tables by Hibernate (ddl-auto=update), so text columns have 255 characters.",
+ "notes": "At the first start the application creates the roles and admin@enkay.live / password (README). Users register at /register; the one of the config is invented. data.sql (run by hand) has categories and products, with category ids from 13 on that do not match the ones it creates. Login also with Google. Sessions are a JWT in a cookie. A refused role goes to /denied. The email and the password of /login have no attribute required (an empty one is a failed login). Price and weight are text inputs that must convert to a number. The limit of 1 MB per file is the default value of Spring; a picture goes to Cloudinary, without a picture the product is saved. /register has a max length and rules from the entity (not validated in the controller, refused when saving with an error page). The cart is one global list for all users. The promo code box of /cart has no name. Not listed: /cart/{id} (adds), /cart/remove/{index}, the deletes and /checkout (redirects; the last one to Stripe). An id that does not exist asks for a template 404 that is not there."
+}

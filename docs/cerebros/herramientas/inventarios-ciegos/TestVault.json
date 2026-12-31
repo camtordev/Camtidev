@@ -1,0 +1,935 @@
+{
+ "project": "TestVault",
+ "framework": "flask",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "app/routes/auth.py:12 (a logged-in user is redirected)"
+  },
+  {
+   "route": "/register",
+   "auth": "public",
+   "source": "app/routes/auth.py:41 (a logged-in user is redirected)"
+  },
+  {
+   "route": "/",
+   "auth": "login",
+   "source": "app/routes/dashboard.py:15"
+  },
+  {
+   "route": "/projects",
+   "auth": "login",
+   "source": "app/routes/projects.py:14"
+  },
+  {
+   "route": "/projects/create",
+   "auth": "login",
+   "source": "app/routes/projects.py:49"
+  },
+  {
+   "route": "/projects/{project_id}",
+   "auth": "login",
+   "source": "app/routes/projects.py:83"
+  },
+  {
+   "route": "/projects/{project_id}/edit",
+   "auth": "login",
+   "source": "app/routes/projects.py:94"
+  },
+  {
+   "route": "/suites/project/{project_id}",
+   "auth": "login",
+   "source": "app/routes/test_suites.py:14"
+  },
+  {
+   "route": "/suites/create/{project_id}",
+   "auth": "login",
+   "source": "app/routes/test_suites.py:60"
+  },
+  {
+   "route": "/suites/{suite_id}",
+   "auth": "login",
+   "source": "app/routes/test_suites.py:91"
+  },
+  {
+   "route": "/suites/{suite_id}/edit",
+   "auth": "login",
+   "source": "app/routes/test_suites.py:102"
+  },
+  {
+   "route": "/test-cases",
+   "auth": "login",
+   "source": "app/routes/test_cases.py:15"
+  },
+  {
+   "route": "/test-cases/create",
+   "auth": "login",
+   "source": "app/routes/test_cases.py:46"
+  },
+  {
+   "route": "/test-cases/{case_id}",
+   "auth": "login",
+   "source": "app/routes/test_cases.py:104"
+  },
+  {
+   "route": "/test-cases/{case_id}/edit",
+   "auth": "login",
+   "source": "app/routes/test_cases.py:115"
+  },
+  {
+   "route": "/executions",
+   "auth": "login",
+   "source": "app/routes/executions.py:14"
+  },
+  {
+   "route": "/executions/execute/{case_id}",
+   "auth": "login",
+   "source": "app/routes/executions.py:42"
+  },
+  {
+   "route": "/executions/result/{exec_id}",
+   "auth": "login",
+   "source": "app/routes/executions.py:82"
+  },
+  {
+   "route": "/executions/history/{case_id}",
+   "auth": "login",
+   "source": "app/routes/executions.py:93"
+  },
+  {
+   "route": "/bugs",
+   "auth": "login",
+   "source": "app/routes/bug_links.py:16"
+  },
+  {
+   "route": "/bugs/create",
+   "auth": "login",
+   "source": "app/routes/bug_links.py:43"
+  },
+  {
+   "route": "/bugs/{bug_db_id}",
+   "auth": "login",
+   "source": "app/routes/bug_links.py:97"
+  },
+  {
+   "route": "/bugs/{bug_db_id}/edit",
+   "auth": "login",
+   "source": "app/routes/bug_links.py:110"
+  },
+  {
+   "route": "/bugs/link/{case_id}",
+   "auth": "login",
+   "source": "app/routes/bug_links.py:161"
+  },
+  {
+   "route": "/reports",
+   "auth": "login",
+   "source": "app/routes/reports.py:14"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/login",
+   "action": "POST /login",
+   "source": "app/templates/auth/login.html:226; app/routes/auth.py",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/register",
+   "action": "POST /register",
+   "source": "app/templates/auth/register.html:214; app/routes/auth.py; database/schema.sql",
+   "fields": [
+    {
+     "name": "full_name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)"
+     ]
+    },
+    {
+     "name": "confirm_password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/projects",
+   "action": "GET /projects",
+   "source": "app/templates/projects/list.html:18",
+   "fields": [
+    {
+     "name": "search",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(Active,Archived)"
+     ]
+    },
+    {
+     "name": "sort",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(created_date,name,updated_date)"
+     ]
+    },
+    {
+     "name": "order",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(DESC,ASC)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/projects/create",
+   "action": "POST /projects/create",
+   "source": "app/templates/projects/create.html:13; app/routes/projects.py; database/schema.sql",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "project_key",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "pattern(^[A-Z][A-Z0-9_]{1,9}$)",
+      "minLength(2)",
+      "maxLength(10)",
+      "unique"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/projects/{project_id}/edit",
+   "action": "POST /projects/{project_id}/edit",
+   "source": "app/templates/projects/edit.html:13; app/routes/projects.py; database/schema.sql",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "project_key",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "pattern(^[A-Z][A-Z0-9_]{1,9}$)",
+      "minLength(2)",
+      "maxLength(10)",
+      "unique"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/suites/project/{project_id}",
+   "action": "GET /suites/project/{project_id}",
+   "source": "app/templates/test_suites/list.html:23",
+   "fields": [
+    {
+     "name": "search",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(Active,Archived)"
+     ]
+    },
+    {
+     "name": "priority",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(Critical,High,Medium,Low)"
+     ]
+    },
+    {
+     "name": "sort",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(created_date,name,priority)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/suites/create/{project_id}",
+   "action": "POST /suites/create/{project_id}",
+   "source": "app/templates/test_suites/create.html:20; app/routes/test_suites.py; database/schema.sql",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "priority",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(Critical,High,Medium,Low)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/suites/{suite_id}/edit",
+   "action": "POST /suites/{suite_id}/edit",
+   "source": "app/templates/test_suites/edit.html:20; app/routes/test_suites.py; database/schema.sql",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "priority",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(Critical,High,Medium,Low)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/test-cases",
+   "action": "GET /test-cases",
+   "source": "app/templates/test_cases/list.html:18",
+   "fields": [
+    {
+     "name": "search",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "priority",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(Critical,High,Medium,Low)"
+     ]
+    },
+    {
+     "name": "type",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(Functional,Regression,Smoke,Sanity,API,UI)"
+     ]
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(Draft,Ready,Active,Deprecated)"
+     ]
+    },
+    {
+     "name": "sort",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(created_date,title,priority,type)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/test-cases/create",
+   "action": "POST /test-cases/create",
+   "source": "app/templates/test_cases/create.html:13; app/routes/test_cases.py; database/schema.sql",
+   "fields": [
+    {
+     "name": "suite_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(test_suites.id)"
+     ]
+    },
+    {
+     "name": "type",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(Functional,Regression,Smoke,Sanity,API,UI)"
+     ]
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "preconditions",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "steps",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "expected_result",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "priority",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(Critical,High,Medium,Low)"
+     ]
+    },
+    {
+     "name": "severity",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(Blocker,Critical,Major,Minor,Trivial)"
+     ]
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(Draft,Ready,Active,Deprecated)"
+     ]
+    },
+    {
+     "name": "module",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "feature",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/test-cases/{case_id}/edit",
+   "action": "POST /test-cases/{case_id}/edit",
+   "source": "app/templates/test_cases/edit.html:18; app/routes/test_cases.py; database/schema.sql",
+   "fields": [
+    {
+     "name": "type",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(Functional,Regression,Smoke,Sanity,API,UI)"
+     ]
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "preconditions",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "steps",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "expected_result",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "priority",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(Critical,High,Medium,Low)"
+     ]
+    },
+    {
+     "name": "severity",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(Blocker,Critical,Major,Minor,Trivial)"
+     ]
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(Draft,Ready,Active,Deprecated)"
+     ]
+    },
+    {
+     "name": "module",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "feature",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/executions",
+   "action": "GET /executions",
+   "source": "app/templates/executions/list.html:40",
+   "fields": [
+    {
+     "name": "search",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "result",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(Passed,Failed,Blocked,Not Run)"
+     ]
+    },
+    {
+     "name": "environment",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(QA,UAT,Production,Development,Staging)"
+     ]
+    },
+    {
+     "name": "date_from",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "date_to",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "date"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/executions/execute/{case_id}",
+   "action": "POST /executions/execute/{case_id}",
+   "source": "app/templates/executions/execute.html:42; app/routes/executions.py; database/schema.sql",
+   "fields": [
+    {
+     "name": "result",
+     "type": "radio",
+     "required": true,
+     "rules": [
+      "in(Passed,Failed,Blocked,Not Run)"
+     ]
+    },
+    {
+     "name": "actual_result",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "environment",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(QA,UAT,Production,Development,Staging)"
+     ]
+    },
+    {
+     "name": "build_version",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "duration",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "numeric",
+      "integer",
+      "min(0)"
+     ]
+    },
+    {
+     "name": "comments",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/bugs",
+   "action": "GET /bugs",
+   "source": "app/templates/bugs/list.html:42",
+   "fields": [
+    {
+     "name": "search",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "severity",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(Critical,High,Medium,Low)"
+     ]
+    },
+    {
+     "name": "priority",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(P1,P2,P3,P4)"
+     ]
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(Open,In Progress,Fixed,Retest,Closed,Rejected)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/bugs/create",
+   "action": "POST /bugs/create",
+   "source": "app/templates/bugs/create.html:13; app/routes/bug_links.py; database/schema.sql",
+   "fields": [
+    {
+     "name": "link_case_id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "link_execution_id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "steps_to_reproduce",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "expected_result",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "actual_result",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "severity",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(Critical,High,Medium,Low)"
+     ]
+    },
+    {
+     "name": "priority",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(P1,P2,P3,P4)"
+     ]
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(Open,In Progress,Fixed,Retest,Closed,Rejected)"
+     ]
+    },
+    {
+     "name": "module",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "environment",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "build_version",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/bugs/{bug_db_id}/edit",
+   "action": "POST /bugs/{bug_db_id}/edit",
+   "source": "app/templates/bugs/edit.html:13; app/routes/bug_links.py; database/schema.sql",
+   "fields": [
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "steps_to_reproduce",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "expected_result",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "actual_result",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "severity",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(Critical,High,Medium,Low)"
+     ]
+    },
+    {
+     "name": "priority",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(P1,P2,P3,P4)"
+     ]
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(Open,In Progress,Fixed,Retest,Closed,Rejected)"
+     ]
+    },
+    {
+     "name": "module",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "environment",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "build_version",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/bugs/link/{case_id}",
+   "action": "POST /bugs/link/{case_id}",
+   "source": "app/templates/bugs/link.html:13; app/routes/bug_links.py; database/schema.sql",
+   "fields": [
+    {
+     "name": "bug_db_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(bugs.id)"
+     ]
+    },
+    {
+     "name": "execution_id",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "numeric",
+      "exists(executions.id)"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "QA Engineer"
+ ],
+ "test_user": {
+  "role": "QA Engineer",
+  "login": "demo@example.com",
+  "password": "Demo-pass-2026",
+  "login_path": "/login",
+  "seed_command": null
+ },
+ "build_notes": "Python 3.10 or later, Flask 3.0.0, SQLite (database/qa_test_management.db, made at the first start from database/schema.sql). README: pip install -r requirements.txt, python run.py (port 5000), then register. All the settings have a default value; python-dotenv reads .env. MAX_CONTENT_LENGTH is 16 MB.",
+ "notes": "One kind of user in practice: the table has roles QA Engineer (default) and Admin, but nothing reads the role and nothing assigns Admin. The project creates no users; demo can be made at /register. database/seed_data.sql is optional, for after the registration of a first user (README: sqlite3 database/qa_test_management.db < database/seed_data.sql); its projects lack project_key, which the table requires, so they are ignored. The values of the selects are enforced by CHECK of the tables (a wrong one gives an error of the database); priority and type of a new case, priority of a suite and the result of an execution also by the code. project_key is changed to capitals before the check. The lists take also ?order=, ?severity=, ?project_id= by address. The box of the top bar has no name (script). Not listed: /logout (redirect), the JSON addresses under /api/dashboard, /reports/api and /bugs/api/stats, /reports/export/... (files); buttons of archive, duplicate, delete, unlink. The templates of bug_links/ are not used."
+}

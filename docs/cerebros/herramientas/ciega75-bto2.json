@@ -1,0 +1,2852 @@
+{
+"AmmaPickles-Ecommerce": {
+"pantallas": [
+21,
+21
+],
+"pantallas ciertas": [
+21,
+22
+],
+"campos": [
+48,
+48
+],
+"campos ciertos": [
+48,
+59
+],
+"obligatorio": [
+47,
+48
+],
+"reglas ciertas": [
+18,
+18
+],
+"reglas": [
+18,
+33
+],
+"permisos": [
+15,
+15
+],
+"reglas/total": [
+18,
+33
+]
+},
+"Anime-WebSite": {
+"pantallas": [
+0,
+21
+],
+"pantallas ciertas": [
+0,
+0
+],
+"campos": [
+0,
+75
+],
+"campos ciertos": [
+0,
+0
+],
+"obligatorio": [
+0,
+0
+],
+"reglas ciertas": [
+0,
+0
+],
+"reglas": [
+0,
+0
+],
+"permisos": [
+0,
+0
+],
+"reglas/total": [
+0,
+36
+]
+},
+"CMMS": {
+"pantallas": [
+5,
+9
+],
+"pantallas ciertas": [
+5,
+8
+],
+"campos": [
+6,
+12
+],
+"campos ciertos": [
+6,
+6
+],
+"obligatorio": [
+2,
+6
+],
+"reglas ciertas": [
+0,
+0
+],
+"reglas": [
+0,
+1
+],
+"permisos": [
+2,
+2
+],
+"reglas/total": [
+0,
+1
+]
+},
+"Computer-Spare-Parts-buying-Market": {
+"pantallas": [
+22,
+22
+],
+"pantallas ciertas": [
+22,
+22
+],
+"campos": [
+43,
+43
+],
+"campos ciertos": [
+43,
+46
+],
+"obligatorio": [
+43,
+43
+],
+"reglas ciertas": [
+2,
+12
+],
+"reglas": [
+2,
+14
+],
+"permisos": [
+15,
+15
+],
+"reglas/total": [
+2,
+14
+]
+},
+"DigiTechHealth": {
+"pantallas": [
+28,
+28
+],
+"pantallas ciertas": [
+28,
+28
+],
+"campos": [
+83,
+83
+],
+"campos ciertos": [
+83,
+83
+],
+"obligatorio": [
+80,
+83
+],
+"reglas ciertas": [
+55,
+78
+],
+"reglas": [
+55,
+73
+],
+"permisos": [
+25,
+25
+],
+"reglas/total": [
+55,
+73
+]
+},
+"Django-WebApp": {
+"pantallas": [
+13,
+14
+],
+"pantallas ciertas": [
+13,
+13
+],
+"campos": [
+15,
+16
+],
+"campos ciertos": [
+15,
+15
+],
+"obligatorio": [
+14,
+15
+],
+"reglas ciertas": [
+12,
+12
+],
+"reglas": [
+12,
+14
+],
+"permisos": [
+6,
+6
+],
+"reglas/total": [
+12,
+14
+]
+},
+"Django-eCommerce-Website": {
+"pantallas": [
+34,
+38
+],
+"pantallas ciertas": [
+34,
+39
+],
+"campos": [
+52,
+54
+],
+"campos ciertos": [
+52,
+57
+],
+"obligatorio": [
+50,
+52
+],
+"reglas ciertas": [
+22,
+24
+],
+"reglas": [
+22,
+40
+],
+"permisos": [
+12,
+12
+],
+"reglas/total": [
+22,
+40
+]
+},
+"Django_BlogApp": {
+"pantallas": [
+8,
+9
+],
+"pantallas ciertas": [
+8,
+8
+],
+"campos": [
+8,
+8
+],
+"campos ciertos": [
+8,
+8
+],
+"obligatorio": [
+8,
+8
+],
+"reglas ciertas": [
+7,
+7
+],
+"reglas": [
+7,
+8
+],
+"permisos": [
+3,
+3
+],
+"reglas/total": [
+7,
+8
+]
+},
+"Django_Ecommerce_Applictaion_Unify_Store": {
+"pantallas": [
+16,
+16
+],
+"pantallas ciertas": [
+16,
+16
+],
+"campos": [
+18,
+26
+],
+"campos ciertos": [
+18,
+39
+],
+"obligatorio": [
+18,
+18
+],
+"reglas ciertas": [
+16,
+25
+],
+"reglas": [
+16,
+18
+],
+"permisos": [
+2,
+3
+],
+"reglas/total": [
+16,
+29
+]
+},
+"E-Commerce": {
+"pantallas": [
+16,
+16
+],
+"pantallas ciertas": [
+16,
+16
+],
+"campos": [
+20,
+20
+],
+"campos ciertos": [
+20,
+20
+],
+"obligatorio": [
+16,
+20
+],
+"reglas ciertas": [
+2,
+5
+],
+"reglas": [
+2,
+18
+],
+"permisos": [
+8,
+8
+],
+"reglas/total": [
+2,
+18
+]
+},
+"E-Shop-Using-PHP": {
+"pantallas": [
+16,
+17
+],
+"pantallas ciertas": [
+16,
+20
+],
+"campos": [
+4,
+19
+],
+"campos ciertos": [
+4,
+9
+],
+"obligatorio": [
+4,
+4
+],
+"reglas ciertas": [
+0,
+0
+],
+"reglas": [
+0,
+1
+],
+"permisos": [
+2,
+3
+],
+"reglas/total": [
+0,
+13
+]
+},
+"ECommerceShopingWebsite": {
+"pantallas": [
+19,
+19
+],
+"pantallas ciertas": [
+19,
+19
+],
+"campos": [
+18,
+19
+],
+"campos ciertos": [
+18,
+21
+],
+"obligatorio": [
+18,
+18
+],
+"reglas ciertas": [
+14,
+15
+],
+"reglas": [
+14,
+18
+],
+"permisos": [
+6,
+8
+],
+"reglas/total": [
+14,
+18
+]
+},
+"Family-Vault": {
+"pantallas": [
+5,
+5
+],
+"pantallas ciertas": [
+5,
+5
+],
+"campos": [
+14,
+14
+],
+"campos ciertos": [
+14,
+14
+],
+"obligatorio": [
+14,
+14
+],
+"reglas ciertas": [
+4,
+4
+],
+"reglas": [
+4,
+6
+],
+"permisos": [
+0,
+1
+],
+"reglas/total": [
+4,
+6
+]
+},
+"FitPlan": {
+"pantallas": [
+32,
+36
+],
+"pantallas ciertas": [
+32,
+38
+],
+"campos": [
+52,
+65
+],
+"campos ciertos": [
+52,
+54
+],
+"obligatorio": [
+40,
+52
+],
+"reglas ciertas": [
+8,
+9
+],
+"reglas": [
+8,
+29
+],
+"permisos": [
+27,
+27
+],
+"reglas/total": [
+8,
+33
+]
+},
+"Fleure-Flower": {
+"pantallas": [
+10,
+18
+],
+"pantallas ciertas": [
+10,
+16
+],
+"campos": [
+20,
+45
+],
+"campos ciertos": [
+20,
+21
+],
+"obligatorio": [
+20,
+20
+],
+"reglas ciertas": [
+19,
+20
+],
+"reglas": [
+19,
+22
+],
+"permisos": [
+1,
+1
+],
+"reglas/total": [
+19,
+41
+]
+},
+"Gamezone---ecommerce": {
+"pantallas": [
+29,
+29
+],
+"pantallas ciertas": [
+29,
+29
+],
+"campos": [
+69,
+69
+],
+"campos ciertos": [
+69,
+86
+],
+"obligatorio": [
+41,
+69
+],
+"reglas ciertas": [
+13,
+17
+],
+"reglas": [
+13,
+18
+],
+"permisos": [
+19,
+22
+],
+"reglas/total": [
+13,
+18
+]
+},
+"Gas-Agency-System": {
+"pantallas": [
+47,
+47
+],
+"pantallas ciertas": [
+47,
+47
+],
+"campos": [
+32,
+104
+],
+"campos ciertos": [
+32,
+32
+],
+"obligatorio": [
+31,
+32
+],
+"reglas ciertas": [
+25,
+29
+],
+"reglas": [
+25,
+45
+],
+"permisos": [
+2,
+40
+],
+"reglas/total": [
+25,
+111
+]
+},
+"Health-Care": {
+"pantallas": [
+41,
+41
+],
+"pantallas ciertas": [
+41,
+41
+],
+"campos": [
+47,
+55
+],
+"campos ciertos": [
+47,
+59
+],
+"obligatorio": [
+41,
+47
+],
+"reglas ciertas": [
+23,
+34
+],
+"reglas": [
+23,
+42
+],
+"permisos": [
+0,
+37
+],
+"reglas/total": [
+23,
+47
+]
+},
+"Jail-Vms": {
+"pantallas": [
+36,
+37
+],
+"pantallas ciertas": [
+36,
+37
+],
+"campos": [
+87,
+87
+],
+"campos ciertos": [
+87,
+87
+],
+"obligatorio": [
+86,
+87
+],
+"reglas ciertas": [
+59,
+101
+],
+"reglas": [
+59,
+64
+],
+"permisos": [
+27,
+27
+],
+"reglas/total": [
+59,
+74
+]
+},
+"Martoquinz_Bank_web": {
+"pantallas": [
+49,
+49
+],
+"pantallas ciertas": [
+49,
+49
+],
+"campos": [
+81,
+81
+],
+"campos ciertos": [
+81,
+81
+],
+"obligatorio": [
+81,
+81
+],
+"reglas ciertas": [
+66,
+71
+],
+"reglas": [
+66,
+85
+],
+"permisos": [
+45,
+45
+],
+"reglas/total": [
+66,
+94
+]
+},
+"MongoDB-Chat-App": {
+"pantallas": [
+4,
+4
+],
+"pantallas ciertas": [
+4,
+4
+],
+"campos": [
+4,
+4
+],
+"campos ciertos": [
+4,
+4
+],
+"obligatorio": [
+4,
+4
+],
+"reglas ciertas": [
+0,
+0
+],
+"reglas": [
+0,
+2
+],
+"permisos": [
+0,
+0
+],
+"reglas/total": [
+0,
+2
+]
+},
+"My-Blog-layui": {
+"pantallas": [
+14,
+22
+],
+"pantallas ciertas": [
+14,
+15
+],
+"campos": [
+38,
+44
+],
+"campos ciertos": [
+38,
+39
+],
+"obligatorio": [
+17,
+38
+],
+"reglas ciertas": [
+0,
+0
+],
+"reglas": [
+0,
+6
+],
+"permisos": [
+0,
+13
+],
+"reglas/total": [
+0,
+13
+]
+},
+"PhoneCareHub": {
+"pantallas": [
+31,
+31
+],
+"pantallas ciertas": [
+31,
+31
+],
+"campos": [
+46,
+68
+],
+"campos ciertos": [
+46,
+47
+],
+"obligatorio": [
+19,
+46
+],
+"reglas ciertas": [
+7,
+9
+],
+"reglas": [
+7,
+21
+],
+"permisos": [
+0,
+24
+],
+"reglas/total": [
+7,
+36
+]
+},
+"PlayChess": {
+"pantallas": [
+3,
+12
+],
+"pantallas ciertas": [
+3,
+9
+],
+"campos": [
+7,
+20
+],
+"campos ciertos": [
+7,
+9
+],
+"obligatorio": [
+7,
+7
+],
+"reglas ciertas": [
+7,
+7
+],
+"reglas": [
+7,
+12
+],
+"permisos": [
+1,
+1
+],
+"reglas/total": [
+7,
+29
+]
+},
+"RecipeGeneratorWeb": {
+"pantallas": [
+14,
+14
+],
+"pantallas ciertas": [
+14,
+14
+],
+"campos": [
+18,
+20
+],
+"campos ciertos": [
+18,
+22
+],
+"obligatorio": [
+18,
+18
+],
+"reglas ciertas": [
+14,
+15
+],
+"reglas": [
+14,
+17
+],
+"permisos": [
+7,
+7
+],
+"reglas/total": [
+14,
+18
+]
+},
+"ResQ": {
+"pantallas": [
+16,
+16
+],
+"pantallas ciertas": [
+16,
+16
+],
+"campos": [
+43,
+43
+],
+"campos ciertos": [
+43,
+43
+],
+"obligatorio": [
+41,
+43
+],
+"reglas ciertas": [
+6,
+8
+],
+"reglas": [
+6,
+8
+],
+"permisos": [
+0,
+0
+],
+"reglas/total": [
+6,
+8
+]
+},
+"Rural-Health-AI-Smart-Healthcare-Solutions": {
+"pantallas": [
+45,
+46
+],
+"pantallas ciertas": [
+45,
+55
+],
+"campos": [
+99,
+101
+],
+"campos ciertos": [
+99,
+100
+],
+"obligatorio": [
+86,
+99
+],
+"reglas ciertas": [
+65,
+84
+],
+"reglas": [
+53,
+127
+],
+"permisos": [
+36,
+36
+],
+"reglas/total": [
+53,
+128
+]
+},
+"SafeZone": {
+"pantallas": [
+26,
+26
+],
+"pantallas ciertas": [
+26,
+26
+],
+"campos": [
+56,
+56
+],
+"campos ciertos": [
+56,
+59
+],
+"obligatorio": [
+53,
+56
+],
+"reglas ciertas": [
+43,
+50
+],
+"reglas": [
+43,
+51
+],
+"permisos": [
+21,
+21
+],
+"reglas/total": [
+43,
+52
+]
+},
+"TestVault": {
+"pantallas": [
+17,
+25
+],
+"pantallas ciertas": [
+17,
+17
+],
+"campos": [
+55,
+93
+],
+"campos ciertos": [
+55,
+55
+],
+"obligatorio": [
+55,
+55
+],
+"reglas ciertas": [
+16,
+19
+],
+"reglas": [
+16,
+24
+],
+"permisos": [
+15,
+15
+],
+"reglas/total": [
+16,
+35
+]
+},
+"The-Story-Vault---Django-Full-Stack-Application": {
+"pantallas": [
+16,
+16
+],
+"pantallas ciertas": [
+16,
+17
+],
+"campos": [
+18,
+18
+],
+"campos ciertos": [
+18,
+18
+],
+"obligatorio": [
+18,
+18
+],
+"reglas ciertas": [
+5,
+5
+],
+"reglas": [
+5,
+8
+],
+"permisos": [
+8,
+10
+],
+"reglas/total": [
+5,
+8
+]
+},
+"Vesture": {
+"pantallas": [
+24,
+28
+],
+"pantallas ciertas": [
+24,
+29
+],
+"campos": [
+29,
+30
+],
+"campos ciertos": [
+29,
+30
+],
+"obligatorio": [
+25,
+29
+],
+"reglas ciertas": [
+10,
+12
+],
+"reglas": [
+10,
+31
+],
+"permisos": [
+4,
+9
+],
+"reglas/total": [
+10,
+31
+]
+},
+"WorkHub-AI": {
+"pantallas": [
+28,
+28
+],
+"pantallas ciertas": [
+28,
+29
+],
+"campos": [
+58,
+58
+],
+"campos ciertos": [
+58,
+62
+],
+"obligatorio": [
+58,
+58
+],
+"reglas ciertas": [
+10,
+17
+],
+"reglas": [
+10,
+15
+],
+"permisos": [
+21,
+21
+],
+"reglas/total": [
+10,
+15
+]
+},
+"air-ticket-system": {
+"pantallas": [
+26,
+26
+],
+"pantallas ciertas": [
+26,
+33
+],
+"campos": [
+73,
+73
+],
+"campos ciertos": [
+73,
+73
+],
+"obligatorio": [
+67,
+73
+],
+"reglas ciertas": [
+17,
+28
+],
+"reglas": [
+17,
+36
+],
+"permisos": [
+0,
+15
+],
+"reglas/total": [
+17,
+36
+]
+},
+"budget_app": {
+"pantallas": [
+16,
+18
+],
+"pantallas ciertas": [
+16,
+16
+],
+"campos": [
+18,
+24
+],
+"campos ciertos": [
+18,
+18
+],
+"obligatorio": [
+11,
+18
+],
+"reglas ciertas": [
+3,
+3
+],
+"reglas": [
+3,
+9
+],
+"permisos": [
+8,
+8
+],
+"reglas/total": [
+3,
+17
+]
+},
+"build-an-ecommerce-app-in-laravel": {
+"pantallas": [
+0,
+11
+],
+"pantallas ciertas": [
+0,
+0
+],
+"campos": [
+0,
+17
+],
+"campos ciertos": [
+0,
+0
+],
+"obligatorio": [
+0,
+0
+],
+"reglas ciertas": [
+0,
+0
+],
+"reglas": [
+0,
+0
+],
+"permisos": [
+0,
+0
+],
+"reglas/total": [
+0,
+18
+]
+},
+"cbt-flask": {
+"pantallas": [
+18,
+18
+],
+"pantallas ciertas": [
+18,
+18
+],
+"campos": [
+29,
+39
+],
+"campos ciertos": [
+29,
+29
+],
+"obligatorio": [
+29,
+29
+],
+"reglas ciertas": [
+6,
+19
+],
+"reglas": [
+6,
+11
+],
+"permisos": [
+15,
+15
+],
+"reglas/total": [
+6,
+11
+]
+},
+"cptyres-system": {
+"pantallas": [
+27,
+27
+],
+"pantallas ciertas": [
+27,
+27
+],
+"campos": [
+68,
+72
+],
+"campos ciertos": [
+68,
+68
+],
+"obligatorio": [
+64,
+68
+],
+"reglas ciertas": [
+61,
+67
+],
+"reglas": [
+61,
+64
+],
+"permisos": [
+23,
+23
+],
+"reglas/total": [
+61,
+70
+]
+},
+"crud-springboot-thymeleaf": {
+"pantallas": [
+1,
+13
+],
+"pantallas ciertas": [
+1,
+1
+],
+"campos": [
+0,
+46
+],
+"campos ciertos": [
+0,
+0
+],
+"obligatorio": [
+0,
+0
+],
+"reglas ciertas": [
+0,
+0
+],
+"reglas": [
+0,
+0
+],
+"permisos": [
+0,
+0
+],
+"reglas/total": [
+0,
+32
+]
+},
+"crud_application": {
+"pantallas": [
+1,
+9
+],
+"pantallas ciertas": [
+1,
+1
+],
+"campos": [
+0,
+22
+],
+"campos ciertos": [
+0,
+0
+],
+"obligatorio": [
+0,
+0
+],
+"reglas ciertas": [
+0,
+0
+],
+"reglas": [
+0,
+0
+],
+"permisos": [
+0,
+0
+],
+"reglas/total": [
+0,
+18
+]
+},
+"ecommerce-ssr-express": {
+"pantallas": [
+0,
+24
+],
+"pantallas ciertas": [
+0,
+0
+],
+"campos": [
+0,
+48
+],
+"campos ciertos": [
+0,
+0
+],
+"obligatorio": [
+0,
+0
+],
+"reglas ciertas": [
+0,
+0
+],
+"reglas": [
+0,
+0
+],
+"permisos": [
+0,
+0
+],
+"reglas/total": [
+0,
+38
+]
+},
+"ecommerce-website-": {
+"pantallas": [
+19,
+19
+],
+"pantallas ciertas": [
+19,
+19
+],
+"campos": [
+13,
+13
+],
+"campos ciertos": [
+13,
+18
+],
+"obligatorio": [
+12,
+13
+],
+"reglas ciertas": [
+4,
+4
+],
+"reglas": [
+4,
+9
+],
+"permisos": [
+1,
+1
+],
+"reglas/total": [
+4,
+9
+]
+},
+"fixflow-app": {
+"pantallas": [
+39,
+48
+],
+"pantallas ciertas": [
+39,
+39
+],
+"campos": [
+103,
+139
+],
+"campos ciertos": [
+103,
+163
+],
+"obligatorio": [
+60,
+103
+],
+"reglas ciertas": [
+14,
+14
+],
+"reglas": [
+14,
+97
+],
+"permisos": [
+38,
+38
+],
+"reglas/total": [
+14,
+131
+]
+},
+"flask-blog": {
+"pantallas": [
+6,
+6
+],
+"pantallas ciertas": [
+6,
+6
+],
+"campos": [
+7,
+10
+],
+"campos ciertos": [
+7,
+7
+],
+"obligatorio": [
+0,
+7
+],
+"reglas ciertas": [
+2,
+4
+],
+"reglas": [
+2,
+6
+],
+"permisos": [
+4,
+4
+],
+"reglas/total": [
+2,
+6
+]
+},
+"fredbet": {
+"pantallas": [
+50,
+57
+],
+"pantallas ciertas": [
+50,
+51
+],
+"campos": [
+70,
+94
+],
+"campos ciertos": [
+70,
+83
+],
+"obligatorio": [
+60,
+70
+],
+"reglas ciertas": [
+28,
+38
+],
+"reglas": [
+28,
+58
+],
+"permisos": [
+48,
+48
+],
+"reglas/total": [
+28,
+70
+]
+},
+"hotel-django": {
+"pantallas": [
+36,
+36
+],
+"pantallas ciertas": [
+36,
+38
+],
+"campos": [
+108,
+108
+],
+"campos ciertos": [
+108,
+109
+],
+"obligatorio": [
+93,
+108
+],
+"reglas ciertas": [
+37,
+37
+],
+"reglas": [
+37,
+50
+],
+"permisos": [
+34,
+34
+],
+"reglas/total": [
+37,
+50
+]
+},
+"hotelhub": {
+"pantallas": [
+23,
+23
+],
+"pantallas ciertas": [
+23,
+23
+],
+"campos": [
+33,
+33
+],
+"campos ciertos": [
+33,
+33
+],
+"obligatorio": [
+33,
+33
+],
+"reglas ciertas": [
+23,
+23
+],
+"reglas": [
+23,
+28
+],
+"permisos": [
+16,
+16
+],
+"reglas/total": [
+23,
+28
+]
+},
+"incubator": {
+"pantallas": [
+41,
+41
+],
+"pantallas ciertas": [
+41,
+48
+],
+"campos": [
+94,
+94
+],
+"campos ciertos": [
+94,
+98
+],
+"obligatorio": [
+93,
+94
+],
+"reglas ciertas": [
+35,
+44
+],
+"reglas": [
+35,
+55
+],
+"permisos": [
+19,
+20
+],
+"reglas/total": [
+35,
+60
+]
+},
+"internara": {
+"pantallas": [
+69,
+70
+],
+"pantallas ciertas": [
+69,
+69
+],
+"campos": [
+87,
+255
+],
+"campos ciertos": [
+87,
+215
+],
+"obligatorio": [
+78,
+87
+],
+"reglas ciertas": [
+90,
+101
+],
+"reglas": [
+90,
+97
+],
+"permisos": [
+58,
+58
+],
+"reglas/total": [
+90,
+238
+]
+},
+"invento": {
+"pantallas": [
+10,
+42
+],
+"pantallas ciertas": [
+10,
+11
+],
+"campos": [
+12,
+109
+],
+"campos ciertos": [
+12,
+12
+],
+"obligatorio": [
+12,
+12
+],
+"reglas ciertas": [
+11,
+11
+],
+"reglas": [
+11,
+13
+],
+"permisos": [
+6,
+6
+],
+"reglas/total": [
+11,
+76
+]
+},
+"java-springboot-courier-management-system": {
+"pantallas": [
+15,
+15
+],
+"pantallas ciertas": [
+15,
+18
+],
+"campos": [
+59,
+81
+],
+"campos ciertos": [
+59,
+88
+],
+"obligatorio": [
+58,
+59
+],
+"reglas ciertas": [
+0,
+14
+],
+"reglas": [
+0,
+1
+],
+"permisos": [
+0,
+1
+],
+"reglas/total": [
+0,
+1
+]
+},
+"job-web-demo": {
+"pantallas": [
+20,
+20
+],
+"pantallas ciertas": [
+20,
+20
+],
+"campos": [
+46,
+48
+],
+"campos ciertos": [
+46,
+46
+],
+"obligatorio": [
+45,
+46
+],
+"reglas ciertas": [
+38,
+40
+],
+"reglas": [
+38,
+63
+],
+"permisos": [
+12,
+12
+],
+"reglas/total": [
+38,
+64
+]
+},
+"mini-digi": {
+"pantallas": [
+1,
+29
+],
+"pantallas ciertas": [
+1,
+42
+],
+"campos": [
+0,
+40
+],
+"campos ciertos": [
+0,
+0
+],
+"obligatorio": [
+0,
+0
+],
+"reglas ciertas": [
+0,
+0
+],
+"reglas": [
+0,
+0
+],
+"permisos": [
+1,
+1
+],
+"reglas/total": [
+0,
+17
+]
+},
+"mood_opus": {
+"pantallas": [
+15,
+18
+],
+"pantallas ciertas": [
+15,
+16
+],
+"campos": [
+20,
+27
+],
+"campos ciertos": [
+20,
+21
+],
+"obligatorio": [
+14,
+20
+],
+"reglas ciertas": [
+3,
+3
+],
+"reglas": [
+3,
+14
+],
+"permisos": [
+10,
+10
+],
+"reglas/total": [
+3,
+22
+]
+},
+"myStay": {
+"pantallas": [
+25,
+35
+],
+"pantallas ciertas": [
+25,
+26
+],
+"campos": [
+24,
+59
+],
+"campos ciertos": [
+24,
+28
+],
+"obligatorio": [
+2,
+24
+],
+"reglas ciertas": [
+2,
+6
+],
+"reglas": [
+2,
+28
+],
+"permisos": [
+22,
+22
+],
+"reglas/total": [
+2,
+64
+]
+},
+"online-voting-system": {
+"pantallas": [
+30,
+32
+],
+"pantallas ciertas": [
+30,
+31
+],
+"campos": [
+41,
+48
+],
+"campos ciertos": [
+41,
+41
+],
+"obligatorio": [
+38,
+41
+],
+"reglas ciertas": [
+32,
+37
+],
+"reglas": [
+32,
+37
+],
+"permisos": [
+25,
+25
+],
+"reglas/total": [
+32,
+53
+]
+},
+"ordering": {
+"pantallas": [
+14,
+25
+],
+"pantallas ciertas": [
+14,
+22
+],
+"campos": [
+14,
+94
+],
+"campos ciertos": [
+14,
+14
+],
+"obligatorio": [
+7,
+14
+],
+"reglas ciertas": [
+2,
+2
+],
+"reglas": [
+2,
+9
+],
+"permisos": [
+2,
+4
+],
+"reglas/total": [
+2,
+58
+]
+},
+"placement-cell": {
+"pantallas": [
+4,
+4
+],
+"pantallas ciertas": [
+4,
+4
+],
+"campos": [
+22,
+22
+],
+"campos ciertos": [
+22,
+22
+],
+"obligatorio": [
+21,
+22
+],
+"reglas ciertas": [
+20,
+27
+],
+"reglas": [
+20,
+24
+],
+"permisos": [
+2,
+2
+],
+"reglas/total": [
+20,
+25
+]
+},
+"planvio": {
+"pantallas": [
+45,
+87
+],
+"pantallas ciertas": [
+45,
+45
+],
+"campos": [
+20,
+364
+],
+"campos ciertos": [
+20,
+22
+],
+"obligatorio": [
+18,
+20
+],
+"reglas ciertas": [
+19,
+21
+],
+"reglas": [
+19,
+23
+],
+"permisos": [
+37,
+37
+],
+"reglas/total": [
+19,
+321
+]
+},
+"rails-base-app": {
+"pantallas": [
+1,
+6
+],
+"pantallas ciertas": [
+1,
+6
+],
+"campos": [
+0,
+5
+],
+"campos ciertos": [
+0,
+0
+],
+"obligatorio": [
+0,
+0
+],
+"reglas ciertas": [
+0,
+0
+],
+"reglas": [
+0,
+0
+],
+"permisos": [
+0,
+0
+],
+"reglas/total": [
+0,
+5
+]
+},
+"school-management": {
+"pantallas": [
+38,
+38
+],
+"pantallas ciertas": [
+38,
+39
+],
+"campos": [
+33,
+33
+],
+"campos ciertos": [
+33,
+33
+],
+"obligatorio": [
+30,
+33
+],
+"reglas ciertas": [
+21,
+23
+],
+"reglas": [
+21,
+25
+],
+"permisos": [
+8,
+8
+],
+"reglas/total": [
+21,
+27
+]
+},
+"shopline": {
+"pantallas": [
+27,
+32
+],
+"pantallas ciertas": [
+27,
+31
+],
+"campos": [
+0,
+65
+],
+"campos ciertos": [
+0,
+0
+],
+"obligatorio": [
+0,
+0
+],
+"reglas ciertas": [
+0,
+0
+],
+"reglas": [
+0,
+0
+],
+"permisos": [
+20,
+20
+],
+"reglas/total": [
+0,
+67
+]
+},
+"simple-e-commerce-website-with-php-mysqli": {
+"pantallas": [
+6,
+7
+],
+"pantallas ciertas": [
+6,
+8
+],
+"campos": [
+8,
+10
+],
+"campos ciertos": [
+8,
+8
+],
+"obligatorio": [
+0,
+8
+],
+"reglas ciertas": [
+0,
+0
+],
+"reglas": [
+0,
+9
+],
+"permisos": [
+4,
+4
+],
+"reglas/total": [
+0,
+10
+]
+},
+"simple-node-blog": {
+"pantallas": [
+0,
+15
+],
+"pantallas ciertas": [
+0,
+0
+],
+"campos": [
+0,
+14
+],
+"campos ciertos": [
+0,
+0
+],
+"obligatorio": [
+0,
+0
+],
+"reglas ciertas": [
+0,
+0
+],
+"reglas": [
+0,
+0
+],
+"permisos": [
+0,
+0
+],
+"reglas/total": [
+0,
+4
+]
+},
+"spring-realworld": {
+"pantallas": [
+7,
+7
+],
+"pantallas ciertas": [
+7,
+7
+],
+"campos": [
+9,
+10
+],
+"campos ciertos": [
+9,
+9
+],
+"obligatorio": [
+9,
+9
+],
+"reglas ciertas": [
+0,
+0
+],
+"reglas": [
+0,
+0
+],
+"permisos": [
+3,
+5
+],
+"reglas/total": [
+0,
+0
+]
+},
+"srmXhealthsync": {
+"pantallas": [
+33,
+36
+],
+"pantallas ciertas": [
+33,
+33
+],
+"campos": [
+0,
+59
+],
+"campos ciertos": [
+0,
+16
+],
+"obligatorio": [
+0,
+0
+],
+"reglas ciertas": [
+0,
+0
+],
+"reglas": [
+0,
+0
+],
+"permisos": [
+0,
+9
+],
+"reglas/total": [
+0,
+71
+]
+},
+"super-blog": {
+"pantallas": [
+2,
+16
+],
+"pantallas ciertas": [
+2,
+2
+],
+"campos": [
+0,
+24
+],
+"campos ciertos": [
+0,
+0
+],
+"obligatorio": [
+0,
+0
+],
+"reglas ciertas": [
+0,
+0
+],
+"reglas": [
+0,
+0
+],
+"permisos": [
+1,
+1
+],
+"reglas/total": [
+0,
+24
+]
+},
+"tech-blog": {
+"pantallas": [
+8,
+8
+],
+"pantallas ciertas": [
+8,
+12
+],
+"campos": [
+3,
+7
+],
+"campos ciertos": [
+3,
+3
+],
+"obligatorio": [
+0,
+3
+],
+"reglas ciertas": [
+3,
+3
+],
+"reglas": [
+3,
+5
+],
+"permisos": [
+1,
+1
+],
+"reglas/total": [
+3,
+9
+]
+},
+"todo-rails-angular": {
+"pantallas": [
+3,
+9
+],
+"pantallas ciertas": [
+3,
+6
+],
+"campos": [
+5,
+17
+],
+"campos ciertos": [
+5,
+5
+],
+"obligatorio": [
+0,
+5
+],
+"reglas ciertas": [
+1,
+3
+],
+"reglas": [
+1,
+5
+],
+"permisos": [
+0,
+0
+],
+"reglas/total": [
+1,
+17
+]
+},
+"urlhub": {
+"pantallas": [
+19,
+24
+],
+"pantallas ciertas": [
+19,
+19
+],
+"campos": [
+32,
+44
+],
+"campos ciertos": [
+32,
+32
+],
+"obligatorio": [
+32,
+32
+],
+"reglas ciertas": [
+10,
+11
+],
+"reglas": [
+10,
+35
+],
+"permisos": [
+15,
+15
+],
+"reglas/total": [
+10,
+47
+]
+},
+"valoria-parfume-ecommerce": {
+"pantallas": [
+24,
+29
+],
+"pantallas ciertas": [
+24,
+27
+],
+"campos": [
+36,
+59
+],
+"campos ciertos": [
+36,
+36
+],
+"obligatorio": [
+36,
+36
+],
+"reglas ciertas": [
+31,
+35
+],
+"reglas": [
+31,
+32
+],
+"permisos": [
+19,
+19
+],
+"reglas/total": [
+31,
+58
+]
+},
+"voting-app-node": {
+"pantallas": [
+14,
+14
+],
+"pantallas ciertas": [
+14,
+14
+],
+"campos": [
+4,
+19
+],
+"campos ciertos": [
+4,
+11
+],
+"obligatorio": [
+3,
+4
+],
+"reglas ciertas": [
+0,
+0
+],
+"reglas": [
+0,
+1
+],
+"permisos": [
+4,
+4
+],
+"reglas/total": [
+0,
+17
+]
+},
+"warehouse": {
+"pantallas": [
+15,
+25
+],
+"pantallas ciertas": [
+15,
+17
+],
+"campos": [
+45,
+51
+],
+"campos ciertos": [
+45,
+45
+],
+"obligatorio": [
+6,
+45
+],
+"reglas ciertas": [
+1,
+11
+],
+"reglas": [
+1,
+11
+],
+"permisos": [
+0,
+14
+],
+"reglas/total": [
+1,
+11
+]
+},
+"wareshouse-management-system": {
+"pantallas": [
+32,
+32
+],
+"pantallas ciertas": [
+32,
+34
+],
+"campos": [
+47,
+65
+],
+"campos ciertos": [
+47,
+55
+],
+"obligatorio": [
+18,
+47
+],
+"reglas ciertas": [
+2,
+2
+],
+"reglas": [
+2,
+49
+],
+"permisos": [
+31,
+31
+],
+"reglas/total": [
+2,
+55
+]
+},
+"wde-online-shop": {
+"pantallas": [
+14,
+14
+],
+"pantallas ciertas": [
+14,
+14
+],
+"campos": [
+20,
+21
+],
+"campos ciertos": [
+20,
+20
+],
+"obligatorio": [
+18,
+20
+],
+"reglas ciertas": [
+13,
+18
+],
+"reglas": [
+13,
+15
+],
+"permisos": [
+7,
+7
+],
+"reglas/total": [
+13,
+16
+]
+},
+"webauthn-with-devise": {
+"pantallas": [
+4,
+8
+],
+"pantallas ciertas": [
+4,
+4
+],
+"campos": [
+7,
+15
+],
+"campos ciertos": [
+7,
+7
+],
+"obligatorio": [
+1,
+7
+],
+"reglas ciertas": [
+3,
+3
+],
+"reglas": [
+3,
+8
+],
+"permisos": [
+1,
+1
+],
+"reglas/total": [
+3,
+20
+]
+}
+}

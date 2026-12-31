@@ -1,0 +1,422 @@
+{
+ "project": "Django_Ecommerce_Applictaion_Unify_Store",
+ "framework": "django",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "STORE/urls.py:19 (404 when no product costs less than 8 with more than 20 in stock)"
+  },
+  {
+   "route": "/categories",
+   "auth": "public",
+   "source": "STORE/urls.py:22 (404 without enough products)"
+  },
+  {
+   "route": "/products",
+   "auth": "public",
+   "source": "STORE/urls.py:23"
+  },
+  {
+   "route": "/products/{pk}",
+   "auth": "public",
+   "source": "STORE/urls.py:24"
+  },
+  {
+   "route": "/cart",
+   "auth": "public",
+   "source": "STORE/urls.py:27"
+  },
+  {
+   "route": "/session-cart",
+   "auth": "public",
+   "source": "STORE/urls.py:28 (the same page as /cart)"
+  },
+  {
+   "route": "/wishlist",
+   "auth": "public",
+   "source": "STORE/urls.py:34 (without a session it opens empty)"
+  },
+  {
+   "route": "/order",
+   "auth": "login",
+   "source": "STORE/urls.py:36 (no decorator: a visitor gets a 404; an empty cart redirects to /products)"
+  },
+  {
+   "route": "/auth/register",
+   "auth": "public",
+   "source": "PROFILE/urls.py:6 (a logged-in user is redirected)"
+  },
+  {
+   "route": "/auth/{pk}/verify_otp",
+   "auth": "public",
+   "source": "PROFILE/urls.py:7 (only for a user that is not active)"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "PROFILE/urls.py:9 (a logged-in user is redirected)"
+  },
+  {
+   "route": "/account/verify",
+   "auth": "public",
+   "source": "PROFILE/urls.py:11 (needs ?email= of a user that is not active; it may send a mail)"
+  },
+  {
+   "route": "/password-reset",
+   "auth": "public",
+   "source": "PROFILE/urls.py:15 (the login page with the reset dialog)"
+  },
+  {
+   "route": "/password-reset-confirm/{email}/{token}",
+   "auth": "public",
+   "source": "PROFILE/urls.py:16"
+  },
+  {
+   "route": "/auth/{pk}/accounts/profile",
+   "auth": "login",
+   "source": "PROFILE/urls.py:13 (no decorator, but it fails without a session; it always shows the own data, whatever the pk)"
+  },
+  {
+   "route": "/admin",
+   "auth": "role:admin",
+   "source": "Ecommerce/urls.py:21 (Django admin, one page)"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/",
+   "action": "reload with ?product_title= (header, by script)",
+   "source": "Templates/layout/header.html:37",
+   "fields": [
+    {
+     "name": "product_title",
+     "type": "search",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/products",
+   "action": "GET /products",
+   "source": "Templates/Product/product_gallery.html:17; STORE/filters.py",
+   "fields": [
+    {
+     "name": "ordering",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(-unit_price,unit_price,inventory,-inventory)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/products",
+   "action": "reload with ?min_price=&max_price= (by script)",
+   "source": "Templates/partials/sidebar.html:56; STORE/filters.py",
+   "fields": [
+    {
+     "name": "min_price",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "numeric",
+      "min(0)"
+     ]
+    },
+    {
+     "name": "max_price",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "numeric",
+      "min(0)",
+      "max(99999)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/products/{pk}",
+   "action": "POST /products/{pk}/add_to_cart",
+   "source": "Templates/Product/product_details.html:150; STORE/views.py",
+   "fields": [
+    {
+     "name": "quantity",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/order",
+   "action": "no action",
+   "source": "Templates/Order/checkout_form.html:27; STORE/views.py",
+   "fields": [
+    {
+     "name": "flexRadioDefault",
+     "type": "radio",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/auth/register",
+   "action": "POST /auth/register",
+   "source": "Templates/Profile/registration.html:38; PROFILE/forms.py; PROFILE/models.py",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(100)",
+      "unique"
+     ]
+    },
+    {
+     "name": "password1",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "not only numbers",
+      "not a common password",
+      "not similar to the user data"
+     ]
+    },
+    {
+     "name": "password2",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/auth/register",
+   "action": "GET /account/verify (dialog)",
+   "source": "Templates/Profile/registration.html:195; PROFILE/views.py",
+   "fields": [
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/auth/{pk}/verify_otp",
+   "action": "POST /auth/{pk}/verify_otp",
+   "source": "Templates/Profile/verify_otp.html:32; PROFILE/views.py",
+   "fields": [
+    {
+     "name": "otp_1",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(1)"
+     ]
+    },
+    {
+     "name": "otp_2",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(1)"
+     ]
+    },
+    {
+     "name": "otp_3",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(1)"
+     ]
+    },
+    {
+     "name": "otp_4",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(1)"
+     ]
+    },
+    {
+     "name": "otp_5",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(1)"
+     ]
+    },
+    {
+     "name": "otp_6",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(1)"
+     ]
+    },
+    {
+     "name": "otp",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/login",
+   "action": "POST /login",
+   "source": "Templates/Profile/login.html:66; PROFILE/forms.py",
+   "fields": [
+    {
+     "name": "username",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/login",
+   "action": "POST /password-reset (dialog)",
+   "source": "Templates/Profile/login.html:184; PROFILE/forms.py",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(320)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/password-reset",
+   "action": "POST /password-reset (dialog)",
+   "source": "Templates/Profile/login.html:184; PROFILE/forms.py",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(320)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/password-reset-confirm/{email}/{token}",
+   "action": "POST /password-reset-confirm/{email}/{token}",
+   "source": "Templates/Profile/reset_password.html:18; PROFILE/forms.py",
+   "fields": [
+    {
+     "name": "new_password1",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "not only numbers",
+      "not a common password",
+      "not similar to the user data"
+     ]
+    },
+    {
+     "name": "new_password2",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(new_password1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/auth/{pk}/accounts/profile",
+   "action": "POST /auth/{pk}/accounts/profile",
+   "source": "Templates/Profile/profile.html:46; PROFILE/forms.py; PROFILE/models.py",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(100)",
+      "unique",
+      "disabled"
+     ]
+    },
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(150)"
+     ]
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(150)"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "admin",
+  "user"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "demo@example.com",
+  "password": "Demo-pass-2026",
+  "login_path": "/login",
+  "seed_command": "python manage.py loaddata Data/products.json"
+ },
+ "build_notes": "Django 5.2.5, SQLite (db.sqlite3, not in the repository), requirement.txt (without the s that the README writes). manage.py migrate; the README loads Data/product.json and Data/collection.json, but the first file is called Data/products.json (it holds the 1100 products and also the 10 collections). There is also an undocumented command seed_db with raw SQL. No environment variables. Mail by smtp.gmail.com.",
+ "notes": "The login uses the mail (AUTH_USER_MODEL PROFILE.User); the form field is called username. No users are created by the project; admin@example.com (createsuperuser) and demo@example.com are invented. A new user is inactive until the code of the mail is entered, and registering and the reset send mail by SMTP, so without network they fail. AutoLogout: 5 minutes idle, 30 minutes of session. Rules: in the register form 100 characters and required of the names are only HTML (the model takes 150 and allows empty). The profile form has the mail disabled, so the browser does not send it and the server refuses the form (email is required); its success redirect also has no pk. The verify page of /account/verify is the same OTP form, listed only in /auth/{pk}/verify_otp. The login page is novalidate. The quantity inputs of the cart are outside a form and are not read; the one of the product page is of type text, so its min has no effect, and its button is a link without action. The checkout form has no action and its other inputs have no name; POST /order would fail (total_price is not a field of Order). The header search only acts when the address has ?collection_id=. The router of Django REST Framework is in the same urls: /collections, /carts, /cart-items, /wishlists, /orders and /order-items (and their details) are an API that also has the browsable HTML of DRF; they are not listed. The wishlist hearts are forms with only a hidden product_id. Not listed: /search (JSON), add_to_cart, cartItem and delete routes (redirects), logout (POST)."
+}

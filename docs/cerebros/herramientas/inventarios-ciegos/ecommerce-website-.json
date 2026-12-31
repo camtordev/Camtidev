@@ -1,0 +1,253 @@
+{
+ "project": "ecommerce-website-",
+ "framework": "django",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "userapp/urls.py:5"
+  },
+  {
+   "route": "/collections",
+   "auth": "public",
+   "source": "userapp/urls.py:6"
+  },
+  {
+   "route": "/about",
+   "auth": "public",
+   "source": "userapp/urls.py:7"
+  },
+  {
+   "route": "/contact",
+   "auth": "public",
+   "source": "userapp/urls.py:8"
+  },
+  {
+   "route": "/register",
+   "auth": "public",
+   "source": "userapp/urls.py:9"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "userapp/urls.py:10"
+  },
+  {
+   "route": "/login/otp",
+   "auth": "public",
+   "source": "userapp/urls.py:11"
+  },
+  {
+   "route": "/login/otp/verify",
+   "auth": "public",
+   "source": "userapp/urls.py:12 (needs a code asked before in /login/otp)"
+  },
+  {
+   "route": "/products",
+   "auth": "public",
+   "source": "userapp/urls.py:14"
+  },
+  {
+   "route": "/place-order",
+   "auth": "public",
+   "source": "userapp/urls.py:15"
+  },
+  {
+   "route": "/my-orders",
+   "auth": "public",
+   "source": "userapp/urls.py:16"
+  },
+  {
+   "route": "/cart",
+   "auth": "public",
+   "source": "userapp/urls.py:17"
+  },
+  {
+   "route": "/shop-admin/users",
+   "auth": "public",
+   "source": "adminapp/urls.py:5 (no guard)"
+  },
+  {
+   "route": "/shop-admin",
+   "auth": "public",
+   "source": "adminapp/urls.py:6 (no guard, the same view as /shop-admin/users)"
+  },
+  {
+   "route": "/shop-admin/add-product",
+   "auth": "public",
+   "source": "adminapp/urls.py:7 (no guard)"
+  },
+  {
+   "route": "/shop-admin/orders",
+   "auth": "public",
+   "source": "adminapp/urls.py:8 (no guard)"
+  },
+  {
+   "route": "/shop-admin/sale-report",
+   "auth": "public",
+   "source": "adminapp/urls.py:9 (no guard)"
+  },
+  {
+   "route": "/shop-admin/logout",
+   "auth": "public",
+   "source": "adminapp/urls.py:10 (no guard)"
+  },
+  {
+   "route": "/admin",
+   "auth": "role:admin",
+   "source": "shop/urls.py:21 (Django admin, one page)"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/register",
+   "action": "POST /register",
+   "source": "userapp/templates/register.html:18; userapp/views.py",
+   "fields": [
+    {
+     "name": "fullname",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(150)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(254)",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "confirm_password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/login",
+   "action": "POST /login",
+   "source": "userapp/templates/login.html:52; userapp/views.py",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/login/otp",
+   "action": "POST /login/otp",
+   "source": "userapp/templates/otp_request.html:20; userapp/views.py",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "exists"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/login/otp/verify",
+   "action": "POST /login/otp/verify",
+   "source": "userapp/templates/otp_verify.html:20; userapp/views.py",
+   "fields": [
+    {
+     "name": "otp",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(6)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/cart",
+   "action": "POST /cart/update/{item_id} (one per product)",
+   "source": "userapp/templates/place_order.html:28; userapp/views.py",
+   "fields": [
+    {
+     "name": "quantity",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "integer",
+      "min(1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/cart",
+   "action": "POST # (ignored by the server)",
+   "source": "userapp/templates/place_order.html:68",
+   "fields": [
+    {
+     "name": "full_name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "address",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "city",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "zip_code",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "admin",
+  "user"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "demo",
+  "password": "Demo-pass-2026",
+  "login_path": "/login",
+  "seed_command": null
+ },
+ "build_notes": "Django (settings made with 6.0), without README and without requirements.txt: the imports need Django, pymysql (used as MySQLdb) and Pillow. MySQL with fixed settings in shop/settings.py: database mydatabase, user mydatabaseuser, 127.0.0.1 port 3308, password in the file. Migrations are in the repository. userapp has a command sync_media that copies pictures of static/images to the products; no command makes categories or products.",
+ "notes": "The project creates no users: demo can be made at /register, admin with createsuperuser. /login takes user name or email. The registration calls an SMTP server (Gmail, account written in the settings) after making the user; without it the page fails although the user exists. The password has no rule (create_user is called without the validators). fullname goes to first_name (150 characters in the table). The pages of /shop-admin have fixed examples, no guard, no relation with the data, and their links point to files; the form of /shop-admin/add-product, the one of /contact and the newsletter box of / have inputs without a name and are not listed. The two forms of /cart appear only with products in the cart; /place-order uses the same template without a cart, so it always shows it empty. The shipping form goes to # and saves nothing. quantity has no attribute required, but the server fails with an empty one. my-orders is a fixed example. products takes ?q= and collections ?category= only by address or links. Not listed: /logout, /cart/add/{id}, /cart/remove/{id} (redirects)."
+}

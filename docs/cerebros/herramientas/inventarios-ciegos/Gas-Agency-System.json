@@ -1,0 +1,1309 @@
+{
+ "project": "Gas-Agency-System",
+ "framework": "nextjs",
+ "ui": "react-ssr",
+ "pages": [
+  {
+   "route": "/forgot-password",
+   "auth": "public",
+   "source": "src/app/(auth)/forgot-password/page.tsx (src/middleware.ts: a logged-in user is sent to the own dashboard)"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "src/app/(auth)/login/page.tsx (src/middleware.ts: a logged-in user is sent to the own dashboard)"
+  },
+  {
+   "route": "/register",
+   "auth": "public",
+   "source": "src/app/(auth)/register/page.tsx (src/middleware.ts: a logged-in user is sent to the own dashboard)"
+  },
+  {
+   "route": "/reset-password",
+   "auth": "public",
+   "source": "src/app/(auth)/reset-password/page.tsx (src/middleware.ts: a logged-in user is sent to the own dashboard)"
+  },
+  {
+   "route": "/verify-email",
+   "auth": "public",
+   "source": "src/app/(auth)/verify-email/page.tsx (src/middleware.ts: a logged-in user is sent to the own dashboard)"
+  },
+  {
+   "route": "/admin/bookings/{id}/assign-delivery",
+   "auth": "role:ADMIN",
+   "source": "src/app/admin/bookings/[id]/assign-delivery/page.tsx (guard in src/middleware.ts)"
+  },
+  {
+   "route": "/admin/bookings/{id}/edit-payment",
+   "auth": "role:ADMIN",
+   "source": "src/app/admin/bookings/[id]/edit-payment/page.tsx (guard in src/middleware.ts)"
+  },
+  {
+   "route": "/admin/bookings/{id}/edit",
+   "auth": "role:ADMIN",
+   "source": "src/app/admin/bookings/[id]/edit/page.tsx (guard in src/middleware.ts)"
+  },
+  {
+   "route": "/admin/bookings/{id}/invoice",
+   "auth": "role:ADMIN",
+   "source": "src/app/admin/bookings/[id]/invoice/page.tsx (guard in src/middleware.ts)"
+  },
+  {
+   "route": "/admin/bookings/{id}",
+   "auth": "role:ADMIN",
+   "source": "src/app/admin/bookings/[id]/page.tsx (guard in src/middleware.ts)"
+  },
+  {
+   "route": "/admin/bookings/{id}/review-payment",
+   "auth": "role:ADMIN",
+   "source": "src/app/admin/bookings/[id]/review-payment/page.tsx (guard in src/middleware.ts)"
+  },
+  {
+   "route": "/admin/bookings/analytics",
+   "auth": "role:ADMIN",
+   "source": "src/app/admin/bookings/analytics/page.tsx (guard in src/middleware.ts)"
+  },
+  {
+   "route": "/admin/bookings/new",
+   "auth": "role:ADMIN",
+   "source": "src/app/admin/bookings/new/page.tsx (guard in src/middleware.ts)"
+  },
+  {
+   "route": "/admin/bookings",
+   "auth": "role:ADMIN",
+   "source": "src/app/admin/bookings/page.tsx (guard in src/middleware.ts)"
+  },
+  {
+   "route": "/admin/bookings/review-payments",
+   "auth": "role:ADMIN",
+   "source": "src/app/admin/bookings/review-payments/page.tsx (guard in src/middleware.ts)"
+  },
+  {
+   "route": "/admin/contacts/{id}",
+   "auth": "role:ADMIN",
+   "source": "src/app/admin/contacts/[id]/page.tsx (guard in src/middleware.ts)"
+  },
+  {
+   "route": "/admin/contacts",
+   "auth": "role:ADMIN",
+   "source": "src/app/admin/contacts/page.tsx (guard in src/middleware.ts)"
+  },
+  {
+   "route": "/admin/deliveries/active",
+   "auth": "role:ADMIN",
+   "source": "src/app/admin/deliveries/active/page.tsx (guard in src/middleware.ts)"
+  },
+  {
+   "route": "/admin/deliveries/analytics",
+   "auth": "role:ADMIN",
+   "source": "src/app/admin/deliveries/analytics/page.tsx (guard in src/middleware.ts)"
+  },
+  {
+   "route": "/admin/deliveries",
+   "auth": "role:ADMIN",
+   "source": "src/app/admin/deliveries/page.tsx (guard in src/middleware.ts)"
+  },
+  {
+   "route": "/admin/deliveries/partners/{id}/edit",
+   "auth": "role:ADMIN",
+   "source": "src/app/admin/deliveries/partners/[id]/edit/page.tsx (guard in src/middleware.ts)"
+  },
+  {
+   "route": "/admin/deliveries/partners/{id}",
+   "auth": "role:ADMIN",
+   "source": "src/app/admin/deliveries/partners/[id]/page.tsx (guard in src/middleware.ts)"
+  },
+  {
+   "route": "/admin/deliveries/partners/new",
+   "auth": "role:ADMIN",
+   "source": "src/app/admin/deliveries/partners/new/page.tsx (guard in src/middleware.ts)"
+  },
+  {
+   "route": "/admin/deliveries/partners",
+   "auth": "role:ADMIN",
+   "source": "src/app/admin/deliveries/partners/page.tsx (guard in src/middleware.ts)"
+  },
+  {
+   "route": "/admin/inventory/adjust-stock",
+   "auth": "role:ADMIN",
+   "source": "src/app/admin/inventory/adjust-stock/page.tsx (guard in src/middleware.ts)"
+  },
+  {
+   "route": "/admin/inventory/edit-batch/{id}",
+   "auth": "role:ADMIN",
+   "source": "src/app/admin/inventory/edit-batch/[id]/page.tsx (guard in src/middleware.ts)"
+  },
+  {
+   "route": "/admin/inventory/new-batch",
+   "auth": "role:ADMIN",
+   "source": "src/app/admin/inventory/new-batch/page.tsx (guard in src/middleware.ts)"
+  },
+  {
+   "route": "/admin/inventory",
+   "auth": "role:ADMIN",
+   "source": "src/app/admin/inventory/page.tsx (guard in src/middleware.ts)"
+  },
+  {
+   "route": "/admin/login",
+   "auth": "public",
+   "source": "src/app/admin/login/page.tsx (src/middleware.ts: a logged-in user is sent to the own dashboard)"
+  },
+  {
+   "route": "/admin",
+   "auth": "role:ADMIN",
+   "source": "src/app/admin/page.tsx (guard in src/middleware.ts)"
+  },
+  {
+   "route": "/admin/users/{id}",
+   "auth": "role:ADMIN",
+   "source": "src/app/admin/users/[id]/page.tsx (guard in src/middleware.ts)"
+  },
+  {
+   "route": "/admin/users/new",
+   "auth": "role:ADMIN",
+   "source": "src/app/admin/users/new/page.tsx (guard in src/middleware.ts)"
+  },
+  {
+   "route": "/admin/users",
+   "auth": "role:ADMIN",
+   "source": "src/app/admin/users/page.tsx (guard in src/middleware.ts)"
+  },
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "src/app/page.tsx"
+  },
+  {
+   "route": "/user/book",
+   "auth": "role:USER",
+   "source": "src/app/user/book/page.tsx (guard in src/middleware.ts; an admin is sent to /admin)"
+  },
+  {
+   "route": "/user/booked",
+   "auth": "role:USER",
+   "source": "src/app/user/booked/page.tsx (guard in src/middleware.ts; an admin is sent to /admin)"
+  },
+  {
+   "route": "/user/bookings/{id}/receipt",
+   "auth": "role:USER",
+   "source": "src/app/user/bookings/[id]/receipt/page.tsx (guard in src/middleware.ts; an admin is sent to /admin)"
+  },
+  {
+   "route": "/user/bookings",
+   "auth": "role:USER",
+   "source": "src/app/user/bookings/page.tsx (guard in src/middleware.ts; an admin is sent to /admin)"
+  },
+  {
+   "route": "/user/contact",
+   "auth": "role:USER",
+   "source": "src/app/user/contact/page.tsx (guard in src/middleware.ts; an admin is sent to /admin)"
+  },
+  {
+   "route": "/user",
+   "auth": "role:USER",
+   "source": "src/app/user/page.tsx (guard in src/middleware.ts; an admin is sent to /admin)"
+  },
+  {
+   "route": "/user/pay/upi/{bookingId}",
+   "auth": "role:USER",
+   "source": "src/app/user/pay/upi/[bookingId]/page.tsx (guard in src/middleware.ts; an admin is sent to /admin)"
+  },
+  {
+   "route": "/user/pay/upi/new",
+   "auth": "role:USER",
+   "source": "src/app/user/pay/upi/new/page.tsx (guard in src/middleware.ts; an admin is sent to /admin)"
+  },
+  {
+   "route": "/user/profile/edit",
+   "auth": "role:USER",
+   "source": "src/app/user/profile/edit/page.tsx (guard in src/middleware.ts; an admin is sent to /admin)"
+  },
+  {
+   "route": "/user/profile",
+   "auth": "role:USER",
+   "source": "src/app/user/profile/page.tsx (guard in src/middleware.ts; an admin is sent to /admin)"
+  },
+  {
+   "route": "/user/repay/{id}",
+   "auth": "role:USER",
+   "source": "src/app/user/repay/[id]/page.tsx (guard in src/middleware.ts; an admin is sent to /admin)"
+  },
+  {
+   "route": "/user/reviewing",
+   "auth": "role:USER",
+   "source": "src/app/user/reviewing/page.tsx (guard in src/middleware.ts; an admin is sent to /admin)"
+  },
+  {
+   "route": "/user/track/{id}",
+   "auth": "role:USER",
+   "source": "src/app/user/track/[id]/page.tsx (guard in src/middleware.ts; an admin is sent to /admin)"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/register",
+   "action": "POST /api/auth/register (by script)",
+   "source": "src/app/(auth)/register/page.tsx:215; src/app/api/auth/register/route.ts; src/lib/validation.ts",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(100)",
+      "pattern(^[a-zA-Z\\s'-]+$)"
+     ]
+    },
+    {
+     "name": "userId",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "disabled",
+      "minLength(3)",
+      "maxLength(50)",
+      "pattern(^[a-zA-Z0-9_-]+$)",
+      "unique"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(254)",
+      "unique"
+     ]
+    },
+    {
+     "name": "phone",
+     "type": "tel",
+     "required": true,
+     "rules": [
+      "pattern(^[6-9]\\d{9}$)"
+     ]
+    },
+    {
+     "name": "address",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(10)",
+      "maxLength(500)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "maxLength(128)",
+      "upper and lower case, number and special character"
+     ]
+    },
+    {
+     "name": "confirmPassword",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/login",
+   "action": "next-auth signIn credentials (by script)",
+   "source": "src/app/(auth)/login/page.tsx:160; src/lib/auth.ts; src/lib/frontend-error-handler.ts",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(254)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/login",
+   "action": "next-auth signIn credentials (by script)",
+   "source": "src/app/admin/login/page.tsx:130; src/lib/auth.ts; src/lib/frontend-error-handler.ts",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(254)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/forgot-password",
+   "action": "POST /api/auth/forgot-password (by script)",
+   "source": "src/app/(auth)/forgot-password/page.tsx:180; src/lib/validation.ts",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(254)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/reset-password",
+   "action": "POST /api/auth/reset-password (by script)",
+   "source": "src/app/(auth)/reset-password/page.tsx:222; src/lib/validation.ts",
+   "fields": [
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "maxLength(128)",
+      "upper and lower case, number and special character"
+     ]
+    },
+    {
+     "name": "confirmPassword",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/user/book",
+   "action": "POST /api/bookings, or /user/pay/upi/new with UPI (by script)",
+   "source": "src/app/user/book/page.tsx:305; src/app/api/bookings/route.ts; src/lib/validation.ts",
+   "fields": [
+    {
+     "name": "quantity",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(1)",
+      "max(3)",
+      "not more than the quota or the stock"
+     ]
+    },
+    {
+     "name": "expectedDate",
+     "type": "date",
+     "required": false,
+     "rules": [
+      "date",
+      "today or later",
+      "within the next 7 days"
+     ]
+    },
+    {
+     "name": "receiverName",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(100)",
+      "pattern(^[a-zA-Z\\s'-]+$)"
+     ]
+    },
+    {
+     "name": "receiverPhone",
+     "type": "tel",
+     "required": true,
+     "rules": [
+      "pattern(^[6-9]\\d{9}$)"
+     ]
+    },
+    {
+     "name": "notes",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(500)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/user/profile/edit",
+   "action": "PUT /api/user/profile (by script)",
+   "source": "src/app/user/profile/edit/page.tsx:148; src/lib/validation.ts",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(100)",
+      "pattern(^[a-zA-Z\\s'-]+$)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": false,
+     "rules": [
+      "disabled"
+     ]
+    },
+    {
+     "name": "phone",
+     "type": "tel",
+     "required": true,
+     "rules": [
+      "pattern(^[6-9]\\d{9}$)"
+     ]
+    },
+    {
+     "name": "address",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(10)",
+      "maxLength(500)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/user/contact",
+   "action": "POST /api/contact (by script)",
+   "source": "src/app/user/contact/page.tsx:136; src/app/api/contact/route.ts",
+   "fields": [
+    {
+     "name": "phone",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "pattern(^[6-9]\\d{9}$)"
+     ]
+    },
+    {
+     "name": "relatedBookingId",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "category",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(General,Billing,Booking,Delivery,Technical)"
+     ]
+    },
+    {
+     "name": "priority",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(LOW,MEDIUM,HIGH)"
+     ]
+    },
+    {
+     "name": "preferredContact",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(Email,Phone)"
+     ]
+    },
+    {
+     "name": "subject",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "message",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "minLength(10)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/user/pay/upi/new",
+   "action": "POST /api/payments/upi/confirm-and-create (by script)",
+   "source": "src/app/user/pay/upi/new/page.tsx:380; src/app/api/payments/upi/confirm-and-create/route.ts",
+   "fields": [
+    {
+     "name": "txnId",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "pattern(^[A-Za-z0-9\\-_.]{6,}$), or a UPI address"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/user/pay/upi/{bookingId}",
+   "action": "POST /api/payments/upi (by script)",
+   "source": "src/app/user/pay/upi/[bookingId]/page.tsx:353",
+   "fields": [
+    {
+     "name": "txnId",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "pattern(^[A-Za-z0-9\\-_.]{6,}$)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/user/repay/{id}",
+   "action": "POST /api/payments/upi/retry (by script)",
+   "source": "src/app/user/repay/[id]/page.tsx:203; src/app/api/payments/upi/retry/route.ts:13",
+   "fields": [
+    {
+     "name": "upiTxnId",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "maxLength(50)",
+      "pattern(^[A-Za-z0-9_-]+$)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/users/new",
+   "action": "POST /api/admin/users (by script)",
+   "source": "src/app/admin/users/new/page.tsx:99; src/app/api/admin/users/route.ts; src/lib/validation.ts",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(100)",
+      "pattern(^[a-zA-Z\\s'-]+$)"
+     ]
+    },
+    {
+     "name": "userId",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(3)",
+      "maxLength(50)",
+      "pattern(^[a-zA-Z0-9_-]+$)",
+      "unique"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(254)",
+      "unique"
+     ]
+    },
+    {
+     "name": "phone",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(10)",
+      "maxLength(13)",
+      "the last ten digits an Indian mobile number"
+     ]
+    },
+    {
+     "name": "address",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "minLength(11)",
+      "maxLength(500)"
+     ]
+    },
+    {
+     "name": "role",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(USER,ADMIN)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/users/{id}",
+   "action": "PUT /api/admin/users/{id} (by script)",
+   "source": "src/app/admin/users/[id]/page.tsx:213; src/app/api/admin/users/[id]/route.ts; prisma/schema.prisma",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "phone",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(10)",
+      "maxLength(13)"
+     ]
+    },
+    {
+     "name": "address",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "minLength(11)"
+     ]
+    },
+    {
+     "name": "role",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(USER,ADMIN)"
+     ]
+    },
+    {
+     "name": "remainingQuota",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "numeric",
+      "integer",
+      "min(0)",
+      "max(12)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/deliveries/partners/new",
+   "action": "POST /api/admin/deliveries/partners (by script)",
+   "source": "src/app/admin/deliveries/partners/new/page.tsx:75; src/app/api/admin/deliveries/partners/route.ts:33",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "phone",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "maxLength(20)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": false,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "vehicleNumber",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "serviceArea",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(120)"
+     ]
+    },
+    {
+     "name": "capacityPerDay",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "numeric",
+      "integer",
+      "min(1)",
+      "max(500)"
+     ]
+    },
+    {
+     "name": "isActive",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/deliveries/partners/{id}/edit",
+   "action": "PUT /api/admin/deliveries/partners/{id} (by script)",
+   "source": "src/app/admin/deliveries/partners/[id]/edit/page.tsx:173; src/app/api/admin/deliveries/partners/[id]/route.ts:12",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "phone",
+     "type": "tel",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "maxLength(20)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": false,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "vehicleNumber",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "serviceArea",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(120)"
+     ]
+    },
+    {
+     "name": "capacityPerDay",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "integer",
+      "min(1)",
+      "max(500)"
+     ]
+    },
+    {
+     "name": "isActive",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/contacts/{id}",
+   "action": "POST /api/admin/contacts/{id}/reply (by script)",
+   "source": "src/app/admin/contacts/[id]/page.tsx:371; src/app/api/admin/contacts/[id]/reply/route.ts",
+   "fields": [
+    {
+     "name": "body",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/contacts/{id}",
+   "action": "PUT /api/admin/contacts/{id} (by script)",
+   "source": "src/app/admin/contacts/[id]/page.tsx:462; src/app/api/admin/contacts/[id]/route.ts; prisma/schema.prisma",
+   "fields": [
+    {
+     "name": "status",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(NEW,OPEN,RESOLVED,ARCHIVED)"
+     ]
+    },
+    {
+     "name": "category",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "priority",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(LOW,MEDIUM,HIGH)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/inventory/new-batch",
+   "action": "POST /api/admin/inventory/batches (by script)",
+   "source": "src/app/admin/inventory/new-batch/page.tsx:103; src/app/api/admin/inventory/batches/route.ts; prisma/schema.prisma",
+   "fields": [
+    {
+     "name": "supplier",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)"
+     ]
+    },
+    {
+     "name": "invoiceNo",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "quantity",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "integer",
+      "min(1)"
+     ]
+    },
+    {
+     "name": "receivedAt",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "notes",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/inventory/edit-batch/{id}",
+   "action": "PUT /api/admin/inventory/batches/{id} (by script)",
+   "source": "src/app/admin/inventory/edit-batch/[id]/page.tsx:205; src/app/api/admin/inventory/batches/[id]/route.ts; prisma/schema.prisma",
+   "fields": [
+    {
+     "name": "supplier",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "invoiceNo",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "quantity",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "integer",
+      "min(1)"
+     ]
+    },
+    {
+     "name": "receivedAt",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(ACTIVE,DEPLETED,EXPIRED)"
+     ]
+    },
+    {
+     "name": "notes",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/inventory/adjust-stock",
+   "action": "POST /api/admin/inventory/adjustments (by script)",
+   "source": "src/app/admin/inventory/adjust-stock/page.tsx:139; src/app/api/admin/inventory/adjustments/route.ts:11",
+   "fields": [
+    {
+     "name": "type",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(RECEIVE,ISSUE,DAMAGE,AUDIT,CORRECTION)"
+     ]
+    },
+    {
+     "name": "delta",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "integer",
+      "min(-100000)",
+      "max(100000)",
+      "not zero",
+      "the stock cannot fall below zero"
+     ]
+    },
+    {
+     "name": "reason",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(200)"
+     ]
+    },
+    {
+     "name": "adjustmentDate",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "notes",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(500)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/bookings/new",
+   "action": "POST /api/admin/bookings (by script)",
+   "source": "src/app/admin/bookings/new/page.tsx:193; src/app/api/admin/bookings/route.ts:149",
+   "fields": [
+    {
+     "name": "quantity",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "integer",
+      "min(1)",
+      "not more than the quota or the stock"
+     ]
+    },
+    {
+     "name": "paymentMethod",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(COD,UPI)"
+     ]
+    },
+    {
+     "name": "receiverName",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "receiverPhone",
+     "type": "tel",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "expectedDate",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "deliveryAddress",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "notes",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(1000)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/bookings/{id}/edit",
+   "action": "PUT /api/bookings/{id} (by script)",
+   "source": "src/app/admin/bookings/[id]/edit/page.tsx:212; src/app/api/bookings/[id]/route.ts:19",
+   "fields": [
+    {
+     "name": "quantity",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "min(1)",
+      "max(10)"
+     ]
+    },
+    {
+     "name": "paymentMethod",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(COD,UPI)"
+     ]
+    },
+    {
+     "name": "receiverName",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(2)",
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "receiverPhone",
+     "type": "tel",
+     "required": true,
+     "rules": [
+      "pattern(^[6-9]\\d{9}$)"
+     ]
+    },
+    {
+     "name": "expectedDate",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(PENDING,APPROVED,OUT_FOR_DELIVERY,DELIVERED,CANCELLED)"
+     ]
+    },
+    {
+     "name": "deliveryAddress",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "minLength(5)",
+      "maxLength(500)"
+     ]
+    },
+    {
+     "name": "notes",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "maxLength(500)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/bookings/{id}/edit-payment",
+   "action": "PUT /api/admin/bookings/{id}/payments (by script)",
+   "source": "src/app/admin/bookings/[id]/edit-payment/page.tsx:243; src/app/api/admin/bookings/[id]/payments/route.ts; prisma/schema.prisma",
+   "fields": [
+    {
+     "name": "amount",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric",
+      "integer",
+      "min(0)"
+     ]
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(PENDING,SUCCESS,FAILED,CANCELLED)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/bookings/{id}/review-payment",
+   "action": "POST /api/admin/bookings/{id}/payments/review (by script, no form element)",
+   "source": "src/app/admin/bookings/[id]/review-payment/page.tsx:248",
+   "fields": [
+    {
+     "name": "txnId",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(6)"
+     ]
+    },
+    {
+     "name": "issueReason",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "required with a rejection"
+     ]
+    },
+    {
+     "name": "sendEmail",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/bookings/{id}/assign-delivery",
+   "action": "POST /api/admin/bookings/{id}/assign-delivery (by script)",
+   "source": "src/app/admin/bookings/[id]/assign-delivery/page.tsx:299; src/app/api/admin/bookings/[id]/assign-delivery/route.ts",
+   "fields": [
+    {
+     "name": "scheduledDate",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date",
+      "today or later"
+     ]
+    },
+    {
+     "name": "scheduledTime",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(09:00,10:00,11:00,12:00,13:00,14:00,15:00,16:00,17:00,18:00)"
+     ]
+    },
+    {
+     "name": "priority",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(low,normal,high,urgent)"
+     ]
+    },
+    {
+     "name": "notes",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/bookings/{id}",
+   "action": "PUT /api/admin/bookings/{id}/status (dialog, by script)",
+   "source": "src/app/admin/bookings/[id]/page.tsx:1459",
+   "fields": [
+    {
+     "name": "cancellationReason",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/bookings/{id}",
+   "action": "POST /api/admin/bookings/{id}/send-email (dialog, by script)",
+   "source": "src/app/admin/bookings/[id]/page.tsx:1516",
+   "fields": [
+    {
+     "name": "reminderMessage",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "USER",
+  "ADMIN"
+ ],
+ "test_user": {
+  "role": "USER",
+  "login": "demo@example.com",
+  "password": "Demo-pass-2026",
+  "login_path": "/login",
+  "seed_command": null
+ },
+ "build_notes": "Next.js 15.5, React 19, next-auth 4 (credentials), Prisma 6 with PostgreSQL (DATABASE_URL and DIRECT_URL; .env.example is in UTF-16 and lacks DIRECT_URL), puppeteer and nodemailer. README: npm install, npm run setup (asks questions), npm run setup:db (menu: migrations, seed), npm run admin (menu: makes the admin), npm run dev. prisma/migrations has one migration. Mail by SMTP. BYPASS_EMAIL_VERIFICATION=true lets users in without a verified mail.",
+ "notes": "Users and administrators have separate login pages; each one refuses the other role. A user made at /register must verify the mail (or the variable above). scripts/seed.js asks how many users to make and gives them random names and mails, all with the password Password@123; the admin comes from the menu of npm run admin. So the accounts of the config are invented. Names of fields: the attribute name where there is one; else the key of the state of the page, because the inputs have no name nor id (only their label or placeholder). The payment method of /user/book and the partner of assign-delivery are chosen with buttons, the user of /admin/bookings/new in a list after a search: they are not inputs. userId of the registration is generated and disabled. The two edit restrictions come from different places: address needs 10 characters in the page and 5 in the server; in the users of the admin more than 10. /admin/bookings/new sends null for an empty expectedDate, which its schema refuses, so it is required in practice. /admin/bookings/{id}/edit sends null for empty fields, which the schema refuses, and expectedDate as a plain date where the schema wants date and time, so the server refuses every sending. The lists of the admin and /user/bookings have search boxes and filters without a form nor names, not listed; also the notes per row of /admin/deliveries/active. /user/pay/upi/new needs ADMIN_UPI_ID. /user/profile is read only. The verification link opens /verify-email?token=, the reset /reset-password?token=."
+}

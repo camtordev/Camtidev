@@ -1,0 +1,497 @@
+{
+ "project": "cbt-flask",
+ "framework": "flask",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "app.py:113 (a session is redirected to /dashboard)"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "app.py:130"
+  },
+  {
+   "route": "/login/siswa",
+   "auth": "public",
+   "source": "app.py:484"
+  },
+  {
+   "route": "/dashboard",
+   "auth": "login",
+   "source": "app.py:154"
+  },
+  {
+   "route": "/cbt",
+   "auth": "login",
+   "source": "app.py:414"
+  },
+  {
+   "route": "/cbt/{ujian_id}",
+   "auth": "login",
+   "source": "app.py:424"
+  },
+  {
+   "route": "/cbt/hasil/{hasil_id}",
+   "auth": "login",
+   "source": "app.py:467"
+  },
+  {
+   "route": "/kelas",
+   "auth": "role:admin",
+   "source": "app.py:172 (also the edit form with ?edit={id})"
+  },
+  {
+   "route": "/siswa",
+   "auth": "role:admin",
+   "source": "app.py:206 (also the edit form with ?edit={id})"
+  },
+  {
+   "route": "/guru",
+   "auth": "role:admin",
+   "source": "app.py:256 (also the edit form with ?edit={id})"
+  },
+  {
+   "route": "/soal",
+   "auth": "role:admin,guru",
+   "source": "app.py:300 (also the edit form with ?edit={id})"
+  },
+  {
+   "route": "/ujian",
+   "auth": "role:admin,guru",
+   "source": "app.py:348 (also the edit form with ?edit={id})"
+  },
+  {
+   "route": "/soal/upload",
+   "auth": "role:admin,guru",
+   "source": "app.py:898"
+  },
+  {
+   "route": "/soal/{soal_id}/gambar",
+   "auth": "role:admin,guru",
+   "source": "app.py:1000"
+  },
+  {
+   "route": "/soal/gambar/batch",
+   "auth": "role:admin,guru",
+   "source": "app.py:1067 (needs ?ids=)"
+  },
+  {
+   "route": "/siswa/dashboard",
+   "auth": "role:siswa",
+   "source": "app.py:515"
+  },
+  {
+   "route": "/siswa/ujian/{ujian_id}",
+   "auth": "role:siswa",
+   "source": "app.py:628 (needs a started exam session)"
+  },
+  {
+   "route": "/siswa/hasil/{hasil_id}",
+   "auth": "role:siswa",
+   "source": "app.py:768 (own results)"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/login",
+   "action": "POST /login",
+   "source": "templates/login.html:32; app.py:130",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/login/siswa",
+   "action": "POST /login/siswa",
+   "source": "templates/siswa_login.html:32; app.py:484",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/kelas",
+   "action": "POST /kelas",
+   "source": "templates/kelas.html:9; app.py:172",
+   "fields": [
+    {
+     "name": "id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "nama_kelas",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "tingkat",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/siswa",
+   "action": "POST /siswa",
+   "source": "templates/siswa.html:7; app.py:206",
+   "fields": [
+    {
+     "name": "id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "nis",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "nama",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "kelas_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(kelas.id)"
+     ]
+    },
+    {
+     "name": "jk",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(L,P)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/guru",
+   "action": "POST /guru",
+   "source": "templates/guru.html:7; app.py:256",
+   "fields": [
+    {
+     "name": "id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "nip",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "nama",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "mapel",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "jk",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(L,P)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/soal",
+   "action": "POST /soal",
+   "source": "templates/soal.html:17; app.py:300",
+   "fields": [
+    {
+     "name": "id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "pertanyaan",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "opsi_a",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "gambar_a",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "opsi_b",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "gambar_b",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "opsi_c",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "gambar_c",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "opsi_d",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "gambar_d",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "gambar",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "jawaban",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(A,B,C,D)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/ujian",
+   "action": "POST /ujian",
+   "source": "templates/ujian.html:7; app.py:348",
+   "fields": [
+    {
+     "name": "id",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "judul",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "mapel",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "kelas_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(kelas.id)"
+     ]
+    },
+    {
+     "name": "durasi",
+     "type": "number",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "tanggal",
+     "type": "date",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(aktif,nonaktif)"
+     ]
+    },
+    {
+     "name": "soal_ids",
+     "type": "checkbox",
+     "required": false,
+     "rules": [
+      "multiple"
+     ]
+    },
+    {
+     "name": "shuffle_soal",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "shuffle_opsi",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/soal/upload",
+   "action": "POST /soal/upload (multipart)",
+   "source": "templates/soal_upload.html:28; app.py:898",
+   "fields": [
+    {
+     "name": "file_excel",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "accept(.xlsx)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/soal/{soal_id}/gambar",
+   "action": "POST /soal/{soal_id}/gambar (multipart)",
+   "source": "templates/soal_gambar.html:66; app.py:1000",
+   "fields": [
+    {
+     "name": "gambar_files",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "accept(png,jpg,jpeg,gif,webp)",
+      "multiple"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/soal/gambar/batch",
+   "action": "POST /soal/{soal_id}/gambar/quick (multipart)",
+   "source": "templates/soal_gambar_batch.html:67; app.py:1097",
+   "fields": [
+    {
+     "name": "back_ids",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "gambar_files",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(png,jpg,jpeg,gif,webp)",
+      "multiple"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/cbt/{ujian_id}",
+   "action": "POST /cbt/{ujian_id}",
+   "source": "templates/cbt_form.html:22; app.py:424",
+   "fields": [
+    {
+     "name": "jawaban_{id}",
+     "type": "radio",
+     "required": false,
+     "rules": [
+      "options(A,B,C,D)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/siswa/ujian/{ujian_id}",
+   "action": "POST /siswa/ujian/{ujian_id} (each answer is saved with AJAX in /siswa/ujian/{ujian_id}/simpan)",
+   "source": "templates/siswa_ujian.html:67; app.py:628",
+   "fields": [
+    {
+     "name": "jawaban_{id}",
+     "type": "radio",
+     "required": false,
+     "rules": [
+      "options(A,B,C,D)"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "admin",
+  "guru",
+  "siswa"
+ ],
+ "test_user": {
+  "role": "admin",
+  "login": "admin",
+  "password": "admin123",
+  "login_path": "/login",
+  "seed_command": "python init_admin.py"
+ },
+ "build_notes": "Python 3.10 or later, Flask 3.0, MySQL 8. config.py has fixed values: host localhost, user root without password, database cbt_app; no environment variables for the database, and the pool connects on import. Port 5005. README: mysql < database.sql, mysql cbt_app < migration.sql, python init_admin.py. databasall.sql is a full dump with data (admin / admin123 and the students 2024001 to 2024015, whose password is their number; checked against the hashes). The seed_siswa.py and seed_gambar.py of the README are not in the repository.",
+ "notes": "Roles in users.role: admin, guru, siswa. login_required sends to /login, role_required and the student pages send other roles to /dashboard. Any role can log in at /login, but the pages of the students need the session data that only /login/siswa sets. The project creates no guru by itself: the administrator adds one in /guru (login and password are the NIP). Edit mode is the same page with ?edit={id}; there nis and nip are read-only. unique, in(...) of jk, status and jawaban, and exists are constraints of the database only (database.sql); the views check nothing, and required is only HTML. The uploads check the extension in the server. Creating a question fails, because app.py uses uuid without importing it (editing works); the same for the Excel import and for the image page of a question without folder. The gambar and gambar_x texts of the question form are not read by the server. The soal_ids of an edited exam are only added, and a repeated one breaks the unique key. Skipped: the delete links (GET), /soal/template (Excel file), /api/durasi/{ujian_id} (JSON), /siswa/ujian/{ujian_id}/start and /submit (redirects), /soal/upload-gambar (POST without a form), logout."
+}

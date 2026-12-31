@@ -1,0 +1,1247 @@
+{
+ "project": "Jail-Vms",
+ "framework": "laravel",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/aboutus",
+   "auth": "public",
+   "source": "routes/web.php:19"
+  },
+  {
+   "route": "/contactus",
+   "auth": "public",
+   "source": "routes/web.php:23"
+  },
+  {
+   "route": "/privacy",
+   "auth": "public",
+   "source": "routes/web.php:27"
+  },
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "routes/web.php:31 (a logged-in user is redirected)"
+  },
+  {
+   "route": "/register",
+   "auth": "public",
+   "source": "routes/web.php:38 (a logged-in visitor is redirected)"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "routes/web.php:40 (a logged-in user is redirected)"
+  },
+  {
+   "route": "/forgot-password",
+   "auth": "public",
+   "source": "routes/web.php:48 (guest only)"
+  },
+  {
+   "route": "/reset-password/{token}",
+   "auth": "public",
+   "source": "routes/web.php:50 (guest only)"
+  },
+  {
+   "route": "/admin",
+   "auth": "public",
+   "source": "routes/web.php:84 (a logged-in administrator is redirected)"
+  },
+  {
+   "route": "/dashboard",
+   "auth": "role:visitor",
+   "source": "routes/web.php:67 (redirects to /email/verify until the mail is verified)"
+  },
+  {
+   "route": "/UserProfile",
+   "auth": "role:visitor",
+   "source": "routes/web.php:70"
+  },
+  {
+   "route": "/visitor/qr-code",
+   "auth": "role:visitor",
+   "source": "routes/web.php:71"
+  },
+  {
+   "route": "/email/verify",
+   "auth": "role:visitor",
+   "source": "routes/web.php:75 (a visitor with a verified mail is redirected)"
+  },
+  {
+   "route": "/admin/dashboard",
+   "auth": "role:admin",
+   "source": "routes/web.php:88"
+  },
+  {
+   "route": "/admin/inmate",
+   "auth": "role:admin",
+   "source": "routes/web.php:89"
+  },
+  {
+   "route": "/admin/inmate/search",
+   "auth": "role:admin",
+   "source": "routes/web.php:91 (the same page as /admin/inmate)"
+  },
+  {
+   "route": "/admin/user/moderator",
+   "auth": "role:admin",
+   "source": "routes/web.php:98"
+  },
+  {
+   "route": "/admin/moderator/search",
+   "auth": "role:admin",
+   "source": "routes/web.php:100 (the same page as /admin/user/moderator)"
+  },
+  {
+   "route": "/admin/user/moderator/edit/{id}",
+   "auth": "role:admin",
+   "source": "routes/web.php:101"
+  },
+  {
+   "route": "/admin/user/registered",
+   "auth": "role:admin",
+   "source": "routes/web.php:104"
+  },
+  {
+   "route": "/admin/user/profile/{id}",
+   "auth": "role:admin",
+   "source": "routes/web.php:106"
+  },
+  {
+   "route": "/admin/user/pending",
+   "auth": "role:admin",
+   "source": "routes/web.php:108"
+  },
+  {
+   "route": "/admin/user/blacklisted",
+   "auth": "role:admin",
+   "source": "routes/web.php:116"
+  },
+  {
+   "route": "/admin/visit/pending",
+   "auth": "role:admin",
+   "source": "routes/web.php:126"
+  },
+  {
+   "route": "/admin/visit/ongoing",
+   "auth": "role:admin",
+   "source": "routes/web.php:127"
+  },
+  {
+   "route": "/admin/visit/completed",
+   "auth": "role:admin",
+   "source": "routes/web.php:128"
+  },
+  {
+   "route": "/admin/visit/sort",
+   "auth": "role:admin",
+   "source": "routes/web.php:130 (the same page as /admin/visit/completed)"
+  },
+  {
+   "route": "/scanner",
+   "auth": "role:admin",
+   "source": "routes/web.php:136"
+  },
+  {
+   "route": "/scanner/check-in",
+   "auth": "role:admin",
+   "source": "routes/web.php:137"
+  },
+  {
+   "route": "/scanner/check-out",
+   "auth": "role:admin",
+   "source": "routes/web.php:138"
+  },
+  {
+   "route": "/admin/audit",
+   "auth": "role:admin",
+   "source": "routes/web.php:144"
+  },
+  {
+   "route": "/admin/audit/search",
+   "auth": "role:admin",
+   "source": "routes/web.php:145 (the same page as /admin/audit)"
+  },
+  {
+   "route": "/admin/audit/sort",
+   "auth": "role:admin",
+   "source": "routes/web.php:146 (the same page as /admin/audit)"
+  },
+  {
+   "route": "/admin/audit/filter",
+   "auth": "role:admin",
+   "source": "routes/web.php:147 (the same page as /admin/audit)"
+  },
+  {
+   "route": "/admin/analytics/daily",
+   "auth": "role:admin",
+   "source": "routes/web.php:149"
+  },
+  {
+   "route": "/admin/analytics/weekly",
+   "auth": "role:admin",
+   "source": "routes/web.php:150"
+  },
+  {
+   "route": "/admin/analytics/monthly",
+   "auth": "role:admin",
+   "source": "routes/web.php:151"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/register",
+   "action": "POST /register (multipart)",
+   "source": "resources/views/users/register.blade.php:10; app/Http/Controllers/Auth/RegisterController.php:27",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "date_of_birth",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date",
+      "before(today)"
+     ]
+    },
+    {
+     "name": "contact_number",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "unique",
+      "pattern(^(09)[0-9]{9}$)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "gender_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(genders.id)"
+     ]
+    },
+    {
+     "name": "id_type",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists(id_types.id)"
+     ]
+    },
+    {
+     "name": "id_document",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "accept(jpg,jpeg,png,pdf)",
+      "maxSize(2048KB)"
+     ]
+    },
+    {
+     "name": "address_street",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "country",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "address_province",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "address_city",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "address_barangay",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "address_zip",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "maxLength(10)"
+     ]
+    },
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "equalTo(password_confirmation)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/login",
+   "action": "POST /login",
+   "source": "resources/views/users/login.blade.php:10; app/Http/Controllers/Auth/LoginController.php:29",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin",
+   "action": "POST /admin",
+   "source": "resources/views/admins/login.blade.php:9; app/Http/Controllers/Auth/LoginController.php:73",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/forgot-password",
+   "action": "POST /forgot-password",
+   "source": "resources/views/auth/forgot-password.blade.php:12; app/Http/Controllers/PasswordController.php:28",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "exists"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/reset-password/{token}",
+   "action": "POST /reset-password",
+   "source": "resources/views/auth/reset-password.blade.php:9; app/Http/Controllers/PasswordController.php:56",
+   "fields": [
+    {
+     "name": "token",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "equalTo(password_confirmation)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/inmate",
+   "action": "GET /admin/inmate/search",
+   "source": "resources/views/admins/inmate.blade.php:4",
+   "fields": [
+    {
+     "name": "search",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/inmate",
+   "action": "POST /admin/inmate (dialog)",
+   "source": "resources/views/components/modals/add-inmate-modal.blade.php:15; app/Http/Controllers/InmateController.php:24",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "gender_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "integer",
+      "options(1,2,3)"
+     ]
+    },
+    {
+     "name": "inmate_number",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "cell_number",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/inmate",
+   "action": "PUT /admin/inmate/update/{id} (POST with _method, dialog, one per row)",
+   "source": "resources/views/components/modals/update-inmate.blade.php:15; app/Http/Controllers/InmateController.php:72",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "gender_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "integer",
+      "options(1,2,3)"
+     ]
+    },
+    {
+     "name": "inmate_number",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "cell_number",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/inmate/search",
+   "action": "GET /admin/inmate/search",
+   "source": "resources/views/admins/inmate.blade.php:4",
+   "fields": [
+    {
+     "name": "search",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/inmate/search",
+   "action": "POST /admin/inmate (dialog)",
+   "source": "resources/views/components/modals/add-inmate-modal.blade.php:15; app/Http/Controllers/InmateController.php:24",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "gender_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "integer",
+      "options(1,2,3)"
+     ]
+    },
+    {
+     "name": "inmate_number",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "cell_number",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/inmate/search",
+   "action": "PUT /admin/inmate/update/{id} (POST with _method, dialog, one per row)",
+   "source": "resources/views/components/modals/update-inmate.blade.php:15; app/Http/Controllers/InmateController.php:72",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "gender_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "integer",
+      "options(1,2,3)"
+     ]
+    },
+    {
+     "name": "inmate_number",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "cell_number",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/user/moderator",
+   "action": "GET /admin/moderator/search",
+   "source": "resources/views/admins/users/moderator.blade.php:6",
+   "fields": [
+    {
+     "name": "search",
+     "type": "search",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/user/moderator",
+   "action": "POST /admin/user/moderator (dialog)",
+   "source": "resources/views/components/modals/add-moderator-modal.blade.php:17; app/Http/Controllers/ModeratorController.php:18",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "role_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "integer",
+      "options(1,2)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/moderator/search",
+   "action": "GET /admin/moderator/search",
+   "source": "resources/views/admins/users/moderator.blade.php:6",
+   "fields": [
+    {
+     "name": "search",
+     "type": "search",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/moderator/search",
+   "action": "POST /admin/user/moderator (dialog)",
+   "source": "resources/views/components/modals/add-moderator-modal.blade.php:17; app/Http/Controllers/ModeratorController.php:18",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "role_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "integer",
+      "options(1,2)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/user/moderator/edit/{id}",
+   "action": "PUT /admin/user/moderator/update/{id} (POST with _method)",
+   "source": "resources/views/admins/users/edit-moderator.blade.php:4; app/Http/Controllers/ModeratorController.php:51",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "role_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "integer",
+      "options of the roles"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": false,
+     "rules": [
+      "minLength(8)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/user/registered",
+   "action": "PUT /admin/user/registered/edit/{id} (POST with _method, dialog, one per row)",
+   "source": "resources/views/components/modals/update-register-visitor.blade.php:29; app/Http/Controllers/AdminController.php:70",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "date_of_birth",
+     "type": "date",
+     "required": true,
+     "rules": [
+      "date"
+     ]
+    },
+    {
+     "name": "gender_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "integer",
+      "options(1,2,3)"
+     ]
+    },
+    {
+     "name": "address_street",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "address_city",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "address_province",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "address_barangay",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "address_zip",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(10)"
+     ]
+    },
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "contact_number",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(15)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/user/registered",
+   "action": "POST /admin/user/blacklisted/{id} (dialog, one per row)",
+   "source": "resources/views/components/modals/add-blacklist.blade.php:15; app/Http/Controllers/AdminController.php:225",
+   "fields": [
+    {
+     "name": "reason",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/audit",
+   "action": "GET /admin/audit/search",
+   "source": "resources/views/admins/audit.blade.php:6",
+   "fields": [
+    {
+     "name": "search",
+     "type": "search",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/audit",
+   "action": "GET /admin/audit/sort",
+   "source": "resources/views/admins/audit.blade.php:24",
+   "fields": [
+    {
+     "name": "sort-by",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(desc,asc)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/audit",
+   "action": "GET /admin/audit/filter",
+   "source": "resources/views/admins/audit.blade.php:39",
+   "fields": [
+    {
+     "name": "action-type",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(1,2,3,4,5,6,7,8,9,10,11,12,13,14)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/audit/search",
+   "action": "GET /admin/audit/search",
+   "source": "resources/views/admins/audit.blade.php:6",
+   "fields": [
+    {
+     "name": "search",
+     "type": "search",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/audit/search",
+   "action": "GET /admin/audit/sort",
+   "source": "resources/views/admins/audit.blade.php:24",
+   "fields": [
+    {
+     "name": "sort-by",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(desc,asc)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/audit/search",
+   "action": "GET /admin/audit/filter",
+   "source": "resources/views/admins/audit.blade.php:39",
+   "fields": [
+    {
+     "name": "action-type",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(1,2,3,4,5,6,7,8,9,10,11,12,13,14)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/audit/sort",
+   "action": "GET /admin/audit/search",
+   "source": "resources/views/admins/audit.blade.php:6",
+   "fields": [
+    {
+     "name": "search",
+     "type": "search",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/audit/sort",
+   "action": "GET /admin/audit/sort",
+   "source": "resources/views/admins/audit.blade.php:24",
+   "fields": [
+    {
+     "name": "sort-by",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(desc,asc)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/audit/sort",
+   "action": "GET /admin/audit/filter",
+   "source": "resources/views/admins/audit.blade.php:39",
+   "fields": [
+    {
+     "name": "action-type",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(1,2,3,4,5,6,7,8,9,10,11,12,13,14)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/audit/filter",
+   "action": "GET /admin/audit/search",
+   "source": "resources/views/admins/audit.blade.php:6",
+   "fields": [
+    {
+     "name": "search",
+     "type": "search",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/audit/filter",
+   "action": "GET /admin/audit/sort",
+   "source": "resources/views/admins/audit.blade.php:24",
+   "fields": [
+    {
+     "name": "sort-by",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(desc,asc)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/audit/filter",
+   "action": "GET /admin/audit/filter",
+   "source": "resources/views/admins/audit.blade.php:39",
+   "fields": [
+    {
+     "name": "action-type",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(1,2,3,4,5,6,7,8,9,10,11,12,13,14)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/visit/completed",
+   "action": "POST /admin/visit/search",
+   "source": "resources/views/admins/logs/completed.blade.php:6",
+   "fields": [
+    {
+     "name": "search",
+     "type": "search",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/visit/completed",
+   "action": "GET /admin/visit/sort",
+   "source": "resources/views/admins/logs/completed.blade.php:24",
+   "fields": [
+    {
+     "name": "sort-by",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(desc,asc)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/admin/visit/sort",
+   "action": "POST /admin/visit/search",
+   "source": "resources/views/admins/logs/completed.blade.php:6",
+   "fields": [
+    {
+     "name": "search",
+     "type": "search",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/admin/visit/sort",
+   "action": "GET /admin/visit/sort",
+   "source": "resources/views/admins/logs/completed.blade.php:24",
+   "fields": [
+    {
+     "name": "sort-by",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(desc,asc)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/scanner/check-in",
+   "action": "POST /process-qr",
+   "source": "resources/views/scanner/check-in.blade.php:11; app/Http/Controllers/ScannerController.php:27",
+   "fields": [
+    {
+     "name": "inmate_name",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "inmate_id",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "relationship",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "qr_code",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/scanner/check-out",
+   "action": "POST /check-out",
+   "source": "resources/views/scanner/check-out.blade.php:3; app/Http/Controllers/ScannerController.php:68",
+   "fields": [
+    {
+     "name": "qr_code",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "admin",
+  "moderator",
+  "visitor"
+ ],
+ "test_user": {
+  "role": "admin",
+  "login": "admin",
+  "password": "password",
+  "login_path": "/admin",
+  "seed_command": "php artisan db:seed"
+ },
+ "build_notes": "Laravel 11, PHP 8.2 or later with gd, Vite, Tailwind and Alpine, MySQL (.env.example: database jail_vms). README: composer install, copy .env.example (it shows its own .env, with a Gmail mailer), php artisan key:generate, migrate, db:seed, optimize, serve, npm run dev; written for XAMPP. The migration of blacklist refers to the table Visitors with a capital letter, which a MySQL with case-sensitive names (Linux) does not find. Dockerfile and docker-compose.yml are there but use PHP 7.4. database/DB.SQL is a dump.",
+ "notes": "Two guards: web (table users, login at /admin, roles 1 Admin and 2 Moderator) and visitor (tables visitors and visitor_credentials, login at /login). Seeded: admin and admin2 (moderator), john.doe and jane.smith (visitors), all with the password \"password\". Every page of the administrator is open to a moderator too: the role only hides buttons, the add dialog and entries of the menu. A visitor of an administrator route is sent to /login. /register sends a mail to verify; the seeded visitors have no verified mail. The guest routes only look at the guard web. The profile dialog for registered visitors asks a username that the server does not validate; password_confirmation of a new moderator is not checked. The search boxes of /admin/user/registered, /pending, /blacklisted, /admin/visit/pending and /ongoing have no name and no action. GET routes that are redirects: logout, logouts, confirm, reject and force-end of visits, remove from blacklist, verify. Not listed: /admin/user/pending/{id} (its method show_pending does not exist), /qr-codes/{filename} (file), /scanner/search-inmate (JSON), /test-email (text), /mail (the template of a mail, whose variable is missing). In the check-in the inmate is chosen from the results of a search, which fill inmate_id."
+}

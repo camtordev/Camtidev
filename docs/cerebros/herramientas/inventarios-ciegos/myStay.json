@@ -1,0 +1,791 @@
+{
+ "project": "myStay",
+ "framework": "laravel",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "routes/web.php:18"
+  },
+  {
+   "route": "/search",
+   "auth": "public",
+   "source": "routes/web.php:19"
+  },
+  {
+   "route": "/faq",
+   "auth": "public",
+   "source": "routes/web.php:99"
+  },
+  {
+   "route": "/blogs",
+   "auth": "public",
+   "source": "routes/web.php:103"
+  },
+  {
+   "route": "/blog/{id}",
+   "auth": "public",
+   "source": "routes/web.php:104"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "laravel/fortify (app/Providers/FortifyServiceProvider.php loginView)"
+  },
+  {
+   "route": "/register",
+   "auth": "public",
+   "source": "laravel/fortify (app/Providers/FortifyServiceProvider.php registerView)"
+  },
+  {
+   "route": "/email/verify",
+   "auth": "login",
+   "source": "laravel/fortify (app/Providers/FortifyServiceProvider.php verifyEmailView; verified users are redirected)"
+  },
+  {
+   "route": "/email-verified",
+   "auth": "login",
+   "source": "routes/web.php:22"
+  },
+  {
+   "route": "/merchant",
+   "auth": "login",
+   "source": "routes/web.php:40"
+  },
+  {
+   "route": "/homestay/{slug}",
+   "auth": "login",
+   "source": "routes/web.php:37"
+  },
+  {
+   "route": "/homestay/edit/{homestay}",
+   "auth": "login",
+   "source": "routes/web.php:38"
+  },
+  {
+   "route": "/homestay/feature/{homestay}",
+   "auth": "login",
+   "source": "routes/web.php:43"
+  },
+  {
+   "route": "/rooms",
+   "auth": "login",
+   "source": "routes/web.php:35"
+  },
+  {
+   "route": "/rooms/create",
+   "auth": "login",
+   "source": "routes/web.php:35"
+  },
+  {
+   "route": "/rooms/{room}/edit",
+   "auth": "login",
+   "source": "routes/web.php:35"
+  },
+  {
+   "route": "/booking",
+   "auth": "login",
+   "source": "routes/web.php:26 (?room=)"
+  },
+  {
+   "route": "/booking/show",
+   "auth": "login",
+   "source": "routes/web.php:31"
+  },
+  {
+   "route": "/booking/index",
+   "auth": "login",
+   "source": "routes/web.php:64 bookmarks"
+  },
+  {
+   "route": "/my-customer-booking",
+   "auth": "login",
+   "source": "routes/web.php:27"
+  },
+  {
+   "route": "/user/index",
+   "auth": "login",
+   "source": "routes/web.php:48"
+  },
+  {
+   "route": "/user/edit",
+   "auth": "login",
+   "source": "routes/web.php:49"
+  },
+  {
+   "route": "/blog/index",
+   "auth": "login",
+   "source": "routes/web.php:55"
+  },
+  {
+   "route": "/blog/create",
+   "auth": "login",
+   "source": "routes/web.php:56"
+  },
+  {
+   "route": "/dashboard",
+   "auth": "role:admin",
+   "source": "routes/web.php:71"
+  },
+  {
+   "route": "/dashboard/users",
+   "auth": "role:admin",
+   "source": "routes/web.php:72"
+  },
+  {
+   "route": "/dashboard/users/create",
+   "auth": "role:admin",
+   "source": "routes/web.php:72"
+  },
+  {
+   "route": "/dashboard/users/{user}",
+   "auth": "role:admin",
+   "source": "routes/web.php:72"
+  },
+  {
+   "route": "/dashboard/users/{user}/edit",
+   "auth": "role:admin",
+   "source": "routes/web.php:72"
+  },
+  {
+   "route": "/dashboard/merchants",
+   "auth": "role:admin",
+   "source": "routes/web.php:73"
+  },
+  {
+   "route": "/dashboard/merchants/{merchant}",
+   "auth": "role:admin",
+   "source": "routes/web.php:73"
+  },
+  {
+   "route": "/dashboard/homestays",
+   "auth": "role:admin",
+   "source": "routes/web.php:74"
+  },
+  {
+   "route": "/dashboard/homestays/{homestay}",
+   "auth": "role:admin",
+   "source": "routes/web.php:74"
+  },
+  {
+   "route": "/dashboard/bookings",
+   "auth": "login",
+   "source": "routes/web.php:75 (its controller does not use the isAdmin middleware)"
+  },
+  {
+   "route": "/dashboard/bookings/{booking}",
+   "auth": "login",
+   "source": "routes/web.php:75 (its controller does not use the isAdmin middleware)"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/",
+   "action": "GET /search (header of the public pages)",
+   "source": "resources/views/includes/front/header.blade.php:141",
+   "fields": [
+    {
+     "name": "search",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/login",
+   "action": "POST /login",
+   "source": "resources/views/auth/login.blade.php:29; laravel/fortify (app/Providers/FortifyServiceProvider.php )",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/register",
+   "action": "POST /register",
+   "source": "resources/views/auth/register.blade.php:28; app/Actions/Fortify/CreateNewUser.php:25",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(255)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(255)",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    },
+    {
+     "name": "agreement",
+     "type": "checkbox",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/merchant",
+   "action": "POST /merchant/store (multipart)",
+   "source": "resources/views/front/merchant.blade.php:5; app/Http/Requests/MerchantRequest.php:26",
+   "fields": [
+    {
+     "name": "merchant_image",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "image",
+      "accept(jpg,png,jepg)",
+      "maxSize(10240KB)"
+     ]
+    },
+    {
+     "name": "identity_front",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "image",
+      "accept(jpg,png,jepg)",
+      "maxSize(10240KB)"
+     ]
+    },
+    {
+     "name": "identity_back",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "image",
+      "accept(jpg,png,jepg)",
+      "maxSize(10240KB)"
+     ]
+    },
+    {
+     "name": "homestay_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(191)",
+      "unique"
+     ]
+    },
+    {
+     "name": "homestay_address",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(191)"
+     ]
+    },
+    {
+     "name": "telephone",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "numeric",
+      "digits(10)"
+     ]
+    },
+    {
+     "name": "pan_number",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(191)"
+     ]
+    },
+    {
+     "name": "registration_certificate",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "image",
+      "accept(jpg,png,jepg)",
+      "maxSize(10240KB)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/homestay/{slug}",
+   "action": "POST /homestay/rate/{id}",
+   "source": "resources/views/front/homestay/detail.blade.php:68; app/Http/Controllers/Front/HomestayController.php:105",
+   "fields": [
+    {
+     "name": "rating",
+     "type": "radio",
+     "required": true,
+     "rules": [
+      "min(1)",
+      "max(5)",
+      "in(5,4,3,2,1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/homestay/{slug}",
+   "action": "POST /review/store/{homestay_id}",
+   "source": "resources/views/front/homestay/detail.blade.php:252; app/Http/Controllers/Front/ReviewController.php:18",
+   "fields": [
+    {
+     "name": "review_desc",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/homestay/edit/{homestay}",
+   "action": "PUT /homestay/update/{homestay} (multipart)",
+   "source": "resources/views/front/homestay/edit.blade.php:7,161; app/Http/Requests/HomestayRequest.php:40",
+   "fields": [
+    {
+     "name": "homestay_name",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "maxLength(191)",
+      "unique"
+     ]
+    },
+    {
+     "name": "slogan",
+     "type": "textarea",
+     "required": false,
+     "rules": [
+      "maxLength(191)"
+     ]
+    },
+    {
+     "name": "homestay_image[]",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "image",
+      "accept(jpg,png,jepg)",
+      "maxSize(10240KB)"
+     ]
+    },
+    {
+     "name": "services",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "nearby_places",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "iframe",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "telephone",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "numeric",
+      "digits(10)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/homestay/feature/{homestay}",
+   "action": "POST /homestay/feature/{homestay} (multipart)",
+   "source": "resources/views/front/homestay/feature.blade.php:6; app/Http/Controllers/Front/HomestayController.php:141",
+   "fields": [
+    {
+     "name": "featured_image",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "image",
+      "accept(png,jpg,jepg)"
+     ]
+    },
+    {
+     "name": "duration",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/rooms/create",
+   "action": "POST /rooms (multipart)",
+   "source": "resources/views/front/room/create.blade.php:6; app/Http/Requests/RoomRequest.php:26",
+   "fields": [
+    {
+     "name": "image",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "image",
+      "accept(jpg,png,jepg)",
+      "maxSize(10240KB)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "price",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric"
+     ]
+    },
+    {
+     "name": "type",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(normal,standard,premium)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/rooms/{room}/edit",
+   "action": "PUT /rooms/{room} (multipart)",
+   "source": "resources/views/front/room/edit.blade.php:6; app/Http/Requests/RoomRequest.php:26",
+   "fields": [
+    {
+     "name": "image_hidden_value",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "image",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "image",
+      "accept(jpg,png,jepg)",
+      "maxSize(10240KB)"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "price",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "numeric"
+     ]
+    },
+    {
+     "name": "type",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(normal,standard,premium)"
+     ]
+    },
+    {
+     "name": "status",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "in(active,inactive)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/booking",
+   "action": "POST /booking/checkout",
+   "source": "resources/views/front/booking/index.blade.php:30; app/Http/Controllers/Front/BookingController.php:51",
+   "fields": [
+    {
+     "name": "room",
+     "type": "hidden",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "start_date",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "end_date",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/user/edit",
+   "action": "PUT /user/update/{id}",
+   "source": "resources/views/front/user/edit.blade.php:23,214-231; app/Http/Requests/ProfileRequest.php:32",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(191)"
+     ]
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(191)"
+     ]
+    },
+    {
+     "name": "old_password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/blog/create",
+   "action": "POST /blog/store (multipart)",
+   "source": "resources/views/front/blog/create.blade.php:12; app/Http/Requests/BlogRequest.php:28",
+   "fields": [
+    {
+     "name": "blog_title",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(191)"
+     ]
+    },
+    {
+     "name": "blog_detail",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "blog_image",
+     "type": "file",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/users/create",
+   "action": "POST /dashboard/users",
+   "source": "resources/views/dashboard/users/create.blade.php:10; resources/views/dashboard/users/_form.blade.php; app/Http/Requests/UserRequest.php:31",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(191)"
+     ]
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(191)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(191)",
+      "unique"
+     ]
+    },
+    {
+     "name": "role_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)"
+     ]
+    },
+    {
+     "name": "password_confirmation",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/users/{user}/edit",
+   "action": "PUT /dashboard/users/{user}",
+   "source": "resources/views/dashboard/users/edit.blade.php:10; resources/views/dashboard/users/_form.blade.php; app/Http/Requests/UserRequest.php:31",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(191)"
+     ]
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(191)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(191)",
+      "unique"
+     ]
+    },
+    {
+     "name": "role_id",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "exists"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/merchants/{merchant}",
+   "action": "PUT /dashboard/merchants/{merchant}",
+   "source": "resources/views/dashboard/merchants/show.blade.php:35; app/Http/Controllers/Dashboard/MerchantController.php:135",
+   "fields": [
+    {
+     "name": "verified",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(yes,no)"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "admin",
+  "merchant",
+  "user"
+ ],
+ "test_user": {
+  "role": "admin",
+  "login": "admin@gmail.com",
+  "password": "password",
+  "login_path": "/login",
+  "seed_command": null
+ },
+ "build_notes": "Laravel 8 (PHP 7.3 or 8), Fortify, doctrine/dbal; assets are in public/ (webpack.mix.js only builds the default files). MySQL per .env.example. README: composer install, .env, key:generate, migrate, serve; it does not mention the seeder. DatabaseSeeder creates admin@gmail.com, merchant@gmail.com and customer@gmail.com among others (all with password: password, mail verified), homestays, rooms, bookings and blogs. The Khalti payment needs keys and network. Mail goes to mailhog.",
+ "notes": "Roles in the roles table: superAdmin and admin (middleware isAdmin, others get 401; after login they go to /dashboard), merchant and basicUser (default). All routes marked login also need a verified mail (User implements MustVerifyEmail), except /email/verify. Merchant pages (rooms, my-customer-booking, homestay edit and feature) need a merchant verified by the admin or the owner of the homestay; others are redirected or get 401/404. /merchant redirects a user that is already a merchant. The {homestay} and {slug} parameters are the homestay name. /booking needs ?room=. The search form is in the header of the pages with the public layout and is listed once. homestay_image[] is made by a script (image-uploader) and is required when the homestay has no image; the image of the room edit form is required only without a stored image. blog_image is not in the rules, but without it the server fails. The jepg in the mimes rules is written like that in the code. The admin lists are DataTables filled by the same URL with AJAX. Defects seen in the source: /blogs uses a route name that does not exist (front.blog.create-blog) when the user is logged in, and /payment-success (skipped) asks for a view that does not exist. Skipped: Fortify routes without a view set (/forgot-password, /reset-password/{token}, /user/confirm-password, /two-factor-challenge), /booking/cancel/{id} (GET action), empty controller methods (/rooms/{room}, create and edit of merchants, homestays and bookings), pages reached only by POST (booking checkout and feature checkout, with the Khalti button), and forms without visible fields (bookmark, book, logout, resend mail)."
+}

@@ -1,0 +1,834 @@
+{
+ "project": "PhoneCareHub",
+ "framework": "next",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "src/app/(main)/page.tsx:14"
+  },
+  {
+   "route": "/about",
+   "auth": "public",
+   "source": "src/app/(main)/about/page.tsx:10"
+  },
+  {
+   "route": "/services",
+   "auth": "public",
+   "source": "src/app/(main)/(content)/services/page.tsx:10"
+  },
+  {
+   "route": "/blogs",
+   "auth": "public",
+   "source": "src/app/(main)/(content)/blogs/page.tsx:10"
+  },
+  {
+   "route": "/appointment/{id}",
+   "auth": "login",
+   "source": "src/app/(main)/appointment/[id]/page.tsx:11"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "src/app/(auth)/login/page.tsx:10"
+  },
+  {
+   "route": "/register",
+   "auth": "public",
+   "source": "src/app/(auth)/register/page.tsx:8"
+  },
+  {
+   "route": "/error",
+   "auth": "public",
+   "source": "src/app/error/page.tsx:7"
+  },
+  {
+   "route": "/dashboard",
+   "auth": "login",
+   "source": "src/app/dashboard/page.tsx:6"
+  },
+  {
+   "route": "/dashboard/profile",
+   "auth": "login",
+   "source": "src/app/dashboard/profile/page.tsx:17"
+  },
+  {
+   "route": "/dashboard/feedback",
+   "auth": "login",
+   "source": "src/app/dashboard/feedback/page.tsx:3"
+  },
+  {
+   "route": "/dashboard/onlineAppointments",
+   "auth": "login",
+   "source": "src/app/dashboard/(appointment)/onlineAppointments/page.tsx:11"
+  },
+  {
+   "route": "/dashboard/offlineAppointments",
+   "auth": "login",
+   "source": "src/app/dashboard/(appointment)/offlineAppointments/page.tsx:11"
+  },
+  {
+   "route": "/dashboard/appointment/{id}",
+   "auth": "login",
+   "source": "src/app/dashboard/(appointment)/appointment/[id]/page.tsx:15"
+  },
+  {
+   "route": "/dashboard/mOnlineAppointments",
+   "auth": "login",
+   "source": "src/app/dashboard/(appointment)/mOnlineAppointments/(main)/page.tsx:14"
+  },
+  {
+   "route": "/dashboard/mOnlineAppointments/{id}",
+   "auth": "login",
+   "source": "src/app/dashboard/(appointment)/mOnlineAppointments/[id]/page.tsx:7"
+  },
+  {
+   "route": "/dashboard/mOfflineAppointments",
+   "auth": "login",
+   "source": "src/app/dashboard/(appointment)/mOfflineAppointments/(main)/page.tsx:15"
+  },
+  {
+   "route": "/dashboard/mOfflineAppointments/{id}",
+   "auth": "login",
+   "source": "src/app/dashboard/(appointment)/mOfflineAppointments/[id]/page.tsx:7"
+  },
+  {
+   "route": "/dashboard/services",
+   "auth": "login",
+   "source": "src/app/dashboard/(services)/services/page.tsx:11"
+  },
+  {
+   "route": "/dashboard/create-service",
+   "auth": "login",
+   "source": "src/app/dashboard/(services)/create-service/page.tsx:7"
+  },
+  {
+   "route": "/dashboard/edit-service/{id}",
+   "auth": "login",
+   "source": "src/app/dashboard/(services)/edit-service/[id]/page.tsx:8"
+  },
+  {
+   "route": "/dashboard/blogs",
+   "auth": "login",
+   "source": "src/app/dashboard/(blog)/blogs/page.tsx:12"
+  },
+  {
+   "route": "/dashboard/create-blog",
+   "auth": "login",
+   "source": "src/app/dashboard/(blog)/create-blog/page.tsx:7"
+  },
+  {
+   "route": "/dashboard/edit-blog/{id}",
+   "auth": "login",
+   "source": "src/app/dashboard/(blog)/edit-blog/[id]/page.tsx:8"
+  },
+  {
+   "route": "/dashboard/users",
+   "auth": "login",
+   "source": "src/app/dashboard/(user)/users/page.tsx:14"
+  },
+  {
+   "route": "/dashboard/create-user",
+   "auth": "login",
+   "source": "src/app/dashboard/(user)/create-user/page.tsx:7"
+  },
+  {
+   "route": "/dashboard/admins",
+   "auth": "login",
+   "source": "src/app/dashboard/(admin)/admins/page.tsx:13"
+  },
+  {
+   "route": "/dashboard/create-admin",
+   "auth": "login",
+   "source": "src/app/dashboard/(admin)/create-admin/page.tsx:7"
+  },
+  {
+   "route": "/dashboard/faq",
+   "auth": "login",
+   "source": "src/app/dashboard/faq/page.tsx:16"
+  },
+  {
+   "route": "/dashboard/payment/success/{id}",
+   "auth": "login",
+   "source": "src/app/dashboard/payment/success/[id]/page.tsx:9"
+  },
+  {
+   "route": "/dashboard/payment/cancel/{id}",
+   "auth": "login",
+   "source": "src/app/dashboard/payment/cancel/[id]/page.tsx:9"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/login",
+   "action": "signIn(credentials)",
+   "source": "src/components/Auth/LoginForm.tsx:29; src/validations/loginSchema.ts",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "maxLength(40)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/register",
+   "action": "server action",
+   "source": "src/components/Auth/RegisterForm.tsx; src/validations/registerSchema.ts; src/app/(auth)/register/page.tsx",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "maxLength(40)"
+     ]
+    },
+    {
+     "name": "c_password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/appointment/{id}",
+   "action": "server action (tab ?type=online, default)",
+   "source": "src/components/Appointment/OnlineAppointmentForm.tsx; src/validations/createOnlineAppointment.ts",
+   "fields": [
+    {
+     "name": "deviceInfo",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "issueDescription",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "shippingAddress",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/appointment/{id}",
+   "action": "server action (tab ?type=offline)",
+   "source": "src/components/Appointment/OfflineAppointmentForm.tsx; src/validations/createOfflineAppointment.ts",
+   "fields": [
+    {
+     "name": "deviceInfo",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "issueDescription",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "appointmentDate",
+     "type": "date",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/profile",
+   "action": "server action (role user, after the Edit button)",
+   "source": "src/components/Dashboard/Profile/UserProfile.tsx",
+   "fields": [
+    {
+     "name": "image",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(image/*)"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": false,
+     "rules": [
+      "disabled"
+     ]
+    },
+    {
+     "name": "phone",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "gender",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(male,female,transgender)"
+     ]
+    },
+    {
+     "name": "birthdate",
+     "type": "date",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "address",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/profile",
+   "action": "server action (roles admin and superadmin, after the Edit button)",
+   "source": "src/components/Dashboard/Profile/AdminProfile.tsx",
+   "fields": [
+    {
+     "name": "image",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(image/*)"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": false,
+     "rules": [
+      "disabled"
+     ]
+    },
+    {
+     "name": "phone",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/profile",
+   "action": "server action changePasswordAction (dialog)",
+   "source": "src/layouts/Dialogs/ChangePasswordDialog.tsx; src/validations/changePasswordSchema.ts",
+   "fields": [
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "maxLength(40)"
+     ]
+    },
+    {
+     "name": "c_password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/users",
+   "action": "server action changePasswordAction (dialog)",
+   "source": "src/layouts/Dialogs/ChangePasswordDialog.tsx; src/validations/changePasswordSchema.ts",
+   "fields": [
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "maxLength(40)"
+     ]
+    },
+    {
+     "name": "c_password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/admins",
+   "action": "server action changePasswordAction (dialog)",
+   "source": "src/layouts/Dialogs/ChangePasswordDialog.tsx; src/validations/changePasswordSchema.ts",
+   "fields": [
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "maxLength(40)"
+     ]
+    },
+    {
+     "name": "c_password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/appointment/{id}",
+   "action": "server action handleCourier (dialog, status pending)",
+   "source": "src/layouts/Dialogs/CourierDialog.tsx; src/validations/createCourier.ts",
+   "fields": [
+    {
+     "name": "courierName",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "productId",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "receiptDate",
+     "type": "date",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/appointment/{id}",
+   "action": "server action handleReview (dialog, status received or completed)",
+   "source": "src/layouts/Dialogs/ReviewDialog.tsx; src/validations/createReview.ts",
+   "fields": [
+    {
+     "name": "rating",
+     "type": "radio",
+     "required": true,
+     "rules": [
+      "step(0.5)"
+     ]
+    },
+    {
+     "name": "comment",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/mOnlineAppointments/{id}",
+   "action": "server action",
+   "source": "src/components/Appointment/UpdateOnlineAppointmentForm.tsx; src/exports/constant.ts",
+   "fields": [
+    {
+     "name": "status",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(pending,shipping,receited,reviewing,payment,repairing,returned,received,cancelled)"
+     ]
+    },
+    {
+     "name": "paymentAmount",
+     "type": "number",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "issueDetected",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "multiple"
+     ]
+    },
+    {
+     "name": "deliveryDate",
+     "type": "date",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/mOfflineAppointments/{id}",
+   "action": "server action",
+   "source": "src/components/Appointment/UpdateOfflineAppointmentForm.tsx; src/exports/constant.ts",
+   "fields": [
+    {
+     "name": "status",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(pending,completed,cancelled)"
+     ]
+    },
+    {
+     "name": "paymentAmount",
+     "type": "number",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "issueDetected",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "multiple"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/create-service",
+   "action": "server action",
+   "source": "src/components/Dashboard/CreateService/CreateServiceForm.tsx; src/validations/createService.ts",
+   "fields": [
+    {
+     "name": "image",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "accept(image/*)"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "estimatetime",
+     "type": "number",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/edit-service/{id}",
+   "action": "server action",
+   "source": "src/components/Dashboard/EditService/EditServiceForm.tsx",
+   "fields": [
+    {
+     "name": "image",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(image/*)"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "estimatetime",
+     "type": "number",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "description",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/create-blog",
+   "action": "server action",
+   "source": "src/components/Dashboard/CreateBlog/CreateBlogForm.tsx; src/validations/createBlogSchema.ts",
+   "fields": [
+    {
+     "name": "image",
+     "type": "file",
+     "required": true,
+     "rules": [
+      "accept(image/*)"
+     ]
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "source",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "publishedDate",
+     "type": "date",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "content",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/edit-blog/{id}",
+   "action": "server action",
+   "source": "src/components/Dashboard/EditBlog/EditBlogForm.tsx",
+   "fields": [
+    {
+     "name": "image",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "accept(image/*)"
+     ]
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "source",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "publishedDate",
+     "type": "date",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "content",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/create-user",
+   "action": "server action",
+   "source": "src/components/Dashboard/CreateUserOrAdmin/CreateUserOrAdminForm.tsx; src/validations/createUserOrAdminSchema.ts",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "phone",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "maxLength(40)"
+     ]
+    },
+    {
+     "name": "c_password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/create-admin",
+   "action": "server action",
+   "source": "src/components/Dashboard/CreateUserOrAdmin/CreateUserOrAdminForm.tsx; src/validations/createUserOrAdminSchema.ts",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "phone",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(6)",
+      "maxLength(40)"
+     ]
+    },
+    {
+     "name": "c_password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/dashboard/faq",
+   "action": "server action",
+   "source": "src/components/Dashboard/CreateFAQ/CreateFAQForm.tsx; src/validations/createFAQSchema.ts",
+   "fields": [
+    {
+     "name": "question",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "answer",
+     "type": "text",
+     "required": true,
+     "rules": []
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "user",
+  "admin",
+  "superadmin"
+ ],
+ "test_user": {
+  "role": "admin",
+  "login": "admin@gmail.com",
+  "password": "12345678",
+  "login_path": "/login",
+  "seed_command": null
+ },
+ "build_notes": "Next.js 15.3 (React 19, app router), Prisma 6 with PostgreSQL (DATABASE_URL), next-auth 4, MUI 7. Variables of src/types/environment.d.ts: NEXTAUTH_URL (it must end with /, the FAQ page joins it with api/faqs), NEXTAUTH_SECRET, GITHUB_* and GOOGLE_* (any value). The login page works with them; the social logins need network. There is no seed script: the README gives superadmin@gmail.com and admin@gmail.com with password 12345678, but nothing in the repository creates them. The images of the data are remote addresses. No install steps in the README.",
+ "notes": "Next.js app router with server components and server actions; the forms are Formik with yup in the browser, and the server actions check nothing but the repeated mail. The only guard is the middleware (session for /appointment and /dashboard, others go to /login): no page checks the role, only the side menu changes (user: own appointments and feedback; admin: users, services, appointments, blogs, faq; superadmin: admins, create-admin). Users and administrators are two tables. The three edit forms and the two update forms and the profile have no schema, so nothing is required there. An uploaded image is sent as a data address. New users and administrators made in the dashboard are stored with the password in clear text, so they cannot log in. The appointment pages also show a tab with ?type=. The text fields of issueDetected are repeated and have no name attribute. Search boxes, status filter and page size change the query string and have no name; not listed. Links that go nowhere: /forget-password and the payment button (it calls a server that is not in the repository). Creating an appointment never sends the user id, which the database requires, so it always answers with an error. Text of the README names Stripe and Cloudinary, which the code does not use. /dashboard/feedback has only a title. Skipped: /api routes."
+}

@@ -1,0 +1,248 @@
+{
+ "project": "Django-WebApp",
+ "framework": "django",
+ "ui": "server-rendered",
+ "roles": [
+  "user",
+  "staff"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "ana",
+  "password": "Demo-pass-2026",
+  "login_path": "/login",
+  "seed_command": "cd django_web_app && python manage.py shell -c \"from django.contrib.auth.models import User; User.objects.filter(username='ana').exists() or User.objects.create_user('ana', 'ana@example.com', 'Demo-pass-2026'); User.objects.filter(username='admin').exists() or User.objects.create_superuser('admin', 'admin@example.com', 'Demo-pass-2026'); print('seed-ok')\""
+ },
+ "build_notes": "No requirements file; README: Django, django-crispy-forms, Pillow. Generated with Django 2.x on Python 3.7 (committed .pyc); base.html uses {% load staticfiles %}, removed in Django 3.0. manage.py is in django_web_app/. SQLite db.sqlite3 committed with data.",
+ "notes": "Post update and delete need login and being the author (UserPassesTestMixin, 403). blog/urls.py names post-delete twice, so the Delete link points to /media/Files/{pk}, the same confirmation view as /post/{pk}/delete (no fields). /logout renders its own template on GET. The search form is in base.html on every page (GET /search), listed once on /; /search fails without q. blog/search.html is not used. ImageField on /profile keeps its initial value, so it is not required. The crispy email rule has no length limit in Django 2.",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "django_web_app/blog/urls.py:13"
+  },
+  {
+   "route": "/user/{username}",
+   "auth": "public",
+   "source": "django_web_app/blog/urls.py:14"
+  },
+  {
+   "route": "/post/{pk}",
+   "auth": "public",
+   "source": "django_web_app/blog/urls.py:15"
+  },
+  {
+   "route": "/post/new",
+   "auth": "login",
+   "source": "django_web_app/blog/urls.py:16"
+  },
+  {
+   "route": "/post/{pk}/update",
+   "auth": "login",
+   "source": "django_web_app/blog/urls.py:17"
+  },
+  {
+   "route": "/post/{pk}/delete",
+   "auth": "login",
+   "source": "django_web_app/blog/urls.py:18"
+  },
+  {
+   "route": "/media/Files/{pk}",
+   "auth": "login",
+   "source": "django_web_app/blog/urls.py:19"
+  },
+  {
+   "route": "/search",
+   "auth": "public",
+   "source": "django_web_app/blog/urls.py:20"
+  },
+  {
+   "route": "/about",
+   "auth": "public",
+   "source": "django_web_app/blog/urls.py:21"
+  },
+  {
+   "route": "/admin",
+   "auth": "role:staff",
+   "source": "django_web_app/django_web_app/urls.py:24"
+  },
+  {
+   "route": "/login",
+   "auth": "public",
+   "source": "django_web_app/django_web_app/urls.py:25"
+  },
+  {
+   "route": "/register",
+   "auth": "public",
+   "source": "django_web_app/django_web_app/urls.py:26"
+  },
+  {
+   "route": "/profile",
+   "auth": "login",
+   "source": "django_web_app/django_web_app/urls.py:27"
+  },
+  {
+   "route": "/logout",
+   "auth": "public",
+   "source": "django_web_app/django_web_app/urls.py:28"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/",
+   "source": "django_web_app/blog/templates/blog/base.html:38 (header of every page)",
+   "fields": [
+    {
+     "name": "q",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/login",
+   "source": "django_web_app/users/templates/users/login.html:5 AuthenticationForm",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(150)"
+     ]
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/register",
+   "source": "django_web_app/users/forms.py:7 UserRegisterForm",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(150)",
+      "unique",
+      "pattern(^[\\w.@+-]+$)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "password1",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)"
+     ]
+    },
+    {
+     "name": "password2",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/profile",
+   "source": "django_web_app/users/forms.py:15 UserUpdateForm + ProfileUpdateForm",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(150)",
+      "unique",
+      "pattern(^[\\w.@+-]+$)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "image",
+     "type": "file",
+     "required": false,
+     "rules": [
+      "image"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/post/new",
+   "source": "django_web_app/blog/views.py:66 PostCreateView; blog/models.py",
+   "fields": [
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "content",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "file",
+     "type": "file",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/post/{pk}/update",
+   "source": "django_web_app/blog/views.py:76 PostUpdateView; blog/models.py",
+   "fields": [
+    {
+     "name": "title",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "content",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "file",
+     "type": "file",
+     "required": false,
+     "rules": []
+    }
+   ]
+  }
+ ]
+}

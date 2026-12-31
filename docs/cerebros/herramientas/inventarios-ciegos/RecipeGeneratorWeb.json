@@ -1,0 +1,322 @@
+{
+ "project": "RecipeGeneratorWeb",
+ "framework": "django",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "RecipeGeneratorWeb/RecipeGeneratorWeb/urls.py:23 users/views.py index"
+  },
+  {
+   "route": "/schedule",
+   "auth": "login",
+   "source": "RecipeGeneratorWeb/AutoGener/urls.py:13 get_scehdele"
+  },
+  {
+   "route": "/dish",
+   "auth": "login",
+   "source": "RecipeGeneratorWeb/AutoGener/urls.py:14 get_dish"
+  },
+  {
+   "route": "/detail/{name}",
+   "auth": "login",
+   "source": "RecipeGeneratorWeb/AutoGener/urls.py:11 get_dish_detail"
+  },
+  {
+   "route": "/ingredient",
+   "auth": "login",
+   "source": "RecipeGeneratorWeb/AutoGener/urls.py:15 get_ingredient"
+  },
+  {
+   "route": "/users/register",
+   "auth": "public",
+   "source": "RecipeGeneratorWeb/users/urls.py:6"
+  },
+  {
+   "route": "/users/login",
+   "auth": "public",
+   "source": "RecipeGeneratorWeb/RecipeGeneratorWeb/urls.py:25 django.contrib.auth.urls"
+  },
+  {
+   "route": "/users/password_change",
+   "auth": "login",
+   "source": "RecipeGeneratorWeb/RecipeGeneratorWeb/urls.py:25 django.contrib.auth.urls"
+  },
+  {
+   "route": "/users/password_change/done",
+   "auth": "login",
+   "source": "RecipeGeneratorWeb/RecipeGeneratorWeb/urls.py:25 django.contrib.auth.urls"
+  },
+  {
+   "route": "/users/password_reset",
+   "auth": "public",
+   "source": "RecipeGeneratorWeb/RecipeGeneratorWeb/urls.py:25 django.contrib.auth.urls (template of django.contrib.admin)"
+  },
+  {
+   "route": "/users/password_reset/done",
+   "auth": "public",
+   "source": "RecipeGeneratorWeb/RecipeGeneratorWeb/urls.py:25 django.contrib.auth.urls (template of django.contrib.admin)"
+  },
+  {
+   "route": "/users/reset/{uidb64}/{token}",
+   "auth": "public",
+   "source": "RecipeGeneratorWeb/RecipeGeneratorWeb/urls.py:25 django.contrib.auth.urls (template of django.contrib.admin)"
+  },
+  {
+   "route": "/users/reset/done",
+   "auth": "public",
+   "source": "RecipeGeneratorWeb/RecipeGeneratorWeb/urls.py:25 django.contrib.auth.urls (template of django.contrib.admin)"
+  },
+  {
+   "route": "/admin",
+   "auth": "role:staff",
+   "source": "RecipeGeneratorWeb/RecipeGeneratorWeb/urls.py:26"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/",
+   "action": "POST /dish/ (search in the navbar of every page)",
+   "source": "RecipeGeneratorWeb/templates/base.html:189; RecipeGeneratorWeb/AutoGener/views.py:25",
+   "fields": [
+    {
+     "name": "dish_wanted",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/",
+   "action": "POST /i18n/setlang/ (navbar of every page)",
+   "source": "RecipeGeneratorWeb/templates/base.html:202",
+   "fields": [
+    {
+     "name": "language",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "in(zh-hans,en)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/users/login",
+   "action": "POST /users/login/",
+   "source": "RecipeGeneratorWeb/templates/registration/login.html:25 (AuthenticationForm)",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "next",
+     "type": "hidden",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/users/register",
+   "action": "POST /users/register/",
+   "source": "RecipeGeneratorWeb/templates/users/register.html:25; RecipeGeneratorWeb/users/forms.py RegisterForm",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(150)",
+      "unique",
+      "pattern(^[\\w.@+-]+$)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": false,
+     "rules": [
+      "email",
+      "maxLength(254)"
+     ]
+    },
+    {
+     "name": "password1",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)"
+     ]
+    },
+    {
+     "name": "password2",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/users/password_change",
+   "action": "POST /users/password_change/",
+   "source": "RecipeGeneratorWeb/templates/registration/password_change_form.html:26 (PasswordChangeForm)",
+   "fields": [
+    {
+     "name": "old_password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    },
+    {
+     "name": "new_password1",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)"
+     ]
+    },
+    {
+     "name": "new_password2",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(new_password1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/users/password_reset",
+   "action": "POST /users/password_reset/",
+   "source": "django PasswordResetForm (template of django.contrib.admin)",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(254)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/users/reset/{uidb64}/{token}",
+   "action": "POST /users/reset/{uidb64}/set-password/ (valid link only)",
+   "source": "django SetPasswordForm (template of django.contrib.admin)",
+   "fields": [
+    {
+     "name": "new_password1",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)"
+     ]
+    },
+    {
+     "name": "new_password2",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(new_password1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/dish",
+   "action": "POST /dish/",
+   "source": "RecipeGeneratorWeb/templates/AutoGener/dishform.html:7; RecipeGeneratorWeb/AutoGener/forms.py DishForm",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(10)"
+     ]
+    },
+    {
+     "name": "dish_ingredient",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "type",
+     "type": "checkbox",
+     "required": true,
+     "rules": [
+      "exists"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/dish",
+   "action": "GET /dish/addtype/",
+   "source": "RecipeGeneratorWeb/templates/AutoGener/dishform.html:26; RecipeGeneratorWeb/AutoGener/views.py:92",
+   "fields": [
+    {
+     "name": "new_type",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/ingredient",
+   "action": "POST /ingredient/",
+   "source": "RecipeGeneratorWeb/templates/AutoGener/ingredientform.html:6; RecipeGeneratorWeb/AutoGener/forms.py IngredientForm; RecipeGeneratorWeb/AutoGener/models.py CanGet",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(10)"
+     ]
+    },
+    {
+     "name": "cal",
+     "type": "number",
+     "required": false,
+     "rules": [
+      "min(0)"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "user",
+  "staff"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "demo",
+  "password": "Demo-pass-2026",
+  "login_path": "/users/login",
+  "seed_command": null
+ },
+ "build_notes": "manage.py lives in RecipeGeneratorWeb/. Django 2.0 (settings import ugettext_lazy, so Django < 4); no requirements.txt. sqlite; db.sqlite3 is committed with four users (xuxihui, julia superuser, usera, Pixie) whose passwords are not published, 12 types, 27 dishes and 50 ingredients. DEBUG = False and ALLOWED_HOSTS = 127.0.0.1.",
+ "notes": "All app pages are @login_required and show only the data of the user. /admin is the Django admin (is_staff). /detail/{name} renders the same template as /dish (same forms, listed once on /dish). The navbar forms are in base.html, listed once on /. In dishform.html the forms are nested: the browser keeps name, dish_ingredient and type in the outer form and new_type in its own form (if the browser sends the new_type form, /dish/addtype/ redirects to /dish or answers a plain text when it already exists). type is a required checkbox list (types of the user) without HTML required. The calculators of /dish, /detail and /schedule use inputs without name (one of their forms per ingredient, no named fields, not listed). /schedule accepts a POST (numNeed, wantEat) but its form is commented out. Deletes are GET links that redirect (skipped), /users/logout redirects to /. Password reset pages use the admin templates; password_reset is not linked from the app (login links to reset_password.html, which does not exist)."
+}

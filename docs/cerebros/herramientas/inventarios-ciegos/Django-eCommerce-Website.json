@@ -1,0 +1,802 @@
+{
+ "project": "Django-eCommerce-Website",
+ "framework": "django",
+ "ui": "server-rendered",
+ "pages": [
+  {
+   "route": "/",
+   "auth": "public",
+   "source": "home/urls.py:5"
+  },
+  {
+   "route": "/search",
+   "auth": "public",
+   "source": "home/urls.py:6"
+  },
+  {
+   "route": "/contact",
+   "auth": "public",
+   "source": "home/urls.py:7"
+  },
+  {
+   "route": "/about",
+   "auth": "public",
+   "source": "home/urls.py:8"
+  },
+  {
+   "route": "/terms-and-conditions",
+   "auth": "public",
+   "source": "home/urls.py:9"
+  },
+  {
+   "route": "/privacy-policy",
+   "auth": "public",
+   "source": "home/urls.py:10"
+  },
+  {
+   "route": "/product/wishlist",
+   "auth": "login",
+   "source": "products/urls.py:5"
+  },
+  {
+   "route": "/product/product-reviews",
+   "auth": "login",
+   "source": "products/urls.py:9"
+  },
+  {
+   "route": "/product/{slug}",
+   "auth": "public",
+   "source": "products/urls.py:13"
+  },
+  {
+   "route": "/accounts/login",
+   "auth": "public",
+   "source": "accounts/urls.py:7"
+  },
+  {
+   "route": "/accounts/register",
+   "auth": "public",
+   "source": "accounts/urls.py:8"
+  },
+  {
+   "route": "/accounts/profile/{username}",
+   "auth": "login",
+   "source": "accounts/urls.py:13 (shows the data of the logged-in user for any username)"
+  },
+  {
+   "route": "/accounts/change-password",
+   "auth": "login",
+   "source": "accounts/urls.py:14"
+  },
+  {
+   "route": "/accounts/shipping-address",
+   "auth": "login",
+   "source": "accounts/urls.py:15"
+  },
+  {
+   "route": "/accounts/password_reset",
+   "auth": "public",
+   "source": "accounts/urls.py:18"
+  },
+  {
+   "route": "/accounts/password_reset/done",
+   "auth": "public",
+   "source": "accounts/urls.py:23"
+  },
+  {
+   "route": "/accounts/reset/{uidb64}/{token}",
+   "auth": "public",
+   "source": "accounts/urls.py:26"
+  },
+  {
+   "route": "/accounts/reset/done",
+   "auth": "public",
+   "source": "accounts/urls.py:29"
+  },
+  {
+   "route": "/accounts/cart",
+   "auth": "login",
+   "source": "accounts/urls.py:33 (redirects to / without products; with products it calls Razorpay)"
+  },
+  {
+   "route": "/accounts/success",
+   "auth": "public",
+   "source": "accounts/urls.py:40 (needs ?order_id= of a cart)"
+  },
+  {
+   "route": "/accounts/order-history",
+   "auth": "login",
+   "source": "accounts/urls.py:43"
+  },
+  {
+   "route": "/accounts/order-details/{order_id}",
+   "auth": "login",
+   "source": "accounts/urls.py:44 (owner)"
+  },
+  {
+   "route": "/admin",
+   "auth": "role:admin",
+   "source": "ecomm/urls.py:9"
+  },
+  {
+   "route": "/accounts/signup",
+   "auth": "public",
+   "source": "ecomm/urls.py:13 (allauth 65.3.1 account_signup)"
+  },
+  {
+   "route": "/accounts/inactive",
+   "auth": "public",
+   "source": "ecomm/urls.py:13 (allauth 65.3.1 account_inactive)"
+  },
+  {
+   "route": "/accounts/reauthenticate",
+   "auth": "login",
+   "source": "ecomm/urls.py:13 (allauth 65.3.1 account_reauthenticate)"
+  },
+  {
+   "route": "/accounts/email",
+   "auth": "login",
+   "source": "ecomm/urls.py:13 (allauth 65.3.1 account_email)"
+  },
+  {
+   "route": "/accounts/confirm-email",
+   "auth": "public",
+   "source": "ecomm/urls.py:13 (allauth 65.3.1 account_email_verification_sent)"
+  },
+  {
+   "route": "/accounts/confirm-email/{key}",
+   "auth": "public",
+   "source": "ecomm/urls.py:13 (allauth 65.3.1 account_confirm_email)"
+  },
+  {
+   "route": "/accounts/password/change",
+   "auth": "login",
+   "source": "ecomm/urls.py:13 (allauth 65.3.1 account_change_password)"
+  },
+  {
+   "route": "/accounts/password/set",
+   "auth": "login",
+   "source": "ecomm/urls.py:13 (allauth 65.3.1 account_set_password; a user with a password is redirected)"
+  },
+  {
+   "route": "/accounts/password/reset",
+   "auth": "public",
+   "source": "ecomm/urls.py:13 (allauth 65.3.1 account_reset_password)"
+  },
+  {
+   "route": "/accounts/password/reset/done",
+   "auth": "public",
+   "source": "ecomm/urls.py:13 (allauth 65.3.1 account_reset_password_done)"
+  },
+  {
+   "route": "/accounts/password/reset/key/{uidb36}-{key}",
+   "auth": "public",
+   "source": "ecomm/urls.py:13 (allauth 65.3.1 account_reset_password_from_key)"
+  },
+  {
+   "route": "/accounts/password/reset/key/done",
+   "auth": "public",
+   "source": "ecomm/urls.py:13 (allauth 65.3.1 account_reset_password_from_key_done)"
+  },
+  {
+   "route": "/accounts/3rdparty/login/cancelled",
+   "auth": "public",
+   "source": "ecomm/urls.py:13 (allauth 65.3.1 socialaccount_login_cancelled)"
+  },
+  {
+   "route": "/accounts/3rdparty/login/error",
+   "auth": "public",
+   "source": "ecomm/urls.py:13 (allauth 65.3.1 socialaccount_login_error)"
+  },
+  {
+   "route": "/accounts/3rdparty",
+   "auth": "login",
+   "source": "ecomm/urls.py:13 (allauth 65.3.1 socialaccount_connections)"
+  }
+ ],
+ "forms": [
+  {
+   "route": "/",
+   "action": "GET /search (header, all pages)",
+   "source": "templates/home/navbar.html:73",
+   "fields": [
+    {
+     "name": "q",
+     "type": "text",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/",
+   "action": "GET /",
+   "source": "templates/home/index.html:33; home/views.py",
+   "fields": [
+    {
+     "name": "category",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options of the categories"
+     ]
+    },
+    {
+     "name": "sort",
+     "type": "select",
+     "required": false,
+     "rules": [
+      "options(newest,priceAsc,priceDesc)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/contact",
+   "action": "POST https://formspree.io/f/{form_id} (external)",
+   "source": "templates/home/contact.html:177",
+   "fields": [
+    {
+     "name": "first-name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "last-name",
+     "type": "text",
+     "required": false,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    },
+    {
+     "name": "subject",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options(general,order,product,return,technical,partnership,feedback)"
+     ]
+    },
+    {
+     "name": "message",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "newsletter",
+     "type": "checkbox",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/product/{slug}",
+   "action": "POST /product/{slug}",
+   "source": "templates/product/product.html:299; products/forms.py; products/models.py:89",
+   "fields": [
+    {
+     "name": "stars",
+     "type": "hidden",
+     "required": true,
+     "rules": [
+      "in(1,2,3,4,5)"
+     ]
+    },
+    {
+     "name": "content",
+     "type": "textarea",
+     "required": true,
+     "rules": [
+      "maxLength(500)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/product/{slug}",
+   "action": "reload with ?size=",
+   "source": "templates/product/product.html:183",
+   "fields": [
+    {
+     "name": "selected_size",
+     "type": "radio",
+     "required": false,
+     "rules": [
+      "options of the product"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/product/product-reviews",
+   "action": "POST /product/product-reviews/edit/{review_uid} (modal)",
+   "source": "templates/product/all_product_reviews.html:119; products/views.py",
+   "fields": [
+    {
+     "name": "stars",
+     "type": "number",
+     "required": true,
+     "rules": [
+      "min(1)",
+      "max(5)"
+     ]
+    },
+    {
+     "name": "content",
+     "type": "textarea",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/accounts/login",
+   "action": "POST /accounts/login",
+   "source": "templates/accounts/login.html:15; accounts/views.py",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/accounts/register",
+   "action": "POST /accounts/register",
+   "source": "templates/accounts/register.html:13; accounts/views.py",
+   "fields": [
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "unique"
+     ]
+    },
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "required": true,
+     "rules": []
+    },
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/accounts/profile/{username}",
+   "action": "POST /accounts/profile/{username}",
+   "source": "templates/accounts/profile.html:108; accounts/forms.py:8",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(150)"
+     ]
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": false,
+     "rules": [
+      "maxLength(150)"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": false,
+     "rules": [
+      "email",
+      "maxLength(254)"
+     ]
+    },
+    {
+     "name": "profile_image",
+     "type": "url",
+     "required": false,
+     "rules": [
+      "url",
+      "maxLength(500)"
+     ]
+    },
+    {
+     "name": "bio",
+     "type": "textarea",
+     "required": false,
+     "rules": []
+    }
+   ]
+  },
+  {
+   "route": "/accounts/change-password",
+   "action": "POST /accounts/change-password",
+   "source": "templates/accounts/change_password.html:101; accounts/forms.py:37",
+   "fields": [
+    {
+     "name": "old_password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    },
+    {
+     "name": "new_password1",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "not only numbers",
+      "not a common password",
+      "not similar to the user data"
+     ]
+    },
+    {
+     "name": "new_password2",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(new_password1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/accounts/shipping-address",
+   "action": "POST /accounts/shipping-address",
+   "source": "templates/accounts/shipping_address_form.html:72; accounts/forms.py:30; home/models.py",
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "last_name",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "street",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(100)"
+     ]
+    },
+    {
+     "name": "street_number",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(10)"
+     ]
+    },
+    {
+     "name": "city",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(50)"
+     ]
+    },
+    {
+     "name": "zip_code",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(30)"
+     ]
+    },
+    {
+     "name": "country",
+     "type": "select",
+     "required": true,
+     "rules": [
+      "options of the countries"
+     ]
+    },
+    {
+     "name": "phone",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "maxLength(30)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/accounts/password_reset",
+   "action": "POST /accounts/password_reset",
+   "source": "templates/registration/password_reset_form.html:20 (PasswordResetForm)",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "maxLength(254)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/accounts/reset/{uidb64}/{token}",
+   "action": "POST /accounts/reset/{uidb64}/set-password",
+   "source": "templates/registration/password_reset_confirm.html:21 (SetPasswordForm)",
+   "fields": [
+    {
+     "name": "new_password1",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "not only numbers",
+      "not a common password",
+      "not similar to the user data"
+     ]
+    },
+    {
+     "name": "new_password2",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(new_password1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/accounts/cart",
+   "action": "POST /accounts/cart",
+   "source": "templates/accounts/cart.html:104; accounts/views.py",
+   "fields": [
+    {
+     "name": "coupon",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "exists",
+      "not expired",
+      "minimum amount of the coupon"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/accounts/signup",
+   "action": "POST /accounts/signup",
+   "source": "ecomm/urls.py (allauth 65.3.1 SignupForm)",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": false,
+     "rules": [
+      "email",
+      "unique"
+     ]
+    },
+    {
+     "name": "username",
+     "type": "text",
+     "required": true,
+     "rules": [
+      "minLength(1)",
+      "maxLength(150)",
+      "unique",
+      "pattern(^[\\w.@+-]+$)"
+     ]
+    },
+    {
+     "name": "password1",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "not only numbers",
+      "not a common password",
+      "not similar to the user data"
+     ]
+    },
+    {
+     "name": "password2",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/accounts/reauthenticate",
+   "action": "POST /accounts/reauthenticate",
+   "source": "ecomm/urls.py (allauth 65.3.1 ReauthenticateForm)",
+   "fields": [
+    {
+     "name": "password",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/accounts/email",
+   "action": "POST /accounts/email",
+   "source": "ecomm/urls.py (allauth 65.3.1 AddEmailForm)",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email",
+      "not already in the account"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/accounts/password/change",
+   "action": "POST /accounts/password/change",
+   "source": "ecomm/urls.py (allauth 65.3.1 ChangePasswordForm)",
+   "fields": [
+    {
+     "name": "oldpassword",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "currentPassword"
+     ]
+    },
+    {
+     "name": "password1",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "not only numbers",
+      "not a common password",
+      "not similar to the user data"
+     ]
+    },
+    {
+     "name": "password2",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/accounts/password/set",
+   "action": "POST /accounts/password/set",
+   "source": "ecomm/urls.py (allauth 65.3.1 SetPasswordForm)",
+   "fields": [
+    {
+     "name": "password1",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "not only numbers",
+      "not a common password",
+      "not similar to the user data"
+     ]
+    },
+    {
+     "name": "password2",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/accounts/password/reset/key/{uidb36}-{key}",
+   "action": "POST /accounts/password/reset/key/{uidb36}-{key}",
+   "source": "ecomm/urls.py (allauth 65.3.1 ResetPasswordKeyForm)",
+   "fields": [
+    {
+     "name": "password1",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "minLength(8)",
+      "not only numbers",
+      "not a common password",
+      "not similar to the user data"
+     ]
+    },
+    {
+     "name": "password2",
+     "type": "password",
+     "required": true,
+     "rules": [
+      "equalTo(password1)"
+     ]
+    }
+   ]
+  },
+  {
+   "route": "/accounts/password/reset",
+   "action": "POST /accounts/password/reset",
+   "source": "ecomm/urls.py (allauth 65.3.1 ResetPasswordForm)",
+   "fields": [
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "rules": [
+      "email"
+     ]
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "admin",
+  "user"
+ ],
+ "test_user": {
+  "role": "user",
+  "login": "demo",
+  "password": "Demo-pass-2026",
+  "login_path": "/accounts/login",
+  "seed_command": null
+ },
+ "build_notes": "Django 5.1 (Python 3.10 or later), SQLite (db.sqlite3 is not in the repository), weasyprint (needs pango). .env from .env.example with python-decouple; SECRET_KEY, DEBUG, RAZORPAY_*, SOCIAL_AUTH_FACEBOOK_* and EMAIL_HOST_* have no default, so they must exist (any value). SITE_ID is 3, but migrate only creates the site 1: the README explains this. /accounts/login and /accounts/register draw a Google button, so they fail until the database has the site 3 and a social application for Google of that site (the README tells to add it in /admin; any client id is enough to draw the page). README: migrate, createsuperuser, runserver.",
+ "notes": "No users are created by the project; demo is invented. A user can log in at /accounts/login only when profile.is_email_verified is true (the activation mail needs SMTP). Staff users only have /admin (Django admin, one page). accounts.urls is before allauth.urls, so /accounts/login and /accounts/logout are the own ones and the other allauth pages also exist with their default templates. /accounts/cart creates an order in Razorpay in each GET with products, so without network it fails; an empty cart redirects to /. /accounts/password/set redirects a user that has a password. The register view only refuses a repeated pair of user name and mail; a repeated user name alone is a database error. The submit button of the review form is enabled by script after choosing stars; the form is shown to users with a session. The country field takes the ISO codes of django-countries. Listed once: the header search (/). Skipped: redirects and JSON (add to cart, wishlist add, remove and move, likes, activate/{email_token}), the invoice PDF, /accounts/delete-account (GET has no answer), /accounts/3rdparty/signup and login/code/confirm (redirects), the Google and Facebook login (external). The contact form is sent to Formspree."
+}
