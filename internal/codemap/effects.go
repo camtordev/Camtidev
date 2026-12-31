@@ -65,7 +65,8 @@ func effects(body string) []string {
 	}
 	for _, m := range byName.FindAllStringSubmatch(body, -1) {
 		verb := strings.ToLower(m[1])
-		out = addAll(out, []string{cmpOr(map[string]string{"insert": "create", "remove": "delete"}[verb], verb) + " " + m[2]})
+		verb = cmpOr(map[string]string{"insert": "create", "remove": "delete"}[verb], verb)
+		out = addAll(out, []string{verb + " " + m[2]})
 	}
 	for _, m := range sqls.FindAllStringSubmatch(body, -1) {
 		out = addAll(out, []string{map[byte]string{'i': "create", 'u': "update",

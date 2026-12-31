@@ -85,7 +85,8 @@ func TestReadsLeaveOutTheComponent(t *testing.T) {
 // A link can give an order in plain PHP: it is not a screen, and what it changes is known.
 func TestOrderOfALinkInPHP(t *testing.T) {
 	m := mapOf(t, map[string]string{"index.php": "<html><a href='delete_item.php?id=1'>Delete</a></html>",
-		"delete_item.php": "<?php require 'lib.php'; if (delete_by_id('items', $_GET['id'])) { redirect('index.php'); }",
+		"delete_item.php": "<?php require 'lib.php'; " +
+			"if (delete_by_id('items', $_GET['id'])) { redirect('index.php'); }",
 		"lib.php":         "<?php function delete_by_id($t, $id) { global $db; $db->query('x'); }"})
 	for _, r := range m.Routes {
 		if r.Path == "/delete_item.php" {
