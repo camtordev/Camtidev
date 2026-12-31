@@ -165,3 +165,21 @@ Bunji, no los inventarios ni los proyectos.
 - La comprobación ahora compara por significado (`3.megabytes` prueba 3145728). Antes rechazaba propuestas ciertas.
 - Coste: unos 620 KB de preguntas para los cinco. Las respuestas se guardan, así que repetir no vuelve a preguntar.
 - No es una prueba ciega ni un modelo por API.
+
+## El asistente (2026-12-31)
+
+40 preguntas de cliente en español sobre `school-management`, `warehouse`, `hotelhub` y `pingcrm`, con interfaz en inglés. Las escribió un agente desde
+el código y los inventarios, sin ver los cerebros: `herramientas/examen-asistente.json`. De modelo hizo otro agente, Claude Haiku. Las corregí yo, no
+una persona independiente.
+
+| | Bien |
+| --- | --- |
+| Sin modelo | 1 de 32 con respuesta; a casi todo contesta «no lo sé» |
+| Con modelo | 32 de 40, y 8 de 8 de las que no tienen respuesta |
+| Con modelo, tras corregir lo que mostró | 35 de 40, y una más a medias |
+
+La última fila repite las 8 falladas y 8 de control, no las 40. Unos 2.300 tokens por pregunta.
+
+Lo que faltaba y ya está: lo que muestra cada pantalla (`shows`), los botones que son solo un icono, las órdenes que da un enlace (borrar) y qué
+significa «redirigido». Lo que falta: que un cuarto no se reserva si se cruzan las fechas, qué archivos se aceptan, un nombre repetido, dónde salen las
+notas y el botón de restaurar, que solo aparece en un registro borrado. Tres de las cinco se verían enviando el formulario en una copia.

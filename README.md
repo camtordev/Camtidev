@@ -60,6 +60,20 @@ Entra con el primer usuario de cada rol de `.bunji/config.yml`, o con los de `--
 (`[{"role":"admin","user":"a@b.c","password":"…"}]`). Bunji no envía formularios, salvo el del login, y solo abre las páginas cuyo código
 demuestra que no escriben. Aun así, usa datos de prueba: ninguna comprobación del código es perfecta.
 
+**Pregunta al cerebro.** El asistente solo usa el `.bto`; sin `--brain` toma el de la última ejecución:
+
+```sh
+bunji ask "¿cómo creo un cliente?"
+```
+
+```sh
+bunji serve
+```
+
+`serve` abre la guía con el chat en `http://127.0.0.1:8090` y da una API a otros programas o a otro LLM: `GET /api/map`,
+`GET /api/topics/<id>`, `GET /api/search?q=…` y `POST /api/ask` con `{"question":"…","role":"…","screen":"/ruta"}`. La clave del modelo se queda en
+ese proceso. Sin modelo (`--llm none`) responde solo a lo que se pregunta casi con las palabras del sistema.
+
 **Si no la tienes encendida**, `bunji generate` la enciende en Docker y hace el mismo cerebro. Para visitarla usa el navegador de esta
 máquina; sin él, el cerebro sale solo del código.
 

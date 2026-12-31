@@ -20,7 +20,7 @@ Lo acordado por el dueño con otra IA y confirmado el 2026-12-31: el producto es
 | 2. Dividir funciones largas; `golangci-lint` limpio | Hecho |
 | 3. Encender la aplicación cuando no se da una dirección | Hecho: F-DEMO genera su cerebro sin que nadie la encienda, con 7 de 7 pantallas confirmadas y sus dos roles |
 | 4. `bunji generate` escribe `bto/2`; borrar `internal/brain` | Hecho |
-| 5. Que el asistente (`internal/agent`) lea el `.bto` y no el modelo interno | Pendiente |
+| 5. Que el asistente lea el `.bto` y no el modelo interno | Hecho en `internal/chat`: `bunji ask` y `bunji serve`. `internal/agent` queda para la réplica |
 | 6. Más pruebas encendidas: Spring, Rails, Vue, Angular y un LLM real | Hecho con Spring, Rails, Vue, Next.js, Laravel, Django, Flask, Express y PHP (`bto2/MEDICION.md`). Faltan Angular y un LLM real |
 | 6b. Subir los campos de Laravel y Next.js y las reglas en general | En curso: el modelo completa huecos (D-29) y sube las reglas del 45 al 54 % en cinco proyectos |
 | 7. Otra prueba ciega, con proyectos nuevos | Pendiente |

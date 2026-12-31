@@ -1,0 +1,362 @@
+[
+ {
+  "project": "school-management",
+  "id": "p1-01",
+  "question": "¿Cómo meto un alumno nuevo al sistema?",
+  "role": "admin",
+  "kind": "how",
+  "route": "/add-student",
+  "expected": "En «Add Student» (o «Add New Scholar & Profile» del panel de admin) se llena el formulario con foto y se pulsa «Submit Scholar Record»."
+ },
+ {
+  "project": "school-management",
+  "id": "p1-02",
+  "question": "Quiero encontrar a un chico por su nombre, ¿dónde busco?",
+  "role": "",
+  "kind": "how",
+  "route": "/",
+  "expected": "En el buscador del directorio de la página de inicio; busca por nombre, apellido o número de estudiante."
+ },
+ {
+  "project": "school-management",
+  "id": "p1-03",
+  "question": "Ya me aburrí de mi clave, ¿dónde la cambio?",
+  "role": "student",
+  "kind": "how",
+  "route": "/profile",
+  "expected": "En el perfil (/profile), sección de contraseña: clave actual, la nueva dos veces y «Save»."
+ },
+ {
+  "project": "school-management",
+  "id": "p1-04",
+  "question": "¿Dónde veo mis notas?",
+  "role": "student",
+  "kind": "how",
+  "route": "/student/dashboard",
+  "expected": "En el panel del estudiante, pestaña de cursos («Current Enrollments & Grades»), columna «Final Grade»."
+ },
+ {
+  "project": "school-management",
+  "id": "p1-05",
+  "question": "¿Un profe puede dar de alta alumnos?",
+  "role": "teacher",
+  "kind": "who",
+  "route": "/add-student",
+  "expected": "No. Solo el rol admin puede entrar a /add-student; a otro rol le da error 403."
+ },
+ {
+  "project": "school-management",
+  "id": "p1-06",
+  "question": "Si me registro yo solo, ¿quedo como profesor?",
+  "role": "",
+  "kind": "who",
+  "route": "/register",
+  "expected": "No. El registro público en /register solo crea cuentas de estudiante."
+ },
+ {
+  "project": "school-management",
+  "id": "p1-07",
+  "question": "¿Por qué no me acepta la matrícula con letras?",
+  "role": "admin",
+  "kind": "rule",
+  "route": "/add-student",
+  "expected": "El «studentId» debe ser solo numérico y no estar repetido."
+ },
+ {
+  "project": "school-management",
+  "id": "p1-08",
+  "question": "¿Cuánto puede pesar la foto del alumno?",
+  "role": "admin",
+  "kind": "rule",
+  "route": "/add-student",
+  "expected": "Debe ser una imagen de máximo 2048 KB (2 MB) y es obligatoria."
+ },
+ {
+  "project": "school-management",
+  "id": "p1-09",
+  "question": "¿A qué hora pasa el bus de la universidad?",
+  "role": "student",
+  "kind": "none",
+  "route": "",
+  "expected": "El sistema no tiene nada sobre transporte o buses; debe decir que no tiene esa información."
+ },
+ {
+  "project": "school-management",
+  "id": "p1-10",
+  "question": "¿Cómo aparto un cuarto en la residencia de estudiantes?",
+  "role": "student",
+  "kind": "none",
+  "route": "",
+  "expected": "No hay ninguna función ni información de residencias o alojamiento."
+ },
+ {
+  "project": "warehouse",
+  "id": "p2-01",
+  "question": "¿Cómo agrego un artículo nuevo al almacén?",
+  "role": "special",
+  "kind": "how",
+  "route": "/add_product.php",
+  "expected": "En «Add product» (/add_product.php) se llenan nombre, categoría, cantidad y precios y se pulsa «Add product»."
+ },
+ {
+  "project": "warehouse",
+  "id": "p2-02",
+  "question": "Acabo de vender algo, ¿dónde lo anoto?",
+  "role": "user",
+  "kind": "how",
+  "route": "/add_sale.php",
+  "expected": "En «Add Sale»: buscar el producto, pulsar «Find It», revisar cantidad y fecha y pulsar «Add sale»."
+ },
+ {
+  "project": "warehouse",
+  "id": "p2-03",
+  "question": "¿Cómo quito un producto que ya no manejamos?",
+  "role": "special",
+  "kind": "how",
+  "route": "/product.php",
+  "expected": "En «Manage product» (/product.php) se pulsa el botón de borrar («Delete») en la fila del producto."
+ },
+ {
+  "project": "warehouse",
+  "id": "p2-04",
+  "question": "Quiero sacar lo vendido entre dos fechas",
+  "role": "user",
+  "kind": "how",
+  "route": "/sales_report.php",
+  "expected": "En «Sales by dates» (/sales_report.php) se eligen las fechas «From» y «To» y se pulsa «Generate Report»."
+ },
+ {
+  "project": "warehouse",
+  "id": "p2-05",
+  "question": "¿Un usuario normal puede crear cuentas para otros?",
+  "role": "user",
+  "kind": "who",
+  "route": "/add_user.php",
+  "expected": "No. Solo el admin puede gestionar usuarios."
+ },
+ {
+  "project": "warehouse",
+  "id": "p2-06",
+  "question": "¿Quién puede tocar los productos?",
+  "role": "",
+  "kind": "who",
+  "route": "/product.php",
+  "expected": "Los niveles admin y special; el usuario normal no tiene acceso."
+ },
+ {
+  "project": "warehouse",
+  "id": "p2-07",
+  "question": "Me dice que no puede crear la categoría, ¿por qué?",
+  "role": "admin",
+  "kind": "rule",
+  "route": "/categorie.php",
+  "expected": "El nombre de la categoría es obligatorio y no puede repetirse."
+ },
+ {
+  "project": "warehouse",
+  "id": "p2-08",
+  "question": "¿Qué tipo de fotos puedo subir?",
+  "role": "special",
+  "kind": "rule",
+  "route": "/media.php",
+  "expected": "Solo archivos gif, jpg, jpeg o png."
+ },
+ {
+  "project": "warehouse",
+  "id": "p2-09",
+  "question": "¿Dónde registro a los proveedores?",
+  "role": "admin",
+  "kind": "none",
+  "route": "",
+  "expected": "El sistema no maneja proveedores."
+ },
+ {
+  "project": "warehouse",
+  "id": "p2-10",
+  "question": "¿Cómo le imprimo la factura al cliente?",
+  "role": "user",
+  "kind": "none",
+  "route": "",
+  "expected": "No hay función de facturas ni de clientes."
+ },
+ {
+  "project": "hotelhub",
+  "id": "p3-01",
+  "question": "¿Cómo apunto a un huésped nuevo?",
+  "role": "user",
+  "kind": "how",
+  "route": "/guests/create",
+  "expected": "En «Create Guest» se llenan nombre, apellido, correo, teléfono, documento y dirección y se pulsa «Create Guest»."
+ },
+ {
+  "project": "hotelhub",
+  "id": "p3-02",
+  "question": "Quiero apartar una habitación para alguien",
+  "role": "user",
+  "kind": "how",
+  "route": "/reservation/create",
+  "expected": "En «Create Reservation» se eligen cuarto, huésped y fechas de entrada y salida y se pulsa «Create Reservation»."
+ },
+ {
+  "project": "hotelhub",
+  "id": "p3-03",
+  "question": "El cliente cambió de fechas, ¿dónde lo modifico?",
+  "role": "user",
+  "kind": "how",
+  "route": "/reservation/{pk}/update",
+  "expected": "Abrir la reserva desde «reservation List», pulsar «Update», cambiar las fechas y guardar con «Update Reservation»."
+ },
+ {
+  "project": "hotelhub",
+  "id": "p3-04",
+  "question": "¿Cómo sé si el cuarto 101 está ocupado?",
+  "role": "user",
+  "kind": "how",
+  "route": "/rooms/{pk}",
+  "expected": "En «Room List» abrir la habitación; en «Booking Status» dice si está ocupada o libre."
+ },
+ {
+  "project": "hotelhub",
+  "id": "p3-05",
+  "question": "¿Puedo borrar una reserva?",
+  "role": "user",
+  "kind": "who",
+  "route": "/admin",
+  "expected": "Desde las pantallas normales no; solo un superusuario la puede borrar en /admin."
+ },
+ {
+  "project": "hotelhub",
+  "id": "p3-06",
+  "question": "Sin iniciar sesión, ¿puedo ver la lista de huéspedes?",
+  "role": "",
+  "kind": "who",
+  "route": "/guests",
+  "expected": "No. Hay que iniciar sesión; sin sesión solo se ven el inicio y páginas públicas como el login."
+ },
+ {
+  "project": "hotelhub",
+  "id": "p3-07",
+  "question": "¿Por qué no me deja reservar ese cuarto?",
+  "role": "user",
+  "kind": "rule",
+  "route": "/reservation/create",
+  "expected": "Se rechaza si el cuarto ya tiene una reserva que se cruza con esas fechas."
+ },
+ {
+  "project": "hotelhub",
+  "id": "p3-08",
+  "question": "Me rechaza el correo del huésped, ¿qué pasa?",
+  "role": "user",
+  "kind": "rule",
+  "route": "/guests/create",
+  "expected": "Debe ser un correo válido, de máximo 254 caracteres, y no estar usado por otro huésped."
+ },
+ {
+  "project": "hotelhub",
+  "id": "p3-09",
+  "question": "¿Cómo le cobro la estadía con tarjeta?",
+  "role": "user",
+  "kind": "none",
+  "route": "",
+  "expected": "El sistema no tiene pagos ni cobros."
+ },
+ {
+  "project": "hotelhub",
+  "id": "p3-10",
+  "question": "¿Dónde pido el desayuno para una habitación?",
+  "role": "user",
+  "kind": "none",
+  "route": "",
+  "expected": "No hay servicio de desayuno ni pedidos a la habitación."
+ },
+ {
+  "project": "pingcrm",
+  "id": "p4-01",
+  "question": "¿Cómo guardo los datos de una persona nueva?",
+  "role": "user",
+  "kind": "how",
+  "route": "/contacts/create",
+  "expected": "En «Contacts», botón «Create Contact», llenar el formulario y pulsar «Create Contact»."
+ },
+ {
+  "project": "pingcrm",
+  "id": "p4-02",
+  "question": "Borré una empresa sin querer, ¿la puedo recuperar?",
+  "role": "user",
+  "kind": "how",
+  "route": "/organizations",
+  "expected": "En «Organizations», filtrar «Trashed: Only Trashed», abrir la empresa y pulsar «Restore»."
+ },
+ {
+  "project": "pingcrm",
+  "id": "p4-03",
+  "question": "Tengo que corregir el teléfono de un cliente",
+  "role": "user",
+  "kind": "how",
+  "route": "/contacts/{contact}/edit",
+  "expected": "En «Contacts» abrir el contacto, cambiar «Phone» y pulsar «Update Contact»."
+ },
+ {
+  "project": "pingcrm",
+  "id": "p4-04",
+  "question": "¿Cómo doy de baja a un compañero?",
+  "role": "user",
+  "kind": "how",
+  "route": "/users/{user}/edit",
+  "expected": "En «Manage Users» / «Users» abrir al usuario y pulsar «Delete User», confirmando."
+ },
+ {
+  "project": "pingcrm",
+  "id": "p4-05",
+  "question": "Si no soy dueño, ¿puedo crear usuarios?",
+  "role": "user",
+  "kind": "who",
+  "route": "/users/create",
+  "expected": "Sí. «Owner» no limita nada: cualquier usuario con sesión puede crear usuarios."
+ },
+ {
+  "project": "pingcrm",
+  "id": "p4-06",
+  "question": "¿Alguien de fuera puede abrirse una cuenta?",
+  "role": "",
+  "kind": "who",
+  "route": "/users/create",
+  "expected": "No hay registro público; un usuario con sesión debe crear la cuenta."
+ },
+ {
+  "project": "pingcrm",
+  "id": "p4-07",
+  "question": "¿Qué países puedo poner en la dirección?",
+  "role": "user",
+  "kind": "rule",
+  "route": "/organizations/create",
+  "expected": "Solo Canadá (CA) o Estados Unidos (US); el campo es opcional."
+ },
+ {
+  "project": "pingcrm",
+  "id": "p4-08",
+  "question": "No me deja crear el usuario con ese mail, ¿por qué?",
+  "role": "user",
+  "kind": "rule",
+  "route": "/users/create",
+  "expected": "El correo es obligatorio, válido, de máximo 50 caracteres y no puede estar repetido."
+ },
+ {
+  "project": "pingcrm",
+  "id": "p4-09",
+  "question": "¿Cómo mando un correo masivo a mis contactos?",
+  "role": "user",
+  "kind": "none",
+  "route": "",
+  "expected": "El sistema no envía correos."
+ },
+ {
+  "project": "pingcrm",
+  "id": "p4-10",
+  "question": "¿Cómo descargo los contactos en Excel?",
+  "role": "user",
+  "kind": "none",
+  "route": "",
+  "expected": "No existe función de exportar o descargar."
+ }
+]

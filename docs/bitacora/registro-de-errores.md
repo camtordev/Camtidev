@@ -255,6 +255,9 @@ dueño en `bloqueos.md`.
 | E-236 | El modelo casi no encontraba reglas en Rails, PHP y React | basta con enviarle la función que recibe el formulario | va también la clase del modelo que nombra el campo, el componente que lo dibuja y su esquema (`codemap/gapcode.go`) | modelo completando huecos | visto en `shopline`: 6 → 22 reglas |
 | E-237 | Bunji rechazaba reglas ciertas del modelo | el valor está escrito igual en el código | se compara por significado: unidades, separadores, productos y constantes (`codemap/proof.go`) | la misma | visto en `shopline` y `warehouse` |
 | E-238 | `pingcrm` y `PhoneCareHub`: sin tareas | un formulario dice a dónde envía | en React y Vue lo envía un script: cuenta el botón que lo envía y lo que se escribe (`brainmap/tasks.go`, `live/look.js`) | la misma | visto en `pingcrm` (0 → 3 tareas); falta `PhoneCareHub` |
+| E-239 | El asistente enseñaba a eliminar a quien preguntaba cómo crear | la tarea con más palabras en común es la respuesta | sin modelo, solo vale una tarea que tenga todo lo que se pidió, y «creo» es «crear» (`chat/plain.go`, `index.go`) | asistente | visto en F-DEMO |
+| E-240 | «¿Cómo sé si el cuarto está ocupado?» no tenía respuesta | una pantalla es sus botones y campos | también lo que muestra: títulos y columnas, solo los escritos en el código (`live/look.js`) | examen del asistente | visto en `hotelhub` |
+| E-241 | «¿Cómo quito un producto?» no tenía respuesta | un botón tiene texto y envía un formulario | puede ser un icono dentro de una fila, y un enlace que da una orden (`brainmap/build.go`, `codemap/effects.go`) | la misma | visto en `warehouse`: 11 → 16 tareas |
 
 ## Trampas de las herramientas
 
