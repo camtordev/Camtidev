@@ -213,3 +213,19 @@ func TestLimitKeepsWhatWasSeen(t *testing.T) {
 		t.Errorf("pages = %d, notes = %v", len(res.Pages), res.Notes)
 	}
 }
+
+// A button of the menu that does nothing is tried in two screens, and not in each one of the system.
+func TestIdleButtonsAreNotTriedAgain(t *testing.T) {
+	i, box := idle{}, []int{1, 2, 3, 4}
+	if i.known("/a", "button:Theme", box) {
+		t.Error("nobody tried it")
+	}
+	i.note("/a", "button:Theme", box)
+	if !i.known("/a", "button:Theme", box) || i.known("/b", "button:Theme", box) {
+		t.Error("one screen says nothing of the others")
+	}
+	i.note("/b", "button:Theme", box)
+	if !i.known("/c", "button:Theme", box) || i.known("/c", "button:Theme", []int{9, 9, 3, 4}) {
+		t.Error("only the button in the same place is the one of the menu")
+	}
+}

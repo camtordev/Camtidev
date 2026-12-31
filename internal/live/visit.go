@@ -16,9 +16,6 @@ import (
 // Public is the role of a visitor without a session.
 const Public = "public"
 
-// maxClicks is how many buttons of one screen are tried to find what they open.
-const maxClicks = 25
-
 type visitor struct {
 	opt    Options
 	base   string
@@ -30,6 +27,7 @@ type visitor struct {
 	// records are the addresses of two records by route, and checked the routes whose title was compared.
 	records map[string][]string
 	checked map[string]bool
+	idle    idle
 	landing atomic.Pointer[string]
 }
 
@@ -48,7 +46,8 @@ func Explore(ctx context.Context, opt Options) (*Result, error) {
 	}
 	defer b.close()
 	v := &visitor{opt: opt, base: u.Scheme + "://" + u.Host, router: router{opt.Routes},
-		records: map[string][]string{}, checked: map[string]bool{}, res: &Result{Home: map[string]string{},
+		records: map[string][]string{}, checked: map[string]bool{}, idle: idle{},
+		res: &Result{Home: map[string]string{},
 			Pages:  map[string]*Page{},
 			Access: map[string]map[string]int{}, Captures: map[string][]byte{}}}
 	visit := ctx
@@ -338,65 +337,6 @@ func (v *visitor) checkTitle(ctx context.Context, route string) {
 			return
 		}
 	}
-}
-
-// clicks presses the buttons that send nothing, to find the dialogs, the tabs and the screens that they open.
-func (v *visitor) clicks(ctx context.Context, p, route string, pg *Page, s seen) ([]string, error) {
-	var links []string
-	done := map[string]bool{}
-	dirty := false
-	for _, e := range s.Elements {
-		key := e.Role + ":" + e.Name
-		if !clickable(e) || done[key] || len(done) >= maxClicks {
-			continue
-		}
-		done[key] = true
-		if dirty {
-			if _, err := v.tab.visit(ctx, v.address(p)); err != nil {
-				return links, err
-			}
-			if _, err := v.tab.look(ctx); err != nil {
-				return links, nil
-			}
-		}
-		dirty = true
-		if err := v.press(ctx, e.Index); err != nil {
-			continue
-		}
-		now, err := v.tab.look(ctx)
-		if err != nil || (now.Text == s.Text && now.Path == s.Path && !now.Dialog) {
-			continue
-		}
-		if err := v.opened(ctx, route, pg, e.Role, e.Name, now, &links); err != nil {
-			return links, err
-		}
-	}
-	return links, nil
-}
-
-// clickable tells whether a button can be tried: it is not a link, it sends nothing and its name changes nothing.
-func clickable(e seenElement) bool {
-	return (e.Href == "" || e.Role == "tab") && !e.Submit && e.Name != "" && !risky.MatchString(e.Name)
-}
-
-// opened records what a click showed: another screen, whose address is added to links, or a state of the same one.
-func (v *visitor) opened(ctx context.Context, route string, pg *Page, role, name string, now seen,
-	links *[]string) error {
-	if to := v.router.of(now.Path); to != route {
-		*links = append(*links, now.Path)
-		pg.leads(role, name, to)
-		return nil
-	}
-	return v.state(ctx, route, pg, role, name, now)
-}
-
-// press clicks an element; while its answer comes, the page only gets what is proven.
-func (v *visitor) press(ctx context.Context, index int) error {
-	v.tab.clicking.Store(true)
-	defer v.tab.clicking.Store(false)
-	err := v.tab.eval(ctx, fmt.Sprintf("(e => { if (e) e.click(); return true })(window.__bunji[%d])", index), nil)
-	v.tab.settle(ctx)
-	return err
 }
 
 func (v *visitor) state(ctx context.Context, route string, pg *Page, role, name string, now seen) error {
