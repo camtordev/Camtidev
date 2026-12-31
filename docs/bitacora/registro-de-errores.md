@@ -238,6 +238,8 @@ dueño en `bloqueos.md`.
 | E-219 | `kuro-wiki` (Rails): la base se lee de `DEV_DATABASE_URL` | Rails recibe la dirección en `DATABASE_URL` | la dice `config/database.yml`: se leen de ahí las variables de la dirección o de sus partes (`sandbox/required.go`) | nuevos 3 | visto en `kuro-wiki` |
 | E-220 | `Pharmacy-Management-System`: 404 en la raíz | una aplicación se abre en «/» | la de Java puede servir todo bajo otra ruta, que está en su configuración: se abre por ahí (`cascade/contextpath.go`) | nuevos 3 | visto en `Pharmacy-Management-System` |
 | E-221 | `kuro-wiki` e `invenstock`: «no responde», y sí respondían | seguir una redirección lleva siempre a la aplicación | una que da vueltas sin datos, o que manda a una dirección fija, ya ha respondido; solo se siguen las que quedan dentro (`sandbox/health.go`) | nuevos 3 | midiendo |
+| E-222 | `bto/2`: el recorrido borraba registros | un enlace que cambia datos se reconoce por su nombre | la prueba es al revés: solo se abre lo que el código demuestra que muestra una pantalla y no escribe (`codemap/opening.go`, `live/tab.go`) | revisión de `bto/2` | visto en una aplicación de prueba: antes borraba 1 de 3 registros, ahora ninguno |
+| E-223 | Con Docker apagado, `bunji generate` pregunta al dev por las variables de Railpack | si falla la construcción, la culpa es del proyecto | abierto: es un fallo de la máquina, como los de `cascade/machine.go`, y debería decirlo | prueba con el programa real, 2026-12-31 | — |
 
 ## Trampas de las herramientas
 
