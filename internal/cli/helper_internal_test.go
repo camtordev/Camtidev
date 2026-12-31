@@ -90,6 +90,9 @@ func TestTheModelCompletesTheBrain(t *testing.T) {
 	assert.Equal(t, "Write down who comes.", b.ByID()["screen:/guests"].Purpose.Text)
 	assert.NotContains(t, provider.sent, "s3cr3t-value", "a secret of the code left the machine")
 
+	assert.Equal(t, "m", b.Manifest.LLM.Model)
+	assert.InDelta(t, len(provider.sent), b.Manifest.LLM.Sent, 60, "the brain says how much was sent")
+
 	before := provider.calls
 	read()
 	assert.Equal(t, before, provider.calls, "the same questions were asked again")

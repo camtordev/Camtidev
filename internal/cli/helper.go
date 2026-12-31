@@ -100,10 +100,10 @@ func (a asker) cleaned(v any) any {
 	return v
 }
 
-// fill asks for the gaps of the code. The brain is good without the answers, so a failure is only told.
-func (h helper) fill(ctx context.Context, env pipeline.StageEnv, m *codemap.Map) {
+// fill asks for the gaps of the code and returns how many bytes it sent. The brain is good without the answers, so a failure is only told.
+func (h helper) fill(ctx context.Context, env pipeline.StageEnv, m *codemap.Map) int {
 	if h.gateway == nil || h.level != assist.Code {
-		return
+		return 0
 	}
 	use, err := assist.Fill(ctx, m, h.asker(env, llm.TierStrong))
 	env.Logger.InfoContext(ctx, "gaps asked to the model", "asked", use.Asked, "bytes", use.Sent,
@@ -114,14 +114,16 @@ func (h helper) fill(ctx context.Context, env pipeline.StageEnv, m *codemap.Map)
 	if err != nil {
 		env.Logger.WarnContext(ctx, "some gaps stay open", "error", err)
 	}
+	return use.Sent
 }
 
-// explain asks what each screen, task and action is for.
-func (h helper) explain(ctx context.Context, env pipeline.StageEnv, b *bto.Brain, code map[string]string) {
+// explain asks what each screen, task and action is for. The brain says all that was sent, with the bytes of before.
+func (h helper) explain(ctx context.Context, env pipeline.StageEnv, b *bto.Brain, code map[string]string, sent int) {
 	if h.gateway == nil || h.level == assist.None {
 		return
 	}
 	if err := assist.Improve(ctx, b, h.asker(env, llm.TierFast), h.level, code); err != nil {
 		env.Logger.WarnContext(ctx, "some texts of the model are missing", "error", err)
 	}
+	b.Manifest.LLM.Sent += sent
 }
