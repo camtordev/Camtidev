@@ -71,7 +71,8 @@ func load(root string) (*tree, error) {
 	return t, nil
 }
 
-var testFile = regexp.MustCompile(`(^test_.*\.py|_test\.(py|go|rb)|\.(test|spec|stories|min)\.\w+|Tests?\.(java|php|kt))$`)
+var testFile = regexp.MustCompile(
+	`(^test_.*\.py|_test\.(py|go|rb)|\.(test|spec|stories|min)\.\w+|Tests?\.(java|php|kt))$`)
 
 func isTestFile(name string) bool { return testFile.MatchString(name) }
 

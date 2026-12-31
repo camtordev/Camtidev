@@ -7,14 +7,17 @@ import (
 )
 
 var (
-	goServer = regexp.MustCompile(`"(?:github\.com/(?:gin-gonic/gin|labstack/echo[^"]*|gofiber/fiber[^"]*|go-chi/chi[^"]*|gorilla/mux)|net/http)"`)
-	goGroup  = regexp.MustCompile(`(\w+)\s*:?=\s*(\w+)\.(?:Group|PathPrefix)\(\s*"([^"]*)"`)
-	goRoute  = regexp.MustCompile(`\b(\w+)\.(GET|POST|PUT|PATCH|DELETE|Get|Post|Put|Patch|Delete|HandleFunc|Handle|Any)\(`)
-	goFunc   = regexp.MustCompile(`(?m)^func\s+(?:\([^)]*\)\s*)?(\w+)\s*\(`)
-	goUse    = regexp.MustCompile(`\b(\w+)\.Use\(`)
-	goCall   = regexp.MustCompile(`\b(?:\w+\.)?(\w+)\(`)
-	goTag    = regexp.MustCompile("(?:form|json):\"(\\w+)[^\"]*\"\\s+binding:\"([^\"]+)\"")
-	goHTML   = regexp.MustCompile(`\.(?:HTML|Render)\([^"]*"([^"]+)"`)
+	goServer = regexp.MustCompile(
+		`"(?:github\.com/(?:gin-gonic/gin|labstack/echo[^"]*|gofiber/fiber[^"]*|go-chi/chi[^"]*|` +
+			`gorilla/mux)|net/http)"`)
+	goGroup = regexp.MustCompile(`(\w+)\s*:?=\s*(\w+)\.(?:Group|PathPrefix)\(\s*"([^"]*)"`)
+	goRoute = regexp.MustCompile(
+		`\b(\w+)\.(GET|POST|PUT|PATCH|DELETE|Get|Post|Put|Patch|Delete|HandleFunc|Handle|Any)\(`)
+	goFunc = regexp.MustCompile(`(?m)^func\s+(?:\([^)]*\)\s*)?(\w+)\s*\(`)
+	goUse  = regexp.MustCompile(`\b(\w+)\.Use\(`)
+	goCall = regexp.MustCompile(`\b(?:\w+\.)?(\w+)\(`)
+	goTag  = regexp.MustCompile("(?:form|json):\"(\\w+)[^\"]*\"\\s+binding:\"([^\"]+)\"")
+	goHTML = regexp.MustCompile(`\.(?:HTML|Render)\([^"]*"([^"]+)"`)
 )
 
 // goScope is what a function knows of its routers: the prefix of each variable.

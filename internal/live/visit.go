@@ -82,7 +82,8 @@ func (v *visitor) proven() func(string) bool {
 	}
 	all := router{slices.Sorted(maps.Keys(v.opt.Reads))}
 	return func(p string) bool {
-		if p == "" || p == "/" || v.opt.Login != "" && p == v.opt.Login || slices.Contains(logins, strings.TrimSuffix(p, "/")) {
+		if p == "" || p == "/" || v.opt.Login != "" && p == v.opt.Login ||
+			slices.Contains(logins, strings.TrimSuffix(p, "/")) {
 			return true
 		}
 		if here := v.landing.Load(); here != nil && *here == p {
@@ -106,8 +107,8 @@ func (v *visitor) avoid() {
 }
 
 // logins are the usual paths of a login.
-var logins = []string{"/login", "/signin", "/sign-in", "/auth/login", "/accounts/login", "/users/sign_in", "/user/login",
-	"/admin/login"}
+var logins = []string{"/login", "/signin", "/sign-in", "/auth/login", "/accounts/login", "/users/sign_in",
+	"/user/login", "/admin/login"}
 
 func (v *visitor) fixed(s string) bool { return v.opt.Fixed != nil && v.opt.Fixed(s) }
 
@@ -116,11 +117,17 @@ func (v *visitor) address(p string) string { return v.base + p }
 var loginLink = regexp.MustCompile(`(?i)log[-_ ]?in|sign[-_ ]?in|iniciar|ingresar|entrar|acceder|acceso|auth`)
 
 // fill writes the user and the password in the form that has a password, and sends it.
-const fill = `((user, password) => { const p = [...document.querySelectorAll("input[type=password]")].find(e => e.offsetParent); if (!p) return false;
-const all = [...(p.form || document).querySelectorAll("input")], u = all.slice(0, all.indexOf(p)).reverse().find(e => ["text","email","tel",""].includes(e.type) && e.offsetParent);
-const set = (e, v) => { e.focus(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(e, v); e.dispatchEvent(new Event("input", {bubbles: true})); e.dispatchEvent(new Event("change", {bubbles: true})) };
+const fill = `((user, password) => { const p = [...document.querySelectorAll("input[type=password]")].find(` +
+	`e => e.offsetParent); if (!p) return false;
+const all = [...(p.form || document).querySelectorAll("input")], ` +
+	`u = all.slice(0, all.indexOf(p))` +
+	`.reverse().find(e => ["text","email","tel",""].includes(e.type) && e.offsetParent);
+const set = (e, v) => { e.focus(); ` +
+	`Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(e, v); ` +
+	`e.dispatchEvent(new Event("input", {bubbles: true})); e.dispatchEvent(new Event("change", {bubbles: true})) };
 if (u) set(u, user); set(p, password);
-const b = [...(p.form || document).querySelectorAll("button,input[type=submit]")].find(e => e.offsetParent && (e.type === "submit" || !p.form));
+const b = [...(p.form || document).querySelectorAll("button,input[type=submit]")].` +
+	`find(e => e.offsetParent && (e.type === "submit" || !p.form));
 setTimeout(() => b ? b.click() : p.form && p.form.requestSubmit(), 0); return true })`
 
 const asksPassword = `!![...document.querySelectorAll("input[type=password]")].find(e => e.offsetParent)`
@@ -224,6 +231,27 @@ func (v *visitor) screen(ctx context.Context, p, route string) ([]string, error)
 	if err != nil || !s.HTML { // It is not a page: a download, a script or an image.
 		return nil, nil
 	}
+	if status = v.access(p, route, status, s); status != 0 && status != 200 {
+		return []string{s.Path}, nil
+	}
+	pg := v.res.Pages[route]
+	if pg == nil {
+		pg = &Page{Path: route, Title: s.Title, Capture: v.name(route, "")}
+		v.res.Pages[route] = pg
+		if err := v.shoot(ctx, pg.Capture); err != nil {
+			return nil, err
+		}
+	}
+	v.remember(route, p)
+	pg.add(v.elements(s, "", pg.Capture), fieldsOf(s, "", pg.Capture))
+	links := v.links(s)
+	more, err := v.clicks(ctx, p, route, pg, s)
+	return append(links, more...), err
+}
+
+// access notes what the role got from a route and returns that status: being sent to another screen is a 302, or a
+// 401 when that screen asks for a password.
+func (v *visitor) access(p, route string, status int, s seen) int {
 	if v.res.Access[route] == nil {
 		v.res.Access[route] = map[string]int{}
 	}
@@ -237,19 +265,11 @@ func (v *visitor) screen(ctx context.Context, p, route string) ([]string, error)
 	if p == "/" && v.role == Public {
 		v.res.Home[Public] = v.router.of(s.Path)
 	}
-	if status != 0 && status != 200 {
-		return []string{s.Path}, nil
-	}
-	pg := v.res.Pages[route]
-	if pg == nil {
-		pg = &Page{Path: route, Title: s.Title, Capture: v.name(route, "")}
-		v.res.Pages[route] = pg
-		if err := v.shoot(ctx, pg.Capture); err != nil {
-			return nil, err
-		}
-	}
-	v.remember(route, p)
-	pg.add(v.elements(s, "", pg.Capture), fieldsOf(s, "", pg.Capture))
+	return status
+}
+
+// links are the addresses of the system that the links of a screen lead to, without the ones that look like a change.
+func (v *visitor) links(s seen) []string {
 	var links []string
 	for _, e := range s.Elements {
 		if to, ok := inside(s.Origin, e.Href); ok && e.Href != "" && !risky.MatchString(to) &&
@@ -258,8 +278,7 @@ func (v *visitor) screen(ctx context.Context, p, route string) ([]string, error)
 			v.remember(v.router.of(to), to)
 		}
 	}
-	more, err := v.clicks(ctx, p, route, pg, s)
-	return append(links, more...), err
+	return links
 }
 
 // remember keeps the address of two records of each screen that shows one.
@@ -302,8 +321,7 @@ func (v *visitor) clicks(ctx context.Context, p, route string, pg *Page, s seen)
 	dirty := false
 	for _, e := range s.Elements {
 		key := e.Role + ":" + e.Name
-		if e.Href != "" && e.Role != "tab" || e.Submit || e.Name == "" || risky.MatchString(e.Name) || done[key] ||
-			len(done) >= maxClicks {
+		if !clickable(e) || done[key] || len(done) >= maxClicks {
 			continue
 		}
 		done[key] = true
@@ -323,16 +341,27 @@ func (v *visitor) clicks(ctx context.Context, p, route string, pg *Page, s seen)
 		if err != nil || (now.Text == s.Text && now.Path == s.Path && !now.Dialog) {
 			continue
 		}
-		if to := v.router.of(now.Path); to != route {
-			links = append(links, now.Path)
-			pg.leads(e.Role, e.Name, to)
-			continue
-		}
-		if err := v.state(ctx, route, pg, e.Role, e.Name, now); err != nil {
+		if err := v.opened(ctx, route, pg, e.Role, e.Name, now, &links); err != nil {
 			return links, err
 		}
 	}
 	return links, nil
+}
+
+// clickable tells whether a button can be tried: it is not a link, it sends nothing and its name changes nothing.
+func clickable(e seenElement) bool {
+	return (e.Href == "" || e.Role == "tab") && !e.Submit && e.Name != "" && !risky.MatchString(e.Name)
+}
+
+// opened records what a click showed: another screen, whose address is added to links, or a state of the same one.
+func (v *visitor) opened(ctx context.Context, route string, pg *Page, role, name string, now seen,
+	links *[]string) error {
+	if to := v.router.of(now.Path); to != route {
+		*links = append(*links, now.Path)
+		pg.leads(role, name, to)
+		return nil
+	}
+	return v.state(ctx, route, pg, role, name, now)
 }
 
 // press clicks an element; while its answer comes, the page only gets what is proven.

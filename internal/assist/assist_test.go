@@ -47,7 +47,8 @@ func TestCodeIsSentOnlyWithPermission(t *testing.T) {
 
 func TestImproveRejectsInventions(t *testing.T) {
 	b := brain()
-	m := &fake{answer: "Sure!\n{\"texts\": {\"screen:/a\": \"Lists the clients.\", \"screen:/no\": \"x\", \"action:POST /a\": \"y\"}}"}
+	m := &fake{answer: "Sure!\n{\"texts\": {\"screen:/a\": \"Lists the clients.\", " +
+		"\"screen:/no\": \"x\", \"action:POST /a\": \"y\"}}"}
 	if err := Improve(t.Context(), b, m, Map, nil); err != nil {
 		t.Fatal(err)
 	}

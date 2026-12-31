@@ -48,22 +48,7 @@ func laravelRules(s, field string, msgs map[string]string, ref string) ([]Rule, 
 	}
 	var names []string
 	for _, p := range parts {
-		if v, ok := str(p); ok {
-			names = append(names, strings.Split(v, "|")...)
-			continue
-		}
-		if x := strs(p); len(x) > 0 && strings.HasPrefix(p, x0(p)) && strings.HasSuffix(x[0],
-			":") { // 'unique:'.User::class
-			names = append(names, x[0])
-			continue
-		}
-		if m := minOfPassword.FindStringSubmatch(p); m != nil {
-			names = append(names, "min:"+cmpOr(m[1], "8"))
-			continue
-		}
-		if m := regexp.MustCompile(`^(?:new\s+)?\\?(?:\w+\\)*(?:Rule::)?(\w+)`).FindStringSubmatch(p); m != nil {
-			names = append(names, strings.ToLower(m[1][:1])+m[1][1:]+":"+strings.Join(strs(p), ","))
-		}
+		names = append(names, ruleNames(p)...)
 	}
 	number := slices.ContainsFunc(names, func(n string) bool { return n == "integer" || n == "numeric" })
 	file := slices.ContainsFunc(names, func(n string) bool {
@@ -88,6 +73,24 @@ func laravelRules(s, field string, msgs map[string]string, ref string) ([]Rule, 
 			"integer": "number", "numeric": "number", "boolean": "checkbox"}[name])
 	}
 	return out, kind
+}
+
+// ruleNames writes one entry of a list of rules as "name:value": a text, a call or an object of rule.
+func ruleNames(p string) []string {
+	if v, ok := str(p); ok {
+		return strings.Split(v, "|")
+	}
+	if x := strs(p); len(x) > 0 && strings.HasPrefix(p, x0(p)) && strings.HasSuffix(x[0],
+		":") { // 'unique:'.User::class
+		return []string{x[0]}
+	}
+	if m := minOfPassword.FindStringSubmatch(p); m != nil {
+		return []string{"min:" + cmpOr(m[1], "8")}
+	}
+	if m := regexp.MustCompile(`^(?:new\s+)?\\?(?:\w+\\)*(?:Rule::)?(\w+)`).FindStringSubmatch(p); m != nil {
+		return []string{strings.ToLower(m[1][:1]) + m[1][1:] + ":" + strings.Join(strs(p), ",")}
+	}
+	return nil
 }
 
 func laravelRule(name, value, field string, number, file bool) []Rule {
@@ -143,6 +146,18 @@ func readPlainPHP(t *tree) ([]Route, bool) {
 	}) {
 		return nil, false
 	}
+	included := t.phpIncluded(files)
+	var out []Route
+	for _, f := range files {
+		if !included[f.path] {
+			out = append(out, plainRoutes(f)...)
+		}
+	}
+	return out, len(out) > 0
+}
+
+// phpIncluded are the files that others include: they are parts and not screens.
+func (t *tree) phpIncluded(files []*file) map[string]bool {
 	included := map[string]bool{}
 	for _, f := range files {
 		for _, m := range phpInclude.FindAllStringSubmatch(f.text, -1) {
@@ -151,26 +166,29 @@ func readPlainPHP(t *tree) ([]Route, bool) {
 			}
 		}
 	}
-	var out []Route
-	for _, f := range files {
-		page, post := plainForm.MatchString(f.text), phpPost.MatchString(f.text)
-		if included[f.path] || (!page && !post) {
-			continue
-		}
-		r := Route{Method: "GET", Path: "/" + f.path, Page: true, Ref: f.ref(0), views: []string{f.path}, body: f.text}
-		if phpSession.MatchString(f.text) {
-			r.Guards = []string{"session"}
-		}
-		if page {
-			out = append(out, r)
-		}
-		if post {
-			r.Method, r.Page, r.views = "POST", false, nil
-			for _, m := range phpPost.FindAllStringSubmatch(f.text, -1) {
-				r.Fields = mergeFields(r.Fields, []Field{{Name: m[2], Ref: r.Ref}})
-			}
-			out = append(out, r)
-		}
+	return included
+}
+
+// plainRoutes are the screen of a file and what it receives, when it has one or the other.
+func plainRoutes(f *file) []Route {
+	page, post := plainForm.MatchString(f.text), phpPost.MatchString(f.text)
+	if !page && !post {
+		return nil
 	}
-	return out, len(out) > 0
+	r := Route{Method: "GET", Path: "/" + f.path, Page: true, Ref: f.ref(0), views: []string{f.path}, body: f.text}
+	if phpSession.MatchString(f.text) {
+		r.Guards = []string{"session"}
+	}
+	var out []Route
+	if page {
+		out = append(out, r)
+	}
+	if post {
+		r.Method, r.Page, r.views = "POST", false, nil
+		for _, m := range phpPost.FindAllStringSubmatch(f.text, -1) {
+			r.Fields = mergeFields(r.Fields, []Field{{Name: m[2], Ref: r.Ref}})
+		}
+		out = append(out, r)
+	}
+	return out
 }

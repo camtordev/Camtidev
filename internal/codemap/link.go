@@ -10,7 +10,9 @@ import (
 var (
 	callName  = regexp.MustCompile(`(?:route|url_for|path|url|reverse|\{%\s*url)\s*\(?\s*['"]([\w.:\-]+)['"]`)
 	railsName = regexp.MustCompile(`^(\w+)_(?:path|url)$`)
-	apiCall   = regexp.MustCompile("(?:\\.|\\b)(?:(post|put|patch|delete)(?:<[^>]*>)?\\(\\s*|(?:fetch|axios|request|\\$fetch|useFetch)\\(\\s*)([`'\"][^`'\"]+[`'\"])([^;]{0,200})")
+	apiCall   = regexp.MustCompile(
+		"(?:\\.|\\b)(?:(post|put|patch|delete)(?:<[^>]*>)?\\(\\s*|(?:fetch|axios|request|\\$fetch|" +
+			"useFetch)\\(\\s*)([`'\"][^`'\"]+[`'\"])([^;]{0,200})")
 	methodOpt = regexp.MustCompile(`method:\s*['"](\w+)`)
 )
 
@@ -79,49 +81,61 @@ func (l *linker) screen(r *Route) {
 	var shown []Field
 	matched := false
 	for i := range r.Forms {
-		f := &r.Forms[i]
-		f.Ref, _, _ = strings.Cut(f.Ref, "@")
-		if f.Method == "" && f.Action == "" &&
-			!r.opened { // A script sends it: only a call that the server answers is sure.
-			f.Method, f.Action = l.called(r)
-			if f.Method == "" {
-				f.Fields = enrich(f.Fields, handler)
-				shown = mergeFields(shown, f.Fields)
-				continue
-			}
-		}
-		f.Method = cmpOr(f.Method, "GET")
-		f.Action = l.action(r, f)
-		if f.Action == "" {
-			f.Method = ""
-			shown = mergeFields(shown, enrich(f.Fields, handler))
-			continue
-		}
-		k, ok := l.byKey[f.Method+" "+shape(f.Action)]
-		if !ok && f.Method != "GET" {
-			k, ok = l.anyWrite(f.Action)
-		}
-		if ok && !l.routes[k].Page {
-			f.Fields = enrich(f.Fields, l.routes[k].Fields)
-			matched = true
-		}
-		if f.Method == "GET" { // A search asks nothing of what the model demands.
-			f.Fields = enrich(f.Fields, visible(handler))
-		} else {
-			f.Fields = enrich(f.Fields, handler)
-		}
-		shown = mergeFields(shown, f.Fields)
+		fields, sent := l.form(r, &r.Forms[i], handler)
+		shown = mergeFields(shown, fields)
+		matched = matched || sent
 	}
 	if !r.opened && (len(shown) == 0 || r.views == nil && !matched) {
 		// The template does not say the fields: a component made them, or a class of the server did.
-		for _, x := range l.pairs(r) {
-			shown = enrich(shown, x.Fields)
-			if len(shown) == 0 && len(r.views) > 0 { // A component whose inputs are not known says nothing about them.
-				shown = mergeFields(shown, visible(x.Fields))
-			}
-		}
+		shown = l.fromCalls(r, shown)
 	}
 	r.Fields = mergeFields(shown, visible(handler))
+}
+
+// form joins a form with the route that it calls. It returns the fields that the form shows, and whether the server
+// has something that receives it.
+func (l *linker) form(r *Route, f *Form, handler []Field) ([]Field, bool) {
+	f.Ref, _, _ = strings.Cut(f.Ref, "@")
+	if f.Method == "" && f.Action == "" &&
+		!r.opened { // A script sends it: only a call that the server answers is sure.
+		f.Method, f.Action = l.called(r)
+		if f.Method == "" {
+			f.Fields = enrich(f.Fields, handler)
+			return f.Fields, false
+		}
+	}
+	f.Method = cmpOr(f.Method, "GET")
+	f.Action = l.action(r, f)
+	if f.Action == "" {
+		f.Method = ""
+		return enrich(f.Fields, handler), false
+	}
+	matched := false
+	k, ok := l.byKey[f.Method+" "+shape(f.Action)]
+	if !ok && f.Method != "GET" {
+		k, ok = l.anyWrite(f.Action)
+	}
+	if ok && !l.routes[k].Page {
+		f.Fields = enrich(f.Fields, l.routes[k].Fields)
+		matched = true
+	}
+	if f.Method == "GET" { // A search asks nothing of what the model demands.
+		f.Fields = enrich(f.Fields, visible(handler))
+	} else {
+		f.Fields = enrich(f.Fields, handler)
+	}
+	return f.Fields, matched
+}
+
+// fromCalls adds what the calls of a client screen say about its fields.
+func (l *linker) fromCalls(r *Route, shown []Field) []Field {
+	for _, x := range l.pairs(r) {
+		shown = enrich(shown, x.Fields)
+		if len(shown) == 0 && len(r.views) > 0 { // A component whose inputs are not known says nothing about them.
+			shown = mergeFields(shown, visible(x.Fields))
+		}
+	}
+	return shown
 }
 
 // visible leaves out what only a model says, which the screen may not ask.
@@ -143,17 +157,12 @@ func enrich(fs, with []Field) []Field {
 	return fs
 }
 
-// action resolves the action of a form: a path, the name of a route, a model of Rails or nothing, which is the same screen.
+// action resolves the action of a form: a path, the name of a route, a model of Rails or nothing, which is the same
+// screen.
 func (l *linker) action(r *Route, f *Form) string {
 	a := strings.TrimSpace(unbrace(f.Action))
-	if m := callName.FindStringSubmatch(f.Action); m != nil {
-		name := m[1]
-		if strings.HasPrefix(name, ".") {
-			name = strings.SplitN(r.Name, ".", 2)[0] + name
-		}
-		if p := l.target(name); p != "" {
-			return p
-		}
+	if p := l.namedCall(r, f.Action); p != "" {
+		return p
 	}
 	if m, ok := strings.CutPrefix(a, "model:"); ok {
 		return l.railsAction(r, f, m)
@@ -164,20 +173,38 @@ func (l *linker) action(r *Route, f *Form) string {
 	if railsName.MatchString(a) { // The name of a route that is not in the project, such as one of a library.
 		return ""
 	}
+	return addressFrom(r.Path, a)
+}
+
+// namedCall is the path of an action written as a call with the name of a route, such as url_for('.new').
+func (l *linker) namedCall(r *Route, action string) string {
+	m := callName.FindStringSubmatch(action)
+	if m == nil {
+		return ""
+	}
+	name := m[1]
+	if strings.HasPrefix(name, ".") {
+		name = strings.SplitN(r.Name, ".", 2)[0] + name
+	}
+	return l.target(name)
+}
+
+// addressFrom is the path where an address written in the screen at from leads.
+func addressFrom(from, a string) string {
 	if in, ok := strings.CutPrefix(a, "@{"); ok { // Thymeleaf writes @{/items/{id}(id=${x.id})}.
 		a, _, _ = strings.Cut(strings.TrimSuffix(in, "}"), "(")
 	}
 	switch p := concretePath(a); {
 	case p == "" || strings.HasPrefix(a, "?") || strings.HasPrefix(p, "http") || strings.HasPrefix(a, "#"):
-		return r.Path
+		return from
 	case strings.HasPrefix(p, "/"):
 		return cleanPath(p)
 	case strings.HasPrefix(p, "{id}/"):
 		return cleanPath(strings.TrimPrefix(p, "{id}"))
 	case strings.HasPrefix(p, "{id}"), varying.MatchString(p):
-		return r.Path
+		return from
 	default:
-		return cleanPath(path.Join(path.Dir(r.Path), p))
+		return cleanPath(path.Join(path.Dir(from), p))
 	}
 }
 
@@ -193,21 +220,25 @@ func (l *linker) called(r *Route) (method, p string) {
 				return l.routes[i].Method, cleanPath(x)
 			}
 		}
-		found := ""
-		for _, x := range l.routes { // The base of the address, such as ${API}/v1, is not in the call.
-			if x.Method == m && strings.HasSuffix(shape(x.Path), shape(p)) && strings.Count(p, "/") > 1 {
-				if found != "" {
-					found = ""
-					break
-				}
-				found = x.Path
-			}
-		}
-		if found != "" {
+		if found := l.bySuffix(m, p); found != "" {
 			return m, found
 		}
 	}
 	return "", ""
+}
+
+// bySuffix is the only route that ends as the call: the base of the address, such as ${API}/v1, is not in the call.
+func (l *linker) bySuffix(method, p string) string {
+	found := ""
+	for _, x := range l.routes {
+		if x.Method == method && strings.HasSuffix(shape(x.Path), shape(p)) && strings.Count(p, "/") > 1 {
+			if found != "" {
+				return ""
+			}
+			found = x.Path
+		}
+	}
+	return found
 }
 
 func (l *linker) railsAction(r *Route, f *Form, model string) string {

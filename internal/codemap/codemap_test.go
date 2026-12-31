@@ -72,8 +72,10 @@ def login(n):
     form = LoginForm()
     return render_template('login.html', form=form)
 `,
-		`POST /auth/login/{n} [login_required] email:required(Write it):minLength1:maxLength64:unique(Email already registered.)
-screen /auth/login/{n} [login_required] email:required(Write it):minLength1:maxLength64:unique(Email already registered.)`},
+		`POST /auth/login/{n} [login_required] email:required(Write it):minLength1:maxLength64:` +
+			`unique(Email already registered.)
+screen /auth/login/{n} [login_required] email:required(Write it):minLength1:maxLength64:` +
+			`unique(Email already registered.)`},
 	{"django", `
 == site/urls.py
 from django.urls import path, include
@@ -116,7 +118,8 @@ screen /admin/items/{item}/edit [auth] name:required(Name it):maxLength20:unique
 <?php
 Route::view('/new', 'new');
 == resources/views/new.blade.php
-<x-layout><form method="POST" action="/new"><x-inputs.text name="title" label="Title" :required="true" /></form><x-find /></x-layout>
+<x-layout><form method="POST" action="/new"><x-inputs.text name="title" label="Title" :required="true" /></form>` +
+		`<x-find /></x-layout>
 == resources/views/components/inputs/text.blade.php
 @props(['name', 'type' => 'email'])
 <input type="{{$type}}" name="{{$name}}">

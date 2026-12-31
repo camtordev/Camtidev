@@ -57,26 +57,31 @@ func fillParams(fn string, args []string) string {
 			fn = put(fn, params[i], v)
 			continue
 		}
-		if !strings.HasPrefix(args[i], "{") {
-			continue
+		if strings.HasPrefix(args[i], "{") {
+			fn = fillObject(fn, params[i], args[i])
 		}
-		given, _ := named(split(inside(args[i], 0)))
-		var names []string
-		if in := strings.Trim(params[i], "{} "); in != params[i] {
-			names = split(in)
+	}
+	return fn
+}
+
+// fillObject writes the fixed texts of an object argument, read in the function as param.key or destructured.
+func fillObject(fn, param, arg string) string {
+	given, _ := named(split(inside(arg, 0)))
+	var names []string
+	if in := strings.Trim(param, "{} "); in != param {
+		names = split(in)
+	}
+	for _, m := range jsDestruct.FindAllStringSubmatch(fn, -1) {
+		if m[2] == param {
+			names = append(names, split(m[1])...)
 		}
-		for _, m := range jsDestruct.FindAllStringSubmatch(fn, -1) {
-			if m[2] == params[i] {
-				names = append(names, split(m[1])...)
-			}
+	}
+	for k, x := range given {
+		if v, ok := str(x); ok && slices.Contains(names, k) {
+			fn = put(fn, k, v)
 		}
-		for k, x := range given {
-			if v, ok := str(x); ok && slices.Contains(names, k) {
-				fn = put(fn, k, v)
-			}
-			if v, ok := str(x); ok {
-				fn = put(fn, params[i]+"."+k, v)
-			}
+		if v, ok := str(x); ok {
+			fn = put(fn, param+"."+k, v)
 		}
 	}
 	return fn

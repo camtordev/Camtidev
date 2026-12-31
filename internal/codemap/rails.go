@@ -148,8 +148,7 @@ func symbols(s string) []string {
 }
 
 func (r *railsReader) resources(word, rest string, s railsScope, ref string) railsScope {
-	head, opts, _ := strings.Cut(rest, " do")
-	_ = opts
+	head, _, _ := strings.Cut(rest, " do")
 	var last railsScope
 	names := head
 	if i := regexp.MustCompile(`,\s*\w+:`).FindStringIndex(head); i != nil {
@@ -166,8 +165,7 @@ func (r *railsReader) resources(word, rest string, s railsScope, ref string) rai
 			act := map[string]string{"create": "new", "store": "create"}[a[0]]
 			act = cmpOr(act, a[0])
 			tail := strings.Replace(a[2], "/create", "/new", 1)
-			if (only != nil && !slices.Contains(symbols(only[1]), act)) || (except != nil &&
-				slices.Contains(symbols(except[1]), act)) {
+			if filtered(only, except, act) {
 				continue
 			}
 			if word == "resource" {
@@ -188,6 +186,12 @@ func (r *railsReader) resources(word, rest string, s railsScope, ref string) rai
 		}
 	}
 	return last
+}
+
+// filtered tells whether the options only: and except: of Rails leave an action out.
+func filtered(only, except []string, act string) bool {
+	return (only != nil && !slices.Contains(symbols(only[1]), act)) || (except != nil &&
+		slices.Contains(symbols(except[1]), act))
 }
 
 func (r *railsReader) devise(name, ref string) {
@@ -259,6 +263,17 @@ func rubyMethod(f *file, name string) (string, int) {
 }
 
 func (r *railsReader) guards(f *file, act string, depth int) []string {
+	out := r.inheritedGuards(f, act, depth)
+	for _, m := range rubyAllow.FindAllStringSubmatch(f.text, -1) {
+		if only := rubyOnly.FindStringSubmatch(m[1]); only == nil || slices.Contains(symbols(only[1]), act) {
+			out = slices.DeleteFunc(out, func(g string) bool { return strings.Contains(g, "authenticat") })
+		}
+	}
+	return ownGuards(f, act, out)
+}
+
+// inheritedGuards are the ones of the parent controller and of the concerns that a controller includes.
+func (r *railsReader) inheritedGuards(f *file, act string, depth int) []string {
 	var out []string
 	if m := regexp.MustCompile(`class\s+\S+\s*<\s*([\w:]+)Controller`).FindStringSubmatch(f.text); m != nil &&
 		depth < 4 {
@@ -275,15 +290,14 @@ func (r *railsReader) guards(f *file, act string, depth int) []string {
 			}
 		}
 	}
-	for _, m := range rubyAllow.FindAllStringSubmatch(f.text, -1) {
-		if only := rubyOnly.FindStringSubmatch(m[1]); only == nil || slices.Contains(symbols(only[1]), act) {
-			out = slices.DeleteFunc(out, func(g string) bool { return strings.Contains(g, "authenticat") })
-		}
-	}
+	return out
+}
+
+// ownGuards applies the before_action and skip_before_action of a controller to what it inherits.
+func ownGuards(f *file, act string, out []string) []string {
 	for _, m := range rubyBefore.FindAllStringSubmatch(f.text, -1) {
 		only, except := rubyOnly.FindStringSubmatch(m[2]), rubyExcept.FindStringSubmatch(m[2])
-		if (only != nil && !slices.Contains(symbols(only[1]), act)) || (except != nil &&
-			slices.Contains(symbols(except[1]), act)) {
+		if filtered(only, except, act) {
 			continue
 		}
 		for _, n := range symbols(regexp.MustCompile(`,\s*(only|except|if|unless):`).Split(m[2], 2)[0]) {
@@ -397,8 +411,9 @@ func rubyRules(s string, consts map[string]string, ref string) []Rule {
 
 var (
 	rubyInclude = regexp.MustCompile(`(?m)^[ \t]*include[ \t]+([A-Z][\w:, ]*)`)
-	rubyAllow   = regexp.MustCompile(`(?m)^[ \t]*(?:allow_unauthenticated_access|require_unauthenticated_access)\b([^\n]*)`)
-	camel       = regexp.MustCompile(`([a-z0-9])([A-Z])`)
+	rubyAllow   = regexp.MustCompile(
+		`(?m)^[ \t]*(?:allow_unauthenticated_access|require_unauthenticated_access)\b([^\n]*)`)
+	camel = regexp.MustCompile(`([a-z0-9])([A-Z])`)
 )
 
 func snake(s string) string {

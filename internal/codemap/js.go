@@ -8,14 +8,22 @@ import (
 )
 
 var (
-	jsServer   = regexp.MustCompile(`['"](?:express|fastify|koa-router|@koa/router|hono|restify|express-promise-router|polka)['"]`)
-	jsRouter   = regexp.MustCompile(`(?m)\b(\w+)(?:\s*:\s*[\w.]+)?\s*=\s*(?:new\s+)?(?:express|fastify|Fastify|Router|express\.Router|\w+\.Router|\w*Router|Hono|polka|restify\.createServer|require\(['"]express['"]\)(?:\.Router)?)\s*\(`)
-	jsRoute    = regexp.MustCompile(`\b(\w+)\s*\.\s*(get|post|put|patch|delete|del|all|use|route|group)\s*\(`)
-	jsParam    = regexp.MustCompile(`(?:function\s*\w*\s*\(|\(|=\s*)\s*(app|router|server|fastify|api)\b`)
-	jsImport   = regexp.MustCompile(`(?m)(?:import\s+(?:\*\s+as\s+)?([\w$]+)?\s*,?\s*(?:\{([^}]*)\})?\s*from\s*|(?:const|let|var)\s+(?:([\w$]+)|\{([^}]*)\})\s*=\s*(?:await\s+)?(?:require|import)\s*\(\s*)['"]([^'"]+)['"]`)
+	jsServer = regexp.MustCompile(
+		`['"](?:express|fastify|koa-router|@koa/router|hono|restify|express-promise-router|polka)['"]`)
+	jsRouter = regexp.MustCompile(
+		`(?m)\b(\w+)(?:\s*:\s*[\w.]+)?\s*=\s*(?:new\s+)?(?:express|fastify|Fastify|Router|` +
+			`express\.Router|\w+\.Router|\w*Router|Hono|polka|restify\.createServer|` +
+			`require\(['"]express['"]\)(?:\.Router)?)\s*\(`)
+	jsRoute  = regexp.MustCompile(`\b(\w+)\s*\.\s*(get|post|put|patch|delete|del|all|use|route|group)\s*\(`)
+	jsParam  = regexp.MustCompile(`(?:function\s*\w*\s*\(|\(|=\s*)\s*(app|router|server|fastify|api)\b`)
+	jsImport = regexp.MustCompile(
+		`(?m)(?:import\s+(?:\*\s+as\s+)?([\w$]+)?\s*,?\s*(?:\{([^}]*)\})?\s*from\s*|(?:const|let|` +
+			`var)\s+(?:([\w$]+)|\{([^}]*)\})\s*=\s*(?:await\s+)?(?:require|import)\s*\(\s*)['"]([^'"]+)['"]`)
 	jsRender   = regexp.MustCompile(`\.(?:render|view|sendFile)\(`)
 	jsRedirect = regexp.MustCompile("redirect\\(\\s*(?:\\d+\\s*,\\s*)?([`'\"][^`'\"]*[`'\"])?")
-	jsGuard    = regexp.MustCompile(`(?i)auth|login|logged|guard|protect|admin|role|permission|ensure|require|verify|jwt|session|guest|private|isuser|owner`)
+	jsGuard    = regexp.MustCompile(
+		`(?i)auth|login|logged|guard|protect|admin|role|permission|ensure|require|verify|jwt|session|` +
+			`guest|private|isuser|owner`)
 	jsNotGuard = regexp.MustCompile(`(?i)limit|upload|multer|csrf|valid|parser|handler|controller|passport\.initialize`)
 	jsWord     = regexp.MustCompile(`^[\w$.]+$`)
 )
@@ -71,8 +79,19 @@ type jsCall struct {
 
 func jsCalls(f *file) []jsCall {
 	vars := serverVars(f)
+	out := newRouterCalls(f)
+	for _, m := range jsRoute.FindAllStringSubmatchIndex(f.text, -1) {
+		if c := (jsCall{on: f.text[m[2]:m[3]], verb: f.text[m[4]:m[5]], off: m[0]}); vars[c.on] {
+			out = append(out, routeCalls(f, c, m[1]-1)...)
+		}
+	}
+	return out
+}
+
+// newRouterCalls are the calls chained to a router where it is made: const api = Router().use('/x', x).
+func newRouterCalls(f *file) []jsCall {
 	var out []jsCall
-	for _, m := range newRouter.FindAllStringSubmatchIndex(f.text, -1) { // const api = Router().use('/x', x)
+	for _, m := range newRouter.FindAllStringSubmatchIndex(f.text, -1) {
 		on := ""
 		if m[2] >= 0 {
 			on = f.text[m[2]:m[3]]
@@ -90,32 +109,30 @@ func jsCalls(f *file) []jsCall {
 			out = append(out, jsCall{on: on, verb: x.name, path: p, args: args, off: x.off})
 		}
 	}
-	for _, m := range jsRoute.FindAllStringSubmatchIndex(f.text, -1) {
-		c := jsCall{on: f.text[m[2]:m[3]], verb: f.text[m[4]:m[5]], off: m[0]}
-		if !vars[c.on] {
-			continue
+	return out
+}
+
+// routeCalls completes the call c, whose parenthesis is at open, with its path and arguments. app.route() gives one
+// call for each link of its chain, and what is not a route gives none.
+func routeCalls(f *file, c jsCall, open int) []jsCall {
+	args := split(inside(f.text, open))
+	if len(args) == 0 {
+		return nil
+	}
+	p, isPath := str(args[0])
+	if isPath {
+		args = args[1:]
+	}
+	var out []jsCall
+	switch {
+	case c.verb == "route" && isPath:
+		calls, _ := chain(f.text, closing(f.text, open)+1)
+		for _, x := range calls {
+			out = append(out, jsCall{on: c.on, verb: x.name, path: p, args: split(x.args), off: x.off})
 		}
-		args := split(inside(f.text, m[1]-1))
-		if len(args) == 0 {
-			continue
-		}
-		p, isPath := str(args[0])
-		if isPath {
-			args = args[1:]
-		}
-		switch {
-		case c.verb == "route" && isPath:
-			calls, _ := chain(f.text, closing(f.text, m[1]-1)+1)
-			for _, x := range calls {
-				out = append(out, jsCall{on: c.on, verb: x.name, path: p, args: split(x.args), off: x.off})
-			}
-		case c.verb == "use":
-			c.path, c.args = p, args
-			out = append(out, c)
-		case isPath && (p == "" || p[0] == '/' || p == "*") && len(args) > 0:
-			c.path, c.args = p, args
-			out = append(out, c)
-		}
+	case c.verb == "use", isPath && (p == "" || p[0] == '/' || p == "*") && len(args) > 0:
+		c.path, c.args = p, args
+		out = append(out, c)
 	}
 	return out
 }
@@ -320,7 +337,8 @@ func (p *jsProject) routes(f *file) []Route {
 		for _, b := range p.base(f, c.on) {
 			r := Route{Method: method, Path: b.prefix + "/" + c.path, Ref: f.ref(c.off)}
 			r.Guards = addAll(addAll(slices.Clone(b.guards), inFile), guards)
-			for _, a := range c.args[:len(c.args)-1] { // What runs before says what fields are checked, and not what is done.
+			// What runs before says what fields are checked, and not what is done.
+			for _, a := range c.args[:len(c.args)-1] {
 				var before Route
 				before.Ref = r.Ref
 				p.handler(&before, f, a)

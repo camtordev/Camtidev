@@ -18,9 +18,12 @@ type tag struct {
 var (
 	attribute = regexp.MustCompile(`([:@#*\w.\-\[\]()]+)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s"'>{]+))?`)
 	directive = regexp.MustCompile(`(?s)<%.*?%>|\{%.*?%\}|\{\{.*?\}\}|<\?(?:php|=).*?\?>`)
-	include   = regexp.MustCompile(`(?:<%-?=?\s*(?:include|render)\(?\s*(?:partial:\s*)?|\{%-?\s*include\s+|@include\(\s*|@component\(\s*|<@?#?include\s+)['"]([^'"]+)['"]|\{\{>\s*([\w./\-]+)|th:(?:replace|insert|include)="~?\{?\s*([\w./\-]+)`)
-	tagText   = regexp.MustCompile(`(?s)<[^>]*>`)
-	varying   = regexp.MustCompile(`\{\{|\{%|<%|\$\{|<\?|\{[a-zA-Z(]|#\{|@\{`)
+	include   = regexp.MustCompile(
+		`(?:<%-?=?\s*(?:include|render)\(?\s*(?:partial:\s*)?|\{%-?\s*include\s+|@include\(\s*|` +
+			`@component\(\s*|<@?#?include\s+)['"]([^'"]+)['"]|\{\{>\s*([\w./\-]+)|th:(?:replace|insert|` +
+			`include)="~?\{?\s*([\w./\-]+)`)
+	tagText = regexp.MustCompile(`(?s)<[^>]*>`)
+	varying = regexp.MustCompile(`\{\{|\{%|<%|\$\{|<\?|\{[a-zA-Z(]|#\{|@\{`)
 )
 
 // masked hides the inside of the template directives, so that a quote or a > in them does not break a tag.
@@ -137,7 +140,9 @@ func text(s string) string {
 
 var (
 	entities        = strings.NewReplacer("&nbsp;", " ", "&amp;", "&", "&quot;", `"`, "&#39;", "'", "&times;", "×")
-	onlyTranslation = regexp.MustCompile(`^(?:\{\{|\{%|\{!!)\s*(?:(?:__|_|trans|t)\s*\(?\s*['"]([^'"]+)['"]\s*\)?|(?:trans|translate)\s+['"]([^'"]+)['"])\s*(?:\}\}|%\}|!!\})$`)
+	onlyTranslation = regexp.MustCompile(
+		`^(?:\{\{|\{%|\{!!)\s*(?:(?:__|_|trans|t)\s*\(?\s*['"]([^'"]+)['"]\s*\)?|(?:trans|` +
+			`translate)\s+['"]([^'"]+)['"])\s*(?:\}\}|%\}|!!\})$`)
 )
 
 // view is a template once read, with the templates that it includes.
@@ -217,9 +222,11 @@ func (t *tree) partial(f *file, name string) *file {
 }
 
 var (
-	blockTitle = regexp.MustCompile(`(?s)\{%-?\s*block\s+(?:head_)?title\s*-?%\}(.*?)\{%-?\s*endblock|@section\(\s*'title'\s*,\s*'([^']+)'|provide\(?\s*:title,\s*["']([^"']+)|<title[^>]*>(.*?)</title>`)
-	heading    = regexp.MustCompile(`(?s)<h([1-3])\b[^>]*>(.*?)</h[1-3]>`)
-	hyphen     = regexp.MustCompile(`\s+[-|–·]\s+.*$|\{\{\s*super\(\)\s*\}\}.*$|\{\{.*$`)
+	blockTitle = regexp.MustCompile(`(?s)\{%-?\s*block\s+(?:head_)?title\s*-?%\}(.*?)\{%-?\s*endblock|` +
+		`@section\(\s*'title'\s*,\s*'([^']+)'|provide\(?\s*:title,\s*["']([^"']+)|` +
+		`<title[^>]*>(.*?)</title>`)
+	heading = regexp.MustCompile(`(?s)<h([1-3])\b[^>]*>(.*?)</h[1-3]>`)
+	hyphen  = regexp.MustCompile(`\s+[-|–·]\s+.*$|\{\{\s*super\(\)\s*\}\}.*$|\{\{.*$`)
 )
 
 // titleOf returns the fixed title of a screen: its first heading, or its page title.
@@ -319,28 +326,32 @@ func (t *tree) forms(f *file, depth int, seen map[string]bool) []Form {
 	}
 	out := append(t.ownForms(f), t.livewire(f, depth, seen)...)
 	for _, m := range include.FindAllStringSubmatchIndex(f.text, -1) {
-		name := ""
-		for g := 2; g < len(m); g += 2 {
-			if m[g] >= 0 {
-				name = f.text[m[g]:m[g+1]]
-			}
-		}
-		g := t.partial(f, name)
-		if g == nil || g == f {
-			continue
-		}
-		in := t.fragment(g, f.text[m[0]:m[1]], f.text[m[1]:], func() []Form { return t.forms(g, depth+1, seen) })
-		// An include inside a form gives its fields to that form.
-		if i := slices.IndexFunc(out, func(x Form) bool { return x.from() < m[0] && m[0] < x.to() }); i >= 0 {
-			for _, x := range in {
-				out[i].Fields = mergeFields(out[i].Fields, x.Fields)
-			}
-			continue
-		}
-		out = append(out, in...)
+		out = t.withInclude(out, f, m, depth, seen)
 	}
 	return slices.DeleteFunc(out, func(x Form) bool {
 		return depth == 0 && len(x.Fields) == 0 && x.Action == "" &&
 			x.Method == ""
 	})
+}
+
+// withInclude adds the forms of the template included at m. An include inside a form gives its fields to that form.
+func (t *tree) withInclude(out []Form, f *file, m []int, depth int, seen map[string]bool) []Form {
+	name := ""
+	for g := 2; g < len(m); g += 2 {
+		if m[g] >= 0 {
+			name = f.text[m[g]:m[g+1]]
+		}
+	}
+	g := t.partial(f, name)
+	if g == nil || g == f {
+		return out
+	}
+	in := t.fragment(g, f.text[m[0]:m[1]], f.text[m[1]:], func() []Form { return t.forms(g, depth+1, seen) })
+	if i := slices.IndexFunc(out, func(x Form) bool { return x.from() < m[0] && m[0] < x.to() }); i >= 0 {
+		for _, x := range in {
+			out[i].Fields = mergeFields(out[i].Fields, x.Fields)
+		}
+		return out
+	}
+	return append(out, in...)
 }

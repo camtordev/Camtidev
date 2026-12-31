@@ -13,7 +13,8 @@ var (
 	phpFunc     = `(?m)\bfunction\s+&?%s\s*\(`
 	phpView     = regexp.MustCompile(`\b(?:view|Inertia::render|inertia|View::make)\(\s*['"]([\w./:\-]+)['"]`)
 	phpValidate = regexp.MustCompile(`(?:validate|validateWithBag|Validator::make)\(`)
-	phpRedirect = regexp.MustCompile(`redirect\(\s*(?:route\()?\s*['"]([^'"]+)|->route\(\s*['"]([^'"]+)|Redirect::route\(\s*['"]([^'"]+)|to_route\(\s*['"]([^'"]+)`)
+	phpRedirect = regexp.MustCompile(`redirect\(\s*(?:route\()?\s*['"]([^'"]+)|->route\(\s*['"]([^'"]+)|` +
+		`Redirect::route\(\s*['"]([^'"]+)|to_route\(\s*['"]([^'"]+)`)
 	phpRequest  = regexp.MustCompile(`(\w*Request)\s+\$`)
 	phpRules    = regexp.MustCompile(`function\s+rules\s*\(`)
 	phpMessages = regexp.MustCompile(`function\s+messages\s*\(`)

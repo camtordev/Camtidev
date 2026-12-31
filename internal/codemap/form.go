@@ -21,23 +21,35 @@ func (f Form) limit(i int) int {
 }
 
 var (
-	inputTag  = regexp.MustCompile(`(?i)(^|[-.])(input|select|textarea)$|(input|select|textarea|checkbox|textfield|datepicker|editor)$|^Field$|^Form\.Control$`)
-	formTag   = regexp.MustCompile(`(?i)^(form|x-form|form\.root|[a-z.]*form)$`)
-	spread    = regexp.MustCompile(`\{\s*\.\.\.\s*\w*\.?(?:register|getFieldProps|getInputProps)\(\s*['"]([\w.]+)['"]\s*(,)?`)
+	inputTag = regexp.MustCompile(
+		`(?i)(^|[-.])(input|select|textarea)$|(input|select|textarea|checkbox|textfield|datepicker|` +
+			`editor)$|^Field$|^Form\.Control$`)
+	formTag = regexp.MustCompile(`(?i)^(form|x-form|form\.root|[a-z.]*form)$`)
+	spread  = regexp.MustCompile(
+		`\{\s*\.\.\.\s*\w*\.?(?:register|getFieldProps|getInputProps)\(\s*['"]([\w.]+)['"]\s*(,)?`)
 	formObj   = regexp.MustCompile(`^(\w+)$`)
 	optionTag = regexp.MustCompile(`(?s)<option\b[^>]*>(.*?)</option>`)
 	labelTag  = regexp.MustCompile(`(?s)<label\b([^>]*)>(.*?)</label>`)
 	buttonTag = regexp.MustCompile(`(?s)<(?:button|[A-Za-z\-]*[bB]utton)\b([^>]*)>(.*?)</`)
-	rubyForm  = regexp.MustCompile(`(?s)<%=?\s*(?:simple_)?form_(?:with|for|tag)\b(.*?)(?:do\s*(?:\|(\w+)\|)?\s*|\{\s*\|(\w+)\|\s*)-?%>`)
-	rubyField = regexp.MustCompile(`(?s)<%=?\s*\w+\.(text_field|email_field|password_field|text_area|rich_text_area|check_box|select|collection_select|number_field|date_field|datetime_field|time_field|file_field|telephone_field|phone_field|url_field|search_field|radio_button|input|hidden_field|date_select|datetime_select|color_field)\(?\s*:(\w+)(.*?)%>`)
-	rubyTag   = regexp.MustCompile(`(?s)<%=?\s*(text_field|email_field|password_field|text_area|check_box|select|number_field|date_field|file_field|search_field)_tag\(?\s*[:'"](\w+)(.*?)%>`)
+	rubyForm  = regexp.MustCompile(
+		`(?s)<%=?\s*(?:simple_)?form_(?:with|for|tag)\b(.*?)(?:do\s*(?:\|(\w+)\|)?\s*|\{\s*\|(\w+)\|` +
+			`\s*)-?%>`)
+	rubyField = regexp.MustCompile(
+		`(?s)<%=?\s*\w+\.(text_field|email_field|password_field|text_area|rich_text_area|check_box|` +
+			`select|collection_select|number_field|date_field|datetime_field|time_field|file_field|` +
+			`telephone_field|phone_field|url_field|search_field|radio_button|input|hidden_field|date_select|` +
+			`datetime_select|color_field)\(?\s*:(\w+)(.*?)%>`)
+	rubyTag = regexp.MustCompile(
+		`(?s)<%=?\s*(text_field|email_field|password_field|text_area|check_box|select|number_field|` +
+			`date_field|file_field|search_field)_tag\(?\s*[:'"](\w+)(.*?)%>`)
 	rubyLabel = regexp.MustCompile(`\.label\(?\s*:(\w+)\s*,\s*["']([^"']+)`)
 	rubySend  = regexp.MustCompile(`\.(?:submit|button)\(?\s*["']([^"']+)`)
 	rubyModel = regexp.MustCompile(`(?:model:\s*(?:\[[^\]]*,\s*)?@?|form_for\(?\s*|^\(?\s*@|scope:\s*:|for\(?:)(\w+)`)
 	rubyURL   = regexp.MustCompile(`url:\s*([\w]+_(?:path|url)|["'][^"']+["'])`)
 )
 
-// ownForms reads the forms of one template. Fields outside any form, as in many client apps, make a form without action.
+// ownForms reads the forms of one template. Fields outside any form, as in many client apps, make a form without
+// action.
 func (t *tree) ownForms(f *file) []Form { return t.ownFormsAt(f, 0) }
 
 func (t *tree) ownFormsAt(f *file, depth int) []Form {
@@ -47,48 +59,69 @@ func (t *tree) ownFormsAt(f *file, depth int) []Form {
 		}
 	}
 	labels := labelsOf(f.text)
-	loose := Form{Ref: f.ref(0)}
-	var out, whole []Form // whole are the forms that a component brings complete.
+	s := formSet{loose: Form{Ref: f.ref(0)}}
 	for _, x := range tags(f.text) {
 		if formTag.MatchString(x.name) && !strings.Contains(strings.ToLower(x.name), "field") {
-			out = append(out, newForm(f, x))
+			s.out = append(s.out, newForm(f, x))
 			continue
 		}
 		if in := t.bladeComponent(f, x, depth); len(in) > 0 {
-			for _, y := range in {
-				n := len(out) - 1
-				switch {
-				case y.Action != "" || y.Method != "":
-					y.Ref, _, _ = strings.Cut(y.Ref, "@")
-					whole = append(whole, y)
-				case n >= 0 && x.off < out[n].to():
-					out[n].Fields = mergeFields(out[n].Fields, y.Fields)
-				default:
-					loose.Fields = mergeFields(loose.Fields, y.Fields)
-				}
-			}
+			s.addComponent(in, x.off)
 			continue
 		}
-		fd, ok := fieldOf(f, x, labels)
-		if !ok {
-			continue
-		}
-		if n := len(out) - 1; n >= 0 && x.off < out[n].to() {
-			if fd.Name == "_method" {
-				out[n].Method = strings.ToUpper(x.attrs["value"])
-			} else if fd.Type != "hidden" {
-				out[n].Fields = mergeFields(out[n].Fields, []Field{fd})
-			}
-			continue
-		}
-		if fd.Type != "hidden" {
-			loose.Fields = mergeFields(loose.Fields, []Field{fd})
+		if fd, ok := fieldOf(f, x, labels); ok {
+			s.addField(x, fd)
 		}
 	}
-	if len(loose.Fields) > 0 {
-		out = append(out, loose)
+	if len(s.loose.Fields) > 0 {
+		s.out = append(s.out, s.loose)
 	}
-	return append(out, whole...)
+	return append(s.out, s.whole...)
+}
+
+// formSet gathers the forms of one template while its tags are read.
+type formSet struct {
+	out   []Form
+	whole []Form // whole are the forms that a component brings complete.
+	loose Form   // loose has the fields that are outside any form.
+}
+
+// open is the last form when the offset is still inside it, and nil otherwise.
+func (s *formSet) open(off int) *Form {
+	if n := len(s.out) - 1; n >= 0 && off < s.out[n].to() {
+		return &s.out[n]
+	}
+	return nil
+}
+
+func (s *formSet) addComponent(in []Form, off int) {
+	for _, y := range in {
+		in := s.open(off)
+		switch {
+		case y.Action != "" || y.Method != "":
+			y.Ref, _, _ = strings.Cut(y.Ref, "@")
+			s.whole = append(s.whole, y)
+		case in != nil:
+			in.Fields = mergeFields(in.Fields, y.Fields)
+		default:
+			s.loose.Fields = mergeFields(s.loose.Fields, y.Fields)
+		}
+	}
+}
+
+// addField puts a field in the form where it is; the hidden field _method of a form says its real method.
+func (s *formSet) addField(x tag, fd Field) {
+	if in := s.open(x.off); in != nil {
+		if fd.Name == "_method" {
+			in.Method = strings.ToUpper(x.attrs["value"])
+		} else if fd.Type != "hidden" {
+			in.Fields = mergeFields(in.Fields, []Field{fd})
+		}
+		return
+	}
+	if fd.Type != "hidden" {
+		s.loose.Fields = mergeFields(s.loose.Fields, []Field{fd})
+	}
 }
 
 var (
@@ -173,13 +206,44 @@ func fieldOf(f *file, x tag, labels map[string]string) (Field, bool) {
 		return Field{}, false
 	}
 	raw := f.text[x.off:x.end]
-	name, low := fieldName(x, raw), strings.ToLower(x.name)
+	name := fieldName(x, raw)
 	kind := strings.ToLower(x.attrs["type"])
-	if name == "" || strings.Trim(name, "0123456789") == "" || kind == "submit" || kind == "button" ||
-		kind == "reset" || kind == "image" ||
-		strings.HasPrefix(name, "csrf") {
+	if notAField(name, kind) {
 		return Field{}, false
 	}
+	kind = fieldKind(x, kind)
+	fd := Field{Name: name, Type: kind, Ref: f.ref(x.off)}
+	for _, s := range []string{x.attrs["label"], labels[x.attrs["id"]], labels[name], x.attrs["aria-label"],
+		x.attrs["placeholder"], x.attrs["th:placeholder"]} {
+		if fd.Label == "" && s != "" {
+			fd.Label = text(s)
+		}
+	}
+	if kind == "select" {
+		fd.Options = optionsOf(f.text, x)
+	}
+	fd.Rules = htmlRules(x, kind, fd.Ref)
+	if kind == "select" {
+		if v := fixedValues(f.text, x); v != "" {
+			fd.Rules = append(fd.Rules, Rule{Type: "in", Value: v, Ref: fd.Ref})
+		}
+	}
+	if m := spread.FindStringSubmatchIndex(raw); m != nil && m[4] >= 0 {
+		fd.Rules = mergeRules(fd.Rules, registerRules(raw[m[5]:], fd.Ref))
+	}
+	return fd, true
+}
+
+// notAField tells what looks like an input and asks nothing: buttons, tokens and inputs without a name.
+func notAField(name, kind string) bool {
+	return name == "" || strings.Trim(name, "0123456789") == "" || kind == "submit" || kind == "button" ||
+		kind == "reset" || kind == "image" ||
+		strings.HasPrefix(name, "csrf")
+}
+
+// fieldKind completes the type of an input with what its tag says.
+func fieldKind(x tag, kind string) string {
+	low := strings.ToLower(x.name)
 	if _, off := x.attrs["hidden"]; off || (kind != "file" && slices.Contains(strings.Fields(x.attrs["class"]),
 		"hidden")) {
 		kind = "hidden"
@@ -195,32 +259,22 @@ func fieldOf(f *file, x tag, labels map[string]string) (Field, bool) {
 	case kind == "" || varying.MatchString(kind):
 		kind = "text"
 	}
-	fd := Field{Name: name, Type: kind, Ref: f.ref(x.off)}
-	for _, s := range []string{x.attrs["label"], labels[x.attrs["id"]], labels[name], x.attrs["aria-label"],
-		x.attrs["placeholder"], x.attrs["th:placeholder"]} {
-		if fd.Label == "" && s != "" {
-			fd.Label = text(s)
+	return kind
+}
+
+// optionsOf are the texts of the options written inside a list.
+func optionsOf(s string, x tag) []string {
+	e := strings.Index(s[x.end:], "</"+x.name)
+	if e <= 0 {
+		return nil
+	}
+	var out []string
+	for _, m := range optionTag.FindAllStringSubmatch(s[x.end:x.end+e], -1) {
+		if t := text(m[1]); t != "" {
+			out = append(out, t)
 		}
 	}
-	if kind == "select" {
-		if e := strings.Index(f.text[x.end:], "</"+x.name); e > 0 {
-			for _, m := range optionTag.FindAllStringSubmatch(f.text[x.end:x.end+e], -1) {
-				if s := text(m[1]); s != "" {
-					fd.Options = append(fd.Options, s)
-				}
-			}
-		}
-	}
-	fd.Rules = htmlRules(x, kind, fd.Ref)
-	if kind == "select" {
-		if v := fixedValues(f.text, x); v != "" {
-			fd.Rules = append(fd.Rules, Rule{Type: "in", Value: v, Ref: fd.Ref})
-		}
-	}
-	if m := spread.FindStringSubmatchIndex(raw); m != nil && m[4] >= 0 {
-		fd.Rules = mergeRules(fd.Rules, registerRules(raw[m[5]:], fd.Ref))
-	}
-	return fd, true
+	return out
 }
 
 func htmlRules(x tag, kind, ref string) []Rule {
@@ -249,7 +303,8 @@ func unbrace(s string) string {
 	return s
 }
 
-// registerRules reads the options of react-hook-form: { required: "Name is required", minLength: { value: 3, message } }.
+// registerRules reads the options of react-hook-form:
+// { required: "Name is required", minLength: { value: 3, message } }.
 func registerRules(s, ref string) []Rule {
 	i := strings.IndexByte(s, '{')
 	if i < 0 {

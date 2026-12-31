@@ -36,21 +36,27 @@ func (s *shop) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.SetCookie(w, &http.Cookie{Name: "who", Value: r.FormValue("email")})
 		http.Redirect(w, r, "/home", http.StatusSeeOther)
 	case r.URL.Path == "/login":
-		fmt.Fprint(w,
-			`<h1>Enter</h1><form method=post action=/login><input name=email type=email><input name=password type=password><button>Go</button></form>`)
+		_, _ = fmt.Fprint(w,
+			`<h1>Enter</h1><form method=post action=/login><input name=email type=email>`+
+				`<input name=password type=password><button>Go</button></form>`)
 	case c == nil:
 		http.Redirect(w, r, "/login", http.StatusSeeOther)
 	case r.URL.Path == "/home":
-		fmt.Fprint(w, `<h1>Home</h1><a href=/items>Items</a> <a href=/logout>Log out</a>
+		_, _ = fmt.Fprint(w, `<h1>Home</h1><a href=/items>Items</a> <a href=/logout>Log out</a>
 <button onclick="fetch('/ping',{method:'POST'})">Ping</button><button onclick="d.showModal()">Help</button>
-<button onclick="fetch('/items/3/hapus')">Bersihkan</button><button onclick="location='/items/hapus/4'">Kosongkan</button>
+<button onclick="fetch('/items/3/hapus')">Bersihkan</button>`+
+			`<button onclick="location='/items/hapus/4'">Kosongkan</button>
 <dialog id=d><h2>How it works</h2><button>Close</button></dialog>`)
 	case r.URL.Path == "/items":
-		fmt.Fprint(w,
-			`<h1>Items</h1><table><tbody><tr><td><a href=/items/1>Ana Rojas</a> <a href=/items/1/hapus>Hapus</a></td></tr><tr><td><a href=/items/2>Luis Paz</a></td></tr></tbody></table>`)
+		_, _ = fmt.Fprint(w,
+			`<h1>Items</h1><table><tbody><tr><td><a href=/items/1>Ana Rojas</a> `+
+				`<a href=/items/1/hapus>Hapus</a></td></tr>`+
+				`<tr><td><a href=/items/2>Luis Paz</a></td></tr></tbody></table>`)
 	case strings.HasPrefix(r.URL.Path, "/items/"):
-		fmt.Fprintf(w,
-			`<h1>Client %s</h1><form method=post action=%s><label for=n>Name</label><input id=n name=name required maxlength=40 value="Ana Rojas"><button>Save</button></form>`,
+		_, _ = fmt.Fprintf(w,
+			`<h1>Client %s</h1><form method=post action=%s>`+
+				`<label for=n>Name</label><input id=n name=name required maxlength=40 value="Ana Rojas">`+
+				`<button>Save</button></form>`,
 			r.URL.Path[7:], r.URL.Path)
 	case r.URL.Path == "/logout":
 		http.SetCookie(w, &http.Cookie{Name: "who", MaxAge: -1})
@@ -88,6 +94,13 @@ func TestExplore(t *testing.T) {
 	if res.Blocked == 0 {
 		t.Error("the write of the button Ping was not counted")
 	}
+	checkScreens(t, res)
+	checkWhatOpens(t, res)
+}
+
+// checkScreens checks that every screen was found and that nothing of a customer is in them.
+func checkScreens(t *testing.T, res *Result) {
+	t.Helper()
 	for _, p := range []string{"/login", "/home", "/items", "/items/{id}"} {
 		if res.Pages[p] == nil {
 			t.Fatalf("%s was not found", p)
@@ -103,6 +116,11 @@ func TestExplore(t *testing.T) {
 	if f.Name != "name" || f.Label != "Name" || !f.Required || f.MaxLength != 40 {
 		t.Errorf("field = %+v", f)
 	}
+}
+
+// checkWhatOpens checks the states, the access of each role and what the form of a record sends.
+func checkWhatOpens(t *testing.T, res *Result) {
+	t.Helper()
 	if st := res.Pages["/home"].States; len(st) != 1 || st[0].Kind != "modal" || st[0].Title != "How it works" {
 		t.Errorf("states = %+v", st)
 	}

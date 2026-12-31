@@ -64,17 +64,24 @@ func rubyFields(f *file, body string, at int, model string, labels map[string]st
 			if model != "" && n == 0 {
 				fd.Name = model + "[" + name + "]"
 			}
-			if strings.Contains(rest, "required: true") {
-				fd.Rules = append(fd.Rules, Rule{Type: "required", Ref: fd.Ref})
-			}
-			if fd.Type == "email" {
-				fd.Rules = append(fd.Rules, Rule{Type: "email", Ref: fd.Ref})
-			}
-			if x := regexp.MustCompile(`(max|min)length: (\d+)`).FindStringSubmatch(rest); x != nil {
-				fd.Rules = append(fd.Rules, Rule{Type: x[1] + "Length", Value: x[2], Ref: fd.Ref})
-			}
+			fd.Rules = helperRules(fd, rest)
 			out = mergeFields(out, []Field{fd})
 		}
+	}
+	return out
+}
+
+// helperRules are the checks that the options of a helper of a form ask for.
+func helperRules(fd Field, rest string) []Rule {
+	var out []Rule
+	if strings.Contains(rest, "required: true") {
+		out = append(out, Rule{Type: "required", Ref: fd.Ref})
+	}
+	if fd.Type == "email" {
+		out = append(out, Rule{Type: "email", Ref: fd.Ref})
+	}
+	if x := regexp.MustCompile(`(max|min)length: (\d+)`).FindStringSubmatch(rest); x != nil {
+		out = append(out, Rule{Type: x[1] + "Length", Value: x[2], Ref: fd.Ref})
 	}
 	return out
 }
@@ -85,66 +92,89 @@ var (
 
 // pugForms reads the forms of a Pug template, where the indentation takes the place of the closing tags.
 func (t *tree) pugForms(f *file, depth int) []Form {
-	var out []Form
-	labels := map[string]string{}
-	loose := Form{Ref: f.ref(0)}
-	indent := -1
+	p := &pugReader{t: t, f: f, depth: depth, labels: map[string]string{}, loose: Form{Ref: f.ref(0)}, indent: -1}
 	for _, m := range pugTag.FindAllStringSubmatchIndex(f.text, -1) {
-		name, w, args := f.text[m[4]:m[5]], m[3]-m[2], ""
-		end := m[1]
-		if m[8] >= 0 {
-			args = inside(f.text, m[8])
-			end = max(end, closing(f.text, m[8])+1)
+		p.read(m)
+	}
+	if len(p.loose.Fields) > 0 {
+		p.out = append(p.out, p.loose)
+	}
+	return p.out
+}
+
+// pugReader keeps what is known while the tags of a Pug template are read in order.
+type pugReader struct {
+	t      *tree
+	f      *file
+	depth  int
+	out    []Form
+	labels map[string]string
+	loose  Form
+	indent int // indent is the one of the form that is open, or -1.
+}
+
+// read reads the tag that pugTag found at m.
+func (p *pugReader) read(m []int) {
+	f := p.f
+	name, w, args := f.text[m[4]:m[5]], m[3]-m[2], ""
+	end := m[1]
+	if m[8] >= 0 {
+		args = inside(f.text, m[8])
+		end = max(end, closing(f.text, m[8])+1)
+	}
+	a := pugAttrs(args)
+	if p.indent >= 0 && w <= p.indent {
+		p.indent = -1
+	}
+	line, _, _ := strings.Cut(f.text[end:], "\n")
+	switch name {
+	case "form":
+		p.indent = w
+		p.out = append(p.out, Form{Action: a["action"], Method: strings.ToUpper(a["method"]), Ref: f.ref(m[4])})
+	case "include":
+		p.include(line)
+	case "label":
+		p.labels[a["for"]] = text(line)
+	case "button":
+		if s := text(strings.TrimPrefix(line, ":")); p.indent >= 0 && s != "" {
+			p.out[len(p.out)-1].Submit = s
 		}
-		a := pugAttrs(args)
-		if indent >= 0 && w <= indent {
-			indent = -1
+	case "input", "textarea", "select":
+		if m[6] >= 0 && strings.HasPrefix(f.text[m[6]:m[7]], "#") {
+			a["id"] = strings.TrimPrefix(f.text[m[6]:m[7]], "#")
 		}
-		line, _, _ := strings.Cut(f.text[end:], "\n")
-		switch name {
-		case "form":
-			indent = w
-			out = append(out, Form{Action: a["action"], Method: strings.ToUpper(a["method"]), Ref: f.ref(m[4])})
-		case "include":
-			g := t.files[path.Join(path.Dir(f.path), strings.TrimSpace(strings.TrimSuffix(line, ".pug"))+".pug")]
-			if g == nil || g == f || depth > 3 {
-				continue
-			}
-			for _, x := range t.pugForms(g, depth+1) {
-				switch {
-				case x.Action != "" || x.Method != "":
-					out = append(out, x)
-				case indent >= 0:
-					out[len(out)-1].Fields = mergeFields(out[len(out)-1].Fields, x.Fields)
-				default:
-					loose.Fields = mergeFields(loose.Fields, x.Fields)
-				}
-			}
-		case "label":
-			labels[a["for"]] = text(line)
-		case "button":
-			if s := text(strings.TrimPrefix(line, ":")); indent >= 0 && s != "" {
-				out[len(out)-1].Submit = s
-			}
-		case "input", "textarea", "select":
-			if m[6] >= 0 && strings.HasPrefix(f.text[m[6]:m[7]], "#") {
-				a["id"] = strings.TrimPrefix(f.text[m[6]:m[7]], "#")
-			}
-			fd, ok := fieldOf(f, tag{name: name, attrs: a, off: m[4], end: end}, labels)
-			if !ok || fd.Type == "hidden" {
-				continue
-			}
-			target := &loose
-			if indent >= 0 {
-				target = &out[len(out)-1]
-			}
-			target.Fields = mergeFields(target.Fields, []Field{fd})
+		p.field(tag{name: name, attrs: a, off: m[4], end: end})
+	}
+}
+
+// include brings the forms and the fields of another template.
+func (p *pugReader) include(line string) {
+	g := p.t.files[path.Join(path.Dir(p.f.path), strings.TrimSpace(strings.TrimSuffix(line, ".pug"))+".pug")]
+	if g == nil || g == p.f || p.depth > 3 {
+		return
+	}
+	for _, x := range p.t.pugForms(g, p.depth+1) {
+		switch {
+		case x.Action != "" || x.Method != "":
+			p.out = append(p.out, x)
+		case p.indent >= 0:
+			p.out[len(p.out)-1].Fields = mergeFields(p.out[len(p.out)-1].Fields, x.Fields)
+		default:
+			p.loose.Fields = mergeFields(p.loose.Fields, x.Fields)
 		}
 	}
-	if len(loose.Fields) > 0 {
-		out = append(out, loose)
+}
+
+func (p *pugReader) field(x tag) {
+	fd, ok := fieldOf(p.f, x, p.labels)
+	if !ok || fd.Type == "hidden" {
+		return
 	}
-	return out
+	target := &p.loose
+	if p.indent >= 0 {
+		target = &p.out[len(p.out)-1]
+	}
+	target.Fields = mergeFields(target.Fields, []Field{fd})
 }
 
 var pugAttr = regexp.MustCompile("([\\w:@.\\-]+)(?:\\s*!?=\\s*('[^']*'|\"[^\"]*\"|`[^`]*`|[^\\s,]+))?")

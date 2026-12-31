@@ -126,8 +126,8 @@ func (x *tab) allowed(method, address, kind string) bool {
 // passive are the kinds of request that only bring a part of a page.
 var passive = []string{"Stylesheet", "Script", "Font", "Image", "Media", "Manifest", "TextTrack", "Preflight"}
 
-// harmless reports whether a read of the system changes nothing. What a page asks for by itself when it opens is part of
-// showing it; a page that is opened, and what a button asks for, have to be proven.
+// harmless reports whether a read of the system changes nothing. What a page asks for by itself when it opens is part
+// of showing it; a page that is opened, and what a button asks for, have to be proven.
 func (x *tab) harmless(address, kind string) bool {
 	if x.proven == nil || slices.Contains(passive, kind) || kind != "Document" && !x.clicking.Load() {
 		return true
@@ -194,7 +194,8 @@ func (x *tab) visit(ctx context.Context, address string) (int, error) {
 	return x.status, nil
 }
 
-const settled = `document.readyState + "|" + document.querySelectorAll("*").length + "|" + (document.body ? document.body.innerText.length : 0) + "|" + location.href`
+const settled = `document.readyState + "|" + document.querySelectorAll("*").length + "|` +
+	`" + (document.body ? document.body.innerText.length : 0) + "|" + location.href`
 
 // settle waits until the page stops changing: the client applications draw after the load.
 func (x *tab) settle(ctx context.Context) {
@@ -220,7 +221,9 @@ func (x *tab) settle(ctx context.Context) {
 // blur hides the data of the records and what is written in the inputs.
 const blur = `(on => { let s = document.getElementById("bunji-blur"); if (!on) { s && s.remove(); return true }
 s = s || document.head.appendChild(document.createElement("style")); s.id = "bunji-blur";
-s.textContent = "tbody td, dd, [data-private]{filter:blur(5px)!important} input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not(:placeholder-shown),textarea:not(:placeholder-shown){color:transparent!important;text-shadow:0 0 6px #555!important}";
+s.textContent = "tbody td, dd, [data-private]{filter:blur(5px)!important} input:not([type=checkbox]):not([type=radio]` +
+	`):not([type=submit]):not([type=button]):not(:placeholder-shown),textarea:not(:placeholder-shown)` +
+	`{color:transparent!important;text-shadow:0 0 6px #555!important}";
 return true })`
 
 func (x *tab) capture(ctx context.Context, full bool) ([]byte, error) {

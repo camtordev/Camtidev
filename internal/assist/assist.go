@@ -1,8 +1,9 @@
-// Package assist asks an LLM for the few texts that Bunji cannot write: what a screen is for and how people call a task.
+// Package assist asks an LLM for the few texts that Bunji cannot write: what a screen is for and how people call a
+// task.
 //
-// The LLM receives as little as possible and decides nothing. At the level map it gets only names: never code, data nor
-// captures. At the level code, which the user must ask for in each run, it also gets the functions that change something.
-// It can only write texts for records that exist; everything else in its answer is rejected.
+// The LLM receives as little as possible and decides nothing. At the level map it gets only names: never code, data
+// nor captures. At the level code, which the user must ask for in each run, it also gets the functions that change
+// something. It can only write texts for records that exist; everything else in its answer is rejected.
 package assist
 
 import (
@@ -80,24 +81,9 @@ func items(b *bto.Brain, level string, code map[string]string) []item {
 	for _, r := range b.Records {
 		switch r.Kind {
 		case "screen":
-			x := item{ID: r.ID, Kind: r.Kind, Title: r.Title, Route: r.Route}
-			for _, e := range b.Records {
-				if e.Screen == r.ID && e.Kind == "element" && e.Name != "" && len(x.Buttons) < 15 {
-					x.Buttons = append(x.Buttons, e.Name)
-				}
-				if e.Screen == r.ID && e.Kind == "field" {
-					x.Fields = append(x.Fields, cmpLabel(e))
-				}
-			}
-			out = append(out, x)
+			out = append(out, screenItem(b, r))
 		case "task":
-			x := item{ID: r.ID, Kind: r.Kind, Title: r.Title}
-			for _, s := range r.Steps {
-				if f := ids[s.On]; f != nil && f.Kind == "field" {
-					x.Fields = append(x.Fields, cmpLabel(*f))
-				}
-			}
-			out = append(out, x)
+			out = append(out, taskItem(ids, r))
 		case "action":
 			if body := code[r.ID]; level == Code && body != "" {
 				out = append(out, item{ID: r.ID, Kind: r.Kind, Route: r.Method + " " + r.Route,
@@ -106,6 +92,31 @@ func items(b *bto.Brain, level string, code map[string]string) []item {
 		}
 	}
 	return out
+}
+
+// screenItem has the names of what a screen shows: its first buttons and its fields.
+func screenItem(b *bto.Brain, r bto.Record) item {
+	x := item{ID: r.ID, Kind: r.Kind, Title: r.Title, Route: r.Route}
+	for _, e := range b.Records {
+		if e.Screen == r.ID && e.Kind == "element" && e.Name != "" && len(x.Buttons) < 15 {
+			x.Buttons = append(x.Buttons, e.Name)
+		}
+		if e.Screen == r.ID && e.Kind == "field" {
+			x.Fields = append(x.Fields, cmpLabel(e))
+		}
+	}
+	return x
+}
+
+// taskItem has the labels of the fields that a task fills.
+func taskItem(ids map[string]*bto.Record, r bto.Record) item {
+	x := item{ID: r.ID, Kind: r.Kind, Title: r.Title}
+	for _, s := range r.Steps {
+		if f := ids[s.On]; f != nil && f.Kind == "field" {
+			x.Fields = append(x.Fields, cmpLabel(*f))
+		}
+	}
+	return x
 }
 
 func cmpLabel(r bto.Record) string {

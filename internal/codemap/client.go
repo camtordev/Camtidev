@@ -121,12 +121,8 @@ func readClientRouter(t *tree) ([]Route, bool) {
 }
 
 func (t *tree) jsxRoutes(f *file) []Route {
-	type open struct {
-		path   string
-		guards []string
-	}
 	var out []Route
-	stack := []open{{}}
+	stack := []openRoute{{}}
 	for _, m := range regexp.MustCompile(`</?\w*Routes?\b`).FindAllStringIndex(f.text, -1) {
 		word := f.text[m[0]:m[1]]
 		if strings.HasSuffix(word, "Routes") {
@@ -142,34 +138,53 @@ func (t *tree) jsxRoutes(f *file) []Route {
 		if end < 0 {
 			continue
 		}
-		raw := f.text[m[1]:end]
-		a := attributes(raw, raw)
-		top := stack[len(stack)-1]
-		p, _ := str(strings.Trim(a["path"], "{}"))
-		p = cmpOr(p, strings.Trim(a["path"], "{}"))
-		if _, index := a["index"]; !strings.HasPrefix(p, "/") && (p != "" || index) {
-			p = top.path + "/" + p
+		r, inner := t.jsxRoute(f, m, end, stack[len(stack)-1])
+		if r != nil {
+			out = append(out, *r)
 		}
-		el := cmpOr(a["element"], cmpOr(a["component"], a["render"]))
-		selfClosed := strings.HasSuffix(strings.TrimSpace(raw), "/")
-		if el == "" && !selfClosed {
-			el, _, _ = strings.Cut(f.text[end+1:], "</")
-			if strings.Contains(el, "<Route") {
-				el = ""
-			}
-		}
-		guards := addAll(slices.Clone(top.guards), wrapperGuards(word[1:], el))
-		if p != "" && !strings.Contains(p, "*") && el != "" && !strings.Contains(el, "Navigate") &&
-			!strings.Contains(el, "Redirect") {
-			r := Route{Method: "GET", Path: p, Page: true, Guards: guards, Ref: f.ref(m[0])}
-			t.elementOf(&r, f, el)
-			out = append(out, r)
-		}
-		if !selfClosed {
-			stack = append(stack, open{cmpOr(p, top.path), guards})
+		if inner != nil {
+			stack = append(stack, *inner)
 		}
 	}
 	return out
+}
+
+// openRoute is a <Route> that is not closed yet: its children hang from its path and share its guards.
+type openRoute struct {
+	path   string
+	guards []string
+}
+
+// jsxRoute reads the <Route> at m that ends at end: its screen, if it shows one, and what it leaves open, if it is not
+// closed by itself.
+func (t *tree) jsxRoute(f *file, m []int, end int, top openRoute) (*Route, *openRoute) {
+	raw := f.text[m[1]:end]
+	a := attributes(raw, raw)
+	p, _ := str(strings.Trim(a["path"], "{}"))
+	p = cmpOr(p, strings.Trim(a["path"], "{}"))
+	if _, index := a["index"]; !strings.HasPrefix(p, "/") && (p != "" || index) {
+		p = top.path + "/" + p
+	}
+	el := cmpOr(a["element"], cmpOr(a["component"], a["render"]))
+	selfClosed := strings.HasSuffix(strings.TrimSpace(raw), "/")
+	if el == "" && !selfClosed {
+		el, _, _ = strings.Cut(f.text[end+1:], "</")
+		if strings.Contains(el, "<Route") {
+			el = ""
+		}
+	}
+	guards := addAll(slices.Clone(top.guards), wrapperGuards(f.text[m[0]:m[1]][1:], el))
+	var route *Route
+	if p != "" && !strings.Contains(p, "*") && el != "" && !strings.Contains(el, "Navigate") &&
+		!strings.Contains(el, "Redirect") {
+		r := Route{Method: "GET", Path: p, Page: true, Guards: guards, Ref: f.ref(m[0])}
+		t.elementOf(&r, f, el)
+		route = &r
+	}
+	if selfClosed {
+		return route, nil
+	}
+	return route, &openRoute{cmpOr(p, top.path), guards}
 }
 
 // wrapperGuards reads <PrivateRoute> and element={<RequireAuth><Page/></RequireAuth>}.

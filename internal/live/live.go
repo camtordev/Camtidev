@@ -1,8 +1,8 @@
 // Package live visits a running web system with a browser, as each role, and returns what is on its screens.
 //
 // It does not change the system. Once the session is open, the browser refuses every request that is not a read, and it
-// only opens the addresses whose code proves that they show a screen and write nothing: many systems delete a record with
-// a plain link, in any language. Only a copy that may change is visited whole (Options.Copy).
+// only opens the addresses whose code proves that they show a screen and write nothing: many systems delete a record
+// with a plain link, in any language. Only a copy that may change is visited whole (Options.Copy).
 package live
 
 // Element is a link, a button or a tab of a screen.
@@ -42,11 +42,12 @@ type Page struct {
 
 // Result is everything that was seen.
 type Result struct {
-	Roles  []string
-	Home   map[string]string // Home is the screen where each role starts.
-	Pages  map[string]*Page
-	Access map[string]map[string]int // Access is the HTTP status by path and role; 401 when it was sent to a login and 302
-	// when it was sent to another screen.
+	Roles []string
+	Home  map[string]string // Home is the screen where each role starts.
+	Pages map[string]*Page
+	// Access is the HTTP status by path and role; 401 when it was sent to a login and 302 when it was sent to another
+	// screen.
+	Access   map[string]map[string]int
 	Captures map[string][]byte
 	Blocked  int // Blocked counts the writes that the browser refused.
 	// Avoided are the paths that were not opened because nothing proves that they only show a screen.
@@ -69,7 +70,8 @@ type Options struct {
 	Chrome string // Chrome is the path of the browser; empty looks for it.
 	// Routes are the paths that the code knows, such as /users/{id}.
 	Routes []string
-	// Reads says, for each path of the code that answers to GET, whether the code proves that opening it changes nothing.
+	// Reads says, for each path of the code that answers to GET, whether the code proves that opening it changes
+	// nothing.
 	Reads map[string]bool
 	// Copy says that the system is a copy whose data may change, so nothing is left without a visit.
 	Copy bool

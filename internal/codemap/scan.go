@@ -26,7 +26,8 @@ func styleOf(ext string) style {
 	return style{markup: true}
 }
 
-var markupComment = regexp.MustCompile(`(?s)<!--.*?-->|\{#.*?#\}|\{\{!--.*?--\}\}|\{\{--.*?--\}\}|<%#.*?%>|\{%\s*comment\s*%\}.*?\{%\s*endcomment\s*%\}`)
+var markupComment = regexp.MustCompile(`(?s)<!--.*?-->|\{#.*?#\}|\{\{!--.*?--\}\}|\{\{--.*?--\}\}|<%#.*?%>|` +
+	`\{%\s*comment\s*%\}.*?\{%\s*endcomment\s*%\}`)
 
 // blank replaces the comments with spaces and keeps every line break.
 func blank(s, ext string) string {

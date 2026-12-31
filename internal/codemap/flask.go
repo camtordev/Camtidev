@@ -13,12 +13,15 @@ var (
 	blueprint   = regexp.MustCompile(`(?m)^[ \t]*(\w+)[ \t]*=[ \t]*(?:\w+\.)*(?:Blueprint|APIRouter)\(`)
 	registerBP  = regexp.MustCompile(`\.(?:register_blueprint|include_router)\(`)
 	urlRule     = regexp.MustCompile(`(\w+)\.add_url_rule\(`)
-	guardWord   = regexp.MustCompile(`(?i)login|permission|admin|role|auth|confirm|staff|superuser|fresh|requires?|passes_test|guard|verified`)
-	pyRender    = regexp.MustCompile(`(?:render_template|TemplateResponse|\brender)\(`)
-	pyRedirect  = regexp.MustCompile(`redirect\(|redirect_back\(|HttpResponseRedirect\(`)
-	pyFormUse   = regexp.MustCompile(`\b(?:\w+\.)*([A-Z]\w*Form\w*)\(|\bform_class\s*=\s*(?:\w+\.)*(\w+)`)
-	urlFor      = regexp.MustCompile(`(?:url_for|reverse|reverse_lazy|redirect)\(\s*['"]([\w.:\-]+)['"]`)
-	statusCode  = regexp.MustCompile(`(?:abort|status|sendStatus|status_code\s*=|HttpStatus\.|http\.Status)\W{0,2}([45]\d\d)\b`)
+	guardWord   = regexp.MustCompile(
+		`(?i)login|permission|admin|role|auth|confirm|staff|superuser|fresh|requires?|passes_test|guard|` +
+			`verified`)
+	pyRender   = regexp.MustCompile(`(?:render_template|TemplateResponse|\brender)\(`)
+	pyRedirect = regexp.MustCompile(`redirect\(|redirect_back\(|HttpResponseRedirect\(`)
+	pyFormUse  = regexp.MustCompile(`\b(?:\w+\.)*([A-Z]\w*Form\w*)\(|\bform_class\s*=\s*(?:\w+\.)*(\w+)`)
+	urlFor     = regexp.MustCompile(`(?:url_for|reverse|reverse_lazy|redirect)\(\s*['"]([\w.:\-]+)['"]`)
+	statusCode = regexp.MustCompile(
+		`(?:abort|status|sendStatus|status_code\s*=|HttpStatus\.|http\.Status)\W{0,2}([45]\d\d)\b`)
 )
 
 // group is a set of routes with a prefix: a blueprint or a router.
@@ -245,22 +248,37 @@ func (t *tree) urlRules(f *file, groups map[string]*group) []Route {
 		if !ok || view == "" {
 			continue
 		}
-		if !isClass {
-			if d := t.def(f, "def", name); d != nil {
-				methods := strs(kw["methods"])
-				if len(methods) == 0 {
-					methods = []string{"GET"}
-				}
-				out = append(out, t.pyRoutes(d, g, p, methods)...)
-			}
-			continue
+		if isClass {
+			out = append(out, t.classRules(f, g, p, name)...)
+		} else {
+			out = append(out, t.functionRule(f, g, p, name, strs(kw["methods"]))...)
 		}
-		if c := t.def(f, "class", name); c != nil {
-			for method, d := range t.methods(c) {
-				if method == "get" || method == "post" || method == "put" || method == "patch" || method == "delete" {
-					out = append(out, t.pyRoutes(d, g, p, []string{method})...)
-				}
-			}
+	}
+	return out
+}
+
+// functionRule is the rule of a function, which answers to GET when no method is given.
+func (t *tree) functionRule(f *file, g *group, p, name string, methods []string) []Route {
+	d := t.def(f, "def", name)
+	if d == nil {
+		return nil
+	}
+	if len(methods) == 0 {
+		methods = []string{"GET"}
+	}
+	return t.pyRoutes(d, g, p, methods)
+}
+
+// classRules are the rules of a class view, one for each method of HTTP that it has.
+func (t *tree) classRules(f *file, g *group, p, name string) []Route {
+	c := t.def(f, "class", name)
+	if c == nil {
+		return nil
+	}
+	var out []Route
+	for method, d := range t.methods(c) {
+		if method == "get" || method == "post" || method == "put" || method == "patch" || method == "delete" {
+			out = append(out, t.pyRoutes(d, g, p, []string{method})...)
 		}
 	}
 	return out

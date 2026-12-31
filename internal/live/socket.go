@@ -79,29 +79,11 @@ func (s *socket) write(op byte, data []byte) error {
 func (s *socket) read() ([]byte, error) {
 	var out []byte
 	for {
-		h := make([]byte, 2)
-		if _, err := io.ReadFull(s.r, h); err != nil {
+		h, part, err := s.frame(uint64(len(out)))
+		if err != nil {
 			return nil, err
 		}
-		n := uint64(h[1] & 0x7f)
-		if n >= 126 {
-			ext := make([]byte, map[uint64]int{126: 2, 127: 8}[n])
-			if _, err := io.ReadFull(s.r, ext); err != nil {
-				return nil, err
-			}
-			n = 0
-			for _, c := range ext {
-				n = n<<8 | uint64(c)
-			}
-		}
-		if n+uint64(len(out)) > maxMessage {
-			return nil, errors.New("live: the browser sent a message that is too big")
-		}
-		part := make([]byte, n)
-		if _, err := io.ReadFull(s.r, part); err != nil {
-			return nil, err
-		}
-		switch h[0] & 0x0f {
+		switch h & 0x0f {
 		case 8:
 			return nil, io.EOF
 		case 9:
@@ -113,8 +95,36 @@ func (s *socket) read() ([]byte, error) {
 			continue
 		}
 		out = append(out, part...)
-		if h[0]&0x80 != 0 {
+		if h&0x80 != 0 {
 			return out, nil
 		}
 	}
+}
+
+// frame reads one part of a message: its first byte and its data. have is what is already read of the message, which
+// also counts for the limit of its size.
+func (s *socket) frame(have uint64) (byte, []byte, error) {
+	h := make([]byte, 2)
+	if _, err := io.ReadFull(s.r, h); err != nil {
+		return 0, nil, err
+	}
+	n := uint64(h[1] & 0x7f)
+	if n >= 126 {
+		ext := make([]byte, map[uint64]int{126: 2, 127: 8}[n])
+		if _, err := io.ReadFull(s.r, ext); err != nil {
+			return 0, nil, err
+		}
+		n = 0
+		for _, c := range ext {
+			n = n<<8 | uint64(c)
+		}
+	}
+	if n+have > maxMessage {
+		return 0, nil, errors.New("live: the browser sent a message that is too big")
+	}
+	part := make([]byte, n)
+	if _, err := io.ReadFull(s.r, part); err != nil {
+		return 0, nil, err
+	}
+	return h[0], part, nil
 }

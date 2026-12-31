@@ -7,12 +7,19 @@ import (
 )
 
 var (
-	writes = regexp.MustCompile(`\b([A-Za-z_]\w*)(?:::|\.|->)(?:objects\.|query\(\)\.|session\.)?(create|createMany|insertOne|insertMany|insert|findByIdAndUpdate|findOneAndUpdate|updateOne|updateMany|update|updateOrCreate|get_or_create|findByIdAndDelete|findByIdAndRemove|findOneAndDelete|deleteOne|deleteMany|deleteById|delete|destroy|remove|save|forceDelete|restore)\(`)
-	made   = regexp.MustCompile(`\b(\w+)\s*=\s*(?:new\s+|await\s+)?([A-Z]\w*)\(|\b(\w+)\s*=\s*(?:await\s+)?([A-Z]\w*)(?:::|\.)`)
+	writes = regexp.MustCompile(
+		`\b([A-Za-z_]\w*)(?:::|\.|->)(?:objects\.|query\(\)\.|session\.)?(create|createMany|insertOne|` +
+			`insertMany|insert|findByIdAndUpdate|findOneAndUpdate|updateOne|updateMany|update|updateOrCreate|` +
+			`get_or_create|findByIdAndDelete|findByIdAndRemove|findOneAndDelete|deleteOne|deleteMany|` +
+			`deleteById|delete|destroy|remove|save|forceDelete|restore)\(`)
+	made = regexp.MustCompile(
+		`\b(\w+)\s*=\s*(?:new\s+|await\s+)?([A-Z]\w*)\(|\b(\w+)\s*=\s*(?:await\s+)?([A-Z]\w*)(?:::|\.)`)
 	rubyAt = regexp.MustCompile(`@(\w+)(?:\.(\w+))?\s*=\s*([A-Z]\w*)`)
-	mails  = regexp.MustCompile(`(?i)send_?(?:\w+_)?e?mail\w*\(|Mail::|sendMail\(|\.deliver_(?:now|later)|mailer\.|EmailMessage\(|->notify\(`)
-	files  = regexp.MustCompile(`(?i)\.save\(\s*os\.path|->store(?:As)?\(|storage\.put|multer|upload_file|transferTo\(|\.mv\(`)
-	sqls   = regexp.MustCompile(`(?i)["'\x60]\s*(insert\s+into|update|delete\s+from)\s+[\x60"]?(\w+)`)
+	mails  = regexp.MustCompile(`(?i)send_?(?:\w+_)?e?mail\w*\(|Mail::|sendMail\(|\.deliver_(?:now|later)|mailer\.|` +
+		`EmailMessage\(|->notify\(`)
+	files = regexp.MustCompile(
+		`(?i)\.save\(\s*os\.path|->store(?:As)?\(|storage\.put|multer|upload_file|transferTo\(|\.mv\(`)
+	sqls = regexp.MustCompile(`(?i)["'\x60]\s*(insert\s+into|update|delete\s+from)\s+[\x60"]?(\w+)`)
 )
 
 var verbs = []struct{ part, say string }{{"delet", "delete"}, {"destroy", "delete"}, {"remove", "delete"}, {"update",

@@ -15,10 +15,11 @@ var (
 	javaReturn  = regexp.MustCompile(`(?:return|ModelAndView|setViewName)\b\s*\(?([^;]*);`)
 	javaGuard   = regexp.MustCompile(`@(PreAuthorize|Secured|RolesAllowed)\(([^\n]*)\)`)
 	matcher     = regexp.MustCompile(`\.(?:antMatchers|requestMatchers|mvcMatchers)\(`)
-	javaField   = regexp.MustCompile(`(?m)^\s*(?:private|protected|public|@field:\S*)?\s*(?:va[lr]\s+)?(?:final\s+)?([\w<>\[\], .]+?)\s+(\w+)\s*(?:=[^;\n]*)?;`)
-	annotation  = regexp.MustCompile(`@(?:field:)?(\w+)`)
-	javaParam   = regexp.MustCompile(`@(?:Valid|Validated|ModelAttribute|RequestBody)\b`)
-	reqParam    = regexp.MustCompile(`@RequestParam\b(\([^)]*\))?\s*(?:final\s+)?[\w<>\[\]]+\s+(\w+)`)
+	javaField   = regexp.MustCompile(`(?m)^\s*(?:private|protected|public|` +
+		`@field:\S*)?\s*(?:va[lr]\s+)?(?:final\s+)?([\w<>\[\], .]+?)\s+(\w+)\s*(?:=[^;\n]*)?;`)
+	annotation = regexp.MustCompile(`@(?:field:)?(\w+)`)
+	javaParam  = regexp.MustCompile(`@(?:Valid|Validated|ModelAttribute|RequestBody)\b`)
+	reqParam   = regexp.MustCompile(`@RequestParam\b(\([^)]*\))?\s*(?:final\s+)?[\w<>\[\]]+\s+(\w+)`)
 )
 
 type javaProject struct {
@@ -220,22 +221,11 @@ func (p *javaProject) guards(s string) []string {
 }
 
 func (p *javaProject) method(r *Route, f *file, from, at int, rest bool) {
-	open := -1
-	for i := at; open < 0; {
-		m := javaMethod.FindStringSubmatchIndex(f.text[i:])
-		if m == nil {
-			return
-		}
-		if strings.HasSuffix(f.text[:i+m[2]], "@") || strings.HasSuffix(f.text[:i+m[2]], ".") { // Another annotation.
-			end := closing(f.text, i+m[1]-1)
-			if end < 0 {
-				return
-			}
-			i = end + 1
-			continue
-		}
-		r.Handler, open = f.text[i+m[2]:i+m[3]], i+m[1]-1
+	name, open := methodName(f, at)
+	if open < 0 {
+		return
 	}
+	r.Handler = name
 	r.Ref = f.ref(open)
 	// The other annotations of a method can be before or after its mapping.
 	start := max(strings.LastIndexByte(f.text[:from], '}'), strings.LastIndexByte(f.text[:from], ';')) + 1
@@ -252,6 +242,30 @@ func (p *javaProject) method(r *Route, f *file, from, at int, rest bool) {
 	if rest || strings.Contains(f.text[start:open], "@ResponseBody") {
 		return
 	}
+	p.returns(r, f)
+}
+
+// methodName finds the first method after at, skipping annotations: its name and where its parameters open, or -1.
+func methodName(f *file, at int) (string, int) {
+	for i := at; ; {
+		m := javaMethod.FindStringSubmatchIndex(f.text[i:])
+		if m == nil {
+			return "", -1
+		}
+		if strings.HasSuffix(f.text[:i+m[2]], "@") || strings.HasSuffix(f.text[:i+m[2]], ".") { // Another annotation.
+			end := closing(f.text, i+m[1]-1)
+			if end < 0 {
+				return "", -1
+			}
+			i = end + 1
+			continue
+		}
+		return f.text[i+m[2] : i+m[3]], i + m[1] - 1
+	}
+}
+
+// returns reads what a method of a controller answers with: a redirect or a view.
+func (p *javaProject) returns(r *Route, f *file) {
 	for _, m := range javaReturn.FindAllStringSubmatch(r.body, -1) {
 		for _, a := range append([]string{m[1]}, split(insideFirst(m[1]))...) {
 			v, ok := p.value(strings.Trim(a, "() "))

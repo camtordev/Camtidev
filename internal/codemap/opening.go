@@ -39,7 +39,8 @@ var (
 	sentBlock = regexp.MustCompile(`(?i)method\s*(?:===?)\s*['"]POST|['"]POST['"]\s*===?|validate_on_submit\(|` +
 		`is_submitted\(|isset\(\s*\$_POST|!empty\(\s*\$_POST|\$_POST\b|isMethod\(\s*['"]post|is_post\b`)
 	// openedBlock matches the beginning of what only runs when the screen is opened.
-	openedBlock = regexp.MustCompile(`(?i)method\s*===?\s*['"]GET|method\s*!==?\s*['"]POST|not\s+\w*form\.validate_on_submit`)
+	openedBlock = regexp.MustCompile(
+		`(?i)method\s*===?\s*['"]GET|method\s*!==?\s*['"]POST|not\s+\w*form\.validate_on_submit`)
 	// sentMethod matches a method of a class that only answers to a form that is sent.
 	sentMethod = regexp.MustCompile(`^\s*(?:async\s+)?def\s+(?:post|put|patch|delete|form_valid|form_invalid|` +
 		`perform_\w+)\s*\(`)

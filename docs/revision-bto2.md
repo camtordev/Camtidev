@@ -95,10 +95,13 @@ el cerebro, con 16 y 47 pantallas.
 `bunji generate` sigue exigiendo un LLM válido antes de la primera etapa (CA-CLI-01.2 y 01.6), así que sin clave no llega a leer nada.
 `bunji-brain --code` no la necesita. Cambiarlo toca criterios de aceptación: lo decide el dueño.
 
+## Estilo
+
+`golangci-lint` queda sin incidencias en todo el repositorio (los paquetes nuevos tenían 119). Los cerebros de 100 proyectos salen con el
+mismo texto que antes de la limpieza.
+
 ## Pendiente
 
-1. `golangci-lint` en los paquetes nuevos: funciones complejas y líneas largas. Se limpia comprobando que los cerebros de los proyectos
-   con inventario salen idénticos.
-2. Que el arranque aislado confirme lo leído: hoy `bunji generate` escribe dos cerebros, el del código (`bto/2`) y el de siempre, y no
+1. Que el arranque aislado confirme lo leído: hoy `bunji generate` escribe dos cerebros, el del código (`bto/2`) y el de siempre, y no
    los une.
-3. Laravel, Express y Next.js, lo más flojo de la lectura.
+2. Laravel, Express y Next.js, lo más flojo de la lectura.

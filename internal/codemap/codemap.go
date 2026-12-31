@@ -49,10 +49,9 @@ type Route struct {
 	Links             []Link
 	body              string
 	views             []string
-	alias             []string // alias are other names of the route, such as the controller and its method.
-	opened            bool     // opened tells that its template was read.
-	stack             string   // stack is the name of the reader that found it.
-	redirects         bool     // redirects tells that it answers only with a redirect.
+	opened            bool   // opened tells that its template was read.
+	stack             string // stack is the name of the reader that found it.
+	redirects         bool   // redirects tells that it answers only with a redirect.
 }
 
 // Map is what the code says about the system.
@@ -145,7 +144,10 @@ func Read(root string) (*Map, error) {
 }
 
 // inlineGuard is a function that starts by sending away whoever has no session.
-var inlineGuard = regexp.MustCompile(`(?i)if\s+['"]\w+['"]\s+not\s+in\s+session|if\s*(?:\(\s*!|not)\s*\(?\s*(?:self\.)?(?:request\.user|current_user|g\.user|req\.user|req\.session\.\w+|req\.isAuthenticated|auth\(\)->check|Auth::check|session\.get\(|session)\b`)
+var inlineGuard = regexp.MustCompile(
+	`(?i)if\s+['"]\w+['"]\s+not\s+in\s+session|if\s*(?:\(\s*!|not)\s*\(?\s*(?:self\.)?(?:request\.user|` +
+		`current_user|g\.user|req\.user|req\.session\.\w+|req\.isAuthenticated|auth\(\)->check|Auth::check|` +
+		`session\.get\(|session)\b`)
 
 // missing says what the readers could not learn, so that nobody takes an absence for a fact.
 func missing(t *tree, m *Map) []string {

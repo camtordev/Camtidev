@@ -7,13 +7,16 @@ func TestOpening(t *testing.T) {
 		body string
 		want bool
 	}{
-		"form of Flask": {"def f():\n    if request.method == 'POST':\n        db.session.add(x)\n        user.save()\n" +
+		"form of Flask": {"def f():\n    if request.method == 'POST':\n        db.session.add(x)\n" +
+			"        user.save()\n" +
 			"    return render_template('a')", true},
-		"valid form": {"def f():\n    if form.validate_on_submit():\n        user.save()\n    return render_template('a')",
+		"valid form": {"def f():\n    if form.validate_on_submit():\n        user.save()\n" +
+			"    return render_template('a')",
 			true},
 		"only GET": {"def f(request):\n    if request.method == 'GET':\n        return render(request, 'a')\n" +
 			"    item.delete()", true},
-		"class of Django":  {"class A(View):\n    def get(self, r):\n        return render(r)\n    def post(self, r):\n        x.save()", true},
+		"class of Django": {"class A(View):\n    def get(self, r):\n        return render(r)\n    " +
+			"def post(self, r):\n        x.save()", true},
 		"PHP":              {"<?php\nif (isset($_POST['a'])) {\n  $q = \"DELETE FROM users\";\n}\necho 'x';", true},
 		"writes at once":   {"def f():\n    item.delete()\n    return render_template('a')", false},
 		"its own function": {"public function show() {\n  $this->markAsRead($m);\n  return view('a');\n}", false},

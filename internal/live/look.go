@@ -12,19 +12,22 @@ import (
 //go:embed look.js
 var lookJS string
 
+// seenElement is a link, a button or a tab as the script of the page finds it.
+type seenElement struct {
+	Index                  int
+	Name, Href, Role, Send string
+	Row, Submit, Confirms  bool
+	Box                    []int
+	Fills                  []string
+}
+
 type seen struct {
 	HTML                            bool // HTML is false for a file, such as a script or an image.
 	Asks                            bool // Asks tells that the page wants a password.
 	Path, Origin, Lang, Title, Text string
 	Dialog                          bool
-	Elements                        []struct {
-		Index                  int
-		Name, Href, Role, Send string
-		Row, Submit, Confirms  bool
-		Box                    []int
-		Fills                  []string
-	}
-	Fields []struct {
+	Elements                        []seenElement
+	Fields                          []struct {
 		Name, Label, Type, Pattern string
 		Required                   bool
 		MinLength, MaxLength       int
@@ -40,7 +43,8 @@ func (x *tab) look(ctx context.Context) (seen, error) {
 }
 
 // risky are the names of what could change something with a simple visit or click.
-var risky = regexp.MustCompile(`(?i)log[-_ ]?out|sign[-_ ]?out|delete|elimin|borrar|remove|cerrar sesi|destroy|salir|cancel(ar)?[-_ ]?(order|pedido|sub)|unsubscribe|deactivat|desactiv|vaciar|clear|pay\b|pagar`)
+var risky = regexp.MustCompile(`(?i)log[-_ ]?out|sign[-_ ]?out|delete|elimin|borrar|remove|cerrar sesi|destroy|salir|` +
+	`cancel(ar)?[-_ ]?(order|pedido|sub)|unsubscribe|deactivat|desactiv|vaciar|clear|pay\b|pagar`)
 
 var dataSegment = regexp.MustCompile(`^(\d+|[0-9a-fA-F]{8,}|[0-9a-fA-F]{8}-[0-9a-fA-F-]{27})$`)
 

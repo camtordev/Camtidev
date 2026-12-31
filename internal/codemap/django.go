@@ -10,7 +10,8 @@ var (
 	djangoURL   = regexp.MustCompile(`\b(re_path|path|url)\(`)
 	djangoLists = regexp.MustCompile(`urlpatterns\s*(?:\+?=)`)
 	appName     = regexp.MustCompile(`(?m)^app_name\s*=\s*(.+)$`)
-	mixinGuard  = regexp.MustCompile(`(?i)(Login|Permission|UserPasses|Staff|Superuser|Auth|Admin|Owner|Role)\w*(Mixin|Required|View)$`)
+	mixinGuard  = regexp.MustCompile(
+		`(?i)(Login|Permission|UserPasses|Staff|Superuser|Auth|Admin|Owner|Role)\w*(Mixin|Required|View)$`)
 )
 
 // djangoAuth are the screens of django.contrib.auth.urls.
@@ -114,40 +115,41 @@ func (t *tree) djangoFile(f *file, prefix, space string, depth int) []Route {
 	}
 	var out []Route
 	for _, m := range djangoURL.FindAllStringSubmatchIndex(f.text, -1) {
-		raw := inside(f.text, m[1]-1)
-		args := split(raw)
-		if len(args) < 2 {
-			continue
-		}
-		p, ok := str(args[0])
-		if !ok {
-			continue
-		}
-		p = prefix + strings.TrimPrefix(p, "^")
-		if g := t.includeOf(f, raw); g != nil && g != f {
-			out = append(out, t.djangoFile(g, p, space, depth+1)...)
-			continue
-		}
-		if strings.Contains(raw, "django.contrib.auth.urls") {
-			out = append(out, t.djangoAuthRoutes(p, f.ref(m[0]))...)
-			continue
-		}
-		if strings.Contains(raw, "allauth.urls") {
-			out = append(out, allauthRoutes(p, f.ref(m[0]))...)
-			continue
-		}
-		if strings.Contains(args[1], "admin.site") {
-			out = append(out, Route{Method: "GET", Path: p, Name: "admin:index", Page: true, Ref: f.ref(m[0]),
-				Guards: []string{"staff"},
-				Title:  "Django administration", body: "admin"})
-			continue
-		}
-		if strings.Contains(args[1], "include(") {
-			continue
-		}
-		out = append(out, t.djangoView(f, args, p, space, f.ref(m[0]))...)
+		out = append(out, t.djangoEntry(f, m, prefix, space, depth)...)
 	}
 	return out
+}
+
+// djangoEntry reads one path() of a file of urls: another file, the screens of a library or a view.
+func (t *tree) djangoEntry(f *file, m []int, prefix, space string, depth int) []Route {
+	raw := inside(f.text, m[1]-1)
+	args := split(raw)
+	if len(args) < 2 {
+		return nil
+	}
+	p, ok := str(args[0])
+	if !ok {
+		return nil
+	}
+	p = prefix + strings.TrimPrefix(p, "^")
+	if g := t.includeOf(f, raw); g != nil && g != f {
+		return t.djangoFile(g, p, space, depth+1)
+	}
+	if strings.Contains(raw, "django.contrib.auth.urls") {
+		return t.djangoAuthRoutes(p, f.ref(m[0]))
+	}
+	if strings.Contains(raw, "allauth.urls") {
+		return allauthRoutes(p, f.ref(m[0]))
+	}
+	if strings.Contains(args[1], "admin.site") {
+		return []Route{{Method: "GET", Path: p, Name: "admin:index", Page: true, Ref: f.ref(m[0]),
+			Guards: []string{"staff"},
+			Title:  "Django administration", body: "admin"}}
+	}
+	if strings.Contains(args[1], "include(") {
+		return nil
+	}
+	return t.djangoView(f, args, p, space, f.ref(m[0]))
 }
 
 func (t *tree) djangoAuthRoutes(prefix, ref string) []Route {
@@ -232,17 +234,7 @@ func (t *tree) djangoClass(f *file, base Route, class string, opts map[string]st
 	}
 	c := t.def(t.viewFile(f, class), "class", short)
 	if c == nil {
-		base.Page = short != "RedirectView" && short != "LogoutView"
-		base.Fields = t.formOf(f, builtinViews[short])
-		if v, ok := str(opts["template_name"]); ok {
-			base.views = []string{v}
-		}
-		out := []Route{base}
-		if len(base.Fields) > 0 {
-			base.Method, base.Page = "POST", false
-			out = append(out, base)
-		}
-		return out
+		return t.libraryView(f, base, short, opts)
 	}
 	base.Ref = c.file.ref(c.off)
 	base.Guards = addAll(base.Guards, t.classGuards(c))
@@ -261,16 +253,35 @@ func (t *tree) djangoClass(f *file, base Route, class string, opts map[string]st
 			base.views = []string{s}
 		}
 	}
-	get := methods["get"]
-	base.Page = kind != "" || len(base.views) > 0
-	if get != nil && !pyRender.MatchString(get.body) && !strings.Contains(get.body, "super()") {
-		base.Page = !pyRedirect.MatchString(get.body) && !strings.Contains(get.body, "Response(")
-	}
-	if slices.ContainsFunc(t.lineage(c), func(d *pyDef) bool { return slices.Contains(d.args, "RedirectView") }) {
-		base.Page = false
-	}
+	base.Page = t.classIsPage(c, methods["get"], kind != "" || len(base.views) > 0)
 	out := []Route{base}
 	if methods["post"] != nil || kind == "form" || kind == "delete" {
+		base.Method, base.Page = "POST", false
+		out = append(out, base)
+	}
+	return out
+}
+
+// classIsPage tells whether a view class shows a screen: its own get() and RedirectView can say that it does not.
+func (t *tree) classIsPage(c, get *pyDef, page bool) bool {
+	if get != nil && !pyRender.MatchString(get.body) && !strings.Contains(get.body, "super()") {
+		page = !pyRedirect.MatchString(get.body) && !strings.Contains(get.body, "Response(")
+	}
+	if slices.ContainsFunc(t.lineage(c), func(d *pyDef) bool { return slices.Contains(d.args, "RedirectView") }) {
+		return false
+	}
+	return page
+}
+
+// libraryView is a view whose class is not in the project, such as the generic views of Django.
+func (t *tree) libraryView(f *file, base Route, short string, opts map[string]string) []Route {
+	base.Page = short != "RedirectView" && short != "LogoutView"
+	base.Fields = t.formOf(f, builtinViews[short])
+	if v, ok := str(opts["template_name"]); ok {
+		base.views = []string{v}
+	}
+	out := []Route{base}
+	if len(base.Fields) > 0 {
 		base.Method, base.Page = "POST", false
 		out = append(out, base)
 	}

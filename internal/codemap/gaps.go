@@ -25,12 +25,16 @@ type Gap struct {
 }
 
 var (
-	defined   = regexp.MustCompile(`(?m)^[ \t]*(?:(?:export|default|async|public|private|protected|static|final|abstract)\s+)*(?:def|class|function|func(?:\s+\([^)]*\))?)\s+(\w+)|^[ \t]*(?:exports\.|(?:const|let|var)\s+)(\w+)\s*=|^[ \t]+(?:(?:public|private|protected|static|async)\s+)+[\w<>\[\], ]*?(\w+)\s*\([^;{]*\)[^;{]*\{`)
+	defined = regexp.MustCompile(`(?m)^[ \t]*(?:(?:export|default|async|public|private|protected|static|final|` +
+		`abstract)\s+)*(?:def|class|function|func(?:\s+\([^)]*\))?)\s+(\w+)|^[ \t]*(?:exports\.|(?:const|` +
+		`let|var)\s+)(\w+)\s*=|^[ \t]+(?:(?:public|private|protected|static|` +
+		`async)\s+)+[\w<>\[\], ]*?(\w+)\s*\([^;{]*\)[^;{]*\{`)
 	identity  = regexp.MustCompile(`\b[A-Za-z_]\w{2,}\b`)
-	complains = regexp.MustCompile("(?i)(?:flash|errors?|message|msg|raise|throw|add_error|abort|fail|warning)\\b[^\\n]{0,60}?['\"`]([^'\"`\\n]{6,})['\"`]")
-	praise    = regexp.MustCompile(`(?i)success|added|updated|deleted|created|saved|sent|welcome|thank|published`)
-	imported  = regexp.MustCompile(`^\s*(?:import|from|use|require|(?:const|let|var)\s+\S+\s*=\s*require)\b`)
-	noAsk     = []string{"checkbox", "radio", "file", "hidden", "search"}
+	complains = regexp.MustCompile("(?i)(?:flash|errors?|message|msg|raise|throw|add_error|abort|fail|" +
+		"warning)\\b[^\\n]{0,60}?['\"`]([^'\"`\\n]{6,})['\"`]")
+	praise   = regexp.MustCompile(`(?i)success|added|updated|deleted|created|saved|sent|welcome|thank|published`)
+	imported = regexp.MustCompile(`^\s*(?:import|from|use|require|(?:const|let|var)\s+\S+\s*=\s*require)\b`)
+	noAsk    = []string{"checkbox", "radio", "file", "hidden", "search"}
 )
 
 type place struct {

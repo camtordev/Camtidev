@@ -39,7 +39,8 @@ func (t *tree) formOf(near *file, name string) []Field {
 	return out
 }
 
-var minPassword = regexp.MustCompile(`MinimumLengthValidator['"],?\s*(?:['"]OPTIONS['"]:\s*\{\s*['"]min_length['"]:\s*(\d+))?`)
+var minPassword = regexp.MustCompile(
+	`MinimumLengthValidator['"],?\s*(?:['"]OPTIONS['"]:\s*\{\s*['"]min_length['"]:\s*(\d+))?`)
 
 // passwordLength adds the limit of AUTH_PASSWORD_VALIDATORS to the new passwords.
 func (t *tree) passwordLength(fs []Field) []Field {
@@ -136,21 +137,7 @@ func wtField(f *Field, kw map[string]string, rest []string) {
 }
 
 func wtRules(name string, kw map[string]string, pos []string, msg, ref string) []Rule {
-	arg := func(i int, key string) string {
-		if v := kw[key]; v != "" {
-			return v
-		}
-		if i < len(pos) {
-			return pos[i]
-		}
-		return ""
-	}
-	text := func(s string) string {
-		if v, ok := str(s); ok {
-			return v
-		}
-		return s
-	}
+	arg := func(i int, key string) string { return argument(kw, pos, i, key) }
 	limits := func(low, high string) (out []Rule) {
 		for i, t := range []string{low, high} {
 			if v := arg(i, []string{"min", "max"}[i]); v != "" && v != "-1" && v != "0" {
@@ -161,7 +148,7 @@ func wtRules(name string, kw map[string]string, pos []string, msg, ref string) [
 	}
 	switch name {
 	case "DataRequired", "InputRequired", "Required":
-		return []Rule{{Type: "required", Value: "", Message: text(cmpOr(msg, arg(0, ""))), Ref: ref}}
+		return []Rule{{Type: "required", Value: "", Message: unquoted(cmpOr(msg, arg(0, ""))), Ref: ref}}
 	case "Length":
 		return limits("minLength", "maxLength")
 	case "NumberRange":
@@ -171,16 +158,35 @@ func wtRules(name string, kw map[string]string, pos []string, msg, ref string) [
 	case "URL":
 		return []Rule{{Type: "url", Value: "", Message: msg, Ref: ref}}
 	case "EqualTo":
-		return []Rule{{Type: "equalTo", Value: text(arg(0, "fieldname")), Message: msg, Ref: ref}}
+		return []Rule{{Type: "equalTo", Value: unquoted(arg(0, "fieldname")), Message: msg, Ref: ref}}
 	case "Regexp":
-		return []Rule{{Type: "pattern", Value: text(arg(0, "regex")), Message: cmpOr(msg, text(arg(2, "message"))),
-			Ref: ref}}
+		return []Rule{{Type: "pattern", Value: unquoted(arg(0, "regex")), Message: cmpOr(msg,
+			unquoted(arg(2, "message"))), Ref: ref}}
 	case "FileAllowed":
 		return []Rule{{Type: "accept", Value: strings.Join(strs(arg(0, "")), ","), Message: msg, Ref: ref}}
 	case "FileRequired":
 		return []Rule{{Type: "required", Value: "", Message: msg, Ref: ref}}
 	}
 	return nil
+}
+
+// argument is an argument of a call of Python, given by its name or by its position.
+func argument(kw map[string]string, pos []string, i int, key string) string {
+	if v := kw[key]; v != "" {
+		return v
+	}
+	if i < len(pos) {
+		return pos[i]
+	}
+	return ""
+}
+
+// unquoted takes the text out of its quotes, and leaves what is not a text as it is.
+func unquoted(s string) string {
+	if v, ok := str(s); ok {
+		return v
+	}
+	return s
 }
 
 func cmpOr(a, b string) string {

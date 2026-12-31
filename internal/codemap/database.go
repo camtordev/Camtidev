@@ -8,10 +8,14 @@ import (
 )
 
 var (
-	sqlTable    = regexp.MustCompile("(?i)create\\s+table\\s+(?:if\\s+not\\s+exists\\s+)?(?:[\\w\"`]+\\.)?[\"`]?(\\w+)[\"`]?\\s*\\(")
-	sqlColumn   = regexp.MustCompile("^[\"`]?(\\w+)[\"`]?\\s+(\\w+)(?:\\s+varying)?\\s*(?:\\((\\d+)\\))?")
-	sqlUnique   = regexp.MustCompile("(?i)^(?:constraint\\s+\\S+\\s+)?unique(?:\\s+(?:key|index))?[^(]*\\(\\s*[\"`]?(\\w+)[\"`]?\\s*\\)")
-	sqlIndex    = regexp.MustCompile("(?i)create\\s+unique\\s+index\\s+\\S+\\s+on\\s+(?:[\\w\"`]+\\.)?[\"`]?(\\w+)[\"`]?\\s*\\(\\s*[\"`]?(\\w+)[\"`]?\\s*\\)")
+	sqlTable = regexp.MustCompile(
+		"(?i)create\\s+table\\s+(?:if\\s+not\\s+exists\\s+)?(?:[\\w\"`]+\\.)?[\"`]?(\\w+)[\"`]?\\s*\\(")
+	sqlColumn = regexp.MustCompile("^[\"`]?(\\w+)[\"`]?\\s+(\\w+)(?:\\s+varying)?\\s*(?:\\((\\d+)\\))?")
+	sqlUnique = regexp.MustCompile("(?i)^(?:constraint\\s+\\S+\\s+)?unique(?:\\s+(?:key|" +
+		"index))?[^(]*\\(\\s*[\"`]?(\\w+)[\"`]?\\s*\\)")
+	sqlIndex = regexp.MustCompile(
+		"(?i)create\\s+unique\\s+index\\s+\\S+\\s+on\\s+(?:[\\w\"`]+\\.)?[\"`]?(\\w+)[\"`]?\\s*\\(\\s*" +
+			"[\"`]?(\\w+)[\"`]?\\s*\\)")
 	sqlEnum     = regexp.MustCompile(`(?i)(?:\benum\s*|\bin\s*)(\([^)]*\))`)
 	phpTable    = regexp.MustCompile(`Schema::(?:create|table)\(\s*['"](\w+)['"]`)
 	phpColumn   = regexp.MustCompile(`\$table->(\w+)\(\s*['"](\w+)['"]([^;]*);`)
