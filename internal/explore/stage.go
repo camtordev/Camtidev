@@ -83,6 +83,10 @@ type StageOptions struct {
 	// RouteFacts are facts.json artifacts of the analysis and the introspection: their GET routes are declared
 	// routes, so the ones no link reaches end up unreachable (CA-EXP-05.2).
 	RouteFacts []pipeline.ArtifactRef
+	// Forms, when set, makes the run only to learn from forms: it returns the routes that have one, as patterns, and an
+	// address of each. Its Inputs are the artifacts that it reads.
+	Forms       func(env pipeline.StageEnv) (patterns, addresses []string, err error)
+	FormsInputs []pipeline.ArtifactRef
 	// Regen reads regen/plan.json: a partial plan explores only the routes of the affected screens (HU-REG-02).
 	Regen bool
 	// Authority is the folder with the certificate of the authority of the simulators, when the run has them: the
@@ -114,7 +118,7 @@ func (s *Stage) Inputs() []pipeline.ArtifactRef {
 	if s.opts.Authority.Name != "" {
 		in = append(in, s.opts.Authority)
 	}
-	return append(in, s.opts.RouteFacts...)
+	return append(append(in, s.opts.FormsInputs...), s.opts.RouteFacts...)
 }
 
 // Outputs returns the model input, the evidence, its index and the report.
@@ -140,11 +144,7 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	if err != nil {
 		return err
 	}
-	in, err := s.declared(env)
-	if err != nil {
-		return err
-	}
-	only, err := s.only(env)
+	in, err := s.scope(env)
 	if err != nil {
 		return err
 	}
@@ -154,7 +154,7 @@ func (s *Stage) Run(ctx context.Context, env pipeline.StageEnv) error {
 	}
 	deps := Deps{Clock: s.opts.Clock, Logger: env.Logger, LLM: s.opts.LLM,
 		Resetter: s.resetter(ctx, sys, rc, env.Logger), Outbox: outboxOf(sys, rc)}
-	in.AnalysisKey, in.Roles, in.Only = env.Workspace.AnalysisKey(), roles, only
+	in.AnalysisKey, in.Roles = env.Workspace.AnalysisKey(), roles
 	in.Exclude, in.Limits, in.Granularity = s.opts.Exclude, s.opts.Limits, s.opts.Granularity
 	in.Language, in.ProviderLogin = s.opts.Language, len(target.Hosts) > 0
 	res, closeErr, err := s.browse(ctx, target, deps, in)
@@ -196,6 +196,23 @@ func (s *Stage) browse(ctx context.Context, target Target, deps Deps, in Input) 
 		deps.Logger.InfoContext(ctx, "time of the browser", t.TimeSpent()...)
 	}
 	return res, browser.session.Close(ctx), err
+}
+
+// scope returns the input with what to visit: the forms of StageOptions.Forms, or the declared routes.
+func (s *Stage) scope(env pipeline.StageEnv) (Input, error) {
+	if s.opts.Forms != nil {
+		patterns, addresses, err := s.opts.Forms(env)
+		if err != nil {
+			return Input{}, err
+		}
+		return Input{Routes: addresses, Only: append([]string{}, patterns...), Forms: true}, nil
+	}
+	in, err := s.declared(env)
+	if err != nil {
+		return Input{}, err
+	}
+	in.Only, err = s.only(env)
+	return in, err
 }
 
 // only returns the routes of a partial regeneration: nil explores everything, an empty list only logs in.

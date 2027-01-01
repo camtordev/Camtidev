@@ -32,7 +32,7 @@ Todos llevan `id`, `kind`, `status` y `src`.
 | `kind` | Qué es | Campos propios |
 | --- | --- | --- |
 | `role` | Tipo de usuario | `name` |
-| `screen` | Ventana | `route`, `title`, `guards`, `access` por rol, `purpose`, `shows` (títulos y columnas que se ven, solo los escritos en el código) |
+| `screen` | Ventana | `route`, `title`, `guards`, `access` por rol, `purpose`, `shows` (títulos y columnas que se ven, solo los escritos en el código), `refuses` (mensajes que dio su formulario al rechazar un envío de prueba) |
 | `state` | Modal o pestaña | `screen`, `type`, `title`, `opened_by` |
 | `element` | Botón o enlace | `screen`, `state`, `type`, `name`, `goes_to`, `submits`, `fills` (campos que envía), `confirms`, `roles` |
 | `field` | Campo | `screen`, `state`, `name`, `label`, `type`, `options` |

@@ -16,6 +16,7 @@ type sheet struct {
 	Access  map[string]string `json:"access,omitempty"` // Access is yes, no or redirected by role, as it was seen.
 	Asks    []string          `json:"asks_for,omitempty"`
 	Shows   []string          `json:"shows,omitempty"`
+	Refuses []string          `json:"refuses_with,omitempty"`
 	Fields  []fieldSheet      `json:"fields,omitempty"`
 	Buttons []string          `json:"buttons,omitempty"`
 	Links   []string          `json:"links_to,omitempty"`
@@ -62,7 +63,7 @@ func (a *Assistant) sheet(id string) (sheet, bool) {
 		x := a.send(r)
 		s.Path, s.Sends = "", []sendSheet{x}
 	case "screen":
-		s.Access, s.Shows = r.Access, r.Shows
+		s.Access, s.Shows, s.Refuses = r.Access, r.Shows, r.Refuses
 		a.fillScreen(&s, id)
 	default:
 		return sheet{}, false

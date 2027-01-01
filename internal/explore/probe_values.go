@@ -4,6 +4,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/camtordev/bunji/internal/model"
 )
@@ -17,6 +18,10 @@ const (
 	probeInvalid  probeKind = "invalid"
 	probeBoundary probeKind = "boundary"
 	probeValid    probeKind = "valid"
+	// probeAgainSame sends once more what the server just took (repeat.go).
+	probeAgainSame probeKind = "repeated"
+	// probePartial has values only in the fields that the server asked for (repeat.go).
+	probePartial probeKind = "partial"
 )
 
 var probeKinds = []probeKind{probeEmpty, probeInvalid, probeBoundary, probeValid}
@@ -68,6 +73,25 @@ func defaultValue(e Element) string {
 		return "https://example.com"
 	}
 	return fitText(e, "Prueba Bunji")
+}
+
+// spreadDates makes each date of a form later than the one before. They are written in their order, such as the arrival
+// and the departure: a stay that ends on the day it starts is refused, or is one that never meets another.
+func spreadDates(fields []Element, values map[string]string) {
+	last := map[string]time.Time{}
+	for _, e := range fields {
+		for _, layout := range []string{"2006-01-02", "2006-01-02T15:04"} {
+			t, err := time.Parse(layout, values[e.Field])
+			if err != nil {
+				continue
+			}
+			if before, ok := last[layout]; ok && !t.After(before) {
+				t = before.AddDate(0, 0, 1)
+				values[e.Field] = t.Format(layout)
+			}
+			last[layout] = t
+		}
+	}
 }
 
 // fitText pads or cuts text to the length limits of e.

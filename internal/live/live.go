@@ -30,7 +30,11 @@ type Field struct {
 	Options                  []string
 	Capture                  string
 	Box                      []int
+	Observed                 []Rule // Observed are the checks that a copy of the system made when its form was sent.
 }
+
+// Rule is a check that was seen working, with the message that the user reads.
+type Rule struct{ Type, Value, Message string }
 
 // State is something that opens over a screen, such as a dialog or a tab.
 type State struct{ Name, Kind, Title, Capture, OpenedBy string }
@@ -41,6 +45,7 @@ type Page struct {
 	Elements             []Element
 	Fields               []Field
 	States               []State
+	Refuses              []string // Refuses are the messages of a form that was not taken, when they are of no field.
 	Shows                []string // Shows are the headings and the columns that the code has written, never data.
 }
 
@@ -53,7 +58,9 @@ type Result struct {
 	// screen.
 	Access   map[string]map[string]int
 	Captures map[string][]byte
-	Blocked  int // Blocked counts the writes that the browser refused.
+	// Samples is an address of each screen with a record, such as /clients/12 for /clients/{id}.
+	Samples map[string]string
+	Blocked int // Blocked counts the writes that the browser refused.
 	// Avoided are the paths that were not opened because nothing proves that they only show a screen.
 	Avoided []string
 	Notes   []string

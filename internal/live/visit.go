@@ -49,7 +49,7 @@ func Explore(ctx context.Context, opt Options) (*Result, error) {
 		records: map[string][]string{}, checked: map[string]bool{}, idle: idle{},
 		res: &Result{Home: map[string]string{},
 			Pages:  map[string]*Page{},
-			Access: map[string]map[string]int{}, Captures: map[string][]byte{}}}
+			Access: map[string]map[string]int{}, Captures: map[string][]byte{}, Samples: map[string]string{}}}
 	visit := ctx
 	if opt.Limit > 0 {
 		var cancel context.CancelFunc
@@ -255,6 +255,9 @@ func (v *visitor) links(s seen) []string {
 
 // remember keeps the address of two records of each screen that shows one.
 func (v *visitor) remember(route, p string) {
+	if _, ok := v.res.Samples[route]; !ok && strings.Contains(route, "{") {
+		v.res.Samples[route] = p
+	}
 	if strings.Contains(route, "{") && len(v.records[route]) < 2 && !slices.Contains(v.records[route], p) {
 		v.records[route] = append(v.records[route], p)
 	}

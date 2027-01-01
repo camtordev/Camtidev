@@ -123,6 +123,14 @@ func pageRules(a *live.Field) []codemap.Rule {
 	if a.Pattern != "" {
 		out = append(out, codemap.Rule{Type: "pattern", Value: a.Pattern})
 	}
+	for _, r := range a.Observed {
+		i := slices.IndexFunc(out, func(x codemap.Rule) bool { return x.Type == r.Type })
+		if i < 0 {
+			out = append(out, codemap.Rule{Type: r.Type, Value: r.Value, Message: r.Message})
+		} else if out[i].Message == "" {
+			out[i].Message = r.Message
+		}
+	}
 	return out
 }
 
@@ -148,7 +156,7 @@ func (b *builder) rules(p, name string, inCode, inApp []codemap.Rule, app bto.So
 				continue
 			}
 			matched[i] = true
-			r.Status, r.Src = bto.Both, append(r.Src, app)
+			r.Status, r.Src, r.Message = bto.Both, append(r.Src, app), cmp.Or(r.Message, a.Message)
 			if a.Value != c.Value && a.Type != "pattern" {
 				r.Status, r.ValueApp = bto.Conflict, a.Value
 			}
@@ -158,7 +166,8 @@ func (b *builder) rules(p, name string, inCode, inApp []codemap.Rule, app bto.So
 	}
 	for i, a := range inApp {
 		if !matched[i] {
-			add(bto.Record{Status: bto.App, Type: a.Type, Value: a.Value, Src: []bto.Source{app}})
+			add(bto.Record{Status: bto.App, Type: a.Type, Value: a.Value, Message: a.Message,
+				Src: []bto.Source{app}})
 		}
 	}
 }

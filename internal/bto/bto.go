@@ -48,13 +48,15 @@ type Record struct {
 	Status Status   `json:"status"`
 	Src    []Source `json:"src"`
 
-	Name     string            `json:"name,omitempty"`
-	Title    string            `json:"title,omitempty"`
-	Label    string            `json:"label,omitempty"`
-	Type     string            `json:"type,omitempty"`
-	Route    string            `json:"route,omitempty"`
-	Method   string            `json:"method,omitempty"`
-	Purpose  *Text             `json:"purpose,omitempty"`
+	Name    string `json:"name,omitempty"`
+	Title   string `json:"title,omitempty"`
+	Label   string `json:"label,omitempty"`
+	Type    string `json:"type,omitempty"`
+	Route   string `json:"route,omitempty"`
+	Method  string `json:"method,omitempty"`
+	Purpose *Text  `json:"purpose,omitempty"`
+	// Refuses are the messages that a form of the screen gave when it was not taken, and that belong to no field.
+	Refuses  []string          `json:"refuses,omitempty"`
 	Shows    []string          `json:"shows,omitempty"` // Shows are the headings and the columns of a screen.
 	Guards   []string          `json:"guards,omitempty"`
 	Access   map[string]string `json:"access,omitempty"`

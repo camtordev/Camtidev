@@ -87,6 +87,7 @@ func (x *index) add(r *bto.Record) {
 	}
 	put(inRest, r.Uses...)
 	put(inRest, r.Shows...)
+	put(inRest, r.Refuses...)
 	for _, y := range x.of[screen] {
 		if y.Kind == "field" {
 			put(inFields, y.Label, y.Name)

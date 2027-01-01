@@ -20,6 +20,7 @@ type form struct {
 	fields []Element
 	// choices are the controls that take no text and that the form may need to be accepted (formChoices).
 	choices []Element
+	files   []Element // files are its inputs of a file, in a run to learn from forms.
 	// shape describes all its controls, to find an equal form (reuse.go).
 	shape string
 	// opener is the control that opens the window with the form, or "" for a form that the page shows (windowforms.go).
@@ -78,14 +79,14 @@ func (r *run) collectForms(role string, it item, state string, page Page) {
 		}
 		f := form{role: role, route: it.route, path: pathOf(page.URL), state: state, action: act, submit: e,
 			fields: formFields(page.Elements, e.Form), choices: formChoices(page.Elements, e.Form),
-			shape: formShape(page.Elements, e)}
+			shape: formShape(page.Elements, e), files: r.filesOf(page.Elements, e.Form)}
 		if own, _, _ := strings.Cut(it.path, "?"); f.path == "" || f.path == own {
 			f.path = it.path // with the record that it shows
 		}
 		if e.isLoose() {
 			f.fields = slices.DeleteFunc(f.fields, func(x Element) bool { return landmark(x) != landmark(e) })
 		}
-		if len(f.fields) == 0 || r.formSeen[f.key()] || r.formSeen[f.rowKey()] {
+		if !r.teaches(f) {
 			continue
 		}
 		r.formSeen[f.key()], r.formSeen[f.rowKey()] = true, true

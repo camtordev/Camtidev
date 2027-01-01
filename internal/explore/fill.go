@@ -33,6 +33,7 @@ func (r *run) formValues(ctx context.Context, f form, tier llm.Tier) (map[string
 	for _, e := range f.fields {
 		values[e.Field] = defaultValue(e)
 	}
+	spreadDates(f.fields, values)
 	if r.c.deps.LLM == nil {
 		return values, "", nil
 	}
@@ -54,6 +55,7 @@ func (r *run) formValues(ctx context.Context, f form, tier llm.Tier) (map[string
 			values[e.Field] = v
 		}
 	}
+	spreadDates(f.fields, values)
 	return values, tier, nil
 }
 

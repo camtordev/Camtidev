@@ -183,7 +183,7 @@ func (b *builder) screen(p string, r *codemap.Route, page *live.Page) {
 	}
 	if page != nil {
 		rec.Src = append(rec.Src, bto.Source{From: "app", Capture: page.Capture})
-		rec.Title, rec.Shows = cmp.Or(page.Title, rec.Title), page.Shows
+		rec.Title, rec.Shows, rec.Refuses = cmp.Or(page.Title, rec.Title), page.Shows, page.Refuses
 	}
 	if b.in.App != nil {
 		rec.Access = b.access(p)

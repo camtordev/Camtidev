@@ -127,6 +127,9 @@ type Input struct {
 	// other route is neither visited nor followed. A data segment of any name, such as {id} or
 	// {customer}, matches any other.
 	Only []string
+	// Forms says that the run is only to learn from the forms of the routes of Only: each one that the server takes is
+	// sent twice, and the texts that appear and belong to no field are kept.
+	Forms bool
 	// Exclude are the routes of exclude_paths: exact paths, path.Match patterns or a prefix ending
 	// in "*". They are never visited (CA-EXP-01.4).
 	Exclude []string

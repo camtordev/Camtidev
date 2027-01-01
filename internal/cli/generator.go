@@ -329,7 +329,9 @@ func (g *LocalGenerator) stages(req GenerateRequest, src ingest.Source, id inges
 			visit.users = opts.Users
 		}
 		// The brain goes before the replica, so a failure of the replica does not take it away.
-		stages = append(append(stages, visit, whole), g.replicaStages(req, id, opts, static)...)
+		whole.tried = true
+		stages = append(append(stages, visit, newFormStage(opts, visit.limit), whole),
+			g.replicaStages(req, id, opts, static)...)
 	}
 	return stages, exec
 }

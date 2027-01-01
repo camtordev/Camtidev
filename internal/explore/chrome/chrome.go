@@ -159,8 +159,8 @@ func (t *tab) Submit(ctx context.Context, fills []explore.Fill, submit string) (
 			return explore.Page{}, err
 		}
 	}
-	if err := chromedp.Do(lctx, chromedp.Click(chromedp.CSS(submit))); err != nil {
-		return explore.Page{}, fmt.Errorf("chrome: click %s: %w", submit, err)
+	if err := press(lctx, submit); err != nil {
+		return explore.Page{}, err
 	}
 	return t.finish(ctx, m, explore.Page{})
 }
@@ -187,8 +187,8 @@ func (t *tab) Probe(ctx context.Context, fills []explore.Fill, submit string) (e
 	if !found {
 		return explore.Page{}, fmt.Errorf("chrome: probe: no submit element %s", submit)
 	}
-	if err := chromedp.Do(lctx, chromedp.Click(chromedp.CSS(submit))); err != nil {
-		return explore.Page{}, fmt.Errorf("chrome: click %s: %w", submit, err)
+	if err := press(lctx, submit); err != nil {
+		return explore.Page{}, err
 	}
 	return t.finish(ctx, m, explore.Page{})
 }

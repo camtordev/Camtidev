@@ -36,8 +36,8 @@ const (
 type brainStage struct {
 	// stage and file are the name of the stage and of the brain that it writes.
 	stage, file string
-	// seen says that the visit to the running system goes in.
-	seen bool
+	// seen says that the visit to the running system goes in, and tried that what its forms answered does too.
+	seen, tried bool
 	// name and lang are the name of the project and the language of the brain.
 	name, lang string
 	// html also writes the page of the brain.
@@ -62,6 +62,9 @@ func (brainStage) Standalone() bool { return true }
 func (brainStage) Refresh() bool { return true }
 
 func (s brainStage) Inputs() []pipeline.ArtifactRef {
+	if s.tried {
+		return []pipeline.ArtifactRef{ingest.SourceArtifact(), lookArtifact(), formsArtifact()}
+	}
 	if s.seen {
 		return []pipeline.ArtifactRef{ingest.SourceArtifact(), lookArtifact()}
 	}
@@ -95,6 +98,13 @@ func (s brainStage) Run(ctx context.Context, env pipeline.StageEnv) error {
 		if in.App, why, err = s.visit(env); err != nil {
 			return err
 		}
+	}
+	if s.tried && in.App != nil {
+		var forms map[string]observedForm
+		if err := readJSONFile(env.InputPath(formsArtifact()), &forms); err != nil {
+			return err
+		}
+		observe(in.App, forms, m.Has)
 	}
 	b := brainmap.Build(in)
 	if s.seen && in.App == nil {

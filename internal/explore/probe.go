@@ -32,6 +32,10 @@ type ProbeRecord struct {
 	State string `json:"state"`
 	// Tier is the model that filled the valid values; empty for the defaults.
 	Tier llm.Tier `json:"tier,omitempty"`
+	// Says are the texts that the submission made appear and that belong to no field, and Landed the route of the page
+	// that had them (Input.Forms).
+	Says   []string `json:"says,omitempty"`
+	Landed string   `json:"landed,omitempty"`
 	// mute says that the submission sent nothing and showed nothing.
 	mute bool
 }
@@ -71,7 +75,7 @@ func (r *run) probeNext(ctx context.Context) error {
 	if err := r.probeForm(ctx, tab, f); err != nil && !errors.Is(err, errProbe) {
 		return err
 	} else if err != nil {
-		r.c.deps.Logger.DebugContext(ctx, "probe failed", "role", f.role, "route", f.route, "error", err)
+		r.c.deps.Logger.InfoContext(ctx, "a form could not be sent", "role", f.role, "route", f.route, "error", err)
 	}
 	return nil
 }
@@ -105,11 +109,7 @@ func (r *run) probeForm(ctx context.Context, tab Tab, f form) error {
 		}
 		if kind == probeEmpty {
 			f.empty = rec.Messages
-			if p, same := r.sameAnswer(f, rec); same {
-				kinds, whole = f.onlyValid(), false
-				r.reuse(f, p, []probeKind{probeInvalid, probeBoundary})
-			} else if rec.mute {
-				// The button does not send the form, as one that sorts a list.
+			if r.saysNoMore(f, rec) {
 				kinds, whole = f.onlyValid(), false
 			}
 		}
@@ -119,10 +119,23 @@ func (r *run) probeForm(ctx context.Context, tab Tab, f form) error {
 			}
 		}
 	}
+	if err := r.oneByOne(ctx, tab, f, valid, tier); err != nil {
+		return err
+	}
 	if whole {
 		r.remember(f, claims, probes)
 	}
 	return nil
+}
+
+// saysNoMore reports whether, after the empty submission, the invalid ones would teach nothing: an equal form already
+// gave the same answer, or the button does not send the form, as one that sorts a list.
+func (r *run) saysNoMore(f form, rec ProbeRecord) bool {
+	p, same := r.sameAnswer(f, rec)
+	if same {
+		r.reuse(f, p, []probeKind{probeInvalid, probeBoundary})
+	}
+	return same || rec.mute
 }
 
 // probeAgain submits f once more with the values of the strong model, when the server rejected the valid values of the
@@ -149,11 +162,10 @@ func (r *run) submitProbe(ctx context.Context, tab Tab, f form, kind probeKind, 
 	if err := r.awake(ctx, tab, f.role); err != nil {
 		return ProbeRecord{}, err
 	}
-	before, err := r.open(ctx, tab, r.base.String()+f.path)
+	before, err := r.openForm(ctx, tab, f)
 	if err != nil {
-		return ProbeRecord{}, fmt.Errorf("%w: reload %s: %w", ErrBrowser, f.path, err)
+		return ProbeRecord{}, err
 	}
-	r.report.Visits++
 	if before.TimedOut {
 		return ProbeRecord{}, fmt.Errorf("%w: %s did not load", errProbe, f.path)
 	}
@@ -165,17 +177,22 @@ func (r *run) submitProbe(ctx context.Context, tab Tab, f form, kind probeKind, 
 	valid = r.unsent(f, valid)
 	fills, expect := probeFills(kind, f, valid, r.takenEmail(f.route))
 	fills = r.ownPassword(f, kind, fills)
+	fills = withFiles(f, kind, fills)
 	after, err := tab.Probe(ctx, fills, f.submit.Selector)
 	if err != nil {
 		return ProbeRecord{}, fmt.Errorf("%w: %s %s: %w", errProbe, f.route, f.submit.Selector, err)
 	}
 	r.learnNames(f.route, f.fields, fills, after.Requests)
 	rec := r.recordProbe(f, kind, tier, before, after, expect)
+	r.noteSays(&rec, f, before, after)
 	if kind == probeValid {
 		r.noteSignUp(f, after)
 		if rec.Accepted {
 			r.noteSent(f, valid)
 			r.noteOwn(f, after)
+			if err := r.sendTwice(ctx, tab, f, fills, tier, after); err != nil {
+				return rec, err
+			}
 		}
 	}
 	return rec, r.undo(ctx, f, rec)

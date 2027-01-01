@@ -42,7 +42,8 @@ const probeScript = `((f) => {
     const bytes = pdf ? '%%PDF-1.4\n%%%%EOF\n' : atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk' +
       '+A8AAQUBAScY42YAAAAASUVORK5CYII=');
     const data = new DataTransfer();
-    data.items.add(new File([Uint8Array.from(bytes, (c) => c.charCodeAt(0))], pdf ? 'prueba.pdf' : 'prueba.png',
+    if (f.value === 'wrong') data.items.add(new File(['Bunji'], 'prueba.bunji', { type: 'application/x-bunji' }));
+    else data.items.add(new File([Uint8Array.from(bytes, (c) => c.charCodeAt(0))], pdf ? 'prueba.pdf' : 'prueba.png',
       { type: pdf ? 'application/pdf' : 'image/png' }));
     el.files = data.files;
     tell();
