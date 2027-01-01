@@ -92,6 +92,8 @@ func (a *Assistant) reasoned(ctx context.Context, q Question) (Answer, error) {
 			continue
 		case r.Answer == "":
 			return a.unknown(), nil
+		case more < maxMore && a.addSheets(&m, r.Sources, maxSheets):
+			continue // it answered from a name of the list, without the detail
 		}
 		out, err := a.checked(q, m, r)
 		if errors.Is(err, errUnproved) {
@@ -119,7 +121,7 @@ func (a *Assistant) addSheets(m *material, ids []string, most int) bool {
 		}
 		m.Sheets = append(m.Sheets, s)
 		added++
-		// A task without its screen says nothing of what it asks for.
+		// A task or an order without its screen says nothing of what it asks for.
 		if w, ok := a.sheet(s.Where); ok && !m.has(s.Where) {
 			m.Sheets = append(m.Sheets, w)
 		}

@@ -9,6 +9,7 @@ Lo acordado por el dueño con otra IA y confirmado el 2026-12-31: el producto es
 2. **Visitar la aplicación** como visitante y con cada rol (`look/app.json`):
    - la que el dev tiene encendida, con `--app http://localhost:3000`. No usa Docker ni modelo;
    - o la que Bunji enciende en el sandbox.
+   En su copia, además, envía los formularios para ver qué comprueban y qué dicen (`forms/observed.json`). Nunca en la del dev.
 3. **Un solo cerebro** (`brain/brain.bto`), con cada dato marcado `both`, `code`, `app` o `conflict`.
 4. La réplica navegable es una opción (`--replica`, D-28) y va después: si falla, el cerebro ya está.
 

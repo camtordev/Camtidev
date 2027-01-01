@@ -183,3 +183,21 @@ La última fila repite las 8 falladas y 8 de control, no las 40. Unos 2.300 toke
 Lo que faltaba y ya está: lo que muestra cada pantalla (`shows`), los botones que son solo un icono, las órdenes que da un enlace (borrar) y qué
 significa «redirigido». Lo que falta: que un cuarto no se reserva si se cruzan las fechas, qué archivos se aceptan, un nombre repetido, dónde salen las
 notas y el botón de restaurar, que solo aparece en un registro borrado. Tres de las cinco se verían enviando el formulario en una copia.
+
+## Enviar los formularios de la copia (2027-01-01)
+
+Cuando Bunji enciende su copia, la etapa `forms` envía cada formulario vacío, con valores malos, con buenos y otra vez iguales; después restaura la
+base. Con `--app` no existe: nunca se escribe en la aplicación del dev. Dura como mucho 8 minutos.
+
+| Reglas de validación encontradas | Antes | Ahora |
+| --- | --- | --- |
+| `school-management` (Laravel) | 77 % | 88 % |
+| `warehouse` (PHP) | 1 de 11 | 2 de 11 |
+| `shopline` (Rails) | 8 % | 13 % |
+| `hotelhub` (Django) | 85 % | 85 % |
+
+Ese porcentaje no cuenta los obligatorios, que es donde más se gana: `warehouse` pasa de 0 a 22 con su mensaje real. Tampoco los rechazos que no nombran
+una regla, como la habitación ya reservada. Parte de las reglas de estado y de un valor por usuario sigue sin verse. Coste: `generate` tarda de 1 a 5 minutos más.
+
+El examen del asistente pasa de 35 a 38 de 40: se repitieron las falladas y unos controles, no las 40. Faltan los tipos de foto que admite `warehouse` (su
+mensaje no los dice) y restaurar una empresa borrada en `pingcrm`, cuyo botón solo existe en un registro borrado.

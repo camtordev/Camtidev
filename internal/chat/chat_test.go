@@ -175,3 +175,13 @@ func TestServer(t *testing.T) {
 	code, _ = do("POST", "/api/ask", "{", "")
 	assert.Equal(t, http.StatusBadRequest, code)
 }
+
+// An answer that cites a screen of the list whose detail was not sent is asked again with it.
+func TestAnswerFromANameIsAskedAgainWithTheDetail(t *testing.T) {
+	m := &model{replies: []string{`{"answer":"En Nuevo cliente.","sources":["screen:/clients/new"]}`,
+		`{"answer":"En Nuevo cliente, con su correo.","sources":["screen:/clients/new"]}`}}
+	got := assistant(t, m).Ask(t.Context(), Question{Text: "zzz"})
+	require.Len(t, m.asked, 2)
+	assert.Contains(t, m.asked[1], "Ese correo ya existe")
+	assert.Equal(t, "En Nuevo cliente, con su correo.", got.Text)
+}

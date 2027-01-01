@@ -62,6 +62,9 @@ func (a *Assistant) sheet(id string) (sheet, bool) {
 	case "action":
 		x := a.send(r)
 		s.Path, s.Sends = "", []sendSheet{x}
+		if n := len(r.ShownIn); n > 0 && n < 4 {
+			s.Where = r.ShownIn[0]
+		}
 	case "screen":
 		s.Access, s.Shows, s.Refuses = r.Access, r.Shows, r.Refuses
 		a.fillScreen(&s, id)

@@ -263,7 +263,8 @@ dueño en `bloqueos.md`.
 | E-244 | Solo salía un campo obligatorio por formulario | el servidor dice todos los errores a la vez | se da lo que pide y se reenvía, hasta que no pide más (`explore/repeat.go`, `oneByOne`) | sistemas sin framework de validación | visto en `warehouse`: todos los obligatorios de 8 formularios |
 | E-245 | `hotelhub`: dos reservas iguales no chocaban | cada fecha de un formulario es independiente | la siguiente es siempre posterior, también si la propone el modelo (`spreadDates`) | reservas, permisos, alquileres | visto: la habitación ocupada ya se rechaza |
 | E-246 | «Acount updated» contaba como un rechazo | un texto nuevo tras enviar es un error | se compara con el envío de valores buenos (`cli/formstage.go`, `refusalOf`) | toda respuesta sin campo | probado con pruebas |
-| E-247 | Se sabe que algo no se puede repetir, pero no qué campo | el mensaje nombra el campo | se cambia un solo campo cada vez: si solo uno lo arregla, es ese (`explore/unique.go`) | sistemas que no nombran el campo | probado con pruebas |
+| E-247 | Se sabe que algo no se puede repetir, pero no qué campo | el mensaje nombra el campo | se cambia un solo campo cada vez: si solo uno lo arregla, es ese (`explore/unique.go`) | sistemas que no nombran el campo | visto en `warehouse` (categoría) |
+| E-248 | El asistente sabía que existe «Add Product» y no qué pide | citar un nombre de la lista basta para contestar | si cita algo cuya ficha no vio, se le enseña y se pregunta de nuevo; la ficha de una orden trae la de su pantalla (`chat/reasoned.go`) | examen del asistente | visto en `warehouse` |
 
 ## Trampas de las herramientas
 
