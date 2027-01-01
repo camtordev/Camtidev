@@ -134,15 +134,31 @@ func observedIn(env pipeline.StageEnv) (map[string]observedForm, error) {
 				form.Refuses = append(form.Refuses, t)
 			}
 		}
-		if len(form.Refuses) > 0 {
+		if form.Rules == nil {
+			form.Rules = map[string][]live.Rule{}
+		}
+		for _, m := range p.Messages {
+			r := live.Rule{Type: string(model.RuleCustom), Message: m.Text}
+			if !explains(form.Rules[m.Field], m.Text) {
+				form.Rules[m.Field] = append(form.Rules[m.Field], r)
+			}
+		}
+		if len(form.Refuses)+len(form.Rules) > 0 {
 			out[p.Route] = form
 		}
 	}
 	return out, nil
 }
 
+// explains reports whether a rule already has the message of a field. One that has none is still a check that the user
+// meets, such as "This room is already booked for the selected dates".
+func explains(rules []live.Rule, text string) bool {
+	return slices.ContainsFunc(rules, func(r live.Rule) bool { return r.Message == text })
+}
+
 // refusalOf returns what a submission said when it was not taken. Nobody says which answer is a success, so it is
-// compared with the one of the good values: a submission that ends in the page where the good one went, and what
+// compared with the one of the good values: a submission that ends in the page where the good one went,
+// or that had no error when the good one did, was taken; and what
 // the good one also says, prove no refusal.
 func refusalOf(p explore.ProbeRecord, all []explore.ProbeRecord) []string {
 	if p.Kind == probeGood {
@@ -152,7 +168,7 @@ func refusalOf(p explore.ProbeRecord, all []explore.ProbeRecord) []string {
 		if good.Kind != probeGood || good.Role != p.Role || good.Route != p.Route || good.Form != p.Form {
 			continue
 		}
-		if good.Landed != p.Route && p.Landed == good.Landed {
+		if p.Accepted && (!good.Accepted || good.Landed != p.Route && p.Landed == good.Landed) {
 			return nil
 		}
 		return slices.DeleteFunc(slices.Clone(p.Says), func(t string) bool { return slices.Contains(good.Says, t) })

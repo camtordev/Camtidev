@@ -34,6 +34,9 @@ func (r *run) sendTwice(ctx context.Context, tab Tab, f form, fills []Fill, tier
 	rec := r.recordProbe(f, probeAgainSame, tier, before, after, map[string]ruleProbe{})
 	before.Text = append(slices.Clone(before.Text), first.Text...) // what the first one said is not a refusal
 	r.noteSays(&rec, f, before, after)
+	if len(rec.Messages) == 0 && len(rec.Says) > 0 && rec.Landed == f.route {
+		return r.findUnique(ctx, tab, f, fills, rec)
+	}
 	return nil
 }
 
@@ -98,7 +101,7 @@ func withFiles(f form, kind probeKind, fills []Fill) []Fill {
 		switch kind {
 		case probeInvalid:
 			fills = append(fills, Fill{Selector: e.Selector, Value: WrongFile, Choose: true})
-		case probeValid, probeBoundary:
+		case probeValid:
 			fills = append(fills, Fill{Selector: e.Selector, Choose: true})
 		}
 	}

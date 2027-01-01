@@ -78,4 +78,11 @@ func TestFormThatNamesOneFieldAtATime(t *testing.T) {
 		}
 	}
 	assert.Equal(t, []string{"We already have one there"}, again)
+	unique := map[string]bool{}
+	for _, c := range res.Model.Claims {
+		if c.Predicate == "rule:"+string(model.RuleUnique) {
+			unique[names[c.Subject]] = true
+		}
+	}
+	assert.Equal(t, map[string]bool{"city": true}, unique, "only another city is taken")
 }

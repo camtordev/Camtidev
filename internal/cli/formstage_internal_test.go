@@ -38,7 +38,8 @@ func TestObservedRulesReachTheirField(t *testing.T) {
 // A message of success is not a refusal: the submission with good values tells them apart.
 func TestRefusalIsNotTheSuccess(t *testing.T) {
 	probe := func(kind, landed string, says ...string) explore.ProbeRecord {
-		return explore.ProbeRecord{Role: "user", Route: "/new", Form: "b", Kind: kind, Landed: landed, Says: says}
+		return explore.ProbeRecord{Role: "user", Route: "/new", Form: "b", Kind: kind, Landed: landed, Says: says,
+			Accepted: kind != "empty"}
 	}
 	all := []explore.ProbeRecord{probe("empty", "/new", "Name can't be blank"),
 		probe("boundary", "/rooms/{id}", "Room: 1"),
@@ -50,4 +51,8 @@ func TestRefusalIsNotTheSuccess(t *testing.T) {
 
 	same := []explore.ProbeRecord{probe("invalid", "/new", "Saved"), probe("valid", "/new", "Saved")}
 	assert.Empty(t, refusalOf(same[0], same))
+
+	late := []explore.ProbeRecord{probe("boundary", "/rooms/{id}", "Room: 1"), probe("valid", "/new")}
+	late[1].Accepted = false
+	assert.Empty(t, refusalOf(late[0], late), "the good one came late: this one was taken")
 }
