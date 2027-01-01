@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"maps"
 	"os"
+	"regexp"
 	"slices"
 	"strings"
 	"time"
@@ -151,10 +152,14 @@ func observedIn(env pipeline.StageEnv) (map[string]observedForm, error) {
 }
 
 // explains reports whether a rule already has the message of a field. One that has none is still a check that the user
-// meets, such as "This room is already booked for the selected dates".
+// meets, such as "This room is already booked for the selected dates". The numbers do not count: "it has 11" and "it
+// has 256" are the same message.
 func explains(rules []live.Rule, text string) bool {
-	return slices.ContainsFunc(rules, func(r live.Rule) bool { return r.Message == text })
+	plain := func(s string) string { return anyNumber.ReplaceAllString(s, "0") }
+	return slices.ContainsFunc(rules, func(r live.Rule) bool { return plain(r.Message) == plain(text) })
 }
+
+var anyNumber = regexp.MustCompile(`\d+`)
 
 // refusalOf returns what a submission said when it was not taken. Nobody says which answer is a success, so it is
 // compared with the one of the good values: a submission that ends in the page where the good one went,

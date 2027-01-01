@@ -259,6 +259,11 @@ dueño en `bloqueos.md`.
 | E-240 | «¿Cómo sé si el cuarto está ocupado?» no tenía respuesta | una pantalla es sus botones y campos | también lo que muestra: títulos y columnas, solo los escritos en el código (`live/look.js`) | examen del asistente | visto en `hotelhub` |
 | E-241 | «¿Cómo quito un producto?» no tenía respuesta | un botón tiene texto y envía un formulario | puede ser un icono dentro de una fila, y un enlace que da una orden (`brainmap/build.go`, `codemap/effects.go`) | la misma | visto en `warehouse`: 11 → 16 tareas |
 | E-242 | `PhoneCareHub`: el nombre de una persona quedó en el título de su perfil | solo una ficha con parámetro lleva datos en el título | de cualquier título se queda lo que el código tiene escrito; y un botón con un número que el código no tiene es de ese momento (`live/privacy.go`) | visita encendida | probado con pruebas; falta verlo en `PhoneCareHub` |
+| E-243 | `warehouse`: enviar un formulario acababa en «Settings» o cerraba la sesión | el clic en la posición del botón lo recibe el botón | en la copia no hay Internet: sin los estilos de un CDN, los menús cerrados quedan abiertos encima. Si otro elemento lo tapa, se pulsa el botón mismo (`chrome/press.go`) | todo sistema con estilos de un CDN | visto: de 6 a 10 formularios con respuesta |
+| E-244 | Solo salía un campo obligatorio por formulario | el servidor dice todos los errores a la vez | se da lo que pide y se reenvía, hasta que no pide más (`explore/repeat.go`, `oneByOne`) | sistemas sin framework de validación | visto en `warehouse`: todos los obligatorios de 8 formularios |
+| E-245 | `hotelhub`: dos reservas iguales no chocaban | cada fecha de un formulario es independiente | la siguiente es siempre posterior, también si la propone el modelo (`spreadDates`) | reservas, permisos, alquileres | visto: la habitación ocupada ya se rechaza |
+| E-246 | «Acount updated» contaba como un rechazo | un texto nuevo tras enviar es un error | se compara con el envío de valores buenos (`cli/formstage.go`, `refusalOf`) | toda respuesta sin campo | probado con pruebas |
+| E-247 | Se sabe que algo no se puede repetir, pero no qué campo | el mensaje nombra el campo | se cambia un solo campo cada vez: si solo uno lo arregla, es ese (`explore/unique.go`) | sistemas que no nombran el campo | probado con pruebas |
 
 ## Trampas de las herramientas
 

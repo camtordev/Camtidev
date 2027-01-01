@@ -56,3 +56,9 @@ func TestRefusalIsNotTheSuccess(t *testing.T) {
 	late[1].Accepted = false
 	assert.Empty(t, refusalOf(late[0], late), "the good one came late: this one was taken")
 }
+
+func TestMessageWithAnotherNumberIsTheSame(t *testing.T) {
+	rules := []live.Rule{{Type: "maxLength", Value: "10", Message: "At most 10 characters (it has 256)"}}
+	assert.True(t, explains(rules, "At most 10 characters (it has 11)"))
+	assert.False(t, explains(rules, "Already booked"))
+}
